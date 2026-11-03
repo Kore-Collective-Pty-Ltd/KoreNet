@@ -1,0 +1,12 @@
+{
+  "name": "kip",
+  "kind": "module",
+  "registerPath": "kip",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/kip",
+  "hasK8s": true,
+  "manifestSha256": "0fc27a2f9b1b1c188c8096e2b625b13db0b49c6911672306fc3f24ae0618b1c0",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Umbrella chart 'kip' (host kip.korenet.cloud) is the only manifest set with a kip-named Deployment; kip/ dir itself holds sub-service deployments (korechain/lick/ull/vaults) and monitoring only. Image digest resolved in korenetsacr."
+}

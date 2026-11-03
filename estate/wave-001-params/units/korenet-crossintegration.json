@@ -1,0 +1,14 @@
+{
+  "name": "KoreNet.CrossIntegration",
+  "kind": "module",
+  "registerPath": "KoreNet.CrossIntegration",
+  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/integrations",
+  "hasK8s": true,
+  "manifestSha256": "5c3d47d57a5217643ba5923f1ca31bfa7987d824195e1049fa2b91fd9c1ef3b0",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Nearest-name match: umbrella subchart 'integrations' (Deployment 'integrations', values carry enhancedCrossIntegration block + helm/cross-integration-values.yaml overlay); module itself is a C# DI-registration library compiled into shared korenet-api image."
+}

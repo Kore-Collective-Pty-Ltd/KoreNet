@@ -1,0 +1,30 @@
+{
+  "addresses": {
+    "BTC": "bc1qmt3shzeczw2fkd8tevu85cvd35v6x3gsgkjuz5",
+    "EVM": "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e",
+    "TRON": "TMeXeL1ss4qr8F6EwWNDmpM2mC6x9YxWWN"
+  },
+  "chains": [
+    "BTC",
+    "EVM",
+    "TRON"
+  ],
+  "composite_sha256": "7f94b7ce77026dd219abe1e9567c11e13d571d3b8faa8d9eb63bca1def9a80e9",
+  "created_at": "2026-10-10T18:29:44.446755+00:00",
+  "custody": {
+    "key_release": "one-time reveal via approved secure channel",
+    "plaintext_in_record": false,
+    "private_key_storage": "LICK-encrypted KoreSafe keystore"
+  },
+  "keystore_path": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\cosignatories\\guy-vandal\\koresafe\\keystore.json",
+  "kore_ids": {
+    "BTC": "KOREID-BTC-4fcb26fabfa64d1faba38e116586feeb",
+    "EVM": "KOREID-EVM-42f7422854c24a9082e92b0e8af9b20e",
+    "TRON": "KOREID-TRON-ebfea9055855418b890a163f0e301462"
+  },
+  "lick_signature_hex": "ae0f9fffd53fce740a5a4e0515f3f3f3aae1830abb34e307bf2c78d210295a7f",
+  "manifest_path": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\cosignatories\\guy-vandal\\koresafe\\manifest.json",
+  "name": "Guy Vandal",
+  "role": "cosignatory",
+  "slug": "guy-vandal"
+}

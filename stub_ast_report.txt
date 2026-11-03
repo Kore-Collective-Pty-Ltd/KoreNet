@@ -1,0 +1,52 @@
+FILES_SCANNED 5773
+PARSE_FAILURES 0
+STUB_CANDIDATES 48
+Counter({'DOCSTRING_ONLY': 14, 'ELLIPSIS_BODY': 14, 'PASS_BODY': 7, 'RETURN_EMPTY_LIST': 3, "RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-topology', 'noStubs': True})": 1, "RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-treasury-rails', 'noStubs': True})": 1, "RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-ledger-stack', 'noStubs': True})": 1, "RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-vault-tiers', 'noStubs': True})": 1, "RETURN_CANNED_DICT({'status': 'OK', 'service': 'treasury-clearing-core', 'healthy': True})": 1, "RETURN_CANNED_DICT({'status': 'ok'})": 1, 'RAISE_NOTIMPLEMENTED': 1, 'RETURN_CONST(False)': 1, "RETURN_STR('</svg>')": 1, 'RETURN_CONST(None)': 1})
+api\certificate_compliance_router.py:41	_noop_publish	DOCSTRING_ONLY
+api\sovereign_wiring_router.py:49	topology_health	RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-topology', 'noStubs': True})
+api\sovereign_wiring_router.py:84	treasury_rails_health	RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-treasury-rails', 'noStubs': True})
+api\sovereign_wiring_router.py:137	sovereign_ledger_health	RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-ledger-stack', 'noStubs': True})
+api\sovereign_wiring_router.py:190	sovereign_vaults_health	RETURN_CANNED_DICT({'status': 'healthy', 'service': 'sovereign-vault-tiers', 'noStubs': True})
+api\treasury_clearing_router.py:99	health	RETURN_CANNED_DICT({'status': 'OK', 'service': 'treasury-clearing-core', 'healthy': True})
+arming_control_plane\app.py:205	healthz	RETURN_CANNED_DICT({'status': 'ok'})
+banking_rails\base.py:434	connect	DOCSTRING_ONLY
+banking_rails\base.py:441	initiate_payment	DOCSTRING_ONLY
+banking_rails\base.py:448	get_payment_status	DOCSTRING_ONLY
+banking_rails\base.py:454	capture_slip	DOCSTRING_ONLY
+banking_rails\base.py:460	validate_beneficiary	DOCSTRING_ONLY
+banking_rails\base.py:467	fetch_statement	RAISE_NOTIMPLEMENTED
+banking_rails\csob_sk_collector.py:56	listdir	ELLIPSIS_BODY
+banking_rails\csob_sk_collector.py:58	open	ELLIPSIS_BODY
+banking_rails\csob_sk_collector.py:60	stat	ELLIPSIS_BODY
+banking_rails\sovereign_rail_payout.py:143	resolve	ELLIPSIS_BODY
+banking_rails\sovereign_rail_payout.py:145	is_onboarded	ELLIPSIS_BODY
+banking_rails\sovereign_rail_payout.py:157	is_onboarded	RETURN_CONST(False)
+bridges\kore_oracle_client.py:404	get	DOCSTRING_ONLY
+bridges\life_bridge\chain.py:33	lock_source	ELLIPSIS_BODY
+bridges\life_bridge\chain.py:39	execute_destination	ELLIPSIS_BODY
+bridges\life_bridge\chain.py:49	confirmations	ELLIPSIS_BODY
+docs\architecture_diagrams.py:102	_svg_footer	RETURN_STR('</svg>')
+gates\autonomy_latch.py:99	execute	ELLIPSIS_BODY
+gates\autonomy_latch.py:100	fetchone	ELLIPSIS_BODY
+modules\_base.py:160	_build_state	DOCSTRING_ONLY
+modules\_base.py:169	_required_counters	RETURN_EMPTY_LIST
+orchestration\globalpipelines_orchestrator.py:81	persist	ELLIPSIS_BODY
+persistence\migrations\v001_bootstrap_history.py:51	down	RETURN_EMPTY_LIST
+persistence\migrations\v004_fix_credit_lines_precision.py:68	down	RETURN_EMPTY_LIST
+reconciliation\payments_convergence.py:168	records	ELLIPSIS_BODY
+reconciliation\payments_convergence.py:174	__call__	ELLIPSIS_BODY
+reconciliation\payments_convergence.py:521	records	ELLIPSIS_BODY
+sovereign\global_bank_ledger.py:23	publish_account	PASS_BODY
+sovereign\global_bank_ledger.py:26	publish_ledger	PASS_BODY
+sovereign\master_infinity_omega_activator.py:84	_eh_emergency	PASS_BODY
+sovereign\sovereign_assertion.py:67	_eh_emergency	PASS_BODY
+sovereign\sovereign_persona_fleet.py:44	publish_persona	PASS_BODY
+sovereign\sovereign_persona_fleet.py:362	execute	DOCSTRING_ONLY
+sovereign_crypto_core\crypto_agility.py:44	sign	DOCSTRING_ONLY
+sovereign_crypto_core\crypto_agility.py:48	verify	DOCSTRING_ONLY
+treasury_clearing\adapters.py:75	get_balance	DOCSTRING_ONLY
+treasury_clearing\adapters.py:79	initiate_payment	DOCSTRING_ONLY
+treasury_clearing\adapters.py:83	fetch_statement	DOCSTRING_ONLY
+treasury_clearing\instruction_store.py:129	close	PASS_BODY
+treasury_clearing\queue_store.py:122	close	PASS_BODY
+uv\app.py:216	close	RETURN_CONST(None)

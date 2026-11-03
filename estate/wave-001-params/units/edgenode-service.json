@@ -1,0 +1,16 @@
+{
+  "name": "EdgeNode.Service",
+  "kind": "module",
+  "registerPath": "EdgeNode.Service",
+  "manifestPath": "Infrastructure/edge-nodes/helm/korenet-edge",
+  "hasK8s": true,
+  "manifestSha256": "deda1af494d62743491099c97889d39bb010eaae12c3bc88035c481b4d7e26f1",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-edge",
+    "korenetsacr.azurecr.io/mcp/bank",
+    "korenetsacr.azurecr.io/korenet-edge-gateway"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "korenet-edge Helm chart deploys edge-node container built from EdgeNode.Service/Dockerfile (RB-SA-BANK-EDGE-IMAGES-BUILD-001); digest-templated images ship with empty digest in values. | korenet-edge + korenet-edge-gateway absent; only mcp/bank resolved (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
+}

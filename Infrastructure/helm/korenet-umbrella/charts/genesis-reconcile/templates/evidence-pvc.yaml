@@ -1,0 +1,44 @@
+{{- if and .Values.enabled .Values.evidence.enabled }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.evidence.pvName }}
+spec:
+  capacity:
+    storage: {{ .Values.evidence.size }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ .Values.evidence.storageClassName }}
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid=0
+    - gid=0
+    - mfsymlinks
+    - cache=strict
+    - actimeo=30
+    - nosharesock
+  csi:
+    driver: file.csi.azure.com
+    volumeHandle: {{ .Values.evidence.volumeHandle | default (printf "%s-static" .Values.evidence.pvName) }}
+    volumeAttributes:
+      shareName: {{ .Values.evidence.shareName }}
+    nodeStageSecretRef:
+      name: {{ .Values.evidence.storageAccountSecret }}
+      namespace: {{ .Values.evidence.nodeStageSecretNamespace | default .Release.Namespace }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.evidence.pvcName }}
+  labels: {{ include "genesis-reconcile.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: {{ .Values.evidence.storageClassName }}
+  volumeName: {{ .Values.evidence.pvName }}
+  resources:
+    requests:
+      storage: {{ .Values.evidence.size }}
+{{- end }}

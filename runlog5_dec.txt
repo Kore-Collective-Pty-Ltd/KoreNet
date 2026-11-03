@@ -1,0 +1,59 @@
+=== SZL RESYNC  2026-10-08T17:07:59Z
+health:200 after 0 tries
+--- LEG DLAMINI-NF uetr=de97ae67-8fd8-55a3-9344-978fbb8e0776
+sovereignty_assert http:200 t:0.098467
+{"success":true,"assertionId":"ID-20261008170800","startedAt":"2026-10-08T17:08:00.0797764Z","completedAt":"2026-10-08T17:08:00.122821Z","duration":0.0430446,"assertionSteps":[{"assertionType":"Identity","success":true,"assertedAt":"2026-10-08T17:08:00.0906418Z","errorMessage":""},{"assertionType":"Value","success":true,"assertedAt":"2026-10-08T17:08:00.0910437Z","errorMessage":""},{"assertionType
+omnivision_activate http:200 t:0.055766
+{"success":true,"activationId":"ID-20261008170800","mode":"OMNIVISION_GODMODE","duration":48,"startedAt":"2026-10-08T17:08:00.2120131Z","completedAt":"2026-10-08T17:08:00.230445Z","expiresAt":"2026-10-10T17:08:00.2273667Z","activationSteps":[{"featureName":"OmegaOmega","success":true,"activatedAt":"2026-10-08T17:08:00.2277862Z","errorMessage":""},{"featureName":"OmegaUltra","success":true,"activat
+gbcc_launch http:200 t:0.062636
+{"success":true,"launchId":"ID-20261008170800","status":"GO_LIVE","startedAt":"2026-10-08T17:08:00.3065735Z","completedAt":"2026-10-08T17:08:00.3344605Z","duration":0.027887,"launchSteps":[{"systemName":"GBCCCore","success":true,"initializedAt":"2026-10-08T17:08:00.3157178Z","errorMessage":""},{"systemName":"GlobalBroadcastChannels","success":true,"initializedAt":"2026-10-08T17:08:00.3161662Z","er
+gfo_execute http:000 t:60.000964
+
+orchestrator_execute http:000 t:60.001083
+
+ledger_sync http:500 t:0.979070
+{"error":"Failed to execute comprehensive ledger sync","message":"Response status code does not indicate success: 404 (Not Found)."}
+ledger_merge http:200 t:0.056732
+{"success":true,"mergeId":"ID-20261008171001","startedAt":"2026-10-08T17:10:01.5056628Z","completedAt":"2026-10-08T17:10:01.5200519Z","duration":0.0143891,"totalSourceLedgers":0,"successfulMerges":0,"totalEntriesMerged":0,"mergeSteps":[],"reconciliationResult":{"success":true,"matchedEntries":50000,"unmatchedEntries":0,"varianceAmount":0,"reconciliationHash":"c23192b72bfaaa8d805d361cb802355e8c2801
+ledger_broadcast http:200 t:0.032831
+{"success":true,"broadcastId":"ID-20261008171001","startedAt":"2026-10-08T17:10:01.5842846Z","completedAt":"2026-10-08T17:10:01.5907567Z","duration":0.0064721,"successfulBroadcasts":0,"failedBroadcasts":0,"targetResults":[],"errors":[]}
+kip_resync http:503 t:0.007624
+{"success":false,"error":"provider_unavailable","operation":"kip.resync","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+qgm_cross_integration http:000 t:60.001211
+
+ull_broadcast_settlement http:503 t:0.013073
+{"success":false,"error":"provider_unavailable","operation":"ull.broadcast.settlement","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+full_orchestration http:500 t:0.819146
+{"error":"Failed to execute full orchestration","message":"Response status code does not indicate success: 404 (Not Found)."}
+
+status_http:000
+
+--- LEG SIBUKO-ACRES uetr=1ec87c6e-bb98-55ff-a71d-e79dca389fa3
+sovereignty_assert http:200 t:0.037970
+{"success":true,"assertionId":"ID-20261008171102","startedAt":"2026-10-08T17:11:02.6447514Z","completedAt":"2026-10-08T17:11:02.6684985Z","duration":0.0237471,"assertionSteps":[{"assertionType":"Identity","success":true,"assertedAt":"2026-10-08T17:11:02.6497512Z","errorMessage":""},{"assertionType":"Value","success":true,"assertedAt":"2026-10-08T17:11:02.6497534Z","errorMessage":""},{"assertionTyp
+omnivision_activate http:200 t:0.019472
+{"success":true,"activationId":"ID-20261008171102","mode":"OMNIVISION_GODMODE","duration":48,"startedAt":"2026-10-08T17:11:02.7201284Z","completedAt":"2026-10-08T17:11:02.7256865Z","expiresAt":"2026-10-10T17:11:02.7256239Z","activationSteps":[{"featureName":"OmegaOmega","success":true,"activatedAt":"2026-10-08T17:11:02.7256273Z","errorMessage":""},{"featureName":"OmegaUltra","success":true,"activa
+gbcc_launch http:200 t:0.029167
+{"success":true,"launchId":"ID-20261008171102","status":"GO_LIVE","startedAt":"2026-10-08T17:11:02.7768527Z","completedAt":"2026-10-08T17:11:02.7932294Z","duration":0.0163767,"launchSteps":[{"systemName":"GBCCCore","success":true,"initializedAt":"2026-10-08T17:11:02.7821671Z","errorMessage":""},{"systemName":"GlobalBroadcastChannels","success":true,"initializedAt":"2026-10-08T17:11:02.7821709Z","e
+gfo_execute http:000 t:60.001624
+
+orchestrator_execute http:000 t:60.001044
+
+ledger_sync http:500 t:0.768596
+{"error":"Failed to execute comprehensive ledger sync","message":"Response status code does not indicate success: 404 (Not Found)."}
+ledger_merge http:200 t:0.015962
+{"success":true,"mergeId":"ID-20261008171303","startedAt":"2026-10-08T17:13:03.7237729Z","completedAt":"2026-10-08T17:13:03.7313023Z","duration":0.0075294,"totalSourceLedgers":0,"successfulMerges":0,"totalEntriesMerged":0,"mergeSteps":[],"reconciliationResult":{"success":true,"matchedEntries":50000,"unmatchedEntries":0,"varianceAmount":0,"reconciliationHash":"c6ee0bf28c02deb60ac1352c52f5770d90c896
+ledger_broadcast http:200 t:0.013624
+{"success":true,"broadcastId":"ID-20261008171303","startedAt":"2026-10-08T17:13:03.7746205Z","completedAt":"2026-10-08T17:13:03.7802422Z","duration":0.0056217,"successfulBroadcasts":0,"failedBroadcasts":0,"targetResults":[],"errors":[]}
+kip_resync http:503 t:0.007141
+{"success":false,"error":"provider_unavailable","operation":"kip.resync","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+qgm_cross_integration http:000 t:60.001037
+
+ull_broadcast_settlement http:503 t:0.013923
+{"success":false,"error":"provider_unavailable","operation":"ull.broadcast.settlement","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+full_orchestration http:500 t:0.776742
+{"error":"Failed to execute full orchestration","message":"Response status code does not indicate success: 404 (Not Found)."}
+
+status_http:000
+
+=== DONE  2026-10-08T17:14:04Z

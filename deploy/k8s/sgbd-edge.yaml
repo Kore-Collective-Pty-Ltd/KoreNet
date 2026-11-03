@@ -1,0 +1,118 @@
+# edge-sgbd-westeurope — regional edge gateway identity for Singapore Gulf
+# Bank B.S.C., following the edge-<bank>-<region> convention
+# (edge-abn-amro-westeurope is the EMEA reference).
+#
+# The pod will NOT become ready until an `sgbd.conf` key is added to the
+# regional-edge-nginx-emea ConfigMap — that is intentional: the edge must not
+# answer traffic for a bank whose channel has never been issued.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-sgbd-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    bank: sgbd
+    region: emea
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      bank: sgbd
+      region: emea
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        bank: sgbd
+        edge-id: edge-sgbd-westeurope
+        region: emea
+    spec:
+      containers:
+        - name: edge-nginx-proxy  # nginx TLS reverse proxy; NOT the korenet-edge mtls-gateway (pairing-enforcing) service
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-sgbd-westeurope
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-westeurope.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: sgbd
+            - name: KORENET_BANK_KEY
+              value: SGBD
+            - name: KORENET_BANK_BIC
+              value: SGBDBHB2
+            - name: KORENET_BANK_NAME
+              value: "Singapore Gulf Bank B.S.C."
+            - name: KORENET_BANK_BRANCH_CODE
+              value: ""
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - mountPath: /etc/nginx/nginx.conf
+              name: nginx-config
+              readOnly: true
+              subPath: nginx.conf
+            - mountPath: /etc/nginx/godaddy-fullchain.pem
+              name: upstream-ca
+              readOnly: true
+              subPath: godaddy-fullchain.pem
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-emea
+            items:
+              - key: sgbd.conf
+                path: nginx.conf
+            optional: true # absent config -> crash-loop, by design
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+            optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-sgbd-westeurope
+  namespace: korenet
+  labels:
+    app: regional-edge
+    bank: sgbd
+    region: emea
+spec:
+  selector:
+    app: regional-edge
+    bank: sgbd
+    region: emea
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
