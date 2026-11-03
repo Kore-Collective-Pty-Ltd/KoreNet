@@ -34,6 +34,7 @@ builder.Services.AddKoreNetSignalR();
 builder.Services.AddSingleton<IVisibilityService, ApiVisibilityService>();
 builder.Services.AddSingleton<IVaultSummaryService, ApiVaultSummaryService>();
 builder.Services.AddSingleton<IRailSummaryService, ApiRailSummaryService>();
+builder.Services.AddSingleton<IQuestHyperledgerQuantumService, ApiQuestHyperledgerQuantumService>();
 
 // Use KoreNet.Auth RoleContextService as the primary role context
 // The OmegaOmega portal's IRoleContextService interface is compatible
@@ -76,4 +77,25 @@ app.MapHub<KoreNetHub>("/korenet-hub");
 app.MapFallbackToPage("/_Host");
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
+// QUEST Hyperledger Quantum — spec-backed registry surface. Read endpoints
+// proxy KoreNet.API /api/v1/quest-hyperledger/*; an unreachable backend
+// returns the service's UNAVAILABLE state rather than fabricated panels.
+app.MapGet("/quest-hyperledger/state", async (IQuestHyperledgerQuantumService svc, CancellationToken ct) =>
+{
+    var state = await svc.GetStateAsync(ct);
+    return state.Available ? Results.Ok(state) : Results.Json(state, statusCode: 503);
+});
+app.MapGet("/quest-hyperledger/diagnostics", async (IQuestHyperledgerQuantumService svc, CancellationToken ct) =>
+{
+    var diag = await svc.GetDiagnosticsAsync(ct);
+    return diag is null ? Results.StatusCode(503) : Results.Ok(diag);
+});
+app.MapPost("/quest-hyperledger/convert", async (QuestConvertRequest req, IQuestHyperledgerQuantumService svc, CancellationToken ct) =>
+{
+    var quote = await svc.ConvertAsync(req.Amount, req.From, req.To, ct);
+    return quote is null ? Results.StatusCode(503) : Results.Ok(quote);
+});
+
 app.Run();
+
+internal sealed record QuestConvertRequest(decimal Amount, string From, string To);

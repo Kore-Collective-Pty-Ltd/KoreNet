@@ -24,3 +24,10 @@ public interface IRoleContextService
     event Action<UserRole>? RoleChanged;
     void SetRole(UserRole role);
 }
+
+public interface IQuestHyperledgerQuantumService
+{
+    Task<QuestHyperledgerState> GetStateAsync(CancellationToken cancellationToken = default);
+    Task<QuestDiagnostics?> GetDiagnosticsAsync(CancellationToken cancellationToken = default);
+    Task<QuestConversionQuote?> ConvertAsync(decimal amount, string from, string to, CancellationToken cancellationToken = default);
+}

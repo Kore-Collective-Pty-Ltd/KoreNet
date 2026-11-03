@@ -2600,6 +2600,16 @@ def create_app(
     # a governed BPM workflow and never invokes a runbook directly.
     app.include_router(autonomous_operator_router)
 
+    # QUEST Hyperledger Quantum — declared spec registry reads plus
+    # diagnostics; converter records quotes against the declared FX feed and
+    # settlement-slip generation persists an evidence artifact behind PNR
+    # preflight. Spec-unavailable fails closed (503), never fabricated.
+    from korenet_infrastructure.api.quest_hyperledger_router import (
+        router as quest_hyperledger_router,
+    )
+
+    app.include_router(quest_hyperledger_router)
+
     # Business Suite - mounts all eleven modules (BPM, Workspace, Intranet,
     # Neobank, Ticketing, HR, Accounting, Finance, Fleet, Driver, suite index)
     # under /api/v1/*. Only bpm_router used to be included because
