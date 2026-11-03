@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Complete KoreNet Blockchain Infrastructure Deployment
 Implements treasury module, repairs all blockchain services, sets up bank integrations,

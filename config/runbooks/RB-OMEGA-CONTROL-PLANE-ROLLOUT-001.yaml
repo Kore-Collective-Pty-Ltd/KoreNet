@@ -63,9 +63,3 @@ gitopsHandoff:
     - fresh parameter-bound approval envelope and exact promotion confirmation phrase
   changesLiveState: false
   grantsExecutionAuthority: false
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

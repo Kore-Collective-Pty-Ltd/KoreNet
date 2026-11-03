@@ -1,0 +1,1657 @@
+{
+  "continents": {
+    "OCEANIA": {
+      "Australia (AU)": {
+        "banks": 22
+      },
+      "American Samoa (AS)": {
+        "banks": 1
+      },
+      "Cook Islands (CK)": {
+        "banks": 5
+      },
+      "Fiji (FJ)": {
+        "banks": 5
+      },
+      "Micronesia (FM)": {
+        "banks": 1
+      },
+      "Guam (GU)": {
+        "banks": 2
+      },
+      "Kiribati (KI)": {
+        "banks": 1
+      },
+      "Marshall Islands (MH)": {
+        "banks": 3
+      },
+      "Northern Mariana Islands (MP)": {
+        "banks": 3
+      },
+      "New Caledonia (NC)": {
+        "banks": 5
+      },
+      "New Zealand (NZ)": {
+        "banks": 5
+      },
+      "French Polynesia (PF)": {
+        "banks": 5
+      },
+      "Papua New Guinea (PG)": {
+        "banks": 5
+      },
+      "Palau (PW)": {
+        "banks": 2
+      },
+      "Solomon Islands (SB)": {
+        "banks": 5
+      },
+      "Tonga (TO)": {
+        "banks": 5
+      },
+      "Tuvalu (TV)": {
+        "banks": 1
+      },
+      "Vanuatu (VU)": {
+        "banks": 5
+      },
+      "Samoa (WS)": {
+        "banks": 5
+      }
+    },
+    "AMERICAS": {
+      "Canada (CA)": {
+        "banks": 27
+      },
+      "United States (US)": {
+        "banks": 47
+      },
+      "Antigua and Barbuda (AG)": {
+        "banks": 10
+      },
+      "Anguilla (AI)": {
+        "banks": 2
+      },
+      "Argentina (AR)": {
+        "banks": 5
+      },
+      "Aruba (AW)": {
+        "banks": 5
+      },
+      "Barbados (BB)": {
+        "banks": 5
+      },
+      "Bermuda (BM)": {
+        "banks": 5
+      },
+      "Bolivia (BO)": {
+        "banks": 5
+      },
+      "Caribbean Netherlands (BQ)": {
+        "banks": 5
+      },
+      "Brazil (BR)": {
+        "banks": 5
+      },
+      "Bahamas (BS)": {
+        "banks": 5
+      },
+      "Belize (BZ)": {
+        "banks": 5
+      },
+      "Chile (CL)": {
+        "banks": 5
+      },
+      "Colombia (CO)": {
+        "banks": 5
+      },
+      "Costa Rica (CR)": {
+        "banks": 5
+      },
+      "Curacao (CW)": {
+        "banks": 5
+      },
+      "Dominica (DM)": {
+        "banks": 5
+      },
+      "Dominican Republic (DO)": {
+        "banks": 40
+      },
+      "Ecuador (EC)": {
+        "banks": 5
+      },
+      "Falkland Islands (FK)": {
+        "banks": 1
+      },
+      "Grenada (GD)": {
+        "banks": 5
+      },
+      "French Guiana (GF)": {
+        "banks": 1
+      },
+      "Guadeloupe (GP)": {
+        "banks": 4
+      },
+      "Guatemala (GT)": {
+        "banks": 5
+      },
+      "Guyana (GY)": {
+        "banks": 5
+      },
+      "Honduras (HN)": {
+        "banks": 5
+      },
+      "Haiti (HT)": {
+        "banks": 5
+      },
+      "Jamaica (JM)": {
+        "banks": 5
+      },
+      "Saint Kitts and Nevis (KN)": {
+        "banks": 5
+      },
+      "Cayman Islands (KY)": {
+        "banks": 5
+      },
+      "Saint Lucia (LC)": {
+        "banks": 5
+      },
+      "Martinique (MQ)": {
+        "banks": 5
+      },
+      "Montserrat (MS)": {
+        "banks": 1
+      },
+      "Mexico (MX)": {
+        "banks": 20
+      },
+      "Nicaragua (NI)": {
+        "banks": 5
+      },
+      "Panama (PA)": {
+        "banks": 5
+      },
+      "Peru (PE)": {
+        "banks": 5
+      },
+      "Puerto Rico (PR)": {
+        "banks": 5
+      },
+      "Paraguay (PY)": {
+        "banks": 5
+      },
+      "Suriname (SR)": {
+        "banks": 5
+      },
+      "El Salvador (SV)": {
+        "banks": 5
+      },
+      "Sint Maarten (SX)": {
+        "banks": 5
+      },
+      "Turks and Caicos Islands (TC)": {
+        "banks": 5
+      },
+      "Trinidad and Tobago (TT)": {
+        "banks": 5
+      },
+      "Uruguay (UY)": {
+        "banks": 5
+      },
+      "Saint Vincent and the Grenadines (VC)": {
+        "banks": 5
+      },
+      "Venezuela (VE)": {
+        "banks": 5
+      },
+      "British Virgin Islands (VG)": {
+        "banks": 10
+      },
+      "US Virgin Islands (VI)": {
+        "banks": 2
+      }
+    },
+    "EUROPE": {
+      "United Kingdom (GB)": {
+        "banks": 31
+      },
+      "Netherlands (NL)": {
+        "banks": 18
+      },
+      "Andorra (AD)": {
+        "banks": 5
+      },
+      "Albania (AL)": {
+        "banks": 5
+      },
+      "Austria (AT)": {
+        "banks": 15
+      },
+      "Bosnia and Herzegovina (BA)": {
+        "banks": 5
+      },
+      "Belgium (BE)": {
+        "banks": 15
+      },
+      "Bulgaria (BG)": {
+        "banks": 5
+      },
+      "Belarus (BY)": {
+        "banks": 5
+      },
+      "Switzerland (CH)": {
+        "banks": 20
+      },
+      "Cyprus (CY)": {
+        "banks": 5
+      },
+      "Czechia (CZ)": {
+        "banks": 5
+      },
+      "Germany (DE)": {
+        "banks": 20
+      },
+      "Denmark (DK)": {
+        "banks": 5
+      },
+      "Estonia (EE)": {
+        "banks": 5
+      },
+      "Spain (ES)": {
+        "banks": 20
+      },
+      "Finland (FI)": {
+        "banks": 5
+      },
+      "Faroe Islands (FO)": {
+        "banks": 5
+      },
+      "France (FR)": {
+        "banks": 20
+      },
+      "Guernsey (GG)": {
+        "banks": 5
+      },
+      "Gibraltar (GI)": {
+        "banks": 5
+      },
+      "Greece (GR)": {
+        "banks": 5
+      },
+      "Croatia (HR)": {
+        "banks": 5
+      },
+      "Hungary (HU)": {
+        "banks": 5
+      },
+      "Ireland (IE)": {
+        "banks": 15
+      },
+      "Isle of Man (IM)": {
+        "banks": 5
+      },
+      "Iceland (IS)": {
+        "banks": 5
+      },
+      "Italy (IT)": {
+        "banks": 20
+      },
+      "Jersey (JE)": {
+        "banks": 5
+      },
+      "Liechtenstein (LI)": {
+        "banks": 10
+      },
+      "Lithuania (LT)": {
+        "banks": 5
+      },
+      "Luxembourg (LU)": {
+        "banks": 15
+      },
+      "Latvia (LV)": {
+        "banks": 5
+      },
+      "Monaco (MC)": {
+        "banks": 5
+      },
+      "Moldova (MD)": {
+        "banks": 5
+      },
+      "Montenegro (ME)": {
+        "banks": 5
+      },
+      "North Macedonia (MK)": {
+        "banks": 5
+      },
+      "Malta (MT)": {
+        "banks": 5
+      },
+      "Norway (NO)": {
+        "banks": 5
+      },
+      "Poland (PL)": {
+        "banks": 15
+      },
+      "Portugal (PT)": {
+        "banks": 5
+      },
+      "Romania (RO)": {
+        "banks": 5
+      },
+      "Serbia (RS)": {
+        "banks": 5
+      },
+      "Sweden (SE)": {
+        "banks": 5
+      },
+      "Slovenia (SI)": {
+        "banks": 5
+      },
+      "Slovakia (SK)": {
+        "banks": 5
+      },
+      "San Marino (SM)": {
+        "banks": 5
+      },
+      "Ukraine (UA)": {
+        "banks": 5
+      },
+      "Vatican City (VA)": {
+        "banks": 3
+      },
+      "Kosovo (XK)": {
+        "banks": 5
+      }
+    },
+    "AFRICA": {
+      "Uganda (UG)": {
+        "banks": 36
+      },
+      "South Africa (ZA)": {
+        "banks": 42
+      },
+      "Botswana (BW)": {
+        "banks": 18
+      },
+      "Democratic Republic of the Congo (CD)": {
+        "banks": 11
+      },
+      "Lesotho (LS)": {
+        "banks": 11
+      },
+      "Namibia (NA)": {
+        "banks": 17
+      },
+      "Eswatini (SZ)": {
+        "banks": 11
+      },
+      "Angola (AO)": {
+        "banks": 5
+      },
+      "Burkina Faso (BF)": {
+        "banks": 5
+      },
+      "Burundi (BI)": {
+        "banks": 5
+      },
+      "Benin (BJ)": {
+        "banks": 5
+      },
+      "Central African Republic (CF)": {
+        "banks": 5
+      },
+      "Congo (CG)": {
+        "banks": 5
+      },
+      "Ivory Coast (CI)": {
+        "banks": 5
+      },
+      "Cameroon (CM)": {
+        "banks": 5
+      },
+      "Cabo Verde (CV)": {
+        "banks": 5
+      },
+      "Djibouti (DJ)": {
+        "banks": 5
+      },
+      "Algeria (DZ)": {
+        "banks": 5
+      },
+      "Egypt (EG)": {
+        "banks": 5
+      },
+      "Eritrea (ER)": {
+        "banks": 3
+      },
+      "Ethiopia (ET)": {
+        "banks": 5
+      },
+      "Gabon (GA)": {
+        "banks": 5
+      },
+      "Ghana (GH)": {
+        "banks": 5
+      },
+      "Guinea (GN)": {
+        "banks": 5
+      },
+      "Equatorial Guinea (GQ)": {
+        "banks": 5
+      },
+      "Guinea-Bissau (GW)": {
+        "banks": 5
+      },
+      "Kenya (KE)": {
+        "banks": 5
+      },
+      "Comoros (KM)": {
+        "banks": 5
+      },
+      "Liberia (LR)": {
+        "banks": 5
+      },
+      "Libya (LY)": {
+        "banks": 5
+      },
+      "Morocco (MA)": {
+        "banks": 5
+      },
+      "Madagascar (MG)": {
+        "banks": 5
+      },
+      "Mali (ML)": {
+        "banks": 5
+      },
+      "Mauritania (MR)": {
+        "banks": 5
+      },
+      "Mauritius (MU)": {
+        "banks": 5
+      },
+      "Malawi (MW)": {
+        "banks": 5
+      },
+      "Mozambique (MZ)": {
+        "banks": 5
+      },
+      "Niger (NE)": {
+        "banks": 5
+      },
+      "Nigeria (NG)": {
+        "banks": 5
+      },
+      "Rwanda (RW)": {
+        "banks": 5
+      },
+      "Seychelles (SC)": {
+        "banks": 5
+      },
+      "Sierra Leone (SL)": {
+        "banks": 5
+      },
+      "Senegal (SN)": {
+        "banks": 5
+      },
+      "Somalia (SO)": {
+        "banks": 5
+      },
+      "Sao Tome and Principe (ST)": {
+        "banks": 5
+      },
+      "Chad (TD)": {
+        "banks": 5
+      },
+      "Togo (TG)": {
+        "banks": 5
+      },
+      "Tunisia (TN)": {
+        "banks": 5
+      },
+      "Tanzania (TZ)": {
+        "banks": 5
+      },
+      "Zambia (ZM)": {
+        "banks": 5
+      },
+      "Zimbabwe (ZW)": {
+        "banks": 15
+      }
+    },
+    "ASIA": {
+      "Philippines (PH)": {
+        "banks": 37
+      },
+      "Afghanistan (AF)": {
+        "banks": 5
+      },
+      "Bangladesh (BD)": {
+        "banks": 5
+      },
+      "China (CN)": {
+        "banks": 30
+      },
+      "Hong Kong (HK)": {
+        "banks": 20
+      },
+      "Indonesia (ID)": {
+        "banks": 25
+      },
+      "India (IN)": {
+        "banks": 5
+      },
+      "Japan (JP)": {
+        "banks": 5
+      },
+      "Kyrgyzstan (KG)": {
+        "banks": 5
+      },
+      "Cambodia (KH)": {
+        "banks": 5
+      },
+      "South Korea (KR)": {
+        "banks": 5
+      },
+      "Kazakhstan (KZ)": {
+        "banks": 5
+      },
+      "Laos (LA)": {
+        "banks": 5
+      },
+      "Sri Lanka (LK)": {
+        "banks": 15
+      },
+      "Myanmar (MM)": {
+        "banks": 5
+      },
+      "Mongolia (MN)": {
+        "banks": 5
+      },
+      "Macau (MO)": {
+        "banks": 5
+      },
+      "Maldives (MV)": {
+        "banks": 10
+      },
+      "Malaysia (MY)": {
+        "banks": 20
+      },
+      "Nepal (NP)": {
+        "banks": 5
+      },
+      "Pakistan (PK)": {
+        "banks": 5
+      },
+      "Singapore (SG)": {
+        "banks": 20
+      },
+      "Thailand (TH)": {
+        "banks": 5
+      },
+      "Tajikistan (TJ)": {
+        "banks": 5
+      },
+      "Timor-Leste (TL)": {
+        "banks": 5
+      },
+      "Turkmenistan (TM)": {
+        "banks": 5
+      },
+      "Taiwan (TW)": {
+        "banks": 5
+      },
+      "Uzbekistan (UZ)": {
+        "banks": 5
+      },
+      "Vietnam (VN)": {
+        "banks": 5
+      }
+    },
+    "MIDDLE_EAST": {
+      "United Arab Emirates (AE)": {
+        "banks": 25
+      },
+      "Bahrain (BH)": {
+        "banks": 15
+      },
+      "Israel (IL)": {
+        "banks": 5
+      },
+      "Iraq (IQ)": {
+        "banks": 5
+      },
+      "Jordan (JO)": {
+        "banks": 5
+      },
+      "Kuwait (KW)": {
+        "banks": 5
+      },
+      "Lebanon (LB)": {
+        "banks": 5
+      },
+      "Oman (OM)": {
+        "banks": 15
+      },
+      "Palestine (PS)": {
+        "banks": 5
+      },
+      "Qatar (QA)": {
+        "banks": 5
+      },
+      "Saudi Arabia (SA)": {
+        "banks": 5
+      },
+      "Turkiye (TR)": {
+        "banks": 5
+      },
+      "Yemen (YE)": {
+        "banks": 5
+      }
+    },
+    "OTHER": {
+      "Armenia (AM)": {
+        "banks": 5
+      },
+      "Azerbaijan (AZ)": {
+        "banks": 5
+      },
+      "Brunei (BN)": {
+        "banks": 5
+      },
+      "Bhutan (BT)": {
+        "banks": 5
+      },
+      "Georgia (GE)": {
+        "banks": 5
+      },
+      "Greenland (GL)": {
+        "banks": 2
+      },
+      "Gambia (GM)": {
+        "banks": 5
+      },
+      "PM (PM)": {
+        "banks": 1
+      },
+      "Reunion (RE)": {
+        "banks": 5
+      },
+      "Russia (RU)": {
+        "banks": 5
+      },
+      "SH (SH)": {
+        "banks": 1
+      },
+      "WF (WF)": {
+        "banks": 4
+      },
+      "YT (YT)": {
+        "banks": 1
+      }
+    },
+    "CREDIT_UNIONS": {
+      "CREDIT_UNIONS (CREDIT_UNIONS)": {
+        "banks": 60
+      }
+    }
+  },
+  "sources": [
+    {
+      "country": "AU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_100423\\AU"
+    },
+    {
+      "country": "CA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_100423\\CA"
+    },
+    {
+      "country": "GB",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_100423\\GB"
+    },
+    {
+      "country": "NL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_100423\\NL"
+    },
+    {
+      "country": "UG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_100423\\UG"
+    },
+    {
+      "country": "US",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_100423\\US"
+    },
+    {
+      "country": "ZA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_100423\\ZA"
+    },
+    {
+      "country": "BW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_104002\\BW"
+    },
+    {
+      "country": "CD",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_104002\\CD"
+    },
+    {
+      "country": "LS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_104002\\LS"
+    },
+    {
+      "country": "NA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_104002\\NA"
+    },
+    {
+      "country": "SZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_104002\\SZ"
+    },
+    {
+      "country": "PH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_20261030_144359\\PH"
+    },
+    {
+      "country": "AD",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AD"
+    },
+    {
+      "country": "AE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AE"
+    },
+    {
+      "country": "AF",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AF"
+    },
+    {
+      "country": "AG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AG"
+    },
+    {
+      "country": "AI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AI"
+    },
+    {
+      "country": "AL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AL"
+    },
+    {
+      "country": "AM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AM"
+    },
+    {
+      "country": "AO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AO"
+    },
+    {
+      "country": "AR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AR"
+    },
+    {
+      "country": "AS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AS"
+    },
+    {
+      "country": "AT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AT"
+    },
+    {
+      "country": "AU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AU"
+    },
+    {
+      "country": "AW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AW"
+    },
+    {
+      "country": "AZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\AZ"
+    },
+    {
+      "country": "BA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BA"
+    },
+    {
+      "country": "BB",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BB"
+    },
+    {
+      "country": "BD",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BD"
+    },
+    {
+      "country": "BE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BE"
+    },
+    {
+      "country": "BF",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BF"
+    },
+    {
+      "country": "BG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BG"
+    },
+    {
+      "country": "BH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BH"
+    },
+    {
+      "country": "BI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BI"
+    },
+    {
+      "country": "BJ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BJ"
+    },
+    {
+      "country": "BM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BM"
+    },
+    {
+      "country": "BN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BN"
+    },
+    {
+      "country": "BO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BO"
+    },
+    {
+      "country": "BQ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BQ"
+    },
+    {
+      "country": "BR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BR"
+    },
+    {
+      "country": "BS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BS"
+    },
+    {
+      "country": "BT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BT"
+    },
+    {
+      "country": "BW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BW"
+    },
+    {
+      "country": "BY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BY"
+    },
+    {
+      "country": "BZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\BZ"
+    },
+    {
+      "country": "CA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CA"
+    },
+    {
+      "country": "CD",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CD"
+    },
+    {
+      "country": "CF",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CF"
+    },
+    {
+      "country": "CG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CG"
+    },
+    {
+      "country": "CH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CH"
+    },
+    {
+      "country": "CI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CI"
+    },
+    {
+      "country": "CK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CK"
+    },
+    {
+      "country": "CL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CL"
+    },
+    {
+      "country": "CM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CM"
+    },
+    {
+      "country": "CN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CN"
+    },
+    {
+      "country": "CO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CO"
+    },
+    {
+      "country": "CR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CR"
+    },
+    {
+      "country": "CREDIT_UNIONS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CREDIT_UNIONS"
+    },
+    {
+      "country": "CV",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CV"
+    },
+    {
+      "country": "CW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CW"
+    },
+    {
+      "country": "CY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CY"
+    },
+    {
+      "country": "CZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\CZ"
+    },
+    {
+      "country": "DE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\DE"
+    },
+    {
+      "country": "DJ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\DJ"
+    },
+    {
+      "country": "DK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\DK"
+    },
+    {
+      "country": "DM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\DM"
+    },
+    {
+      "country": "DO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\DO"
+    },
+    {
+      "country": "DZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\DZ"
+    },
+    {
+      "country": "EC",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\EC"
+    },
+    {
+      "country": "EE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\EE"
+    },
+    {
+      "country": "EG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\EG"
+    },
+    {
+      "country": "ER",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ER"
+    },
+    {
+      "country": "ES",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ES"
+    },
+    {
+      "country": "ET",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ET"
+    },
+    {
+      "country": "FI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\FI"
+    },
+    {
+      "country": "FJ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\FJ"
+    },
+    {
+      "country": "FK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\FK"
+    },
+    {
+      "country": "FM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\FM"
+    },
+    {
+      "country": "FO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\FO"
+    },
+    {
+      "country": "FR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\FR"
+    },
+    {
+      "country": "GA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GA"
+    },
+    {
+      "country": "GB",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GB"
+    },
+    {
+      "country": "GD",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GD"
+    },
+    {
+      "country": "GE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GE"
+    },
+    {
+      "country": "GF",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GF"
+    },
+    {
+      "country": "GG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GG"
+    },
+    {
+      "country": "GH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GH"
+    },
+    {
+      "country": "GI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GI"
+    },
+    {
+      "country": "GL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GL"
+    },
+    {
+      "country": "GM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GM"
+    },
+    {
+      "country": "GN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GN"
+    },
+    {
+      "country": "GP",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GP"
+    },
+    {
+      "country": "GQ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GQ"
+    },
+    {
+      "country": "GR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GR"
+    },
+    {
+      "country": "GT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GT"
+    },
+    {
+      "country": "GU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GU"
+    },
+    {
+      "country": "GW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GW"
+    },
+    {
+      "country": "GY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\GY"
+    },
+    {
+      "country": "HK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\HK"
+    },
+    {
+      "country": "HN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\HN"
+    },
+    {
+      "country": "HR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\HR"
+    },
+    {
+      "country": "HT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\HT"
+    },
+    {
+      "country": "HU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\HU"
+    },
+    {
+      "country": "ID",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ID"
+    },
+    {
+      "country": "IE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\IE"
+    },
+    {
+      "country": "IL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\IL"
+    },
+    {
+      "country": "IM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\IM"
+    },
+    {
+      "country": "IN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\IN"
+    },
+    {
+      "country": "IQ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\IQ"
+    },
+    {
+      "country": "IS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\IS"
+    },
+    {
+      "country": "IT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\IT"
+    },
+    {
+      "country": "JE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\JE"
+    },
+    {
+      "country": "JM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\JM"
+    },
+    {
+      "country": "JO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\JO"
+    },
+    {
+      "country": "JP",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\JP"
+    },
+    {
+      "country": "KE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KE"
+    },
+    {
+      "country": "KG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KG"
+    },
+    {
+      "country": "KH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KH"
+    },
+    {
+      "country": "KI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KI"
+    },
+    {
+      "country": "KM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KM"
+    },
+    {
+      "country": "KN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KN"
+    },
+    {
+      "country": "KR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KR"
+    },
+    {
+      "country": "KW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KW"
+    },
+    {
+      "country": "KY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KY"
+    },
+    {
+      "country": "KZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\KZ"
+    },
+    {
+      "country": "LA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LA"
+    },
+    {
+      "country": "LB",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LB"
+    },
+    {
+      "country": "LC",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LC"
+    },
+    {
+      "country": "LI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LI"
+    },
+    {
+      "country": "LK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LK"
+    },
+    {
+      "country": "LR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LR"
+    },
+    {
+      "country": "LS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LS"
+    },
+    {
+      "country": "LT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LT"
+    },
+    {
+      "country": "LU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LU"
+    },
+    {
+      "country": "LV",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LV"
+    },
+    {
+      "country": "LY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\LY"
+    },
+    {
+      "country": "MA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MA"
+    },
+    {
+      "country": "MC",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MC"
+    },
+    {
+      "country": "MD",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MD"
+    },
+    {
+      "country": "ME",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ME"
+    },
+    {
+      "country": "MG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MG"
+    },
+    {
+      "country": "MH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MH"
+    },
+    {
+      "country": "MK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MK"
+    },
+    {
+      "country": "ML",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ML"
+    },
+    {
+      "country": "MM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MM"
+    },
+    {
+      "country": "MN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MN"
+    },
+    {
+      "country": "MO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MO"
+    },
+    {
+      "country": "MP",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MP"
+    },
+    {
+      "country": "MQ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MQ"
+    },
+    {
+      "country": "MR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MR"
+    },
+    {
+      "country": "MS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MS"
+    },
+    {
+      "country": "MT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MT"
+    },
+    {
+      "country": "MU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MU"
+    },
+    {
+      "country": "MV",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MV"
+    },
+    {
+      "country": "MW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MW"
+    },
+    {
+      "country": "MX",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MX"
+    },
+    {
+      "country": "MY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MY"
+    },
+    {
+      "country": "MZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\MZ"
+    },
+    {
+      "country": "NA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NA"
+    },
+    {
+      "country": "NC",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NC"
+    },
+    {
+      "country": "NE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NE"
+    },
+    {
+      "country": "NG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NG"
+    },
+    {
+      "country": "NI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NI"
+    },
+    {
+      "country": "NL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NL"
+    },
+    {
+      "country": "NO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NO"
+    },
+    {
+      "country": "NP",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NP"
+    },
+    {
+      "country": "NZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\NZ"
+    },
+    {
+      "country": "OM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\OM"
+    },
+    {
+      "country": "PA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PA"
+    },
+    {
+      "country": "PE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PE"
+    },
+    {
+      "country": "PF",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PF"
+    },
+    {
+      "country": "PG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PG"
+    },
+    {
+      "country": "PH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PH"
+    },
+    {
+      "country": "PK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PK"
+    },
+    {
+      "country": "PL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PL"
+    },
+    {
+      "country": "PM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PM"
+    },
+    {
+      "country": "PR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PR"
+    },
+    {
+      "country": "PS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PS"
+    },
+    {
+      "country": "PT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PT"
+    },
+    {
+      "country": "PW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PW"
+    },
+    {
+      "country": "PY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\PY"
+    },
+    {
+      "country": "QA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\QA"
+    },
+    {
+      "country": "RE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\RE"
+    },
+    {
+      "country": "RO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\RO"
+    },
+    {
+      "country": "RS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\RS"
+    },
+    {
+      "country": "RU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\RU"
+    },
+    {
+      "country": "RW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\RW"
+    },
+    {
+      "country": "SA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SA"
+    },
+    {
+      "country": "SB",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SB"
+    },
+    {
+      "country": "SC",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SC"
+    },
+    {
+      "country": "SE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SE"
+    },
+    {
+      "country": "SG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SG"
+    },
+    {
+      "country": "SH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SH"
+    },
+    {
+      "country": "SI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SI"
+    },
+    {
+      "country": "SK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SK"
+    },
+    {
+      "country": "SL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SL"
+    },
+    {
+      "country": "SM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SM"
+    },
+    {
+      "country": "SN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SN"
+    },
+    {
+      "country": "SO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SO"
+    },
+    {
+      "country": "SR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SR"
+    },
+    {
+      "country": "ST",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ST"
+    },
+    {
+      "country": "SV",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SV"
+    },
+    {
+      "country": "SX",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SX"
+    },
+    {
+      "country": "SZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\SZ"
+    },
+    {
+      "country": "TC",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TC"
+    },
+    {
+      "country": "TD",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TD"
+    },
+    {
+      "country": "TG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TG"
+    },
+    {
+      "country": "TH",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TH"
+    },
+    {
+      "country": "TJ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TJ"
+    },
+    {
+      "country": "TL",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TL"
+    },
+    {
+      "country": "TM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TM"
+    },
+    {
+      "country": "TN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TN"
+    },
+    {
+      "country": "TO",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TO"
+    },
+    {
+      "country": "TR",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TR"
+    },
+    {
+      "country": "TT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TT"
+    },
+    {
+      "country": "TV",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TV"
+    },
+    {
+      "country": "TW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TW"
+    },
+    {
+      "country": "TZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\TZ"
+    },
+    {
+      "country": "UA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\UA"
+    },
+    {
+      "country": "UG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\UG"
+    },
+    {
+      "country": "US",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\US"
+    },
+    {
+      "country": "UY",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\UY"
+    },
+    {
+      "country": "UZ",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\UZ"
+    },
+    {
+      "country": "VA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\VA"
+    },
+    {
+      "country": "VC",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\VC"
+    },
+    {
+      "country": "VE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\VE"
+    },
+    {
+      "country": "VG",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\VG"
+    },
+    {
+      "country": "VI",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\VI"
+    },
+    {
+      "country": "VN",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\VN"
+    },
+    {
+      "country": "VU",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\VU"
+    },
+    {
+      "country": "WF",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\WF"
+    },
+    {
+      "country": "WS",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\WS"
+    },
+    {
+      "country": "XK",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\XK"
+    },
+    {
+      "country": "YE",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\YE"
+    },
+    {
+      "country": "YT",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\YT"
+    },
+    {
+      "country": "ZA",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ZA"
+    },
+    {
+      "country": "ZM",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ZM"
+    },
+    {
+      "country": "ZW",
+      "from": "C:\\Code\\KoreNetFinal\\KoreNet\\bank_edge_docs_global_20261030_151733\\ZW"
+    }
+  ],
+  "total_banks": 1728
+}

@@ -361,7 +361,9 @@ def test_error_event_prohibited_field_rejected(cfg):
 
 
 def test_error_event_nested_prohibited_field_rejected(cfg):
-    v = cfg.validate_error_event(_valid_error(context={"details": {"cvv": "123"}}))
+    v = cfg.validate_error_event(
+        _valid_error(context={"details": {"cvv": "123"}})
+    )
     assert not v.valid
     assert "PROHIBITED_FIELD:context.details.cvv" in v.violations
 

@@ -1,0 +1,13 @@
+{
+  "certificateHash": "CERT-1C3C9022C8964A2E",
+  "settlementTransactionId": "KESF-20260113151918-96252c81-b714-46e1-be58-d6c3d2ee364e",
+  "releaseId": "REL-20260113151918-6FDD6BCC",
+  "complianceCertificateNumber": "CC-20260113151918-0f78260d-336f-49f5-a4a9-69d271114685",
+  "primaryPID": "PID-P-0C49DC260AE7",
+  "secondaryPID": "PID-S-4405B6F5BAB3",
+  "verificationHash": "79f273d6bfbbcdc4c1379317be8e28d30e750b8db7eabd92746199dd79715d4f",
+  "escrowContractAddress": "0x3afdaf2e16f044db96a711186e40c634",
+  "blockchainAnchorHash": "0xaafb39f29cd4c90e66a336e5ced3dc72b9bc6d2fa22c03d67cf851c26fbe64f9",
+  "treasuryAuthCode": "TREAS-AUTH-CBECE594",
+  "gpiTrackerId": "GPI-727FE2302206"
+}

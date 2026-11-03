@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Grpc.Core;
 using Grpc.Net.Client;
 using KoreNet.AzureSql.Grpc;
 
@@ -40,6 +41,11 @@ var root = doc.RootElement;
 
 using var channel = GrpcChannel.ForAddress(endpoint);
 var client = new OmegaCertificationService.OmegaCertificationServiceClient(channel);
+
+var token = Environment.GetEnvironmentVariable("OMEGA_GRPC_TOKEN");
+var headers = string.IsNullOrWhiteSpace(token)
+    ? null
+    : new Metadata { { "x-omega-cert-token", token } };
 var failures = 0;
 string Str(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
 
@@ -64,7 +70,7 @@ if (root.TryGetProperty("evidence", out var evidence))
         };
         try
         {
-            await client.SubmitOmegaEvidenceAsync(req);
+            await client.SubmitOmegaEvidenceAsync(req, headers);
             Console.WriteLine($"evidence {req.CapabilityId}/{req.Dimension}: ok");
         }
         catch (Exception ex)
@@ -91,7 +97,7 @@ if (root.TryGetProperty("assessments", out var assessments))
         };
         try
         {
-            await client.RecordOmegaAssessmentAsync(req);
+            await client.RecordOmegaAssessmentAsync(req, headers);
             Console.WriteLine($"assess {req.CapabilityId}/{req.Dimension} {req.Outcome}: ok");
         }
         catch (Exception ex)
@@ -113,7 +119,7 @@ if (root.TryGetProperty("evaluate", out var eval))
                 CapabilityId = id.GetString() ?? "",
                 EvaluatedBy = "omega-evidence-client",
                 CorrelationId = $"eval-{Guid.NewGuid():N}",
-            });
+            }, headers);
             Console.WriteLine($"eval {id.GetString()}: {r.DerivedStatus} dims={r.DimensionsPassing}/16 gates={r.GatesPassing}/8");
         }
         catch (Exception ex)
@@ -143,7 +149,7 @@ if (root.TryGetProperty("mqsga", out var mqsga))
                 Auditor = auditor,
                 Scope = scope,
                 CorrelationId = $"mq-{Guid.NewGuid():N}",
-            });
+            }, headers);
             engagementId = eng.EngagementId;
         }
         catch (Exception ex)
@@ -164,7 +170,7 @@ if (root.TryGetProperty("mqsga", out var mqsga))
                     Outcome = "VERIFIED",
                     ReviewerSha256 = reviewerSha,
                     CorrelationId = $"mr-{Guid.NewGuid():N}",
-                });
+                }, headers);
             }
             catch (Exception ex)
             {
@@ -179,7 +185,7 @@ if (root.TryGetProperty("mqsga", out var mqsga))
             {
                 EngagementId = engagementId,
                 CorrelationId = $"mc-{Guid.NewGuid():N}",
-            });
+            }, headers);
             Console.WriteLine($"mqsga {capId}: {att.Verdict} c16={att.C16Recorded} sig={att.Signature?[..16]}");
         }
         catch (Exception ex)
@@ -205,7 +211,7 @@ if (root.TryGetProperty("decisions", out var decisions))
         };
         try
         {
-            var r = await client.RecordOmegaDecisionAsync(req);
+            var r = await client.RecordOmegaDecisionAsync(req, headers);
             Console.WriteLine($"decision {req.CapabilityId} {req.Decision}: ok={r.Success} seal={r.SealPk} {r.Message}");
         }
         catch (Exception ex)

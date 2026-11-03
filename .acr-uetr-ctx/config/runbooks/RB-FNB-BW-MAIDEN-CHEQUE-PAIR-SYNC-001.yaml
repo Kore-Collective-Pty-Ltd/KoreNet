@@ -1,0 +1,66 @@
+runbookId: RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001
+version: "1.0.0"
+status: ACTIVE
+title: FNB BW Maiden Cheque Account Pair Repair and Sync
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001"
+summary: >
+  Completes the half-finished onboarding of BW Maiden's FNB cheque account.
+  The account is currently paired to a locked, XXX-currency placeholder vault
+  created on 2026-09-03, and has no linked_bank_accounts row at all. This
+  repoints the pairing at the existing ZAR vault owned by bw-maiden and creates
+  the missing link row. No balance is read, written, or moved.
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  atomic: true
+  fixedScope: true
+target:
+  vaultId: FNB-ZAR-VAULT-BW-MAIDEN-631431
+  accountNumber: "63143136273"
+  accountHolder: BW Maiden
+  accountKind: CHEQUE
+  bankName: First National Bank
+  swiftCode: FIRNZAJJ
+  currency: ZAR
+  jurisdiction: SARB
+  routingNumber: ""
+  iban: ""
+supersedes:
+  # Placeholder pairing this runbook retires. Refuses to run if the account is
+  # paired to any vault other than this one, so a real pairing is never clobbered.
+  placeholderVaultId: VAULT-FNB-KORE-ENT-F4562EB3-98FD
+  placeholderExpectedCurrency: XXX
+  placeholderExpectedIsLocked: true
+  placeholderExpectedBalance: 0
+  disposition: DEACTIVATED_NOT_DELETED
+persistence:
+  transactionTables:
+    - public.BankAccountPairings
+    - public.linked_bank_accounts
+  availableBalance: 0
+  pendingBalance: 0
+  isReconciled: false
+  ledgerSyncEnabled: true
+  stpEnabled: false
+  autoApproval: false
+  escrowEnabled: false
+implementation:
+  executionPath: fixed-scope-atomic-postgres
+  scriptPath: Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC
+acceptance:
+  - target vault exists, is unlocked, and is ZAR
+  - the only conflicting pairing is the pinned placeholder vault
+  - the placeholder vault is locked, XXX currency, and zero balance
+  - placeholder pairing is deactivated, never deleted
+  - both records commit in one PostgreSQL transaction
+  - post-write readback matches account ending 6273 and FIRNZAJJ
+  - no balance, vault, nostro, payment, or settlement value is mutated

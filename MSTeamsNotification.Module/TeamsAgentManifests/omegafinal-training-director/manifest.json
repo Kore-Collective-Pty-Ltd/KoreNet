@@ -1,8 +1,8 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "90014.0.0",
-  "id": "8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb",
+  "version": "90.0.0",
+  "id": "3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -14,8 +14,8 @@
     "full": "OMEGAFINAL Training Director - KoreNet Sovereign Fleet"
   },
   "description": {
-    "short": "KoreNet fleet agent - OMEGAFINAL Training Director",
-    "full": "Curriculum assignment, training-gap analysis, agent competency matrix, recertification scheduling, module version tracking, assessment generation and certification-evidence coordination across the fleet."
+    "short": "KoreNet fleet agent  -  OMEGAFINAL Training Director",
+    "full": "KoreNet fleet agent OMEGAFINAL Training Director. Integrated with EventBus, Microsoft Graph, Fabric gateway, and the full KoreNet agent fleet."
   },
   "icons": {
     "color": "color.png",
@@ -24,7 +24,7 @@
   "accentColor": "#00695C",
   "bots": [
     {
-      "botId": "8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb",
+      "botId": "3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
       "scopes": [
         "team",
         "personal",
@@ -42,11 +42,7 @@
           "commands": [
             {
               "title": "status",
-              "description": "Get agent status overview"
-            },
-            {
-              "title": "route",
-              "description": "Route task to specialist fleet agent"
+              "description": "Get agent status"
             },
             {
               "title": "help",
@@ -57,121 +53,9 @@
       ]
     }
   ],
-  "staticTabs": [
-    {
-      "entityId": "payments-dashboard",
-      "name": "Payments Dashboard",
-      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "koreops-dashboard",
-      "name": "KoreOps",
-      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "eventbus-dashboard",
-      "name": "EventBus",
-      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "admin-portal",
-      "name": "Admin Portal",
-      "contentUrl": "https://admin.korenet.cloud",
-      "websiteUrl": "https://admin.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "platform-operator-portal",
-      "name": "Platform Admin",
-      "contentUrl": "https://admin.korenet.cloud/platform-operator",
-      "websiteUrl": "https://admin.korenet.cloud/platform-operator",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "customer-portal",
-      "name": "Portal",
-      "contentUrl": "https://portal.korenet.cloud",
-      "websiteUrl": "https://portal.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "ncd-portal",
-      "name": "NCD Portal",
-      "contentUrl": "https://ncd.korenet.cloud",
-      "websiteUrl": "https://ncd.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "crm-portal",
-      "name": "CRM",
-      "contentUrl": "https://crm.korenet.cloud",
-      "websiteUrl": "https://crm.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "cards-dashboard",
-      "name": "Cards",
-      "contentUrl": "https://api.korenet.cloud/cards-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/cards-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "overdrafts-dashboard",
-      "name": "Overdrafts",
-      "contentUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "banking-dashboard",
-      "name": "Banking",
-      "contentUrl": "https://banking.korenet.cloud",
-      "websiteUrl": "https://banking.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    }
-  ],
   "webApplicationInfo": {
-    "id": "8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb",
-    "resource": "api://teams-bot.korenet.cloud/8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb"
+    "id": "3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
+    "resource": "api://teams-bot.korenet.cloud/3f2137cf-8ea1-4bb6-a18f-834e54ab2c99"
   },
   "permissions": [
     "identity",
@@ -190,27 +74,12 @@
     "api.githubcopilot.com",
     "copilotstudio.microsoft.com",
     "*.windows.net",
-    "eventhubs.azure.net",
-    "token.botframework.com"
-  ],
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
+    "eventhubs.azure.net"
   ],
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb",
+        "id": "da-3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
         "file": "declarative-agent-manifest.json"
       }
     ]

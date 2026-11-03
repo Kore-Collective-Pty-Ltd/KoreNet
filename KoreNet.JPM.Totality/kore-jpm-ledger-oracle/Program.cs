@@ -6,7 +6,6 @@ using KoreNet.JPM.LedgerOracle.Services;
 using KoreNet.JPM.LedgerOracle.Data;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,16 +54,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 var connectionString = builder.Configuration.GetConnectionString("LedgerDb")
-    ?? KoreDb.ResolveConnectionString(builder.Configuration, "LedgerDb")
     ?? throw new InvalidOperationException(
-        "ConnectionStrings:LedgerDb (or KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) must be set to Azure SQL Database (managed: *.database.windows.net).");
-if (!connectionString.Contains(".database.windows.net", StringComparison.OrdinalIgnoreCase))
-{
+        "ConnectionStrings:LedgerDb must be set to Azure Database for PostgreSQL (managed: *.postgres.database.azure.com).");
+if (!connectionString.Contains(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase))
     throw new InvalidOperationException(
-        "In-cluster/local database endpoints are forbidden; use Azure SQL Database (managed).");
-}
+        "In-cluster/local Postgres is forbidden; use Azure Database for PostgreSQL (managed).");
 builder.Services.AddDbContext<LedgerDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration));
+    options.UseNpgsql(connectionString));
 
 var redisConnection = builder.Configuration["Redis:ConnectionString"]
     ?? builder.Configuration.GetConnectionString("Redis")

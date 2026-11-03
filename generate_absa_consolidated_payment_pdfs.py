@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Generate consolidated PDFs for ABSA payments with MT103, OTT, and PACS.008
 Handles both 30M and 133M ZAR transfers to Marjorie Bingham Attorneys

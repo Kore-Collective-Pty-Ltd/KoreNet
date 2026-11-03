@@ -26,7 +26,7 @@ const SERVERS = {
   github: 'Tools/mcp-github-server/dist/index.js',
   eventbus: 'Tools/mcp-eventbus-server/dist/index.js',
   'runbook-executor': 'Tools/runbook-executor/dist/index.js',
-  sql: 'Tools/mcp-sql-server/dist/index.js',
+  postgres: 'Tools/mcp-postgres-server/dist/index.js',
   'fabric-proxy': 'Tools/mcp-fabric-proxy-server/dist/index.js',
   'foundry-toolkit': 'Tools/mcp-foundry-toolkit-server/dist/index.js',
   redis: 'Tools/mcp-redis-server/dist/index.js',

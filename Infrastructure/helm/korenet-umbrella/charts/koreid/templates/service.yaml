@@ -7,7 +7,7 @@ spec:
   type: {{ .Values.service.type }}
   ports:
   - port: {{ .Values.service.http.port }}
-    targetPort: http
+    targetPort: {{ .Values.service.http.targetPort }}
     protocol: TCP
     name: http
   - port: {{ .Values.service.grpc.port }}

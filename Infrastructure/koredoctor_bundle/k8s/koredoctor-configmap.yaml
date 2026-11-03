@@ -12,7 +12,7 @@ data:
       korenet-secrets:
         servicebus-connection-string: "${SERVICEBUS_CONNECTION_STRING}"
         redis-connection-string: "${REDIS_CONNECTION_STRING}"
-        database-connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;User Id=${DB_USERNAME};Password=${DB_PASSWORD};Encrypt=True;Pooling=true;Minimum Pool Size=1;Maximum Pool Size=20;"
+        database-connection-string: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${DB_USERNAME};Password=${DB_PASSWORD};SSL Mode=Require;Pooling=true;Minimum Pool Size=1;Maximum Pool Size=20;"
     rwx_storage_class: "azurefile"
     bpu_endpoint: "http://bpu-livinci.korenet-prod.svc.cluster.local:8080"
     auto_convert_pvc_to_rwx: false

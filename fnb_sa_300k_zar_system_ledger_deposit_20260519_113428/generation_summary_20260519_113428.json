@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "output_directory": "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428",
+  "amount_zar": 300000.0,
+  "certificate_number": "KORE-LEDGER-FNB-300K-20260519_113428",
+  "verification_hash": "1F3F90BD710ADB9AC1864E0ED08BC215",
+  "files": [
+    "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428\\FNB_300K_ZAR_System_Ledger_20260519_113428.json",
+    "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428\\FNB_300K_ZAR_System_Ledger_20260519_113428.xml",
+    "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428\\FNB_Ledger_Deposit_Certificate_300K_ZAR_20260519_113428.txt",
+    "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428\\FNB_Ledger_Deposit_Instructions_300K_ZAR_20260519_113428.txt",
+    "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428\\README.txt"
+  ]
+}

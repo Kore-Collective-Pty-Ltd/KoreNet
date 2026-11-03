@@ -7,7 +7,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    targetPort: 80
 ingress:
   enabled: true
   className: nginx
@@ -47,6 +47,12 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: ENVIRONMENT
+    value: production
+  - name: PORT
+    value: '8000'
+  - name: KORENET_BASE_URL
+    value: https://api.korenet.cloud
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BLOCKCHAIN_MODE
@@ -243,7 +249,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8000
   initialDelaySeconds: 5
   periodSeconds: 5

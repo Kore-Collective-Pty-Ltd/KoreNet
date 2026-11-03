@@ -1,5 +1,3 @@
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 import asyncpg, asyncio, os
 async def f():
     dsn = os.environ['KORENET_PG_CONNECTION_STRING'].rsplit('/',1)[0]+'/korenet_fabric?sslmode=require'

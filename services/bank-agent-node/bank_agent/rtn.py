@@ -161,6 +161,7 @@ def build_early_ack_envelope(
     bank_bic: str,
     node_id: str,
     correlation_id: str,
+    provenance: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Signed early-ACK envelope for the escrow-release path.
 
@@ -173,6 +174,7 @@ def build_early_ack_envelope(
     envelope = build_evidence_envelope(
         event, CLASS_EARLY_ACK, basis,
         bank_key, bank_slug, bank_bic, node_id, correlation_id,
+        provenance=provenance,
     )
     envelope["messageType"] = "RTN_EARLY_ACK"
     envelope["earlyAck"] = True
@@ -196,6 +198,7 @@ def build_evidence_envelope(
     bank_bic: str,
     node_id: str,
     correlation_id: str,
+    provenance: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Typed evidence envelope for the universal-settlement callback.
 
@@ -203,6 +206,11 @@ def build_evidence_envelope(
     correlation identifiers USETLE needs: instructionId / endToEndId / uetr /
     koreId. The raw payload is NOT echoed — a sha256 digest proves the bytes
     without replicating potentially sensitive bank content.
+
+    ``provenance`` is the pairing-guard stamp. Absent or untrusted, the
+    envelope still carries bankId/bankBic as *routing* identity, but
+    ``issuance`` lands as INTERNAL_OBSERVATION — never BANK_DELEGATED — so
+    downstream cannot mistake an unpaired observation for bank-issued.
     """
     canon = event.get("canonical") if isinstance(event.get("canonical"), dict) else {}
     entry = event.get("entry") if isinstance(event.get("entry"), dict) else {}
@@ -243,6 +251,8 @@ def build_evidence_envelope(
         "upstreamDigest": "sha256:" + hashlib.sha256(raw_bytes).hexdigest(),
         "upstreamBytes": len(raw_bytes),
         "correlationId": correlation_id,
+        "provenance": provenance
+        or {"trusted": False, "issuance": "INTERNAL_OBSERVATION"},
     }
 
 

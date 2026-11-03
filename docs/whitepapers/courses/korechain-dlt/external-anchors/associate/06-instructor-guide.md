@@ -499,3 +499,4 @@ The following reference card summarises the sovereign constants and key facts th
 *This instructor guide is version-controlled by the Academy Registrar. The current version governs all active cohorts until superseded by a ratified replacement. Faculty are responsible for ensuring they hold the current version; accessing an outdated version during delivery or examination is a faculty infraction requiring documentation.*
 
 *Document classification: Faculty Only. Not for distribution to candidates. Retention: seven years from the date of the most recent cohort completion.*
+

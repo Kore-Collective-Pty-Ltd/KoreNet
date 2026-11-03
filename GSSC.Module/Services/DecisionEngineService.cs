@@ -1,6 +1,6 @@
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,7 +8,7 @@ namespace GSSC.Module.Services;
 
 public sealed class DecisionEngineService : IDecisionEngineService
 {
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ISRIComputationService _sri;
     private readonly IModeTransitionService _mode;
     private readonly IEvidencePacketService _evidence;
@@ -33,7 +33,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
     };
 
     public DecisionEngineService(
-        GSSCDbContext db,
+        FabricDbContext db,
         ISRIComputationService sri,
         IModeTransitionService mode,
         IEvidencePacketService evidence,
@@ -58,7 +58,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
 
         var windowStart = DateTime.UtcNow.AddMinutes(-15);
         var isSimulation = _simCtx.IsSimulation;
-        var recentSignals = await _db.SystemicSignals
+        var recentSignals = await _db.GsscSystemicSignals
             .Where(s => s.Timestamp >= windowStart && !s.Deduplicated && s.IsSimulation == isSimulation)
             .ToListAsync();
 
@@ -74,14 +74,14 @@ public sealed class DecisionEngineService : IDecisionEngineService
 
     public async Task<DecisionRecord?> GetDecisionAsync(string decisionId)
     {
-        var decision = await _db.SystemicDecisions
+        var decision = await _db.GsscSystemicDecisions
             .FirstOrDefaultAsync(d => d.DecisionId == decisionId);
         return decision is null ? null : MapToRecord(decision);
     }
 
     public async Task<List<DecisionRecord>> GetPendingDecisionsAsync()
     {
-        var decisions = await _db.SystemicDecisions
+        var decisions = await _db.GsscSystemicDecisions
             .Where(d => (d.Status == "PENDING" || d.Status == "POLICY_CHECK") && !d.IsSimulation)
             .OrderByDescending(d => d.CreatedAt)
             .ToListAsync();
@@ -90,7 +90,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
 
     public async Task<DecisionRecord> ApproveDecisionAsync(string decisionId)
     {
-        var decision = await _db.SystemicDecisions.FirstAsync(d => d.DecisionId == decisionId);
+        var decision = await _db.GsscSystemicDecisions.FirstAsync(d => d.DecisionId == decisionId);
         decision.Status = "APPROVED";
         decision.PolicyApproved = true;
         await _db.SaveChangesAsync();
@@ -99,7 +99,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
 
     public async Task<DecisionRecord> RejectDecisionAsync(string decisionId, string reason)
     {
-        var decision = await _db.SystemicDecisions.FirstAsync(d => d.DecisionId == decisionId);
+        var decision = await _db.GsscSystemicDecisions.FirstAsync(d => d.DecisionId == decisionId);
         decision.Status = "REJECTED";
         decision.Reasoning = $"{decision.Reasoning} | REJECTED: {reason}";
         await _db.SaveChangesAsync();
@@ -319,7 +319,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
             CreatedAt = DateTime.UtcNow
         };
 
-        _db.SystemicDecisions.Add(decision);
+        _db.GsscSystemicDecisions.Add(decision);
         await _db.SaveChangesAsync();
 
         _logger.LogWarning("GSSC Decision: {DecisionId} type={Type} loop={Loop} condition={Condition} status={Status}",

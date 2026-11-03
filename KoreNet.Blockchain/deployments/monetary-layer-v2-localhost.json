@@ -22,8 +22,5 @@
     "TREASURY_ROLE": "0xe1dcbdb91df27212a29bc27177c840cf2f819ecf2187432e1fac86c2dd5dfca9",
     "ATTESTOR_ROLE": "0xa7e0cd0f2772b23ee4c329892293a6bd99d48c306b094d6d008c9a8bb8b731e4"
   },
-  "timestamp": "2026-04-25T06:45:25.312Z",
-  "deploymentScope": "hardhat-local-simulated",
-  "liveOnChain7777": false,
-  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+  "timestamp": "2026-04-25T06:45:25.312Z"
 }

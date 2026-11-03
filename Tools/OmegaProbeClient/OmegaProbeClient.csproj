@@ -18,14 +18,4 @@
     <ProjectReference Include="..\..\KoreNet.OmegaEngine\KoreNet.OmegaEngine.csproj" />
     <ProjectReference Include="..\..\src\KoreNet.AzureSql\KoreNet.AzureSql.csproj" />
   </ItemGroup>
-
-  <!-- Common.Fabric (transitive via KoreNet.OmegaEngine) compiles korenet_data.proto client
-       stubs into the KoreNet.AzureSql namespace; alias it so this tool binds to KoreNet.AzureSql. -->
-  <Target Name="AliasCommonFabric" AfterTargets="ResolveAssemblyReferences">
-    <ItemGroup>
-      <ReferencePath Condition="'%(FileName)' == 'Common.Fabric'">
-        <Aliases>CommonFabric</Aliases>
-      </ReferencePath>
-    </ItemGroup>
-  </Target>
 </Project>

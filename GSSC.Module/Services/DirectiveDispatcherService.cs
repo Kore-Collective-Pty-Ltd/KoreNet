@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +10,7 @@ namespace GSSC.Module.Services;
 
 public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
 {
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly IEvidencePacketService _evidence;
     private readonly ISimulationContext _simCtx;
     private readonly ILogger<DirectiveDispatcherService> _logger;
@@ -56,7 +56,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
         "pause_go_live", "reduce_capability_grants", "warn", "recommend"
     };
 
-    public DirectiveDispatcherService(GSSCDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<DirectiveDispatcherService> logger)
+    public DirectiveDispatcherService(FabricDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<DirectiveDispatcherService> logger)
     {
         _db = db;
         _evidence = evidence;
@@ -66,7 +66,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
 
     public async Task<List<DirectiveRecord>> ExecuteDecisionAsync(string decisionId)
     {
-        var decision = await _db.SystemicDecisions.FirstOrDefaultAsync(d => d.DecisionId == decisionId);
+        var decision = await _db.GsscSystemicDecisions.FirstOrDefaultAsync(d => d.DecisionId == decisionId);
         if (decision is null)
             throw new InvalidOperationException($"Decision {decisionId} not found");
 
@@ -82,7 +82,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
             var isReversible = ReversibleActions.Contains(action);
             var idempotencyKey = $"{decisionId}:{action}:{DateTime.UtcNow:yyyyMMddHHmm}";
 
-            var existingDirective = await _db.SystemicDirectives
+            var existingDirective = await _db.GsscSystemicDirectives
                 .FirstOrDefaultAsync(d => d.IdempotencyKey == idempotencyKey);
             if (existingDirective is not null)
             {
@@ -130,7 +130,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
                 AcknowledgedAt = DateTime.UtcNow
             };
 
-            _db.SystemicDirectives.Add(directive);
+            _db.GsscSystemicDirectives.Add(directive);
             directives.Add(MapToRecord(directive));
 
             _logger.LogWarning("GSSC Directive dispatched: {DirectiveId} -> {Target} action={Action}",
@@ -155,14 +155,14 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
 
     public async Task<DirectiveRecord?> GetDirectiveAsync(string directiveId)
     {
-        var directive = await _db.SystemicDirectives
+        var directive = await _db.GsscSystemicDirectives
             .FirstOrDefaultAsync(d => d.DirectiveId == directiveId);
         return directive is null ? null : MapToRecord(directive);
     }
 
     public async Task<List<DirectiveRecord>> GetActiveDirectivesAsync()
     {
-        var directives = await _db.SystemicDirectives
+        var directives = await _db.GsscSystemicDirectives
             .Where(d => (d.Status == "DISPATCHED" || d.Status == "ACKNOWLEDGED") && !d.IsSimulation)
             .OrderByDescending(d => d.IssuedAt)
             .ToListAsync();
@@ -171,7 +171,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
 
     public async Task<DirectiveRecord> RollbackDirectiveAsync(string directiveId, string reason)
     {
-        var directive = await _db.SystemicDirectives.FirstAsync(d => d.DirectiveId == directiveId);
+        var directive = await _db.GsscSystemicDirectives.FirstAsync(d => d.DirectiveId == directiveId);
 
         if (!directive.IsReversible)
             throw new InvalidOperationException($"Directive {directiveId} is not reversible");
@@ -195,7 +195,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
 
     public async Task<List<DirectiveRecord>> GetDirectivesByDecisionAsync(string decisionId)
     {
-        var directives = await _db.SystemicDirectives
+        var directives = await _db.GsscSystemicDirectives
             .Where(d => d.DecisionId == decisionId)
             .OrderByDescending(d => d.IssuedAt)
             .ToListAsync();

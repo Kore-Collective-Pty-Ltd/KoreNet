@@ -282,17 +282,10 @@ public class KingKongDomain
 public class GeneralBenjiiRequest
 {
     public string Directive { get; set; } = string.Empty;
-    public string? CorrelationId { get; set; }
     public string[] Divisions { get; set; } = Array.Empty<string>();
     public string CommandLevel { get; set; } = "strategic";
     public Dictionary<string, string> Parameters { get; set; } = new();
 }
-
-public sealed record BenjiiComponentResponse(string Name, string State,
-    System.Text.Json.JsonElement? Evidence, string Source);
-
-public sealed record BenjiiIntegrationStatusResponse(string CorrelationId, string State,
-    IReadOnlyList<BenjiiComponentResponse> Components, string TeamsRoundTripState, DateTimeOffset ObservedAt);
 
 public class GeneralBenjiiResult
 {
@@ -303,8 +296,7 @@ public class GeneralBenjiiResult
     public List<Division> Divisions { get; set; } = new();
     public string StrategicAssessment { get; set; } = string.Empty;
     public Dictionary<string, string> CommandReport { get; set; } = new();
-    public double? OverallReadiness { get; set; }
-    public System.Text.Json.JsonElement? PlanEvidence { get; set; }
+    public double OverallReadiness { get; set; }
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 }
 

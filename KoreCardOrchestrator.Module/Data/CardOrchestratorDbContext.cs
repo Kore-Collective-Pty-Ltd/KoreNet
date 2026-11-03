@@ -33,7 +33,7 @@ public class CardOrchestratorDbContext : DbContext
             
             // JSONB column for metadata
             entity.Property(e => e.MetadataJson)
-                .HasColumnType("nvarchar(max)")
+                .HasColumnType("jsonb")
                 .HasDefaultValue("{}");
         });
 

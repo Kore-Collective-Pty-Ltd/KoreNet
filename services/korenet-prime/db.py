@@ -105,6 +105,20 @@ def is_configured() -> bool:
     return bool(_SQL_CONN)
 
 
+def check_connection() -> bool:
+    """Verify the approved SQL database without schema initialization or writes."""
+    expected = os.getenv("KORENET_SQL_EXPECTED_DATABASE", "").strip()
+    if not _SQL_CONN or not expected:
+        return False
+    import pyodbc
+
+    conn = pyodbc.connect(_SQL_CONN, autocommit=True, timeout=10)
+    try:
+        return conn.execute("SELECT DB_NAME()").fetchone()[0] == expected
+    finally:
+        conn.close()
+
+
 def get_pool() -> Optional[Any]:
     """Return the lazily-initialised connection pool, or ``None`` if SQL Server
     is not configured. Ensures the schema exists on first use. ``pyodbc`` is

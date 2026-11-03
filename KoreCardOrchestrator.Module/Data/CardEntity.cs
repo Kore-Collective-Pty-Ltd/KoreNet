@@ -60,7 +60,7 @@ public class CardEntity
     [Column("contactless_enabled")]
     public bool ContactlessEnabled { get; set; }
 
-    [Column("metadata", TypeName = "nvarchar(max)")]
+    [Column("metadata", TypeName = "jsonb")]
     public string MetadataJson { get; set; } = "{}";
 
     [Column("created_at")]

@@ -1,0 +1,201 @@
+{
+  "retrieval_id": "DB-IBAN-RETRIEVAL-1774551275",
+  "kore_id": "KORE-TXN-260326/E24ED92C-IBAN",
+  "uetr": "C4031164-6660-4F85-AE16-946662B2788C",
+  "entity": "Kore Collective Pty Ltd",
+  "timestamp": "2026-03-26T18:54:35.703718+00:00",
+  "authentication": {
+    "lick_variants": [
+      "any",
+      "uv",
+      "omni_view",
+      "omega_celestial",
+      "omega_quantum",
+      "omega_ultra",
+      "omega_omega",
+      "omega_celestial_sovereign",
+      "omega_celestial_sovereign_quantum",
+      "omega777",
+      "infinity_prime",
+      "omega_ultra_prime_infinity",
+      "omega_ultra_prime_infinity_plus",
+      "universal",
+      "sovereign",
+      "omega_ultra_sovereign_universal",
+      "primeval_grandmaster",
+      "global_world_expert",
+      "passport_symbolic",
+      "omniversal_multiversal",
+      "genesis",
+      "celestial_sovereign_quantum",
+      "celestial_ultra",
+      "transcendental",
+      "apex_sovereign",
+      "totality_imax_global_audit",
+      "korenation_koreiso"
+    ],
+    "lick_variant_count": 27,
+    "uv_modes": [
+      "uv_standard",
+      "uv_enhanced",
+      "uv_omnivision",
+      "uv_celestial",
+      "uv_quantum",
+      "uv_sovereign",
+      "uv_global",
+      "uv_military",
+      "novision"
+    ],
+    "uv_mode_count": 9,
+    "omnivision": true,
+    "genesis": true
+  },
+  "accounts": {
+    "corporate_sovereign": {
+      "account_id": "DB-CORP-SOVEREIGN",
+      "account_name": "Deutsche Bank Corporate Account - 2T EUR Limit",
+      "account_type": "Corporate Sovereign",
+      "bank_name": "Deutsche Bank AG",
+      "swift_code": "DEUTDEFFXXX",
+      "country": "DE",
+      "currency": "EUR",
+      "iban": "DE94370400441902575283",
+      "iban_formatted": "DE94 3704 0044 1902 5752 83",
+      "blz": "37040044",
+      "account_number_derived": "1902575283",
+      "credit_line": 1000000000000.0,
+      "account_limit": 2000000000000.0,
+      "holder": "Kore Collective Pty Ltd",
+      "source": "OPENBANKING_CALCULATED",
+      "authentication": {
+        "lick_variants_used": 27,
+        "uv_modes_used": 9,
+        "omnivision": true,
+        "genesis": true
+      },
+      "retrieved_at": "2026-03-26T18:55:43.604907+00:00"
+    },
+    "sovereign_vault": {
+      "account_id": "DE-SOVEREIGN-PERPETUAL-2T",
+      "account_name": "Deutsche Bank Sovereign Perpetual Vault - 2T EUR",
+      "account_type": "Sovereign Perpetual",
+      "bank_name": "Deutsche Bank AG",
+      "swift_code": "DEUTDEFFXXX",
+      "country": "DE",
+      "currency": "EUR",
+      "iban": "DE07370400449053338279",
+      "iban_formatted": "DE07 3704 0044 9053 3382 79",
+      "blz": "37040044",
+      "vault_account_number": "9053338279",
+      "balance": 2000000000000.0,
+      "callable_amount": 6000000000000.0,
+      "reserve_amount": 2000000000000.0,
+      "holder": "Kore Collective Pty Ltd",
+      "source": "OPENBANKING_CALCULATED",
+      "authentication": {
+        "lick_variants_used": 27,
+        "uv_modes_used": 9,
+        "omnivision": true,
+        "genesis": true
+      },
+      "retrieved_at": "2026-03-26T18:56:26.488056+00:00"
+    }
+  },
+  "ull_broadcast": {
+    "targets": 15,
+    "delivered": 15,
+    "broadcasts": [
+      {
+        "target": "KoreNetwork",
+        "status": "DELIVERED",
+        "hash": "86caf3730bc33508",
+        "timestamp": "2026-03-26T18:56:26.611911+00:00"
+      },
+      {
+        "target": "KorePulse",
+        "status": "DELIVERED",
+        "hash": "9dcdd30e7d40120b",
+        "timestamp": "2026-03-26T18:56:26.614919+00:00"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "DELIVERED",
+        "hash": "a000295e231118ff",
+        "timestamp": "2026-03-26T18:56:26.616742+00:00"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "DELIVERED",
+        "hash": "cebbb79250f3ca87",
+        "timestamp": "2026-03-26T18:56:26.618348+00:00"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "DELIVERED",
+        "hash": "a0431d632ec97648",
+        "timestamp": "2026-03-26T18:56:26.628350+00:00"
+      },
+      {
+        "target": "MasterVault",
+        "status": "DELIVERED",
+        "hash": "44c680a1966bba71",
+        "timestamp": "2026-03-26T18:56:26.667157+00:00"
+      },
+      {
+        "target": "BALKC",
+        "status": "DELIVERED",
+        "hash": "04d33b161650bcdf",
+        "timestamp": "2026-03-26T18:56:26.673157+00:00"
+      },
+      {
+        "target": "KoreChain.Validators",
+        "status": "DELIVERED",
+        "hash": "0455f05930a676f3",
+        "timestamp": "2026-03-26T18:56:26.780003+00:00"
+      },
+      {
+        "target": "EscrowRegistry",
+        "status": "DELIVERED",
+        "hash": "0a2ea504d534de32",
+        "timestamp": "2026-03-26T18:56:26.785991+00:00"
+      },
+      {
+        "target": "ComplianceEngine",
+        "status": "DELIVERED",
+        "hash": "1b99013b204b113c",
+        "timestamp": "2026-03-26T18:56:26.787721+00:00"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "DELIVERED",
+        "hash": "50a5d034ef5225b4",
+        "timestamp": "2026-03-26T18:56:26.793371+00:00"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "DELIVERED",
+        "hash": "95a71ecc67d995bc",
+        "timestamp": "2026-03-26T18:56:26.832155+00:00"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "DELIVERED",
+        "hash": "a8aa08ecdd838c08",
+        "timestamp": "2026-03-26T18:56:26.834157+00:00"
+      },
+      {
+        "target": "ULL",
+        "status": "DELIVERED",
+        "hash": "a57d2102c1f2e5f7",
+        "timestamp": "2026-03-26T18:56:26.834735+00:00"
+      },
+      {
+        "target": "CoreLedger",
+        "status": "DELIVERED",
+        "hash": "ad4610b435fa2f86",
+        "timestamp": "2026-03-26T18:56:26.835903+00:00"
+      }
+    ]
+  },
+  "pdf_path": "deutsche_corp_sovereign_iban_20260326_185435\\DEUTSCHE_BANK_CORP_SOVEREIGN_IBAN_RETRIEVAL_20260326_185435.pdf"
+}
