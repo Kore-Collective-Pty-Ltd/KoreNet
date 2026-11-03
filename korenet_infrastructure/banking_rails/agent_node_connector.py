@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -66,9 +67,11 @@ class AgentNodeConnector(BankingRailConnector):
         bic: str,
         rail_type: BankingRailType,
         agent_node_url: str = "",
+        validation_profile: str = "sa",
     ) -> None:
         super().__init__(bank_name=bank_name, bic=bic, rail_type=rail_type)
         self._agent_node_url = agent_node_url.rstrip("/")
+        self._validation_profile = (validation_profile or "sa").lower()
         self._node_id = ""
         self._bank_key = ""
         self._node_status: Dict[str, Any] = {}
@@ -189,6 +192,12 @@ class AgentNodeConnector(BankingRailConnector):
                 "bank": request.beneficiary_bank,
                 "accountType": request.beneficiary_account_type,
             },
+            "intermediary": {
+                "bic": request.metadata.get("intermediaryBic", ""),
+                "name": request.metadata.get("intermediaryName", ""),
+                "bank": request.metadata.get("intermediaryBank", ""),
+                "role": "CORRESPONDENT",
+            } if request.metadata.get("intermediaryBic") else None,
             "instruction": request.to_dict(),
             "channel": "korenet-rail-dispatcher/agent-node",
             "observedAt": datetime.now(timezone.utc).isoformat(),
@@ -305,7 +314,13 @@ class AgentNodeConnector(BankingRailConnector):
     def validate_beneficiary(
         self, account: str, branch: str, account_type: str
     ) -> Dict[str, Any]:
-        """SA beneficiary format check — same rules as SARailConnector."""
+        """Beneficiary format check scoped by the connector's validation
+        profile. ``sa`` applies the SARailConnector rules (digits-only
+        account, 6-digit branch). ``obu``/``international`` apply SWIFT OBU
+        form: alphanumeric account with separators (5-35 chars), branch
+        optional — OBU corridors address the bank by BIC, not branch code."""
+        if self._validation_profile in ("obu", "international", "swift"):
+            return self._validate_beneficiary_obu(account, branch, account_type)
         errors: List[str] = []
         if not account or not account.isdigit():
             errors.append(f"Invalid account number format: {account}")
@@ -333,6 +348,34 @@ class AgentNodeConnector(BankingRailConnector):
             "errors": errors,
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "checked_via": "agent-node",
+        }
+
+    def _validate_beneficiary_obu(
+        self, account: str, branch: str, account_type: str
+    ) -> Dict[str, Any]:
+        """SWIFT offshore-banking-unit form — alphanumeric account with
+        separators (e.g. ``101-11200000003``), BIC-addressed bank, branch
+        optional and non-normalized."""
+        errors: List[str] = []
+        acct = (account or "").strip()
+        if not acct:
+            errors.append("Missing account number")
+        elif not re.fullmatch(r"[A-Za-z0-9\-]{5,35}", acct):
+            errors.append(
+                f"Invalid OBU account format: {account} "
+                "(expected 5-35 alphanumeric/- characters)"
+            )
+        brn = (branch or "").strip()
+        if brn and not re.fullmatch(r"[A-Za-z0-9]{1,11}", brn):
+            errors.append(f"Invalid OBU branch/BIC code: {branch}")
+        return {
+            "valid": len(errors) == 0,
+            "account": acct,
+            "branch": brn,
+            "account_type": account_type,
+            "errors": errors,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "checked_via": "agent-node-obu",
         }
 
     # -- HTTP helpers -----------------------------------------------------

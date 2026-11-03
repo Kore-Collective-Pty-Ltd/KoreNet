@@ -1937,7 +1937,7 @@
       "common.fabric": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventHubs": "[5.11.5, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
@@ -1989,7 +1989,7 @@
       "fabric.data": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
@@ -2258,6 +2258,7 @@
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Common.Fabric": "[1.0.0, )",
           "KoreNet.Governance": "[7.7.7, )",
+          "Nethereum.Web3": "[4.26.0, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
@@ -2414,6 +2415,7 @@
           "KoreNet.Common": "[7.7.7, )",
           "KoreNet.Config.Teams": "[7.7.7, )",
           "KoreNet.Shared": "[7.7.7, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[10.0.3, )",
           "Microsoft.Graph": "[5.56.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"

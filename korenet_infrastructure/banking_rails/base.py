@@ -272,6 +272,7 @@ class PaymentRequest:
             "remittance_info": self.remittance_info,
             "rail_type": self.rail_type.value,
             "urgency": self.urgency,
+            "metadata": self.metadata,
             "created_at": self.created_at,
         }
 

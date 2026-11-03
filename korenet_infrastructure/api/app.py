@@ -2768,6 +2768,16 @@ def create_app(
     # a governed BPM workflow and never invokes a runbook directly.
     app.include_router(autonomous_operator_router)
 
+    # QUEST Hyperledger Quantum — declared spec registry reads plus
+    # diagnostics; converter records quotes against the declared FX feed and
+    # settlement-slip generation persists an evidence artifact behind PNR
+    # preflight. Spec-unavailable fails closed (503), never fabricated.
+    from korenet_infrastructure.api.quest_hyperledger_router import (
+        router as quest_hyperledger_router,
+    )
+
+    app.include_router(quest_hyperledger_router)
+
     # L.I.F.E. Bridge (KoreChain<->Ethereum sovereign corridor) — quote /
     # transfer / status / resume / sovereign orchestration. Value-bearing routes
     # carry their own auth + PNR preflight + fail-closed BridgeError surface in
