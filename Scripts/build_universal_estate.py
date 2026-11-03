@@ -1096,11 +1096,14 @@ def _shell_check(rel):
 
     try:
         r = subprocess.run(
-            [_BASH, "-n", os.path.join(ROOT, rel).replace("\\", "/")],
+            [_BASH, "-n", rel.replace("\\", "/")],
+            cwd=ROOT,
             capture_output=True,
             timeout=30,
         )
-        err = r.stderr.decode(errors="replace")[:200]
+        # Relative path + first line only: keeps the registry identical
+        # across checkout paths and bash versions.
+        err = r.stderr.decode(errors="replace").strip().split("\n")[0][:200]
         # WSL-relay bash (System32) cannot exec — report as unchecked
         if "execvpe" in err or "WSL" in err:
             return rel, None
@@ -1114,12 +1117,15 @@ def _node_check(rel):
 
     try:
         r = subprocess.run(
-            ["node", "--check", os.path.join(ROOT, rel)],
+            ["node", "--check", rel],
+            cwd=ROOT,
             capture_output=True,
             timeout=30,
         )
         return rel, (
-            True if r.returncode == 0 else r.stderr.decode(errors="replace")[:200]
+            True
+            if r.returncode == 0
+            else r.stderr.decode(errors="replace").strip().split("\n")[0][:200]
         )
     except (OSError, subprocess.TimeoutExpired) as e:
         return rel, f"unreadable: {e}"
