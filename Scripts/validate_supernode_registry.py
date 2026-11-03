@@ -61,6 +61,7 @@ BLOCKED_STATUSES = {
     "NOT_VERIFIED",
 }
 ACCESS = {"NONE", "READ", "WRITE_GATED"}
+FEDERATION_GROUPS = {"GENERAL_BENJII", "CHATGPT_COPILOT"}
 FINANCIAL_CAPS = {
     "paymentInitiation",
     "settlementExecution",
@@ -144,6 +145,10 @@ def validate(registry: dict, root: Path = ROOT) -> list[str]:
             if host in seen_hosts:
                 err(f"host {host} already claimed by {seen_hosts[host]}")
             seen_hosts[host] = nid
+
+        group = node.get("federationGroup")
+        if group is not None and group not in FEDERATION_GROUPS:
+            err(f"unknown federationGroup {group!r}")
 
         caps = node.get("capabilities") or {}
         for cap, access in caps.items():

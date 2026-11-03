@@ -325,6 +325,7 @@ nodes:
 
   # ------------------------------------------------------------- AI federation
   - id: SN-AI-BENJII-PRIME
+    federationGroup: GENERAL_BENJII
     displayName: Benjii Prime (internal orchestrator)
     category: AI_FEDERATION
     hosting: KORENET_HOSTED
@@ -338,6 +339,7 @@ nodes:
     evidence:
       - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200 healthy; /openapi.json and agent card 404" }
   - id: SN-AI-BENJII-MIRROR
+    federationGroup: GENERAL_BENJII
     displayName: Benjii Mirror
     category: AI_FEDERATION
     hosting: KORENET_HOSTED
@@ -350,6 +352,7 @@ nodes:
     blockers:
       - { owner: Engineering, requirement: "Deploy an ingress rule and workload, or retire the name" }
   - id: SN-AI-INSPECTOR-GADGET
+    federationGroup: GENERAL_BENJII
     displayName: Inspector Gadget
     category: SECURITY_COMPLIANCE
     hosting: KORENET_HOSTED
@@ -361,6 +364,7 @@ nodes:
     evidence:
       - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200 (v7.7.7), Swagger 200" }
   - id: SN-AI-VECTORMESH
+    federationGroup: GENERAL_BENJII
     displayName: VectorMesh MCP
     category: AI_FEDERATION
     hosting: KORENET_HOSTED
@@ -371,6 +375,7 @@ nodes:
     evidence:
       - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /healthz 200" }
   - id: SN-AI-GENERAL-BENJII-EXTERNAL
+    federationGroup: GENERAL_BENJII
     displayName: Original external General Benjii (Kore.ai)
     category: AI_FEDERATION
     hosting: EXTERNAL_OPERATOR
@@ -384,6 +389,7 @@ nodes:
     blockers:
       - { owner: Bryan (owner) / original Kore.ai operator, requirement: "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant" }
   - id: SN-AI-CHATGPT
+    federationGroup: CHATGPT_COPILOT
     displayName: ChatGPT / OpenAI app
     category: AI_FEDERATION
     hosting: EXTERNAL_OPERATOR
@@ -394,6 +400,7 @@ nodes:
     blockers:
       - { owner: Bryan (owner), requirement: "Decide on integration; OpenAI workspace + app registration, read-only tool scopes" }
   - id: SN-AI-COPILOT-TEAMS
+    federationGroup: CHATGPT_COPILOT
     displayName: Microsoft Copilot / Teams agent apps
     category: AI_FEDERATION
     hosting: EXTERNAL_OPERATOR
