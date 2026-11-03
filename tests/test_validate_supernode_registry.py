@@ -1,0 +1,102 @@
+"""Unit tests for the canonical SuperNode registry validator."""
+
+import copy
+import importlib.util
+from pathlib import Path
+from unittest import TestCase
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "Scripts" / "validate_supernode_registry.py"
+spec = importlib.util.spec_from_file_location("supernode_registry", SCRIPT)
+validator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(validator)
+
+REGISTRY = validator._load(validator.DEFAULT_REGISTRY)
+
+
+def _node(reg, node_id):
+    return next(n for n in reg["nodes"] if n["id"] == node_id)
+
+
+class SuperNodeRegistryTests(TestCase):
+    def setUp(self):
+        self.reg = copy.deepcopy(REGISTRY)
+
+    def _errors(self):
+        return validator.validate(self.reg)
+
+    def _assert_error(self, fragment):
+        errors = self._errors()
+        self.assertTrue(
+            any(fragment in e for e in errors), f"{fragment!r} not in {errors}"
+        )
+
+    def test_committed_registry_is_valid(self):
+        self.assertEqual(validator.validate(REGISTRY), [])
+
+    def test_every_bank_wiring_node_is_registered(self):
+        wiring = validator._load(ROOT / REGISTRY["sources"]["bankWiring"])["nodes"]
+        keys = {n.get("wiringKey") for n in REGISTRY["nodes"]}
+        self.assertTrue(set(wiring) <= keys)
+
+    def test_missing_wiring_node_fails(self):
+        self.reg["nodes"] = [
+            n for n in self.reg["nodes"] if n.get("wiringKey") != "nedbank"
+        ]
+        self._assert_error("bank wiring node 'nedbank' is not in the registry")
+
+    def test_duplicate_id_fails(self):
+        self.reg["nodes"].append(copy.deepcopy(self.reg["nodes"][0]))
+        self._assert_error("duplicate id")
+
+    def test_ai_node_cannot_hold_financial_write(self):
+        _node(self.reg, "SN-AI-BENJII-PRIME")["capabilities"][
+            "ledgerWrite"
+        ] = "WRITE_GATED"
+        self._assert_error("rule XX.12")
+
+    def test_payment_initiation_forbidden(self):
+        caps = dict(_node(self.reg, "SN-BANK-ZA-FNB")["capabilities"])
+        caps["paymentInitiation"] = "WRITE_GATED"
+        _node(self.reg, "SN-BANK-ZA-FNB")["capabilities"] = caps
+        self._assert_error("paymentInitiation/fundMovement")
+
+    def test_self_asserted_certification_fails(self):
+        _node(self.reg, "SN-BANK-ZA-FNB")["certification"] = {"status": "CERTIFIED"}
+        self._assert_error("may not be self-asserted")
+
+    def test_bank_resident_requires_bank_agreement(self):
+        _node(self.reg, "SN-BANK-ZA-FNB")["hosting"] = "BANK_RESIDENT"
+        self._assert_error("INSTITUTION_AGREEMENT")
+
+    def test_internal_settlement_evidence_rejected(self):
+        _node(self.reg, "SN-TREASURY-KOREVAULTS")["evidence"].append(
+            {"kind": "SETTLEMENT_FINALITY", "authority": "INTERNAL", "ref": "ledger"}
+        )
+        self._assert_error("must be bank-authored")
+
+    def test_undeclared_bic_drift_fails(self):
+        _node(self.reg, "SN-BANK-ZA-BANKZERO").pop("knownDrift")
+        self._assert_error("drift is not declared")
+
+    def test_profile_bic_mismatch_fails(self):
+        _node(self.reg, "SN-BANK-ZA-TYMEBANK")["institution"]["bic"] = "TYMEZAJJ"
+        self._assert_error("disagrees with config/banks/tyme-bank.yaml")
+
+    def test_unverified_external_identity_cannot_be_live(self):
+        _node(self.reg, "SN-AI-GENERAL-BENJII-EXTERNAL")["status"] = "LIVE_HTTP"
+        self._assert_error("unverified external identity")
+
+    def test_verified_external_identity_needs_fields(self):
+        _node(self.reg, "SN-AI-GENERAL-BENJII-EXTERNAL")["externalIdentity"][
+            "verified"
+        ] = True
+        self._assert_error("externalIdentity.verified requires agentId")
+
+    def test_blocked_status_requires_blocker(self):
+        _node(self.reg, "SN-BANK-ZA-NEDBANK")["blockers"] = []
+        self._assert_error("requires at least one blocker")
+
+    def test_duplicate_host_fails(self):
+        _node(self.reg, "SN-AI-BENJII-MIRROR")["host"] = "benjii-prime.korenet.cloud"
+        self._assert_error("already claimed")
