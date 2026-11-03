@@ -1,0 +1,121 @@
+# Vault Funding + Provisioning — RB-KRN-VAULT-FUND-001
+# ---------------------------------------------------------------------------
+# Fail-closed. TREASURY / VAULT provisioning + funding. DRAFT / UNRATIFIED.
+# Registration-only: NO executable script is bound and execution is DISABLED in
+# the runbook-executor registry. This file DECLARES the funding path so it can be
+# reviewed; it FUNDS NOTHING and MINTS NOTHING on load.
+#
+# Every step is Tier-2 (irreversible / financial / identity) and requires, per
+# step, the exact confirmation phrase + a passing PNR preflight (GO-LIVE Armed,
+# kill-switch clear) + a signed approval envelope. No self-issued confirmation.
+#
+# Governs the allocations declared in:
+#   config/vaults/koreid-vault-provisioning.proposal.yaml (fundingAllocationPlan)
+# Lloyd's wrap gated by:
+#   config/migration/lloyds-syndicate-4472-independent-confirmation.checklist.yaml
+
+runbookId: RB-KRN-VAULT-FUND-001
+title: KoreID Vault Provisioning + Funding (KoreID mint, vault create, fund)
+version: "0.1.0"
+status: DRAFT
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-VAULT-FUND-001"
+defaultDryRun: true
+executable: false                 # registration-only; no script bound
+disabledForExecution: true        # fail-closed until human ratification
+ratifiedBy: null                  # requires human PR — never an agent
+movesMoney: true                  # funding step moves value — Tier-2, gated
+setsCustomerVisible: false
+
+purpose: >-
+  Provision and fund the KoreID vaults + sub-ledgers proposed in
+  koreid-vault-provisioning.proposal.yaml, in a strict gated sequence: mint each
+  PROPOSED KoreID, create the operational KORE-VLT-* vaults, then fund each
+  allocation with OPERATOR-SUPPLIED amounts and evidenced source-of-funds. This
+  file prepares the path only; it executes nothing.
+
+safetyBoundary:
+  scope: VAULT_PROVISIONING_AND_FUNDING
+  invariants:
+    - no_funds_moved_by_this_file
+    - amounts_operator_supplied_never_inferred        # amounts come at execute time
+    - source_of_funds_evidenced_and_koreid_anchored
+    - reserve_and_operational_funds_not_commingled
+    - balances_asserted_by_evidence_only              # never fabricated
+    - lloyds_subledger_blocked_until_preconditions_satisfied
+    - per_step_gate_required                          # phrase + PNR preflight + approval envelope
+  guard: >-
+    Executor MUST refuse: no script bound, execution disabled. Even once ratified,
+    each step re-checks the confirmation phrase + PNR preflight + signed approval
+    envelope. Fail-closed on any missing amount, missing source-of-funds evidence,
+    unminted KoreID, or (for the Lloyd's wrap) unsatisfied confirmation checklist.
+
+# --- Gated step sequence (all blocked; nothing runs) ------------------------
+steps:
+  - id: 1
+    name: mint_koreids
+    tier: tier2_human_gated
+    action: "Mint each PROPOSED koreId via the compulsory-KoreID gate."
+    targets:
+      - koreid_kore_escrow_vault
+      - koreid_kore_insurance_vault
+      - koreid_kore_lloyds_wrap
+      - koreid_kore_cards_vault
+      - koreid_crm_vault_inventory
+      - koreid_kcm1_vault_inventory
+    status: blocked
+  - id: 2
+    name: create_operational_vaults
+    tier: tier2_human_gated
+    action: "Create the three KORE-VLT-* operational vaults (real hex id minted at create)."
+    targets: ["KORE-VLT-CARDS-<mint>", "KORE-VLT-CRM-<mint>", "KORE-VLT-KCM1-<mint>"]
+    dependsOn: [1]
+    status: blocked
+  - id: 3
+    name: fund_reserve_mandates
+    tier: tier2_human_gated
+    action: "Fund ROYAL-DRAGON-VAULT-X (escrow) + XI (insurance) — operator amounts + source evidence."
+    amount: PENDING_OPERATOR_INPUT
+    dependsOn: [1]
+    status: blocked
+  - id: 4
+    name: fund_operational_vaults
+    tier: tier2_human_gated
+    action: "Fund the Cards / CRM / KCM1 operational vaults — operator amounts + source evidence."
+    amount: PENDING_OPERATOR_INPUT
+    dependsOn: [2]
+    status: blocked
+  - id: 5
+    name: fund_lloyds_subledger
+    tier: tier2_human_gated
+    action: "Fund/activate the Lloyd's wrap sub-ledger UNDER ROYAL-DRAGON-VAULT-XI."
+    amount: PENDING_OPERATOR_INPUT
+    dependsOn: [1]
+    blockedUntil: lloyds_wrap_preconditions_satisfied   # checklist LLOYDS-SYNDICATE-4472-CONFIRMATION-001 all CONFIRMED
+    status: blocked
+
+preconditions:
+  - human_PR_ratification: false
+  - runbook_registered_and_enabled: false
+  - operator_amounts_supplied_per_allocation: false
+  - source_of_funds_evidence_per_allocation: false
+  - koreids_minted: false
+  - lloyds_confirmation_checklist_all_confirmed: false
+  - signed_approval_envelope_present: false
+  - pnr_preflight_pass: false
+
+observability:
+  correlationIdRequired: true
+  errorRouting:
+    vault_auth: korenet-vault-errors
+    settlement: korenet-settlement-errors
+    compliance: korenet-compliance-errors
+    infrastructure: korenet-infrastructure-errors
+  visibility: [eventbus, dashboard, teams]
+
+successCriteria:
+  - no_funds_moved_without_gate
+  - no_fabricated_balances
+  - no_commingling_reserve_operational
+  - no_ungated_koreid_mint
+  - lloyds_wrap_never_active_before_confirmation

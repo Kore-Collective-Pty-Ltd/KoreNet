@@ -1,4 +1,4 @@
-import pathlib, textwrap
+﻿import pathlib, textwrap
 
 TARGET = pathlib.Path(r"C:\Code\KoreNet\KoreNet\docs\whitepapers\courses\korechain-dlt\mesh-transport\sovereign-auditor\03-lab-runbook.md")
 

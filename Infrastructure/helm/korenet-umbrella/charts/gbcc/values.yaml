@@ -15,7 +15,7 @@ serviceAccount:
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
-  prometheus.io/path: /healthz
+  prometheus.io/path: /health/live
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
@@ -289,7 +289,7 @@ envFrom:
     optional: true
 livenessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 15
   periodSeconds: 10
@@ -297,7 +297,7 @@ livenessProbe:
   failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

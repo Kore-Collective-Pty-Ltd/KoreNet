@@ -11,7 +11,6 @@ using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGrpc();
@@ -25,7 +24,7 @@ builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddKoreVirtualCardManager();
 builder.Services.AddCardCorrespondence();
 
-// Database configuration - uses Azure SQL for persistent card storage
+// Database configuration - uses Azure PostgreSQL for persistent card storage
 var connectionString = builder.Configuration.GetConnectionString("CardOrchestratorDb")
     ?? builder.Configuration["Database:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("CARD_ORCHESTRATOR_DB_CONNECTION_STRING");
@@ -33,21 +32,21 @@ var connectionString = builder.Configuration.GetConnectionString("CardOrchestrat
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<CardOrchestratorDbContext>(options =>
-        options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
+        options.UseNpgsql(connectionString, npgsqlOptions =>
         {
-            sqlOptions.EnableRetryOnFailure(
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorNumbersToAdd: null);
+                errorCodesToAdd: null);
         }));
 
     // Use database-backed service for persistent storage
     builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
-    Console.WriteLine("Using Azure SQL database backend for card orchestration storage");
+    Console.WriteLine("Using PostgreSQL database backend for card orchestration storage");
 }
 else
 {
-    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set ConnectionStrings__AccountsOrchestratorDb or KORENET_SQL_CONNECTION_STRING.");
+    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
 }
 
 builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator>();

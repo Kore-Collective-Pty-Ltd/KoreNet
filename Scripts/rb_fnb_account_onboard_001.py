@@ -20,13 +20,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-FNB-ACCOUNT-ONBOARD-001"
 REQUESTED_ACTION = "CREATE_VAULT_AND_ONBOARD_FNB_ACCOUNT"
@@ -75,8 +69,8 @@ def parse_connection_string(raw: str) -> dict[str, str]:
 
 def connect_postgres(raw: str):
     if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
-        return _sql_connect(raw)
-    return _sql_connect(**parse_connection_string(raw))
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def validate(parameters: dict) -> dict:
@@ -175,7 +169,7 @@ def issue_persisted_owner(parameters: dict) -> str:
     if any(os.environ.get(name, "").lower() in {"1", "true", "yes", "on"}
            for name in ("KORENET_DEV_VOLATILE", "KOREID_ALLOW_DEV_KEY")):
         fail("development identity issuance is forbidden for onboarding")
-    if not _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING"):
+    if not os.environ.get("KORENET_PG_CONNECTION_STRING"):
         fail("durable PostgreSQL configuration is required for owner issuance")
     signing_key = next((os.environ[name] for name in
                         ("KORE_LICK_HMAC_KEY", "KORENET_SIGNING_KEY", "LICK_HMAC_KEY")
@@ -230,9 +224,9 @@ def main() -> None:
         }, separators=(",", ":")))
         return
 
-    raw_connection = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     vault_id = parameters["vaultId"]
     pairing_id = parameters["pairingId"]
@@ -241,40 +235,37 @@ def main() -> None:
     naive_now = now.replace(tzinfo=None)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
 
-    with _sql_connect(raw_connection) as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
             cursor.execute(
-                "DECLARE @lk INT; EXEC @lk = sp_getapplock @Resource=?, "
-                "@LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=60000; "
-                "SELECT @lk AS lock_rc", (RUNBOOK_ID,))
-            _lk = cursor.fetchone()
-            if _lk is None or int(_lk[0]) < 0:
-                fail("could not acquire onboarding applock")
+                'LOCK TABLE public."Vaults", public."BankAccountPairings", '
+                'public.linked_bank_accounts IN SHARE ROW EXCLUSIVE MODE'
+            )
 
-            cursor.execute('SELECT 1 FROM dbo."Vaults" WHERE "Id" = ?', (vault_id,))
+            cursor.execute('SELECT 1 FROM public."Vaults" WHERE "Id" = %s', (vault_id,))
             if cursor.fetchone():
                 fail("vault already exists; this runbook only creates new vaults")
 
             cursor.execute(
-                'SELECT "Id" FROM dbo."BankAccountPairings" '
-                'WHERE "AccountNumber" = ?',
+                'SELECT "Id" FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s',
                 (account_number,),
             )
             if cursor.fetchone():
                 fail("account already has a pairing; use the repair runbook, not onboarding")
 
             cursor.execute(
-                "SELECT id FROM dbo.linked_bank_accounts "
-                "WHERE account_number = ?",
+                "SELECT id FROM public.linked_bank_accounts "
+                "WHERE regexp_replace(COALESCE(account_number, ''), '\\D', '', 'g') = %s",
                 (account_number,),
             )
             if cursor.fetchone():
                 fail("account already has a link row; use the repair runbook, not onboarding")
 
             cursor.execute(
-                'SELECT 1 FROM dbo."BankAccountPairings" WHERE "Id" = ? '
-                'UNION ALL SELECT 1 FROM dbo.linked_bank_accounts WHERE id = ?',
+                'SELECT 1 FROM public."BankAccountPairings" WHERE "Id" = %s '
+                'UNION ALL SELECT 1 FROM public.linked_bank_accounts WHERE id = %s',
                 (pairing_id, link_id),
             )
             if cursor.fetchone():
@@ -284,94 +275,90 @@ def main() -> None:
                        if parameters.get("issueOwnerIdentity") is True else parameters["koreId"])
 
             cursor.execute(
-                '''INSERT INTO dbo."Vaults"
+                '''INSERT INTO public."Vaults"
                    ("Id","Balance","VaultType","IsPayLockXVault","MultiSigThreshold",
                     "AuthorizedSigners","WeeklyLimit","DailyLimit","PerTxLimit",
                     "RegulatoryComplianceLevel","CreatedAt","LastModified","IsLocked",
                     "Currency","VaultName","OwnerId","OrganizationType",
                     "EnableInfinityFeatures","EnableDrawdownManagement",
-                          "EnableImmediateSettlement","Custodian","SecondaryCustodians",
-                          "JointOwners","OwnershipTier","OwnershipEvidenceRef",
+                          "EnableImmediateSettlement","Custodian","OwnershipTier","OwnershipEvidenceRef",
                           "PairedWallets","IssuedCards","IntegrationTags")
-                   VALUES (?,0,?,0,?,'{}',0,0,0,?,?,?,0,?,?,?,0,
-                              0,0,0,?,'[]','[]',0,'','{}','{}','{}')''',
+                   VALUES (%s,0,%s,false,%s,'{}',0,0,0,%s,%s,%s,false,%s,%s,%s,0,
+                              false,false,false,%s,0,'','{}','{}','{}')''',
                 (vault_id, VAULT_TYPE, MULTISIG_THRESHOLD, COMPLIANCE_LEVEL,
-                  naive_now, naive_now, currency, parameters["vaultName"], parameters["ownerId"], clean["custodian"]),
+                  now, now, currency, parameters["vaultName"], parameters["ownerId"], clean["custodian"]),
             )
 
             cursor.execute(
-                '''INSERT INTO dbo."BankAccountPairings"
+                '''INSERT INTO public."BankAccountPairings"
                    ("Id","VaultId","BankName","SwiftCode","RoutingNumber","IBAN","AccountNumber",
                     "AuthorizedSigners","Jurisdiction","IsActive","CreatedAt","LastModified",
                     "IsGlobalCollateralAccount","IsNostroAccount","IsInfinityAccount",
                     "CollateralAccountType","NostroAccountReference","EscrowEnabled",
                     "LedgerSyncEnabled","STPEnabled","MoneyCreationEnabled",
                     "GoldCertificatesEnabled","IsClientFacing")
-                   VALUES (?,?,?,?,'','',?,?,?,1,?,?,0,0,0,?,'',
-                           0,0,0,0,0,1)''',
+                   VALUES (%s,%s,%s,%s,'','',%s,%s,%s,true,%s,%s,false,false,false,%s,'',
+                           false,false,false,false,false,true)''',
                 (pairing_id, vault_id, parameters["bankName"], swift_code, account_number,
                  parameters.get("authorizedSigners", "bryan@korenet.cloud"),
                  parameters["jurisdiction"], naive_now, naive_now, f"{role}_ACCOUNT"),
             )
 
             cursor.execute(
-                '''INSERT INTO dbo.linked_bank_accounts
+                '''INSERT INTO public.linked_bank_accounts
                    (id,vault_id,kore_id,role,account_name,bank_name,swift_code,account_number,
                     currency,jurisdiction,available_balance,pending_balance,is_reconciled,
                     linked_at,linked_by)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,0,0,0,?,?)''',
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,false,%s,%s)''',
                 (link_id, vault_id, kore_id, role, parameters["accountHolder"],
                  parameters["bankName"], swift_code, account_number, currency,
-                 parameters["jurisdiction"], naive_now,
+                 parameters["jurisdiction"], now,
                  parameters.get("linkedBy", "bryan@korenet.cloud")),
             )
 
             cursor.execute(
                 'SELECT "Balance","IsLocked","Currency","PerTxLimit","DailyLimit","WeeklyLimit" '
-                'FROM dbo."Vaults" WHERE "Id" = ?',
+                'FROM public."Vaults" WHERE "Id" = %s',
                 (vault_id,),
             )
             vault = cursor.fetchone()
-            if not vault or float(vault[0]) != 0.0 or vault[1] not in (False, 0) or vault[2] != currency:
+            if not vault or float(vault[0]) != 0.0 or vault[1] is not False or vault[2] != currency:
                 fail("created vault must be zero balance, unlocked, and the approved currency")
             if any(float(limit) != 0.0 for limit in vault[3:6]):
                 fail("created vault must carry zero movement limits")
 
             cursor.execute(
-                'SELECT "OwnerId","Custodian" FROM dbo."Vaults" WHERE "Id" = ?',
+                'SELECT "OwnerId","Custodian" FROM public."Vaults" WHERE "Id" = %s',
                 (vault_id,),
             )
-            _vrow = cursor.fetchone()
-            if _vrow is None or (_vrow[0], _vrow[1]) != (parameters["ownerId"], clean["custodian"]):
+            if cursor.fetchone() != (parameters["ownerId"], clean["custodian"]):
                 fail("vault owner and custodian post-write verification failed")
 
             cursor.execute(
                 'SELECT "VaultId","SwiftCode",right("AccountNumber",4),"IsActive",'
                 '"LedgerSyncEnabled","STPEnabled","MoneyCreationEnabled" '
-                'FROM dbo."BankAccountPairings" WHERE "Id" = ?',
+                'FROM public."BankAccountPairings" WHERE "Id" = %s',
                 (pairing_id,),
             )
             pairing = cursor.fetchone()
-            if pairing is None or (pairing[0], pairing[1], pairing[2], bool(pairing[3]),
-                                   bool(pairing[4]), bool(pairing[5]), bool(pairing[6])) != (
-                    vault_id, swift_code, account_number[-4:], True, False, False, False):
+            if pairing != (vault_id, swift_code, account_number[-4:], True, False, False, False):
                 fail("pairing post-write verification failed")
 
             cursor.execute(
                 'SELECT vault_id,kore_id,swift_code,right(account_number,4),currency,'
-                'CAST(available_balance AS nvarchar(50)),CAST(pending_balance AS nvarchar(50)),'
-                'is_reconciled FROM dbo.linked_bank_accounts WHERE id = ?',
+                'available_balance::text,pending_balance::text,is_reconciled '
+                'FROM public.linked_bank_accounts WHERE id = %s',
                 (link_id,),
             )
             link = cursor.fetchone()
-            if link is None or (link[0], link[1], link[2], link[3], link[4]) != (
-                    vault_id, kore_id, swift_code, account_number[-4:], currency):
+            if not link or link[:5] != (vault_id, kore_id, swift_code,
+                                        account_number[-4:], currency):
                 fail("link post-write verification failed")
-            if float(link[5]) != 0.0 or float(link[6]) != 0.0 or link[7] not in (False, 0):
+            if link[5] != "0" or link[6] != "0" or link[7] is not False:
                 fail("link row must carry zero balances and remain unreconciled")
 
             cursor.execute(
-                'SELECT count(*) FROM "TreasuryTransfers" WHERE "FromVaultId" = ?',
+                'SELECT count(*) FROM "TreasuryTransfers" WHERE "FromVaultId" = %s',
                 (vault_id,),
             )
             if cursor.fetchone()[0] != 0:

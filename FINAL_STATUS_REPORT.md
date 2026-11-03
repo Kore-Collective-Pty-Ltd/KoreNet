@@ -116,7 +116,7 @@ SQL Server Format (Incompatible):
 Server=..., Port=5432...
 
 Final (Correct):
-Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=<REDACTED>;Pooling=true;
+Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=p6aX7DbD85;Pooling=true;
 ```
 
 ### Database Schema Created

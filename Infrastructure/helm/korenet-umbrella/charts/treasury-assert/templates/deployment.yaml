@@ -93,16 +93,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -142,17 +142,7 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-            {{- if .Values.fleetIdentity.enabled }}
-            - name: fleet-identity
-              mountPath: /mnt/fleet-identity
-              readOnly: true
-            {{- end }}
           envFrom:
-            {{- if .Values.fleetIdentity.enabled }}
-            - secretRef:
-                name: {{ include "treasury-assert.fullname" . }}-fleet-identity
-                optional: true
-            {{- end }}
             - configMapRef:
                 name: korenet-topology-hydration
             - configMapRef:
@@ -178,11 +168,3 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
-        {{- if .Values.fleetIdentity.enabled }}
-        - name: fleet-identity
-          csi:
-            driver: secrets-store.csi.k8s.io
-            readOnly: true
-            volumeAttributes:
-              secretProviderClass: {{ include "treasury-assert.fullname" . }}-fleet-identity
-        {{- end }}

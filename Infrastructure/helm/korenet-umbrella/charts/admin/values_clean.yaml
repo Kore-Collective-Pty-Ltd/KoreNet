@@ -90,10 +90,7 @@ env:
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
   - name: ConnectionStrings__DefaultConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
+    value: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=bryanadmin;SslMode=Require"
   - name: ConnectionStrings__ServiceBus
     valueFrom:
       secretKeyRef:

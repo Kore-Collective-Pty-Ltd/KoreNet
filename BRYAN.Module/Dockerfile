@@ -11,9 +11,6 @@ COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["SovereignEnvelope/SovereignEnvelope.csproj", "SovereignEnvelope/"]
 COPY ["ControlPlaneEvents/ControlPlaneEvents.csproj", "ControlPlaneEvents/"]
 COPY ["FleetToolsClient/FleetToolsClient.csproj", "FleetToolsClient/"]
-COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
-COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 RUN dotnet restore "BRYAN.Module/BRYAN.Module.csproj"
 COPY . .
 WORKDIR "/src/BRYAN.Module"

@@ -1,0 +1,16 @@
+{
+  "entity": "Corne van Tonder",
+  "account_number": "1070215963",
+  "region": "ZA",
+  "uetr": "6d9a260e-e8eb-4ab5-b0b0-b2b3b45a91d8",
+  "trn": "PAY-20251118-5963",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T02:06:57.106007"
+}

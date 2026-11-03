@@ -1,7 +1,7 @@
 ﻿# OMEGAFINAL Librarian  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
-**Bot ID / App ID**: `28e6001e-86d6-4967-9a04-fc99e29802dd`
+**Version**: 90.0.0
+**Bot ID / App ID**: `c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063`
 **Folder**: `omegafinal-librarian`
 **Generated from**: `infra/agent-registry/agents.yaml`
 
@@ -55,7 +55,8 @@
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)
-- `korenet-infrastructure-events`
+- `library.integrity.finding`
+- `library.catalog.updated`
 
 ## Governance
 

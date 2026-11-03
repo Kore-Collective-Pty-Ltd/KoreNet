@@ -1,7 +1,6 @@
 using Common.Fabric;
 using PayLocksX.Module.Services;
 using Common.Fabric.Messaging;
-using KoreNet.Messaging.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,10 +25,6 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IPayLocksXUetrSearchService, PayLocksXUetrSearchService>();
-
-// Remote KoreOrchestrator UETR search — resolves the optional
-// IKoreOrchestratorUetrSearchService cross-search dependency (KOREORCHESTRATOR_ENDPOINT).
-builder.Services.AddKoreOrchestratorUetrSearchClient(builder.Configuration);
 
 var app = builder.Build();
 

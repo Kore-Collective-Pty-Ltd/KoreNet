@@ -1,6 +1,6 @@
 ﻿# Emperor Satoshi  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `5b8ec159-1e06-438a-92e2-66209e22f83e`
 **Folder**: `emperor-satoshi`
 **Generated from**: `infra/agent-registry/agents.yaml`

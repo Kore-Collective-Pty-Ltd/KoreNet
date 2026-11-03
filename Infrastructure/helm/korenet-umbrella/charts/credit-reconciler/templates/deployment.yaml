@@ -25,7 +25,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8000
               protocol: TCP
           env:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
@@ -46,11 +46,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: REDIS_CONNECTION_STRING
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: ConnectionStrings__PostgresConnection
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -78,27 +78,24 @@ spec:
                   key: KORENET_SIGNING_KEY
           startupProbe:
             httpGet:
-              path: /health
-              port: 8080
+              path: /api/v1/health
+              port: 8000
             initialDelaySeconds: 30
-            periodSeconds: 10
-            timeoutSeconds: 10
-            failureThreshold: 60
+            periodSeconds: 15
+            failureThreshold: 20
           livenessProbe:
             httpGet:
-              path: /health
-              port: 8080
+              path: /api/v1/health
+              port: 8000
             initialDelaySeconds: 0
             periodSeconds: 20
-            timeoutSeconds: 10
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /health
-              port: 8080
+              path: /api/v1/health
+              port: 8000
             initialDelaySeconds: 0
             periodSeconds: 10
-            timeoutSeconds: 10
             failureThreshold: 3
           securityContext:
             allowPrivilegeEscalation: false

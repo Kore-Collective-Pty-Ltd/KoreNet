@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Create Sovereign Perpetual Vaults: Kore_Sasfin and Kore_Capitec
 Implements: 10B ZAR vaults → Bank pairing → Card integration → Joint escrow → T+0 drawdown

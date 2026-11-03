@@ -1,0 +1,86 @@
+# KoreNet Bank Settlement Configuration
+# Bank: Capitec Bank - South Africa
+# Version: 1.0.0
+
+bankCode: CAPITEC
+bankName: "Capitec Bank Limited"
+swiftCode: "CABLZAJJ"
+
+description: |
+  Capitec Bank settlement configuration for KoreNet integration.
+  Capitec is South Africa's largest retail bank by customer count with
+  modern API integration capabilities and real-time clearing support.
+
+postingMode: AUTOMATED
+settlementType: REAL_TIME
+
+capabilities:
+  apiIntegration: true
+  swiftGpi: true
+  realTimeClearing: true
+  batchProcessing: true
+  correspondentBanking: false
+
+postingRules:
+  domestic:
+    eft:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "16:00"
+      maxAmount: 75000000
+    rtgs:
+      mode: AUTOMATED
+      settlementType: REAL_TIME
+      cutoffTime: "17:00"
+    rtc:
+      mode: AUTOMATED
+      settlementType: REAL_TIME
+      cutoffTime: "23:59"
+
+  international:
+    swift:
+      mode: AUTOMATED
+      settlementType: T_PLUS_1
+      cutoffTime: "14:00"
+    swiftGpi:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "16:00"
+
+thresholds:
+  autoPostingLimit: 75000000
+  manualReviewThreshold: 200000000
+  requiresDualApproval: 400000000
+
+pasaIntegration:
+  enabled: true
+  nodeDeskRequired: false
+  autoConfirmation: true
+
+hubNodeConfig:
+  enabled: true
+  uetrTracking: true
+  creditVisibility: true
+  debitVisibility: true
+
+ledgerSyncConfig:
+  ullSync: true
+  balkSync: true
+  masterVaultSync: true
+  ledgerInventoryRouting: true
+
+apoStateConfig:
+  visibleOnReceipt: true
+  dependableAfterConfirmation: true
+  availableAfterClearing: true
+  spendableAfterSettlement: true
+
+contacts:
+  technical:
+    name: "Capitec Integration Team"
+    email: "integration@capitecbank.co.za"
+    phone: "+27 21 XXX XXXX"
+  operations:
+    name: "Capitec Operations"
+    email: "operations@capitecbank.co.za"
+    phone: "+27 21 XXX XXXX"

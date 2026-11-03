@@ -26,7 +26,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KoreID.Module\KoreID.Module.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

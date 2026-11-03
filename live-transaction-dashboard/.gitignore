@@ -1,5 +1,0 @@
-__pycache__/
-*.pyc
-operator-state.json
-queued-resends.json
-approved.json

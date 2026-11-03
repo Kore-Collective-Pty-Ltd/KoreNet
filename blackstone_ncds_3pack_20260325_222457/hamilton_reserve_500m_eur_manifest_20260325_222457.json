@@ -1,0 +1,30 @@
+{
+  "ncd_number": "NCD-BLKS-20260325-39F47428",
+  "isin": "GBBLKST232274",
+  "cusip": "BLKST017391303",
+  "principal": 500000000.0,
+  "principal_formatted": "EUR \u20ac500.00 Million",
+  "currency": "EUR",
+  "issue_date": "25 March 2026",
+  "maturity_date": "24 March 2031",
+  "interest_rate": "4.25% per annum",
+  "holder": {
+    "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+    "registration": "GB-BLKSTONE-001",
+    "jurisdiction": "United Kingdom",
+    "address": "40 Berkeley Square, London W1J 5AL, United Kingdom",
+    "account": "EUR:GB29NWBK60161331926819"
+  },
+  "issuer": {
+    "name": "Hamilton Reserve Bank",
+    "swift": "HAMRKNSK",
+    "jurisdiction": "St. Kitts and Nevis",
+    "address": "Bank Street, Basseterre, St. Kitts"
+  },
+  "security_hash": "b1e855fde28526111d43bbb1ebf6281aca68e73245d2b326e79e981aeef039b8710f413f0aa9aaa957684fce961c8187793c37528ba56631b2aab0a9b0d6f97d",
+  "doc_hash": "1543045bbf1267abdf49ea3e8093f4b2eb6c8075224cb75bd6bd7f1545b924c4",
+  "euroclear_ref": "ECL-GBBLKST232274-1CCE78A4",
+  "clearstream_ref": "CST-GBBLKST232274-ECAE010A",
+  "binance_ref": "BNC-BLKST017391303-8796EFF8",
+  "custody_ref": "KC-CUST-AC684607-B5B"
+}

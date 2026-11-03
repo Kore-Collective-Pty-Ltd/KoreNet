@@ -117,6 +117,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 builder.Services.AddTeamsApprovalAuthentication(builder.Configuration);
+builder.Services.AddM365AgentServiceAuthentication(builder.Configuration);
 
 builder.Services.AddTeamsIntegration(builder.Configuration);
 

@@ -10,8 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
+using Npgsql;
 
 namespace KoreNet.API.Controllers
 {
@@ -53,7 +52,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    source = "db-live",
+                    source = "postgres-live",
                     live = true,
                     count = liveSettlements!.Count,
                     settlements = liveSettlements,
@@ -127,7 +126,7 @@ namespace KoreNet.API.Controllers
         {
             var cs = _config.GetConnectionString("Default")
                 ?? _config["ConnectionStrings:Default"]
-                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
+                ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("DATABASE_URL");
 
             if (string.IsNullOrWhiteSpace(cs))
@@ -135,7 +134,7 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = KoreDb.CreateResolved(cs);
+                await using var conn = new NpgsqlConnection(cs);
                 await conn.OpenAsync(ct);
 
                 // Customer-visible layer = settlements promoted to a spendable/visible state.

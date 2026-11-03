@@ -40,7 +40,7 @@ public interface IOmegaCapabilityService
     Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>Marker for capabilities that aggregate over the registry itself â€”
+/// <summary>Marker for capabilities that aggregate over the registry itself —
 /// aggregates probe leaf capabilities only, never each other.</summary>
 public interface IOmegaAggregateCapability : IOmegaCapabilityService
 {

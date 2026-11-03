@@ -102,7 +102,7 @@ export interface ControlPlaneDeps {
   readonly enforceAuth?: boolean;
   readonly source?: string;
   /**
-   * Optional read-only data client (sql-mcp) used by the compliance
+   * Optional read-only data client (postgres-mcp) used by the compliance
    * evidence-pack service. When omitted, evidence-pack generation is
    * fail-closed (READ_NOT_CONFIGURED) until a real read client is wired.
    */

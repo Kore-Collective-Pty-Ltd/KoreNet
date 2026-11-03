@@ -7,10 +7,6 @@ settlement finalisation → reconciliation → ledger truth.
 Run in-cluster: kubectl exec <pod> -- env KORENET_PG_CONNECTION_STRING=... python3 /tmp/repair.py
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import asyncio
 import hashlib
 import uuid

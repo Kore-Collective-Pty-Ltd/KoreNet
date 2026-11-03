@@ -102,7 +102,7 @@
       "secret": false
     },
     {
-      "placeholder": "${SOURCE_SQL_CONNECTION_ID}",
+      "placeholder": "${SOURCE_POSTGRES_CONNECTION_ID}",
       "resolvesTo": "Fabric connection id for the canonical payment store, created at deploy time. The connection holds the Key Vault-backed credential; the id is not a secret.",
       "secret": false
     },

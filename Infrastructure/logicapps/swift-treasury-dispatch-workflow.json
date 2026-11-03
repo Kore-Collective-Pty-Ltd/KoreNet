@@ -15,27 +15,6 @@
     },
     "KORENET_CALLBACK_TOKEN": {
       "type": "securestring"
-    },
-    "webhookSignEndpoint": {
-      "type": "String",
-      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
-      "metadata": {
-        "description": "Shared webhook signing oracle endpoint"
-      }
-    },
-    "webhookSignFunctionKey": {
-      "type": "String",
-      "defaultValue": "",
-      "metadata": {
-        "description": "Function key for the signing oracle (wired via app setting)"
-      }
-    },
-    "webhookSignSecretName": {
-      "type": "String",
-      "defaultValue": "GENESIS_WEBHOOK_SECRET",
-      "metadata": {
-        "description": "Environment variable name on the signing function holding the HMAC secret"
-      }
     }
   },
   "triggers": {
@@ -46,63 +25,24 @@
         "schema": {
           "type": "object",
           "properties": {
-            "transferId": {
-              "type": "string"
-            },
-            "koreId": {
-              "type": "string"
-            },
-            "fromVaultId": {
-              "type": "string"
-            },
-            "toRecipientCode": {
-              "type": "string"
-            },
-            "accountHolder": {
-              "type": "string"
-            },
-            "accountNumber": {
-              "type": "string"
-            },
-            "routingNumber": {
-              "type": "string"
-            },
-            "swiftBic": {
-              "type": "string"
-            },
-            "bankName": {
-              "type": "string"
-            },
-            "currency": {
-              "type": "string"
-            },
-            "amount": {
-              "type": "number"
-            },
-            "reference": {
-              "type": "string"
-            },
-            "transferType": {
-              "type": "string"
-            },
-            "signers": {
-              "type": "array"
-            },
-            "idempotencyKey": {
-              "type": "string"
-            },
-            "timestamp": {
-              "type": "string"
-            }
+            "transferId": {"type": "string"},
+            "koreId": {"type": "string"},
+            "fromVaultId": {"type": "string"},
+            "toRecipientCode": {"type": "string"},
+            "accountHolder": {"type": "string"},
+            "accountNumber": {"type": "string"},
+            "routingNumber": {"type": "string"},
+            "swiftBic": {"type": "string"},
+            "bankName": {"type": "string"},
+            "currency": {"type": "string"},
+            "amount": {"type": "number"},
+            "reference": {"type": "string"},
+            "transferType": {"type": "string"},
+            "signers": {"type": "array"},
+            "idempotencyKey": {"type": "string"},
+            "timestamp": {"type": "string"}
           },
-          "required": [
-            "transferId",
-            "koreId",
-            "accountNumber",
-            "swiftBic",
-            "amount",
-            "currency"
-          ]
+          "required": ["transferId", "koreId", "accountNumber", "swiftBic", "amount", "currency"]
         }
       }
     }
@@ -133,9 +73,7 @@
         ]
       },
       "runAfter": {
-        "Initialize_UETR": [
-          "Succeeded"
-        ]
+        "Initialize_UETR": ["Succeeded"]
       }
     },
     "Build_MT103_Message": {
@@ -173,9 +111,7 @@
         "IdempotencyKey": "@triggerBody()?['idempotencyKey']"
       },
       "runAfter": {
-        "Initialize_TRN": [
-          "Succeeded"
-        ]
+        "Initialize_TRN": ["Succeeded"]
       }
     },
     "Send_MT103_to_SWIFT": {
@@ -191,9 +127,7 @@
         "body": "@outputs('Build_MT103_Message')"
       },
       "runAfter": {
-        "Build_MT103_Message": [
-          "Succeeded"
-        ]
+        "Build_MT103_Message": ["Succeeded"]
       }
     },
     "Check_SWIFT_Response": {
@@ -216,49 +150,18 @@
             "uri": "@parameters('KORENET_CALLBACK_URL')",
             "headers": {
               "Authorization": "Bearer @{parameters('KORENET_CALLBACK_TOKEN')}",
-              "Content-Type": "application/json",
-              "X-Webhook-Signature": "@{body('Sign_Request_Callback_Success')?['detail']?['signature']}"
-            },
-            "body": "@{string(outputs('Compose_Body_Callback_Success'))}"
-          },
-          "runAfter": {
-            "Sign_Request_Callback_Success": [
-              "Succeeded"
-            ]
-          }
-        },
-        "Compose_Body_Callback_Success": {
-          "type": "Compose",
-          "inputs": {
-            "transferId": "@triggerBody()?['transferId']",
-            "koreId": "@triggerBody()?['koreId']",
-            "status": "swift_dispatched",
-            "uetr": "@variables('UETR')",
-            "trn": "@variables('TRN')",
-            "providerReference": "@body('Send_MT103_to_SWIFT')?['reference']",
-            "swiftResponse": "@body('Send_MT103_to_SWIFT')",
-            "timestamp": "@utcNow()"
-          },
-          "runAfter": {}
-        },
-        "Sign_Request_Callback_Success": {
-          "type": "Http",
-          "inputs": {
-            "method": "POST",
-            "uri": "@parameters('webhookSignEndpoint')",
-            "headers": {
-              "Content-Type": "application/json",
-              "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              "Content-Type": "application/json"
             },
             "body": {
-              "secretKey": "@parameters('webhookSignSecretName')",
-              "payload": "@{string(outputs('Compose_Body_Callback_Success'))}"
+              "transferId": "@triggerBody()?['transferId']",
+              "koreId": "@triggerBody()?['koreId']",
+              "status": "swift_dispatched",
+              "uetr": "@variables('UETR')",
+              "trn": "@variables('TRN')",
+              "providerReference": "@body('Send_MT103_to_SWIFT')?['reference']",
+              "swiftResponse": "@body('Send_MT103_to_SWIFT')",
+              "timestamp": "@utcNow()"
             }
-          },
-          "runAfter": {
-            "Compose_Body_Callback_Success": [
-              "Succeeded"
-            ]
           }
         }
       },
@@ -271,58 +174,24 @@
               "uri": "@parameters('KORENET_CALLBACK_URL')",
               "headers": {
                 "Authorization": "Bearer @{parameters('KORENET_CALLBACK_TOKEN')}",
-                "Content-Type": "application/json",
-                "X-Webhook-Signature": "@{body('Sign_Request_Callback_Failure')?['detail']?['signature']}"
-              },
-              "body": "@{string(outputs('Compose_Body_Callback_Failure'))}"
-            },
-            "runAfter": {
-              "Sign_Request_Callback_Failure": [
-                "Succeeded"
-              ]
-            }
-          },
-          "Compose_Body_Callback_Failure": {
-            "type": "Compose",
-            "inputs": {
-              "transferId": "@triggerBody()?['transferId']",
-              "koreId": "@triggerBody()?['koreId']",
-              "status": "swift_failed",
-              "uetr": "@variables('UETR')",
-              "trn": "@variables('TRN')",
-              "errorMessage": "@body('Send_MT103_to_SWIFT')?['error']",
-              "errorCode": "@outputs('Send_MT103_to_SWIFT')['statusCode']",
-              "timestamp": "@utcNow()"
-            },
-            "runAfter": {}
-          },
-          "Sign_Request_Callback_Failure": {
-            "type": "Http",
-            "inputs": {
-              "method": "POST",
-              "uri": "@parameters('webhookSignEndpoint')",
-              "headers": {
-                "Content-Type": "application/json",
-                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                "Content-Type": "application/json"
               },
               "body": {
-                "secretKey": "@parameters('webhookSignSecretName')",
-                "payload": "@{string(outputs('Compose_Body_Callback_Failure'))}"
+                "transferId": "@triggerBody()?['transferId']",
+                "koreId": "@triggerBody()?['koreId']",
+                "status": "swift_failed",
+                "uetr": "@variables('UETR')",
+                "trn": "@variables('TRN')",
+                "errorMessage": "@body('Send_MT103_to_SWIFT')?['error']",
+                "errorCode": "@outputs('Send_MT103_to_SWIFT')['statusCode']",
+                "timestamp": "@utcNow()"
               }
-            },
-            "runAfter": {
-              "Compose_Body_Callback_Failure": [
-                "Succeeded"
-              ]
             }
           }
         }
       },
       "runAfter": {
-        "Send_MT103_to_SWIFT": [
-          "Succeeded",
-          "Failed"
-        ]
+        "Send_MT103_to_SWIFT": ["Succeeded", "Failed"]
       }
     }
   },

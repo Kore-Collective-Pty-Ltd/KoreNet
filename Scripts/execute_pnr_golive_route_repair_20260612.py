@@ -23,10 +23,10 @@ from __future__ import annotations
 
 import json
 import os
+from copy import deepcopy
 import subprocess
 import urllib.error
 import urllib.request
-from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any
 
@@ -47,9 +47,6 @@ INTERNAL_STATUS_URL = (
 )
 PUBLIC_STATUS_URL = f"https://{PNR_HOST}/api/v1/pnr/go-live/status"
 STATUS_PATH = "/api/v1/pnr/go-live/status"
-ZERO_TRUST_AUTH_URL = (
-    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
-)
 
 
 def status_route_patch(ingress: dict[str, Any]) -> list[dict[str, Any]]:
@@ -63,9 +60,10 @@ def status_route_patch(ingress: dict[str, Any]) -> list[dict[str, Any]]:
     ):
         raise ValueError("PNR ingress identity is missing or invalid")
     annotations = metadata.get("annotations", {})
-    if annotations.get(
-        "nginx.ingress.kubernetes.io/auth-url"
-    ) != ZERO_TRUST_AUTH_URL or annotations.get("argocd.argoproj.io/tracking-id"):
+    if annotations.get("nginx.ingress.kubernetes.io/auth-url") != (
+        "http://korenet-korenet-api.default.svc.cluster.local:8080"
+        "/api/v1/fleet/zero-trust/validate"
+    ) or annotations.get("argocd.argoproj.io/tracking-id"):
         raise ValueError("PNR ingress authentication or ownership requires review")
     rules = deepcopy(ingress.get("spec", {}).get("rules", []))
     matches = [rule for rule in rules if rule.get("host") == PNR_HOST]
@@ -88,11 +86,7 @@ def status_route_patch(ingress: dict[str, Any]) -> list[dict[str, Any]]:
         paths.insert(0, target)
     return [
         {"op": "test", "path": "/metadata/uid", "value": metadata["uid"]},
-        {
-            "op": "test",
-            "path": "/metadata/resourceVersion",
-            "value": metadata["resourceVersion"],
-        },
+        {"op": "test", "path": "/metadata/resourceVersion", "value": metadata["resourceVersion"]},
         {"op": "test", "path": "/metadata/annotations", "value": annotations},
         {"op": "test", "path": "/spec", "value": ingress["spec"]},
         {"op": "replace", "path": "/spec/rules", "value": rules},
@@ -136,24 +130,15 @@ def require_confirmation(params: dict[str, Any]) -> None:
     if phrase != EXPECTED_CONFIRMATION:
         fail("Confirmation phrase mismatch", 2)
 
-    intent = params.get("executionIntentObject") or params.get(
-        "execution_intent_object"
-    )
+    intent = params.get("executionIntentObject") or params.get("execution_intent_object")
     if not isinstance(intent, dict):
         fail("Missing required executionIntentObject", 2)
     if intent.get("runbookId") not in (None, RUNBOOK_ID):
-        fail(
-            "executionIntentObject.runbookId mismatch",
-            2,
-            observed=intent.get("runbookId"),
-        )
+        fail("executionIntentObject.runbookId mismatch", 2, observed=intent.get("runbookId"))
 
 
 def pnr_manifest() -> str:
-    labels = {
-        "app.kubernetes.io/name": SERVICE_NAME,
-        "app.kubernetes.io/part-of": "korenet",
-    }
+    labels = {"app.kubernetes.io/name": SERVICE_NAME, "app.kubernetes.io/part-of": "korenet"}
     bridge_annotations = {
         "korenet.cloud/external-name-source": f"{PNR_NAMESPACE}/{PNR_SERVICE_NAME}",
         "korenet.cloud/route-repair-runbook": RUNBOOK_ID,
@@ -161,23 +146,11 @@ def pnr_manifest() -> str:
     service = {
         "apiVersion": "v1",
         "kind": "Service",
-        "metadata": {
-            "name": SERVICE_NAME,
-            "namespace": NAMESPACE,
-            "labels": labels,
-            "annotations": bridge_annotations,
-        },
+        "metadata": {"name": SERVICE_NAME, "namespace": NAMESPACE, "labels": labels, "annotations": bridge_annotations},
         "spec": {
             "type": "ExternalName",
             "externalName": PNR_EXTERNAL_NAME,
-            "ports": [
-                {
-                    "name": "http",
-                    "protocol": "TCP",
-                    "port": API_PORT,
-                    "targetPort": API_PORT,
-                }
-            ],
+            "ports": [{"name": "http", "protocol": "TCP", "port": API_PORT, "targetPort": API_PORT}],
         },
     }
     ingress = {
@@ -186,15 +159,12 @@ def pnr_manifest() -> str:
         "metadata": {
             "name": INGRESS_NAME,
             "namespace": NAMESPACE,
-            "labels": {
-                "app.kubernetes.io/name": INGRESS_NAME,
-                "app.kubernetes.io/part-of": "korenet",
-            },
+            "labels": {"app.kubernetes.io/name": INGRESS_NAME, "app.kubernetes.io/part-of": "korenet"},
             "annotations": {
                 "korenet.cloud/zero-trust": "enabled",
                 "nginx.ingress.kubernetes.io/auth-response-headers": "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated",
-                "nginx.ingress.kubernetes.io/auth-snippet": 'proxy_set_header X-Zero-Trust-Probe "sovereign-gate";\nproxy_set_header X-Original-URI $request_uri;',
-                "nginx.ingress.kubernetes.io/auth-url": ZERO_TRUST_AUTH_URL,
+                "nginx.ingress.kubernetes.io/auth-snippet": "proxy_set_header X-Zero-Trust-Probe \"sovereign-gate\";\nproxy_set_header X-Original-URI $request_uri;",
+                "nginx.ingress.kubernetes.io/auth-url": "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate",
                 "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
                 "nginx.ingress.kubernetes.io/enable-modsecurity": "true",
                 "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
@@ -216,12 +186,7 @@ def pnr_manifest() -> str:
                             {
                                 "path": "/",
                                 "pathType": "Prefix",
-                                "backend": {
-                                    "service": {
-                                        "name": SERVICE_NAME,
-                                        "port": {"number": API_PORT},
-                                    }
-                                },
+                                "backend": {"service": {"name": SERVICE_NAME, "port": {"number": API_PORT}}},
                             }
                         ]
                     },
@@ -229,14 +194,10 @@ def pnr_manifest() -> str:
             ],
         },
     }
-    return "\n---\n".join(
-        json.dumps(resource, sort_keys=True) for resource in (service, ingress)
-    )
+    return "\n---\n".join(json.dumps(resource, sort_keys=True) for resource in (service, ingress))
 
 
-def run_kubectl(
-    args: list[str], *, stdin: str | None = None, timeout: int = 120
-) -> subprocess.CompletedProcess[str]:
+def run_kubectl(args: list[str], *, stdin: str | None = None, timeout: int = 120) -> subprocess.CompletedProcess[str]:
     proc = subprocess.run(
         ["kubectl", "--request-timeout=30s", *args],
         input=stdin,
@@ -259,12 +220,7 @@ def run_kubectl(
 def get_json(args: list[str]) -> dict[str, Any]:
     proc = run_kubectl(args, timeout=60)
     if proc.returncode != 0:
-        fail(
-            "kubectl get failed",
-            proc.returncode or 1,
-            args=args,
-            stderrTail=proc.stderr[-2000:],
-        )
+        fail("kubectl get failed", proc.returncode or 1, args=args, stderrTail=proc.stderr[-2000:])
     try:
         parsed = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
@@ -276,18 +232,13 @@ def get_json(args: list[str]) -> dict[str, Any]:
 
 class RejectPnrRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise urllib.error.HTTPError(
-            req.full_url, code, "PNR redirects are not permitted", headers, fp
-        )
+        raise urllib.error.HTTPError(req.full_url, code, "PNR redirects are not permitted", headers, fp)
 
 
 def pnr_status(url: str) -> dict[str, Any]:
     token = os.environ.get("PNR_PREFLIGHT_TOKEN", "").strip()
     if not token:
-        fail(
-            "PNR_PREFLIGHT_TOKEN is required to verify the protected PNR status route",
-            2,
-        )
+        fail("PNR_PREFLIGHT_TOKEN is required to verify the protected PNR status route", 2)
     headers = {"Authorization": f"Bearer {token}"}
     if url == PUBLIC_STATUS_URL:
         ingress_bearer = os.environ.get("PNR_INGRESS_BEARER", "").strip()
@@ -300,28 +251,16 @@ def pnr_status(url: str) -> dict[str, Any]:
         headers=headers,
     )
     try:
-        with urllib.request.build_opener(RejectPnrRedirect()).open(
-            request, timeout=20
-        ) as response:
+        with urllib.request.build_opener(RejectPnrRedirect()).open(request, timeout=20) as response:
             body = response.read().decode("utf-8")
     except urllib.error.HTTPError as error:
-        fail(
-            "PNR status verification returned an HTTP error",
-            1,
-            url=url,
-            httpStatus=error.code,
-        )
+        fail("PNR status verification returned an HTTP error", 1, url=url, httpStatus=error.code)
     except Exception as error:
         fail("PNR status verification failed", 1, url=url, error=str(error))
     try:
         status = json.loads(body)
     except json.JSONDecodeError as error:
-        fail(
-            "PNR status verification returned malformed JSON",
-            1,
-            url=url,
-            error=str(error),
-        )
+        fail("PNR status verification returned malformed JSON", 1, url=url, error=str(error))
     state = status.get("state", status.get("State"))
     kill_switch = status.get("killSwitchArmed", status.get("KillSwitchArmed"))
     if state is None or not isinstance(kill_switch, bool):
@@ -329,64 +268,29 @@ def pnr_status(url: str) -> dict[str, Any]:
     return {"state": state, "killSwitchArmed": kill_switch}
 
 
-def apply_route_manifest(
-    manifest: str, *, dry_run: bool
-) -> subprocess.CompletedProcess[str]:
+def apply_route_manifest(manifest: str, *, dry_run: bool) -> subprocess.CompletedProcess[str]:
     service = json.loads(manifest.split("\n---\n")[0])
     baseline = get_json(["-n", NAMESPACE, "get", "ingress", INGRESS_NAME, "-o", "json"])
     patch = status_route_patch(baseline)
-    existing = run_kubectl(
-        [
-            "-n",
-            NAMESPACE,
-            "get",
-            "svc",
-            SERVICE_NAME,
-            "--ignore-not-found=true",
-            "-o",
-            "json",
-        ]
-    )
+    existing = run_kubectl(["-n", NAMESPACE, "get", "svc", SERVICE_NAME, "--ignore-not-found=true", "-o", "json"])
     if existing.returncode != 0:
         return existing
     if existing.stdout.strip():
         observed = json.loads(existing.stdout)
-        if any(
-            observed.get("spec", {}).get(key) != value
-            for key, value in service["spec"].items()
-        ):
-            fail(
-                "Existing PNR bridge conflicts with the reviewed target; no deletion permitted",
-                2,
-            )
+        if any(observed.get("spec", {}).get(key) != value for key, value in service["spec"].items()):
+            fail("Existing PNR bridge conflicts with the reviewed target; no deletion permitted", 2)
     else:
-        validation = run_kubectl(
-            ["create", "--dry-run=server", "-f", "-"], stdin=json.dumps(service)
-        )
+        validation = run_kubectl(["create", "--dry-run=server", "-f", "-"], stdin=json.dumps(service))
         if validation.returncode != 0:
             return validation
-    patch_args = [
-        "-n",
-        NAMESPACE,
-        "patch",
-        "ingress",
-        INGRESS_NAME,
-        "--type=json",
-        "--patch-file=/dev/stdin",
-        "-o",
-        "json",
-    ]
+    patch_args = ["-n", NAMESPACE, "patch", "ingress", INGRESS_NAME, "--type=json", "--patch-file=/dev/stdin", "-o", "json"]
     validation = run_kubectl([*patch_args, "--dry-run=server"], stdin=json.dumps(patch))
     if validation.returncode != 0:
         return validation
     candidate = json.loads(validation.stdout)
     expected_spec = deepcopy(baseline["spec"])
     expected_spec["rules"] = patch[-1]["value"]
-    if (
-        candidate.get("spec") != expected_spec
-        or candidate.get("metadata", {}).get("annotations")
-        != baseline["metadata"]["annotations"]
-    ):
+    if candidate.get("spec") != expected_spec or candidate.get("metadata", {}).get("annotations") != baseline["metadata"]["annotations"]:
         fail("Ingress admission changed the reviewed PNR status route", 2)
     if dry_run:
         return validation
@@ -398,26 +302,13 @@ def apply_route_manifest(
         if created.returncode != 0:
             return created
         status = pnr_status(INTERNAL_STATUS_URL)
-        if (
-            status["state"] not in ("Armed", 1)
-            or status["killSwitchArmed"] is not False
-        ):
-            fail(
-                "Canonical PNR gate closed after bridge creation; ingress left unchanged",
-                2,
-            )
+        if status["state"] not in ("Armed", 1) or status["killSwitchArmed"] is not False:
+            fail("Canonical PNR gate closed after bridge creation; ingress left unchanged", 2)
     result = run_kubectl(patch_args, stdin=json.dumps(patch))
     if result.returncode == 0:
         updated = json.loads(result.stdout)
-        if (
-            updated.get("spec") != expected_spec
-            or updated.get("metadata", {}).get("annotations")
-            != baseline["metadata"]["annotations"]
-        ):
-            fail(
-                "PNR status route result differs from the reviewed patch; reconcile before retry",
-                1,
-            )
+        if updated.get("spec") != expected_spec or updated.get("metadata", {}).get("annotations") != baseline["metadata"]["annotations"]:
+            fail("PNR status route result differs from the reviewed patch; reconcile before retry", 1)
     return result
 
 
@@ -433,11 +324,7 @@ def verify_route() -> dict[str, Any]:
     if len(matching_rules) != 1:
         fail("PNR host is ambiguous after repair", 1)
     paths = matching_rules[0].get("http", {}).get("paths", [])
-    matching_paths = [
-        item
-        for item in paths
-        if item.get("path") == STATUS_PATH and item.get("pathType") == "Exact"
-    ]
+    matching_paths = [item for item in paths if item.get("path") == STATUS_PATH and item.get("pathType") == "Exact"]
     if len(matching_paths) != 1:
         fail("Exact PNR status path is missing or ambiguous", 1)
     backend_service = matching_paths[0].get("backend", {}).get("service", {})
@@ -446,16 +333,12 @@ def verify_route() -> dict[str, Any]:
         "serviceType": service_spec.get("type"),
         "serviceExternalName": service_spec.get("externalName"),
         "servicePort": (service_ports[0] if service_ports else {}).get("port"),
-        "serviceTargetPort": (service_ports[0] if service_ports else {}).get(
-            "targetPort"
-        ),
+        "serviceTargetPort": (service_ports[0] if service_ports else {}).get("targetPort"),
         "ingressHost": matching_rules[0].get("host"),
         "ingressBackendService": backend_service.get("name"),
         "ingressBackendPort": (backend_service.get("port") or {}).get("number"),
         "tlsSecret": ((ingress_spec.get("tls") or [{}])[0]).get("secretName"),
-        "authUrl": (ingress.get("metadata", {}).get("annotations") or {}).get(
-            "nginx.ingress.kubernetes.io/auth-url"
-        ),
+        "authUrl": (ingress.get("metadata", {}).get("annotations") or {}).get("nginx.ingress.kubernetes.io/auth-url"),
     }
 
     expected = {
@@ -467,7 +350,7 @@ def verify_route() -> dict[str, Any]:
         "ingressBackendService": SERVICE_NAME,
         "ingressBackendPort": API_PORT,
         "tlsSecret": TLS_SECRET,
-        "authUrl": ZERO_TRUST_AUTH_URL,
+        "authUrl": "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate",
     }
 
     mismatches = {
@@ -476,9 +359,7 @@ def verify_route() -> dict[str, Any]:
         if observed.get(key) != value
     }
     if mismatches:
-        fail(
-            "PNR route verification failed", 1, mismatches=mismatches, observed=observed
-        )
+        fail("PNR route verification failed", 1, mismatches=mismatches, observed=observed)
 
     internal_status = pnr_status(INTERNAL_STATUS_URL)
     public_status = pnr_status(PUBLIC_STATUS_URL)
@@ -518,11 +399,7 @@ def main() -> int:
 
     proc = apply_route_manifest(manifest, dry_run=dry_run)
     if proc.returncode != 0:
-        fail(
-            "PNR route manifest apply failed",
-            proc.returncode or 1,
-            stderrTail=proc.stderr[-3000:],
-        )
+        fail("PNR route manifest apply failed", proc.returncode or 1, stderrTail=proc.stderr[-3000:])
 
     observed = verify_route() if not dry_run else {"dryRun": True}
     emit("HIGH", "PNR GO-LIVE route repair completed", observed=observed)

@@ -536,7 +536,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

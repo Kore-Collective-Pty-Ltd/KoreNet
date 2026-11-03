@@ -1,0 +1,416 @@
+"""KoreNet Sovereign Signing Portal — durable envelope store.
+
+Atomic, thread-safe JSON store for signing envelopes so the portal is fully
+functional without an external DB (same pattern as ncd_platform._Store). Every
+mutation is appended to a hash-chained audit log inside each envelope so the
+signing history is tamper-evident.
+
+Storage location is ``SIGNING_STORE_PATH`` (default: a file next to this
+module). For multi-replica deployments point it at a shared volume (Azure
+Files PVC) or replace this module with a SQL-backed adapter exposing the
+same interface — the app only talks to :class:`EnvelopeStore`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import re
+import tempfile
+import threading
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+log = logging.getLogger("signing-portal.store")
+
+_LOCK = threading.RLock()
+
+ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided")
+SIGNER_STATUSES = ("pending", "signed", "declined")
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _new_id(prefix: str = "env") -> str:
+    return f"{prefix}_{uuid.uuid4().hex[:12]}"
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def payload_digest(payload: str) -> str:
+    """Canonical SHA-256 of the envelope payload (what signers attest to)."""
+    return _sha256_text(payload or "")
+
+
+def signature_digest(
+    *, payload_sha256: str, signer_email: str, method: str, value: str, ts: str
+) -> str:
+    """Tamper-evident digest binding signer identity + signature to payload."""
+    canonical = "|".join(
+        [payload_sha256, signer_email.lower(), method, value or "", ts]
+    )
+    return _sha256_text(canonical)
+
+
+def _chain_hash(prev_hash: str, event: Dict[str, Any]) -> str:
+    return _sha256_text(prev_hash + json.dumps(event, sort_keys=True, default=str))
+
+
+def _normalise_email(email: str) -> str:
+    return (email or "").strip().lower()
+
+
+def _valid_email(email: str) -> bool:
+    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", _normalise_email(email)))
+
+
+class StoreError(Exception):
+    """Raised on an invalid envelope operation (no silent failures)."""
+
+
+class EnvelopeStore:
+    """Atomic JSON-file store for signing envelopes.
+
+    Document layout::
+
+        {
+          "version": 1,
+          "envelopes": { "<env_id>": { ...envelope... } }
+        }
+    """
+
+    def __init__(self, path: Optional[str] = None) -> None:
+        default = Path(__file__).resolve().parent / "data" / "envelopes.json"
+        self._path = Path(path or os.getenv("SIGNING_STORE_PATH") or default)
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        if not self._path.exists():
+            self._write({"version": 1, "envelopes": {}})
+
+    # ------------------------------------------------------------- io
+    def _read(self) -> Dict[str, Any]:
+        try:
+            with open(self._path, "r", encoding="utf-8") as fh:
+                doc = json.load(fh)
+            if not isinstance(doc, dict) or "envelopes" not in doc:
+                raise StoreError(f"corrupt store document at {self._path}")
+            return doc
+        except FileNotFoundError:
+            return {"version": 1, "envelopes": {}}
+        except json.JSONDecodeError as exc:
+            raise StoreError(f"store file is not valid JSON: {exc}") from exc
+
+    def _write(self, doc: Dict[str, Any]) -> None:
+        # Atomic replace: tmp file in same dir + os.replace keeps readers
+        # from ever seeing a torn write.
+        fd, tmp = tempfile.mkstemp(
+            dir=str(self._path.parent), prefix=".envelopes-", suffix=".tmp"
+        )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh, indent=2, default=str)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, self._path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+
+    # ------------------------------------------------------------- audit
+    @staticmethod
+    def _audit(envelope: Dict[str, Any], actor: str, event: str, **detail: Any) -> None:
+        trail = envelope.setdefault("audit", [])
+        entry = {
+            "ts": _now_iso(),
+            "actor": actor,
+            "event": event,
+            "detail": detail,
+        }
+        entry["chainHash"] = _chain_hash(
+            trail[-1]["chainHash"] if trail else "genesis", entry
+        )
+        trail.append(entry)
+
+    # ------------------------------------------------------------- reads
+    def list_envelopes(self) -> List[Dict[str, Any]]:
+        with _LOCK:
+            doc = self._read()
+            envelopes = list(doc["envelopes"].values())
+        envelopes.sort(key=lambda e: e.get("createdAt", ""), reverse=True)
+        return envelopes
+
+    def get(self, envelope_id: str) -> Optional[Dict[str, Any]]:
+        with _LOCK:
+            return self._read()["envelopes"].get(envelope_id)
+
+    def outstanding_for(self, email: str) -> List[Dict[str, Any]]:
+        """Envelopes where ``email`` is a signer still in ``pending`` state."""
+        target = _normalise_email(email)
+        out = []
+        for env in self.list_envelopes():
+            if env.get("status") != "sent":
+                continue
+            for s in env.get("signers", []):
+                if _normalise_email(s.get("email")) == target and s.get("status") == "pending":
+                    out.append(env)
+                    break
+        return out
+
+    def created_by(self, email: str) -> List[Dict[str, Any]]:
+        target = _normalise_email(email)
+        return [
+            e
+            for e in self.list_envelopes()
+            if _normalise_email((e.get("createdBy") or {}).get("email")) == target
+        ]
+
+    # ------------------------------------------------------------- writes
+    def create_envelope(
+        self,
+        *,
+        subject: str,
+        payload: str,
+        created_by: Dict[str, str],
+        signers: List[Dict[str, str]],
+        message: str = "",
+        creator_signature: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        subject = (subject or "").strip()
+        if not subject:
+            raise StoreError("envelope subject is required")
+        if not (payload or "").strip():
+            raise StoreError("envelope payload is required")
+        if not signers:
+            raise StoreError("at least one signer is required")
+
+        norm_signers = []
+        seen = set()
+        for i, s in enumerate(signers):
+            email = _normalise_email(s.get("email"))
+            if not _valid_email(email):
+                raise StoreError(f"signer {i + 1} has an invalid email: {s.get('email')!r}")
+            if email in seen:
+                raise StoreError(f"duplicate signer: {email}")
+            seen.add(email)
+            norm_signers.append(
+                {
+                    "email": email,
+                    "name": (s.get("name") or "").strip() or email,
+                    "order": int(s.get("order") or i + 1),
+                    "status": "pending",
+                    "signedAt": None,
+                    "signature": None,
+                }
+            )
+        norm_signers.sort(key=lambda s: s["order"])
+
+        envelope = {
+            "id": _new_id(),
+            "subject": subject,
+            "message": (message or "").strip(),
+            "payload": payload,
+            "payloadSha256": payload_digest(payload),
+            "createdBy": {
+                "name": (created_by.get("name") or "").strip(),
+                "email": _normalise_email(created_by.get("email")),
+            },
+            "createdAt": _now_iso(),
+            "status": "sent",
+            "signers": norm_signers,
+            "audit": [],
+        }
+        actor = envelope["createdBy"]["email"] or "unknown"
+        self._audit(
+            envelope,
+            actor,
+            "envelope.created",
+            subject=subject,
+            payloadSha256=envelope["payloadSha256"],
+            signers=[s["email"] for s in norm_signers],
+        )
+        if creator_signature:
+            envelope["creatorSignature"] = creator_signature
+            self._audit(
+                envelope,
+                actor,
+                "envelope.creator_signature_attached",
+                signatureDigest=creator_signature.get("signatureDigest"),
+                method=creator_signature.get("method"),
+            )
+
+        with _LOCK:
+            doc = self._read()
+            doc["envelopes"][envelope["id"]] = envelope
+            self._write(doc)
+        log.info(
+            json.dumps(
+                {
+                    "event": "signing.envelope.created",
+                    "envelopeId": envelope["id"],
+                    "actor": actor,
+                    "signerCount": len(norm_signers),
+                }
+            )
+        )
+        return envelope
+
+    def _mutate(self, envelope_id: str, fn) -> Dict[str, Any]:
+        with _LOCK:
+            doc = self._read()
+            envelope = doc["envelopes"].get(envelope_id)
+            if envelope is None:
+                raise StoreError(f"unknown envelope: {envelope_id}")
+            fn(envelope)
+            self._write(doc)
+            return envelope
+
+    def _find_signer(self, envelope: Dict[str, Any], email: str) -> Dict[str, Any]:
+        target = _normalise_email(email)
+        for s in envelope.get("signers", []):
+            if _normalise_email(s.get("email")) == target:
+                return s
+        raise StoreError(f"{target} is not a signer on envelope {envelope['id']}")
+
+    def record_signature(
+        self,
+        *,
+        envelope_id: str,
+        signer_email: str,
+        signature: Dict[str, Any],
+        actor_ip: str = "",
+    ) -> Dict[str, Any]:
+        """Apply a signer's adopted signature. Completes the envelope when all
+        signers have signed. Rejects duplicate / out-of-state signatures."""
+
+        def _apply(envelope: Dict[str, Any]) -> None:
+            if envelope.get("status") != "sent":
+                raise StoreError(
+                    f"envelope is {envelope.get('status')}, cannot sign"
+                )
+            signer = self._find_signer(envelope, signer_email)
+            if signer["status"] == "signed":
+                raise StoreError("envelope already signed by this signer")
+            if signer["status"] == "declined":
+                raise StoreError("signer has declined this envelope")
+            # Fail closed: the attested payload must be the current payload.
+            if signature.get("payloadSha256") != envelope.get("payloadSha256"):
+                raise StoreError("signature does not match current payload hash")
+
+            signer["status"] = "signed"
+            signer["signedAt"] = signature.get("signedAt") or _now_iso()
+            signer["signature"] = signature
+            self._audit(
+                envelope,
+                signer["email"],
+                "envelope.signed",
+                signatureDigest=signature.get("signatureDigest"),
+                method=signature.get("method"),
+                ip=actor_ip,
+            )
+            if all(s["status"] == "signed" for s in envelope["signers"]):
+                envelope["status"] = "completed"
+                envelope["completedAt"] = _now_iso()
+                self._audit(
+                    envelope,
+                    signer["email"],
+                    "envelope.completed",
+                    signers=[s["email"] for s in envelope["signers"]],
+                )
+
+        env = self._mutate(envelope_id, _apply)
+        log.info(
+            json.dumps(
+                {
+                    "event": "signing.envelope.signed",
+                    "envelopeId": envelope_id,
+                    "signer": _normalise_email(signer_email),
+                    "envelopeStatus": env["status"],
+                }
+            )
+        )
+        return env
+
+    def record_decline(
+        self,
+        *,
+        envelope_id: str,
+        signer_email: str,
+        reason: str = "",
+        actor_ip: str = "",
+    ) -> Dict[str, Any]:
+        def _apply(envelope: Dict[str, Any]) -> None:
+            if envelope.get("status") != "sent":
+                raise StoreError(
+                    f"envelope is {envelope.get('status')}, cannot decline"
+                )
+            signer = self._find_signer(envelope, signer_email)
+            if signer["status"] != "pending":
+                raise StoreError(f"signer already {signer['status']}")
+            signer["status"] = "declined"
+            signer["declinedAt"] = _now_iso()
+            signer["declineReason"] = (reason or "").strip()
+            envelope["status"] = "declined"
+            self._audit(
+                envelope,
+                signer["email"],
+                "envelope.declined",
+                reason=signer["declineReason"],
+                ip=actor_ip,
+            )
+
+        env = self._mutate(envelope_id, _apply)
+        log.info(
+            json.dumps(
+                {
+                    "event": "signing.envelope.declined",
+                    "envelopeId": envelope_id,
+                    "signer": _normalise_email(signer_email),
+                }
+            )
+        )
+        return env
+
+    def void_envelope(
+        self, *, envelope_id: str, actor_email: str, reason: str = ""
+    ) -> Dict[str, Any]:
+        def _apply(envelope: Dict[str, Any]) -> None:
+            creator = _normalise_email((envelope.get("createdBy") or {}).get("email"))
+            if creator != _normalise_email(actor_email):
+                raise StoreError("only the envelope creator can void it")
+            if envelope.get("status") != "sent":
+                raise StoreError(
+                    f"envelope is {envelope.get('status')}, cannot void"
+                )
+            envelope["status"] = "voided"
+            envelope["voidedAt"] = _now_iso()
+            self._audit(
+                envelope,
+                creator,
+                "envelope.voided",
+                reason=(reason or "").strip(),
+            )
+
+        return self._mutate(envelope_id, _apply)
+
+    def verify_audit_chain(self, envelope_id: str) -> Dict[str, Any]:
+        envelope = self.get(envelope_id)
+        if envelope is None:
+            raise StoreError(f"unknown envelope: {envelope_id}")
+        prev = "genesis"
+        for i, entry in enumerate(envelope.get("audit", [])):
+            stored = entry.get("chainHash")
+            body = {k: v for k, v in entry.items() if k != "chainHash"}
+            if _chain_hash(prev, body) != stored:
+                return {"ok": False, "breakAt": i, "entries": len(envelope["audit"])}
+            prev = stored
+        return {"ok": True, "entries": len(envelope.get("audit", []))}

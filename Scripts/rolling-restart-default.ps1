@@ -89,3 +89,4 @@ if ($circuitBreak) {
 }
 Write-Host "Log: $logFile"
 "SUMMARY ok=$doneCount failed=$($failedAll.Count) circuitBreak=$circuitBreak $(Get-Date -Format o)" | Add-Content -Path $logFile
+
