@@ -66,7 +66,6 @@ from requests.exceptions import RequestException
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import urllib3
-
 from scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
 
 # Suppress SSL warnings for self-signed Kore Collective Root CA
@@ -144,7 +143,7 @@ BENEFICIARY = {
     "address": "South Africa",
     "bank_name": "TymeBank",
     "bank_address": "Sandton, Johannesburg, South Africa",
-    "swift_bic": "TYMEZAJJ",
+    "swift_bic": "CBZAZAJJ",
     "branch_code": "67891",
     "domestic_wire_routing": "67891",
     "account_number": "51025694830",
