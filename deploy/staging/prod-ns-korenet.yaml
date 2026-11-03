@@ -207132,16 +207132,16 @@ items:
       Bank Limited","bank":"Trust Bank (Standard Chartered Trust)","bic":"SCBLGB2L","country":"ZA","currency":"AED","account":"SCBL226591801","iban":"ZA85SCBL2265918013666","rail":"OPEN_BANKING_SA"},{"holder":"Societe
       Generale S.A.","bank":"Trust Bank (Standard Chartered Trust)","bic":"SCBLGB2L","country":"ZA","currency":"EUR","account":"SCBL27079945","iban":"ZA59SCBL270799458119","rail":"OPEN_BANKING_SA"},{"holder":"Wise
       Payments Limited","bank":"Trust Bank (Standard Chartered Trust)","bic":"SCBLGB2L","country":"ZA","currency":"CHF","account":"SCBL870946702","iban":"ZA38SCBL8709467026031","rail":"OPEN_BANKING_SA"},{"holder":"African
-      Bank Limited","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"ZAR","account":"TYME64125781","iban":"ZA34TYME641257815254","rail":"OPEN_BANKING_SA"},{"holder":"Banco
-      Santander S.A.","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"EUR","account":"TYME25278989","iban":"ZA62TYME252789891302","rail":"OPEN_BANKING_SA"},{"holder":"Barclays
-      Bank PLC","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"ZAR","account":"TYME393916252","iban":"ZA64TYME3939162523513","rail":"OPEN_BANKING_SA"},{"holder":"Citibank,
-      N.A.","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"AED","account":"TYME944881230","iban":"ZA73TYME9448812307836","rail":"OPEN_BANKING_SA"},{"holder":"ING
-      Bank N.V.","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"EUR","account":"TYME301111150","iban":"ZA15TYME3011111506249","rail":"OPEN_BANKING_SA"},{"holder":"LGT
-      Bank AG","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"CHF","account":"TYME99810501","iban":"ZA20TYME998105019854","rail":"OPEN_BANKING_SA"},{"holder":"Metropolitan
-      Bank & Trust Company","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"AED","account":"TYME852748367","iban":"ZA78TYME8527483679771","rail":"OPEN_BANKING_SA"},{"holder":"Standard
-      Bank of South Africa Limited","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"ZAR","account":"TYME78766257","iban":"ZA75TYME787662578704","rail":"OPEN_BANKING_SA"},{"holder":"Trust
-      Bank (Standard Chartered Trust)","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"ZAR","account":"TYME22158048","iban":"ZA74TYME221580487890","rail":"OPEN_BANKING_SA"},{"holder":"Wells
-      Fargo Bank, N.A.","bank":"TymeBank","bic":"TYMEZAJJ","country":"ZA","currency":"USD","account":"TYME800450438","iban":"ZA80TYME8004504384379","rail":"OPEN_BANKING_SA"},{"holder":"Bank
+      Bank Limited","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"ZAR","account":"TYME64125781","iban":"ZA34TYME641257815254","rail":"OPEN_BANKING_SA"},{"holder":"Banco
+      Santander S.A.","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"EUR","account":"TYME25278989","iban":"ZA62TYME252789891302","rail":"OPEN_BANKING_SA"},{"holder":"Barclays
+      Bank PLC","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"ZAR","account":"TYME393916252","iban":"ZA64TYME3939162523513","rail":"OPEN_BANKING_SA"},{"holder":"Citibank,
+      N.A.","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"AED","account":"TYME944881230","iban":"ZA73TYME9448812307836","rail":"OPEN_BANKING_SA"},{"holder":"ING
+      Bank N.V.","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"EUR","account":"TYME301111150","iban":"ZA15TYME3011111506249","rail":"OPEN_BANKING_SA"},{"holder":"LGT
+      Bank AG","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"CHF","account":"TYME99810501","iban":"ZA20TYME998105019854","rail":"OPEN_BANKING_SA"},{"holder":"Metropolitan
+      Bank & Trust Company","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"AED","account":"TYME852748367","iban":"ZA78TYME8527483679771","rail":"OPEN_BANKING_SA"},{"holder":"Standard
+      Bank of South Africa Limited","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"ZAR","account":"TYME78766257","iban":"ZA75TYME787662578704","rail":"OPEN_BANKING_SA"},{"holder":"Trust
+      Bank (Standard Chartered Trust)","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"ZAR","account":"TYME22158048","iban":"ZA74TYME221580487890","rail":"OPEN_BANKING_SA"},{"holder":"Wells
+      Fargo Bank, N.A.","bank":"TymeBank","bic":"CBZAZAJJ","country":"ZA","currency":"USD","account":"TYME800450438","iban":"ZA80TYME8004504384379","rail":"OPEN_BANKING_SA"},{"holder":"Bank
       of China (Hong Kong) Limited","bank":"Ubank","bic":"UBANZAJJ","country":"ZA","currency":"AED","account":"UBAN515519142","iban":"ZA91UBAN5155191428100","rail":"OPEN_BANKING_SA"},{"holder":"Bidvest
       Bank Limited","bank":"Ubank","bic":"UBANZAJJ","country":"ZA","currency":"ZAR","account":"UBAN34858634","iban":"ZA35UBAN348586349129","rail":"OPEN_BANKING_SA"},{"holder":"Deutsche
       Bank AG","bank":"Ubank","bic":"UBANZAJJ","country":"ZA","currency":"EUR","account":"UBAN55969380","iban":"ZA91UBAN559693808206","rail":"OPEN_BANKING_SA"},{"holder":"LGT

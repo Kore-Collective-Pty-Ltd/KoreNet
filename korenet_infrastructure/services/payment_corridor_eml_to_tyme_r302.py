@@ -1,11 +1,15 @@
 """Payment corridor: EML Mutual Bank -> TymeBank Limited (R302 full mesh)."""
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 
 def _utcnow() -> str:
@@ -18,7 +22,7 @@ class CorridorTransaction:
     from_bank: str = "EML Mutual Bank"
     to_bank: str = "TymeBank Limited"
     from_bic: str = "EMLMZAJJ"
-    to_bic: str = "TYMEZAJJ"
+    to_bic: str = "CBZAZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
     rail: str = "EFT"
@@ -45,7 +49,7 @@ class PaymentCorridorEMLToTymeR302:
             "from_bank": "EML Mutual Bank",
             "to_bank": "TymeBank Limited",
             "from_bic": "EMLMZAJJ",
-            "to_bic": "TYMEZAJJ",
+            "to_bic": "CBZAZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",
         }

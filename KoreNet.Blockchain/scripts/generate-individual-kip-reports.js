@@ -13,7 +13,7 @@ async function main() {
     console.log("="*80);
     console.log("🔄 Post-Global-Resync Individual Banking System Reports");
     console.log("="*80);
-    
+
     // Individual Banking System Report Configuration
     const individualReports = {
         // South African Banking Systems
@@ -25,52 +25,52 @@ async function main() {
             type: "COMMERCIAL_BANK",
             reportCode: "KIP-FNB-SA-001"
         },
-        
+
         absa: {
             bankName: "ABSA Bank Limited",
-            country: "South Africa", 
+            country: "South Africa",
             swiftCode: "ABSAZAJJ",
             currency: "ZAR",
             type: "COMMERCIAL_BANK",
             reportCode: "KIP-ABSA-SA-002"
         },
-        
+
         capitec: {
             bankName: "Capitec Bank Holdings Limited",
             country: "South Africa",
             swiftCode: "CABLZAJJ",
-            currency: "ZAR", 
+            currency: "ZAR",
             type: "RETAIL_BANK",
             reportCode: "KIP-CAPITEC-SA-003"
         },
-        
+
         tyme: {
             bankName: "TymeBank (A Division of Tyme Bank Limited)",
             country: "South Africa",
-            swiftCode: "TYMEZAJJ",
+            swiftCode: "CBZAZAJJ",
             currency: "ZAR",
             type: "DIGITAL_BANK",
             reportCode: "KIP-TYME-SA-004"
         },
-        
+
         standardBank: {
             bankName: "Standard Bank of South Africa Limited",
             country: "South Africa",
-            swiftCode: "SBZAZAJJ", 
+            swiftCode: "SBZAZAJJ",
             currency: "ZAR",
             type: "COMMERCIAL_BANK",
             reportCode: "KIP-STANDARD-SA-005"
         },
-        
+
         nedbank: {
             bankName: "Nedbank Limited",
             country: "South Africa",
             swiftCode: "NEDSZAJJ",
             currency: "ZAR",
-            type: "COMMERCIAL_BANK", 
+            type: "COMMERCIAL_BANK",
             reportCode: "KIP-NEDBANK-SA-006"
         },
-        
+
         discoveryBank: {
             bankName: "Discovery Bank Limited",
             country: "South Africa",
@@ -79,7 +79,7 @@ async function main() {
             type: "BEHAVIORAL_BANK",
             reportCode: "KIP-DISCOVERY-SA-007"
         },
-        
+
         // East African Banking Systems
         bankOfUganda: {
             bankName: "Bank of Uganda",
@@ -89,25 +89,25 @@ async function main() {
             type: "CENTRAL_BANK",
             reportCode: "KIP-BOU-UG-001"
         },
-        
+
         stanbicUganda: {
             bankName: "Stanbic Bank Uganda Limited",
-            country: "Uganda", 
+            country: "Uganda",
             swiftCode: "SBICUGKX",
             currency: "UGX",
             type: "COMMERCIAL_BANK",
             reportCode: "KIP-STANBIC-UG-002"
         },
-        
+
         centralBankKenya: {
             bankName: "Central Bank of Kenya",
             country: "Kenya",
             swiftCode: "CBKEKNNA",
-            currency: "KES", 
+            currency: "KES",
             type: "CENTRAL_BANK",
             reportCode: "KIP-CBK-KE-001"
         },
-        
+
         kcbBank: {
             bankName: "Kenya Commercial Bank Limited",
             country: "Kenya",
@@ -116,7 +116,7 @@ async function main() {
             type: "COMMERCIAL_BANK",
             reportCode: "KIP-KCB-KE-002"
         },
-        
+
         // West African Banking Systems
         bankOfGhana: {
             bankName: "Bank of Ghana",
@@ -126,16 +126,16 @@ async function main() {
             type: "CENTRAL_BANK",
             reportCode: "KIP-BOG-GH-001"
         },
-        
+
         gcbBank: {
             bankName: "GCB Bank Limited",
             country: "Ghana",
             swiftCode: "GHCBGHAC",
             currency: "GHS",
-            type: "COMMERCIAL_BANK", 
+            type: "COMMERCIAL_BANK",
             reportCode: "KIP-GCB-GH-002"
         },
-        
+
         // North American Banking Systems
         federalReserve: {
             bankName: "Federal Reserve System",
@@ -145,7 +145,7 @@ async function main() {
             type: "CENTRAL_BANK",
             reportCode: "KIP-FED-US-001"
         },
-        
+
         jpMorganChase: {
             bankName: "JPMorgan Chase Bank, N.A.",
             country: "United States",
@@ -154,16 +154,16 @@ async function main() {
             type: "INVESTMENT_BANK",
             reportCode: "KIP-JPMC-US-002"
         },
-        
+
         citibank: {
             bankName: "Citibank, N.A.",
-            country: "United States", 
+            country: "United States",
             swiftCode: "CITIUS33",
             currency: "USD",
             type: "GLOBAL_BANK",
             reportCode: "KIP-CITI-US-003"
         },
-        
+
         // Asian Banking Systems
         peoplesBankChina: {
             bankName: "People's Bank of China",
@@ -173,16 +173,16 @@ async function main() {
             type: "CENTRAL_BANK",
             reportCode: "KIP-PBOC-CN-001"
         },
-        
+
         icbc: {
             bankName: "Industrial and Commercial Bank of China",
             country: "China",
-            swiftCode: "ICBKCNBJ", 
+            swiftCode: "ICBKCNBJ",
             currency: "CNY",
             type: "STATE_COMMERCIAL_BANK",
             reportCode: "KIP-ICBC-CN-002"
         },
-        
+
         bangkoSentral: {
             bankName: "Bangko Sentral ng Pilipinas",
             country: "Philippines",
@@ -191,17 +191,17 @@ async function main() {
             type: "CENTRAL_BANK",
             reportCode: "KIP-BSP-PH-001"
         },
-        
+
         // European Banking Systems
         ecb: {
             bankName: "European Central Bank",
             country: "European Union",
             swiftCode: "ECBDEFF1",
-            currency: "EUR", 
+            currency: "EUR",
             type: "SUPRANATIONAL_CENTRAL_BANK",
             reportCode: "KIP-ECB-EU-001"
         },
-        
+
         deutscheBank: {
             bankName: "Deutsche Bank AG",
             country: "Germany",
@@ -210,17 +210,17 @@ async function main() {
             type: "GLOBAL_INVESTMENT_BANK",
             reportCode: "KIP-DB-DE-002"
         },
-        
+
         // UK Banking Systems
         bankOfEngland: {
-            bankName: "Bank of England", 
+            bankName: "Bank of England",
             country: "United Kingdom",
             swiftCode: "BKENGB2L",
             currency: "GBP",
             type: "CENTRAL_BANK",
             reportCode: "KIP-BOE-UK-001"
         },
-        
+
         hsbc: {
             bankName: "HSBC Bank plc",
             country: "United Kingdom",
@@ -230,67 +230,67 @@ async function main() {
             reportCode: "KIP-HSBC-UK-002"
         }
     };
-    
+
     console.log(`📊 Individual Report Generation Overview:`);
     console.log(`   Total Banking Systems: ${Object.keys(individualReports).length}`);
     console.log(`   Report Types: Comprehensive Individual KIP Analysis`);
     console.log(`   Post-Resync Status: Global Synchronization Complete`);
     console.log("="*60);
-    
+
     try {
         const [executor] = await ethers.getSigners();
         const network = await ethers.provider.getNetwork();
-        
+
         console.log(`📡 KIP Report Network: ${network.name} (Chain ID: ${network.chainId})`);
         console.log(`👤 Report Generator: ${executor.address}`);
         console.log(`⏰ Report Generation Time: ${new Date().toISOString()}`);
-        
+
         const generatedReports = [];
         let reportCounter = 1;
-        
+
         // Generate individual comprehensive report for each banking system
         for (const [bankKey, bankData] of Object.entries(individualReports)) {
             console.log(`\n📋 GENERATING REPORT ${reportCounter}/${Object.keys(individualReports).length}: ${bankData.bankName}`);
             console.log("="*70);
-            
+
             // Simulate individual bank transaction data
             const individualBankData = await generateIndividualBankData(bankData);
-            
+
             // Generate comprehensive individual report
             const report = await generateIndividualComprehensiveReport(bankData, individualBankData);
             generatedReports.push(report);
-            
+
             console.log(`   ✅ Report Generated: ${report.filename}`);
             console.log(`   📊 Transactions: ${individualBankData.totalTransactions.toLocaleString()}`);
             console.log(`   💰 Total Value: ${individualBankData.totalValue.toLocaleString()} ${bankData.currency}`);
             console.log(`   📄 File Size: ${report.fileSize} KB`);
             console.log(`   🔗 Report Code: ${bankData.reportCode}`);
-            
+
             reportCounter++;
         }
-        
+
         // Generate Master Index Report
         console.log(`\n📚 GENERATING MASTER INDEX REPORT`);
         console.log("="*45);
-        
+
         const masterIndex = await generateMasterIndexReport(generatedReports);
-        
+
         console.log(`   ✅ Master Index Generated: ${masterIndex.filename}`);
         console.log(`   📋 Individual Reports Indexed: ${generatedReports.length}`);
-        
+
         // Final Summary
         console.log("\n🎉 INDIVIDUAL KIP REPORT GENERATION COMPLETED");
         console.log("="*65);
-        
+
         console.log("📊 REPORT GENERATION SUMMARY:");
         console.log(`   Protocol: KIP Individual Comprehensive Reports v1.0`);
         console.log(`   Banking Systems Processed: ${generatedReports.length}`);
         console.log(`   Total Reports Generated: ${generatedReports.length + 1} (including master index)`);
         console.log(`   Processing Time: ${((Date.now() - runStartedAt) / 1000).toFixed(1)} seconds`);
         console.log(`   Average Report Size: ${generatedReports.length ? Math.round(generatedReports.reduce((sum, r) => sum + r.fileSize, 0) / generatedReports.length) : 0} KB`);
-        
+
         console.log("\n🏦 INDIVIDUAL BANKING SYSTEM REPORTS:");
-        
+
         // Group reports by region
         const reportsByRegion = {
             "South Africa": generatedReports.filter(r => r.country === "South Africa"),
@@ -301,7 +301,7 @@ async function main() {
             "Europe": generatedReports.filter(r => ["European Union", "Germany"].includes(r.country)),
             "United Kingdom": generatedReports.filter(r => r.country === "United Kingdom")
         };
-        
+
         Object.entries(reportsByRegion).forEach(([region, reports]) => {
             if (reports.length > 0) {
                 console.log(`\n   🌍 ${region}:`);
@@ -310,10 +310,10 @@ async function main() {
                 });
             }
         });
-        
+
         console.log("\n📄 COMPREHENSIVE REPORT CONTENTS:");
         console.log("   ✅ Transaction History Analysis");
-        console.log("   ✅ Payment Flow Mapping"); 
+        console.log("   ✅ Payment Flow Mapping");
         console.log("   ✅ Compliance Status Assessment");
         console.log("   ✅ Risk Profile Evaluation");
         console.log("   ✅ KYC/AML Verification Status");
@@ -322,20 +322,20 @@ async function main() {
         console.log("   ✅ Audit Trail Documentation");
         console.log("   ✅ Performance Metrics");
         console.log("   ✅ Integration Status with KIP");
-        
+
         console.log("\n🔐 REPORT SECURITY & COMPLIANCE:");
         console.log("   ✅ Encrypted PDF Generation");
-        console.log("   ✅ Digital Signatures Applied"); 
+        console.log("   ✅ Digital Signatures Applied");
         console.log("   ✅ Blockchain Audit Trail");
         console.log("   ✅ Regulatory Compliance Verified");
         console.log("   ✅ Data Privacy Protection");
-        
+
         console.log("\n📚 MASTER INDEX REPORT:");
         console.log(`   📋 Filename: ${masterIndex.filename}`);
         console.log(`   📊 Total Systems Indexed: ${generatedReports.length}`);
         console.log(`   🔍 Search & Navigation Features: Enabled`);
         console.log(`   📈 Summary Analytics: Included`);
-        
+
         return {
             success: true,
             totalReports: generatedReports.length + 1,
@@ -350,18 +350,18 @@ async function main() {
                 reportCode: r.reportCode
             }))
         };
-        
+
     } catch (error) {
         console.error("\n❌ INDIVIDUAL KIP REPORT GENERATION FAILED:");
         console.error(error);
-        
+
         console.log("\n🚨 REPORT GENERATION FAILURE PROTOCOLS:");
         console.log("   📞 Banking systems notification of report delay");
         console.log("   📋 Manual report generation fallback procedures");
         console.log("   🔍 Data integrity verification review");
         console.log("   📄 Regulatory authorities notification");
         console.log("   🔄 Automatic retry mechanisms activated");
-        
+
         throw error;
     }
 }
@@ -389,7 +389,7 @@ async function generateIndividualBankData(bankData) {
 async function generateIndividualComprehensiveReport(bankData, individualData) {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const filename = `KIP_INDIVIDUAL_${bankData.reportCode}_${timestamp}.pdf`;
-    
+
     const reportContent = `
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                    KIP INDIVIDUAL COMPREHENSIVE BANKING REPORT               ║
@@ -399,7 +399,7 @@ async function generateIndividualComprehensiveReport(bankData, individualData) {
 BANKING INSTITUTION PROFILE:
 ═══════════════════════════════════════════════════════════════════════════════
 Bank Name:          ${individualData.bankName}
-Country:            ${individualData.country}  
+Country:            ${individualData.country}
 SWIFT Code:         ${individualData.swiftCode}
 Primary Currency:   ${individualData.currency}
 Institution Type:   ${individualData.type}
@@ -477,15 +477,15 @@ Forensic Audit Capability:      Full reconstruction possible
 
 EXECUTIVE SUMMARY:
 ═══════════════════════════════════════════════════════════════════════════════
-${individualData.bankName} has been successfully integrated into the KoreNet 
-Infrastructure Protocol (KIP) with comprehensive transaction reconciliation 
-completed. All ${individualData.totalTransactions.toLocaleString()} historical transactions 
-totaling ${individualData.totalValue.toLocaleString()} ${individualData.currency} have been verified, 
+${individualData.bankName} has been successfully integrated into the KoreNet
+Infrastructure Protocol (KIP) with comprehensive transaction reconciliation
+completed. All ${individualData.totalTransactions.toLocaleString()} historical transactions
+totaling ${individualData.totalValue.toLocaleString()} ${individualData.currency} have been verified,
 synchronized, and documented with immutable blockchain audit trails.
 
-The institution demonstrates excellent compliance metrics, robust performance 
-characteristics, and maintains a ${individualData.riskProfile.overallRating} risk rating. 
-Integration with KIP enables real-time gross settlement, cross-border payment 
+The institution demonstrates excellent compliance metrics, robust performance
+characteristics, and maintains a ${individualData.riskProfile.overallRating} risk rating.
+Integration with KIP enables real-time gross settlement, cross-border payment
 facilitation, and comprehensive regulatory reporting capabilities.
 
 RECOMMENDATIONS:
@@ -504,17 +504,17 @@ Security Level: MAXIMUM
 Distribution: RESTRICTED - AUTHORIZED PERSONNEL ONLY
 ═══════════════════════════════════════════════════════════════════════════════
 `;
-    
+
     // Create reports directory
     const reportsDir = path.join(__dirname, '..', 'individual-reports');
     if (!fs.existsSync(reportsDir)) {
         fs.mkdirSync(reportsDir, { recursive: true });
     }
-    
+
     // Write report
     const reportPath = path.join(reportsDir, filename);
     fs.writeFileSync(reportPath, reportContent);
-    
+
     return {
         bankName: individualData.bankName,
         country: individualData.country,
@@ -534,7 +534,7 @@ Distribution: RESTRICTED - AUTHORIZED PERSONNEL ONLY
 async function generateMasterIndexReport(reports) {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const filename = `KIP_INDIVIDUAL_REPORTS_MASTER_INDEX_${timestamp}.pdf`;
-    
+
     const indexContent = `
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║               KIP INDIVIDUAL REPORTS - MASTER INDEX & DIRECTORY              ║
@@ -600,15 +600,15 @@ Total Reports Indexed: ${reports.length}
 Distribution: RESTRICTED - AUTHORIZED ACCESS ONLY
 ═══════════════════════════════════════════════════════════════════════════════
 `;
-    
+
     const reportsDir = path.join(__dirname, '..', 'individual-reports');
     if (!fs.existsSync(reportsDir)) {
         fs.mkdirSync(reportsDir, { recursive: true });
     }
-    
+
     const indexPath = path.join(reportsDir, filename);
     fs.writeFileSync(indexPath, indexContent);
-    
+
     return {
         filename: filename,
         path: indexPath,
