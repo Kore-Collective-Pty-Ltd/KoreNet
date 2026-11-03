@@ -26,9 +26,7 @@ from pathlib import Path
 
 # Add parent dir so we can import the locked template
 sys.path.insert(0, str(Path(__file__).parent))
-from pay_pack_v7_7_7_locked_template import (
-    generate_final_pack_for_transaction,
-)
+from pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
 
 # ============================================================================
 # TRANSACTION DATA: ZAR 700,000 Investec -> TymeBank (KMS Mogomotsi)
@@ -60,7 +58,7 @@ TX_700K_ZAR = {
     "beneficiary_name": "KMS Mogomotsi",
     "beneficiary_account": "51025694830",
     "beneficiary_bank": "TymeBank",
-    "beneficiary_swift": "TYMEZAJJ",
+    "beneficiary_swift": "CBZAZAJJ",
     "beneficiary_branch": "67891",
     "beneficiary_address": "Sandton, Johannesburg, South Africa",
     "beneficiary_country": "South Africa",
