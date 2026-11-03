@@ -116,6 +116,15 @@ public static class OmegaEngineServiceCollectionExtensions
         // never declares convergence on incomplete criteria.
         services.AddSingleton<EndState.OmegaOmegaEvaluator>();
 
+        // Desired State Manifest subsystem — the real implementation behind
+        // the "desired-state-manifest" dependency declared by Ω01 and Ω07.
+        // Deliberately NOT in the IOmegaCapabilityService enumerable: the
+        // certified registry is exactly Ω01–Ω20 and the DSM is a dependency
+        // those capabilities consume, not a numbered capability itself. It
+        // still honours the IOmegaCapabilityService probe contract so it can
+        // self-verify wherever it is resolved.
+        services.AddSingleton<DesiredState.DesiredStateEvaluator>();
+
         return services;
     }
 }
