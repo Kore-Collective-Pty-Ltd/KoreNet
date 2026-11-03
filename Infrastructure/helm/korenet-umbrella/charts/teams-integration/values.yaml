@@ -705,6 +705,8 @@ env:
         name: teams-secrets
         key: azure-openai-deployment
         optional: true
+  - name: AzureAI__ProjectEndpoint
+    value: https://korehubservices.services.ai.azure.com/api/projects/korehubservices-project
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS
