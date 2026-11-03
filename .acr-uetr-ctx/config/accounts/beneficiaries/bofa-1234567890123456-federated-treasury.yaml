@@ -7,7 +7,9 @@
 
 beneficiaryId: BEN-BOFA-1234567890123456
 beneficiaryRef: BOFA-1234567890123456-FEDERATED-TREASURY
-status: ACTIVE
+# Fail-closed: accountNumber is a placeholder (no bank-issued evidence), so the
+# beneficiary is not ACTIVE; payout runbooks refuse any non-ACTIVE/READY status.
+status: PENDING_VERIFICATION
 onboardedAt: "2026-10-14T00:00:00Z"
 approvedAt: "2026-10-14T00:00:00Z"
 approvalAuthority: SOVEREIGN_TREASURY_OPS

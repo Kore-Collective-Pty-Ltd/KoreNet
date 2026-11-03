@@ -31,7 +31,7 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
         for path in (REPO / ".github" / "agents").glob("*.agent.md")
     }
 
-    assert runtime["productionCount"] == 53
+    assert runtime["productionCount"] == 56
     assert runtime["candidateCount"] == 14
     assert set(records) == manifests
     for slug in {

@@ -4,7 +4,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$KeyVaultName = "koreconfigsa"
+    [ValidateNotNullOrEmpty()][string]$KeyVaultName = "koreconfigsa"
 )
 
 Set-StrictMode -Version 2
@@ -54,24 +54,16 @@ function New-KoreNetBotApp {
         displayName   = $DisplayName
         appId         = $appId
         objectId      = $objectId
-        secret        = $cred.password
         provisionedAt = (Get-Date).ToUniversalTime().ToString("o")
         provisionedBy = $Operator
         provisioned   = $true
     }
 
-    if ($KeyVaultName) {
-        try {
-            $secretName = "bot-secret-$Slug"
-            az keyvault secret set --vault-name $KeyVaultName --name $secretName --value $cred.password -o none 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) {
-                $result.keyVaultSecret = $secretName
-                Write-Host "  [ok] Key Vault: $KeyVaultName/$secretName" -ForegroundColor Green
-            }
-        } catch {
-            Write-Warning "  Key Vault skipped: $_"
-        }
-    }
+    $secretName = "bot-secret-$Slug"
+    az keyvault secret set --vault-name $KeyVaultName --name $secretName --value $cred.password -o none | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Key Vault write failed: $KeyVaultName/$secretName" }
+    $result.keyVaultSecret = $secretName
+    Write-Host "  [ok] Key Vault: $KeyVaultName/$secretName" -ForegroundColor Green
 
     return [pscustomobject]$result
 }
