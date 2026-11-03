@@ -5,12 +5,19 @@ Scripts/complete_vault_pairing_and_deliverables.py::main#0
 Scripts/deploy_vault_pairings_to_postgres.py::deploy_vault_pairings#0
 Scripts/ops/seed_deutsche_vault_data_plane.py::seed#0
 Scripts/ops/seed_kraken_vault_data_plane.py::seed#0
+Scripts/post_csrb_disbursement_instructions.py::main#0
 Scripts/rb_bank_pairing_nostro_classify_001.py::main#0
+Scripts/rb_bank_vault_create_001.py::run#0
+Scripts/rb_csrb_instruction_posting_001.py::main#0
 Scripts/rb_fnb_account_onboard_001.py::main#0
 Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py::main#0
 Scripts/rb_fnb_duplicate_pairing_retire_001.py::main#0
 Scripts/rb_fnb_kore_collective_account_pair_sync_001.py::main#0
+Scripts/rb_pipeline_treasury_init_001.py::run#0
+Scripts/rb_vault_attribute_confirmed_credit_001.py::run#0
+Scripts/rb_vault_canonical_import_001.py::run#0
 Scripts/rb_vault_ownership_backfill_001.py::apply_plan#0
+Scripts/rb_vault_recon_backfill_001.py::run#0
 Scripts/repair_gfo36_uetr.py::_pg_upsert_transaction#0
 Tools/seed_nostro_and_payments.py::seed_historical_payments#0
 Tools/seed_nostro_and_payments.py::seed_nostro_accounts#0
@@ -34,6 +41,7 @@ generate_deep_root_trace_2.5m_zar.py::create_deep_downstream_trace#0
 generate_deep_root_trace_49m_ing_iban.py::create_deep_downstream_trace#0
 generate_deep_root_trace_50k_zar.py::create_deep_downstream_trace#0
 import_historical_deals.py::upsert_treasury_transfer#0
+import_historical_payments_instruments.py::upsert_record#0
 korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_cycle_instrument_validation#0
 korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_cycle_ledger_truth#0
 korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_cycle_reconciliation#0
@@ -42,6 +50,7 @@ korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_c
 korenet_infrastructure/persistence/sql_database.py::save_credit_line#0
 korenet_infrastructure/persistence/sql_database.py::save_transaction#0
 korenet_infrastructure/persistence/uetr_uv_koreid_store.py::persist_payment_bundle#0
+korenet_infrastructure/reconciliation/payments_population.py::execute#0
 ops_commands/migrate_settlement_transactions.py::insert_settlement_records#0
 runbooks/RB-CRYPTO-TRANSFER-001.py::execute_transfer#0
 send_50btc_to_okx_production.py::update_vault_balance#0

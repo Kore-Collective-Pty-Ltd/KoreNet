@@ -524,8 +524,10 @@ def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash(
 
 
 def test_bitcoin_chart_uses_verified_immutable_candidate() -> None:
+    # e28706c552 retired the purged korebtc-node image for upstream
+    # bitcoin/bitcoin:27.0; this is Docker Hub's multi-arch index digest for it.
     expected_digest = (
-        "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
+        "sha256:bf3748000b46aa9515f856326abbe61ce9f4f7af2ebf9da38930974323634f30"
     )
     paths = (
         "Infrastructure/helm/korenet-umbrella/charts/bitcoin-node/values.yaml",
@@ -539,8 +541,8 @@ def test_bitcoin_chart_uses_verified_immutable_candidate() -> None:
             if path.endswith("charts/bitcoin-node/values.yaml")
             else values["bitcoin-node"]["image"]
         )
-        assert image["repository"] == "korenetsacr.azurecr.io/korebtc-node"
-        assert image["tag"] == ""
+        assert image["repository"] == "bitcoin/bitcoin"
+        assert image["tag"] == "27.0"
         assert image["digest"] == expected_digest
 
     template = (
