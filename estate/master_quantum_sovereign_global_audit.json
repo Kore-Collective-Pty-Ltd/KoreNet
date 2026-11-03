@@ -1,6 +1,6 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-11-03T01:01:30.595824+00:00",
+ "generated": "2026-11-03T01:25:53.919130+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
@@ -27,9 +27,9 @@
   },
   "Build": {
    "buildableManifests": 524,
-   "syntaxVerified": 10281,
-   "pythonFilesChecked": 14737,
-   "pythonFilesFailed": 11
+   "syntaxVerified": 10586,
+   "pythonFilesChecked": 15032,
+   "pythonFilesFailed": 1
   },
   "Documentation": {
    "documented": 10835,
@@ -47,19 +47,9 @@
  "integrityFindings": [],
  "integrityFindingCount": 0,
  "syntaxFailures": {
-  "gfo_probe.sh": "/home/ubuntu/wt-followups/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n/home/ubuntu/wt-followups/gfo_probe.sh: line 13: syntax error: unexpected end of file\n",
-  "_corridor_probe.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "execute-transfer-old.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "execute-transfer.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "integrated-ledger-transaction-processor-v7.7.7.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "koreops-integration.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "ledger-watcher.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "mcp-koreops-index.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "test-connectivity.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "test-service.js": "unreadable: [Errno 2] No such file or directory: 'node'",
-  "validate-package.js": "unreadable: [Errno 2] No such file or directory: 'node'"
+  "gfo_probe.sh": "/home/ubuntu/wt-followups/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n/home/ubuntu/wt-followups/gfo_probe.sh: line 13: syntax error: unexpected end of file\n"
  },
- "syntaxFailureCount": 11,
+ "syntaxFailureCount": 1,
  "coveragePct": {
   "documentation": 99.9,
   "academy": 100.0,
