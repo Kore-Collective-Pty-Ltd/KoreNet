@@ -3,7 +3,7 @@
 **Directive:** KORENET OMEGA777: Universal SuperNode, Global Banking and AI Federation (Workstreams A and L, Part XXI matrices)
 **Discovered:** 2026-11-03 10:25 UTC. **Repo:** `Kore-Collective-Pty-Ltd/KoreNet` main @ `54e9566995`
 **Method:** read-only. Repository inspection, plus DNS and HTTPS GET probes from the Devin VM against 56 `*.korenet.cloud` hosts, with a nonsense-hostname control. I ran `Scripts/inspect_benjii_external_federation.py` without `--kubernetes`.
-**Not observed:** AKS workloads, Service Bus subscriptions, Key Vault and Entra state. The Azure device-code sign-in was not completed, so every "runtime" cell below comes from public HTTPS only. Nothing was changed, and no messages or payments were sent.
+**Not observed (initial run):** AKS workloads, Service Bus subscriptions, Key Vault and Entra state, because the first Azure device-code sign-in expired. AKS was read later the same day; see section 9. Every other "runtime" cell below comes from public HTTPS only. Nothing was changed, and no messages or payments were sent.
 
 > Status vocabulary: **LIVE_HTTP** (host answers on its own ingress), **UNCLAIMED** (the host returns the same `400` as a random nonsense name, which means no ingress rule exists), **DEGRADED** (5xx or no response), **REPO_ONLY** (code or config exists, no runtime evidence), **NOT_FOUND** (no artifact), **EXTERNALLY_BLOCKED** (needs a bank, operator or vendor action). By the directive's own Part XX rules, nothing in this report is **CERTIFIED**.
 
@@ -96,7 +96,7 @@ Other probe results: `korerouter`, `korevalues` and `stablecoin` return **502**.
 | B5 | Standard Bank CF-Access token | Standard Bank access admin | Issue CF-Access-Client-Id/Secret service token |
 | B6 | Absa consent | Absa | PSU consent grant via Absa Access SSO |
 | B7 | Six banks with no connector | Each bank | API agreement + bank-issued credentials |
-| B8 | Live AKS / Service Bus / Entra discovery | Bryan | Complete the Azure device-code sign-in so L2 and runtime columns can be filled |
+| B8 | Live Service Bus / Key Vault / Entra discovery | Bryan | AKS was read (section 9); Service Bus, Key Vault and Entra state are still not observed |
 | B9 | Settlement-authority vs rule XX.4 | Bryan (owner decision) | Decide whether `SOVEREIGN_ASSERTED` balances stay classified as internal assertions (the recommended option, per the directive) |
 | B10 | Wrong BICs in wiring map | Engineering | Correct Bank Zero to `ZERMZAJJ` and TymeBank to `CBZAZAJJ` in `sa-bank-supernode-wiring.v1.yaml` (the registry PR records the correct values and flags the drift) |
 
@@ -194,3 +194,27 @@ Control: `zz-nonexistent-22921.korenet.cloud` → 400. Every name resolves to th
 | SZ | Central Bank of Eswatini (SWAZSZMB); SBS Bank Eswatini (formerly Swaziland Building Society) (SBSWSZMB); Eswatini Development and Savings Bank (Swazi Bank) (SDSBSZMB) |
 | US | Bank of America, N.A. (BOFAUS3N); Citibank, N.A. (CITIUS33); Goldman Sachs Group, Inc. (GOLDUS33); JPMorgan Chase Bank, N.A. (CHASUS33); Kraken Digital Asset Exchange (KRKNUS33); Morgan Stanley Bank, N.A. (MSNYUS33); Wells Fargo Bank, N.A. (WFBIUS6S) |
 | ZA | Absa Bank Limited (ABSAZAJJ); Bank Zero Mutual Bank (ZERMZAJJ); Capitec Bank Limited (CABLZAJJ); First National Bank Limited (FIRNZAJJ); Investec Bank Limited (IVESZAJJ); Nedbank Limited (NEDSZAJJ); Standard Bank of South Africa Limited (SBZAZAJJ); TymeBank Limited (CBZAZAJJ) |
+
+## 9. Live AKS observation (added 2026-11-03, read-only)
+
+Read as bryan@korenet.cloud with `az aks command invoke -g korenetprod -n akskoreneet` (`kubectl get` and `kubectl logs` only). The cluster has 51 namespaces, 2,195 deployments/statefulsets and 807 ingresses covering 716 hosts.
+
+| Host / workload | Ingress rule | Deployment ready | Finding |
+|---|---|---|---|
+| `benjii-prime.korenet.cloud`, `benjiiprime.korenet.cloud` | `default/benjii-prime` | 1/1 | Real internal Benjii Prime (also `benjii-prime-staging/benjii-prime`) |
+| `benji-prime.korenet.cloud` (directive name) | none | n/a | Confirms UNCLAIMED |
+| `benjiimirror.korenet.cloud` | none | n/a | Confirms UNCLAIMED |
+| `chatgpt.`, `openai.`, `copilot.korenet.cloud` | none | n/a | No ChatGPT/OpenAI ingress; confirms NOT_FOUND |
+| `gadget.korenet.cloud` | `default/inspectorgadget` | 10/10 | Internal |
+| `koreid.korenet.cloud` | `korenet/koreid` (+2) | `default/koreid` 1/1 | Internal |
+| `omniview.korenet.cloud` | `default/omniview` | 10/10 | Internal |
+| `koreoracle.korenet.cloud` | `korenet/koreoracle` (+2) | `koresafe-wallets/koreoracle` 1/1 | Internal |
+| `vaults.korenet.cloud` | `default/korenet-vaults` | — | Internal |
+| `rpc.korenet.cloud` | `korechain-mainnet/korechain-rpc` | `default/korechain-rpc` 1/1 | Internal |
+| `mcp-vectormesh.korenet.cloud` | `korenet-copilot/mcp-vectormesh` | — | Internal |
+| PCF | — | `default/payment-confirmation-fabric` 2/2 | Internal |
+| Sentinel | — | `default/sentinel` 1/1; `korenet/sentinel-dashboard` 0 replicas | Internal |
+
+**General Benjii federation path.** `KOREAI_ENDPOINT` is set in 73 deployments, and `KOREAI_ENABLED=true` is set in 314. Every `KOREAI_ENDPOINT` points to `http://koreai-integration.korenet.svc:80`, an in-cluster service; three `koreai-integration` deployments run images `koreai-integration:7.7.7` / `77.7.7`. Their endpoint variables all name `*.korenet.svc` services (LICK, UV, Sentinel, KoreMesh, ULL, KoreChain, GBCC and others). **No external Kore.ai tenant, bot, agent or URL is configured.** The repo default `KORE_AI_API_URL` in `services/kore_ai_integration/kore_ai_service.py` is `https://ai.korenet.cloud/v1`, which is also KoreNet-owned. The finding is unchanged: the original external General Benjii is NOT VERIFIED, and the "Kore AI" path in the cluster is internal.
+
+**Runtime defect found.** In `default/koreai-integration`, the logs show `MessageBus: Azure Service Bus is not configured ... Refusing to start in offline mode`, so the GAPA SLA monitor retries every 60s. The `korenet` namespace copy connects to Service Bus normally. This is out of scope here and is recorded for follow-up.
