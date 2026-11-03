@@ -73,10 +73,20 @@ DIMENSIONS = (
 
 
 def _kinds(node: dict, authority: str | None = None) -> set[str]:
+    """Evidence kinds backed by an authority allowed for that kind.
+
+    Failed probes are diagnostic only and never count as evidence.
+    """
+    allowed = registry_validator.EVIDENCE_AUTHORITIES
     return {
         ev.get("kind")
         for ev in node.get("evidence") or []
-        if authority is None or ev.get("authority") == authority
+        if ev.get("authority") in allowed.get(ev.get("kind"), ())
+        and (authority is None or ev.get("authority") == authority)
+        and (
+            ev.get("kind") not in registry_validator.PROBE_KINDS
+            or ev.get("result") == "OK"
+        )
     }
 
 
@@ -206,7 +216,12 @@ def evaluate(node: dict) -> dict[str, str]:
         else NOT_EVIDENCED
     )
     applicable = [v for v in cells.values() if v != NA]
-    cells["Omega"] = PASS if all(v == PASS for v in applicable) else FAIL
+    blocked = status in registry_validator.BLOCKED_STATUSES or bool(
+        node.get("blockers")
+    )
+    cells["Omega"] = (
+        PASS if not blocked and all(v == PASS for v in applicable) else FAIL
+    )
     return {d: cells[d] for d in DIMENSIONS}
 
 
