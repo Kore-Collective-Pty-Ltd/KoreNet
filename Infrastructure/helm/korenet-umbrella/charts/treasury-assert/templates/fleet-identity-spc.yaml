@@ -1,0 +1,35 @@
+{{- if .Values.fleetIdentity.enabled }}
+# Fleet identity key material (AGENTS.md uniform posture): RS256 verification
+# key + LICK HMAC key projected from Key Vault into env via the CSI driver.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: {{ include "treasury-assert.fullname" . }}-fleet-identity
+  labels: {{ include "treasury-assert.labels" . | nindent 4 }}
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: {{ (.Values.global.workloadIdentity | default dict).clientId | default "" | quote }}
+    keyvaultName: {{ .Values.fleetIdentity.keyVaultName | quote }}
+    tenantId: {{ .Values.fleetIdentity.tenantId | quote }}
+    objects: |
+      array:
+        - |
+          objectName: {{ .Values.fleetIdentity.jwtPublicKeySecret }}
+          objectType: secret
+          objectAlias: KORENET_JWT_PUBLIC_KEY
+        - |
+          objectName: {{ .Values.fleetIdentity.lickKeySecret }}
+          objectType: secret
+          objectAlias: KORE_LICK_HMAC_KEY
+  secretObjects:
+    - secretName: {{ include "treasury-assert.fullname" . }}-fleet-identity
+      type: Opaque
+      data:
+        - objectName: KORENET_JWT_PUBLIC_KEY
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: KORE_LICK_HMAC_KEY
+          key: KORE_LICK_HMAC_KEY
+{{- end }}

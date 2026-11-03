@@ -1,0 +1,28 @@
+{
+ "checkpointAt": "2026-10-01",
+ "repo": "C:/Code/KoreNetFinal/KoreNet",
+ "commitSha": "0d1ed3ca2b292c6e502a37ed9ed28f0a7b2004bb",
+ "branch": "(current)",
+ "dirtyFiles": 227,
+ "gitNotes": "Working tree carries uncommitted QGM Infinity wave + user edits to Infrastructure/helm/KoreNet-umbrella/values.yaml + sovereign evidence artifacts. No rollback branch created - read-only release assessment.",
+ "azure": {
+  "subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+  "tenant": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "principal": "bryan@korenet.cloud"
+ },
+ "golive": {
+  "verdict": "READY",
+  "pnrState": "1",
+  "killSwitchArmed": false,
+  "correlationId": "57b632e0-66fc-4a0f-bb72-e75c87c19b3c"
+ },
+ "aksContexts": [
+  "akskoreneet (prod, current)",
+  "aks-korenet-banks-southafricanorth",
+  "aks-korenet-banks-ukwest",
+  "aks-korenet-banks-westeurope",
+  "aks-korenet-edge-ug (DNS UNREACHABLE)",
+  "akskoreneet-australiaeast/-australiacentral + others"
+ ],
+ "secretsPolicy": "All secrets Key Vault/Workload Identity references; none captured or exposed in this checkpoint."
+}
