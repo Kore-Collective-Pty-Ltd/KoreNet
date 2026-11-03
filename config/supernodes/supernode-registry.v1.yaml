@@ -64,7 +64,7 @@ nodes:
     status: EXTERNALLY_BLOCKED
     capabilities: *bankCaps
     evidence:
-      - { kind: CONNECTOR_PROBE, authority: INTERNAL, ref: "wiring:investec.connector (OAuth 200, data endpoints 401)" }
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: FAILED, ref: "wiring:investec.connector (OAuth 200, data endpoints 401)" }
     blockers:
       - { owner: Investec, requirement: "Re-enable the API subscription on the issued credentials" }
   - id: SN-BANK-ZA-STANDARDBANK
@@ -77,7 +77,7 @@ nodes:
     status: EXTERNALLY_BLOCKED
     capabilities: *bankCaps
     evidence:
-      - { kind: CONNECTOR_PROBE, authority: INTERNAL, ref: "wiring:standard_bank.connector (token endpoint 403 Cloudflare Access)" }
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: FAILED, ref: "wiring:standard_bank.connector (token endpoint 403 Cloudflare Access)" }
     blockers:
       - { owner: Standard Bank access admin, requirement: "Issue a Cloudflare Access service token (CF-Access-Client-Id/Secret)" }
   - id: SN-BANK-US-CITI
@@ -90,7 +90,7 @@ nodes:
     status: BANK_CHANNEL_PENDING
     capabilities: *bankCaps
     evidence:
-      - { kind: CONNECTOR_PROBE, authority: INTERNAL, ref: "wiring:citibank.connector (credentials refused at edge, 504)" }
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: FAILED, ref: "wiring:citibank.connector (credentials refused at edge, 504)" }
     blockers:
       - { owner: Citibank onboarding, requirement: "Accept issued credentials and allow-list KoreNet egress" }
   - id: SN-BANK-ZA-ABSA
@@ -243,7 +243,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { identityIssue: WRITE_GATED, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
   - id: SN-CORE-OMNIVIEW
     displayName: OmniView
     category: OBSERVER
@@ -254,7 +254,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { telemetryRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
   - id: SN-CORE-SENTINEL
     displayName: Sentinel
     category: SECURITY_COMPLIANCE
@@ -273,7 +273,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { marketDataRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
   - id: SN-CHAIN-KORECHAIN
     displayName: KoreChain (Genesis 7777)
     category: BLOCKCHAIN
@@ -284,7 +284,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { chainRead: READ, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "POST-less GET / 201" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "POST-less GET / 201" }
   - id: SN-TREASURY-KOREVAULTS
     displayName: KoreVaults
     category: TREASURY
@@ -295,7 +295,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { balanceRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: WRITE_GATED }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
       - { kind: BALANCE_ASSERTION, authority: INTERNAL, ref: "SOVEREIGN_ASSERTED vault figures (not bank evidence)" }
   - id: SN-SETTLE-PCF
     displayName: Payment Confirmation Fabric
@@ -337,7 +337,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { orchestration: WRITE_GATED, memoryRead: READ, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200 healthy; /openapi.json and agent card 404" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200 healthy; /openapi.json and agent card 404" }
   - id: SN-AI-BENJII-MIRROR
     federationGroup: GENERAL_BENJII
     displayName: Benjii Mirror
@@ -348,7 +348,7 @@ nodes:
     status: UNCLAIMED
     capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "400 on every path, identical to nonexistent-host control" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: FAILED, ref: "400 on every path, identical to nonexistent-host control" }
     blockers:
       - { owner: Engineering, requirement: "Deploy an ingress rule and workload, or retire the name" }
   - id: SN-AI-INSPECTOR-GADGET
@@ -362,7 +362,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { auditRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /health 200 (v7.7.7), Swagger 200" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200 (v7.7.7), Swagger 200" }
   - id: SN-AI-VECTORMESH
     federationGroup: GENERAL_BENJII
     displayName: VectorMesh MCP
@@ -373,7 +373,7 @@ nodes:
     status: LIVE_HTTP
     capabilities: { memoryRead: READ, memoryWrite: WRITE_GATED, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, ref: "GET /healthz 200" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /healthz 200" }
   - id: SN-AI-GENERAL-BENJII-EXTERNAL
     federationGroup: GENERAL_BENJII
     displayName: Original external General Benjii (Kore.ai)
