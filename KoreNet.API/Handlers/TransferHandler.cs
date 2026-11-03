@@ -384,7 +384,7 @@ namespace KoreNet.API.Handlers
                 var cryptoCurrency = request.Currency?.ToUpperInvariant() ?? "USDT";
                 // Default to TRON for USDT, mainnet for others - HandlerCryptoTransferRequest doesn't have Network property
                 var blockchainNetwork = cryptoCurrency == "USDT" ? "TRON" : "MAINNET";
-                
+
                 TransferResult blockchainResult;
                 if (cryptoCurrency == "USDT" && (blockchainNetwork == "TRON" || blockchainNetwork == "TRC20"))
                 {
@@ -545,7 +545,7 @@ namespace KoreNet.API.Handlers
 
                 string confirmedTxId = null;
                 var cryptoCurrency = currency?.ToUpperInvariant() ?? "USDT";
-                
+
                 if (cryptoCurrency == "USDT" || cryptoCurrency == "TRC20")
                 {
                     confirmedTxId = await GenerateActualTronTransactionAsync(toAddress, amount, cryptoCurrency);
@@ -709,12 +709,12 @@ namespace KoreNet.API.Handlers
         public async Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request)
         {
             return await ProcessLiquidityBridgeCryptoTransferAsync(
-                "SpectroCoin", 
-                request.DestinationAddress, 
-                request.Amount, 
-                request.Currency, 
-                request.Network, 
-                request.RequiredSigners, 
+                "SpectroCoin",
+                request.DestinationAddress,
+                request.Amount,
+                request.Currency,
+                request.Network,
+                request.RequiredSigners,
                 request.ExecutionApproved
             );
         }
@@ -1128,16 +1128,16 @@ namespace KoreNet.API.Handlers
                 if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     var shortfall = amountNeeded - vaultBalanceDecimal;
-                    
+
                     var creditLine = await _dbContext.CreditLines
                         .Where(cl => cl.AccountId == request.VaultId && cl.IsActive && cl.IsSpendable)
                         .FirstOrDefaultAsync();
-                    
+
                     if (creditLine != null && creditLine.AvailableAmount >= shortfall)
                     {
                         creditUsed = shortfall;
                         creditLineId = creditLine.Id;
-                        
+
                         await _auditTrail.LogAsync("credit_line_used_for_transfer", new
                         {
                             request.VaultId,
@@ -1176,7 +1176,7 @@ namespace KoreNet.API.Handlers
                 if (creditUsed > 0 && creditLineId != null)
                 {
                     await _limitProfileService.RecordDrawdownAsync(creditLineId, creditUsed, request.Currency, transferId);
-                    
+
                     await _auditTrail.LogAsync("credit_line_drawdown_recorded", new
                     {
                         creditLineId,
@@ -1534,7 +1534,7 @@ namespace KoreNet.API.Handlers
                             // DLT Anchoring for TymeBank transfer
                             var dltResult = await AnchorSABankTransferAsync(
                                 tymebankResult.TransferId,
-                                "TYMEZAJJ", // TymeBank SWIFT code
+                                "CBZAZAJJ", // TymeBank SWIFT code
                                 request.VaultId,
                                 request.AccountId,
                                 request.Amount,
@@ -1754,7 +1754,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                
+
                 await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
                 {
                     request.VaultId,
@@ -2874,7 +2874,7 @@ namespace KoreNet.API.Handlers
                     utcNow
                 });
 
-                var bypassSignatureValidation = request.AuthorizedSigners == null || 
+                var bypassSignatureValidation = request.AuthorizedSigners == null ||
                                                 request.AuthorizedSigners.Length == 0;
 
                 if (!bypassSignatureValidation)
@@ -3145,7 +3145,7 @@ namespace KoreNet.API.Handlers
                         Priority = "HIGH"
                     };
                     var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
-                    
+
                     await _auditTrail.LogAsync("SettlementProcessed", new
                     {
                         transferId,
