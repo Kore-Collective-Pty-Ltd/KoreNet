@@ -174,6 +174,7 @@ def test_public_ingress_contains_only_real_safe_routes() -> None:
     assert [rule["host"] for rule in rules] == [
         "benjii-prime.korenet.cloud",
         "benjiiprime.korenet.cloud",
+        "benjiimirror.korenet.cloud",
     ]
     paths = {path["path"]: path["pathType"] for path in rules[0]["http"]["paths"]}
     assert paths["/"] == "Exact"
@@ -216,6 +217,7 @@ def test_production_chart_owns_the_same_path_restricted_ingress() -> None:
     assert values["ingress"]["hosts"] == [
         "benjii-prime.korenet.cloud",
         "benjiiprime.korenet.cloud",
+        "benjiimirror.korenet.cloud",
     ]
     assert chart_paths["/api/v1/prime/autonomy-policy"] == "Exact"
     assert chart_paths["/api/v1/prime/orchestrate"] == "Prefix"
