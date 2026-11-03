@@ -9,10 +9,10 @@ NAMESPACE="${NAMESPACE:-korenet}"
 SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-5ebb02ce-71f3-409b-91d3-e33bd7352b03}"
 
 SERVICE_ENDPOINT="${SERVICE_ENDPOINT:-https://api.korenet.cloud}"
-# Managed services only — no in-cluster database/Redis/RabbitMQ fallbacks.
+# Managed services only — no in-cluster Postgres/Redis/RabbitMQ fallbacks.
 # Defaults reflect the production Azure managed endpoints. Secrets/keys are
 # resolved at runtime from Azure Key Vault `koreconfigsa`.
-DB_ENDPOINT="${DB_ENDPOINT:-${DATABASE_CONNECTION_STRING:-Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Encrypt=True;TrustServerCertificate=False}}"
+DB_ENDPOINT="${DB_ENDPOINT:-Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;SslMode=Require}"
 REDIS_ENDPOINT="${REDIS_ENDPOINT:-korenet-redis.redis.cache.windows.net:6380}"
 SERVICEBUS_ENDPOINT="${SERVICEBUS_ENDPOINT:-korenet-servicebus.servicebus.windows.net}"
 # Legacy RabbitMQ endpoint retained only so older callers don't break; the
@@ -120,7 +120,7 @@ check_dependencies() {
 
     local missing_deps=()
 
-    for cmd in kubectl helm az curl redis-cli jq; do
+    for cmd in kubectl helm az curl psql redis-cli jq; do
         if ! command -v "$cmd" &> /dev/null; then
             missing_deps+=("$cmd")
         fi
@@ -132,6 +132,9 @@ check_dependencies() {
 
         for dep in "${missing_deps[@]}"; do
             case "$dep" in
+                psql)
+                    sudo apt-get update && sudo apt-get install -y postgresql-client || true
+                    ;;
                 redis-cli)
                     sudo apt-get update && sudo apt-get install -y redis-tools || true
                     ;;
@@ -230,35 +233,41 @@ check_all_endpoints() {
 }
 
 check_database() {
-    log "Checking database connectivity (Azure SQL)..."
+    log "Checking database connectivity..."
 
-    # Accept ADO-style connstrings: "Server=tcp:host,1433" or "Host=..;Port=..".
-    local db_host db_port
-    db_host=$(echo "$DB_ENDPOINT" | sed -n 's/.*[Ss]erver=[tT][cC][pP]:\([^;,]*\).*/\1/p')
-    if [ -z "$db_host" ]; then
-        db_host=$(echo "$DB_ENDPOINT" | sed -n 's/.*[Ss]erver=\([^;,]*\).*/\1/p')
-    fi
-    if [ -z "$db_host" ]; then
-        db_host=$(echo "$DB_ENDPOINT" | sed -n 's/.*Host=\([^;]*\).*/\1/p')
-    fi
-    db_port=$(echo "$DB_ENDPOINT" | sed -n 's/.*[Ss]erver=[^;,]*,\([0-9]*\).*/\1/p')
-    if [ -z "$db_port" ]; then
-        db_port=$(echo "$DB_ENDPOINT" | sed -n 's/.*Port=\([^;]*\).*/\1/p')
-    fi
-    if [ -z "$db_port" ]; then db_port="1433"; fi
+    local db_host=$(echo "$DB_ENDPOINT" | sed -n 's/.*Host=\([^;]*\).*/\1/p')
+    local db_port=$(echo "$DB_ENDPOINT" | sed -n 's/.*Port=\([^;]*\).*/\1/p')
+    local db_name=$(echo "$DB_ENDPOINT" | sed -n 's/.*Database=\([^;]*\).*/\1/p')
+    local db_user=$(echo "$DB_ENDPOINT" | sed -n 's/.*Username=\([^;]*\).*/\1/p')
 
-    if [ -z "$db_host" ]; then
-        log_error "❌ Database endpoint unparseable"
-        return 1
-    fi
+    if [ -z "$db_port" ]; then db_port="5432"; fi
 
-    # Engine-agnostic reachability: TCP connect to the Azure SQL gateway.
-    if timeout 8 bash -c "</dev/tcp/${db_host}/${db_port}" >/dev/null 2>&1; then
-        log_success "✅ Database endpoint ${db_host}:${db_port} reachable"
-        return 0
+    if kubectl get pod -n "$NAMESPACE" -l app=postgresql >/dev/null 2>&1; then
+        log "PostgreSQL pod found in cluster, checking connectivity..."
+
+        local pg_pod=$(kubectl get pod -n "$NAMESPACE" -l app=postgresql -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+
+        if [ -n "$pg_pod" ]; then
+            if kubectl exec -n "$NAMESPACE" "$pg_pod" -- psql -U "$db_user" -d "$db_name" -c '\q' >/dev/null 2>&1; then
+                log_success "✅ Database reachable via kubectl"
+                return 0
+            else
+                log_warning "Database pod exists but connection failed"
+            fi
+        fi
     fi
 
-    log_error "❌ Database endpoint ${db_host}:${db_port} unreachable"
+    if [ -n "${DATABASE_PASSWORD:-}" ]; then
+        export PGPASSWORD="$DATABASE_PASSWORD"
+        if psql -h "$db_host" -p "$db_port" -U "$db_user" -d "$db_name" -c '\q' >/dev/null 2>&1; then
+            log_success "✅ Database reachable"
+            unset PGPASSWORD
+            return 0
+        fi
+        unset PGPASSWORD
+    fi
+
+    log_error "❌ Database unreachable"
     return 1
 }
 
@@ -388,15 +397,15 @@ create_missing_secrets() {
         # Resolve managed-service connection strings/keys from Azure Key Vault.
         # No placeholders are accepted; if a value cannot be fetched the script
         # aborts so production secrets are never stamped with a stub.
-        local kv_redis kv_redis_conn kv_servicebus kv_sql kv_jwt kv_paylockx
+        local kv_redis kv_redis_conn kv_servicebus kv_postgres kv_jwt kv_paylockx
         kv_redis="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT" --name redis-password --query value -o tsv 2>/dev/null || true)"
         kv_redis_conn="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT" --name Redis-ConnectionString --query value -o tsv 2>/dev/null || true)"
         kv_servicebus="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT" --name ServiceBus-ConnectionString --query value -o tsv 2>/dev/null || true)"
-        kv_sql="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT" --name FabricDb-ConnectionString --query value -o tsv 2>/dev/null || true)"
+        kv_postgres="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT" --name FabricDb-ConnectionString --query value -o tsv 2>/dev/null || true)"
         kv_jwt="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT" --name SUPERADMIN-JWT-TOKEN --query value -o tsv 2>/dev/null || true)"
         kv_paylockx="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT" --name PAYLOCKX-API-KEY --query value -o tsv 2>/dev/null || true)"
 
-        for var in kv_redis kv_redis_conn kv_servicebus kv_sql; do
+        for var in kv_redis kv_redis_conn kv_servicebus kv_postgres; do
             if [ -z "${!var}" ]; then
                 log_error "❌ Required Key Vault secret missing for $var — refusing to create korenet-secrets with placeholder values."
                 return 1
@@ -404,17 +413,17 @@ create_missing_secrets() {
         done
 
         kubectl create secret generic korenet-secrets \
-            --from-literal=DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_sql}" \
-            --from-literal=sql-connection-string="${DATABASE_CONNECTION_STRING:-$kv_sql}" \
-            --from-literal=KORENET_SQL_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_sql}" \
+            --from-literal=DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_postgres}" \
+            --from-literal=postgres-connection-string="${kv_postgres}" \
             --from-literal=JWT_SECRET_KEY="${JWT_SECRET_KEY:-$kv_jwt}" \
             --from-literal=jwt-secret="${JWT_SECRET_KEY:-$kv_jwt}" \
-            --from-literal=ENCRYPTION_KEY="${ENCRYPTION_KEY:?ENCRYPTION_KEY must be set (prior default literal retired 2026-10-24)}" \
+            --from-literal=ENCRYPTION_KEY="${ENCRYPTION_KEY:-S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=}" \
             --from-literal=PAYLOCKX_API_KEY="${PAYLOCKX_API_KEY:-$kv_paylockx}" \
             --from-literal=ConnectionStrings__ServiceBus="${kv_servicebus}" \
             --from-literal=servicebus-connection-string="${kv_servicebus}" \
             --from-literal=REDIS_PASSWORD="${kv_redis}" \
             --from-literal=redis-connection-string="${kv_redis_conn}" \
+            --from-literal=POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$(printf '%s' "$kv_postgres" | sed -n 's/.*Password=\([^;]*\).*/\1/p')}" \
             -n "$NAMESPACE" \
             --dry-run=client -o yaml | kubectl apply -f -
 

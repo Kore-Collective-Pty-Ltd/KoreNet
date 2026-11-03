@@ -1,0 +1,196 @@
+# Qatar National Bank - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for QNB (config/banks/qnb.yaml)
+
+bankCode: QNB
+bankName: "Qatar National Bank (Q.P.S.C.)"
+swiftCode: "QNBAQAQA"
+baseCurrency: "QAR"
+ledgerModelType: "CORRESPONDENT"
+
+accounts:
+  - accountId: "QNB-TREASURY-QAR"
+    accountName: "QNB Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "QAR"
+    glCode: "GL-QNB-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-TREASURY-QAR-001"
+    visibilityState: "SPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: true
+    overdraftLimit: 50000000
+    minimumBalance: 10000
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "QNB-SETTLEMENT-QAR"
+    accountName: "QNB Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "QAR"
+    glCode: "GL-QNB-CR-RTGS"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-SETTLEMENT-QAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "QNB-CORRESPONDENT-QAR"
+    accountName: "QNB Correspondent Account"
+    accountType: "ASSET"
+    accountClass: "OPERATING"
+    currency: "QAR"
+    glCode: "GL-QNB-CR-CORR"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-CORR-QAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "QNB-SUSPENSE-QAR"
+    accountName: "QNB Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "QAR"
+    glCode: "GL-QNB-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-SUSPENSE-QAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 300000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "QNB-ESCROW-QAR"
+    accountName: "QNB Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "QAR"
+    glCode: "GL-QNB-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-ESCROW-QAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 300000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "QNB-FEE-QAR"
+    accountName: "QNB Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "QAR"
+    glCode: "GL-QNB-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-FEE-QAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 75000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "QNB-CORRESPONDENT-USD"
+    accountName: "QNB Correspondent USD Account"
+    accountType: "ASSET"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-QNB-CR-CORR-USD"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-CORR-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "QNB-CORRESPONDENT-EUR"
+    accountName: "QNB Correspondent EUR Account"
+    accountType: "ASSET"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-QNB-CR-CORR-EUR"
+    status: "ACTIVE"
+    koreId: "KORE-QNB-CORR-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"

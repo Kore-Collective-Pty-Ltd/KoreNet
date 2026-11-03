@@ -1,4 +1,4 @@
-import urllib.request, json, traceback
+﻿import urllib.request, json, traceback
 
 try:
     login_data = json.dumps({"username":"admin","password":"NotMyCircu$_NotMyMonkey$"}).encode()
@@ -22,3 +22,4 @@ except urllib.error.HTTPError as e:
 except Exception as ex:
     print("Call1 Exception:", ex)
     traceback.print_exc()
+

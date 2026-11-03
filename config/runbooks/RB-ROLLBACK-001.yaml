@@ -1,0 +1,42 @@
+# Cards CRM Deployment Rollback — declared by KORENET-UNIFIED-PRODUCTION-001
+# Source of truth: config/unified-production/korenet-unified-production-001.json
+
+runbookId: RB-ROLLBACK-001
+title: Cards CRM Deployment Rollback
+version: "1.1.0"
+status: DECLARED
+risk: CRITICAL
+configurationAuthority: KORENET-UNIFIED-PRODUCTION-001
+configurationPath: config/unified-production/korenet-unified-production-001.json
+contract:
+  movesMoney: false
+  observeOnly: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+binding:
+  configurationSection: runbooks.rollbackTriggers
+  relatedSections:
+    - runbooks.rollbackActions
+  rollbackTriggers:
+    - CLIENT_CARD_MAPPING_FAILURE
+    - M1_M4_CROSS_ROUTING
+    - PAN_MASKING_FAILURE
+    - CVV_PROTECTION_FAILURE
+    - ATTESTATION_VALIDATION_FAILURE
+    - DUPLICATE_PAYMENT_RISK
+    - MQSTA_ORCHESTRATION_FAILURE
+    - ERROR_ROUTING_FAILURE
+    - AUDIT_FAILURE
+  rollbackActions:
+    - DISABLE_AFFECTED_TRANSACTION_PATH
+    - RESTORE_LAST_APPROVED_CONFIGURATION
+    - VERIFY_CARD_CRM_SYNC
+    - VERIFY_ERROR_ROUTING
+    - RUN_NEGATIVE_SECURITY_TESTS
+limitations:
+  - Declared by KORENET-UNIFIED-PRODUCTION-001 runbooks.index; executor wiring is not yet provisioned.
+  - Observe-only specification; evaluates configuration semantics and never mutates production state.
+  - Execution, when provisioned, requires PNR preflight, approval envelope, and execution intent per contract.

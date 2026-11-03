@@ -67,7 +67,7 @@ a time via an isolated worktree ΓÇö **after** this charter is approved.
 Omega 30 services consume existing KoreNet read surfaces only:
 - Settlement / reconciliation observability (`mcp-settlement`, `mcp-korenet`).
 - KoreOracle price/FX/market feeds (LICK-anchored) for liquidity & surveillance.
-- PostgreSQL read-only (`sql-mcp`) for entity/transaction context.
+- PostgreSQL read-only (`postgres-mcp`) for entity/transaction context.
 - Fabric read views; EventBus for signal emission + error routing.
 None hold write access to payment, settlement, or ledger state.
 

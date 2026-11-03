@@ -13,7 +13,7 @@ export const FNB_WORKER_IMAGE = 'korenetsacr.azurecr.io/fnb-agent-node@sha256:95
 const context = 'aks-korenet-banks-southafricanorth';
 const namespace = 'korenet';
 const deployment = 'fnb-ledger-sync-worker';
-const ledgerReference = 'KoreNetProd:dbo.LedgerEntries';
+const ledgerReference = 'korenet_fabric:public.LedgerEntries';
 const sameJson = (left: unknown, right: unknown) =>
   hashApprovalParameters({ value: left }) === hashApprovalParameters({ value: right });
 const readinessProbe = {

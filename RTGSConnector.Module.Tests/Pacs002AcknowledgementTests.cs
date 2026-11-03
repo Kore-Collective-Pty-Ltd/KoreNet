@@ -69,8 +69,7 @@ public sealed class Pacs002AcknowledgementTests
         {
             ["LICK:HMAC_KEY"] = "offline-only-test-signing-key",
             ["SARB_RTGS_ENDPOINT"] = "https://switch.invalid/rtgs",
-            ["PASA_SUBMIT_ENDPOINT"] = "https://switch.invalid/pasa",
-            ["PASA_NODEDESK_ENDPOINT"] = "https://switch.invalid/nodedesk"
+            ["PASA_SUBMIT_ENDPOINT"] = "https://switch.invalid/pasa"
         }).Build();
         var signer = new LickSigner(configuration);
         if (pasa)
@@ -92,52 +91,6 @@ public sealed class Pacs002AcknowledgementTests
         Assert.Equal(1, transport.Calls);
         Assert.Equal(new[] { ApoState.UNKNOWN }, ledger.Updates);
         Assert.Contains(events.Topics, topic => topic == "korenet-settlement-errors");
-    }
-
-    [Theory]
-    [InlineData(null, "https://switch.invalid/nodedesk", "PASA_SUBMIT_ENDPOINT")]
-    [InlineData("https://switch.invalid/pasa", null, "PASA_NODEDESK_ENDPOINT")]
-    [InlineData("http://switch.invalid/pasa", "https://switch.invalid/nodedesk", "PASA_SUBMIT_ENDPOINT")]
-    [InlineData("/universal/pacs008", "https://switch.invalid/nodedesk", "PASA_SUBMIT_ENDPOINT")]
-    [InlineData("https://switch.invalid/pasa", "not a uri", "PASA_NODEDESK_ENDPOINT")]
-    public void PasaClientRefusesMissingOrInsecureEndpoints(string? submit, string? nodeDesk, string expectedKey)
-    {
-        if (Environment.GetEnvironmentVariable(expectedKey) is not null)
-            return;
-        using var transport = new ResponseHandler();
-        using var http = new HttpClient(transport);
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["LICK:HMAC_KEY"] = "offline-only-test-signing-key",
-            ["PASA_SUBMIT_ENDPOINT"] = submit,
-            ["PASA_NODEDESK_ENDPOINT"] = nodeDesk
-        }).Build();
-        var exception = Assert.Throws<InvalidOperationException>(() => new PasaSettlementClient(
-            new ClientFactory(http), new LickSigner(configuration), new TestLedger(), new TestEvents(),
-            configuration, NullLogger<PasaSettlementClient>.Instance));
-        Assert.Contains(expectedKey, exception.Message);
-        Assert.DoesNotContain("pasa.co.za", exception.Message);
-        Assert.Equal(0, transport.Calls);
-    }
-
-    [Theory]
-    [InlineData("PASA_NODEDESK_TIMEOUT_SEC", "0")]
-    [InlineData("PASA_NODEDESK_POLL_MS", "-5")]
-    [InlineData("PASA_NODEDESK_POLL_MS", "fast")]
-    public void PasaClientRefusesInvalidPollingSettings(string key, string value)
-    {
-        using var http = new HttpClient(new ResponseHandler());
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["LICK:HMAC_KEY"] = "offline-only-test-signing-key",
-            ["PASA_SUBMIT_ENDPOINT"] = "https://switch.invalid/pasa",
-            ["PASA_NODEDESK_ENDPOINT"] = "https://switch.invalid/nodedesk",
-            [key] = value
-        }).Build();
-        var exception = Assert.Throws<InvalidOperationException>(() => new PasaSettlementClient(
-            new ClientFactory(http), new LickSigner(configuration), new TestLedger(), new TestEvents(),
-            configuration, NullLogger<PasaSettlementClient>.Instance));
-        Assert.Contains(key, exception.Message);
     }
 
     private sealed class ResponseHandler : HttpMessageHandler

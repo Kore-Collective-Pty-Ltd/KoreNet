@@ -58,11 +58,11 @@ namespace KoreID.Module.Services
 
 
 
-                _logger.LogInformation("Processing KoreID integration for vault {VaultKoreId} with deployment {DeploymentId}",
+                _logger.LogInformation("Processing KoreID integration for vault {VaultKoreId} with deployment {DeploymentId}", 
 
                     data.VaultKoreId, data.DeploymentConfigId);
 
-
+                
 
                 if (data.DeploymentConfig.Layers.KoreID.BiometricAuth)
 
@@ -74,7 +74,7 @@ namespace KoreID.Module.Services
 
 
 
-
+                
 
                 if (data.DeploymentConfig.Layers.KoreID.SovereignId)
 
@@ -113,3 +113,4 @@ namespace KoreID.Module.Services
     }
 
 }
+

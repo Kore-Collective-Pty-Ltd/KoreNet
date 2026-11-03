@@ -1,0 +1,68 @@
+{
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HB-L1-89A8C16A",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "TRACED"
+    },
+    "level_2": {
+      "trace_id": "HB-L2-CE9DEB9D",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "TRACED"
+    },
+    "level_3": {
+      "trace_id": "HB-L3-DCE43F55",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "TRACED"
+    },
+    "level_4": {
+      "trace_id": "HB-L4-1CD79534",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "TRACED"
+    },
+    "level_5": {
+      "trace_id": "HB-L5-1E33CA4D",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "TRACED"
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "trace_id": "SS-L1-D21AC0D5",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "MONITORED"
+    },
+    "level_2": {
+      "trace_id": "SS-L2-46FF8566",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "MONITORED"
+    },
+    "level_3": {
+      "trace_id": "SS-L3-21D6E87B",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "MONITORED"
+    },
+    "level_4": {
+      "trace_id": "SS-L4-AB4FAF93",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "MONITORED"
+    },
+    "level_5": {
+      "trace_id": "SS-L5-C3497B36",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "MONITORED"
+    }
+  },
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DL-L3-6D80ADA7",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "VERIFIED"
+    },
+    "level_4": {
+      "trace_id": "DL-L4-F8DB2001",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "status": "VERIFIED"
+    }
+  }
+}

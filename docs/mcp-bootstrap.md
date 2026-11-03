@@ -5,38 +5,6 @@
 
 ---
 
-## Immutable image remediation - 2026-10-11
-
-The MCP audit found six live deployments using mutable image tags. Their
-repository definitions now pin the digests observed in Ready pods:
-`mcp-bob`, `mcp-sql`, `mcp-sql-crm`, `mcp-treasury-ops`,
-`mcp-workiq-sharepoint`, and `mcp-obs-coverage-intelligence`.
-SQL and SQL-CRM intentionally share the same verified image repository/digest.
-Only image references changed; namespaces, probes, resource limits, identities,
-RBAC, ingress authentication and execution controls remain unchanged.
-
-The observability Azure DevOps pipeline resolves both built image digests and
-rejects invalid results before its existing rollout steps. This prevents the
-next pipeline run from restoring a mutable MCP tag.
-
-Validate with:
-
-```powershell
-python -m pytest tests\test_mcp_audit_image_pins.py tests\test_pin_image_digest.py tests\test_rb_mcp_bob_first_deploy_001.py tests\test_rb_mcp_fleet_digest_rollout_001.py -q
-```
-
-These are repository changes, not live execution or certification. The
-historical Bob first-deploy workflow still pins its original reviewed image and
-fails closed if used against the updated manifest. It is not an upgrade path;
-do not broaden its allowlist to reuse it. Live convergence requires an
-appropriate registered release runbook and matching signed approval.
-
-The confirmation for `RB-MCP-GOLIVE-SCOPE-ROLLOUT-001` does not authorize these
-six deployments. Immutable images and healthy probes alone do not certify
-OMEGAFINAL, OMEGAFULL, OMEGAPRIME or Master Sovereign Global Audit. Authenticated
-tool, tenant-isolation, release/provenance, rollback and event-delivery evidence
-remain separate requirements.
-
 ## Prerequisites
 
 - AKS cluster `akskoreneet` exists and is accessible

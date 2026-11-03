@@ -41,10 +41,10 @@ serviceAccount:
   name: korenet-deploy
 health:
   liveness:
-    path: /healthz
+    path: /health/live
     port: 8080
   readiness:
-    path: /healthz
+    path: /health/ready
     port: 8080
 env:
   - name: LICK__HmacKey

@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
 """
-
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
 Anchor all globally settled transactions in the Citidirect UETR registry.
 
 Reads settled rows from PostgreSQL `transactions` (and `transaction_legs` when
@@ -53,10 +45,10 @@ def _log(event: str, **fields: Any) -> None:
 
 
 _PG_SECRET_KEYS = (
-    "KORENET_SQL_CONNECTION_STRING",
-    "KORENET_SQL_CONNECTION_STRING",
+    "KORENET_PG_CONNECTION_STRING",
+    "AZURE_POSTGRESQL_CONNECTION_STRING",
     "ConnectionStrings__KoreNetDb",
-    "KORENET_SQL_CONNECTION_STRING_CRM",
+    "KORENET_CRM_PG_CONNECTION_STRING",
     "ConnectionStrings__DefaultConnection",
     "LEDGER_DB_CONNECTION_STRING",
 )
@@ -98,60 +90,43 @@ def _resolve_pg_connection() -> str:
 
 
 def _normalize_pg(raw: str) -> str:
-    """Accept an ADO/ODBC SQL connstring and pin it for downstream consumers."""
     raw = (raw or "").strip()
     if not raw:
         return ""
-    os.environ["KORENET_SQL_CONNECTION_STRING"] = raw
-    return raw
+    # Set env before any korenet.persistence import (package __init__ loads pg_database).
+    os.environ["KORENET_PG_CONNECTION_STRING"] = raw
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        normalize_pg_connection_string,
+    )
+
+    normalized = normalize_pg_connection_string(raw)
+    os.environ["KORENET_PG_CONNECTION_STRING"] = normalized
+    _refresh_pg_module_cache(normalized)
+    return normalized
 
 
-_SCAFFOLD_SCHEMA_SQL = """
-IF OBJECT_ID('scaffold_service_records', 'U') IS NULL
-CREATE TABLE scaffold_service_records (
-    service_name NVARCHAR(256) NOT NULL,
-    item_id NVARCHAR(256) NOT NULL,
-    payload NVARCHAR(MAX) NOT NULL,
-    tenant_id NVARCHAR(256) NOT NULL DEFAULT '',
-    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
-    updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT pk_scaffold_service_records PRIMARY KEY (service_name, item_id)
-);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_scaffold_service_name')
-CREATE INDEX idx_scaffold_service_name ON scaffold_service_records(service_name);
-IF OBJECT_ID('scaffold_service_audit', 'U') IS NULL
-CREATE TABLE scaffold_service_audit (
-    audit_id NVARCHAR(128) NOT NULL PRIMARY KEY,
-    service_name NVARCHAR(256) NOT NULL,
-    item_id NVARCHAR(256) NOT NULL,
-    action NVARCHAR(64) NOT NULL,
-    payload NVARCHAR(MAX),
-    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
-);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_scaffold_audit_service')
-CREATE INDEX idx_scaffold_audit_service ON scaffold_service_audit(service_name);
-"""
+def _refresh_pg_module_cache(normalized: str) -> None:
+    mod = sys.modules.get("korenet_infrastructure.persistence.pg_database")
+    if mod is not None:
+        mod.PG_CONNECTION_STRING = normalized
 
 
 def _ensure_scaffold_schema() -> None:
-    db_crm = os.environ.get("KORENET_DB_CRM", "korenet_crm")
-    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    from korenet_infrastructure.persistence.pg_database import DB_CRM, KoreNetPGDatabase
+    from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
+    from korenet_infrastructure.services.scaffold_persistence import _SCHEMA
+
+    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not conn_str:
         return
-    conn = _sql_connect(conn_str, database=db_crm)
+    conn = psycopg2_connect(conn_str, database=DB_CRM)
     try:
         cur = conn.cursor()
-        for stmt in _SCAFFOLD_SCHEMA_SQL.split(";"):
-            if stmt.strip():
-                cur.execute(stmt)
-        if not any("tenant_id" in str(getattr(c, "column_name", c[0])).lower()
-                   for c in cur.execute(
-                       "SELECT column_name FROM information_schema.columns "
-                       "WHERE table_name='scaffold_service_records'")):
-            cur.execute(
-                "ALTER TABLE scaffold_service_records "
-                "ADD tenant_id NVARCHAR(256) NOT NULL DEFAULT ''"
-            )
+        cur.execute(_SCHEMA)
+        cur.execute(
+            "ALTER TABLE scaffold_service_records "
+            "ADD COLUMN IF NOT EXISTS tenant_id TEXT NOT NULL DEFAULT ''"
+        )
         conn.commit()
     finally:
         conn.close()
@@ -202,9 +177,9 @@ def _fetch_settled_transactions(conn) -> List[Dict[str, Any]]:
             """
             SELECT kore_id, uetr, status, core_status, kore_status, amount, currency,
                    COALESCE(
-                       NULLIF(data->>'transactionId', ''),
-                       NULLIF(data->>'payment_id', ''),
-                       NULLIF(data->>'paymentId', ''),
+                       NULLIF(data::jsonb->>'transactionId', ''),
+                       NULLIF(data::jsonb->>'payment_id', ''),
+                       NULLIF(data::jsonb->>'paymentId', ''),
                        kore_id
                    ) AS transaction_id
             FROM transactions
@@ -234,7 +209,7 @@ def _fetch_settled_transactions(conn) -> List[Dict[str, Any]]:
                    t.kore_status
             FROM transaction_legs tl
             LEFT JOIN transactions t
-              ON t.kore_id = TRY_CONVERT(NVARCHAR(MAX), tl.transaction_id)
+              ON t.kore_id = tl.transaction_id::text
               OR t.kore_id = tl.transaction_id
             WHERE UPPER(COALESCE(tl.settlement_status, '')) IN ('SETTLED','FINALIZED')
               AND t.uetr IS NOT NULL AND TRIM(t.uetr) <> ''
@@ -355,11 +330,12 @@ def main() -> int:
     _ensure_scaffold_schema()
 
     from korenet_infrastructure.persistence.sync_ledger_schema import (
+        psycopg2_connect,
         sync_ledger_database_name,
     )
 
     db_name = sync_ledger_database_name()
-    conn = _sql_connect(conn_str, database=db_name)
+    conn = psycopg2_connect(conn_str, database=db_name)
     try:
         rows = _fetch_settled_transactions(conn)
     finally:

@@ -46,13 +46,6 @@ spec:
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
-            - name: GENESIS_WEBHOOK_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: GENESIS_WEBHOOK_SECRET
-            - name: GENESIS_RECONCILE_URL
-              value: http://genesis-reconcile.default.svc.cluster.local
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -112,16 +105,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

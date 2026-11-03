@@ -107,6 +107,12 @@
           "Microsoft.EntityFrameworkCore.Relational": "10.0.3"
         }
       },
+      "Npgsql": {
+        "type": "Direct",
+        "requested": "[10.0.0, )",
+        "resolved": "10.0.0",
+        "contentHash": "xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA=="
+      },
       "QuestPDF": {
         "type": "Direct",
         "requested": "[2024.3.0, )",

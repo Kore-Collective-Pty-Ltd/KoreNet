@@ -10,8 +10,7 @@
  * claimed by exactly one agent). Every mutation emits an event carrying
  * correlationId/causationId/timestampUtc/eventType. Fails closed.
  *
- * Auth: Microsoft Entra Workload Identity (DefaultAzureCredential) or an
- * explicit connection string. No embedded passwords.
+ * Auth: Microsoft Entra Workload Identity or an explicit connection string.
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
@@ -21,7 +20,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import sql from 'mssql';
+import { Pool } from 'pg';
+import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -35,6 +35,14 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const COORD_EVENT_TOPIC = process.env['COORD_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
+const PG_CONNECTION_STRING = process.env['COORD_PG_CONNECTION_STRING'] ?? process.env['POSTGRES_CONNECTION_STRING'] ?? process.env['PG_CONNECTION_STRING'] ?? process.env['DATABASE_URL'];
+const PG_HOST = process.env['PGHOST'];
+const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
+const PG_DATABASE = process.env['PGDATABASE'];
+const PG_USER = process.env['PGUSER'];
+const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
+const STATEMENT_TIMEOUT_MS = parseInt(process.env['COORD_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
+const POOL_MAX = parseInt(process.env['COORD_POOL_MAX'] ?? '5', 10);
 const SCHEMA = process.env['COORD_SCHEMA'] ?? 'coord_mesh';
 const HARD_MAX_ROWS = 1000;
 
@@ -62,127 +70,16 @@ async function publishCoordEvent(evt: { eventType: string; correlationId: string
   finally { await sender.close(); }
 }
 
-// ---------------------------------------------------------------------------
-// Azure SQL connectivity (mssql + Entra workload identity)
-// ---------------------------------------------------------------------------
+let pool: Pool | undefined;
+function poolConfigured(): boolean { return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER)); }
 
-const SQL_CONNECTION_STRING =
-  process.env['COORD_SQL_CONNECTION_STRING'] ??
-  process.env['KORENET_SQL_CONNECTION_STRING'] ??
-  process.env['SQL_CONNECTION_STRING'];
-const SQL_SERVER = process.env['SQL_SERVER']; // e.g. korenet-sql-san-prod.database.windows.net
-const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
-const SQL_DATABASE = process.env['SQL_DATABASE'];
-const SQL_AAD_SCOPE = 'https://database.windows.net/.default';
-const STATEMENT_TIMEOUT_MS = parseInt(process.env['COORD_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
-const POOL_MAX = parseInt(process.env['COORD_POOL_MAX'] ?? '5', 10);
-
-function poolConfigured(): boolean {
-  return Boolean(SQL_CONNECTION_STRING || (SQL_SERVER && SQL_DATABASE));
-}
-
-function translateSql(text: string): string {
-  // Legacy $n placeholders -> @pn; PG-only session/lock helpers mapped to T-SQL.
-  let t = text;
-  if (/^\s*BEGIN\s*$/.test(t) || /^\s*BEGIN\s+TRANSACTION/i.test(t)) return 'BEGIN_TRANSACTION_SENTINEL';
-  if (/^\s*COMMIT\s*$/i.test(t)) return 'COMMIT_SENTINEL';
-  if (/^\s*ROLLBACK\s*$/i.test(t)) return 'ROLLBACK_SENTINEL';
-  if (/^\s*SELECT\s+set_config\(/i.test(t)) return 'NOOP_SENTINEL';
-  t = t.replace(/\$(\d+)/g, '@p$1');
-  return t;
-}
-
-interface CompatResult<T = Record<string, unknown>> { rows: T[]; rowCount: number }
-
-async function runRequest(
-  request: sql.Request,
-  text: string,
-  values: unknown[] | undefined,
-): Promise<CompatResult> {
-  const translated = translateSql(text);
-  if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-  values?.forEach((v, i) => {
-    const name = `p${i + 1}`;
-    if (typeof v === 'bigint') request.input(name, sql.BigInt, v.toString());
-    else if (typeof v === 'number' && Number.isInteger(v)) request.input(name, sql.Int, v);
-    else if (typeof v === 'number') request.input(name, sql.Float, v);
-    else if (typeof v === 'boolean') request.input(name, sql.Bit, v);
-    else if (v instanceof Date) request.input(name, sql.DateTime2, v);
-    else if (v === null || v === undefined) request.input(name, sql.NVarChar(sql.MAX), null);
-    else request.input(name, sql.NVarChar(sql.MAX), String(v));
-  });
-  const r = await request.query(translated);
-  return { rows: r.recordset ?? [], rowCount: r.recordset?.length ?? r.rowsAffected?.[0] ?? 0 };
-}
-
-class CompatClient {
-  private tx?: sql.Transaction;
-  constructor(private readonly p: sql.ConnectionPool) {}
-  async query<T = Record<string, unknown>>(arg: string | { text: string; values?: unknown[] }, values?: unknown[]): Promise<CompatResult<T>> {
-    const text = typeof arg === 'string' ? arg : arg.text;
-    const vals = typeof arg === 'string' ? values : arg.values;
-    const translated = translateSql(text);
-    if (translated === 'BEGIN_TRANSACTION_SENTINEL') {
-      this.tx = new sql.Transaction(this.p);
-      await this.tx.begin();
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'COMMIT_SENTINEL') {
-      try { await this.tx?.commit(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'ROLLBACK_SENTINEL') {
-      try { await this.tx?.rollback(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-    const request = this.tx ? new sql.Request(this.tx) : new sql.Request(this.p);
-    return runRequest(request, text, vals) as Promise<CompatResult<T>>;
-  }
-  release(): void {
-    if (this.tx) { void this.tx.rollback().catch(() => undefined); this.tx = undefined; }
-  }
-}
-
-let pool: sql.ConnectionPool | undefined;
-
-async function getPool(): Promise<sql.ConnectionPool> {
+async function getPool(): Promise<Pool> {
   if (pool) return pool;
-  if (!poolConfigured()) {
-    throw new Error('Coordinator Azure SQL is not configured: set COORD_SQL_CONNECTION_STRING (or KORENET_SQL_CONNECTION_STRING), or SQL_SERVER/SQL_DATABASE for Workload Identity');
-  }
-  let config: sql.config;
-  if (SQL_CONNECTION_STRING) {
-    const connEntries: Record<string, string> = Object.fromEntries(SQL_CONNECTION_STRING.split(';').filter((p: string) => p.includes('=')).map((p: string) => { const i = p.indexOf('='); return [p.slice(0, i).trim().toLowerCase(), p.slice(i + 1).trim()]; }));
-    const connAuth = (connEntries['authentication'] ?? '').toLowerCase();
-    if (!connAuth.includes('active directory')) {
-      config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
-    } else {
-      const sm = /^(?:tcp:)?([^,;]+?)(?:,(\d+))?\s*$/i.exec(connEntries['server'] ?? '');
-      config = {
-        server: sm?.[1] ?? '',
-        port: sm?.[2] ? parseInt(sm[2], 10) : 1433,
-        database: connEntries['database'] ?? '',
-        options: { encrypt: true, trustServerCertificate: false },
-        authentication: connAuth.includes('service principal')
-          ? { type: 'azure-active-directory-service-principal-secret', options: { clientId: connEntries['user id'] ?? '', clientSecret: connEntries['password'] ?? '', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-          : connAuth.includes('password')
-            ? { type: 'azure-active-directory-password', options: { userName: connEntries['user id'] ?? '', password: connEntries['password'] ?? '', clientId: connEntries['client id'] ?? process.env['AZURE_CLIENT_ID'] ?? '04b07795-8ddb-461a-bbee-02f9e1bf7b46', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-            : { type: 'azure-active-directory-default', options: {} },
-      } as sql.config;
-    }
-  } else {
-    const token = await credential.getToken(SQL_AAD_SCOPE);
-    if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${SQL_AAD_SCOPE}`);
-    config = {
-      server: SQL_SERVER!, port: SQL_PORT, database: SQL_DATABASE!,
-      options: { encrypt: true, trustServerCertificate: false },
-      authentication: { type: 'azure-active-directory-access-token', options: { token: token.token } },
-    };
-  }
-  const p = new sql.ConnectionPool({ ...config, pool: { max: POOL_MAX }, requestTimeout: STATEMENT_TIMEOUT_MS });
-  p.on('error', (err: Error) => { void routeError(uuidv4(), 'COORD_POOL_ERROR', `Pool error: ${err.message}`); });
-  pool = await p.connect();
+  if (!poolConfigured()) throw new Error('Coordinator PostgreSQL is not configured: set COORD_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER');
+  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
+  if (PG_CONNECTION_STRING) { pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING }); }
+  else { pool = new Pool({ ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true }, password: async (): Promise<string> => { const token = await credential.getToken(PG_AAD_SCOPE); if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`); return token.token; } }); }
+  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'COORD_POOL_ERROR', `Idle client error: ${err.message}`); });
   return pool;
 }
 
@@ -194,34 +91,17 @@ const TASKS = `"${S}"."tasks"`;
 const PROPOSALS = `"${S}"."proposals"`;
 const VOTES = `"${S}"."votes"`;
 
-async function runReadOnly<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: PoolClient = await (await getPool()).connect();
   try { await client.query('BEGIN TRANSACTION READ ONLY'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const result = await client.query<T>({ text: sql, values: params }); return { rows: result.rows, rowCount: result.rows.length }; }
   finally { try { await client.query('ROLLBACK'); } catch { /* gone */ } client.release(); }
 }
 
-async function withTxn<T>(fn: (client: CompatClient) => Promise<T>): Promise<T> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function withTxn<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client: PoolClient = await (await getPool()).connect();
   try { await client.query('BEGIN'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const r = await fn(client); await client.query('COMMIT'); return r; }
   catch (err) { try { await client.query('ROLLBACK'); } catch { /* gone */ } throw err; }
   finally { client.release(); }
-}
-
-// JSON/Array columns are stored as NVARCHAR(MAX) JSON text in Azure SQL.
-// Parse them back so tool output keeps the previous object/array shapes.
-const JSON_COLUMNS = new Set(['capabilities', 'required_capabilities', 'options', 'metadata', 'result']);
-function hydrateRow<R extends Record<string, unknown> | undefined>(row: R): R {
-  if (!row) return row;
-  for (const col of Object.keys(row)) {
-    const v = row[col];
-    if (JSON_COLUMNS.has(col) && typeof v === 'string') { try { row[col] = JSON.parse(v); } catch { /* leave raw */ } }
-  }
-  return row;
-}
-function parseJsonArray(v: unknown): string[] {
-  if (Array.isArray(v)) return v as string[];
-  if (typeof v === 'string') { try { const p = JSON.parse(v) as unknown; return Array.isArray(p) ? (p as string[]) : []; } catch { return []; } }
-  return [];
 }
 
 function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
@@ -255,17 +135,14 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return cTool('coord_registerAgent', corrId, async () => {
         const res = await withTxn((c) => c.query(
-          `MERGE INTO ${AGENTS} WITH (HOLDLOCK) AS t
-           USING (SELECT @p1 AS agent_id, @p2 AS role, @p3 AS capabilities, @p4 AS status, @p5 AS max_concurrency, @p6 AS metadata) AS s
-           ON t.agent_id = s.agent_id
-           WHEN MATCHED THEN UPDATE SET role = s.role, capabilities = s.capabilities, status = s.status, max_concurrency = s.max_concurrency, metadata = s.metadata, last_seen_at = SYSUTCDATETIME()
-           WHEN NOT MATCHED THEN INSERT (agent_id, role, capabilities, status, max_concurrency, metadata, last_seen_at)
-                VALUES (s.agent_id, s.role, s.capabilities, s.status, s.max_concurrency, s.metadata, SYSUTCDATETIME())
-           OUTPUT INSERTED.agent_id, INSERTED.role, INSERTED.capabilities, INSERTED.status, INSERTED.max_concurrency, INSERTED.registered_at, INSERTED.last_seen_at;`,
-          [args.agentId, args.role, JSON.stringify(args.capabilities), args.status, args.maxConcurrency, JSON.stringify(args.metadata)]
+          `INSERT INTO ${AGENTS} (agent_id, role, capabilities, status, max_concurrency, metadata, last_seen_at)
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, now())
+           ON CONFLICT (agent_id) DO UPDATE SET role = EXCLUDED.role, capabilities = EXCLUDED.capabilities, status = EXCLUDED.status, max_concurrency = EXCLUDED.max_concurrency, metadata = EXCLUDED.metadata, last_seen_at = now()
+           RETURNING agent_id, role, capabilities, status, max_concurrency, registered_at, last_seen_at`,
+          [args.agentId, args.role, args.capabilities, args.status, args.maxConcurrency, JSON.stringify(args.metadata)]
         ));
         await publishCoordEvent({ eventType: 'AGENT_REGISTERED', correlationId: corrId, agentId: args.agentId, detail: { capabilities: args.capabilities, status: args.status } });
-        return { correlationId: corrId, agent: hydrateRow(res.rows[0]) };
+        return { correlationId: corrId, agent: res.rows[0] };
       }, { agentId: args.agentId });
     }
   );
@@ -279,14 +156,14 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return cTool('coord_listAgents', corrId, async () => {
         const params: unknown[] = []; const where: string[] = [];
-        if (capability) { params.push(capability); where.push(`EXISTS (SELECT 1 FROM OPENJSON(a.capabilities) jc WHERE jc.[value] = @p${params.length})`); }
-        if (status) { params.push(status); where.push(`a.status = @p${params.length}`); }
+        if (capability) { params.push([capability]); where.push(`a.capabilities @> $${params.length}`); }
+        if (status) { params.push(status); where.push(`a.status = $${params.length}`); }
         params.push(limit);
         const res = await runReadOnly(
           `SELECT a.agent_id, a.role, a.capabilities, a.status, a.max_concurrency, a.last_seen_at,
-                  CAST((SELECT COUNT(*) FROM ${TASKS} t WHERE t.assignee = a.agent_id AND t.status IN ('claimed','in-progress')) AS int) AS active_load
-           FROM ${AGENTS} a ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY a.last_seen_at DESC OFFSET 0 ROWS FETCH NEXT @p${params.length} ROWS ONLY`, params);
-        return { correlationId: corrId, agents: res.rows.map((r) => hydrateRow(r)), count: res.rowCount };
+                  (SELECT COUNT(*) FROM ${TASKS} t WHERE t.assignee = a.agent_id AND t.status IN ('claimed','in-progress'))::int AS active_load
+           FROM ${AGENTS} a ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY a.last_seen_at DESC LIMIT $${params.length}`, params);
+        return { correlationId: corrId, agents: res.rows, count: res.rowCount };
       }, { capability, status });
     }
   );
@@ -301,12 +178,11 @@ function createMcpServer(): McpServer {
       return cTool('coord_createTask', corrId, async () => {
         const res = await withTxn((c) => c.query(
           `INSERT INTO ${TASKS} (title, description, required_capabilities, priority, created_by, correlation_id)
-           OUTPUT INSERTED.task_id, INSERTED.title, INSERTED.status, INSERTED.priority, INSERTED.required_capabilities, INSERTED.created_at
-           VALUES (@p1, @p2, @p3, @p4, @p5, @p6)`,
-          [args.title, args.description, JSON.stringify(args.requiredCapabilities), args.priority, args.createdBy, corrId]
+           VALUES ($1, $2, $3, $4, $5, $6) RETURNING task_id, title, status, priority, required_capabilities, created_at`,
+          [args.title, args.description, args.requiredCapabilities, args.priority, args.createdBy, corrId]
         ));
         await publishCoordEvent({ eventType: 'TASK_CREATED', correlationId: corrId, agentId: args.createdBy, detail: { taskId: res.rows[0]?.['task_id'], priority: args.priority } });
-        return { correlationId: corrId, task: hydrateRow(res.rows[0]) };
+        return { correlationId: corrId, task: res.rows[0] };
       }, { title: args.title, priority: args.priority });
     }
   );
@@ -321,26 +197,17 @@ function createMcpServer(): McpServer {
       return cTool('coord_claimTask', corrId, async () => {
         const claimed = await withTxn(async (c) => {
           // Confirm the agent is registered (fail-closed on unknown agent).
-          const ag = await c.query<{ capabilities: string }>(`SELECT capabilities FROM ${AGENTS} WHERE agent_id = @p1`, [agentId]);
+          const ag = await c.query<{ capabilities: string[] }>(`SELECT capabilities FROM ${AGENTS} WHERE agent_id = $1`, [agentId]);
           if (ag.rowCount === 0) throw new Error(`Agent '${agentId}' is not registered`);
-          const caps = parseJsonArray(ag.rows[0]!.capabilities);
-          // Lock the candidate row(s) with READPAST so concurrent claims never collide.
+          const caps = ag.rows[0]!.capabilities;
+          // Lock the candidate row(s) with SKIP LOCKED so concurrent claims never collide.
           const sel = taskId
-            ? await c.query(`SELECT task_id FROM ${TASKS} WITH (UPDLOCK, READPAST) WHERE task_id = @p1 AND status = 'pending'`, [taskId])
-            : await c.query(
-                `SELECT tk.task_id FROM ${TASKS} tk WITH (UPDLOCK, READPAST)
-                 WHERE tk.status = 'pending'
-                   AND NOT EXISTS (SELECT 1 FROM OPENJSON(tk.required_capabilities) rc
-                                   WHERE NOT EXISTS (SELECT 1 FROM OPENJSON(@p1) ac WHERE ac.[value] = rc.[value]))
-                 ORDER BY tk.priority DESC, tk.created_at ASC
-                 OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`,
-                [JSON.stringify(caps)]
-              );
+            ? await c.query(`SELECT task_id FROM ${TASKS} WHERE task_id = $1 AND status = 'pending' FOR UPDATE SKIP LOCKED`, [taskId])
+            : await c.query(`SELECT task_id FROM ${TASKS} WHERE status = 'pending' AND (required_capabilities <@ $1) ORDER BY priority DESC, created_at ASC FOR UPDATE SKIP LOCKED LIMIT 1`, [caps]);
           if (sel.rowCount === 0) return null;
           const id = sel.rows[0]!['task_id'];
-          const upd = await c.query(`UPDATE ${TASKS} SET status = 'claimed', assignee = @p2, claimed_at = SYSUTCDATETIME() WHERE task_id = @p1`, [id, agentId]);
-          if (upd.rowCount === 0) return undefined;
-          return (await c.query(`SELECT task_id, title, status, assignee, claimed_at FROM ${TASKS} WHERE task_id = @p1`, [id])).rows[0];
+          const upd = await c.query(`UPDATE ${TASKS} SET status = 'claimed', assignee = $2, claimed_at = now() WHERE task_id = $1 RETURNING task_id, title, status, assignee, claimed_at`, [id, agentId]);
+          return upd.rows[0];
         });
         if (!claimed) return { correlationId: corrId, claimed: false, reason: 'no matching pending task available' };
         await publishCoordEvent({ eventType: 'TASK_CLAIMED', correlationId: corrId, agentId, detail: { taskId: claimed['task_id'] } });
@@ -358,15 +225,11 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return cTool('coord_updateTask', corrId, async () => {
         const terminal = status === 'done' || status === 'failed' || status === 'cancelled';
-        const res = await withTxn(async (c) => {
-          const u = await c.query(
-            `UPDATE ${TASKS} SET status = @p2, result = COALESCE(@p3, result), finished_at = CASE WHEN @p4 = 1 THEN SYSUTCDATETIME() ELSE finished_at END
-             WHERE task_id = @p1`,
-            [taskId, status, result ? JSON.stringify(result) : null, terminal]
-          );
-          if (u.rowCount === 0) return u;
-          return c.query(`SELECT task_id, status, assignee, finished_at FROM ${TASKS} WHERE task_id = @p1`, [taskId]);
-        });
+        const res = await withTxn((c) => c.query(
+          `UPDATE ${TASKS} SET status = $2, result = COALESCE($3::jsonb, result), finished_at = CASE WHEN $4 THEN now() ELSE finished_at END
+           WHERE task_id = $1 RETURNING task_id, status, assignee, finished_at`,
+          [taskId, status, result ? JSON.stringify(result) : null, terminal]
+        ));
         if (res.rowCount === 0) throw new Error(`Task ${taskId} not found`);
         await publishCoordEvent({ eventType: 'TASK_UPDATED', correlationId: corrId, agentId, detail: { taskId, status } });
         return { correlationId: corrId, task: res.rows[0] };
@@ -383,11 +246,11 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return cTool('coord_getTasks', corrId, async () => {
         const params: unknown[] = []; const where: string[] = [];
-        if (status) { params.push(status); where.push(`status = @p${params.length}`); }
-        if (assignee) { params.push(assignee); where.push(`assignee = @p${params.length}`); }
+        if (status) { params.push(status); where.push(`status = $${params.length}`); }
+        if (assignee) { params.push(assignee); where.push(`assignee = $${params.length}`); }
         params.push(limit);
-        const res = await runReadOnly(`SELECT task_id, title, description, required_capabilities, priority, status, assignee, result, created_by, created_at, updated_at, claimed_at, finished_at FROM ${TASKS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY priority DESC, created_at ASC OFFSET 0 ROWS FETCH NEXT @p${params.length} ROWS ONLY`, params);
-        return { correlationId: corrId, tasks: res.rows.map((r) => hydrateRow(r)), count: res.rowCount };
+        const res = await runReadOnly(`SELECT task_id, title, description, required_capabilities, priority, status, assignee, result, created_by, created_at, updated_at, claimed_at, finished_at FROM ${TASKS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY priority DESC, created_at ASC LIMIT $${params.length}`, params);
+        return { correlationId: corrId, tasks: res.rows, count: res.rowCount };
       }, { status, assignee });
     }
   );
@@ -402,17 +265,15 @@ function createMcpServer(): McpServer {
       return cTool('coord_route', corrId, async () => {
         const res = await runReadOnly(
           `SELECT a.agent_id, a.capabilities, a.max_concurrency, a.status,
-                  CAST((SELECT COUNT(*) FROM ${TASKS} t WHERE t.assignee = a.agent_id AND t.status IN ('claimed','in-progress')) AS int) AS active_load,
-                  CAST(a.max_concurrency - (SELECT COUNT(*) FROM ${TASKS} t WHERE t.assignee = a.agent_id AND t.status IN ('claimed','in-progress')) AS int) AS spare_capacity
+                  (SELECT COUNT(*) FROM ${TASKS} t WHERE t.assignee = a.agent_id AND t.status IN ('claimed','in-progress'))::int AS active_load,
+                  (a.max_concurrency - (SELECT COUNT(*) FROM ${TASKS} t WHERE t.assignee = a.agent_id AND t.status IN ('claimed','in-progress')))::int AS spare_capacity
            FROM ${AGENTS} a
-           WHERE a.status = 'online'
-             AND NOT EXISTS (SELECT 1 FROM OPENJSON(@p1) rc
-                             WHERE NOT EXISTS (SELECT 1 FROM OPENJSON(a.capabilities) ac WHERE ac.[value] = rc.[value]))
+           WHERE a.status = 'online' AND ($1::text[] = '{}' OR a.capabilities @> $1)
            ORDER BY active_load ASC, spare_capacity DESC, a.last_seen_at DESC
-           OFFSET 0 ROWS FETCH NEXT @p2 ROWS ONLY`,
-          [JSON.stringify(requiredCapabilities), topN]
+           LIMIT $2`,
+          [requiredCapabilities, topN]
         );
-        return { correlationId: corrId, requiredCapabilities, candidates: res.rows.map((r) => hydrateRow(r)), count: res.rowCount };
+        return { correlationId: corrId, requiredCapabilities, candidates: res.rows, count: res.rowCount };
       }, { requiredCapabilities, topN });
     }
   );
@@ -427,12 +288,12 @@ function createMcpServer(): McpServer {
       return cTool('coord_openProposal', corrId, async () => {
         const res = await withTxn((c) => c.query(
           `INSERT INTO ${PROPOSALS} (topic, options, quorum, created_by, correlation_id, deadline)
-           OUTPUT INSERTED.proposal_id, INSERTED.topic, INSERTED.options, INSERTED.quorum, INSERTED.status, INSERTED.deadline, INSERTED.created_at
-           VALUES (@p1, @p2, @p3, @p4, @p5, CASE WHEN @p6 IS NULL THEN NULL ELSE DATEADD(second, TRY_CAST(@p6 AS int), SYSUTCDATETIME()) END)`,
-          [topic, JSON.stringify(options), quorum, createdBy, corrId, deadlineSeconds ?? null]
+           VALUES ($1, $2, $3, $4, $5, CASE WHEN $6::int IS NULL THEN NULL ELSE now() + ($6 || ' seconds')::interval END)
+           RETURNING proposal_id, topic, options, quorum, status, deadline, created_at`,
+          [topic, options, quorum, createdBy, corrId, deadlineSeconds ?? null]
         ));
         await publishCoordEvent({ eventType: 'PROPOSAL_OPENED', correlationId: corrId, agentId: createdBy, detail: { proposalId: res.rows[0]?.['proposal_id'], quorum } });
-        return { correlationId: corrId, proposal: hydrateRow(res.rows[0]) };
+        return { correlationId: corrId, proposal: res.rows[0] };
       }, { topic, quorum });
     }
   );
@@ -446,30 +307,26 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return cTool('coord_vote', corrId, async () => {
         const outcome = await withTxn(async (c) => {
-          const prop = await c.query<{ options: string; quorum: number; status: string; deadline: string | Date | null }>(`SELECT options, quorum, status, deadline FROM ${PROPOSALS} WITH (UPDLOCK) WHERE proposal_id = @p1`, [proposalId]);
+          const prop = await c.query<{ options: string[]; quorum: number; status: string; deadline: string | null }>(`SELECT options, quorum, status, deadline FROM ${PROPOSALS} WHERE proposal_id = $1 FOR UPDATE`, [proposalId]);
           if (prop.rowCount === 0) throw new Error(`Proposal ${proposalId} not found`);
           const p = prop.rows[0]!;
           if (p.status !== 'open') throw new Error(`Proposal ${proposalId} is ${p.status}, not open`);
-          const opts = parseJsonArray(p.options);
-          if (!opts.includes(choice)) throw new Error(`Invalid choice '${choice}'. Options: ${opts.join(', ')}`);
+          if (!p.options.includes(choice)) throw new Error(`Invalid choice '${choice}'. Options: ${p.options.join(', ')}`);
           if (p.deadline && new Date(p.deadline).getTime() < Date.now()) {
-            await c.query(`UPDATE ${PROPOSALS} SET status = 'expired', decided_at = SYSUTCDATETIME() WHERE proposal_id = @p1`, [proposalId]);
+            await c.query(`UPDATE ${PROPOSALS} SET status = 'expired', decided_at = now() WHERE proposal_id = $1`, [proposalId]);
             return { decided: false, expired: true };
           }
           await c.query(
-            `MERGE INTO ${VOTES} WITH (HOLDLOCK) AS t
-             USING (SELECT @p1 AS proposal_id, @p2 AS agent_id) AS s
-             ON t.proposal_id = s.proposal_id AND t.agent_id = s.agent_id
-             WHEN MATCHED THEN UPDATE SET choice = @p3, weight = @p4, voted_at = SYSUTCDATETIME()
-             WHEN NOT MATCHED THEN INSERT (proposal_id, agent_id, choice, weight, correlation_id) VALUES (@p1, @p2, @p3, @p4, @p5);`,
+            `INSERT INTO ${VOTES} (proposal_id, agent_id, choice, weight, correlation_id) VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (proposal_id, agent_id) DO UPDATE SET choice = EXCLUDED.choice, weight = EXCLUDED.weight, voted_at = now()`,
             [proposalId, agentId, choice, weight, corrId]
           );
-          const tally = await c.query<{ choice: string; votes: string; weight: string }>(`SELECT choice, CONVERT(NVARCHAR(20), COUNT(*)) AS votes, CONVERT(NVARCHAR(20), SUM(weight)) AS weight FROM ${VOTES} WHERE proposal_id = @p1 GROUP BY choice ORDER BY SUM(weight) DESC, COUNT(*) DESC`, [proposalId]);
+          const tally = await c.query<{ choice: string; votes: string; weight: string }>(`SELECT choice, COUNT(*)::text AS votes, SUM(weight)::text AS weight FROM ${VOTES} WHERE proposal_id = $1 GROUP BY choice ORDER BY SUM(weight) DESC, COUNT(*) DESC`, [proposalId]);
           const totalVoters = tally.rows.reduce((a, r) => a + parseInt(r.votes, 10), 0);
           const tallyOut = tally.rows.map((r) => ({ choice: r.choice, votes: parseInt(r.votes, 10), weight: parseInt(r.weight, 10) }));
           if (totalVoters >= p.quorum && tallyOut.length > 0) {
             const winner = tallyOut[0]!;
-            await c.query(`UPDATE ${PROPOSALS} SET status = 'decided', decision = @p2, decided_at = SYSUTCDATETIME() WHERE proposal_id = @p1`, [proposalId, winner.choice]);
+            await c.query(`UPDATE ${PROPOSALS} SET status = 'decided', decision = $2, decided_at = now() WHERE proposal_id = $1`, [proposalId, winner.choice]);
             return { decided: true, decision: winner.choice, tally: tallyOut, totalVoters };
           }
           return { decided: false, tally: tallyOut, totalVoters, quorum: p.quorum };
@@ -488,10 +345,10 @@ function createMcpServer(): McpServer {
     async ({ proposalId, correlationId }: { proposalId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return cTool('coord_getProposal', corrId, async () => {
-        const prop = await runReadOnly(`SELECT * FROM ${PROPOSALS} WHERE proposal_id = @p1 ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, [proposalId]);
+        const prop = await runReadOnly(`SELECT * FROM ${PROPOSALS} WHERE proposal_id = $1 LIMIT 1`, [proposalId]);
         if (prop.rowCount === 0) return { correlationId: corrId, found: false };
-        const tally = await runReadOnly(`SELECT choice, CAST(COUNT(*) AS int) AS votes, CAST(SUM(weight) AS int) AS weight FROM ${VOTES} WHERE proposal_id = @p1 GROUP BY choice ORDER BY SUM(weight) DESC`, [proposalId]);
-        return { correlationId: corrId, found: true, proposal: hydrateRow(prop.rows[0]), tally: tally.rows };
+        const tally = await runReadOnly(`SELECT choice, COUNT(*)::int AS votes, SUM(weight)::int AS weight FROM ${VOTES} WHERE proposal_id = $1 GROUP BY choice ORDER BY SUM(weight) DESC`, [proposalId]);
+        return { correlationId: corrId, found: true, proposal: prop.rows[0], tally: tally.rows };
       }, { proposalId });
     }
   );
@@ -527,12 +384,12 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Coordinator Azure SQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Coordinator PostgreSQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
   try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }

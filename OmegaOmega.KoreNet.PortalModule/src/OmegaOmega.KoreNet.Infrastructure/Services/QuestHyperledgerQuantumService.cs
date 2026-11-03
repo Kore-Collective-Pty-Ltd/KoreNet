@@ -39,7 +39,13 @@ public sealed class ApiQuestHyperledgerQuantumService : IQuestHyperledgerQuantum
 
         try
         {
-            _apiBaseUrl = (Environment.GetEnvironmentVariable("KORENET_API_URL") ?? DefaultApiUrl).TrimEnd('/');
+            // The quest-hyperledger router mounts under /api/v1 on the unified
+            // app; normalise the base so env values with or without the suffix
+            // resolve to the same surface.
+            var configured = (Environment.GetEnvironmentVariable("KORENET_API_URL") ?? DefaultApiUrl).TrimEnd('/');
+            _apiBaseUrl = configured.EndsWith("/api/v1", StringComparison.OrdinalIgnoreCase)
+                ? configured
+                : $"{configured}/api/v1";
             var token = Environment.GetEnvironmentVariable("KORENET_API_TOKEN");
             if (!string.IsNullOrEmpty(token))
             {

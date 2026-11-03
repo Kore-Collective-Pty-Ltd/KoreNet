@@ -1,0 +1,109 @@
+{
+  "country": "AU",
+  "total_in_index": 743,
+  "generated": 20,
+  "banks": {
+    "CUCNAU31": {
+      "bank_name": "Central Murray Credit Union Limited",
+      "swift": "CUCNAU31",
+      "accounts": 3
+    },
+    "CWCUAU21": {
+      "bank_name": "Central West Credit Union Limited",
+      "swift": "CWCUAU21",
+      "accounts": 3
+    },
+    "MYSTAU71": {
+      "bank_name": "Mystate Bank Limited",
+      "swift": "MYSTAU71",
+      "accounts": 3
+    },
+    "RSBKAUFS": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUFS",
+      "accounts": 3
+    },
+    "RSBKAUYX": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUYX",
+      "accounts": 3
+    },
+    "RSBKAUSR": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUSR",
+      "accounts": 3
+    },
+    "RSBKAU2S": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAU2S",
+      "accounts": 3
+    },
+    "RSBKAUYY": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUYY",
+      "accounts": 3
+    },
+    "RSBKAUTC": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUTC",
+      "accounts": 3
+    },
+    "RSBKAUTA": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUTA",
+      "accounts": 3
+    },
+    "RSBKAUTE": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUTE",
+      "accounts": 3
+    },
+    "RSBKAUTD": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUTD",
+      "accounts": 3
+    },
+    "RSBKAUTB": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUTB",
+      "accounts": 3
+    },
+    "RSBKAUYZ": {
+      "bank_name": "Reserve Bank Of Australia",
+      "swift": "RSBKAUYZ",
+      "accounts": 3
+    },
+    "SBINAU2S": {
+      "bank_name": "State Bank Of India",
+      "swift": "SBINAU2S",
+      "accounts": 3
+    },
+    "TSIBAU44": {
+      "bank_name": "Taishin International Bank Co., Ltd",
+      "swift": "TSIBAU44",
+      "accounts": 3
+    },
+    "CPANAU21": {
+      "bank_name": "1770 Capital Partners",
+      "swift": "CPANAU21",
+      "accounts": 3
+    },
+    "INYTAU31": {
+      "bank_name": "4D Infrastructure Pty Ltd",
+      "swift": "INYTAU31",
+      "accounts": 3
+    },
+    "ESFHAU21": {
+      "bank_name": "86400 Ltd",
+      "swift": "ESFHAU21",
+      "accounts": 3
+    },
+    "DICSAU21": {
+      "bank_name": "A.C.N.003 331 726 Pty Ltd",
+      "swift": "DICSAU21",
+      "accounts": 3
+    }
+  },
+  "zip": "AU_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 180
+}

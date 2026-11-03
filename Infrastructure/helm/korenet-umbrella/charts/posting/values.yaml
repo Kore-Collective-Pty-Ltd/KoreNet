@@ -87,7 +87,7 @@ env:
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host
-    value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    value: korenet-redis.redis.cache.windows.net
   - name: Redis__Port
     value: '6380'
   - name: Redis__Ssl
@@ -312,7 +312,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10

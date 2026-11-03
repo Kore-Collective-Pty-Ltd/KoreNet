@@ -1,6 +1,7 @@
-using Block07.Module.Data;
 using Block07.Module.Models;
 using Common.Fabric.Clients;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
@@ -24,12 +25,12 @@ public interface IBlock07AuditService
 public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
 {
     private readonly ILogger<ExtinguishmentLedgerService> _logger;
-    private readonly IDbContextFactory<Block07DbContext> _dbFactory;
+    private readonly IDbContextFactory<FabricDbContext> _dbFactory;
     private readonly IFabricClient _fabricClient;
 
     public ExtinguishmentLedgerService(
         ILogger<ExtinguishmentLedgerService> logger,
-        IDbContextFactory<Block07DbContext> dbFactory,
+        IDbContextFactory<FabricDbContext> dbFactory,
         IFabricClient fabricClient)
     {
         _logger = logger;
@@ -46,7 +47,7 @@ public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
         var hashInput = $"{recordId}|{request.ObligationId}|{request.ObligationHolder}|{request.ObligationDebtor}|{request.AmountToExtinguish:F8}|{request.Currency}|{request.ExtinguishmentMethod}|{DateTimeOffset.UtcNow:O}";
         var auditHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(hashInput)));
 
-        var sqlRef = $"block07_extinguishments/{recordId}";
+        var postgresRef = $"block07_extinguishments/{recordId}";
 
         var record = new ExtinguishmentRecord
         {
@@ -63,7 +64,7 @@ public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
             AuditHash = auditHash,
             CorrelationId = correlationId,
             ExtinguishedAt = DateTimeOffset.UtcNow,
-            SqlRef = sqlRef
+            PostgresRef = postgresRef
         };
 
         await using (var db = await _dbFactory.CreateDbContextAsync(ct))

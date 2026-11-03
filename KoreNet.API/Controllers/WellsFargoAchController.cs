@@ -1180,7 +1180,7 @@ namespace KoreNet.API.Controllers
 
             return Task.FromResult(ProductionEndpointUnavailable("api/v1/ach/submit"));
 
-
+            
 
         }
 
@@ -1200,7 +1200,7 @@ namespace KoreNet.API.Controllers
 
             return Task.FromResult(ProductionEndpointUnavailable("api/v1/ach/status"));
 
-
+            
 
         }
 
@@ -1220,7 +1220,7 @@ namespace KoreNet.API.Controllers
 
             return Task.FromResult(ProductionEndpointUnavailable("api/v1/ach/wire/submit"));
 
-
+            
 
         }
 
@@ -1240,7 +1240,7 @@ namespace KoreNet.API.Controllers
 
             return Task.FromResult(ProductionEndpointUnavailable("api/v1/ach/fedwire/submit"));
 
-
+            
 
         }
 
@@ -1331,3 +1331,4 @@ namespace KoreNet.API.Controllers
     #endregion
 
 }
+

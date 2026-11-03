@@ -149,7 +149,7 @@ namespace MSTeamsNotification.Module.Services
                     }
                     catch (Exception ex) when (!ct.IsCancellationRequested)
                     {
-                        _logger.LogWarning(ex, "Bus heartbeat for {AppId} failed", appId);
+                        _logger.LogDebug(ex, "Bus heartbeat for {AppId} failed", appId);
                     }
                 }
             }
@@ -161,11 +161,7 @@ namespace MSTeamsNotification.Module.Services
 
         private async ValueTask<ServiceBusSender?> GetBusSenderAsync(CancellationToken ct)
         {
-            // Retry each cycle on init failure: Service Bus connectivity is
-            // transient by nature (RBAC propagation, token refresh, network).
-            // A single failed attempt must not disable bus heartbeats for the
-            // pod's lifetime — that is how bus=0/72 persisted silently.
-            if (_busInitialised && _busSender is not null)
+            if (_busInitialised)
                 return _busSender;
 
             _busInitialised = true;
@@ -201,9 +197,9 @@ namespace MSTeamsNotification.Module.Services
 
             if (_busClient is null)
             {
-                _logger.LogWarning(
+                _logger.LogInformation(
                     "Fleet heartbeat reporter: bus client could not be constructed; " +
-                    "bus heartbeats unavailable this cycle (HTTP path still active)");
+                    "bus heartbeats disabled (HTTP path still active)");
                 return null;
             }
 

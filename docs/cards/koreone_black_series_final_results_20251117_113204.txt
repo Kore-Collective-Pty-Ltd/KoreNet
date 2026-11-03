@@ -22,3 +22,4 @@ Infrastructure Fixes Applied:
 - Created missing database schema (cards table)
 - Added jwt-key to korenet-secrets
 - Deployed in-cluster curl pod for API access
+

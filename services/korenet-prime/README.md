@@ -17,8 +17,8 @@ See the design in
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/health` | Process liveness + configured sinks/backends snapshot; not production readiness |
-| GET | `/readyz` | Actual durable backend, configured trust and confirmed audit transport checks |
+| GET | `/health` | Liveness/readiness + event sinks + backends snapshot |
+| GET | `/readyz` | Production dependency readiness: 200 only for SQL-backed memory/registry, the approved SQL database, configured trust and an acknowledged Service Bus send; otherwise 503 |
 | POST | `/api/v1/agents/register` | Register a fleet agent (id, capabilities, tier) |
 | GET | `/api/v1/agents` | List registered agents |
 | POST | `/api/v1/orchestrate` | Produce a **shadow** plan; Tier-2 steps flagged propose-only |
@@ -49,51 +49,25 @@ See the design in
 
 ## Backends (full implementation, env-activated)
 
+`/health` is a diagnostic process snapshot, not evidence of durable SQL readiness.
+Use `/readyz` to distinguish a running process from production-ready dependencies.
+The readiness database probe executes only `SELECT DB_NAME()` and never initializes
+schema. It requires `KORENET_SQL_EXPECTED_DATABASE` and the existing SQL connection
+reference. Failure events disclose exception classes, not driver messages or
+credentials. Readiness does not convert an in-memory backend to SQL or replace
+ephemeral trust; those conditions return 503 rather than 404 or false success.
+
 | Concern | Preferred backend | Env | Fallback |
 |---|---|---|---|
 | `session` memory | Redis (native TTL) | `REDIS_URL` | In-memory (TTL enforced) |
-| `agent`/`org` memory | SQL Server (durable) | `KORENET_SQL_CONNECTION_STRING` | In-memory in development |
-| Agent registry | SQL Server | `KORENET_SQL_CONNECTION_STRING` | In-memory in development |
+| `agent`/`org` memory | Postgres (durable) | `KORENET_PG_CONNECTION_STRING` | In-memory |
+| Agent registry | Postgres | `KORENET_PG_CONNECTION_STRING` | In-memory |
 | Semantic recall | Azure OpenAI embeddings + cosine | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` | Lexical (substring) |
 
 Azure OpenAI auth prefers Workload Identity (`DefaultAzureCredential`); set
-`AZURE_OPENAI_API_KEY` only as a fallback. SQL Server schema
+`AZURE_OPENAI_API_KEY` only as a fallback. Postgres schema
 (`korenet_prime_agents`, `korenet_prime_memory`) is created automatically on
 first use. See [.env.example](.env.example) for the full list.
-
-### Strict production repair
-
-`production-config.proposal.yaml` is a merge proposal to pair atomically with the
-repaired image, not a standalone approved deployment. It reuses the existing
-`korenet-deploy` Workload Identity and per-agent Key Vault LICK object through
-`keyvault.proposal.yaml`; no credential values are present in source.
-
-Explicit `KORENET_MEMORY_BACKEND_MODE=sqlserver` puts all three memory scopes on
-the real SQL backend, retaining TTL semantics. It refuses a conflicting Redis
-URL, missing SQL configuration or failed initialization rather than silently
-using volatile memory. The ODBC-specific Secret reference is used, and
-`KORENET_SQL_EXPECTED_DATABASE` checks the connected database before schema work.
-The container installs and verifies Microsoft ODBC Driver 18 on Debian 12.
-Auto/development mode retains its previous optional-backend behavior.
-
-`KORENET_TRUST_REQUIRE_CONFIGURED=true` prohibits ephemeral production keys.
-Explicit `KORENET_SIGNING_KEY_DERIVATION=lick-domain-v1` derives a separate
-KoreID signing key from the existing stable 256-bit per-agent LICK master using
-the fixed `korenet-prime:koreid-signing:v1` HMAC context. It never treats a JWT as
-key material, copies another person's key, exports material, or issues an
-approval envelope. The normal TrustEngine authority restrictions are unchanged.
-
-The production readiness heartbeat is audit-only. Readiness requires an actual
-recent Service Bus send acknowledgement, not merely a configured sink label.
-The configured primary topic is the existing `korenet-audit-events`; error events
-use their mapped doctrine topics. This proves broker acceptance, not downstream
-subscriber processing or global audit certification. Startup fleet-heartbeat
-seeding is disabled in this proposal; absent observations must not be fabricated.
-
-Only `/health` is a liveness endpoint. Dependency failure should withdraw
-readiness without changing credentials or weakening policy. All production
-configuration and image changes remain subject to an approved runbook,
-operator confirmation, signed approval, PNR and rollback verification.
 
 ## Run locally
 

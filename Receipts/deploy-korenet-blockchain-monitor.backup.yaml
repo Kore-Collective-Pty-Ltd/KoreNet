@@ -356,17 +356,17 @@ spec:
         - name: ConnectionStrings__PostgresConnection
           valueFrom:
             secretKeyRef:
-              key: sql-connection-string
+              key: postgres-connection-string
               name: korenet-secrets
-        - name: KORENET_SQL_CONNECTION_STRING
+        - name: POSTGRES_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: sql-connection-string
+              key: postgres-connection-string
               name: korenet-secrets
-        - name: KORENET_SQL_CONNECTION_STRING
+        - name: KORENET_PG_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: sql-connection-string
+              key: postgres-connection-string
               name: korenet-secrets
         - name: KORENET_ADMIN_PASSWORD
           valueFrom:

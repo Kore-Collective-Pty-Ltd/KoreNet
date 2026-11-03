@@ -8,8 +8,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_nedszajj",
-    "sql_login_name": "r_bank_nedszajj",
+    "pg_database_name": "bank_nedszajj",
+    "pg_role_name": "r_bank_nedszajj",
     "kv_key_name": "bank-nedszajj-signing-key",
     "k8s_namespace": "bank-nedszajj",
     "corridors": [
@@ -38,8 +38,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_absazajj",
-    "sql_login_name": "r_bank_absazajj",
+    "pg_database_name": "bank_absazajj",
+    "pg_role_name": "r_bank_absazajj",
     "kv_key_name": "bank-absazajj-signing-key",
     "k8s_namespace": "bank-absazajj",
     "corridors": [
@@ -68,8 +68,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_cablzajj",
-    "sql_login_name": "r_bank_cablzajj",
+    "pg_database_name": "bank_cablzajj",
+    "pg_role_name": "r_bank_cablzajj",
     "kv_key_name": "bank-cablzajj-signing-key",
     "k8s_namespace": "bank-cablzajj",
     "corridors": [
@@ -98,8 +98,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_iveszajj",
-    "sql_login_name": "r_bank_iveszajj",
+    "pg_database_name": "bank_iveszajj",
+    "pg_role_name": "r_bank_iveszajj",
     "kv_key_name": "bank-iveszajj-signing-key",
     "k8s_namespace": "bank-iveszajj",
     "corridors": [
@@ -128,8 +128,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_afrczajj",
-    "sql_login_name": "r_bank_afrczajj",
+    "pg_database_name": "bank_afrczajj",
+    "pg_role_name": "r_bank_afrczajj",
     "kv_key_name": "bank-afrczajj-signing-key",
     "k8s_namespace": "bank-afrczajj",
     "corridors": [
@@ -158,8 +158,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_hsbczajj",
-    "sql_login_name": "r_bank_hsbczajj",
+    "pg_database_name": "bank_hsbczajj",
+    "pg_role_name": "r_bank_hsbczajj",
     "kv_key_name": "bank-hsbczajj-signing-key",
     "k8s_namespace": "bank-hsbczajj",
     "corridors": [
@@ -187,8 +187,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_posczajj",
-    "sql_login_name": "r_bank_posczajj",
+    "pg_database_name": "bank_posczajj",
+    "pg_role_name": "r_bank_posczajj",
     "kv_key_name": "bank-posczajj-signing-key",
     "k8s_namespace": "bank-posczajj",
     "corridors": [
@@ -217,8 +217,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_disczajj",
-    "sql_login_name": "r_bank_disczajj",
+    "pg_database_name": "bank_disczajj",
+    "pg_role_name": "r_bank_disczajj",
     "kv_key_name": "bank-disczajj-signing-key",
     "k8s_namespace": "bank-disczajj",
     "corridors": [
@@ -247,8 +247,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_bidbzajj",
-    "sql_login_name": "r_bank_bidbzajj",
+    "pg_database_name": "bank_bidbzajj",
+    "pg_role_name": "r_bank_bidbzajj",
     "kv_key_name": "bank-bidbzajj-signing-key",
     "k8s_namespace": "bank-bidbzajj",
     "corridors": [
@@ -277,8 +277,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_sasfzajj",
-    "sql_login_name": "r_bank_sasfzajj",
+    "pg_database_name": "bank_sasfzajj",
+    "pg_role_name": "r_bank_sasfzajj",
     "kv_key_name": "bank-sasfzajj-signing-key",
     "k8s_namespace": "bank-sasfzajj",
     "corridors": [
@@ -306,8 +306,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_scblzajj",
-    "sql_login_name": "r_bank_scblzajj",
+    "pg_database_name": "bank_scblzajj",
+    "pg_role_name": "r_bank_scblzajj",
     "kv_key_name": "bank-scblzajj-signing-key",
     "k8s_namespace": "bank-scblzajj",
     "corridors": [
@@ -335,8 +335,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_sarbzajp",
-    "sql_login_name": "r_bank_sarbzajp",
+    "pg_database_name": "bank_sarbzajp",
+    "pg_role_name": "r_bank_sarbzajp",
     "kv_key_name": "bank-sarbzajp-signing-key",
     "k8s_namespace": "bank-sarbzajp",
     "corridors": [
@@ -351,34 +351,6 @@
       "SWIFT",
       "SAMOS",
       "PASA"
-    ]
-  },
-  "SBSWSZMB": {
-    "index": 12,
-    "institution_id": "SBSWSZMB",
-    "institution_name": "SBS Bank Eswatini (formerly Swaziland Building Society)",
-    "swift_bic": "SBSWSZMB",
-    "country": "SZ",
-    "region": "AF",
-    "primary_currency": "SZL",
-    "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_sbswszmb",
-    "sql_login_name": "r_bank_sbswszmb",
-    "kv_key_name": "bank-sbswszmb-signing-key",
-    "k8s_namespace": "bank-sbswszmb",
-    "corridors": [
-      "SZL-SBSWSZMB-SWIFT",
-      "SZL-SBSWSZMB-EFT",
-      "SZL-SBSWSZMB-RTGS",
-      "ZAR-SBSWSZMB-SWIFT",
-      "USD-SBSWSZMB-SWIFT",
-      "EUR-SBSWSZMB-SWIFT",
-      "GBP-SBSWSZMB-SWIFT"
-    ],
-    "connector_types": [
-      "SWIFT",
-      "EFT",
-      "RTGS"
     ]
   }
 }

@@ -1,0 +1,49 @@
+runbookId: RB-MCP-BOB-FIRST-DEPLOY-001
+title: Bob MCP Fixed First Deployment
+version: "1.0.0"
+status: ACTIVE_GOVERNED_DEPLOYMENT
+risk: HIGH
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executable: true
+  directExecutionSupported: true
+execution:
+  path: governed-github-workflow
+  workflow: .github/workflows/mcp-bob-first-deploy.yml
+  dryRunByDefault: true
+  idempotent: true
+  fixedTarget:
+    namespace: korenet-copilot
+    deployment: mcp-bob
+    manifestDirectory: deploy/k8s/mcp-bob
+    image: korenetsacr.azurecr.io/mcp/bob@sha256:58442e76c5ad7a9760dfd394a4589192a0cc0c03a3a28710b91176c7638d2c38
+requiredParams: [sourceSha, manifestSha256, executionIntentObject]
+optionalParams: [execute, timeoutSeconds]
+governance:
+  pnrPreflight: required
+  killSwitchClear: required
+  rs256ApprovalEnvelope: required
+  trustedAuthorityRegistry: required
+  singleUseNonce: required
+  exactConfirmationPhrase: required
+  eventBusAudit: required
+  teamsNotification: required
+rollback:
+  enabled: true
+  policy: delete-only-new-fixed-bob-resources
+validation:
+  immutableImageRequired: true
+  exactMainCommitRequired: true
+  canonicalManifestDigestRequired: true
+  allReplicasReadyAvailable: true
+  mcpToolsListRequired: true
+effects:
+  movesMoney: false
+  setsCustomerVisible: false
+  bankInstructionSent: false
+authorityBoundary: >-
+  Applies only the reviewed Bob MCP package and immutable image. It cannot deploy
+  arbitrary manifests, modify payment or settlement state, or bypass the executor,
+  PNR, kill switch, approval envelope, nonce, and exact confirmation gates.

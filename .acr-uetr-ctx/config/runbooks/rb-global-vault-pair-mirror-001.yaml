@@ -1,0 +1,39 @@
+runbookId: RB-GLOBAL-VAULT-PAIR-MIRROR-001
+title: Global Vault Pair and Mirror Only
+version: "1.0.0"
+status: BLOCKED_PENDING_CREDENTIALED_ADAPTERS
+risk: CRITICAL
+scope:
+  pairVaults: true
+  mirrorVaultBalances: true
+  releaseFunds: false
+  dissolvePairings: false
+  reinstatePairings: false
+  syncMasterVault: false
+  executePayment: false
+  executeSettlement: false
+inventory:
+  path: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+  digestRequired: true
+adapters:
+  pair:
+    requiredKind: AUTHENTICATED_INTERNAL_API
+    status: MISSING
+    forbiddenEndpoint: POST /api/VaultPairing/pair-and-initialize
+    reason: Endpoint is anonymous and can return a sovereign-override soft-pass without live bank registration.
+  mirror:
+    requiredKind: MTLS_GRPC_BANK_VAULT_MIRROR
+    service: BankVaultMirrorGrpcService
+    method: Sync
+    status: MISSING_HOST_BINDING
+gates:
+  signedApprovalEnvelopeRequired: true
+  exactConfirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GLOBAL-VAULT-PAIR-MIRROR-001"
+  pnrArmedRequired: true
+  killSwitchClearRequired: true
+  idempotencyRequired: true
+postconditions:
+  - persisted pairing exists for every digest-pinned vault/account target
+  - persisted mirror exists for every target and carries the requested epoch
+  - any drift is reported and blocks cascade advancement
+  - no funds released and no pairing dissolved

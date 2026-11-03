@@ -1280,19 +1280,18 @@ GAPS: list[dict] = [
     # =====================================================================
     {
         "id": "G-P2-001",
-        "title": "16 families have no owning component directory",
-        "families": ["F16", "F17", "F22", "F29", "F30", "F40", "F43", "F45", "F49",
+        "title": "17 families have no owning component directory",
+        "families": ["F16", "F17", "F22", "F28", "F29", "F30", "F40", "F43", "F45", "F49",
                      "F53", "F54", "F57", "F68", "F73", "F75", "F97"],
         "severity": "P2",
         "state": "OPEN",
         "claim": "These families are referenced by source code but no component directory owns them. The capability "
                  "probe found source-file mentions for every one of them, so none is absent — each is un-owned. "
                  "UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) "
-                 "are substantial capabilities with no home. F28 KOREUP gained an owning component between the "
-                 "2026-09-13 and 2026-10-20 scans and dropped off this list.",
+                 "are substantial capabilities with no home.",
         "evidence": [
-            "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-10-20, 30,415 source files scanned)",
-            "Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 16",
+            "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)",
+            "Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 17",
         ],
         "impact": "Un-owned capability cannot be versioned, tested, deployed or held to an SLA independently. "
                   "This is why UETR handling is spread across six divergent stores.",
@@ -1302,12 +1301,12 @@ GAPS: list[dict] = [
         "blockedBy": ["G-P0-009"],
         "complexity": "HIGH",
         "risk": "Extracting a component from embedded code can create the duplicate it was meant to remove.",
-        "validation": ["Each of the 16 has either an owning component or a recorded decision that it stays embedded"],
+        "validation": ["Each of the 17 has either an owning component or a recorded decision that it stays embedded"],
         "owner": "ENGINEERING",
     },
     {
         "id": "G-P2-002",
-        "title": "Four components carry a build manifest with no source (was 52; the rest was packaging)",
+        "title": "Three components carry a build manifest with no source (was 52; the rest was packaging)",
         "families": ["F02"],
         "severity": "P2",
         "state": "PARTIAL",
@@ -1316,17 +1315,14 @@ GAPS: list[dict] = [
                  "charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at "
                  "all - were being reported as components that could not be assessed. A chart has no source "
                  "because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves "
-                 "60 packaging directories and exactly 4 genuinely unassessable components. Three are .csproj "
-                 "files with no source beside them: KoreNet.API.BatchMigration.Tests, "
-                 "KoreNet.API.ComplianceDigest.Tests and src/Kore.Shared. The first two declare IsTestProject "
-                 "with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in "
-                 "KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing "
-                 "runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by "
-                 "G-P1-012. The fourth, apps/benjii-mobile, appeared in the 2026-10-20 scan: a Capacitor "
-                 "packaging shell (package.json + capacitor.config.json + package-lock.json) with zero source "
-                 "files - an app scaffold with no application code.",
+                 "60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with "
+                 "no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and "
+                 "src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and "
+                 "contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any "
+                 "workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under "
+                 "the src/ shadow tree covered by G-P1-012.",
         "evidence": [
-            "Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 4",
+            "Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3",
             "Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence "
             "or a charts/ path rather than being folded into UNKNOWN",
             "Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, "

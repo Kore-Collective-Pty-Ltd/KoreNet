@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using KoreNet.Sovereign.Core.Data;
 using KoreNet.Sovereign.Core.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +15,7 @@ builder.Services.AddDbContext<SovereignDbContext>(options =>
         ?? throw new InvalidOperationException(
             "[PRODUCTION ENFORCEMENT] SovereignDb connection string is required. " +
             "Set ConnectionStrings:SovereignDb or SOVEREIGN_DB_CONNECTION_STRING. No localhost fallback allowed.");
-    options.UseKoreDb(connectionString, builder.Configuration);
+    options.UseNpgsql(connectionString);
 });
 
 builder.Services.AddHealthChecks()

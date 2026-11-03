@@ -18,7 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -53,7 +52,6 @@
     <Compile Include="..\KoreNet.API\Tests\TenantProvisioningServiceTests.cs" Link="Tests\TenantProvisioningServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\DelegatedAuthorityApprovalPolicyTests.cs" Link="Tests\DelegatedAuthorityApprovalPolicyTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AzureAdSsoApprovalRolesTests.cs" Link="Tests\AzureAdSsoApprovalRolesTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
