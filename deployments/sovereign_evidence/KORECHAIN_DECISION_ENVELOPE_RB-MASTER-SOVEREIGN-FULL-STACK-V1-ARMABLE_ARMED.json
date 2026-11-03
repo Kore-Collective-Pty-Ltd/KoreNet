@@ -1,0 +1,20 @@
+{
+  "schema": "korechain.decision.envelope/v1",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+  "correlationId": "81440ec2-5fcb-48ff-9f59-fc31489d07c7",
+  "causationId": "81440ec2-5fcb-48ff-9f59-fc31489d07c7",
+  "decision": "ARMED",
+  "mode": "armed",
+  "armed": true,
+  "anchor": {
+    "chain": "KoreChain",
+    "anchorType": "decision",
+    "anchorId": "PENDING-SCRIBE-ANCHOR:f8fd29c2439f30a8",
+    "lickSignature": "PENDING-SCRIBE-LICK-SIGNATURE",
+    "anchoredAt": "PENDING"
+  },
+  "armingRecordSha256": "f8fd29c2439f30a85f3ddd01b97786276ced45c12280a3ac3bef513a12f3a54c",
+  "fabricFirst": true,
+  "irreversibleActions": false,
+  "note": "Arming decision anchor. Scribe anchors this hash on KoreChain; disarm remains a single human step at all times."
+}

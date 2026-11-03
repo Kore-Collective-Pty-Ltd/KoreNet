@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.AccountsPage"
+             x:DataType="viewmodel:AccountsViewModel"
+             Title="Accounts">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="8" Padding="10">
+            <Label Text="Accounts" FontSize="24" FontAttributes="Bold" />
+            <Button Text="Refresh" Command="{Binding LoadCommand}" BackgroundColor="#0066CC" TextColor="White" />
+            <Label Text="{Binding ErrorMessage}" TextColor="#B00020" FontSize="13"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Accounts}">
+            <CollectionView.EmptyView>
+                <Label Text="No accounts returned." TextColor="Gray" HorizontalOptions="Center" Margin="0,30" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:KoreAccount">
+                    <Frame Padding="15" Margin="5">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding Name}" FontSize="17" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding Status}" FontSize="12" />
+                            </Grid>
+                            <Label Text="{Binding AccountIdentifier}" FontSize="12" TextColor="Gray" />
+                            <Label Text="{Binding Institution}" FontSize="12" TextColor="Gray" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <VerticalStackLayout>
+                                    <Label Text="Available" FontSize="11" TextColor="Gray" />
+                                    <Label Text="{Binding AvailableBalance, StringFormat='{0:N2}', FallbackValue='Unavailable'}"
+                                           FontSize="15" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1">
+                                    <Label Text="Ledger" FontSize="11" TextColor="Gray" />
+                                    <Label Text="{Binding LedgerBalance, StringFormat='{0:N2}', FallbackValue='Unavailable'}"
+                                           FontSize="15" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <Label Text="{Binding Currency}" FontSize="12" />
+                            <!-- Balance provenance — "bank-confirmed" vs "KoreNet ledger" vs "shadow ledger" are different claims -->
+                            <Label Text="{Binding BalanceProvenance}" FontSize="11" TextColor="#0066CC" />
+                            <Label Text="{Binding LastReconciledAt, StringFormat='Last reconciled: {0:yyyy-MM-dd HH:mm}'}"
+                                   FontSize="11" TextColor="Gray" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

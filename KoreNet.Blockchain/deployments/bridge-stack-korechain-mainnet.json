@@ -1,0 +1,23 @@
+{
+  "network": {
+    "chainId": 7777,
+    "name": "korechain"
+  },
+  "deployer": "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90",
+  "deployedAt": "2026-10-22T04:44:19.431Z",
+  "admin": "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90",
+  "threshold": 2,
+  "signers": [
+    "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+    "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+  ],
+  "relayers": [
+    "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+  ],
+  "contracts": {
+    "EscrowVault": "0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff",
+    "LockMintBridge": "0x6D22cF6113CeEaF32631a66C2ca0d0471F53E88F",
+    "enabledAsset": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+  },
+  "note": "Replaces F20C-administered bridge stack (keys absent from estate)."
+}

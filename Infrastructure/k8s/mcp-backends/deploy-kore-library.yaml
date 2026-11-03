@@ -1,0 +1,71 @@
+# =============================================================================
+# kore-library-mcp-server  (namespace: korenet-copilot)
+# -----------------------------------------------------------------------------
+# OMEGAFINAL Library Factory control plane — READ-ONLY. Serves catalogs,
+# component graph, drift, gaps and certification state from a mounted library
+# volume. Never mutates library state; mutations go through governed APIs.
+#
+# STATUS: MANIFEST-READY — image not yet built/pushed (todo: az acr build).
+# Register in config/fleet/mcp-hub.json with deployed=true only after rollout.
+#
+# Library volume: an Azure File share (or git-sync sidecar) carrying
+# OMEGAFINAL-LIBRARY/ + control outputs refreshed by the reconciliation job.
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kore-library
+  namespace: korenet-copilot
+  labels:
+    app: kore-library
+    tier: read
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kore-library
+  template:
+    metadata:
+      labels:
+        app: kore-library
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      volumes:
+        # TODO (OPS): point at the library sync target once the reconcile
+        # job's storage backend is chosen (Azure Files share vs git-sync).
+        - name: library
+          emptyDir: {}
+      containers:
+        - name: kore-library
+          image: korenetacr.azurecr.io/kore-library-mcp-server:1.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: LIBRARY_ROOT
+              value: /library
+          volumeMounts:
+            - name: library
+              mountPath: /library
+              readOnly: true
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 250m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kore-library
+  namespace: korenet-copilot
+spec:
+  selector:
+    app: kore-library
+  ports:
+    - port: 80
+      targetPort: 8080

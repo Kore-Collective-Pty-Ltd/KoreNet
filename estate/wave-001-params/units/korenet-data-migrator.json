@@ -1,0 +1,14 @@
+{
+  "name": "KoreNet.Data.Migrator",
+  "kind": "module",
+  "registerPath": "KoreNet.Data.Migrator",
+  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/migration-runner",
+  "hasK8s": true,
+  "manifestSha256": "91f57f0c4a9f5dc7861e44d823b667c32bc87e1d542e70391696066f338ecd3f",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "'migration-runner' chart (desc: Database Migration Execution Job, replicaCount:0 one-shot note) matches the migrator's run-and-exit console semantics; runs shared korenet-api image like all umbrella subcharts."
+}

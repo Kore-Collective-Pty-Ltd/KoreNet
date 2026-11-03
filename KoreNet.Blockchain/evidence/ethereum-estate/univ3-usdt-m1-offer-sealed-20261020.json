@@ -1,0 +1,44 @@
+{
+  "artifact": "univ3-usdt-m1-offer-sealed",
+  "sealedAt": "2026-10-20T22:16:15.119884+00:00",
+  "network": "ethereum-mainnet (chainId 1)",
+  "pool": {
+    "address": "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9",
+    "token0": "KUSDv2 0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+    "token1": "USDT 0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "fee": 500,
+    "initPrice": 0.995,
+    "currentTick": -51,
+    "kusdv2Balance": 50000000.0,
+    "usdtBalance": 0.0
+  },
+  "position": {
+    "nftTokenId": 1387303,
+    "owner": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5 (cosignatory multisig, 2-of-3)",
+    "tickLower": 0,
+    "tickUpper": 480,
+    "priceBand": "~1.0000-1.0492 USDT/KUSDv2",
+    "liquidity": 2108537492304466,
+    "side": "100% KUSDv2 (out-of-range sell offer)"
+  },
+  "multisig": {
+    "address": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "required": 2,
+    "kusdv2BalanceAfter": 9949999400.0,
+    "signers": {
+      "submitter": "0xfded8728b1FD7518Be6E0945F14beF342C242721 (cosignatory-bryan-maiden KoreSafe)",
+      "confirmer": "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e (cosignatory-guy-vandal KoreSafe)"
+    }
+  },
+  "transactions": {
+    "fundGuy": "0x114175c750040ce7894679de9d107938cd3569542662bb6e951989cc5260eecc",
+    "fundBryan": "0x54ac6a37b65dfb2aad538413c9d06e2b3c843c27a5b29dc319c9c24d2232afe1",
+    "poolCreateInit": "(first EXECUTE run, deployer 0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4)",
+    "msTx4_approve_submit": "0x0605c5e8a0869398a92f649dab46a7c701dfcad311cf928c0a1545455dde485e",
+    "msTx4_approve_confirm": "0xa0d6dee9f8ea4e9223f2547079910ef4cd614c2d7f7fdf3f17c0fcb2afd82d3e",
+    "msTx5_mint_submit": "0x82f82a9a222f16d7270a9aab55b3cd0abf48b407b056894e42098e5ef5244c15",
+    "msTx5_mint_confirm_initialOOG": "0xbf21ccbe538653eb16e518f0cf980cbb38c5d92b7c6caf44cb47c117cae50529",
+    "msTx5_mint_execute": "0x6d452b3b9b13ba0e1fd2c6798450c85abe7c725298a5c105360be70188e66e53"
+  },
+  "integrityNote": "50,000,000 KUSDv2 offered as visible single-sided liquidity. ZERO USDT in pool - no backing claimed. USDT enters only via real counterparty fills. Position NFT under 2-of-3 multisig custody."
+}
