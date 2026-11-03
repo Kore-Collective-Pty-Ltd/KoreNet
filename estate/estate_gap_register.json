@@ -1,6 +1,6 @@
 {
  "schema": "korenet.estate-gap-register/v1",
- "generated": "2026-11-03T01:25:53.919130+00:00",
+ "generated": "2026-11-03T01:50:21.169390+00:00",
  "counts": {
   "total": 218,
   "bySeverity": {
@@ -1760,7 +1760,7 @@
    "detail": [
     {
      "file": "gfo_probe.sh",
-     "error": "/home/ubuntu/wt-followups/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n/home/ubuntu/wt-followups/gfo_probe.sh: line 13: syntax error: unexpected end of file\n"
+     "error": "gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'"
     }
    ]
   },

@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-11-03T01:30:19.976208+00:00",
+ "generated": "2026-11-03T01:54:33.805933+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -87611,7 +87611,7 @@
    "category": "platform",
    "family": null,
    "files": 1154,
-   "sizeBytes": 92216713,
+   "sizeBytes": 92216368,
    "sourceExtCounts": {
     "": 1,
     ".md": 959,
@@ -849605,7 +849605,7 @@
     "SYNTAX_ERRORS": [
      {
       "file": "gfo_probe.sh",
-      "error": "/home/ubuntu/wt-followups/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n/home/ubuntu/wt-followups/gfo_probe.sh: line 13: syntax error: unexpected end of file\n"
+      "error": "gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'"
      }
     ],
     "ACADEMY_COVERED": {

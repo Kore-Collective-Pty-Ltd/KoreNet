@@ -1,6 +1,6 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-11-03T01:25:53.919130+00:00",
+ "generated": "2026-11-03T01:50:21.169390+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
@@ -47,7 +47,7 @@
  "integrityFindings": [],
  "integrityFindingCount": 0,
  "syntaxFailures": {
-  "gfo_probe.sh": "/home/ubuntu/wt-followups/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n/home/ubuntu/wt-followups/gfo_probe.sh: line 13: syntax error: unexpected end of file\n"
+  "gfo_probe.sh": "gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'"
  },
  "syntaxFailureCount": 1,
  "coveragePct": {
