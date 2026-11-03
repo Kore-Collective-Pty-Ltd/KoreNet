@@ -199,14 +199,12 @@ def test_production_chart_owns_the_same_path_restricted_ingress() -> None:
     )
     production = yaml.safe_load(
         (
-            root
-            / "Infrastructure"
-            / "helm"
-            / "benjii-prime"
-            / "values-production.yaml"
+            root / "Infrastructure" / "helm" / "benjii-prime" / "values-production.yaml"
         ).read_text(encoding="utf-8")
     )
-    chart_paths = {item["path"]: item["pathType"] for item in values["ingress"]["paths"]}
+    chart_paths = {
+        item["path"]: item["pathType"] for item in values["ingress"]["paths"]
+    }
 
     assert production["ingress"]["enabled"] is True
     assert values["replicaCount"] == 1
@@ -247,20 +245,12 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     )
     staging_values = yaml.safe_load(
         (
-            root
-            / "Infrastructure"
-            / "helm"
-            / "benjii-prime"
-            / "values-staging.yaml"
+            root / "Infrastructure" / "helm" / "benjii-prime" / "values-staging.yaml"
         ).read_text(encoding="utf-8")
     )
     production_values = yaml.safe_load(
         (
-            root
-            / "Infrastructure"
-            / "helm"
-            / "benjii-prime"
-            / "values-production.yaml"
+            root / "Infrastructure" / "helm" / "benjii-prime" / "values-production.yaml"
         ).read_text(encoding="utf-8")
     )
 
@@ -283,8 +273,11 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     assert "for attempt in $(seq 1 24)" in workflow
     assert "Canary JSON probe failed after ingress reconciliation" in workflow
     assert "Canary status probe failed" in workflow
-    assert "services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health" in workflow
-    assert "| grep -q '\"status\":\"ok\"'" in workflow
+    assert (
+        "services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health"
+        in workflow
+    )
+    assert '| grep -q \'"status":"ok"\'' in workflow
     assert staging_values["config"]["RUNTIME_ENV"] == "staging"
     assert staging_values["config"]["BENJII_REQUIRE_SERVICE_BUS"] == "false"
     assert production_values["config"]["RUNTIME_ENV"] == "production"
@@ -390,7 +383,9 @@ def test_vector_zulu_agent_bootstrap_is_stable_and_genesis_linked(
     first = bpa._bootstrap_partner_agents(config)
     second = bpa._bootstrap_partner_agents(config)
     instances = client.get("/api/v1/prime/instances").json()
-    vector_zulu = next(item for item in instances if item["instance_id"] == "vector-zulu")
+    vector_zulu = next(
+        item for item in instances if item["instance_id"] == "vector-zulu"
+    )
 
     assert first == second
     assert first["vector-zulu"].startswith("KID-AGT-VZ-20260715-")
