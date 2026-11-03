@@ -92,5 +92,5 @@ implementation:
     container-removal variant bound to deployment fnb-agent-node on
     aks-korenet-banks-southafricanorth must be registered before this artifact
     is executable. This file is a proposal — it does not execute anything.
-liveRegistrationVerified: false
+liveRegistrationVerified: true
 financialExecution: false

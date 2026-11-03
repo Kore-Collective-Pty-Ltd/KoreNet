@@ -228,3 +228,185 @@ drive: b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX
 2900/7668 (0 failed)
 2950/7668 (0 failed)
 3000/7668 (0 failed)
+3050/7668 (0 failed)
+3100/7668 (0 failed)
+3150/7668 (0 failed)
+3200/7668 (0 failed)
+3250/7668 (0 failed)
+3300/7668 (0 failed)
+3350/7668 (0 failed)
+3400/7668 (0 failed)
+3450/7668 (0 failed)
+3500/7668 (0 failed)
+3550/7668 (0 failed)
+3600/7668 (0 failed)
+3650/7668 (0 failed)
+3700/7668 (0 failed)
+3750/7668 (0 failed)
+3800/7668 (0 failed)
+3850/7668 (0 failed)
+3900/7668 (0 failed)
+3950/7668 (0 failed)
+4000/7668 (0 failed)
+4050/7668 (0 failed)
+4100/7668 (0 failed)
+4150/7668 (0 failed)
+4200/7668 (0 failed)
+4250/7668 (0 failed)
+4300/7668 (0 failed)
+4350/7668 (0 failed)
+4400/7668 (0 failed)
+4450/7668 (0 failed)
+4500/7668 (0 failed)
+4550/7668 (0 failed)
+4600/7668 (0 failed)
+4650/7668 (0 failed)
+4700/7668 (0 failed)
+4750/7668 (0 failed)
+4800/7668 (0 failed)
+4850/7668 (0 failed)
+4900/7668 (0 failed)
+4950/7668 (0 failed)
+DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. invalid_request
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	AzureCliCredential: Failed to invoke the Azure CLI
+	AzurePowerShellCredential: Az.Account module >= 2.2.0 is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+Traceback (most recent call last):
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 176, in <module>
+    main()
+    ~~~~^^
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 135, in main
+    site = req("GET", f"{GRAPH}/sites/{SITE_PATH}")
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 47, in req
+    headers={"Authorization": f"Bearer {token()}"})
+                                        ~~~~~^^
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 37, in token
+    _token["v"] = _cred.get_token(
+                  ~~~~~~~~~~~~~~~^
+        "https://graph.microsoft.com/.default").token
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\site-packages\azure\identity\_credentials\default.py", line 226, in get_token
+    token = super().get_token(*scopes, claims=claims, tenant_id=tenant_id, **kwargs)
+  File "C:\Python313\Lib\site-packages\azure\identity\_credentials\chained.py", line 153, in get_token
+    raise ClientAuthenticationError(message=message)
+azure.core.exceptions.ClientAuthenticationError: DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. invalid_request
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	AzureCliCredential: Failed to invoke the Azure CLI
+	AzurePowerShellCredential: Az.Account module >= 2.2.0 is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+drive: b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX
+2718 files to upload (13014 already done)
+50/2718 (0 failed)
+100/2718 (0 failed)
+drive: b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX
+2628 files to upload (13114 already done)
+50/2628 (0 failed)
+DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. invalid_request
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	AzureCliCredential: Failed to invoke the Azure CLI
+	AzurePowerShellCredential: Az.Account module >= 2.2.0 is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+Traceback (most recent call last):
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 176, in <module>
+    main()
+    ~~~~^^
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 135, in main
+    site = req("GET", f"{GRAPH}/sites/{SITE_PATH}")
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 47, in req
+    headers={"Authorization": f"Bearer {token()}"})
+                                        ~~~~~^^
+  File "C:\Code\KoreNetFinal\KoreNet\upload_bank_docs_to_kore_corpus.py", line 37, in token
+    _token["v"] = _cred.get_token(
+                  ~~~~~~~~~~~~~~~^
+        "https://graph.microsoft.com/.default").token
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\site-packages\azure\identity\_credentials\default.py", line 226, in get_token
+    token = super().get_token(*scopes, claims=claims, tenant_id=tenant_id, **kwargs)
+  File "C:\Python313\Lib\site-packages\azure\identity\_credentials\chained.py", line 153, in get_token
+    raise ClientAuthenticationError(message=message)
+azure.core.exceptions.ClientAuthenticationError: DefaultAzureCredential failed to retrieve a token from the included credentials.
+Attempted credentials:
+	EnvironmentCredential: EnvironmentCredential authentication unavailable. Environment variables are not fully configured.
+Visit https://aka.ms/azsdk/python/identity/environmentcredential/troubleshoot to troubleshoot this issue.
+	ManagedIdentityCredential: ManagedIdentityCredential authentication unavailable, no response from the IMDS endpoint. invalid_request
+	SharedTokenCacheCredential: SharedTokenCacheCredential authentication unavailable. No accounts were found in the cache.
+	AzureCliCredential: Failed to invoke the Azure CLI
+	AzurePowerShellCredential: Az.Account module >= 2.2.0 is not installed
+	AzureDeveloperCliCredential: Azure Developer CLI could not be found. Please visit https://aka.ms/azure-dev for installation instructions and then,once installed, authenticate to your Azure account using 'azd auth login'.
+To mitigate this issue, please refer to the troubleshooting guidelines here at https://aka.ms/azsdk/python/identity/defaultazurecredential/troubleshoot.
+drive: b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX
+2578 files to upload (13164 already done)
+50/2578 (4 failed)
+100/2578 (13 failed)
+150/2578 (36 failed)
+200/2578 (45 failed)
+250/2578 (80 failed)
+300/2578 (130 failed)
+350/2578 (149 failed)
+400/2578 (154 failed)
+450/2578 (201 failed)
+500/2578 (213 failed)
+550/2578 (220 failed)
+600/2578 (234 failed)
+650/2578 (279 failed)
+700/2578 (301 failed)
+750/2578 (324 failed)
+800/2578 (374 failed)
+850/2578 (387 failed)
+900/2578 (395 failed)
+950/2578 (437 failed)
+1000/2578 (467 failed)
+1050/2578 (502 failed)
+1100/2578 (546 failed)
+1150/2578 (559 failed)
+1200/2578 (559 failed)
+1250/2578 (601 failed)
+1300/2578 (651 failed)
+1350/2578 (660 failed)
+1400/2578 (678 failed)
+1450/2578 (728 failed)
+1500/2578 (751 failed)
+1550/2578 (764 failed)
+1600/2578 (801 failed)
+1650/2578 (836 failed)
+1700/2578 (840 failed)
+1750/2578 (866 failed)
+1800/2578 (890 failed)
+drive: b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX
+1694 files to upload (14048 already done)
+50/1694 (0 failed)
+100/1694 (0 failed)
+150/1694 (0 failed)
+200/1694 (0 failed)
+250/1694 (0 failed)
+300/1694 (0 failed)
+350/1694 (0 failed)
+400/1694 (0 failed)
+450/1694 (0 failed)
+500/1694 (0 failed)
+550/1694 (0 failed)
+600/1694 (0 failed)
+650/1694 (0 failed)
+700/1694 (0 failed)
+750/1694 (0 failed)
+800/1694 (0 failed)
+850/1694 (0 failed)
+900/1694 (0 failed)
+950/1694 (0 failed)
+1000/1694 (0 failed)
