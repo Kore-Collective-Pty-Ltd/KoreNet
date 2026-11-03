@@ -3,7 +3,7 @@
 import copy
 import importlib.util
 from pathlib import Path
-from unittest import TestCase
+from unittest import TestCase, mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "Scripts" / "validate_supernode_registry.py"
@@ -75,9 +75,31 @@ class SuperNodeRegistryTests(TestCase):
         )
         self._assert_error("must be bank-authored")
 
+    def _with_wiring_bic(self, key, bic):
+        real_load = validator._load
+        wiring_name = Path(REGISTRY["sources"]["bankWiring"]).name
+
+        def fake_load(path):
+            data = real_load(path)
+            if Path(path).name == wiring_name:
+                data = copy.deepcopy(data)
+                data["nodes"][key]["bic"] = bic
+            return data
+
+        return mock.patch.object(validator, "_load", fake_load)
+
     def test_undeclared_bic_drift_fails(self):
-        _node(self.reg, "SN-BANK-ZA-BANKZERO").pop("knownDrift")
-        self._assert_error("drift is not declared")
+        with self._with_wiring_bic("bank_zero", "ZERBZAJJ"):
+            self._assert_error("drift is not declared")
+
+    def test_declared_bic_drift_passes(self):
+        _node(self.reg, "SN-BANK-ZA-BANKZERO")["knownDrift"] = {"wiringBic": "ZERBZAJJ"}
+        with self._with_wiring_bic("bank_zero", "ZERBZAJJ"):
+            self.assertEqual(self._errors(), [])
+
+    def test_stale_drift_declaration_fails(self):
+        _node(self.reg, "SN-BANK-ZA-BANKZERO")["knownDrift"] = {"wiringBic": "ZERBZAJJ"}
+        self._assert_error("wiring map now agrees")
 
     def test_profile_bic_mismatch_fails(self):
         _node(self.reg, "SN-BANK-ZA-TYMEBANK")["institution"]["bic"] = "TYMEZAJJ"
