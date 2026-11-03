@@ -33,8 +33,8 @@ EXPECTED_PACKAGES = (
     },
     {
         "slug": "benjii-prime",
-        "externalId": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
-        "sha256": "71dccec66055357667a27bc76f4abab592dd6414f8cce15b2c17b48ba9f18047",
+        "externalId": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
+        "sha256": "0467de196fd13d20c65f555c9a3d9c49fd26823e96886d3019e07e5fa94c6508",
     },
 )
 
