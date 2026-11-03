@@ -37,6 +37,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -82,6 +83,68 @@ const GLOBAL_BENJII_FEDERATION_TOKEN = process.env['GLOBAL_BENJII_FEDERATION_TOK
 // GLOBAL_ORIGINAL: it is a governed interface, not the original system.
 const BENJII_DELEGATE_URL = (process.env['BENJII_DELEGATE_URL'] ?? 'http://benjii-prime.default.svc.cluster.local').replace(/\/+$/, '');
 const BENJII_DELEGATE_TIMEOUT_MS = parseInt(process.env['BENJII_DELEGATE_TIMEOUT_MS'] ?? '20000', 10);
+
+// QUEST signing material — the same contract services/shared/quest_security.py
+// enforces on Benjii Prime's state-changing paths: HS256 fleet JWT
+// (iss https://auth.korenet.cloud, aud korenet-fleet, exp+iat), a fresh
+// per-call LICK HMAC-SHA256 over "{ts}.{nonce}.{sha256(body)}", and a
+// structurally-valid KoreID. Keys come from benjii-prime-secrets via env —
+// never embedded in code.
+const BENJII_JWT_SECRET = process.env['BENJII_JWT_SECRET'] ?? '';
+const BENJII_LICK_HMAC_KEY = process.env['BENJII_LICK_HMAC_KEY'] ?? '';
+const BENJII_AGENT_ID = process.env['BENJII_AGENT_ID'] ?? 'mcp-sovereign-gateway';
+const FLEET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'https://auth.korenet.cloud';
+const FLEET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'korenet-fleet';
+
+function b64u(raw: Buffer | string): string {
+  return Buffer.from(raw).toString('base64url');
+}
+
+function mintFleetJwt(nowSec: number): string {
+  const header = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = b64u(JSON.stringify({
+    iss: FLEET_JWT_ISSUER,
+    aud: FLEET_JWT_AUDIENCE,
+    sub: `agent:${BENJII_AGENT_ID}`,
+    iat: nowSec,
+    exp: nowSec + 300,
+  }));
+  const sig = createHmac('sha256', BENJII_JWT_SECRET).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${sig}`;
+}
+
+/** Canonical KoreID mint — byte-identical to services/shared/koreid.py. */
+function mintKoreId(type: string, domain: string, payload: unknown, parent: string, when: Date): string {
+  const date = when.toISOString().slice(0, 10).replace(/-/g, '');
+  const canonical = JSON.stringify(payload, Object.keys(payload as object).sort());
+  const seed = [type, domain, date, parent, canonical].join('');
+  const digest = createHash('sha256').update(seed).digest('hex').slice(0, 16);
+  return `KID-${type}-${domain}-${date}-${digest}`;
+}
+
+function questSignedHeaders(bodyBytes: Buffer, correlationId: string): Record<string, string> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const timestamp = String(nowSec);
+  const nonce = randomBytes(16).toString('hex');
+  const bodyHash = createHash('sha256').update(bodyBytes).digest('hex');
+  const signature = createHmac('sha256', BENJII_LICK_HMAC_KEY).update(`${timestamp}.${nonce}.${bodyHash}`).digest('hex');
+  const koreId = mintKoreId('AGT', 'MCP', { agent: BENJII_AGENT_ID, correlationId }, 'GENESIS-07', new Date());
+  return {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    'X-Correlation-Id': correlationId,
+    Authorization: `Bearer ${mintFleetJwt(nowSec)}`,
+    'X-Kore-Agent-Id': BENJII_AGENT_ID,
+    'X-Kore-Id': koreId,
+    'X-Kore-LICK-Signature': signature,
+    'X-Kore-LICK-Timestamp': timestamp,
+    'X-Kore-LICK-Nonce': nonce,
+  };
+}
+
+function questConfigured(): boolean {
+  return Boolean(BENJII_JWT_SECRET && BENJII_LICK_HMAC_KEY);
+}
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -219,6 +282,27 @@ async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body:
   try { payload = text ? JSON.parse(text) : {}; } catch { payload = { raw: text.slice(0, 2000) }; }
   if (!response.ok) {
     const err = new Error(`Benjii Prime delegate error ${response.status} for ${method} ${path}`) as Error & { httpStatus?: number; payload?: unknown };
+    err.httpStatus = response.status;
+    err.payload = payload;
+    throw err;
+  }
+  return { httpStatus: response.status, payload };
+}
+
+/** QUEST-signed POST to a gated Benjii Prime path (JWT + LICK + KoreID). */
+async function benjiiDelegateSignedRequest(path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  const bodyBytes = Buffer.from(JSON.stringify(body));
+  const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
+    method: 'POST',
+    headers: questSignedHeaders(bodyBytes, correlationId),
+    body: bodyBytes,
+    signal: AbortSignal.timeout(BENJII_DELEGATE_TIMEOUT_MS),
+  })) as unknown as FetchResponse;
+  const text = await response.text();
+  let payload: unknown;
+  try { payload = text ? JSON.parse(text) : {}; } catch { payload = { raw: text.slice(0, 2000) }; }
+  if (!response.ok) {
+    const err = new Error(`Benjii Prime delegate error ${response.status} for POST ${path}`) as Error & { httpStatus?: number; payload?: unknown };
     err.httpStatus = response.status;
     err.payload = payload;
     throw err;
@@ -546,7 +630,10 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return tool('benjii.ask', corrId, async () => {
         try {
-          const result = await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', { objective, steps: steps ?? [] }, corrId);
+          const body = { objective, steps: steps ?? [] };
+          const result = questConfigured()
+            ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
+            : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
           return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'DELEGATED_ORCHESTRATION', 'real delegate orchestrate response', result.payload);
         } catch (e) {
           const err = e as Error & { httpStatus?: number; payload?: unknown };
@@ -555,7 +642,9 @@ function createMcpServer(): McpServer {
               status: 'GATED',
               httpStatus: err.httpStatus,
               gateEvidence: err.payload,
-              explanation: 'orchestrate is state-changing and requires a LICK signature + valid KoreID under QUEST_ENFORCE. This surface does not sign on your behalf — submit through the governed signed path (runbook-executor / signed fleet client). Read tools (benjii.status, benjii.memory_records, agents.*, korenet.*) remain available.',
+              explanation: questConfigured()
+                ? 'A QUEST-signed request (fleet JWT + LICK + KoreID) was submitted and the delegate still rejected it — the gate evidence is real. Check that the signing keys match benjii-prime-secrets and that the agent identity is authorized for orchestrate.'
+                : 'orchestrate is state-changing and requires a LICK signature + valid KoreID under QUEST_ENFORCE, and no signing keys are configured (BENJII_JWT_SECRET / BENJII_LICK_HMAC_KEY). Read tools (benjii.status, benjii.memory_records, agents.*, korenet.*) remain available.',
             });
           }
           throw e;
