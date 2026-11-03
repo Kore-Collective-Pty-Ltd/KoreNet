@@ -77,6 +77,12 @@ const INBOUND_AUTH_TOKEN = process.env['SOVEREIGN_MCP_AUTH_TOKEN'] ?? '';
 const GLOBAL_BENJII_FEDERATION_URL = (process.env['GLOBAL_BENJII_FEDERATION_URL'] ?? '').replace(/\/+$/, '');
 const GLOBAL_BENJII_FEDERATION_TOKEN = process.env['GLOBAL_BENJII_FEDERATION_TOKEN'] ?? '';
 
+// The local AUTHORIZED_DELEGATE — Benjii Prime (services/benjii-prime), live
+// in-cluster. Everything it returns is stamped AUTHORIZED_DELEGATE, never
+// GLOBAL_ORIGINAL: it is a governed interface, not the original system.
+const BENJII_DELEGATE_URL = (process.env['BENJII_DELEGATE_URL'] ?? 'http://benjii-prime.default.svc.cluster.local').replace(/\/+$/, '');
+const BENJII_DELEGATE_TIMEOUT_MS = parseInt(process.env['BENJII_DELEGATE_TIMEOUT_MS'] ?? '20000', 10);
+
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
 
@@ -188,6 +194,46 @@ function globalBenjiiIdentityRecord(correlationId: string) {
       '.github/agents/benjii-prime.agent.md (manifest persona — not a federated service)',
     ],
     note: 'No externally hosted authoritative Global General Benjii endpoint has been located or authenticated. Per the Omega777 directive §2.2, dependent capabilities must not claim successful global integration. Local Benjii implementations are interfaces/delegates only and never answer in the original\'s name.',
+    correlationId,
+    timestampUtc: new Date().toISOString(),
+  };
+}
+
+/**
+ * Call the local Benjii Prime delegate. GET reads are open in-cluster;
+ * state-changing paths (e.g. /api/v1/prime/orchestrate) are QUEST-enforced
+ * (LICK + KoreID signature) and will return 401 — that rejection is itself
+ * honest evidence the gate works, and is surfaced, not hidden.
+ */
+async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': correlationId };
+  if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
+    method,
+    headers,
+    ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(BENJII_DELEGATE_TIMEOUT_MS),
+  })) as unknown as FetchResponse;
+  const text = await response.text();
+  let payload: unknown;
+  try { payload = text ? JSON.parse(text) : {}; } catch { payload = { raw: text.slice(0, 2000) }; }
+  if (!response.ok) {
+    const err = new Error(`Benjii Prime delegate error ${response.status} for ${method} ${path}`) as Error & { httpStatus?: number; payload?: unknown };
+    err.httpStatus = response.status;
+    err.payload = payload;
+    throw err;
+  }
+  return { httpStatus: response.status, payload };
+}
+
+function benjiiDelegateIdentity(correlationId: string) {
+  return {
+    canonicalIdentity: 'Benjii Prime (local governed implementation)',
+    originClassification: 'AUTHORIZED_DELEGATE',
+    hostingEnvironment: 'AKS akskoreneet / default ns / benjii-prime',
+    delegateEndpoint: BENJII_DELEGATE_URL,
+    role: 'Sovereign orchestration authority — master orchestrator per AGENTS.md. An interface/delegate, explicitly NOT the original Global General Benjii.',
+    questEnforced: 'State-changing paths require LICK signature + valid KoreID (QUEST_ENFORCE=true, verified live).',
     correlationId,
     timestampUtc: new Date().toISOString(),
   };
@@ -426,6 +472,98 @@ function createMcpServer(): McpServer {
     }
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'benjii.identify',
+    'Return the canonical identity record for Benjii Prime — the local AUTHORIZED_DELEGATE, explicitly not the original Global General Benjii.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('benjii.identify', corrId, async () => {
+        let liveIdentity: unknown = null;
+        try {
+          liveIdentity = (await benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId)).payload;
+        } catch { /* identity record still returned without live status */ }
+        return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/status', 'IDENTITY_RECORD', 'delegate identity; live status attached when reachable', { delegate: benjiiDelegateIdentity(corrId), liveStatus: liveIdentity });
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'benjii.status',
+    'Live health + operational posture of the Benjii Prime delegate (authority KoreID, canonical alignment, instance/drift counts, gate state).',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('benjii.status', corrId, async () => {
+        const [health, status, policy, stats] = await Promise.all([
+          benjiiDelegateRequest('GET', '/health', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
+          benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
+          benjiiDelegateRequest('GET', '/api/v1/prime/autonomy-policy', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
+          benjiiDelegateRequest('GET', '/api/v1/mesh/stats', null, corrId).catch(e => ({ httpStatus: (e as { httpStatus?: number }).httpStatus ?? 0, payload: { error: (e as Error).message } })),
+        ]);
+        return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', BENJII_DELEGATE_URL, 'ALLOW_READ', 'live delegate reads (open QUEST paths)', {
+          health: health.payload,
+          primeStatus: status.payload,
+          autonomyPolicy: policy.payload,
+          meshStats: stats.payload,
+        });
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'benjii.memory_records',
+    'List verified records from the Benjii Prime mesh memory (durable VectorMesh). This is DELEGATE memory — not the original Global General Benjii\'s.',
+    { verifiedOnly: z.boolean().default(true), correlationId: z.string().uuid().optional() },
+    async ({ verifiedOnly, correlationId }: { verifiedOnly: boolean; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('benjii.memory_records', corrId, async () => {
+        const records = await benjiiDelegateRequest('GET', `/api/v1/mesh/records?verified_only=${verifiedOnly}`, null, corrId);
+        return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/mesh/records', 'ALLOW_READ', 'delegate mesh memory; source-of-truth stays with benjii-prime', records.payload);
+      }, { verifiedOnly });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'benjii.ask',
+    'Submit an objective to Benjii Prime orchestration. State-changing and gated: returns the delegate\'s real response or its actual QUEST-gate rejection — never a fabricated answer.',
+    {
+      objective: z.string().min(1).max(4000),
+      steps: z.array(z.object({
+        action: z.string(),
+        kind: z.string().optional(),
+        domain: z.string().optional(),
+        agent: z.string().optional(),
+        params: z.record(z.unknown()).optional(),
+      })).optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ objective, steps, correlationId }: { objective: string; steps?: Array<Record<string, unknown>>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('benjii.ask', corrId, async () => {
+        try {
+          const result = await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', { objective, steps: steps ?? [] }, corrId);
+          return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'DELEGATED_ORCHESTRATION', 'real delegate orchestrate response', result.payload);
+        } catch (e) {
+          const err = e as Error & { httpStatus?: number; payload?: unknown };
+          if (err.httpStatus === 401 || err.httpStatus === 403) {
+            return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'GATED_QUEST_REJECTED', 'real QUEST-gate rejection evidence — the enforcement is working', {
+              status: 'GATED',
+              httpStatus: err.httpStatus,
+              gateEvidence: err.payload,
+              explanation: 'orchestrate is state-changing and requires a LICK signature + valid KoreID under QUEST_ENFORCE. This surface does not sign on your behalf — submit through the governed signed path (runbook-executor / signed fleet client). Read tools (benjii.status, benjii.memory_records, agents.*, korenet.*) remain available.',
+            });
+          }
+          throw e;
+        }
+      }, { objective: objective.slice(0, 120) });
+    }
+  );
+
   return mcpServer;
 }
 
@@ -501,6 +639,7 @@ app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
   gatewayConfigured: gatewayConfigured(),
   globalBenjiiConnection: 'UNVERIFIED',
   globalBenjiiEndpointConfigured: Boolean(GLOBAL_BENJII_FEDERATION_URL),
+  benjiiDelegate: BENJII_DELEGATE_URL,
   inboundAuthEnforced: Boolean(INBOUND_AUTH_TOKEN),
   timestamp: new Date().toISOString(),
 }));
