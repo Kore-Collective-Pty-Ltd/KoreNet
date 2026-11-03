@@ -1,6 +1,6 @@
 ﻿# Compliance Director  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `09f910fc-1190-45da-854f-573fd9894c8d`
 **Folder**: `the-compliance director`
 **Generated from**: `infra/agent-registry/agents.yaml`

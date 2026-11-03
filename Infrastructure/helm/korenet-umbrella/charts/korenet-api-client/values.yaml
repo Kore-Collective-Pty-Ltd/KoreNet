@@ -34,7 +34,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: ConnectionStrings__PostgresConnection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -241,16 +241,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
 autoscaling:
   enabled: true
   minReplicas: 2

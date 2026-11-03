@@ -1,0 +1,180 @@
+{
+  "manifest_type": "BMO_NCD_ISSUANCE",
+  "run_id": "BMO-NCD-ISSUANCE-20260325_120000-51B742DD",
+  "ncd_id": "BMO-NCD-25BUSD-5Y-20260325-B19EC4CC",
+  "isin": "CA06367W0A28",
+  "cusip": "06367W0A2",
+  "cins": "C06367W09",
+  "issue_number": "BMO-20260325-70AFFD",
+  "instrument_kore_id": "KORE-NCD-CB6144CE-9E75",
+  "uetr": "68e74525-4feb-4f12-b2c4-06c1b6eb4a8d",
+  "escrow_id": "KESF-20260325-a91a0c58",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "started_at": "2026-03-25T12:00:00+00:00",
+  "completed_at": "2026-03-25T12:00:00+00:00",
+  "ncd_summary": {
+    "issuer": "Bank of Montreal",
+    "holder": "Robert Brian Miller",
+    "principal": 25000000000.0,
+    "currency": "USD",
+    "interest_rate_percent": 5.0,
+    "term_years": 5,
+    "issue_date": "2026-03-25T12:00:00+00:00",
+    "maturity_date": "2031-03-25T12:00:00+00:00",
+    "annual_interest": 1250000000.0,
+    "total_interest": 6250000000.0,
+    "maturity_value": 31250000000.0,
+    "put_option": "IMMEDIATELY_PUTTABLE_TO_HOLDER",
+    "call_option": "IMMEDIATELY_CALLABLE_BY_HOLDER",
+    "balance_sheet": "ON_BALANCE_SHEET_DEPOSIT_LIABILITY"
+  },
+  "registrations_summary": {
+    "isin": {
+      "code": "CA06367W0A28",
+      "status": "REGISTERED",
+      "globally_searchable": true
+    },
+    "cusip": {
+      "code": "06367W0A2",
+      "status": "REGISTERED",
+      "globally_searchable": true
+    },
+    "cins": {
+      "code": "C06367W09",
+      "status": "REGISTERED",
+      "globally_searchable": true
+    },
+    "clearstream": {
+      "depository": "Clearstream Banking S.A.",
+      "code": "CEDELULLXXX",
+      "status": "REGISTERED_AND_LISTED"
+    },
+    "euroclear": {
+      "depository": "Euroclear Bank SA/NV",
+      "code": "MABORBE1XXX",
+      "status": "REGISTERED_AND_LISTED"
+    },
+    "binance": {
+      "platform": "Binance Custody / Binance Institutional",
+      "status": "REGISTERED_AND_TOKENISED"
+    },
+    "bloomberg": {
+      "id": "BMONCD25B Corp",
+      "status": "REGISTERED"
+    },
+    "nexus_lexus": {
+      "status": "ALL_REGISTERED_AND_SEARCHABLE"
+    }
+  },
+  "custodial_depository": {
+    "custodian_bank": "Bank of Montreal",
+    "custodian_swift": "BOFMCAM2XXX",
+    "custody_account": "BMO-CUSTODY-NCD-27B960D4",
+    "custody_status": "IN_CUSTODY",
+    "holder_name": "Robert Brian Miller",
+    "depository_certificate_id": "BMO-DEP-CERT-806FEE5F39B3",
+    "depository_status": "REGISTERED"
+  },
+  "documents": [
+    {
+      "type": "certificate",
+      "filename": "bmo_ncd_25b_usd_5y_certificate_20260325_120000.json"
+    },
+    {
+      "type": "instrument",
+      "filename": "bmo_ncd_25b_usd_5y_instrument_20260325_120000.json"
+    },
+    {
+      "type": "term_sheet",
+      "filename": "bmo_ncd_25b_usd_5y_term_sheet_20260325_120000.json"
+    },
+    {
+      "type": "isin_registration",
+      "filename": "bmo_ncd_25b_usd_5y_isin_registration_20260325_120000.json"
+    },
+    {
+      "type": "clearstream_registration",
+      "filename": "bmo_ncd_25b_usd_5y_clearstream_registration_20260325_120000.json"
+    },
+    {
+      "type": "euroclear_registration",
+      "filename": "bmo_ncd_25b_usd_5y_euroclear_registration_20260325_120000.json"
+    },
+    {
+      "type": "binance_registration",
+      "filename": "bmo_ncd_25b_usd_5y_binance_registration_20260325_120000.json"
+    },
+    {
+      "type": "compliance",
+      "filename": "bmo_ncd_25b_usd_5y_compliance_20260325_120000.json"
+    },
+    {
+      "type": "treasury_debit",
+      "filename": "bmo_ncd_25b_usd_5y_treasury_debit_20260325_120000.json"
+    },
+    {
+      "type": "manifest",
+      "filename": "bmo_ncd_25b_usd_5y_manifest_20260325_120000.json"
+    }
+  ],
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization"
+    }
+  ],
+  "blockchain_anchor": "06537510c1768f90334fe559ce16d173ebc1dec136c9ea732ffcd25901d62297",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-25T12:00:00+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-25T12:00:00+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-25T12:00:00+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-25T12:00:00+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-25T12:00:00+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-25T12:00:00+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 - force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -5,6 +5,63 @@
     "version": "1.2.0"
   },
   "paths": {
+    "/readyz": {
+      "get": {
+        "summary": "Readyz",
+        "operationId": "primeGetReadiness",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required production dependencies unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-ms-visibility": "internal"
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -1778,22 +1835,6 @@
           }
         }
       }
-    },
-    "/readyz": {
-      "get": {
-        "summary": "Production Readiness",
-        "operationId": "production_readiness_readyz_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -2507,6 +2548,42 @@
           "severity"
         ],
         "title": "RcaSignal"
+      },
+      "ReadinessResponse": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Checks"
+          },
+          "correlationId": {
+            "type": "string",
+            "title": "Correlationid"
+          },
+          "timestampUtc": {
+            "type": "string",
+            "title": "Timestamputc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service",
+          "ready",
+          "checks",
+          "correlationId",
+          "timestampUtc"
+        ],
+        "title": "ReadinessResponse"
       },
       "RiskScore": {
         "properties": {

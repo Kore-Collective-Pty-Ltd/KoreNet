@@ -52,20 +52,13 @@ public class GlobalBankDeploymentService : IGlobalBankDeploymentService
 
         _logger.LogCritical("[GLOBAL-DEPLOY] Starting deployment to {Count} banks from BIC directory", totalBanks);
 
-        // Bounded-parallel deployment: each bank deploy is pure computation plus
-        // an audit emit (LickSigner is stateless; AuditTrail is log/persist-per-call),
-        // and 45k+ banks serially cannot complete within any governed dispatch
-        // window. Ordering of BankResults is preserved via the indexed slot.
-        var parallelism = _config.GetValue("GoLive:BankDeploymentParallelism", 32);
-        var slots = new BankDeploymentResult[totalBanks];
-        await Parallel.ForEachAsync(
-            banks.Select((bank, i) => (bank, i)),
-            new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = ct },
-            async (item, token) =>
-            {
-                slots[item.i] = await DeployBankAsync(item.bank, token);
-            });
-        var results = slots.ToList();
+        var results = new List<BankDeploymentResult>(totalBanks);
+
+        foreach (var bank in banks)
+        {
+            ct.ThrowIfCancellationRequested();
+            results.Add(await DeployBankAsync(bank, ct));
+        }
 
         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var now = DateTime.UtcNow;

@@ -1,11 +1,10 @@
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using Microsoft.Data.SqlClient;
 using Grpc.Net.Client;
 using Grpc.Core;
 
@@ -28,7 +27,9 @@ namespace BlockchainMonitor.Module.Services
             _configuration = configuration;
             _auditTrail = auditTrail;
             
-            _dbConnectionString = _configuration.GetConnectionString("FabricDb") 
+            _dbConnectionString = _configuration.GetConnectionString("FabricDb")
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
             
             _fabricGrpcEndpoint = _configuration["Fabric:GrpcEndpoint"]
@@ -150,17 +151,17 @@ namespace BlockchainMonitor.Module.Services
                     return false;
                 }
                 
-                await using var connection = KoreDb.CreateResolved(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = connection.Command(KoreDb.Sql(@"
-                    SELECT COUNT(*) 
-                    FROM credits 
-                    WHERE transaction_ref = @txHash 
+
+                await using var command = new SqlCommand(@"
+                    SELECT COUNT(*)
+                    FROM credits
+                    WHERE transaction_ref = @txHash
                     AND status IN ('completed', 'processing')
-                ", null, null));
+                ", connection);
                 
-                command.AddParam("txHash", txHash);
+                command.Parameters.AddWithValue("txHash", txHash);
                 
                 var count = (long)(await command.ExecuteScalarAsync() ?? 0L);
                 return count > 0;
@@ -218,20 +219,19 @@ namespace BlockchainMonitor.Module.Services
                 if (string.IsNullOrEmpty(_dbConnectionString))
                     return null;
                 
-                await using var connection = KoreDb.CreateResolved(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync(cancellationToken);
+
+                await using var command = new SqlCommand(@"
+                    SELECT TOP 1 vault_id
+                    FROM vaults
+                    WHERE user_id = @userId
+                    AND currency = @currency
+                    AND active = 1
+                ", connection);
                 
-                await using var command = connection.Command(KoreDb.Sql(@"
-                    SELECT vault_id 
-                    FROM vaults 
-                    WHERE user_id = @userId 
-                    AND currency = @currency 
-                    AND active = true
-                    LIMIT 1
-                ", null, null));
-                
-                command.AddParam("userId", userId);
-                command.AddParam("currency", currency);
+                command.Parameters.AddWithValue("userId", userId);
+                command.Parameters.AddWithValue("currency", currency);
                 
                 var result = await command.ExecuteScalarAsync(cancellationToken);
                 return result?.ToString();
@@ -274,47 +274,47 @@ namespace BlockchainMonitor.Module.Services
                 // Generate credit ID using KoreID service pattern
                 var creditId = $"CRD-{DateTime.UtcNow:yyyyMMddHHmmss}-{transaction.TxHash[..8].ToUpperInvariant()}";
                 
-                await using var connection = KoreDb.CreateResolved(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = connection.Command(KoreDb.Sql(@"
+
+                await using var command = new SqlCommand(@"
                     INSERT INTO credits (
-                        credit_id, 
-                        user_id, 
-                        vault_id, 
-                        amount, 
-                        currency, 
-                        status, 
-                        transaction_ref, 
+                        credit_id,
+                        user_id,
+                        vault_id,
+                        amount,
+                        currency,
+                        status,
+                        transaction_ref,
                         network,
                         block_number,
                         confirmations,
                         processed_at
                     ) VALUES (
-                        @creditId, 
-                        @userId, 
-                        @vaultId, 
-                        @amount, 
-                        @currency, 
-                        @status, 
-                        @transactionRef, 
+                        @creditId,
+                        @userId,
+                        @vaultId,
+                        @amount,
+                        @currency,
+                        @status,
+                        @transactionRef,
                         @network,
                         @blockNumber,
                         @confirmations,
                         SYSUTCDATETIME()
                     )
-                ", null, null));
+                ", connection);
                 
-                command.AddParam("creditId", creditId);
-                command.AddParam("userId", transaction.UserId);
-                command.AddParam("vaultId", vaultId);
-                command.AddParam("amount", transaction.Amount);
-                command.AddParam("currency", transaction.Currency);
-                command.AddParam("status", "processing");
-                command.AddParam("transactionRef", transaction.TxHash);
-                command.AddParam("network", transaction.Network ?? "unknown");
-                command.AddParam("blockNumber", transaction.BlockNumber);
-                command.AddParam("confirmations", transaction.Confirmations);
+                command.Parameters.AddWithValue("creditId", creditId);
+                command.Parameters.AddWithValue("userId", transaction.UserId);
+                command.Parameters.AddWithValue("vaultId", vaultId);
+                command.Parameters.AddWithValue("amount", transaction.Amount);
+                command.Parameters.AddWithValue("currency", transaction.Currency);
+                command.Parameters.AddWithValue("status", "processing");
+                command.Parameters.AddWithValue("transactionRef", transaction.TxHash);
+                command.Parameters.AddWithValue("network", transaction.Network ?? "unknown");
+                command.Parameters.AddWithValue("blockNumber", transaction.BlockNumber);
+                command.Parameters.AddWithValue("confirmations", transaction.Confirmations);
                 
                 await command.ExecuteNonQueryAsync();
                 
@@ -359,17 +359,17 @@ namespace BlockchainMonitor.Module.Services
                 if (string.IsNullOrEmpty(_dbConnectionString))
                     return;
                 
-                await using var connection = KoreDb.CreateResolved(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = connection.Command(KoreDb.Sql(@"
-                    UPDATE credits 
-                    SET status = 'completed', 
+
+                await using var command = new SqlCommand(@"
+                    UPDATE credits
+                    SET status = 'completed',
                         completed_at = SYSUTCDATETIME()
                     WHERE credit_id = @creditId
-                ", null, null));
+                ", connection);
                 
-                command.AddParam("creditId", creditId);
+                command.Parameters.AddWithValue("creditId", creditId);
                 await command.ExecuteNonQueryAsync();
                 
                 await RecordCreditAuditAsync(connection, creditId, "completed", "Credit processing completed successfully");
@@ -387,19 +387,19 @@ namespace BlockchainMonitor.Module.Services
                 if (string.IsNullOrEmpty(_dbConnectionString))
                     return;
                 
-                await using var connection = KoreDb.CreateResolved(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = connection.Command(KoreDb.Sql(@"
-                    UPDATE credits 
-                    SET status = 'failed', 
+
+                await using var command = new SqlCommand(@"
+                    UPDATE credits
+                    SET status = 'failed',
                         error_reason = @errorReason,
                         failed_at = SYSUTCDATETIME()
                     WHERE credit_id = @creditId
-                ", null, null));
+                ", connection);
                 
-                command.AddParam("creditId", creditId);
-                command.AddParam("errorReason", errorReason);
+                command.Parameters.AddWithValue("creditId", creditId);
+                command.Parameters.AddWithValue("errorReason", errorReason);
                 await command.ExecuteNonQueryAsync();
                 
                 await RecordCreditAuditAsync(connection, creditId, "failed", $"Credit failed: {errorReason}");
@@ -410,18 +410,18 @@ namespace BlockchainMonitor.Module.Services
             }
         }
 
-        private async Task RecordCreditAuditAsync(DbConnection connection, string transactionRef, string status, string details)
+        private async Task RecordCreditAuditAsync(SqlConnection connection, string transactionRef, string status, string details)
         {
             try
             {
-                await using var command = connection.Command(KoreDb.Sql(@"
+                await using var command = new SqlCommand(@"
                     INSERT INTO credit_audit (transaction_ref, status, details, recorded_at)
                     VALUES (@transactionRef, @status, @details, SYSUTCDATETIME())
-                ", null, null));
+                ", connection);
                 
-                command.AddParam("transactionRef", transactionRef);
-                command.AddParam("status", status);
-                command.AddParam("details", details);
+                command.Parameters.AddWithValue("transactionRef", transactionRef);
+                command.Parameters.AddWithValue("status", status);
+                command.Parameters.AddWithValue("details", details);
                 
                 await command.ExecuteNonQueryAsync();
             }

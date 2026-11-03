@@ -1,0 +1,15 @@
+{
+  "source": "operator-reported-beneficiary-bank-ledger",
+  "generatedAt": "2026-06-14T00:00:00Z",
+  "credits": [
+    {
+      "employeeId": "EMP-669320",
+      "beneficiaryId": "EMP-669320",
+      "bankCreditReported": 206.77,
+      "currency": "USD",
+      "source": "BENEFICIARY_BANK_LEDGER",
+      "evidence": "operator_reported_partial_credit",
+      "notes": "Gregory Vierheilig partial BoFA credit observed; M1 reduced by credited amount."
+    }
+  ]
+}

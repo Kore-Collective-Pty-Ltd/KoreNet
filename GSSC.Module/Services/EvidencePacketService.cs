@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +10,11 @@ namespace GSSC.Module.Services;
 
 public sealed class EvidencePacketService : IEvidencePacketService
 {
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ISimulationContext _simCtx;
     private readonly ILogger<EvidencePacketService> _logger;
 
-    public EvidencePacketService(GSSCDbContext db, ISimulationContext simCtx, ILogger<EvidencePacketService> logger)
+    public EvidencePacketService(FabricDbContext db, ISimulationContext simCtx, ILogger<EvidencePacketService> logger)
     {
         _db = db;
         _simCtx = simCtx;
@@ -29,11 +29,11 @@ public sealed class EvidencePacketService : IEvidencePacketService
         var contentHash = ComputeHash(contentJson);
         var signature = ComputeSignature(packetId, contentHash);
 
-        var latestMode = await _db.SystemicModes
+        var latestMode = await _db.GsscSystemicModes
             .OrderByDescending(m => m.TransitionedAt)
             .FirstOrDefaultAsync();
 
-        var latestSRI = await _db.SystemicIndices
+        var latestSRI = await _db.GsscSystemicIndices
             .OrderByDescending(i => i.ComputedAt)
             .FirstOrDefaultAsync();
 
@@ -52,7 +52,7 @@ public sealed class EvidencePacketService : IEvidencePacketService
             RetainUntil = DateTime.UtcNow.AddDays(2555)
         };
 
-        _db.SystemicEvidencePackets.Add(packet);
+        _db.GsscSystemicEvidencePackets.Add(packet);
         await _db.SaveChangesAsync();
 
         _logger.LogInformation("Generated evidence packet {PacketId} type={Type} trigger={Trigger}",
@@ -65,7 +65,7 @@ public sealed class EvidencePacketService : IEvidencePacketService
 
     public async Task<EvidencePacketRecord?> GetPacketAsync(string packetId)
     {
-        var packet = await _db.SystemicEvidencePackets
+        var packet = await _db.GsscSystemicEvidencePackets
             .FirstOrDefaultAsync(p => p.PacketId == packetId);
 
         if (packet is null) return null;
@@ -77,7 +77,7 @@ public sealed class EvidencePacketService : IEvidencePacketService
 
     public async Task<List<EvidencePacketRecord>> GetPacketsByTypeAsync(string packetType, int limit)
     {
-        var packets = await _db.SystemicEvidencePackets
+        var packets = await _db.GsscSystemicEvidencePackets
             .Where(p => p.PacketType == packetType && !p.IsSimulation)
             .OrderByDescending(p => p.GeneratedAt)
             .Take(limit)

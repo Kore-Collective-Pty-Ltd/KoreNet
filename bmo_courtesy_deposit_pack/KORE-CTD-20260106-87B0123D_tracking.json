@@ -1,0 +1,73 @@
+{
+  "transaction_id": "KORE-CTD-20260106-87B0123D",
+  "type": "COLLATERAL_TRANSFER",
+  "status": "DRAFT",
+  "created_at": "2026-01-06T23:08:38.782944+00:00",
+  "uetr": "effc31a3-cea8-447a-a3c2-0094a5975d9f",
+  "trn": "TRN20260106230838",
+  "pid_primary": "PID-D6C3BDA9FF5B",
+  "pid_secondary": "PID2-AE3A6F4440A7",
+  "transfer": {
+    "amount": 1300000000.0,
+    "currency": "USD",
+    "purpose": "Collateral Transfer to Activate Credit Line",
+    "value_date": "2026-01-08",
+    "instruction_date": "2026-01-06"
+  },
+  "originator": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "account": "KORE-TREASURY-MASTER"
+  },
+  "beneficiary": {
+    "name": "Le Groupe Surelink International Inc",
+    "registration_number": "1176123629",
+    "bank": "Bank of Montreal",
+    "swift": "BOFMCAM2",
+    "account_number": "4782-750"
+  },
+  "signatories": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "title": "Governor",
+      "id": "A10475783"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Institutional Authority",
+      "id": "DAO-SOVEREIGN-001"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operations Officer",
+      "id": "COO-BENJII-001"
+    },
+    {
+      "name": "Digital Notary Public",
+      "title": "Notary Public",
+      "id": "NOTARY-DIGITAL-001"
+    }
+  ],
+  "lick_signature": {
+    "signature_id": "LICK-F33C358DB25B4CCE",
+    "signature": "470fb1c0aee8d9eeb5a509bc36e4b2234f2284d652d92e4e42df584a892ee27e6201fd96b8e202aeaa864f6da111b7ac9d7c01980944bbb8df48e05d9cf8826c",
+    "timestamp": "2026-01-06T23:08:38.782944+00:00",
+    "variant": "sovereign",
+    "validated": true,
+    "algorithm": "SHA-512"
+  },
+  "blockchain_anchor": "0d40c6bbc53ea1c55e1a20686e44915b898522ca0d0610a9aec8026423984893",
+  "compliance": {
+    "kyc_status": "VERIFIED",
+    "aml_screening": "PENDING",
+    "risk_classification": "INTERNATIONAL",
+    "source_of_funds": "Kore Collective Treasury"
+  },
+  "workflow_status": {
+    "instruction_created": true,
+    "bank_submitted": false,
+    "bank_acknowledged": false,
+    "settlement_confirmed": false,
+    "documentation_complete": false
+  }
+}

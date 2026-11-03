@@ -36,7 +36,7 @@ grpcService:
   port: 50051
   targetPort: 50051
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -53,7 +53,7 @@ ingress:
     hosts:
     - korecard.korenet.cloud
 grpcIngress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
@@ -96,12 +96,6 @@ affinity:
             - korecard
         topologyKey: kubernetes.io/hostname
 env:
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-        optional: true
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -330,7 +324,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

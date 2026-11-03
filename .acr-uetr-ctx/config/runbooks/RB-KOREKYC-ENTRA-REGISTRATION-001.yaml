@@ -1,0 +1,81 @@
+runbookId: RB-KOREKYC-ENTRA-REGISTRATION-001
+version: "1.0.0"
+status: CANDIDATE
+title: Dedicated KoreKYC API and Public Client Registration
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREKYC-ENTRA-REGISTRATION-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  dryRunByDefault: true
+  disabledByDefault: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  directExecutionSupported: false
+  rollbackOnFailure: false
+  unknownWriteOutcome: reconcile-never-blind-retry
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_korekyc_entra_registration_001.py
+  runtime: python3
+  azureAuth: DefaultAzureCredential
+  disableFlag: RUNBOOK_DISABLE_KOREKYC_ENTRA_REGISTRATION
+  stateDirectorySetting: KOREKYC_REGISTRATION_STATE_DIRECTORY
+
+scope:
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  applications:
+    - KoreKYC API
+    - KoreKYC Web and Android
+  signInAudience: AzureADMyOrg
+  delegatedScope: Kyc.Access
+  accessTokenVersion: 2
+  humanRoleDefinitions: [Kyc.Applicant, Kyc.Reviewer]
+  spaRedirectUri: https://onboarding.korenet.cloud/auth/callback
+  nativeRedirectUri: cloud.korenet.korekyc://callback
+  servicePrincipals:
+    accountEnabled: false
+    appRoleAssignmentRequired: true
+  neverDoes:
+    - User/group assignments, consent grants or application permission grants.
+    - Client preauthorization, credential creation or secret reads.
+    - Shared-application mutation, role removal or automatic object deletion.
+    - Infrastructure/app deployment, payments or customer onboarding.
+
+requiredParameters: [tenantId, provisioningId, executionIntentObject]
+optionalParameters: [execute]
+executionIntentObject:
+  runbookId: RB-KOREKYC-ENTRA-REGISTRATION-001
+  requestedAction: REGISTER_DEDICATED_KOREKYC_APPLICATIONS
+  verificationOnly: false
+
+prerequisites:
+  - Reviewed executor release and explicit enablement; this candidate does not change live grants.
+  - Executor AZURE_TENANT_ID must equal the fixed tenant; SDK token context is checked.
+  - Review least-privilege Graph application creation and read-back/assignment/consent inspection permissions separately. This handler grants none to its own identity.
+  - Preprovision an absolute private durable state directory with verified SQLite locking/fsync and single-writer storage across all executor replicas. Do not use container-local storage.
+  - Preserve the provisioningId and journal across retries, restarts and executor rollouts.
+  - Exact confirmation, signed context-bound approval, PNR and kill-switch checks remain mandatory for dry-run and execute.
+
+recovery:
+  - Persist PENDING before each create or API-URI patch; retain unknown outcomes.
+  - Resume only through the governed executor using the same provisioningId and durable journal.
+  - Match journal object IDs and exact ownership marker, then independently read back public metadata.
+  - An absent object after a pending write fails closed; do not reset the journal or repeat a POST on that evidence alone.
+  - Ambiguous/shared objects, credentials, assignments and consent drift fail without repair or deletion.
+  - Local SQLite locking is not proof of storage-driver or multi-replica fencing; accept those separately before enablement.
+
+verification:
+  - API is single-tenant with v2 audience equal to the returned API appId and delegated scope api://<returned-api-appId>/Kyc.Access.
+  - Client redirect URIs and scope reference match the fixed contract; implicit grants and credentials are absent.
+  - Enterprise applications remain disabled and assignment-required; no assignments or consent grants exist.
+  - Structured correlated stdout is retained and published by the executor; failures use infrastructure error routing and the executor Teams path.
+  - Registration output does not establish usable login, granted roles, completed consent or deployment readiness.
+
+references:
+  - https://learn.microsoft.com/graph/api/application-post-applications?view=graph-rest-1.0
+  - https://learn.microsoft.com/graph/api/serviceprincipal-post-serviceprincipals?view=graph-rest-1.0
+  - https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow

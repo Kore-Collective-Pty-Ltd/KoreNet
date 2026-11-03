@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09">
+  <PmtRtr>
+    <GrpHdr>
+      <MsgId>PACS004-RETN-5ED8071D-20260418011622</MsgId>
+      <CreDtTm>2026-04-18T01:16:22.840971+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlRtrdIntrBkSttlmAmt Ccy="USD">3000009999.00</TtlRtrdIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>
+    </GrpHdr>
+    <TxInf>
+      <RtrId>PACS004-RETN-5ED8071D-20260418011622</RtrId>
+      <OrgnlGrpInf>
+        <OrgnlMsgId>REDIRECT-20251120_194351-0003</OrgnlMsgId>
+        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>
+      </OrgnlGrpInf>
+      <OrgnlInstrId>KORE-TXN-20251120-5ED8071D</OrgnlInstrId>
+      <OrgnlEndToEndId>KORE-TXN-20251120-5ED8071D</OrgnlEndToEndId>
+      <OrgnlUETR>a6a4467d-044e-4cde-82b8-93f2e16f1bac</OrgnlUETR>
+      <RtrdIntrBkSttlmAmt Ccy="USD">3000009999.00</RtrdIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <RtrdInstdAmt Ccy="USD">3000009999.00</RtrdInstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <RtrRsnInf>
+        <Rsn><Cd>AC06</Cd></Rsn>
+        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>
+      </RtrRsnInf>
+      <OrgnlTxRef>
+        <Dbtr><Nm>MARJORIE BINGHAM</Nm></Dbtr>
+        <DbtrAcct><Id><Othr><Id>1100603830181</Id></Othr></Id></DbtrAcct>
+        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>
+        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>
+        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>
+      </OrgnlTxRef>
+    </TxInf>
+  </PmtRtr>
+</Document>

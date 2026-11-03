@@ -11,9 +11,7 @@ namespace KoreNet.API.Messaging
     public class RedisEventPublisher : IEventPublisher
     {
         private readonly ILogger<RedisEventPublisher> _logger;
-        private readonly object _connLock = new();
-        private IConnectionMultiplexer _redis;
-        private DateTime _lastConnectAttempt = DateTime.MinValue;
+        private readonly Lazy<IConnectionMultiplexer> _redis;
         private readonly string _channel;
         private readonly string _connectionString;
 
@@ -22,22 +20,9 @@ namespace KoreNet.API.Messaging
             _logger = logger;
             _connectionString = config["Events:Redis:ConnectionString"] ?? string.Empty;
             _channel = config["Events:Redis:Channel"] ?? "korenet.events";
-        }
-
-        // Connection is established lazily and retried after failure — a single
-        // transient connect failure must not permanently disable the publisher.
-        private IConnectionMultiplexer GetConnection()
-        {
-            var existing = _redis;
-            if (existing != null && existing.IsConnected) return existing;
-            if ((DateTime.UtcNow - _lastConnectAttempt) < TimeSpan.FromSeconds(30))
-                return existing;
-            lock (_connLock)
+            
+            _redis = new Lazy<IConnectionMultiplexer>(() =>
             {
-                if (_redis != null && _redis.IsConnected) return _redis;
-                if ((DateTime.UtcNow - _lastConnectAttempt) < TimeSpan.FromSeconds(30))
-                    return _redis;
-                _lastConnectAttempt = DateTime.UtcNow;
                 try
                 {
                     if (string.IsNullOrEmpty(_connectionString))
@@ -51,24 +36,24 @@ namespace KoreNet.API.Messaging
                     options.ConnectRetry = 5;
                     options.ConnectTimeout = 10000;
                     options.SyncTimeout = 10000;
-
-                    _redis = ConnectionMultiplexer.Connect(options);
+                    
+                    var multiplexer = ConnectionMultiplexer.Connect(options);
                     _logger.LogInformation("Redis connection established successfully");
+                    return multiplexer;
                 }
                 catch (Exception ex)
                 {
-                    _redis = null;
                     _logger.LogError(ex, "Failed to connect to Redis. Event publishing will be disabled.");
+                    return null;
                 }
-                return _redis;
-            }
+            });
         }
 
         public async Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             try
             {
-                var redis = GetConnection();
+                var redis = _redis.Value;
                 if (redis == null || !redis.IsConnected)
                 {
                     _logger.LogWarning("Redis is not connected. Skipping event publish for topic: {Topic}", topic);
@@ -89,7 +74,7 @@ namespace KoreNet.API.Messaging
         {
             try
             {
-                var redis = GetConnection();
+                var redis = _redis.Value;
                 var state = redis?.IsConnected ?? false;
                 return Task.FromResult(state); // Production: sync result wrapped
             }

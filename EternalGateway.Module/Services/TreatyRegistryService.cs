@@ -1,6 +1,6 @@
 using Azure.Messaging.ServiceBus;
-using EternalGateway.Module.Data;
-using EternalGateway.Module.Models;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
@@ -29,12 +29,12 @@ public interface ITreatyRegistryService
 
 public sealed class TreatyRegistryService : ITreatyRegistryService
 {
-    private readonly EternalGatewayDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ServiceBusSender _sender;
     private readonly ILogger<TreatyRegistryService> _logger;
 
     public TreatyRegistryService(
-        EternalGatewayDbContext db,
+        FabricDbContext db,
         ServiceBusSender sender,
         ILogger<TreatyRegistryService> logger)
     {
@@ -53,7 +53,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
         var correlationId = Guid.NewGuid();
 
         // The participant pair is symmetric, so (A,B) and (B,A) denote the same treaty.
-        var existing = await _db.Treaties
+        var existing = await _db.EternalGatewayTreaties
             .Where(t =>
                 t.Status == "ACTIVE" &&
                 t.TreatyName == treatyName &&
@@ -92,7 +92,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
             WithdrawalNoticeDays = withdrawalNoticeDays
         };
 
-        _db.Treaties.Add(treaty);
+        _db.EternalGatewayTreaties.Add(treaty);
         await _db.SaveChangesAsync(ct);
 
         _logger.LogInformation(
@@ -112,14 +112,14 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
     }
 
     public Task<SovereignTreaty?> GetAsync(Guid treatyId, CancellationToken ct) =>
-        _db.Treaties.Include(t => t.Signatures)
+        _db.EternalGatewayTreaties.Include(t => t.Signatures)
             .FirstOrDefaultAsync(t => t.TreatyId == treatyId, ct);
 
     public async Task<IReadOnlyList<SovereignTreaty>> GetActiveTreatiesAsync(
         string sovereignId, string requiredScope, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        var treaties = await _db.Treaties
+        var treaties = await _db.EternalGatewayTreaties
             .Where(t =>
                 t.Status == "ACTIVE" &&
                 (t.ExpiresAt == null || t.ExpiresAt > now) &&
@@ -136,7 +136,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
         string sovereignAId, string sovereignBId, string scope, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        var candidates = await _db.Treaties
+        var candidates = await _db.EternalGatewayTreaties
             .Where(t =>
                 t.Status == "ACTIVE" &&
                 (t.ExpiresAt == null || t.ExpiresAt > now) &&
@@ -149,7 +149,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
 
     public async Task SuspendAsync(Guid treatyId, string reason, CancellationToken ct)
     {
-        var treaty = await _db.Treaties.FindAsync([treatyId], ct)
+        var treaty = await _db.EternalGatewayTreaties.FindAsync([treatyId], ct)
             ?? throw new KeyNotFoundException($"Treaty {treatyId} not found.");
         treaty.Suspend(reason);
         await _db.SaveChangesAsync(ct);
@@ -158,7 +158,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
 
     public async Task WithdrawAsync(Guid treatyId, string reason, CancellationToken ct)
     {
-        var treaty = await _db.Treaties.FindAsync([treatyId], ct)
+        var treaty = await _db.EternalGatewayTreaties.FindAsync([treatyId], ct)
             ?? throw new KeyNotFoundException($"Treaty {treatyId} not found.");
         treaty.Withdraw(reason);
         await _db.SaveChangesAsync(ct);

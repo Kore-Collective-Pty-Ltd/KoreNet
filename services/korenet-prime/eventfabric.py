@@ -21,7 +21,6 @@ import logging
 import os
 import sys
 import threading
-import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -106,34 +105,17 @@ class _ServiceBusSink:
 
     def __init__(self, fqdn: str, topic: str) -> None:
         from azure.identity import DefaultAzureCredential
-        from azure.servicebus import ServiceBusClient, TransportType
+        from azure.servicebus import ServiceBusClient
 
         self._topic = topic
-        client = ServiceBusClient(
-            fqdn,
-            DefaultAzureCredential(),
-            transport_type=TransportType.AmqpOverWebsocket,
-        )
-        self._client = client
-        self._sender = client.get_topic_sender(topic_name=topic)
+        client = ServiceBusClient(fqdn, DefaultAzureCredential())
+        self._sender = client.get_topic_sender(topic_name=topic, socket_timeout=5)
 
     def publish(self, envelope: Dict[str, Any], wrapper: Dict[str, Any]) -> None:
         from azure.servicebus import ServiceBusMessage
 
         # Route errors to the doctrine topic when a category is present.
-        topic = envelope.get("topic", self._topic)
-        if topic != self._topic and topic not in _CATEGORY_TOPIC.values():
-            raise EventValidationError("Event requested an unapproved error topic")
-        sender = (
-            self._sender
-            if topic == self._topic
-            else self._client.get_topic_sender(topic_name=topic)
-        )
-        try:
-            sender.send_messages(ServiceBusMessage(json.dumps(envelope)))
-        finally:
-            if sender is not self._sender:
-                sender.close()
+        self._sender.send_messages(ServiceBusMessage(json.dumps(envelope)))
 
 
 class _EventHubSink:
@@ -195,9 +177,7 @@ class EventPublisher:
         self._service = service
         self._version = version
         self._log = logger or _default_logger(service)
-        self._lock = threading.RLock()
-        self._last_confirmed: Dict[str, Tuple[float, str]] = {}
-        self._last_failed: Dict[str, float] = {}
+        self._lock = threading.Lock()
         self._stdout = _StdoutSink(self._log)
         self._cloud_sinks: List[Any] = []
         self._init_cloud_sinks()
@@ -246,14 +226,27 @@ class EventPublisher:
     def describe_sinks(self) -> List[str]:
         return [self._stdout.name] + [s.name for s in self._cloud_sinks]
 
-    def delivery_confirmed(self, sink: str, max_age_seconds: float = 180) -> bool:
+    def check_servicebus(self, correlation_id: str) -> bool:
+        """A configured sink is insufficient: require a real send acknowledgement."""
         with self._lock:
-            receipt = self._last_confirmed.get(sink)
-            return bool(
-                receipt
-                and time.monotonic() - receipt[0] <= max_age_seconds
-                and self._last_failed.get(sink, 0) <= receipt[0]
+            sink = next((s for s in self._cloud_sinks if s.name == "servicebus"), None)
+            if sink is None:
+                return False
+            envelope = build_envelope(
+                "korenet_prime.readiness.audit",
+                correlation_id,
+                self._service,
+                {"timestampUtc": datetime.now(timezone.utc).isoformat()},
+                causation_id=correlation_id,
             )
+            wrapper = {
+                "korenet_event": envelope,
+                "service": self._service,
+                "version": self._version,
+            }
+            self._stdout.publish(envelope, wrapper)
+            sink.publish(envelope, wrapper)
+            return True
 
     def emit(
         self,
@@ -283,29 +276,23 @@ class EventPublisher:
         # 1) Always-available durable record first.
         self._stdout.publish(envelope, wrapper)
         # 2) Best-effort cloud fan-out.
-        with self._lock:
-            for sink in self._cloud_sinks:
-                try:
-                    sink.publish(envelope, wrapper)
-                    self._last_confirmed[sink.name] = (
-                        time.monotonic(),
-                        datetime.now(timezone.utc).isoformat(),
+        for sink in self._cloud_sinks:
+            try:
+                sink.publish(envelope, wrapper)
+            except Exception as exc:  # NO_SILENT_FAILURES: record, do not raise
+                self._log.warning(
+                    json.dumps(
+                        {
+                            "korenet_event": {
+                                "eventType": "eventfabric.publish.failed",
+                                "sink": sink.name,
+                                "correlationId": correlation_id,
+                                "reason": str(exc),
+                            },
+                            "service": self._service,
+                        }
                     )
-                except Exception as exc:  # NO_SILENT_FAILURES: record, do not raise
-                    self._last_failed[sink.name] = time.monotonic()
-                    self._log.warning(
-                        json.dumps(
-                            {
-                                "korenet_event": {
-                                    "eventType": "eventfabric.publish.failed",
-                                    "sink": sink.name,
-                                    "correlationId": correlation_id,
-                                    "reasonType": type(exc).__name__,
-                                },
-                                "service": self._service,
-                            }
-                        )
-                    )
+                )
         return envelope
 
 

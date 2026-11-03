@@ -1,0 +1,168 @@
+# Goldman Sachs Group, Inc. - Bank Profile
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+
+bankCode: GS
+bankName: "Goldman Sachs Group, Inc."
+swiftCode: "GOLDUS33"
+
+jurisdiction:
+  country: "US"
+  regulator: "OCC"
+  region: "AMERICAS"
+  timezone: "America/New_York"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "Dodd-Frank"
+    - "BSA/AML"
+    - "SOX"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "GAAP"
+  baseCurrency: "USD"
+  supportedCurrencies:
+    - "USD"
+    - "EUR"
+    - "GBP"
+    - "CHF"
+    - "JPY"
+    - "CAD"
+    - "AUD"
+    - "HKD"
+    - "SGD"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 10000
+  overdraftAllowed: true
+  overdraftLimit: 50000000
+
+creditGLGuidance:
+  defaultCreditGL: "GL-GS-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-GS-CR-SWIFT"
+    EFT_INCOMING: "GL-GS-CR-EFT"
+    RTGS_INCOMING: "GL-GS-CR-RTGS"
+    INTERNAL_TRANSFER: "GL-GS-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-GS-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 10000000
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-GS-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 5000000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT2H"
+    expressSLA: "PT30M"
+    cutoffTime: "17:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "15:00"
+  settlementWindows:
+    - name: "FEDWIRE"
+      startTime: "09:00"
+      endTime: "18:30"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "REAL_TIME_CLEARING"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 500000000
+    dailyAggregate: 2000000000
+    weeklyAggregate: 10000000000
+    monthlyAggregate: 40000000000
+  alertThresholds:
+    tier1: 1000000
+    tier2: 10000000
+    tier3: 50000000
+    tier4: 150000000
+  velocityLimits:
+    maxTransactionsPerHour: 100
+    maxTransactionsPerDay: 500
+    maxUniqueRecipients: 50
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/goldman-sachs_letterhead.html"
+  legalDisclaimer: "Goldman Sachs Group, Inc. is a regulated financial institution. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/goldman-sachs_payment_confirmation.html"
+  mt103Template: "/templates/swift/goldman-sachs_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/goldman-sachs_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#7399C6"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/goldman-sachs_logo.svg"
+    fontFamily: "Arial, sans-serif"
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 450
+      percentage: 0.002
+  - type: "WIRE"
+    enabled: true
+    priority: 2
+    maxAmount: 999999999999
+    fees:
+      fixed: 25
+      percentage: 0
+  - type: "ACH"
+    enabled: true
+    priority: 1
+    maxAmount: 25000000
+    fees:
+      fixed: 0
+      percentage: 0
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "sovereign"

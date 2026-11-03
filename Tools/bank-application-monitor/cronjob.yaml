@@ -24,7 +24,7 @@ spec:
             app: bank-application-monitor
         spec:
           restartPolicy: Never
-          # Reuses the ncd-portal identity (ACR pull + Azure SQL access already granted).
+          # Reuses the ncd-portal identity (ACR pull + Postgres access already granted).
           serviceAccountName: ncd-portal-sa
           securityContext:
             runAsNonRoot: true
@@ -35,7 +35,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: monitor
-              # Reuses the ncd-portal image (already has python3 + pyodbc). No custom build.
+              # Reuses the ncd-portal image (already has python3 + psycopg2). No custom build.
               image: korenetsacr.azurecr.io/korenet/ncd-portal:c1f27122dd108b0f2b68896653570092f0184e67
               command: ["python3", "/scripts/monitor.py"]
               envFrom:
@@ -45,11 +45,11 @@ spec:
               env:
                 - name: HOME
                   value: /tmp
-                - name: KORENET_SQL_CONNECTION_STRING
+                - name: POSTGRES_CONNECTION_STRING
                   valueFrom:
                     secretKeyRef:
                       name: fabric-data-db-connstrings
-                      key: SQL_CONNECTION_STRING
+                      key: POSTGRES_CONNECTION_STRING
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

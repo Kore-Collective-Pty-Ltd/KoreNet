@@ -60,15 +60,3 @@ parameters:
 # Plumbing entrypoints (validation/gating only \x97 these never settle):
 plumbingModule: korenet_infrastructure/banking_rails/sovereign_rail_payout.py
 # scriptPath intentionally omitted: execution wiring is added only after approval.
-
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true
-  movesMoney: true
-  note: >-
-    Registered and production-armed per owner directive 2026-09-26. Spec-level
-    scriptPath remains intentionally omitted until an executor handler is bound;
-    the executor fails closed at the no-dispatcher guard until then.

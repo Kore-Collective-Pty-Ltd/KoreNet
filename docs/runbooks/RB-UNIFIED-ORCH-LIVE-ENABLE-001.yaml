@@ -112,11 +112,3 @@ spec:
     runbookStatus: REGISTERED_READY_FOR_SHADOW
     armed: false
     armableWhen: ALL_ARMING_GATES_SATISFIED_BY_HUMANS
-
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true
-  movesMoney: true

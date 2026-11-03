@@ -2,12 +2,12 @@ output "institution_id" {
   value = var.bank.institution_id
 }
 
-output "sql_schema_name" {
-  value = var.bank.sql_schema_name
+output "pg_database_name" {
+  value = postgresql_database.bank.name
 }
 
-output "sql_login_name" {
-  value = var.bank.sql_login_name
+output "pg_role_name" {
+  value = postgresql_role.bank.name
 }
 
 output "kv_key_id" {

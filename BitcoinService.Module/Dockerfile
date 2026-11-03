@@ -12,12 +12,9 @@ COPY global.json ./
 COPY BitcoinService.Module/BitcoinService.Module.csproj BitcoinService.Module/
 COPY Common.Fabric/Common.Fabric.csproj Common.Fabric/
 COPY Fabric.Data/Fabric.Data.csproj Fabric.Data/
-COPY RailSync.Contracts/RailSync.Contracts.csproj RailSync.Contracts/
-COPY KoreNet.Common/KoreNet.Common.csproj KoreNet.Common/
 
 # Copy proto files needed by Common.Fabric
 COPY Fabric.Data/Protos/ Fabric.Data/Protos/
-COPY src/KoreNet.AzureSql/Protos/ src/KoreNet.AzureSql/Protos/
 
 # Restore dependencies
 RUN dotnet restore BitcoinService.Module/BitcoinService.Module.csproj
@@ -27,7 +24,6 @@ COPY BitcoinService.Module/ BitcoinService.Module/
 COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
-COPY RailSync.Contracts/ RailSync.Contracts/
 
 # Build and publish
 WORKDIR /src/BitcoinService.Module
