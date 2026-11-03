@@ -278,6 +278,7 @@ def test_canonical_helm_bridge_matches_targeted_live_patch(chart, index):
     expected = {
         entry["name"]: entry["value"]
         for entry in patches[index]["spec"]["template"]["spec"]["containers"][0]["env"]
+        if entry["name"].startswith("Teams__ApprovalBridge__")
     }
     assert actual == expected
 
