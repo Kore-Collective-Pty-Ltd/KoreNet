@@ -1,0 +1,29 @@
+{
+  "schema": "korenet.liquidity-letter/v1",
+  "generatedDate": "2026-10-12",
+  "legalStatus": "CONDITIONAL LIQUIDITY LETTER - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Seychelles",
+  "iso2": "SC",
+  "iso3": "SYC",
+  "region": "Africa",
+  "capital": "Victoria",
+  "centralBank": "Central Bank of Seychelles",
+  "currency": "SCR",
+  "configuredFxRate": "13.8",
+  "proposedLiquidityUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "690000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "861439b5d6d774ee542b9bc191f9967c244aff3374e40a53549d5b1eb534d345",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "LIQUIDITY_SUPPORT_LETTER.pdf",
+      "title": "Sovereign Liquidity Support Letter",
+      "sha256": "01b15e6e5007e38efc1d8070ba4fc63033e334da040ed2af988ba5bd3580be9c",
+      "sizeBytes": 5100
+    }
+  ]
+}

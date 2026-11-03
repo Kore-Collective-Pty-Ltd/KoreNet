@@ -1,0 +1,14 @@
+apiVersion: v2
+name: ksscp-sidecar
+description: KoreNet KSSCP trusted-pairing sidecar - externalized fail-closed authorization and attestation companion for bank/edge nodes
+version: 7.7.7
+appVersion: "7.7.7"
+type: application
+keywords:
+  - korenet
+  - ksscp
+  - pairing
+  - ext-authz
+maintainers:
+  - name: KoreNet Platform Engineering
+    email: acbops@korenet.cloud

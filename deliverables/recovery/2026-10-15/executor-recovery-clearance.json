@@ -1,0 +1,51 @@
+{
+  "eventType": "executor.recovery.clearance.checked",
+  "correlationId": "8892b617-897c-46d0-9581-f2b12f175fa4",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:71706d3167e95a24324cd1ee1b4f8e271c73d59cb87429228b592d8f51de23b9",
+  "verdict": "NOT_CLEARED",
+  "checks": {
+    "registryDigestAndBuildOutput": {
+      "status": "PASS",
+      "source": "ACR manifest metadata and successful build df91k"
+    },
+    "embeddedSourceMarker": {
+      "status": "PASS",
+      "source": "executor-image-inspection.json",
+      "sha": "17ab1f3e6e8941fd3e353af7f8f65abc0331e235",
+      "limitation": "Embedded metadata is not a signed source-to-image attestation."
+    },
+    "attachedProvenance": {
+      "status": "MISSING",
+      "source": "az acr manifest list-referrers --recursive for the exact image digest",
+      "response": {
+        "manifests": []
+      },
+      "limitation": "No referrers were returned. This does not establish that no detached or legacy-tag signature exists elsewhere."
+    },
+    "livePersistenceReconciliation": {
+      "status": "UNKNOWN",
+      "source": "sql-mcp executor_persistence schema inspection",
+      "error": "Session expired (HTTP 404)",
+      "sourceDatabaseIdentityVerified": false,
+      "targetDatabaseIdentityVerified": false,
+      "recordsCompared": false,
+      "requiredTables": [
+        "runs",
+        "artifacts",
+        "operation_claims",
+        "evidence_exports",
+        "historical_evidence"
+      ],
+      "limitation": "Failed metadata access is not evidence that the schema or records are absent. Mock-based regression tests do not prove production equality."
+    }
+  },
+  "requiredToClear": [
+    "A trusted provenance artifact binding the exact digest to reviewed source, or a formally authorized alternative provenance review.",
+    "Authorized read-only access to identified source and target databases using consistent snapshots; compare all required tenant-scoped records with integrity verification.",
+    "Recorded persistence-compatible recovery and rollback approval followed by fresh execution preflight."
+  ],
+  "approvalCreated": false,
+  "containerExecuted": false,
+  "deploymentPerformed": false,
+  "fundsMoved": false
+}

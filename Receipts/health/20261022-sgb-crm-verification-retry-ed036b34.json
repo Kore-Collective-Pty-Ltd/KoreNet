@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "ed036b34-f37a-44dd-b684-45a368df5633",
+  "causationId": "f5386f6b-0a4d-46a3-98c7-c3df695824c2",
+  "eventType": "engineering.sgb_crm.verification.retry",
+  "source": "hardkore-team-vscode",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "timestampUtc": "2026-10-22T00:38:28.296Z",
+  "priorReceipt": "Receipts/health/20261022-sgb-crm-verification-f5386f6b.json",
+  "priorReceiptModified": false,
+  "verdict": "CRM_SIGN_IN_VERIFIED_SGB_AUTHENTICATION_UNVERIFIED",
+  "crm": {
+    "verdict": "MICROSOFT_USER_SESSION_VERIFIED",
+    "browserInitiallyShowedCrmLogin": true,
+    "microsoftSignInPageReached": true,
+    "browserReturnedToCrm": {
+      "observedAtUtc": "2026-10-22T00:37:33.868Z",
+      "origin": "https://crm.korenet.cloud",
+      "path": "/"
+    },
+    "authenticatedSessionCheck": {
+      "observedAtUtc": "2026-10-22T00:38:07.807Z",
+      "endpoint": "/auth/me",
+      "requestContext": "same-origin-browser-session",
+      "httpStatus": 200,
+      "authenticated": true,
+      "authMethod": "m365"
+    },
+    "independentAnonymousControl": {
+      "observedAtUtc": "2026-10-22T00:38:08.460Z",
+      "endpoint": "/auth/me",
+      "requestContext": "anonymous-no-browser-cookies",
+      "httpStatus": 401,
+      "authenticated": false
+    },
+    "limitation": "This proves the observed Microsoft-backed CRM session and anonymous rejection, not every CRM workflow, every replica path or every authentication policy. The individual callback/finalize network responses and MFA method were not separately captured."
+  },
+  "sgb": {
+    "verdict": "LIVE_BANK_AUTHENTICATION_UNVERIFIED",
+    "observedAtUtc": "2026-10-22T00:35:04.628Z",
+    "context": "akskoreneet",
+    "contract": {
+      "namespace": "bank-sgbdbhb2",
+      "name": "sgbd-bh-network-contract",
+      "resourceVersion": "1386381302",
+      "channelState": "AWAITING_BANK_ISSUED_CREDENTIALS",
+      "channel": "SWIFT_FIN"
+    },
+    "checkedWorkloads": [
+      {
+        "namespace": "korenet",
+        "name": "sgbd-agent-node",
+        "generation": 1,
+        "readyReplicas": 1,
+        "desiredReplicas": 1,
+        "h2hSettingNames": [],
+        "envFromReferenceCount": 0,
+        "csiClassReferences": []
+      },
+      {
+        "namespace": "korenet",
+        "name": "edge-sgbd-westeurope",
+        "generation": 2,
+        "readyReplicas": 1,
+        "desiredReplicas": 1,
+        "h2hSettingNames": [],
+        "envFromReferenceCount": 0,
+        "csiClassReferences": []
+      }
+    ],
+    "documentedBankRegion": {
+      "context": "aks-korenet-banks-westeurope",
+      "namespace": "bank-sgbdbhb2",
+      "namespacePresent": false
+    },
+    "bankAuthenticationAttempted": false,
+    "financialReadinessAttested": false,
+    "limitation": "The checked configuration does not provide live bank-authentication evidence. This does not establish that credentials or a channel are absent from other systems. Existing pod readiness is not evidence of bank authentication."
+  },
+  "resolvedVerificationToolErrors": [
+    "The previous browser page ID had expired; a fresh CRM browser page was opened.",
+    "An all-deployment metadata query exceeded the local subprocess buffer. Exact-resource queries succeeded without dumping deployment contents.",
+    "The login-link check timed out after the browser had already navigated to Microsoft. Waiting for the actual return to CRM succeeded; the timeout is not treated as a login failure."
+  ],
+  "credentialsEnteredByAgent": false,
+  "userIdentityRecorded": false,
+  "tokensOrCookiesRecorded": false,
+  "secretValuesRead": false,
+  "productionModified": false,
+  "financialExecutionAttempted": false
+}

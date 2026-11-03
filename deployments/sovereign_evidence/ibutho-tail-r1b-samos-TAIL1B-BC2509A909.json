@@ -1,0 +1,62 @@
+{
+ "runbookId": "RB-IBUTHO-TAIL-R1B-001",
+ "correlationId": "TAIL1B-BC2509A909",
+ "uetr": "622b99c1-9112-42b1-bd35-5b18ebf8ba0c",
+ "bankLegId": "BANK-LEG-2E-IBUTHO-20261014194708",
+ "allocation": "ALLOC-193-TAIL",
+ "mode": "EXECUTE",
+ "pnrEvidence": {
+  "armed": true,
+  "killSwitchArmed": false,
+  "source": "golive-mcp",
+  "mcpCorrelationId": "d293a124-6764-4737-b927-7850040d0444"
+ },
+ "directiveContext": "ALLOC-193 tail leg \u2014 completes 2xR500B + R100B + R1B = R1.101T",
+ "settlement": {
+  "fundingNostro": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "fundingAccount": "50023258486",
+  "nostroVault": "kcsa_vault",
+  "receiving": {
+   "bank": "Standard Bank of South Africa Limited",
+   "bic": "SBZAZAJJ",
+   "account": "*****9371",
+   "branch": "008105"
+  }
+ },
+ "payload": {
+  "koreId": "KORE-IBUTHO-DEFENCE-TECH-ZAR-TAIL-2E",
+  "uetr": "622b99c1-9112-42b1-bd35-5b18ebf8ba0c",
+  "sender_bank": "Investec Bank Limited",
+  "sender_bic": "IVESZAJJ",
+  "sender_account": "50023258486",
+  "sender_branch": "",
+  "receiver_bank": "Standard Bank of South Africa Limited",
+  "receiver_bic": "SBZAZAJJ",
+  "receiver_account": "420929371",
+  "receiver_branch": "008105",
+  "beneficiary": {
+   "name": "Ibutho Defence Technology Pty Ltd",
+   "swiftBic": "SBZAZAJJ",
+   "bank": "Standard Bank of South Africa Limited",
+   "account": "420929371",
+   "branch": "008105"
+  },
+  "amount": 1000000000.0,
+  "currency": "ZAR",
+  "reference": "ALLOC-193 IBUTHO TAIL R1B ZAR TAIL1B-BC2509A909 | leg BANK-LEG-2E-IBUTHO-20261014194708 | link PAIR-STA-97051892",
+  "mandate_id": "ALLOC-193-TAIL",
+  "sourceVault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "nostroVault": "kcsa_vault",
+  "trustedLink": "PAIR-STA-97051892",
+  "correlationId": "TAIL1B-BC2509A909"
+ },
+ "emittedAt": "2026-10-14T19:47:08.636787+00:00",
+ "railResponse": {
+  "statusCode": 401,
+  "body": {
+   "detail": "Invalid token format"
+  }
+ },
+ "status": "REJECTED",
+ "completedAt": "2026-10-14T19:47:19.618658+00:00"
+}

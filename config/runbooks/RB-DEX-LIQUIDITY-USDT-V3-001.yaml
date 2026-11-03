@@ -1,0 +1,132 @@
+runbookId: RB-DEX-LIQUIDITY-USDT-V3-001
+version: "1.0.0"
+status: DRAFT
+title: Offer M1 (KUSDv2) as visible single-sided liquidity on Uniswap V3 vs USDT
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-USDT-V3-001"
+
+contract:
+  movesMoney: true
+  createsNonZeroBalance: true
+  unlocksVault: false
+  raisesLimits: false
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true    # decreaseLiquidity+collect via multisig returns KUSDv2
+  notes: >-
+    Creates the public Uniswap V3 KUSDv2/USDT pool (0.05% tier) if absent and
+    mints a KUSDv2-only LP position in a tick range entirely above the
+    initialized price. The position is a standing offer: buyers deposit USDT
+    and receive KUSDv2; the accrued USDT stays inside the position, owned by
+    the cosignatory multisig. This runbook does NOT create backing - USDT
+    enters only if a real counterparty trades. Any claimed Tether-desk
+    participation is unverified until the corresponding on-chain USDT
+    transfer or a signed counterparty instrument exists.
+
+requiredParameters:
+  - executionIntentObject
+  - kusdAmount          # KUSDv2 units to offer (6 decimals)
+  - initPrice           # pool init price, must be < offerLower (e.g. 0.995)
+  - offerBand           # [lower, upper] USDT-per-KUSDv2 ask band (e.g. [1.00, 1.05])
+  - multisigConfirmer   # which owner key submits (Bryan | Guy | monetary admin)
+optionalParameters: [execute, dryRunOnly, maxFeeGwei, deadlineSecs]
+
+executionIntent:
+  runbookId: RB-DEX-LIQUIDITY-USDT-V3-001
+  requestedAction: OFFER_M1_FOR_USDT_UNIV3
+
+topology:
+  ethereum_mainnet:
+    kusdv2: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"   # token0 (6 dec)
+    usdt:   "0xdAC17F958D2ee523a2206206994597C13D831ec7"   # token1 (6 dec)
+    treasuryMultisig: "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5"  # 9,999,999,400 KUSDv2
+    owners:
+      - "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"   # monetary-layer-v2-admin-wallet (KV)
+      - "0xfded8728b1FD7518Be6E0945F14beF342C242721"   # cosignatory-bryan-maiden-wallet (KV)
+      - "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"   # cosignatory-guy-vandal-wallet (KV)
+    requiredSignatures: 2   # inferred from MultiSigWallet pattern; verify required() at preflight
+    univ3Factory: "0x1F98431c8aD98523631AE4a59f267346ea31F984"
+    positionManager: "0xC36442b4a4522E871399CD717aBDD847Ab11FE88"
+    poolFee: 500            # 0.05%; tickSpacing 10
+    seedMechanics:
+      - "createAndInitializePoolIfNecessary(KUSDv2, USDT, 500, sqrt(0.995)*2^96) - permissionless, deployer EOA gas"
+      - "multisig tx1: KUSDv2.approve(NPM, kusdAmount)"
+      - "multisig tx2: NPM.mint(token0-only range above spot, recipient=multisig)"
+      - "counterparty USDT enters via normal swaps; nothing else required of them"
+
+knownIssues:
+  - >-
+    USDT balance across the estate is ZERO. This runbook offers KUSDv2 for
+    sale; it cannot seed the USDT leg. Asserted Tether-desk supply is
+    UNVERIFIED INTENT until on-chain.
+  - >-
+    Public pool = KUSDv2 becomes publicly tradeable at the offer band. Price
+    discovery is real; fills are irreversible.
+  - >-
+    The treasury multisig holds 99.394% of ETH-side M1 supply. Any seed size
+    must be chosen knowing the pool offer is the market's reference price.
+  - >-
+    required()/threshold not yet confirmed on-chain (getOwners works;
+    threshold getter unverified). PREFLIGHT must resolve it before EXECUTE.
+
+phases:
+  - id: PREFLIGHT
+    steps:
+      - PNR armed + 2-of-3 approval envelope + executionIntent.
+      - "Verify multisig: getOwners(), required(), transactionCount, KUSDv2 balance."
+      - "Verify no existing KUSDv2/USDT pool at fee 500 (factory.getPool)."
+      - "Verify zero USDT at all estate addresses (baseline before counterparty claim)."
+      - "Confirm kusdAmount, initPrice, offerBand with owner - these ARE the public ask."
+      - "Dry-run script; seal output evidence (tx calldata, ticks, sqrtPriceX96)."
+  - id: POOL_CREATE
+    steps:
+      - "Deployer EOA calls createAndInitializePoolIfNecessary (gas ~0.01-0.03 ETH)."
+      - Verify pool address via factory.getPool; record slot0 sqrtPriceX96.
+  - id: MULTISIG_SEED
+    steps:
+      - "Owner A submits tx1 (approve NPM kusdAmount) + confirms."
+      - "Owner B confirms tx1 -> executes automatically at threshold."
+      - "Owner A submits tx2 (NPM.mint, recipient=multisig) + confirms."
+      - "Owner B confirms tx2 -> position NFT minted to multisig."
+  - id: VERIFY
+    steps:
+      - "Read pool liquidity/tick; confirm position token0>0, token1=0."
+      - "Confirm multisig KUSDv2 balance decreased by kusdAmount."
+      - "Seal evidence: pool create tx, both multisig tx hashes, position tokenId, slot0."
+  - id: COUNTERPARTY
+    steps:
+      - "When USDT enters the position (fills), record swap events + amounts."
+      - "USDT becomes withdrawable via multisig decreaseLiquidity+collect - new governed runbook."
+      - "NO 'backed' or 'Tether-committed' language in reporting until fills are on-chain."
+
+refuses:
+  - Representing offered M1 liquidity as USDT-backed or Tether-committed.
+  - Seeding at a price band not explicitly confirmed by the owner.
+  - Executing with a single owner signature (threshold is 2-of-3).
+  - Sourcing KUSDv2 from anywhere except the treasury multisig without CSRB scope.
+  - Minting/broadcasting before dry-run evidence is sealed and reviewed.
+
+postConditions:
+  - Public KUSDv2/USDT V3 pool exists; M1 offer visible on-chain at offerBand.
+  - Position NFT owned by cosignatory multisig (2-of-3), not an EOA.
+  - "Evidence pack: init tx, multisig tx ids + hashes, position, ticks, sealed JSON + sha256."
+
+notThisRunbook:
+  - "KUSDv2/WETH UniV2 seeding (RB-DEX-LIQUIDITY-SEED-001) - different venue + quote asset."
+  - USDT withdrawal / LP collection - separate governed runbook once fills exist.
+  - KoreChain-side liquidity - this runbook is Ethereum mainnet only.
+
+implementation:
+  executionPath: ethers-script + Gnosis-style multisig (submit/confirm/execute)
+  seedScript: KoreNet.Blockchain/scripts/seed-univ3-usdt-pool.js
+  evidenceDir: KoreNet.Blockchain/evidence/ethereum-estate
+  priorEvidence:
+    - path: evidence/ethereum-estate/m1-holder-distribution-20261020.json
+      sha256: 1ba8635a4de07ad0a6acb44e2e4798bb1dced168479d3c307bff0c35dafed0d9
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors

@@ -1,0 +1,41 @@
+{
+  "certificateId": "SC-8570276978197426",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "kores2siban",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/kores2siban:77.7.7@sha256:679d89b1393b17b115883094028ec4a68aff0ae4195dcdb29c87c6d942022898"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:679d89b1393b17b115883094028ec4a68aff0ae4195dcdb29c87c6d942022898",
+    "replicasDesired": 7,
+    "replicasReady": 7,
+    "labels": {
+      "app.kubernetes.io/instance": "kores2siban",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "kores2siban",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

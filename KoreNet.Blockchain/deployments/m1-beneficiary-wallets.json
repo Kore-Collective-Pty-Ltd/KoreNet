@@ -1,0 +1,47 @@
+{
+  "purpose": "M1 supply schedule beneficiaries (KUSDv2 / MonetaryLayerV2)",
+  "chainId": 7777,
+  "keyVault": "koreconfigsa",
+  "wallets": {
+    "LOCKED_SOVEREIGN_RESERVE": {
+      "address": "0x82297A83a23dDD20D7bd39B66F1da4cd6aFEcaAb",
+      "addresses": {
+        "EVM": "0x82297A83a23dDD20D7bd39B66F1da4cd6aFEcaAb",
+        "TRON": "TMqSXyiFbB7eufsGxSqUtBPmMhv6fvZDPh",
+        "BTC": "bc1qsrpwazp3qqd5js5xamdmvvvcerkjvhv6xeul8c"
+      },
+      "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/m1-locked-sovereign-reserve-wallet",
+      "purpose": "2Q locked reserve token-side lock holder (pending KoreTimelock contract bind)"
+    },
+    "ECONOMY_FLOAT": {
+      "address": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
+      "addresses": {
+        "EVM": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
+        "TRON": "TLSWP7StySkaXv9p8CEVBwKXhMfrntCYxM",
+        "BTC": "bc1qslysstd30c49mthdj09cq9xrx2u8388jges85v"
+      },
+      "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/m1-economy-float-wallet",
+      "purpose": "0.5Q Big Game float \u2014 pair-formation/ops distribution"
+    },
+    "AFRICA_ALLOCATION": {
+      "address": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad",
+      "addresses": {
+        "EVM": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad",
+        "TRON": "TQkTUKeFekohuJSY5KRrHPH877Qe3VP2g2",
+        "BTC": "bc1q9exe9zxmlx4j4vzc9s240sf5gr26xdll74y4ae"
+      },
+      "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/m1-africa-allocation-wallet",
+      "purpose": "500T Africa allocation \u2014 CSRB initial holder (Kore Society)"
+    },
+    "BANK_VAULT_SEEDING_M1": {
+      "address": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De",
+      "addresses": {
+        "EVM": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De",
+        "TRON": "TYEkfr7igfx9TgMY9G5zYe4T1MWj4veDhD",
+        "BTC": "bc1qwnpj05wltcygtl6zynrxl527xzz7aqf5nrdrmd"
+      },
+      "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/m1-bank-vault-seeding-wallet",
+      "purpose": "2Q bank-vault seeding \u2014 m00 liqroot distribution source"
+    }
+  }
+}

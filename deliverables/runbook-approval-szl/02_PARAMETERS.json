@@ -1,0 +1,20 @@
+{
+  "_comment": "Proposed parameters for RB-SWIFT-CONFIRMATION-ESCALATION-TX-001. Replace the four <PLACEHOLDER> values, then compute parametersSha256 over this object MINUS the _comment key (canonical JSON, keys sorted — see 04_SIGNING_PROCEDURE.md). The parametersSha256 in the envelope must match byte-for-byte the object passed to runbooks_execute.",
+  "senderBic": "KORESZSZ",
+  "ackMessageFormat": "auto",
+  "mxReceiverBics": "SDSBSZMB",
+  "koreSwiftNetImage": "<ACR-DIGEST sha256:...>",
+  "swiftGatewayImage": "<ACR-DIGEST sha256:...>",
+  "paymentConfirmationImage": "<ACR-DIGEST sha256:...>",
+  "swiftEndpointSecretName": "<K8S-SECRET-NAME synced from Azure Key Vault>",
+  "uetrs": [
+    "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+    "1ec87c6e-bb98-55ff-a71d-e79dca389fa3"
+  ],
+  "executionIntentObject": {
+    "intent": "SWIFT non-value payment status request for two internally-posted SZL settlement legs; verify bank-side visibility of UETRs at SDSBSZMB",
+    "requestedBy": "Bryan Maiden",
+    "correlationId": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+    "valueBearing": false
+  }
+}

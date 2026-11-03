@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: quantum-handshake
+    meta.helm.sh/release-namespace: korenet
+  labels:
+    app.kubernetes.io/instance: quantum-handshake
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: quantum-handshake
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: quantum-handshake-7.7.7
+  name: quantum-handshake
+  namespace: korenet
+spec:
+  clusterIP: 10.0.100.63
+  clusterIPs:
+  - 10.0.100.63
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 5026
+    protocol: TCP
+    targetPort: 5026
+  selector:
+    app.kubernetes.io/instance: korenet-akskoreneet
+    app.kubernetes.io/name: quantum-handshake
+  sessionAffinity: None
+  type: ClusterIP
