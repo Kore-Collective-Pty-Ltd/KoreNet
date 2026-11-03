@@ -9,13 +9,13 @@
 
     <ScrollView>
         <VerticalStackLayout Spacing="15" Padding="20">
-
+            
             <Label Text="Create Payment" FontSize="24" FontAttributes="Bold" />
 
             <Label Text="From Vault" />
-            <Picker ItemsSource="{Binding Vaults}"
+            <Picker ItemsSource="{Binding Vaults}" 
                     ItemDisplayBinding="{Binding Name}"
-                    SelectedItem="{Binding SelectedVault}" />
+                    SelectedItem="{Binding SelectedVaultId}" />
 
             <Label Text="To Address" />
             <Entry Text="{Binding ToAddress}" Placeholder="Enter destination address" />
@@ -29,36 +29,33 @@
             <Label Text="Payment Type" />
             <Picker ItemsSource="{Binding PaymentTypes}" SelectedItem="{Binding PaymentType}" />
 
-            <Button Text="Submit Payment"
-                    Command="{Binding CreatePaymentCommand}"
-                    BackgroundColor="#0066CC"
-                    TextColor="White"
+            <Button Text="Create Payment with KIP Pack" 
+                    Command="{Binding CreatePaymentCommand}" 
+                    BackgroundColor="#0066CC" 
+                    TextColor="White" 
                     Margin="0,20,0,0" />
-            <Label Text="Submissions are idempotent — retrying cannot duplicate the instruction. Status is owned by the backend."
-                   FontSize="11" TextColor="Gray" />
 
             <Label Text="Recent Payments" FontSize="20" FontAttributes="Bold" Margin="0,30,0,0" />
-
+            
             <CollectionView ItemsSource="{Binding Payments}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="model:Payment">
                         <Frame Padding="15" Margin="5">
                             <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                                 <Label Grid.Row="0" Grid.Column="0" Text="{Binding Type}" FontAttributes="Bold" />
-                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding StatusInfo.DisplayName}" FontSize="12" TextColor="#0066CC" />
-
+                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding Status}" FontSize="12" />
+                                
                                 <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding KoreId}" FontSize="12" TextColor="Gray" />
-
+                                
                                 <Label Grid.Row="2" Grid.Column="0" Text="{Binding ToAddress}" FontSize="12" />
-                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" FontAttributes="Bold" />
-
-                                <Label Grid.Row="3" Grid.Column="0" Text="{Binding ProvenanceLabel}" FontSize="11" TextColor="Gray" />
-                                <Button Grid.Row="3" Grid.Column="1" Text="Details"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:PaymentViewModel}}, Path=ViewDetailsCommand}"
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2} {1}'}" FontAttributes="Bold" />
+                                
+                                <Button Grid.Row="3" Grid.ColumnSpan="2" Text="Download PDF" 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:PaymentViewModel}}, Path=DownloadPaymentPdfCommand}"
                                         CommandParameter="{Binding .}"
-                                        BackgroundColor="#0066CC"
-                                        TextColor="White"
-                                        Padding="15,5" />
+                                        BackgroundColor="#00AA66" 
+                                        TextColor="White" 
+                                        Margin="0,10,0,0" />
                             </Grid>
                         </Frame>
                     </DataTemplate>

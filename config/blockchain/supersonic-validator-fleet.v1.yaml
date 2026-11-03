@@ -35,54 +35,33 @@ spec:
     waves: [3, 9, 27, 59, 118, 177]
     progression: MANUAL_EVIDENCE_GATED
   mandatoryGates:
-    # Evidence artifacts live under Infrastructure/blockchain/tier1-gates/.
-    # Statuses below reflect DRAFTED EVIDENCE ONLY — none asserts satisfaction;
-    # each requires independent attestation before activation may be reconsidered.
     capacity:
-      status: NOT_SATISFIED
+      status: MISSING
       requirement: Verified per-zone schedulable capacity and storage headroom for every wave
-      evidence: Infrastructure/blockchain/tier1-gates/01-capacity.md
-      note: Measured shortfall — ~400 vCPU/region required vs 8.6-41.5 observed; remediation proposal at Infrastructure/blockchain/capacity/remediation-proposal.yaml awaits owner approval
     immutableImage:
-      status: PARTIAL
+      status: MISSING
       requirement: Reviewed source SHA bound to signed image digest, SBOM, and provenance
-      evidence: Infrastructure/blockchain/tier1-gates/02-immutable-image.md
-      note: All 12 native client digests resolved + bound 2026-10-13 (imagetools-verified); SBOM/provenance/cosign still missing
     hsmNonExportableKey:
-      status: PARTIAL
+      status: MISSING
       requirement: Per-validator non-exportable HSM key and attested signer integration
-      evidence: Infrastructure/blockchain/tier1-gates/03-hsm-nonexportable-key.md
-      note: korechain AKV binding verified; per-chain key designs drafted (tier1-gates/03-key-designs.md); ed25519 chains need HSM support or exemption — owner decision
     antiEquivocation:
-      status: PARTIAL
+      status: MISSING
       requirement: Durable anti-equivocation and slashing-protection database with restore test
-      evidence: Infrastructure/blockchain/tier1-gates/04-anti-equivocation.md
-      note: Fencing contract + HA slashing manifests rendered (slashing-protection/); nothing deployed/drilled; signing disabled so no live equivocation risk
     chainAdmission:
-      status: PARTIAL
+      status: MISSING
       requirement: Chain-specific admission, stake, identity, and protocol conformance evidence
-      evidence: Infrastructure/blockchain/tier1-gates/05-chain-admission.md
-      note: korechain genesis authority evidence collected; per-chain admission paths documented in gate doc; other chains zero admission evidence
     pdbAndSpread:
-      status: PARTIAL
+      status: MISSING
       requirement: Three verified zones, required anti-affinity, topology spread, and PDB behavior
-      evidence: Infrastructure/blockchain/tier1-gates/06-pdb-and-spread.md
-      note: 327 PDBs + T1 DoNotSchedule spread + required podAntiAffinity now rendered; not applied, zones unverified
     backupRestore:
-      status: PARTIAL
+      status: MISSING
       requirement: Per-chain snapshot, backup, restore, and recovery-time evidence
-      evidence: Infrastructure/blockchain/tier1-gates/07-backup-restore.md
-      note: VolumeSnapshotClass + snapshot/restore templates rendered (backup-restore/); zero drills executed
     slashingDatabase:
-      status: PARTIAL
+      status: MISSING
       requirement: HA slashing database with fencing, consistency, and disaster recovery evidence
-      evidence: Infrastructure/blockchain/tier1-gates/08-slashing-database.md
-      note: Postgres HA + web3signer scaffold rendered (slashing-protection/); not deployed, fencing drill scripted but not run
     observability:
-      status: PARTIAL
+      status: MISSING
       requirement: ServiceMonitor, chain-specific alerts, quorum/finality metrics, logs, and traces
-      evidence: Infrastructure/blockchain/tier1-gates/09-observability.md
-      note: PodMonitor (validators) + ServiceMonitor (cores) + tier1 PrometheusRule now rendered; scrape verification pending, alerts unfired
   prohibitedClaims:
     - Adapter replica count proves chain-native validator admission
     - Supersonic optimization enables signing authority

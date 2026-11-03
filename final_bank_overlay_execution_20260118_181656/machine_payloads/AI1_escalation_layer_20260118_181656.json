@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-AI1-20260118_181656-D7C55432",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AI1",
+    "name": "ABC INVESTMENTS",
+    "swift": "ABCVJOA1",
+    "region": "MIDDLE_EAST",
+    "currency": "AED"
+  },
+  "internal_responsibility_domain": "ABC INVESTMENTS Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABC INVESTMENTS Treasury",
+    "compliance": "ABC INVESTMENTS Compliance",
+    "operations": "ABC INVESTMENTS Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "CBUAE",
+    "SAMA",
+    "QCB"
+  ],
+  "lick_signature": "LICK-C9FC7D304355364A65DD09D4944C603D",
+  "confirmation_hash": "99f640923153d629e3bb8d78b7fbaff4c7aca0cc184333445f6d6d76a1cfea34"
+}

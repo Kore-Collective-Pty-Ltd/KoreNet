@@ -13,7 +13,7 @@ implementation:
   handler: Tools/runbook-executor/src/fabricDbOrchestrationRunbook.ts
   tests: Tools/runbook-executor/src/fabricDbOrchestrationRunbook.test.ts
 target:
-  host: korenet-sql-san-prod.database.windows.net
+  host: korenetprog.postgres.database.azure.com
   database: korenet_fabric
   tenant: Must equal the executor's configured tenant and the signed parameters.
 parametersSchema:

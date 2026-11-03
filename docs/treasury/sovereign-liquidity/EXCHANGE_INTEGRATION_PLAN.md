@@ -1,9 +1,9 @@
 # Sovereign Multi-Chain Liquidity - Exchange Integration Plan
 
-**Document class:** Integration design (non-executable)
-**Venues:** Kraken, Bybit
-**System context:** Treasury-controlled pools, Vaults VII�X, KBTC, cross-chain bridge
-**Governance:** 2-of-3 multisig; Treasurer owns allocation envelope
+**Document class:** Integration design (non-executable)  
+**Venues:** Kraken, Bybit  
+**System context:** Treasury-controlled pools, Vaults VII�X, KBTC, cross-chain bridge  
+**Governance:** 2-of-3 multisig; Treasurer owns allocation envelope  
 
 ---
 
@@ -427,3 +427,5 @@ Aligned to [DELEGATED_AUTHORITY_ALIGNMENT.md](DELEGATED_AUTHORITY_ALIGNMENT.md) 
 | Version | Date         | Author              | Change                            |
 | ------- | ------------ | ------------------- | --------------------------------- |
 | 1.0.0   | `<DOC_DATE>` | Treasury Governance | Initial exchange integration plan |
+
+

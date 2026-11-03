@@ -8,12 +8,12 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSignalR();
 
-var sqlConnectionString = builder.Configuration.GetConnectionString("GovernanceDb")
+var postgresConnectionString = builder.Configuration.GetConnectionString("GovernanceDb")
     ?? throw new InvalidOperationException("Connection string 'GovernanceDb' is not configured. Set ConnectionStrings__GovernanceDb or add it to appsettings.json.");
 
 builder.Services.AddSingleton(sp =>
     new GovernanceDashboardDataService(
-        sqlConnectionString,
+        postgresConnectionString,
         sp.GetRequiredService<ILogger<GovernanceDashboardDataService>>()));
 
 var app = builder.Build();

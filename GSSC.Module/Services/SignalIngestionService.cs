@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +10,11 @@ namespace GSSC.Module.Services;
 
 public sealed class SignalIngestionService : ISignalIngestionService
 {
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ISimulationContext _simCtx;
     private readonly ILogger<SignalIngestionService> _logger;
 
-    public SignalIngestionService(GSSCDbContext db, ISimulationContext simCtx, ILogger<SignalIngestionService> logger)
+    public SignalIngestionService(FabricDbContext db, ISimulationContext simCtx, ILogger<SignalIngestionService> logger)
     {
         _db = db;
         _simCtx = simCtx;
@@ -29,7 +29,7 @@ public sealed class SignalIngestionService : ISignalIngestionService
         var payloadHash = ComputeHash(payloadJson);
         var signature = ComputeSignature(signalId, request.Source, request.SignalType, payloadHash);
 
-        var isDuplicate = await _db.SystemicSignals
+        var isDuplicate = await _db.GsscSystemicSignals
             .AnyAsync(s => s.Source == request.Source && s.SignalType == request.SignalType && s.PayloadHash == payloadHash);
 
         var signal = new SystemicSignal
@@ -54,7 +54,7 @@ public sealed class SignalIngestionService : ISignalIngestionService
             IsSimulation = false
         };
 
-        _db.SystemicSignals.Add(signal);
+        _db.GsscSystemicSignals.Add(signal);
         await _db.SaveChangesAsync();
 
         _logger.LogInformation("Ingested signal {SignalId} from {Source} type={SignalType} severity={Severity}",
@@ -76,7 +76,7 @@ public sealed class SignalIngestionService : ISignalIngestionService
 
     public async Task<List<SystemicSignal>> GetSignalsAsync(string? category, string? source, DateTime? since, int limit)
     {
-        var query = _db.SystemicSignals.Where(s => !s.IsSimulation);
+        var query = _db.GsscSystemicSignals.Where(s => !s.IsSimulation);
 
         if (!string.IsNullOrEmpty(category))
             query = query.Where(s => s.Category == category);
@@ -93,7 +93,7 @@ public sealed class SignalIngestionService : ISignalIngestionService
 
     public async Task<List<SystemicSignal>> GetSignalsByAssetAsync(string assetId, DateTime? since, int limit)
     {
-        var query = _db.SystemicSignals.Where(s => s.AssetId == assetId && !s.IsSimulation);
+        var query = _db.GsscSystemicSignals.Where(s => s.AssetId == assetId && !s.IsSimulation);
         if (since.HasValue)
             query = query.Where(s => s.Timestamp >= since.Value);
 

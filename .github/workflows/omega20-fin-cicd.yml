@@ -36,13 +36,6 @@ env:
   FIN_IMAGE: omega20-finops-intelligence
   MCP_IMAGE: mcp-finops-intelligence-server
 
-# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
-# run of this workflow on the same ref. Started runs are never cancelled, and
-# dispatch/schedule runs get a unique group so requested runs are never dropped.
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   test-python:
     runs-on: ubuntu-latest
@@ -92,13 +85,6 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
-
       - uses: actions/checkout@v4
       - name: Compute tag
         id: tag

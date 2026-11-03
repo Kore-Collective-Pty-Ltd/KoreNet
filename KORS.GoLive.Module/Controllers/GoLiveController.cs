@@ -22,13 +22,11 @@ public class GoLiveController : ControllerBase
     private readonly IPermanentMonitoringService _permanentMonitoring;
     private readonly IAutonomousControlHandoverService _controlHandover;
     private readonly IGlobalOrchestrationService _globalOrchestration;
-    private readonly IGoLiveExecutionRegistry _executionRegistry;
     private readonly ILogger<GoLiveController> _logger;
 
     public GoLiveController(
         IGoLiveOrchestrator orchestrator,
         IGoLiveReportService reportService,
-        IGoLiveExecutionRegistry executionRegistry,
         ISystemValidationService systemValidation,
         ICanonicalLedgerMergeService ledgerMerge,
         IParityValidationService parityValidation,
@@ -42,7 +40,6 @@ public class GoLiveController : ControllerBase
     {
         _orchestrator = orchestrator;
         _reportService = reportService;
-        _executionRegistry = executionRegistry;
         _systemValidation = systemValidation;
         _ledgerMerge = ledgerMerge;
         _parityValidation = parityValidation;
@@ -57,74 +54,36 @@ public class GoLiveController : ControllerBase
 
     /// <summary>
     /// Execute the full KORS Global Autonomy Go-Live pipeline (all 16 sections).
-    /// FAIL CLOSED on any validation failure. The pipeline runs detached from the
-    /// request — a client disconnect or proxy timeout must never cancel a
-    /// sovereign execution. Returns 202 immediately; poll GET execute/status
-    /// for the terminal state and final report.
+    /// FAIL CLOSED on any validation failure.
     /// </summary>
     [HttpPost("execute")]
-    public IActionResult ExecuteGoLive()
+    public async Task<IActionResult> ExecuteGoLive(CancellationToken ct)
     {
-        if (!_executionRegistry.TryStart(out var run, out var runToken))
+        try
         {
-            return Conflict(new
-            {
-                error = "A go-live execution is already running",
-                runId = run.RunId,
-                status = run.Status,
-                startedUtc = run.StartedUtc,
-                halted = false
-            });
+            var report = await _orchestrator.ExecuteGoLiveAsync(ct);
+            var markdown = await _reportService.GenerateMarkdownReportAsync(report, ct);
+            return Ok(new { report, markdown });
         }
-
-        var runId = run.RunId;
-        _ = Task.Run(async () =>
+        catch (InvalidOperationException ex) when (ex.Message.StartsWith("GO-LIVE HALTED"))
         {
-            try
-            {
-                var report = await _orchestrator.ExecuteGoLiveAsync(runToken);
-                var markdown = await _reportService.GenerateMarkdownReportAsync(report, CancellationToken.None);
-                _executionRegistry.MarkSucceeded(runId, report, markdown);
-            }
-            catch (InvalidOperationException ex) when (ex.Message.StartsWith("GO-LIVE HALTED"))
-            {
-                _logger.LogError(ex, "GO-LIVE halted (detached run {RunId})", runId);
-                _executionRegistry.MarkFailed(runId, ex.Message);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "GO-LIVE halted (detached run {RunId})", runId);
-                _executionRegistry.MarkFailed(runId, ex.Message);
-            }
-        });
-
-        return Accepted(new { runId = run.RunId, status = run.Status, startedUtc = run.StartedUtc });
-    }
-
-    /// <summary>
-    /// Poll the detached go-live execution state. Returns the active or most
-    /// recent run; when terminal, includes the final report and markdown.
-    /// </summary>
-    [HttpGet("execute/status")]
-    public IActionResult GetExecutionStatus([FromQuery] string? runId)
-    {
-        var run = _executionRegistry.Get(runId);
-        if (run is null)
-            return NotFound(new { error = runId is null ? "No go-live execution recorded" : $"Unknown runId {runId}" });
-
-        if (run.Status == "RUNNING")
-            return Ok(new { run.RunId, run.Status, run.StartedUtc });
-
-        return Ok(new
+            return StatusCode(503, new { error = ex.Message, halted = true });
+        }
+        catch (HttpRequestException ex)
         {
-            run.RunId,
-            run.Status,
-            run.StartedUtc,
-            run.CompletedUtc,
-            run.Error,
-            report = run.Report,
-            markdown = run.Markdown,
-        });
+            _logger.LogError(ex, "GO-LIVE HALTED: Downstream service unreachable");
+            return StatusCode(503, new { error = "GO-LIVE HALTED: Downstream service unreachable", halted = true, section = "DOWNSTREAM_FAILURE" });
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "GO-LIVE HALTED: Downstream service timeout");
+            return StatusCode(503, new { error = "GO-LIVE HALTED: Downstream service timeout", halted = true, section = "DOWNSTREAM_TIMEOUT" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GO-LIVE HALTED: Unhandled exception");
+            return StatusCode(500, new { error = "GO-LIVE HALTED: Unhandled exception", halted = true, section = "UNKNOWN" });
+        }
     }
 
     /// <summary>

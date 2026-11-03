@@ -84,7 +84,9 @@ def load_configuration(path: Optional[str] = None) -> Dict[str, Any]:
     """Load the unified production configuration. Fail-closed."""
     p = path or default_config_path()
     if not os.path.exists(p):
-        raise UnifiedProductionError(f"unified production configuration not found: {p}")
+        raise UnifiedProductionError(
+            f"unified production configuration not found: {p}"
+        )
     with open(p, "r", encoding="utf-8") as fh:
         try:
             data = json.load(fh)
@@ -93,9 +95,7 @@ def load_configuration(path: Optional[str] = None) -> Dict[str, Any]:
                 f"unified production configuration is not valid JSON: {exc}"
             ) from exc
     if not isinstance(data, dict):
-        raise UnifiedProductionError(
-            "unified production configuration must be an object"
-        )
+        raise UnifiedProductionError("unified production configuration must be an object")
     return data
 
 
@@ -117,9 +117,7 @@ def _deep_strip_prohibited(node: Any, prohibited: frozenset) -> Any:
     return node
 
 
-def _deep_find_prohibited(
-    node: Any, prohibited: frozenset, path: str = ""
-) -> List[str]:
+def _deep_find_prohibited(node: Any, prohibited: frozenset, path: str = "") -> List[str]:
     """Return ``path.key`` locations of prohibited keys present at any depth."""
     hits: List[str] = []
     if isinstance(node, dict):
@@ -303,10 +301,7 @@ class UnifiedProductionConfig:
                 violations.append("UNKNOWN_SOURCE")
         status = event.get("status")
         if not _missing(status):
-            if (
-                rules.get("rejectInvalidStatus", True)
-                and status not in allowed_statuses
-            ):
+            if rules.get("rejectInvalidStatus", True) and status not in allowed_statuses:
                 violations.append("INVALID_STATUS")
 
         return EventValidation(not violations, tuple(violations))
@@ -377,9 +372,7 @@ class UnifiedProductionConfig:
         audit = mm.get("audit") or {}
         at = _utcnow()
 
-        def _verdict(
-            decision: str, reasons: List[str], audit_flag: str
-        ) -> MoneyMovementVerdict:
+        def _verdict(decision: str, reasons: List[str], audit_flag: str) -> MoneyMovementVerdict:
             audit_event = (
                 audit_flag if audit.get("enabled") and audit.get(audit_flag) else ""
             )
@@ -408,9 +401,7 @@ class UnifiedProductionConfig:
         # 2. Confirmed security compromise -> freeze affected scope only.
         froze = sorted(raised & freeze_conditions)
         if froze:
-            return _verdict(
-                FREEZE, froze + ["FREEZE_AFFECTED_SCOPE_ONLY"], "auditFreeze"
-            )
+            return _verdict(FREEZE, froze + ["FREEZE_AFFECTED_SCOPE_ONLY"], "auditFreeze")
 
         # 3. Any hold-condition or unrecognized exception -> hold this txn only.
         held = sorted(raised & hold_conditions)

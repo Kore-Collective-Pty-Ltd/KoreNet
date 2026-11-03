@@ -1,0 +1,19 @@
+{
+  "run_id": "ef2b6416-99f9-4f18-9ec8-baf3e2ffaff8",
+  "mode": "RECONCILE",
+  "orchestration_id": "89a4bc5c-d2db-4f05-aac0-02d7f875d300",
+  "phases_completed": [
+    "MOBILE_CHANNEL_INIT",
+    "PAYMENT_PREFLIGHT",
+    "ESCROW_LOCK",
+    "KIP_RESYNC",
+    "CHAIN_SUBMISSION",
+    "SETTLEMENT_CONFIRM",
+    "UV_SEAL",
+    "BROADCAST"
+  ],
+  "phases_failed": [],
+  "jobs_count": 0,
+  "state_root": "4d397933418e76e8e7c23fabfd4790841ae01293d08d3d3d7c6893c64b597cf8",
+  "lick_signature_sha256": "bd1f9794cae21005320e2d2e4a59058fcb35c318292df00bff43497ced60719c"
+}

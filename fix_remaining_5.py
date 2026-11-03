@@ -8,10 +8,6 @@ Targeted fix for the 5 contexts that failed in the main run:
 5. SentinelDbContext (Escalation) - jsonb cast migration now uses raw SQL
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import subprocess, os, re, glob, logging
 import psycopg2
 

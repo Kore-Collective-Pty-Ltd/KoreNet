@@ -1,32 +1,22 @@
+using Npgsql;
 using KoreLedger.Core;
 using KoreLedger.Core.Services;
+
+// ── Fail-gate: require DB connection string ──────────────────────────────────
+var connectionString = Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+    ?? throw new InvalidOperationException(
+        "[LEDGER-FATAL] DATABASE_CONNECTION_STRING is required. No in-memory fallback.");
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
-// ── Fail-gate: require DB connection string (Azure SQL only). Inline port of
-//    KoreDb.ResolveConnectionString — KoreNet.Common is not reachable from this
-//    nested repo, so the same config/env precedence is mirrored here. ─────────
-var cfg = builder.Configuration;
-var connectionString = cfg.GetConnectionString("FabricSqlDb")
-        ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-        ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-        ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
-        ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
-        ?? cfg.GetConnectionString("SqlServer")
-        ?? cfg.GetConnectionString("FabricDbSqlServer")
-        ?? cfg.GetConnectionString("FabricDb")
-        ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[LEDGER-FATAL] SQL Server connection string not found " +
-            "(ConnectionStrings:FabricSqlDb / KORENET_SQL_CONNECTION_STRING). No in-memory fallback.");
-
-// ── Provider-neutral data source ──────────────────────────────────────────────
-var dataSource = new LedgerDb(connectionString);
+// ── Npgsql data source ───────────────────────────────────────────────────────
+var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
+var dataSource = dataSourceBuilder.Build();
 builder.Services.AddSingleton(dataSource);
 builder.Services.AddSingleton<LedgerService>(sp =>
-    new LedgerService(sp.GetRequiredService<LedgerDb>(),
+    new LedgerService(sp.GetRequiredService<NpgsqlDataSource>(),
                       sp.GetRequiredService<ILogger<LedgerService>>()));
 builder.Services.AddSingleton<ParityEngine>();
 
@@ -46,7 +36,7 @@ catch (Exception ex)
 }
 
 // ── Health endpoint ───────────────────────────────────────────────────────────
-app.MapGet("/health", async (LedgerDb ds) =>
+app.MapGet("/health", async (NpgsqlDataSource ds) =>
 {
     try
     {
@@ -123,3 +113,4 @@ record PostEntryRequest(
     string? Narrative = null);
 
 record SetCreditLimitRequest(decimal Limit);
+

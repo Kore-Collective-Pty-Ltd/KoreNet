@@ -1,7 +1,7 @@
 ﻿# OMEGAFINAL Certification Authority  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
-**Bot ID / App ID**: `b3b69f02-e2e9-4f2a-b713-198e915bdbda`
+**Version**: 90.0.0
+**Bot ID / App ID**: `96817616-dfc5-444c-b12b-40c4e2ccbd42`
 **Folder**: `omegafinal-certification-authority`
 **Generated from**: `infra/agent-registry/agents.yaml`
 
@@ -52,10 +52,12 @@
 ## EventBus Topics
 
 ### Error Routing (outbound  -  all errors)
+- `korenet-compliance-errors`
 - `korenet-infrastructure-errors`
 
 ### Domain Events (outbound  -  normal operations)
-- `korenet-infrastructure-events`
+- `agent.certification.issued`
+- `agent.certification.revoked`
 
 ## Governance
 

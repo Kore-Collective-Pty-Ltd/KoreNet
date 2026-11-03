@@ -173,7 +173,7 @@ namespace PaymentFinality.Module.Entities
         public DateTime? ValidatedAt { get; set; }
 
         /// <summary>Validation errors as JSON array</summary>
-        [Column("validation_errors", TypeName = "nvarchar(max)")]
+        [Column("validation_errors", TypeName = "jsonb")]
         public string? ValidationErrors { get; set; }
 
         /// <summary>Approval completed</summary>
@@ -253,7 +253,7 @@ namespace PaymentFinality.Module.Entities
         #endregion
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

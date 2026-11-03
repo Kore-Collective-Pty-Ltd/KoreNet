@@ -61,7 +61,10 @@ if ($provisionExit -ne 0 -and $provisionExit -ne 2) {
 
 if (-not $SkipMcpStart) {
     Write-JsonLog 'INFO' 'Start-FleetSaibParallel: starting MCP servers'
-    & "$RepoRoot/infra/mcp-watchdog/start-mcp-servers.ps1" -KillExisting
+    & (Join-Path $RepoRoot 'infra\mcp-watchdog\start-mcp-servers.ps1')
+    if ($LASTEXITCODE -ne 0) {
+        throw "MCP startup failed with exit code $LASTEXITCODE"
+    }
 }
 
 if ($PushKeyVault) {

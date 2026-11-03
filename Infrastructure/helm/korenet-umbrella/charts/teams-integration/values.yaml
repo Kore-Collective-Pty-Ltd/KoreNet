@@ -86,16 +86,6 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
-approvalBridge:
-  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-  audience: ec240c51-f030-4c33-8691-55d7a9dffb0b
-  scope: ApprovalDecision.Execute
-  apexDecisionEndpoint: http://apex-elite-console.default.svc.cluster.local:8080/api/apex-elite/teams-cards/respond
-  # Entra group objectId -> required approver group name. Any non-GUID key
-  # disables the whole mapping in TeamsApprovalBridgeController (fail-closed).
-  groupObjectIds:
-    5b6d99f2-64a9-42d9-9497-000c4323a331: Treasury Exec Approvers
-    2d629736-92ef-44af-be61-aaa9749f28f3: Compliance Exec Approvers
 teams:
   enabled: true
   graph:
@@ -173,18 +163,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: VECTOR_ZULU_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_JWT_SECRET
-        optional: true
-  - name: VECTOR_ZULU_LICK_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_LICK_KEY
-        optional: true
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: TEAMS_INTEGRATION_ENABLED
@@ -913,8 +891,8 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health
-    port: 8080
+    path: /health/ready
+    port: http
   initialDelaySeconds: 10
   periodSeconds: 5
 omniversalIntegration:
@@ -1350,3 +1328,17 @@ botAgents:
       name: Tokoloshe
       appId: 9b804ef8-2310-428c-b105-bd9e58205019
       teamsBotSecret: true
+
+
+
+
+
+
+
+
+
+
+
+
+
+

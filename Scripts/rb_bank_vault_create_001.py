@@ -11,17 +11,8 @@ from __future__ import annotations
 import json
 import os
 import re
-import sys as _sqle_sys
-import pathlib as _sqle_plib
 from datetime import datetime, timezone
 from typing import Any
-
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
 
 RUNBOOK_ID = "RB-BANK-VAULT-CREATE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -61,34 +52,31 @@ VAULT_TYPES = {
 }
 
 INSERT_VAULT_SQL = r"""
-MERGE dbo."Vaults" WITH (HOLDLOCK) AS tgt
-USING (SELECT ? AS "Id") AS src ON tgt."Id" = src."Id"
-WHEN NOT MATCHED THEN INSERT (
+INSERT INTO public."Vaults" (
     "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
     "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
     "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
     "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
     "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
 ) VALUES (
-    src."Id", ?, 0, ?, 0, 0, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, '{}', '{}', ?
-);
+    %s, %s, 0, %s, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
+    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s
+) ON CONFLICT ("Id") DO NOTHING
 """
 
 INSERT_BALANCE_SQL = r"""
-MERGE dbo."VaultBalances" WITH (HOLDLOCK) AS tgt
-USING (SELECT ? AS "VaultId") AS src ON tgt."VaultId" = src."VaultId"
-WHEN NOT MATCHED THEN INSERT
+INSERT INTO public."VaultBalances"
     ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (src."VaultId", ?, 0, 0, SYSUTCDATETIME());
+VALUES (%s, %s, 0, 0, NOW())
+ON CONFLICT ("VaultId") DO NOTHING
 """
 
 VERIFY_SQL = r"""
 SELECT v."Balance", v."IsLocked", v."Currency", v."DailyLimit", v."PerTxLimit",
        v."WeeklyLimit", b."AvailableBalance", b."ReservedBalance"
-  FROM dbo."Vaults" v
-  JOIN dbo."VaultBalances" b ON b."VaultId" = v."Id"
- WHERE v."Id" = ?
+  FROM public."Vaults" v
+  JOIN public."VaultBalances" b ON b."VaultId" = v."Id"
+ WHERE v."Id" = %s
 """
 
 
@@ -244,21 +232,21 @@ def run() -> None:
     declaration = load_declaration(parameters, correlation_id)
     plan = resolve_declared_vault(declaration, parameters, correlation_id)
 
-    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
+    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
     if not connection_string:
-        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
+        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
     try:
-        import pyodbc  # noqa: F401
+        import psycopg2
     except ImportError as exc:
-        fail(correlation_id, "pyodbc is required", error=str(exc))
+        fail(correlation_id, "psycopg2 is required", error=str(exc))
 
-    with _sql_connect(connection_string) as connection:
+    with psycopg2.connect(connection_string) as connection:
         connection.set_session(
             isolation_level="SERIALIZABLE", readonly=not should_execute
         )
         with connection.cursor() as cursor:
             cursor.execute(
-                'SELECT 1 FROM dbo."Vaults" WHERE "Id" = ?', (plan["vaultId"],)
+                'SELECT 1 FROM public."Vaults" WHERE "Id" = %s', (plan["vaultId"],)
             )
             already_exists = cursor.fetchone() is not None
 
@@ -308,7 +296,7 @@ def run() -> None:
                     audit,
                     plan["currency"],
                     plan["vaultName"],
-                    json.dumps(tags),
+                    tags,
                 ),
             )
             if cursor.rowcount != 1:
