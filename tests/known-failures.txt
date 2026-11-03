@@ -18,10 +18,6 @@
 # Quarantined 2026-11-02: these failures were hidden on main because collection
 # aborted (missing Scripts/kore_notice_lib.py, Scripts/release_manager.py). Not
 # caused by restoring those modules. Source: PR #8155 run 41370354755, Python 3.11.
-# Still failing by design: benjii-prime ZIP manifest id (8d24ea6f, changed in
-# a51242de91) differs from the registered catalog externalId 0f9e7c3a; the
-# runbook fails closed until the live catalog externalId is verified.
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_package_set_is_exact_and_digest_locked
 tests/scripts/test_rb_teams_bot_callback_ingress_repair_001.py::test_canonical_helm_bridge_matches_targeted_live_patch[teams-integration-1]
 tests/test_drift_detectors.py::test_no_new_findings[architecture]
 tests/test_drift_detectors.py::test_no_new_findings[data]
