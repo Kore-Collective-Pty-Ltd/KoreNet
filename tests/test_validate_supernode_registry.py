@@ -100,3 +100,24 @@ class SuperNodeRegistryTests(TestCase):
     def test_duplicate_host_fails(self):
         _node(self.reg, "SN-AI-BENJII-MIRROR")["host"] = "benjii-prime.korenet.cloud"
         self._assert_error("already claimed")
+
+    def test_wrong_authority_for_kind_fails(self):
+        _node(self.reg, "SN-CORE-KOREID")["evidence"].append(
+            {"kind": "GOVERNANCE_APPROVAL", "authority": "PUBLIC_PROBE", "ref": "x"}
+        )
+        self.assertTrue(any("cannot be established" in e for e in self._errors()))
+
+    def test_unknown_evidence_kind_fails(self):
+        _node(self.reg, "SN-CORE-KOREID")["evidence"].append(
+            {"kind": "VIBES", "authority": "INTERNAL", "ref": "x"}
+        )
+        self.assertTrue(any("unknown evidence kind" in e for e in self._errors()))
+
+    def test_probe_requires_result(self):
+        ev = _node(self.reg, "SN-CORE-KOREID")["evidence"][0]
+        ev.pop("result")
+        self.assertTrue(any("result OK or FAILED" in e for e in self._errors()))
+
+    def test_live_http_requires_successful_probe(self):
+        _node(self.reg, "SN-CORE-KOREID")["evidence"][0]["result"] = "FAILED"
+        self.assertTrue(any("successful HTTP_PROBE" in e for e in self._errors()))

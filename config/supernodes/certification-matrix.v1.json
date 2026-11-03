@@ -1410,7 +1410,7 @@
         "Banking": "N/A",
         "Settlement": "N/A",
         "Audit": "NOT_EVIDENCED",
-        "Observability": "PARTIAL",
+        "Observability": "NOT_EVIDENCED",
         "Resilience": "NOT_EVIDENCED",
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
