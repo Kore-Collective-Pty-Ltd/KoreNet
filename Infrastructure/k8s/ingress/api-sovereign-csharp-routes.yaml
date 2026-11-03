@@ -193,6 +193,34 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
+          # PaymentExecutionController: /api/v1/payment/execute + status.
+          # Singular "payment" — the plural /api/v1/payments above is a
+          # different (PaymentsController) surface.
+          - path: /api/v1/payment
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          # TransferExecutionController: /api/v1/transfers/execute + track.
+          - path: /api/v1/transfers
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          # AuthController: /api/Auth/login, /api/Auth/login/m365,
+          # /api/Auth/callback/m365 — Entra SSO entry + callback for
+          # human-operated portals (Quantum v13 dashboard, VIP).
+          - path: /api/Auth
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
           - path: /api/quantumhandshake
             pathType: Prefix
             backend:

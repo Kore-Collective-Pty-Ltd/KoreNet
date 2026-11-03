@@ -7,7 +7,7 @@ generates a signed Verification Report PDF (document #11 in the chain).
 
 Run:
     cd Scripts/sovereignty_proof
-    $env:KORE_LICK_HMAC_KEY = "KoreVault-HMAC-Key-2024-Production"
+    $env:KORE_LICK_HMAC_KEY = "<retrieve-from-koreconfigsa-keyvault>"
     python verify_bundle.py
 """
 

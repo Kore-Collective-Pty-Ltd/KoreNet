@@ -2395,14 +2395,14 @@ builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLiquidityService, Ko
 builder.Services.AddSingleton<global::Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<global::Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<global::Common.Fabric.ULL.IUniversalLiquidityLedgerService, global::Common.Fabric.ULL.UniversalLiquidityLedgerService>();
-builder.Services.AddScoped<global::Common.Fabric.Banking.IGlobalBankingIntegrationService, global::Common.Fabric.Banking.GlobalBankingIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.Banking.IGlobalBankingIntegrationService, global::Common.Fabric.Banking.GlobalBankingIntegrationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceEngine, global::Common.Fabric.Compliance.RegulatoryComplianceEngine>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IBaselCalculationService, global::Common.Fabric.Compliance.BaselCalculationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IFatfValidationService, global::Common.Fabric.Compliance.FatfValidationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningService, global::Common.Fabric.Compliance.OfacScreeningService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
-builder.Services.AddScoped<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
-builder.Services.AddScoped<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
+builder.Services.AddSingleton<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 
@@ -3256,7 +3256,8 @@ app.Use(async (context, next) =>
     if (ztCfg.GetValue<bool>("ZeroTrust:Enabled", true) &&
         (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
         context.Request.Path.Value?.EndsWith(".html", StringComparison.OrdinalIgnoreCase) == true &&
-        !TeamsEmbedStaticPathPolicy.IsAllowed(context))
+        !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
+        !(swaggerEnabled && string.Equals(context.Request.Path.Value, "/swagger/index.html", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.StatusCode = 403;
         await context.Response.WriteAsync("Forbidden");

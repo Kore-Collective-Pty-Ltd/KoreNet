@@ -93,9 +93,6 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
         path.name.removesuffix(".agent.md") for path in AGENT_ROOT.glob("*.agent.md")
     }
     fleet_json = load_json(REPO / "MSTeamsNotification.Module" / "fleet-registry.json")
-    foundry = load_json(
-        REPO / "MSTeamsNotification.Module" / "foundry-assistants.json"
-    )["assistants"]
     mesh = load_yaml(
         REPO / "config" / "fleet" / "quantum-sovereign-mesh-topology.option3.yaml"
     )
@@ -110,11 +107,11 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     )
     policy = (REPO / "AGENTS.md").read_text(encoding="utf-8")
 
-    assert len(agents) == 53
+    assert len(agents) == 56
     assert registry["counts"] == {
-        "productionFleet": 53,
+        "productionFleet": 56,
         "stubManifests": 0,
-        "githubCopilotAgents": 53,
+        "githubCopilotAgents": 56,
     }
     candidate_slugs = {
         agent["slug"] for agent in load_yaml(RUNTIME_CONTRACT)["candidateAgents"]
@@ -122,10 +119,10 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     assert slugs | candidate_slugs == agent_files
     assert slugs.isdisjoint(candidate_slugs)
     assert {agent["folder"] for agent in fleet_json["agents"]} == slugs
-    assert fleet_json["agentCount"] == 53
-    assert mesh["fleet"]["count"] == 53
-    assert benjii["fleet"]["discovery"]["expectedAgents"] == 53
-    assert quorum["expectedAgentCount"] == 53
+    assert fleet_json["agentCount"] == 56
+    assert mesh["fleet"]["count"] == 56
+    assert benjii["fleet"]["discovery"]["expectedAgents"] == 56
+    assert quorum["expectedAgentCount"] == 56
     assert "benjii" not in slugs and "general-benjii" not in slugs
 
     missing_policy = [
@@ -136,7 +133,6 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     assert not missing_policy, f"AGENTS.md omissions: {missing_policy}"
 
     for agent in agents:
-        assert agent["botId"] in foundry, f"{agent['slug']} has no Foundry assistant"
         assert agent["gtCode"].startswith("GT-L0-")
         assert agent["channels"] == {
             "githubCopilot": True,
@@ -151,9 +147,6 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
 
 
 def test_every_agent_has_complete_two_way_m365_package() -> None:
-    foundry = load_json(
-        REPO / "MSTeamsNotification.Module" / "foundry-assistants.json"
-    )["assistants"]
 
     for agent in production_agents():
         slug = agent["slug"]
@@ -201,7 +194,6 @@ def test_every_agent_has_complete_two_way_m365_package() -> None:
         ), f"{slug} missing functions: {sorted(SHARED_PLUGIN_FUNCTIONS - functions)}"
         assert SHARED_PLUGIN_FUNCTIONS <= set(shared_runtime["run_for_functions"])
         assert SHARED_PLUGIN_FUNCTIONS <= operation_ids(openapi)
-        assert agent["botId"] in foundry
         assert "**Generated from**: `infra/agent-registry/agents.yaml`" in readme
         assert not re.search(r"\*\*Generated\*\*: \d{8}_\d{6}", readme)
 
@@ -411,7 +403,7 @@ def test_prime_engineering_agents_have_ten_role_specific_enhancements() -> None:
         ],
     }
     required_role_controls = {
-        "benjii-prime": ["53 agents", "all six V777 control planes", "NOT READY"],
+        "benjii-prime": ["56 agents", "all six V777 control planes", "NOT READY"],
         "copilot-prime": [
             "immutable digest",
             "overlapping write scopes",
@@ -470,3 +462,17 @@ def test_generated_csharp_registry_has_all_agents() -> None:
     ).read_text(encoding="utf-8")
     entries = re.findall(r'^\s*new\("[0-9a-f-]+", "([a-z0-9-]+)"', source, re.MULTILINE)
     assert set(entries) == {agent["slug"] for agent in production_agents()}
+
+
+def test_conversational_runtime_does_not_use_retired_assistants_api() -> None:
+    module = REPO / "MSTeamsNotification.Module"
+    offenders = [
+        str(path.relative_to(REPO))
+        for path in module.rglob("*.cs")
+        if "/bin/" not in path.as_posix()
+        and "/obj/" not in path.as_posix()
+        and "/openai/threads" in path.read_text(encoding="utf-8", errors="ignore")
+    ]
+    assert (
+        not offenders
+    ), f"Assistants API (retired, HTTP 410) still called from: {offenders}"

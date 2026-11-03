@@ -9,6 +9,7 @@ on:
       - 'KoreNet.Common/**'
       - 'Fabric.Data/**'
       - 'RailSync.Contracts/**'
+      - 'src/KoreNet.AzureSql/Protos/**'
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
       - 'Directory.Packages.props'
@@ -80,6 +81,8 @@ jobs:
           cp -a KoreNet.Common "$CONTEXT/"
           cp -a Fabric.Data "$CONTEXT/"
           cp -a RailSync.Contracts "$CONTEXT/"
+          mkdir -p "$CONTEXT/src/KoreNet.AzureSql"
+          cp -a src/KoreNet.AzureSql/Protos "$CONTEXT/src/KoreNet.AzureSql/"
           cp config/fleet/kcm-upstream-sources.v1.json "$CONTEXT/config/fleet/"
           find "$CONTEXT" -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
           test -f "$CONTEXT/CardManagementPortal.Module/Dockerfile"
@@ -88,6 +91,7 @@ jobs:
           test -f "$CONTEXT/Fabric.Data/Fabric.Data.csproj"
           test -f "$CONTEXT/RailSync.Contracts/RailSync.Contracts.csproj"
           test -d "$CONTEXT/Fabric.Data/Protos"
+          test -f "$CONTEXT/src/KoreNet.AzureSql/Protos/korenet_data.proto"
           test -f "$CONTEXT/config/fleet/kcm-upstream-sources.v1.json"
           echo "KCM2_ACR_CONTEXT=$CONTEXT" >> "$GITHUB_ENV"
           du -sh "$CONTEXT"

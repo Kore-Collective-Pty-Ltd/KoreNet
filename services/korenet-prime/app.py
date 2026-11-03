@@ -56,6 +56,8 @@ from registry import AgentRegistry
 from rootcause import RootCauseAnalyzer, RootCauseError
 from trust import TrustError, get_engine
 
+import db
+
 VERSION = "1.2.0"
 SERVICE = "korenet-prime"
 
@@ -89,7 +91,9 @@ def _emit(
     """Authoritative event emission via the Event Fabric (never raises for
     cloud-sink errors; fails closed only on an invalid envelope)."""
     try:
-        _publisher.emit(event_type, correlation_id, payload, severity)
+        _publisher.emit(
+            event_type, correlation_id, payload, severity, causation_id=correlation_id
+        )
     except EventValidationError as exc:  # malformed envelope is a programming error
         _log.error(
             json.dumps(
@@ -110,7 +114,16 @@ def _cid(supplied: Optional[str]) -> str:
 
 
 # ---------------------------------------------------------------- backends
-_memory = MemoryFabric()
+try:
+    _memory = MemoryFabric()
+except (RuntimeError, ValueError, ImportError, OSError) as error:
+    _emit(
+        "korenet_prime.memory.startup_rejected",
+        "startup",
+        {"reasonType": type(error).__name__, "topic": "korenet-infrastructure-errors"},
+        severity="HIGH",
+    )
+    raise
 _registry = AgentRegistry()
 _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
@@ -127,7 +140,16 @@ _enterprise_search = EnterpriseSearch(
         GraphSearchSource(_graph),
     ]
 )
-_trust, _trust_ephemeral = get_engine()
+try:
+    _trust, _trust_ephemeral = get_engine()
+except TrustError as error:
+    _emit(
+        "korenet_prime.trust.startup_rejected",
+        "startup",
+        {"reasonType": type(error).__name__, "topic": "korenet-vault-errors"},
+        severity="HIGH",
+    )
+    raise
 if _trust_ephemeral:
     _emit(
         "korenet_prime.trust.ephemeral_keys",
@@ -140,10 +162,27 @@ if _trust_ephemeral:
         severity="MEDIUM",
     )
 
-# Fleet self-seed: pre-register the known fleet + seed healthy heartbeats so
-# Mission Control reflects the fleet on boot (observability only; no capability
-# granted). Disable with FLEET_SEED_ON_STARTUP=false. Live bus heartbeats
-# supersede these seeds once event ingestion is wired.
+# Registry durability: SqlServerBackend persists registrations across restarts;
+# InMemoryBackend silently loses them. Report the fallback rather than letting
+# the fleet look registered when its registry is empty.
+if _registry.backend() != "SqlServerBackend":
+    _emit(
+        "korenet_prime.registry.ephemeral",
+        "startup",
+        {
+            "reason": "agent registry is in-memory; registrations will be lost "
+            "on restart (SQL Server not configured or unreachable)",
+            "backend": _registry.backend(),
+            "topic": "korenet-infrastructure-errors",
+        },
+        severity="MEDIUM",
+    )
+
+# Fleet self-seed: pre-register the known fleet + seed 'unknown' heartbeat
+# markers so Mission Control reflects the fleet on boot (observability only; no
+# capability granted, no liveness asserted). Disable with
+# FLEET_SEED_ON_STARTUP=false. Live bus heartbeats supersede these markers once
+# event ingestion is wired.
 if os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false":
     try:
         _seeded = seed_fleet(_registry, _command_centre)
@@ -315,6 +354,67 @@ class CorrelationRequest(BaseModel):
 
 # ---------------------------------------------------------------- app
 app = FastAPI(title="KoreNet Prime — Agent OS", version=VERSION)
+_audit_heartbeat: Optional[asyncio.Task] = None
+
+
+@app.on_event("startup")
+async def start_audit_readiness():
+    global _audit_heartbeat
+    if os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").lower() != "true":
+        return
+
+    async def heartbeat():
+        while True:
+            await asyncio.to_thread(
+                _emit,
+                "korenet_prime.readiness.heartbeat",
+                str(uuid.uuid4()),
+                {"eventType": "korenet_prime.readiness.heartbeat"},
+            )
+            await asyncio.sleep(60)
+
+    _audit_heartbeat = asyncio.create_task(heartbeat())
+
+
+@app.on_event("shutdown")
+async def stop_audit_readiness():
+    if _audit_heartbeat is not None:
+        _audit_heartbeat.cancel()
+        try:
+            await _audit_heartbeat
+        except asyncio.CancelledError:
+            pass
+
+
+@app.get("/readyz")
+def production_readiness():
+    checks = {
+        "memoryDurable": all(
+            value != "InMemoryBackend" for value in _memory.backends().values()
+        ),
+        "memoryNotDegraded": not _memory.degraded(),
+        "registryDurable": _registry.backend() != "InMemoryBackend",
+        "trustConfigured": not _trust_ephemeral,
+        "serviceBusDeliveryConfirmed": _publisher.delivery_confirmed("servicebus"),
+    }
+    try:
+        checks["databaseReachable"] = db.readiness()
+    except Exception as error:
+        checks["databaseReachable"] = False
+        _emit(
+            "korenet_prime.readiness.database_failed",
+            str(uuid.uuid4()),
+            {
+                "reasonType": type(error).__name__,
+                "topic": "korenet-infrastructure-errors",
+            },
+            severity="HIGH",
+        )
+    ready = all(checks.values())
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"service": SERVICE, "ready": ready, "checks": checks},
+    )
 
 
 class ReadinessResponse(BaseModel):
@@ -371,6 +471,7 @@ def health() -> Dict[str, Any]:
         "memoryBackends": _memory.backends(),
         "memoryDegraded": _memory.degraded(),
         "registryBackend": _registry.backend(),
+        "registryPersistent": _registry.backend() == "SqlServerBackend",
         "registeredAgents": _registry.count(),
         "trust": "ephemeral-keys" if _trust_ephemeral else "configured-keys",
         "timestamp": datetime.now(timezone.utc).isoformat(),
