@@ -225,8 +225,21 @@ def test_bridge_patches_only_bind_existing_non_secret_application_settings():
             "Teams__ApprovalBridge__TenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
             "Teams__ApprovalBridge__Audience": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
             "Teams__ApprovalBridge__Scope": "ApprovalDecision.Execute",
+            "KORENET_ENTRA_AUDIENCE": (
+                "f6a77858-9d43-4d13-9978-722eefd7558f,"
+                "ec240c51-f030-4c33-8691-55d7a9dffb0b"
+            ),
+            "Teams__ApprovalBridge__ApexDecisionEndpoint": (
+                "http://apex-elite-console.default.svc.cluster.local:8080"
+                "/api/apex-elite/teams-cards/respond"
+            ),
+            "Teams__ApprovalBridge__GroupObjectIds__"
+            "5b6d99f2-64a9-42d9-9497-000c4323a331": "Treasury Exec Approvers",
+            "Teams__ApprovalBridge__GroupObjectIds__"
+            "2d629736-92ef-44af-be61-aaa9749f28f3": "Compliance Exec Approvers",
         },
     ]
+    assert not any("REPLACE_WITH" in name for s in settings for name in s)
 
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="Helm CLI is not installed")
