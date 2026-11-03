@@ -90,6 +90,11 @@ CREDITOR_BANK_ADDR  = (
 CREDITOR_ADDRESS    = "70 Kruger Street, President Park AH, Midrand, Gauteng 1685, ZA"
 CREDITOR_REG        = "2020/118214/07"
 
+# Correspondent / intermediary bank (serial MX103 route via Mashreq, Dubai)
+INTERMEDIARY_BIC    = "BOMLAEAD"
+INTERMEDIARY_BANK   = "Mashreqbank PSC"
+INTERMEDIARY_ADDR   = "Mashreqbank Global HQ, Al Ummiyati Street, Dubai, UAE"
+
 # Remittance / purpose
 REMITTANCE_INFO     = (
     f"ACQUISITION CONSIDERATION MODHUMOTI BANK PLC | REF:{AGREEMENT_REF} | "
@@ -327,6 +332,15 @@ def build_pacs008(cid: str, msg_id: str, end_to_end_id: str) -> dict:
                             }
                         }
                     },
+                    # Intermediary agent — serial MX103 routed via Mashreq
+                    # (BOMLAEAD) as correspondent for the USD leg.
+                    "IntrmyAgt1": {
+                        "FinInstnId": {
+                            "BICFI":    INTERMEDIARY_BIC,
+                            "Nm":       INTERMEDIARY_BANK,
+                            "PstlAdr": {"AdrLine": INTERMEDIARY_ADDR}
+                        }
+                    },
                     "CdtrAgt": {
                         "FinInstnId": {
                             "BICFI":    CREDITOR_BIC,
@@ -476,14 +490,26 @@ async def gate_balance(cid: str):
     log(cid, "INFO", "Gate 4: Balance verification — Barclays escrow account")
     try:
         async with aiohttp.ClientSession() as session:
+            # The legacy /api/v1/accounts/{id}/balance route was removed by the
+            # BankBridge fabrication-fixes rollout; the real resolver lives at
+            # /api/v1/bankbridge/accounts/{id}/details (LICK-authenticated).
+            headers = _payment_headers(cid, {"accountNumber": DEBTOR_ACCOUNT})
             async with session.get(
-                f"{KORENET_API_URL}/api/v1/accounts/{DEBTOR_ACCOUNT}/balance",
-                headers={"x-correlation-id": cid},
+                f"{KORENET_API_URL}/api/v1/bankbridge/accounts/{DEBTOR_ACCOUNT}/details",
+                headers=headers,
                 timeout=aiohttp.ClientTimeout(total=15)
             ) as resp:
                 if resp.status != 200:
                     raise RuntimeError(f"Balance API HTTP {resp.status}")
                 body = await resp.json()
+                # The resolver returns a fallback account for unknown ids;
+                # only a resolution of the escrow id itself is real evidence.
+                if str(body.get("accountNumber", "")) != DEBTOR_ACCOUNT:
+                    raise RuntimeError(
+                        f"Escrow {DEBTOR_ACCOUNT} unresolved by BankBridge "
+                        f"(resolved {body.get('accountNumber')!r} "
+                        f"{body.get('accountName')!r})"
+                    )
                 available = Decimal(str(body.get("availableBalance", "0")))
                 currency  = body.get("currency", "")
                 log(cid, "INFO", f"Gate 4: available={available} {currency}")
@@ -557,6 +583,20 @@ async def dispatch_swift_mx(cid: str, pacs008: dict, lick_sig: str):
         "amount":           float(AMOUNT),
         "currency":         CURRENCY,
         "uetr":             _uetr,
+        # Real-rail staging: complete payment instruction so dispatch_payment()
+        # builds a valid PaymentRequest (RailDispatcher fail-closed on missing).
+        "senderName":       DEBTOR_NAME,
+        "senderAccount":    DEBTOR_ACCOUNT,
+        "senderBic":        DEBTOR_BIC,
+        "senderBank":       "Barclays operational escrow",
+        "beneficiaryName":  CREDITOR_NAME,
+        "beneficiaryAccount": CREDITOR_ACCOUNT,
+        "beneficiaryBic":   CREDITOR_BIC,
+        "beneficiaryBank":  "Modhumoti Bank PLC, Offshore Banking Unit",
+        "debtorBic":        DEBTOR_BIC,
+        "intermediaryBic":  INTERMEDIARY_BIC,
+        "intermediaryName": INTERMEDIARY_BANK,
+        "intermediaryBank": INTERMEDIARY_BANK,
         "pacs008":          pacs008,
     }
     _ts = str(int(datetime.now(timezone.utc).timestamp()))

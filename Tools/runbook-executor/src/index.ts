@@ -202,7 +202,13 @@ import { CARD_MANAGER_GRAPH_REPAIR_RUNBOOK_ID, dispatchCardManagerGraphRepairRun
 import { KORS_PREREQUISITE_REPAIR_RUNBOOK_ID, dispatchKorsPrerequisiteRepairRunbook } from './korsPrerequisiteRepairRunbook';
 import { KORS_ROUTING_REPAIR_RUNBOOK_ID, dispatchKorsRoutingRepairRunbook } from './korsRoutingRepairRunbook';
 import { ARGO_RECONCILIATION_RUNBOOK_ID, dispatchArgoReconciliationRunbook } from './argoReconciliationRunbook';
-import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
+import {
+  CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID,
+  SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID,
+  SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID,
+  SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID,
+  dispatchClusterWorkloadRepairRunbook,
+} from './clusterWorkloadRepairRunbook';
 import { FNB_WORKER_ROLLOUT_ID, dispatchFnbWorkerRollout } from './fnbWorkerRolloutRunbook';
 import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, apiRedisKube, readCanonicalRedis, verifyCanonicalRedis, verifyPublicRedisHealth } from './apiRedisAliasRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
@@ -241,7 +247,7 @@ import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
-import { dispatchNcdSidecarRepairRunbook, NCD_SIDECAR_REPAIR_RUNBOOK_ID } from './ncdSidecarRepairRunbook';
+import { dispatchNcdSidecarRepairRunbook, dispatchSaFnbSidecarRemovalRunbook, NCD_SIDECAR_REPAIR_RUNBOOK_ID, SA_FNB_SIDECAR_REMOVAL_RUNBOOK_ID } from './ncdSidecarRepairRunbook';
 import { dispatchKoreopsReadonlyRunbook, KOREOPS_READONLY_RUNBOOK_ID } from './koreopsReadonlyRunbook';
 import { dispatchKoreopsCredentialRunbook, KOREOPS_CREDENTIAL_RUNBOOK_ID } from './koreopsCredentialRunbook';
 import {
@@ -4099,6 +4105,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Fixed to akskoreneet/default/ncd-portal sidecar african-ai-sidecar. Server dry-run by default; changes only command, args and readinessProbe to bind 8090. UID/resourceVersion guarded apply and recovery, exact application image baseline, two ready updated replicas. No environment, image, replica, financial or authentication changes. All executor approval, PNR, audit and Teams gates remain mandatory.',
   },
   {
+    runbookId: SA_FNB_SIDECAR_REMOVAL_RUNBOOK_ID,
+    title: 'FNB Agent Node Unauthorized Sidecar Removal',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_FNB_SIDECAR_REMOVAL', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-sidecar-removal',
+    requiredParams: ['tenantId', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SA-FNB-SIDECAR-REMOVAL-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/ncdSidecarRepairRunbook.ts container-removal variant. Fixed to aks-korenet-banks-southafricanorth/korenet deployment fnb-agent-node; removes exactly one unauthorized bank-agent-node container (baseline image bank-agent-node:1.2.0-bankidfilter) via UID/resourceVersion/name-tested JSON patch. Server dry-run by default; signed UID/resourceVersion/spec-hash baseline and GitOps/termination rejection required; fnb-agent-node container preserved byte-for-byte; template-equality rollback re-inserts the removed container. No image, env, replica, volume, Secret or financial changes. All executor approval, PNR, audit and Teams gates remain mandatory.',
+  },
+  {
     runbookId: NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
     title: 'NCD Portal StatefulSet Rollout',
     registered: true,
@@ -4875,6 +4901,66 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Fixed South Africa deployments only; existing resource references and immutable images. Resource-version guarded apply and rollback; no payment, replay, scaling, Secret-value read or resource creation.',
+  },
+  {
+    runbookId: SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID,
+    title: 'SA Banking Module Canonical Image Restore',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_BANKING_MODULE_IMAGE_RESTORE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['tenantId', 'target', 'container', 'image', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SA-BANKING-MODULE-IMAGE-RESTORE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/clusterWorkloadRepairRunbook.ts fixed target sa-banking-module (aks-korenet-banks-southafricanorth/default/banking-module). Dry-run by default; signed UID/resourceVersion/spec-hash baseline and GitOps/termination rejection required; image must be the digest-pinned canonical reference. Resource-version guarded apply, post-repair health verification and template-equality rollback; no payment, replay, scaling, Secret-value read or resource creation.',
+  },
+  {
+    runbookId: SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID,
+    title: 'SA Wave-1 Image Restore (lickcli, cryptohostservice-module, microsoftfabric-integration)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_IMAGE_RESTORE_WAVE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['tenantId', 'target', 'container', 'image', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SA-IMAGE-RESTORE-WAVE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/clusterWorkloadRepairRunbook.ts fixed targets sa-lickcli, sa-cryptohostservice-module and sa-microsoftfabric-integration in aks-korenet-banks-southafricanorth/korenet; one named target per invocation. Dry-run by default; signed UID/resourceVersion/spec-hash baseline and GitOps/termination rejection required; image must be a digest-pinned korenetsacr reference. Resource-version guarded apply, post-repair health verification and template-equality rollback; no payment, replay, scaling, Secret-value read or resource creation.',
+  },
+  {
+    runbookId: SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID,
+    title: 'Cryptohost korenetsacr-secret Reference Restore',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_CRYPTOHOST_IMAGEPULLSECRET', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['tenantId', 'target', 'container', 'imagePullSecrets', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'image'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SA-CRYPTOHOST-IMAGEPULLSECRET-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/clusterWorkloadRepairRunbook.ts fixed target sa-cryptohost (aks-korenet-banks-southafricanorth/korenet/korenet-umbrella-cryptohost). Diagnostic-first: verifies korenetsacr-secret exists carrying .dockerconfigjson/.dockercfg (key presence only, never values) and fails closed if absent; Secret material is never created, written, read back or logged. Dry-run by default; signed UID/resourceVersion/spec-hash baseline and GitOps/termination rejection required; imagePullSecrets reference-only patch with template-equality rollback.',
   },
   {
     runbookId: KORS_ROUTING_REPAIR_RUNBOOK_ID,
@@ -10860,6 +10946,19 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${NCD_SIDECAR_REPAIR_RUNBOOK_ID} failed: ${dispatched.stderrTail}`);
       }
+    } else if (runbookId === SA_FNB_SIDECAR_REMOVAL_RUNBOOK_ID) {
+      const dispatched = dispatchSaFnbSidecarRemovalRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${SA_FNB_SIDECAR_REMOVAL_RUNBOOK_ID} failed: ${dispatched.stderrTail}`);
+      }
     } else if (runbookId === NCD_PORTAL_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchNcdPortalRolloutRunbook(corrId, runbookId, parameters);
       result = {
@@ -11425,7 +11524,12 @@ function createMcpServer(): McpServer {
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
         runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
       if (dispatched.status !== 'COMPLETED') throw new Error(`[RUNBOOK] ${runbookId}: ${dispatched.stderrTail}`);
-    } else if (runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID) {
+    } else if (
+      runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID ||
+      runbookId === SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID ||
+      runbookId === SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID ||
+      runbookId === SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID
+    ) {
       const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
         status: dispatched.status,

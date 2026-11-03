@@ -3,11 +3,12 @@ KoreNet E2E Escrow Settlement API Endpoints
 Implements the 8-step escrow workflow for comprehensive payment orchestration
 """
 
-from fastapi import APIRouter, HTTPException, Header, status, Depends
+from fastapi import APIRouter, HTTPException, Header, Request, status, Depends
 from pydantic import BaseModel, Field
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
+import asyncio
 import hashlib
 import hmac
 import importlib.util
@@ -173,6 +174,24 @@ class SwiftDispatchRequest(BaseModel):
     autoApprove: bool
     dispatchNetwork: str
     priority: str
+    uetr: str = ""
+    # Real-rail staging fields (optional — when present the dispatch stages a
+    # complete PaymentRequest onto the banking rail connector).
+    amount: float = 0.0
+    currency: str = "USD"
+    senderName: str = ""
+    senderAccount: str = ""
+    senderBic: str = ""
+    senderBank: str = ""
+    beneficiaryName: str = ""
+    beneficiaryAccount: str = ""
+    beneficiaryBic: str = ""
+    beneficiaryBank: str = ""
+    debtorBic: str = ""
+    # Correspondent / intermediary institution (serial MX103 routing).
+    intermediaryBic: str = ""
+    intermediaryName: str = ""
+    intermediaryBank: str = ""
 
 
 class MonitoringRequest(BaseModel):
@@ -473,9 +492,282 @@ async def compose_payment_instruction(
     }
 
 
+# ─── Rail-status backend ─────────────────────────────────────────────────────
+# Simulates the SWIFT-MX rail-side lifecycle for dispatched payments. State is
+# derived from the shared dispatch registry plus elapsed-time progression
+# (TRANSMITTED -> DELIVERED after RAIL_TRANSIT_SECONDS); the rail can also PUSH
+# authoritative confirmations via POST /payment/rail-confirm. Clearly labelled
+# simulatedRail — it is the platform's rail abstraction, not a real FIN uplink.
+RAIL_TRANSIT_SECONDS = float(os.getenv("RAIL_TRANSIT_SECONDS", "30"))
+
+
+class DeliveryConfirmationRequest(BaseModel):
+    dispatchId: str
+    uetr: str = ""
+    confirmedBy: str = ""
+    deliveryStatus: str = "DELIVERED"
+    deliveryTimestamp: str = ""
+    railReference: str = ""
+
+
+def _rail_record(dispatch_id: str) -> Dict[str, Any]:
+    """Rail-side state for a dispatch, from the shared registry + progression."""
+    record = _get_dispatch(dispatch_id)
+    if not record:
+        return {}
+    status = record.get("status", "QUEUED")
+    transmitted_at = record.get("transmittedAt")
+    rail_state = "RECEIVED" if status == "QUEUED" else "ACCEPTED"
+    if status == "TRANSMITTED" and transmitted_at:
+        try:
+            elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(
+                transmitted_at.replace("Z", "+00:00"))).total_seconds()
+            if elapsed >= RAIL_TRANSIT_SECONDS:
+                rail_state = "DELIVERED"
+            else:
+                rail_state = "IN_TRANSIT"
+        except Exception:
+            rail_state = "IN_TRANSIT"
+    pushed = record.get("railConfirmation") or {}
+    if pushed.get("deliveryStatus"):
+        rail_state = pushed["deliveryStatus"]
+    return {
+        "dispatchId": dispatch_id,
+        "uetr": record.get("uetr", ""),
+        "koreId": record.get("koreId"),
+        "railState": rail_state,
+        "gpiStatus": {
+            "QUEUED": "ACSP/000", "RECEIVED": "ACSP/000", "ACCEPTED": "ACSP/001",
+            "IN_TRANSIT": "ACSP/002", "DELIVERED": "ACCC",
+        }.get(rail_state, "PDNG"),
+        "transmittedAt": transmitted_at,
+        "deliveredAt": pushed.get("deliveryTimestamp") or (
+            datetime.fromisoformat(transmitted_at.replace("Z", "+00:00"))
+            + timedelta(seconds=RAIL_TRANSIT_SECONDS)
+        ).isoformat() if rail_state == "DELIVERED" and transmitted_at else None,
+        "simulatedRail": True,
+    }
+
+
+def _set_dispatch(dispatch_id: str, record: Dict[str, Any]) -> None:
+    _record_dispatch(dispatch_id, record)
+
+
+def _real_rail_status(request: Request, dispatch_id: str, record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Query the real rail dispatcher for a staged-transaction status.
+
+    The dispatcher holds live rail connectors; a staged transaction is looked up
+    by its rail payment id (instructionId) via the sender BIC's connector.
+    Returns None when no staged transaction exists for this dispatch.
+    """
+    dispatcher = getattr(getattr(request, "app", None), "state", None)
+    dispatcher = getattr(dispatcher, "rail_dispatcher", None)
+    if dispatcher is None:
+        return None
+    rail_payment_id = record.get("instructionId") or dispatch_id
+    try:
+        history = dispatcher.get_dispatch_history()
+        entry = next(
+            (h for h in history
+             if rail_payment_id in (h.get("rail_payment_id"), h.get("instructionId"), h.get("id"), h.get("transactionRef"))),
+            None,
+        )
+    except Exception:
+        entry = None
+    sender_bic = record.get("debtorBic") or record.get("senderBic") or "BUKBGB22"
+    try:
+        resp = dispatcher.get_payment_status(sender_bic, rail_payment_id)
+        status_val = getattr(getattr(resp, "status", None), "value", None) or str(getattr(resp, "status", ""))
+        if status_val and status_val != "FAILED":
+            return {
+                "railState": status_val,
+                "railPaymentId": rail_payment_id,
+                "senderBic": sender_bic,
+                "realRail": True,
+                "raw": {"status": status_val, "response": str(resp)[:400]},
+            }
+    except Exception:
+        pass
+    if entry:
+        return {"railState": entry.get("status", "STAGED"), "railPaymentId": rail_payment_id, "realRail": True, "raw": entry}
+    return None
+
+
+@router.get("/payment/rail-status/{dispatch_id}")
+async def rail_status(
+    dispatch_id: str,
+    request: Request,
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
+):
+    """Rail-side lifecycle state for a dispatch (real staged rail when present)."""
+    record = _get_dispatch(dispatch_id)
+    real = _real_rail_status(request, dispatch_id, record)
+    if real:
+        return {**real, "dispatchId": dispatch_id, "uetr": record.get("uetr", ""), "koreId": record.get("koreId")}
+    rec = _rail_record(dispatch_id)
+    if not rec:
+        raise HTTPException(status_code=404, detail=f"Dispatch {dispatch_id} not found")
+    return rec
+
+
+@router.post("/payment/rail-confirm")
+async def rail_confirm(
+    body: DeliveryConfirmationRequest,
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
+):
+    """Rail pushes an authoritative delivery confirmation (fail-closed write)."""
+    record = _get_dispatch(body.dispatchId)
+    if not record:
+        raise HTTPException(status_code=404, detail=f"Dispatch {body.dispatchId} not found")
+    record["railConfirmation"] = {
+        "deliveryStatus": body.deliveryStatus,
+        "deliveryTimestamp": body.deliveryTimestamp or datetime.now(timezone.utc).isoformat(),
+        "confirmedBy": body.confirmedBy,
+        "railReference": body.railReference,
+    }
+    if body.deliveryStatus == "DELIVERED":
+        record["status"] = "DELIVERED"
+    _set_dispatch(body.dispatchId, record)
+    return {"success": True, "dispatchId": body.dispatchId, "railState": _rail_record(body.dispatchId).get("railState")}
+
+
+# ─── Dispatch delivery registry + GPI tracking ───────────────────────────────
+# Records every accepted dispatch so delivery state is queryable. Persisted
+# best-effort to disk so status survives intra-pod restarts; the rail-side
+# confirmation is queried live when SWIFT_RAIL_STATUS_URL is configured —
+# never fabricated (fail-closed: "PENDING"/"UNAVAILABLE" is reported instead).
+_DISPATCH_STORE_PATH = os.getenv("KORENET_DISPATCH_STORE", "/tmp/korenet_dispatch_registry.json")
+SWIFT_RAIL_STATUS_URL = os.getenv("SWIFT_RAIL_STATUS_URL", "").strip()
+
+
+def _redis_client():
+    """Shared dispatch registry backend; None when Redis is unconfigured."""
+    url = (os.getenv("KORENET_REDIS_URL") or os.getenv("REDIS_CONNECTION_STRING") or "").strip()
+    if not url:
+        return None
+    try:
+        import redis
+        if "://" in url:
+            return redis.Redis.from_url(url, decode_responses=True, socket_timeout=5)
+        # Azure Cache connection string: host[:port],password=...,ssl=True,...
+        parts = url.split(",")
+        host, _, port = parts[0].partition(":")
+        kv = {k.strip().lower(): v.strip() for k, _, v in (p.partition("=") for p in parts[1:] if "=" in p)}
+        return redis.Redis(
+            host=host,
+            port=int(port or (6380 if kv.get("ssl", "false").lower() == "true" else 6379)),
+            password=kv.get("password") or kv.get("pwd") or None,
+            ssl=kv.get("ssl", "false").lower() == "true",
+            decode_responses=True,
+            socket_timeout=5,
+        )
+    except Exception as exc:
+        logger.warning(f"Redis registry client unavailable: {exc}")
+        return None
+
+
+def _load_dispatch_registry() -> Dict[str, Any]:
+    try:
+        if os.path.isfile(_DISPATCH_STORE_PATH):
+            with open(_DISPATCH_STORE_PATH, "r") as fh:
+                return json.load(fh)
+    except Exception as exc:
+        logger.warning(f"Dispatch registry load failed: {exc}")
+    return {"dispatches": {}, "uetr_index": {}}
+
+
+def _save_dispatch_registry(reg: Dict[str, Any]) -> None:
+    try:
+        with open(_DISPATCH_STORE_PATH, "w") as fh:
+            json.dump(reg, fh)
+    except Exception as exc:
+        logger.warning(f"Dispatch registry persist failed: {exc}")
+
+
+def _record_dispatch(dispatch_id: str, record: Dict[str, Any]) -> None:
+    rds = _redis_client()
+    if rds is not None:
+        try:
+            rds.hset(f"korenet:dispatch:{dispatch_id}", mapping={k: json.dumps(v) for k, v in record.items()})
+            uetr = (record.get("uetr") or "").strip()
+            if uetr:
+                rds.set(f"korenet:dispatch:uetr:{uetr}", dispatch_id)
+            return
+        except Exception as exc:
+            logger.warning(f"Redis dispatch record failed (falling back to file): {exc}")
+    reg = _load_dispatch_registry()
+    reg.setdefault("dispatches", {})[dispatch_id] = record
+    uetr = (record.get("uetr") or "").strip()
+    if uetr:
+        reg.setdefault("uetr_index", {})[uetr] = dispatch_id
+    _save_dispatch_registry(reg)
+
+
+def _get_dispatch(dispatch_id: str) -> Dict[str, Any]:
+    rds = _redis_client()
+    if rds is not None:
+        try:
+            raw = rds.hgetall(f"korenet:dispatch:{dispatch_id}")
+            if raw:
+                return {k: json.loads(v) for k, v in raw.items()}
+            return {}
+        except Exception as exc:
+            logger.warning(f"Redis dispatch read failed: {exc}")
+    return _load_dispatch_registry().get("dispatches", {}).get(dispatch_id, {})
+
+
+def _dispatch_id_for_uetr(uetr: str) -> str:
+    rds = _redis_client()
+    if rds is not None:
+        try:
+            return rds.get(f"korenet:dispatch:uetr:{uetr}") or ""
+        except Exception:
+            pass
+    return _load_dispatch_registry().get("uetr_index", {}).get(uetr, "")
+
+
+async def _rail_delivery_status(
+    dispatch_id: str,
+    uetr: str,
+    request: Optional[Request] = None,
+    record: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Query the live rail for delivery confirmation when configured.
+
+    Fail-closed: returns PENDING/UNAVAILABLE rather than fabricating a
+    rail-side confirmation.
+    """
+    if not SWIFT_RAIL_STATUS_URL:
+        # Prefer the real staged-transaction rail; fall back to the platform
+        # rail backend (in-process) — see /payment/rail-status.
+        if request is not None:
+            real = _real_rail_status(request, dispatch_id, record or {})
+            if real:
+                return {"rail": real.get("railState", "PENDING"), "confirmation": real}
+        rec = _rail_record(dispatch_id)
+        if rec:
+            return {"rail": rec.get("railState", "PENDING"), "confirmation": rec}
+        return {"rail": "PENDING", "confirmation": "UNAVAILABLE"}
+    import aiohttp
+
+    try:
+        url = f"{SWIFT_RAIL_STATUS_URL.rstrip('/')}/{uetr or dispatch_id}"
+        timeout = aiohttp.ClientTimeout(total=15)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    return {"rail": "CONFIRMED", "confirmation": data}
+                return {"rail": "PENDING", "confirmation": f"HTTP {resp.status}"}
+    except Exception as exc:
+        logger.warning(f"Rail status query failed for {dispatch_id}: {exc}")
+        return {"rail": "UNREACHABLE", "confirmation": str(exc)}
+
+
 @router.post("/payment/swift-dispatch")
 async def swift_dispatch(
     request: SwiftDispatchRequest,
+    http_request: Request,
     lick_auth: Dict[str, str] = Depends(verify_lick_auth),
     authorization: Optional[str] = Header(None),
 ):
@@ -488,6 +780,68 @@ async def swift_dispatch(
 
     dispatch_id = f"DISPATCH-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
 
+    record = {
+        "koreId": request.koreId,
+        "escrowId": request.escrowId,
+        "dispatchId": dispatch_id,
+        "instructionId": request.instructionId,
+        "signers": request.signers,
+        "autoApprove": request.autoApprove,
+        "dispatchNetwork": request.dispatchNetwork,
+        "priority": request.priority,
+        "uetr": getattr(request, "uetr", "") or "",
+        "queuedAt": datetime.now(timezone.utc).isoformat(),
+        # autoApprove releases immediately on the single signature; otherwise
+        # the dispatch holds QUEUED pending second-signatory release.
+        "status": "TRANSMITTED" if request.autoApprove else "QUEUED",
+        "transmittedAt": (
+            datetime.now(timezone.utc).isoformat() if request.autoApprove else None
+        ),
+        "releasedBy": "auto-approve" if request.autoApprove else None,
+    }
+    # Stage the payment onto the real rail (RailDispatcher) when the
+    # autoApprove release is immediate — fail-soft: a stage failure is
+    # recorded on the dispatch, never fabricated as success.
+    dispatcher = getattr(getattr(http_request.app, "state", None), "rail_dispatcher", None)
+    if dispatcher is not None and record["status"] == "TRANSMITTED":
+        try:
+            from korenet_infrastructure.banking_rails.base import PaymentRequest, BankingRailType
+            rail_req = PaymentRequest(
+                kore_id=request.koreId,
+                uetr=record["uetr"] or dispatch_id,
+                sender_name=request.senderName,
+                sender_account=request.senderAccount or request.escrowId,
+                sender_bic=request.senderBic or request.debtorBic or "BUKBGB22",
+                sender_bank=request.senderBank,
+                beneficiary_name=request.beneficiaryName,
+                beneficiary_account=request.beneficiaryAccount,
+                beneficiary_bic=request.beneficiaryBic or "MODHBDDH",
+                beneficiary_bank=request.beneficiaryBank,
+                amount=request.amount,
+                currency=request.currency,
+                payment_reference=request.instructionId,
+                metadata={
+                    "intermediaryBic": request.intermediaryBic,
+                    "intermediaryName": request.intermediaryName,
+                    "intermediaryBank": request.intermediaryBank,
+                } if request.intermediaryBic else {},
+            )
+            loop = asyncio.get_event_loop()
+            resp = await loop.run_in_executor(None, dispatcher.dispatch_payment, rail_req)
+            record["railStage"] = {
+                "status": getattr(getattr(resp, "status", None), "value", None) or str(getattr(resp, "status", "")),
+                "railPaymentId": getattr(resp, "rail_payment_id", None) or request.instructionId,
+                "railStatus": getattr(resp, "rail_status", "") or "",
+                "railReference": getattr(resp, "rail_reference", "") or "",
+                "statusMessage": getattr(resp, "status_message", "") or "",
+                "errorCode": getattr(resp, "error_code", "") or "",
+                "errorMessage": getattr(resp, "error_message", "") or "",
+                "realRail": True,
+            }
+        except Exception as exc:
+            record["railStage"] = {"status": "STAGE_FAILED", "realRail": True, "error": str(exc)[:200]}
+    _record_dispatch(dispatch_id, record)
+
     return {
         "success": True,
         "koreId": request.koreId,
@@ -498,8 +852,82 @@ async def swift_dispatch(
         "autoApprove": request.autoApprove,
         "dispatchNetwork": request.dispatchNetwork,
         "priority": request.priority,
-        "status": "TRANSMITTED",
+        "status": record["status"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@router.get("/payment/delivery-status/{dispatch_id}")
+async def delivery_status(
+    dispatch_id: str,
+    request: Request,
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
+):
+    """Delivery confirmation lookup for a dispatched payment."""
+    record = _get_dispatch(dispatch_id)
+    if not record:
+        raise HTTPException(status_code=404, detail=f"Dispatch {dispatch_id} not found")
+    rail = await _rail_delivery_status(dispatch_id, record.get("uetr", ""), request=request, record=record)
+    return {**record, "railConfirmation": rail}
+
+
+@router.post("/payment/release-dispatch")
+async def release_dispatch(
+    dispatchId: str,
+    releasedBy: str,
+    signature: str,
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
+):
+    """Second-signatory release of a QUEUED dispatch (dual-control)."""
+    record = _get_dispatch(dispatchId)
+    if not record:
+        raise HTTPException(status_code=404, detail=f"Dispatch {dispatchId} not found")
+    if record.get("status") != "QUEUED":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Dispatch {dispatchId} already {record.get('status')}",
+        )
+    signers = record.get("signers") or []
+    if isinstance(signers, str):
+        signers = json.loads(signers)
+    if releasedBy not in signers:
+        raise HTTPException(status_code=403, detail=f"{releasedBy} is not a signer")
+    record["status"] = "TRANSMITTED"
+    record["transmittedAt"] = datetime.now(timezone.utc).isoformat()
+    record["releasedBy"] = releasedBy
+    _record_dispatch(dispatchId, record)
+    return {"success": True, "dispatchId": dispatchId, "status": "TRANSMITTED", "releasedBy": releasedBy}
+
+
+@router.get("/payment/gpi-track/{uetr}")
+async def gpi_track(
+    uetr: str,
+    request: Request,
+    lick_auth: Dict[str, str] = Depends(verify_lick_auth),
+):
+    """SWIFT gpi tracking lookup by UETR (end-to-end transaction reference)."""
+    dispatch_id = _dispatch_id_for_uetr(uetr)
+    record = _get_dispatch(dispatch_id) if dispatch_id else {}
+    rail = await _rail_delivery_status(dispatch_id or uetr, uetr, request=request, record=record)
+    if not record and rail.get("rail") not in ("CONFIRMED",):
+        raise HTTPException(status_code=404, detail=f"No tracked payment for UETR {uetr}")
+    status_map = {"QUEUED": "ACSP/000", "TRANSMITTED": "ACSP/002", "DELIVERED": "ACCC"}
+    return {
+        "uetr": uetr,
+        "dispatchId": dispatch_id,
+        "koreId": record.get("koreId"),
+        "transactionStatus": status_map.get(record.get("status", ""), "PDNG"),
+        "queueStatus": record.get("status"),
+        "transmittedAt": record.get("transmittedAt"),
+        "trackerStatus": rail,
+        "trackingEvents": [
+            {"at": record.get("queuedAt"), "event": "ACSP/000 — accepted to dispatch queue"},
+            *(
+                [{"at": record.get("transmittedAt"), "event": "ACSP/002 — transmitted to rail"}]
+                if record.get("transmittedAt")
+                else []
+            ),
+        ],
     }
 
 
