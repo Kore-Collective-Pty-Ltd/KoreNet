@@ -72,6 +72,32 @@ FINANCIAL_CAPS = {
 REQUIRED_FINANCIAL_CAPS = {"paymentInitiation", "ledgerWrite", "vaultWrite"}
 AUTHORITIES = {"BANK", "INTERNAL", "OPERATOR", "PUBLIC_PROBE"}
 BANK_ONLY_KINDS = {"SETTLEMENT_FINALITY", "INSTITUTION_AGREEMENT", "BANK_STATEMENT"}
+_ATTESTED = frozenset({"INTERNAL", "OPERATOR", "BANK"})
+EVIDENCE_AUTHORITIES = {
+    "HTTP_PROBE": frozenset({"PUBLIC_PROBE"}),
+    "CONNECTOR_PROBE": frozenset({"INTERNAL"}),
+    "BANK_STATEMENT": frozenset({"BANK"}),
+    "INSTITUTION_AGREEMENT": frozenset({"BANK"}),
+    "SETTLEMENT_FINALITY": frozenset({"BANK"}),
+    "BALANCE_ASSERTION": frozenset({"INTERNAL"}),
+    "ENROLLMENT": _ATTESTED,
+    "CREDENTIAL_VALIDATION": _ATTESTED,
+    "BIDIRECTIONAL_CONNECTIVITY": _ATTESTED,
+    "TRUST_RELATIONSHIP": _ATTESTED,
+    "FEDERATION_HANDSHAKE": _ATTESTED,
+    "SERVICE_INTEGRATION": _ATTESTED,
+    "DATA_CONTRACT": _ATTESTED,
+    "EVENT_DELIVERY": _ATTESTED,
+    "AI_CAPABILITY": frozenset({"INTERNAL", "OPERATOR"}),
+    "MEMORY_AUTHORIZATION": frozenset({"OPERATOR"}),
+    "AUDIT_TRAIL": _ATTESTED,
+    "OBSERVABILITY": _ATTESTED,
+    "FAILOVER_TEST": _ATTESTED,
+    "GOVERNANCE_APPROVAL": frozenset({"OPERATOR"}),
+    "PRODUCTION_ACCEPTANCE": frozenset({"OPERATOR", "BANK"}),
+}
+PROBE_KINDS = {"HTTP_PROBE", "CONNECTOR_PROBE"}
+PROBE_RESULTS = {"OK", "FAILED"}
 REQUIRED = (
     "id",
     "displayName",
@@ -180,6 +206,13 @@ def validate(registry: dict, root: Path = ROOT) -> list[str]:
                 err(f"evidence {kind} has invalid authority {authority!r}")
             if kind in BANK_ONLY_KINDS and authority != "BANK":
                 err(f"evidence kind {kind} must be bank-authored (rule XX.4)")
+            allowed = EVIDENCE_AUTHORITIES.get(kind)
+            if allowed is None:
+                err(f"unknown evidence kind {kind!r}")
+            elif authority in AUTHORITIES and authority not in allowed:
+                err(f"evidence {kind} cannot be established by {authority} authority")
+            if kind in PROBE_KINDS and ev.get("result") not in PROBE_RESULTS:
+                err(f"evidence {kind} needs result OK or FAILED")
             if not ev.get("ref"):
                 err(f"evidence {kind} needs a ref")
         bank_kinds = {
@@ -193,8 +226,11 @@ def validate(registry: dict, root: Path = ROOT) -> list[str]:
             err(
                 "BANK_EVIDENCE_PARTIAL requires at least one bank-authored evidence item"
             )
-        if status == "LIVE_HTTP" and not evidence:
-            err("LIVE_HTTP requires probe evidence")
+        if status == "LIVE_HTTP" and not any(
+            ev.get("kind") == "HTTP_PROBE" and ev.get("result") == "OK"
+            for ev in evidence
+        ):
+            err("LIVE_HTTP requires a successful HTTP_PROBE")
 
         if status in BLOCKED_STATUSES:
             blockers = node.get("blockers") or []

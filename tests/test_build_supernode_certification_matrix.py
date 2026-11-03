@@ -62,29 +62,75 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(cells["AI"], gen.NOT_EVIDENCED)
         self.assertEqual(cells["Networking"], gen.PARTIAL)
 
-    def test_full_evidence_certifies(self):
-        node = _node(REGISTRY, "SN-CORE-KOREID")
-        kinds = [
-            "ENROLLMENT",
-            "CREDENTIAL_VALIDATION",
-            "BIDIRECTIONAL_CONNECTIVITY",
-            "TRUST_RELATIONSHIP",
-            "SERVICE_INTEGRATION",
-            "DATA_CONTRACT",
-            "EVENT_DELIVERY",
-            "AUDIT_TRAIL",
-            "OBSERVABILITY",
-            "FAILOVER_TEST",
-            "GOVERNANCE_APPROVAL",
+    FULL_KINDS = (
+        "ENROLLMENT",
+        "CREDENTIAL_VALIDATION",
+        "BIDIRECTIONAL_CONNECTIVITY",
+        "TRUST_RELATIONSHIP",
+        "SERVICE_INTEGRATION",
+        "DATA_CONTRACT",
+        "EVENT_DELIVERY",
+        "AUDIT_TRAIL",
+        "OBSERVABILITY",
+        "FAILOVER_TEST",
+    )
+
+    def _fully_evidenced(self, node_id="SN-CORE-KOREID", authority="INTERNAL"):
+        node = _node(REGISTRY, node_id)
+        node["evidence"] += [
+            {"kind": k, "authority": authority, "ref": k} for k in self.FULL_KINDS
         ]
         node["evidence"] += [
-            {"kind": k, "authority": "INTERNAL", "ref": k} for k in kinds
+            {"kind": "GOVERNANCE_APPROVAL", "authority": "OPERATOR", "ref": "owner"},
+            {"kind": "PRODUCTION_ACCEPTANCE", "authority": "OPERATOR", "ref": "ok"},
         ]
-        node["evidence"].append(
-            {"kind": "PRODUCTION_ACCEPTANCE", "authority": "OPERATOR", "ref": "signoff"}
-        )
-        cells = gen.evaluate(node)
+        return node
+
+    def test_full_evidence_certifies(self):
+        cells = gen.evaluate(self._fully_evidenced())
         self.assertEqual(cells["Omega"], gen.PASS, cells)
+
+    def test_wrong_authority_evidence_does_not_certify(self):
+        node = self._fully_evidenced(authority="PUBLIC_PROBE")
+        cells = gen.evaluate(node)
+        self.assertEqual(cells["Enrollment"], gen.NOT_EVIDENCED)
+        self.assertEqual(cells["Omega"], gen.FAIL)
+        reg = copy.deepcopy(REGISTRY)
+        reg["nodes"] = [n if n["id"] != node["id"] else node for n in reg["nodes"]]
+        with self.assertRaises(ValueError):
+            gen.build(reg)
+
+    def test_internal_governance_approval_not_enough(self):
+        node = self._fully_evidenced()
+        for ev in node["evidence"]:
+            if ev["kind"] == "GOVERNANCE_APPROVAL":
+                ev["authority"] = "INTERNAL"
+        self.assertEqual(gen.evaluate(node)["Governance"], gen.NOT_EVIDENCED)
+
+    def test_blocked_node_cannot_certify_with_full_evidence(self):
+        node = self._fully_evidenced()
+        node["blockers"] = [{"owner": "Bank", "requirement": "API subscription"}]
+        self.assertEqual(gen.evaluate(node)["Omega"], gen.FAIL)
+        node = self._fully_evidenced()
+        node["status"] = "EXTERNALLY_BLOCKED"
+        self.assertEqual(gen.evaluate(node)["Omega"], gen.FAIL)
+
+    def test_failed_probe_is_not_evidence(self):
+        cells = gen.evaluate(_node(REGISTRY, "SN-AI-BENJII-MIRROR"))
+        self.assertEqual(cells["Observability"], gen.NOT_EVIDENCED)
+        node = _node(REGISTRY, "SN-CORE-KOREID")
+        node["status"] = "REPO_ONLY"
+        node["evidence"] = [
+            {
+                "kind": "HTTP_PROBE",
+                "authority": "PUBLIC_PROBE",
+                "result": "FAILED",
+                "ref": "400",
+            }
+        ]
+        cells = gen.evaluate(node)
+        self.assertEqual(cells["Discovery"], gen.PARTIAL)
+        self.assertEqual(cells["Networking"], gen.NOT_EVIDENCED)
 
     def test_internal_production_acceptance_not_enough(self):
         node = _node(REGISTRY, "SN-CORE-KOREID")
