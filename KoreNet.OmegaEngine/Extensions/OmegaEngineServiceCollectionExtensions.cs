@@ -107,6 +107,11 @@ public static class OmegaEngineServiceCollectionExtensions
         // never declares convergence on incomplete criteria.
         services.AddSingleton<EndState.OmegaOmegaEvaluator>();
 
+        // QUEST Hyperledger Quantum — spec-backed registry, diagnostics,
+        // declared-feed converter and sealed settlement-slip artifacts.
+        // Fail-closed on a missing/invalid spec; no fabricated registries.
+        services.AddSingleton<Services.QuestHyperledgerQuantumService>();
+
         return services;
     }
 }
