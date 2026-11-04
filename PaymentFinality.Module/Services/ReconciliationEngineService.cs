@@ -167,7 +167,7 @@ namespace PaymentFinality.Module.Services
             {
                 record.SettlementArtifactRef = payment.SettlementReference;
                 record.SettlementArtifactType = payment.SettlementArtifactType;
-                record.SettlementArtifactHash = payment.SettlementArtifactHash;
+                record.SettlementArtifactHash = payment.SettlementArtifactHash?.Length > 64 ? payment.SettlementArtifactHash[^64..] : payment.SettlementArtifactHash;
                 record.SettlementArtifactVerified = !string.IsNullOrEmpty(payment.SettlementArtifactHash);
             }
             else
