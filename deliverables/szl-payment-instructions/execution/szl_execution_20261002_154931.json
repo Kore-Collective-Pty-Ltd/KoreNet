@@ -1,0 +1,94 @@
+{
+  "correlation_id": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+  "executed_at": "20261002_154931",
+  "legs": [
+    {
+      "leg": 1,
+      "instruction_id": "INSTR-ESW-113D8D247FA6",
+      "payment_ref": "PAY-20261002-113D8D247FA6",
+      "kore_id": "KORE-TXN-10022631/73A4-3925",
+      "uetr": "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+      "mx_id": "MX202610021549312540627F",
+      "pacs008_id": "PACS00820261002ACE9D3B54015",
+      "txn_id": "TXN-SZL-INSTR-ESW-113D8D247FA6-20261002154931",
+      "amount": 2500000.0,
+      "currency": "SZL",
+      "beneficiary": "Mrs. Ndafudha F. Dlamini",
+      "correlation_id": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+      "steps": [
+        {
+          "step": "omnifinal",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "mx_dispatch",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "universal_settlement",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "post_settlement_monitoring",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      ],
+      "errors": [
+        "omnifinal: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "mx_dispatch: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "universal_settlement: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "monitoring: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      ],
+      "settled": false,
+      "success": false
+    },
+    {
+      "leg": 2,
+      "instruction_id": "INSTR-ESW-797A94675BF9",
+      "payment_ref": "PAY-20261002-797A94675BF9",
+      "kore_id": "KORE-TXN-10022633/EE51-8844",
+      "uetr": "1ec87c6e-bb98-55ff-a71d-e79dca389fa3",
+      "mx_id": "MX2026100215493374B8300E",
+      "pacs008_id": "PACS008202610028703078CDDC9",
+      "txn_id": "TXN-SZL-INSTR-ESW-797A94675BF9-20261002154933",
+      "amount": 4500000.0,
+      "currency": "SZL",
+      "beneficiary": "SIBUKO ACRES (PTY) LTD",
+      "correlation_id": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+      "steps": [
+        {
+          "step": "omnifinal",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "mx_dispatch",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "universal_settlement",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "post_settlement_monitoring",
+          "http": 401,
+          "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      ],
+      "errors": [
+        "omnifinal: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "mx_dispatch: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "universal_settlement: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "monitoring: HTTP 401 <html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      ],
+      "settled": false,
+      "success": false
+    }
+  ]
+}

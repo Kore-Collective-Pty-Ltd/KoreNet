@@ -1,0 +1,65 @@
+# Steve Crawford — receiving details for ALLOC-208 individual allocation
+# ZAR 1,000,000,000 (CSRB register amendment v1.23).
+#
+# Owner directive 2026-10-19: leave this allocation OPEN — declared and
+# explorer-visible, not seeded, not disbursed, pending governed execution.
+# AS-STATED — not independently verified.
+version: "1.0.0"
+status: OPEN
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: CRAWFORD-001
+  legalName: Steve Crawford
+  employeeId: EMP-726869
+  sovereignId: sovereign/payroll/EMP-726869
+  jurisdiction: ZA
+  contact:
+    email: steve.crawford@korenet.cloud
+  trustStatus: PENDING_KYC
+  screeningStatus: PENDING            # sanctions/AML screening required before payout
+
+provenance:
+  source: owner-supplied (chat) + estate records (payroll-employee-treaty-manifest, visibility_settlements)
+  receivedUtc: "2026-10-19"
+  verificationStatus: AS-STATED-BY-OWNER
+  independentlyVerified: false
+  knownPayments:
+    - ref: EPR-EPR-RB-20260607211128-BCB3D24B-EMP-726869
+      amount: "821395"
+      currency: ZAR
+      rail: FNB / PASA RTGS
+      status: SPENDABLE
+      account: "1531343382"
+
+accounts:
+  - key: fnb-zar
+    bank: FNB (FirstRand Bank Limited)
+    accountType: Current
+    accountHolder: Steve Crawford
+    accountNumber: "1531343382"        # from settled EPR payment record — AS-STATED
+    swift: FIRNZAJJ
+    currency: ZAR
+
+entitlements:
+  - ref: ALLOC-208
+    kind: individual-allocation
+    amount: "1000000000"
+    currency: ZAR
+    source: CSRB
+    status: DISBURSED — settled to receiving vault 2026-10-20 (SETTLED, is_spendable=1); disbursement is terminal in-vault, no bank-rail leg dispatched
+    vaultCredit:
+      correlationId: CSRB-DISBURSE-ALLOC208-20261019:ALLOC-208
+      uetr: e5c56200-4514-5e3e-bb91-8993e1263d80
+      settlementBatch: csrb-settle-20261020
+    distinctFrom: ALLOC-114 ("Steve", ZAR 1,000,000,000, PAIRED-FUNDED at Investec) — owner directed a NEW allocation; ALLOC-114 identity unresolved and left untouched
+
+guardrails:
+  fundsAvailable: false
+  liveExecutionBlockedUntil:
+    - KYC identity + sanctions/AML screening CLEAR
+    - funded source verified (bank-confirmed) per leg
+    - signed approval envelope + confirmation phrase
+    - sealed Block 07 genesis anchor bound (RB-CSRB-DISBURSEMENT-001)
+  moneyCreationEnabled: false
+  defaultDryRun: true

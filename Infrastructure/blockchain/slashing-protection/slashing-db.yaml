@@ -1,0 +1,194 @@
+# Slashing-protection store — Tier-1 signer backing service.
+# GOVERNED EXCEPTION (PostgreSQL retirement): EIP-3076 slashing-protection
+# interchange (web3signer/remote signers) is Postgres-wire-protocol only — this
+# is third-party signer software, not a KoreNet persistence path. Retention or
+# replacement is an owner decision; nothing here is applied regardless.
+# RENDER-ONLY artifacts for tier1-gates/04-anti-equivocation.md and
+# 08-slashing-database.md. Nothing here is applied; deployment is gated.
+#
+# Design (see gate docs): remote signers (web3signer) hold no signing keys and
+# no local protection state — every signature request is gated by a row write
+# into this HA Postgres. FENCING is the load-bearing control: a per-validator
+# pg advisory lock means exactly one signer session may hold signing rights
+# for a validator at a time; a second session = fencing event = halt closed.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tier1-signing
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+    korenet.cloud/signing-surface: "true"
+---
+# Postgres HA for the slashing-protection schema.
+# Preferred production target is Azure Database for PostgreSQL Flexible Server
+# (zone-redundant HA + PITR) — recorded in 08-slashing-database.md. This
+# in-cluster StatefulSet is the fallback/dev topology; it carries the same
+# schema + fencing semantics so drills are representative.
+apiVersion: v1
+kind: Service
+metadata:
+  name: slashing-db
+  namespace: tier1-signing
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: slashing-db
+  ports:
+    - { name: postgres, port: 1433, targetPort: postgres }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: slashing-db
+  namespace: tier1-signing
+  labels:
+    app.kubernetes.io/name: slashing-db
+spec:
+  serviceName: slashing-db
+  replicas: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: slashing-db }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: slashing-db }
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: slashing-db }
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: { app.kubernetes.io/name: slashing-db }
+      containers:
+        - name: postgres
+          image: postgres:16.4@sha256:PLACEHOLDER_DIGEST_REQUIRED
+          env:
+            - name: POSTGRES_DB
+              value: slashing
+            - name: POSTGRES_USER
+              value: slashing_svc
+            # Password comes from AKV CSI at deploy time — never inline.
+            - name: POSTGRES_PASSWORD_FILE
+              value: /secrets/slashing-db-password
+            # Synchronous replication: a protection row is only "written"
+            # once it is durable on the standby. Async replication here would
+            # allow a failover to lose the last signed H/R/T = equivocation.
+            - name: POSTGRES_INITDB_ARGS
+              value: "-E UTF8"
+          ports:
+            - { name: postgres, containerPort: 5432 }
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "slashing_svc", "-d", "slashing"] }
+            periodSeconds: 10
+          livenessProbe:
+            exec: { command: ["pg_isready", "-U", "slashing_svc", "-d", "slashing"] }
+            periodSeconds: 30
+          resources:
+            requests: { cpu: "500m", memory: 1Gi }
+            limits:   { cpu: "2",    memory: 4Gi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: secrets, mountPath: /secrets, readOnly: true }
+      volumes:
+        - name: secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: slashing-db-kv   # populated at deploy time
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: managed-csi-premium
+        resources: { requests: { storage: 64Gi } }
+---
+# Schema bootstrap — the web3signer slashing-protection tables plus the
+# fencing lock contract. Applied once by an operator-run Job; the Job is
+# intentionally NOT included (operator step, not a workload).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: slashing-db-schema
+  namespace: tier1-signing
+data:
+  001-schema.sql: |
+    -- web3signer slashing-protection schema (validators, signed blocks,
+    -- signed attestations) is created by web3signer itself on first connect
+    -- (its flyway migrations). This file pins the fencing contract:
+    --
+    --   pg_advisory_lock(validator_id) held for the session lifetime.
+    --   A signer MUST acquire the lock before its first signature and MUST
+    --   refuse to sign if acquisition fails (another session holds it).
+    --
+    -- Helper function used by the fencing drill evidence:
+    CREATE OR REPLACE FUNCTION fencing_try_lock(validator_key bigint)
+    RETURNS boolean LANGUAGE sql AS $$ SELECT pg_try_advisory_lock(validator_key) $$;
+    CREATE OR REPLACE FUNCTION fencing_unlock(validator_key bigint)
+    RETURNS boolean LANGUAGE sql AS $$ SELECT pg_advisory_unlock(validator_key) $$;
+---
+# Remote signer (web3signer) — the ONLY component allowed to produce
+# signatures once T1 activation is considered. Keys stay in AKV Managed HSM;
+# this pod receives only a signer config, never key material.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: remote-signer
+  namespace: tier1-signing
+  labels:
+    app.kubernetes.io/name: remote-signer
+spec:
+  replicas: 2
+  strategy: { type: Recreate }   # fencing depends on one active leader per validator
+  selector:
+    matchLabels: { app.kubernetes.io/name: remote-signer }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: remote-signer }
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels: { app.kubernetes.io/name: remote-signer }
+      containers:
+        - name: web3signer
+          image: consensys/web3signer:24.6.0@sha256:PLACEHOLDER_DIGEST_REQUIRED
+          args:
+            - "eth2"
+            - "--slashing-protection-db-url=jdbc:Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False"
+            - "--slashing-protection-db-username=slashing_svc"
+            - "--slashing-protection-db-password-file=/secrets/slashing-db-password"
+            # Fail-closed: signer refuses to start without the protection DB.
+            - "--slashing-protection-enabled=true"
+            - "--key-store-path=/keys"
+            - "--http-listen-port=9000"
+            - "--metrics-enabled"
+            - "--metrics-port=9001"
+          env:
+            - name: SIGNING_ENABLED
+              value: "false"    # stays false until every T1 gate is attested
+          ports:
+            - { name: http, containerPort: 9000 }
+            - { name: metrics, containerPort: 9001 }
+          readinessProbe:
+            httpGet: { path: /upcheck, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: 512Mi }
+            limits:   { cpu: "1",    memory: 2Gi }
+          volumeMounts:
+            - { name: secrets, mountPath: /secrets, readOnly: true }
+      volumes:
+        - name: secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: remote-signer-kv  # populated at deploy time

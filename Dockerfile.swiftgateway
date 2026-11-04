@@ -1,0 +1,33 @@
+# swift-gateway = KoreSwiftNet.Module — SWIFT transmit/gateway service.
+# Full dependency closure (incl. src/KoreNet.Messaging + shared protos).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 50051
+ENV ASPNETCORE_URLS=http://+:8080
+ENV DOTNET_ENVIRONMENT=Production
+ENV SERVICE_NAME=swift-gateway
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "./"]
+COPY ["KoreSwiftNet.Module/KoreSwiftNet.Module.csproj", "KoreSwiftNet.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
+
+RUN dotnet restore "KoreSwiftNet.Module/KoreSwiftNet.Module.csproj"
+
+COPY . .
+
+WORKDIR "/src/KoreSwiftNet.Module"
+RUN dotnet publish "KoreSwiftNet.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:ErrorOnDuplicatePublishOutputFiles=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+COPY --from=build /src/KoreSwiftNet.Module/Transforms ./Transforms
+ENTRYPOINT ["dotnet", "KoreSwiftNet.Module.dll"]

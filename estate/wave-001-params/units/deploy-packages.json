@@ -1,0 +1,12 @@
+{
+  "name": "deploy_packages",
+  "kind": "module",
+  "registerPath": "deploy_packages",
+  "manifestPath": "deploy_packages/omniview_suite/config/charts/omniview",
+  "hasK8s": true,
+  "manifestSha256": "838ae772a96c6c4f41dd04b4331d131a556678495bb42779549ed3ea8417535e",
+  "imageRef": ["korenetsacr.azurecr.io/korenet/omniview:7.7.7"],
+  "imageDigest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+  "verdict": "WAVE-READY",
+  "notes": "Module holds a single deployable suite (omniview_suite); strongest manifest set is its Helm chart (fullnameOverride 'omniview', host omniview.korenet.cloud); sha256 over all 8 chart files; digest resolved via az acr show-manifests."
+}

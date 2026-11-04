@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "correlationId": "DSM-LEDGER-LIVE-BRIDGE-20261005",
+    "generatedAt": "2026-10-05T00:00:00Z",
+    "authority": "Bryan Maiden",
+    "classification": "STRICTLY CONFIDENTIAL / SOVEREIGN DISTRIBUTION ONLY",
+    "capability": "ledger-live-bridge",
+    "version": "1.3.0",
+    "note": "Delivered as an in-place extension of Payment Confirmation Fabric — convergence decision, not a new service."
+  },
+  "service": {
+    "key": "payment-confirmation-fabric",
+    "domain": "payments-settlement",
+    "namespace": "default",
+    "image": "korenetsacr.azurecr.io/payment-confirmation-fabric",
+    "replicas": 2,
+    "port": 8080,
+    "deploymentManifest": "services/payment-confirmation-fabric/k8s.yaml",
+    "dockerfile": "services/payment-confirmation-fabric/Dockerfile",
+    "source": "services/payment-confirmation-fabric/pcf"
+  },
+  "healthContract": {
+    "liveness": "/health",
+    "readiness": "/readyz",
+    "readinessChecks": [
+      "evidenceDatabaseConfigured",
+      "durableLedgerStoreConfigured",
+      "ledgerSourcesRegistered",
+      "ingestAuthenticationConfigured",
+      "eventTransportConfigured",
+      "evidenceDatabaseReachable",
+      "evidenceSchemaReadable"
+    ]
+  },
+  "identity": {
+    "tier": "quantum-sovereign",
+    "ingestAuth": "fleet JWT (RS256) + LICK — unauthenticated ingest refused",
+    "jwtKeySource": "KeyVault:KORENET_JWT_PUBLIC_KEY",
+    "lickKeySource": "KeyVault:PCF_LICK_KEY|KORE_LICK_HMAC_KEY",
+    "authEnforce": "PCF_AUTH_ENFORCE"
+  },
+  "api": {
+    "ledgerLiveEndpoints": [
+      "POST /ledger/events",
+      "POST /ledger/statements/swift",
+      "GET /ledger/events",
+      "GET /ledger/events/{id}/lineage",
+      "GET /ledger/truth",
+      "GET /payments/{id}/ledger-truth",
+      "POST /ledger/reconcile",
+      "POST /nostro/positions/reconcile",
+      "GET /ledger/sources",
+      "GET /ledger/topics",
+      "POST /ledger/outbox/flush",
+      "GET /ledger/health"
+    ],
+    "preexisting": [
+      "GET /payments/{id}/confirmation", "GET /payments/{id}/source-proof",
+      "GET /payments/{id}/nostro", "GET /payments/{id}/destination-proof",
+      "GET /payments/{id}/reconciliation", "GET /payments/{id}/evidence",
+      "GET /payments/{id}/convergence", "GET /payments/{id}/twin",
+      "GET /watch/status"
+    ],
+    "openapi": "docs/openapi/ledger-live-bridge.openapi.json"
+  },
+  "authorityModel": {
+    "levels": {
+      "0": "KoreNet internal intent",
+      "1": "KoreNet instruction submitted",
+      "2": "connector acknowledgement",
+      "3": "bank agent acknowledgement",
+      "4": "bank posting-adapter acknowledgement",
+      "5": "bank ledger observation",
+      "6": "bank authoritative ledger event",
+      "7": "external clearing/settlement confirmation",
+      "8": "destination-account credit evidence",
+      "9": "reconciled final financial state"
+    },
+    "dualState": "ObservedState + AuthoritativeState persisted",
+    "noMasquerade": "claimed authority capped at source registration max; unregistered sources capped at level 1",
+    "noFabrication": "AWAITING AUTHORITATIVE EVIDENCE when none exists"
+  },
+  "sourceRegistry": {
+    "config": "config/omegafinal/ledger-live-sources.v1.yaml",
+    "envOverride": "PCF_LEDGER_SOURCES_CONFIG",
+    "content": "empty by default — no credentialed bank channels exist (gap G1/G2); registration requires approval ref"
+  },
+  "events": {
+    "publisher": "LedgerOutbox — DB-durable idempotent outbox",
+    "topics": {
+      "ledger.events": [
+        "ledger.entry.detected", "ledger.balance.changed", "ledger.transaction.posted",
+        "ledger.payment.matched", "ledger.payment.unmatched", "ledger.source.conflict",
+        "ledger.authority.changed", "ledger.finality.changed",
+        "ledger.reconciliation.completed", "ledger.reconciliation.failed",
+        "ledger.nostro.break"
+      ],
+      "payment.events": [
+        "payment.submitted", "payment.accepted", "payment.posted",
+        "payment.settled", "payment.credited", "payment.available",
+        "payment.final", "payment.failed", "payment.returned"
+      ],
+      "settlement.events": ["settlement.completed", "settlement.failed"],
+      "bridge.events": [
+        "bridge.route.selected", "bridge.route.failed",
+        "bridge.connector.degraded", "bridge.connector.restored"
+      ]
+    },
+    "idempotency": "deterministic messageId sha256(event|idempotencyKey); outbox dedup + Service Bus duplicate detection",
+    "errorRouting": "pcf.infrastructure.error → korenet-infrastructure-errors"
+  },
+  "reconciliation": {
+    "tiers": ["EXACT (UETR/ref)", "DETERMINISTIC (amount+ccy+date+account)", "PARTIAL/SPLIT/AGGREGATE", "PROPOSED (probabilistic — never auto-matched)", "MANUAL"],
+    "nostro": "expected-vs-reported positions; NOSTRO_BREAK above materiality",
+    "noAmountOnlyMatching": true
+  },
+  "persistence": {
+    "engine": "Azure SQL / MSSQL",
+    "provider": "PCF_DB_PROVIDER=mssql (postgres legacy adapter retained during cutover)",
+    "writer": "PCF_LEDGER_SQL_WRITER_CONNECTION_STRING — dedicated writer login, INSERT-only grant",
+    "migration": "db/azure-sql/030_bridge_arena_ledgerlive.sql",
+    "schemas": ["ledger", "reconciliation"],
+    "tables": [
+      "ledger.LedgerEvents", "ledger.LedgerSources", "ledger.LedgerTruthDecisions",
+      "ledger.LedgerConflicts",
+      "reconciliation.ReconciliationRuns", "reconciliation.ReconciliationItems",
+      "reconciliation.NostroAccounts", "reconciliation.NostroEntries"
+    ]
+  },
+  "prohibitions": [
+    "internal ledger rows are not external bank proof",
+    "no bare-flag finality",
+    "conflicting/incomplete evidence stays UNKNOWN/PARTIAL/EXCEPTION",
+    "no fabricated confirmations",
+    "unregistered source authority capped at level 1"
+  ],
+  "dependencies": {
+    "services": [],
+    "messaging": ["azure-servicebus"],
+    "databases": ["Azure SQL (KoreNetProd)"],
+    "secrets": [
+      "KORENET_JWT_PUBLIC_KEY", "PCF_LICK_KEY",
+      "PCF_LEDGER_SQL_WRITER_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING",
+      "SERVICE_BUS_FQDN"
+    ]
+  }
+}
