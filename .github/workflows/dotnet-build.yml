@@ -42,8 +42,9 @@ jobs:
           fi
           FOUND=0
           while IFS= read -r f; do
-            [[ -n "$f" && -f "$f" ]] || continue
-            if grep -nE '^(<<<<<<< |>>>>>>> |={7}$)' -H -- "$f"; then
+            [[ -n "$f" ]] || continue
+            git cat-file -e "HEAD:$f" 2>/dev/null || continue
+            if git show "HEAD:$f" | grep -nE '^(<<<<<<< |>>>>>>> |={7}$)' -H --label="$f"; then
               FOUND=1
             fi
           done <<< "${FILTERED}"
