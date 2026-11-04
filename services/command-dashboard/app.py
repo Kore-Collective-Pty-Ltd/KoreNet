@@ -1893,19 +1893,6 @@ def api_escrow():
     return jsonify(payload), status
 
 
-@app.route("/api/v1/ops/reconcile", methods=["POST"])
-def api_reconcile():
-    payload, status = unimplemented_write(
-        "reconciliation.run",
-        "the reconciliation store, the ledger posting engine and the nostro feeds",
-        previously=(
-            "COMPLETE with hardcoded matched counts, breaks 0, a minted RECON- run id "
-            "and a LICK-REC- signature, without reconciling anything"
-        ),
-    )
-    return jsonify(payload), status
-
-
 @app.route("/health")
 def health():
     return jsonify(
