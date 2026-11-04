@@ -82,6 +82,9 @@ export function RoutingMap({ defaultFrom = "CHASUS33", defaultTo = "EBILAEAD", p
   const [amount, setAmount] = useState("50000000");
   const [collateral, setCollateral] = useState("52500000");
   const [result, setResult] = useState<SettlementResult | null>(null);
+  // Simulation is dev/opt-in only — production must never render KORE-SIM-* tx.
+  const SIM_ENABLED =
+    import.meta.env.DEV || import.meta.env.VITE_ENABLE_SIM === "1";
   const [running, setRunning] = useState(false);
 
   // Production session + inventory
@@ -587,7 +590,7 @@ export function RoutingMap({ defaultFrom = "CHASUS33", defaultTo = "EBILAEAD", p
             Collateral (USDC)
             <input value={collateral} onChange={(e) => setCollateral(e.target.value)} inputMode="decimal" />
           </label>
-          <button onClick={run} disabled={running}>
+          <button onClick={run} disabled={running} hidden={!SIM_ENABLED}>
             {running ? "Settling…" : "Simulate Settlement"}
           </button>
         </div>
