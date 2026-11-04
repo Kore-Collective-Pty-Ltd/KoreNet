@@ -1,0 +1,61 @@
+{
+ "generated": "2026-10-06T20:45:33.230425+00:00",
+ "itemCount": 2,
+ "note": null,
+ "items": [
+  {
+   "LibraryItemId": "LIB-INSTRUMENT-4F7C0AA3D4B3",
+   "Name": "instrument_registry (1077 rows)",
+   "Type": "INSTRUMENT",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "postgres:korenetprog/korenet_fabric.public.instrument_registry",
+   "Version": "0.0.0",
+   "Status": "REGISTERED",
+   "CertificationStatus": "INTERNALLY_VERIFIED",
+   "LastValidated": "2026-09-29",
+   "Tags": [],
+   "BoundCount": 38,
+   "StatusDistribution": {
+    "ACTIVE": 1045,
+    "APPROVED": 21,
+    "ACTIVE_BOUND": 4,
+    "SUPERSEDED": 2,
+    "INITIALIZED": 2,
+    "ENROLLED": 1,
+    "REGISTERED_WITH_NETWORK": 1,
+    "REGISTERED": 1
+   },
+   "TypeDistribution": {
+    "VAULT_FIAT": 796,
+    "VAULT_CRYPTO": 83,
+    "CORPORATE_NCD": 46,
+    "ULL_SNAPSHOT": 35,
+    "Notarised Sovereign": 31,
+    "CREDIT_LINE_CORPORATE": 11,
+    "CREDIT_LINE_IOLTA": 10,
+    "SENTINEL_RULE": 6,
+    "CORRIDOR_CONFIG": 6,
+    "GENESIS_CORRIDOR": 6,
+    "CRYPTO_TOKEN_ERC-20": 5,
+    "TREASURY_PROFILE": 5,
+    "BANK_PROFILE": 4,
+    "LIQUIDITY_ROUTE": 4,
+    "Nostro Sovereign": 2
+   },
+   "Evidence": "stage10 registry repoint evidence 3cb780ff + 5efedf93 + 86a6e597"
+  },
+  {
+   "LibraryItemId": "LIB-INSTRUMENT-8C5FDA31BCD4",
+   "Name": "KoreBond series 1-35 (35 bond series issued on-chain)",
+   "Type": "INSTRUMENT",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "KoreChain 0xf8099807\u2026 ids 1-35, nextSeriesId=36",
+   "Version": "0.0.0",
+   "Status": "DEPLOYED",
+   "CertificationStatus": "INTERNALLY_VERIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "Evidence": "deployments/sovereign_evidence/stage10/korebond-series-issuance-2d89f63c44a0a445.json"
+  }
+ ]
+}

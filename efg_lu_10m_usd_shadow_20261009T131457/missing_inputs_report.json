@@ -1,0 +1,26 @@
+{
+  "runbookId": "RB-EFG-LU-SWIFT-SUBMIT-001",
+  "submittable": false,
+  "blockingReasons": [
+    "RUNBOOK_STATUS_PENDING_IMPLEMENTATION",
+    "BENEFICIARY_INDEPENDENTLY_VERIFIED unmet",
+    "SOURCE_DOCUMENT_AUTHENTICITY unmet \u2014 supplied statement image is internally inconsistent",
+    "DEBTOR_ACCOUNT_DEFINED unmet \u2014 no funding account named",
+    "MISSING_INPUT debtor_name: debtor account holder name (funding side, owner to specify)",
+    "MISSING_INPUT debtor_account: debtor account / nostro number (funding side)",
+    "MISSING_INPUT debtor_bic: debtor bank BIC (funding side)",
+    "MISSING_INPUT debtor_vault_id: KoreNet funding vault ID",
+    "MISSING_INPUT creditor_iban: beneficiary LU IBAN (from bank-issued confirmation)",
+    "MISSING_INPUT remittance_information: remittance reference",
+    "MISSING_INPUT fx_handling: USD->EUR handling (EFG USD account or agreed conversion)"
+  ],
+  "missingInputs": [
+    "debtor_name: debtor account holder name (funding side, owner to specify)",
+    "debtor_account: debtor account / nostro number (funding side)",
+    "debtor_bic: debtor bank BIC (funding side)",
+    "debtor_vault_id: KoreNet funding vault ID",
+    "creditor_iban: beneficiary LU IBAN (from bank-issued confirmation)",
+    "remittance_information: remittance reference",
+    "fx_handling: USD->EUR handling (EFG USD account or agreed conversion)"
+  ]
+}

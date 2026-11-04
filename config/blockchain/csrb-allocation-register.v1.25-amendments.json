@@ -1,0 +1,28 @@
+{
+ "amendmentVersion": "1.25.0",
+ "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+ "note": "v1.25 per owner directive 2026-10-20: NEW individual allocation ALLOC-209 Phemelo Ntsimane ZAR 1,000,000,000, linked to employee EMP-104385 (sovereign/payroll/EMP-104385) and the seeded vault pair CSRB-ZAR-ALLOC-209 / IVESZAJJ-PAIRED-ALLOC-209. Owner directed seed pair with vault and disburse - disbursement settled to the receiving vault under RB-CSRB-DISBURSEMENT-001 (SETTLED, is_spendable=1, batch csrb-settle-20261020). Disbursement is terminal in-vault; no bank-rail leg is dispatched.",
+ "allocations": [
+  {
+   "id": "ALLOC-209",
+   "beneficiary": "Phemelo Ntsimane",
+   "amount": "1000000000",
+   "currency": "ZAR",
+   "source": "CSRB",
+   "purpose": "sovereign allocation per owner directive 2026-10-20",
+   "status": "DISBURSED",
+   "beneficiaryRef": "config/beneficiaries/phemelo-ntsimane.yaml",
+   "pairedVault": "CSRB-ZAR-ALLOC-209 (Investec IVESZAJJ route, per ZAR routing rule)",
+   "pairedWallet": "IVESZAJJ-PAIRED-ALLOC-209",
+   "notes": "NEW individual allocation per owner directive 2026-10-20. Beneficiary EMP-104385 (Phemelo Ntsimane, ZA, KYC VERIFIED per 2026-09 payroll roster extract; Discovery Bank acct 17294452120, DISCZAJJ). Seed pair: receiving vault CSRB-ZAR-ALLOC-209 + paired wallet IVESZAJJ-PAIRED-ALLOC-209; fabric.Vaults + VaultBalances rows seeded with declared balance ZAR 1,000,000,000. Disbursement settled to the receiving vault under correlation CSRB-DISBURSE-ALLOC209-20261020:ALLOC-209 (SETTLED, is_spendable=1) - funds held in the beneficiary's vault; no bank-rail leg dispatched."
+  }
+ ],
+ "seal": {
+  "version": "v1.25",
+  "status": "SEALED",
+  "note": "sealed per owner directive 2026-10-20 - addition of ALLOC-209 (Phemelo Ntsimane, EMP-104385) ZAR 1,000,000,000, seeded vault pair, disbursement settled in-vault; sha256 over canonical JSON of all fields except seal",
+  "sha256": "2bfabc1217f535b843e96708d66eb449d97670587394814fbac7090caac49f76",
+  "sealedAt": "2026-10-20T00:00:00Z",
+  "sealedBy": "devin-cli governed reseal"
+ }
+}

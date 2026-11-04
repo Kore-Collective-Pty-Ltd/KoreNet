@@ -1,0 +1,145 @@
+{{- /* OmegaPrime — Prime Continuity Kernel + Mission Registry (Wave 001).
+       Two workloads, one image: registry/kernel API + engineering workers.
+       Workers share only MSSQL — pods can die independently without losing work. */ -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omegaprime
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: omegaprime
+    component: api
+    {{- include "aof.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.omegaprime.replicas }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: omegaprime
+      component: api
+  template:
+    metadata:
+      labels:
+        app: omegaprime
+        component: api
+        azure.workload.identity/use: "true"
+        {{- include "aof.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.omegaprime.serviceAccount }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: omegaprime
+          image: {{ .Values.omegaprime.image }}
+          imagePullPolicy: {{ .Values.omegaprime.imagePullPolicy }}
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: OMEGAPRIME_REQUIRE_MSSQL
+              value: {{ .Values.omegaprime.requireMssql | quote }}
+            - name: OMEGAPRIME_SQL_SERVER
+              value: {{ .Values.omegaprime.sqlServer | quote }}
+            - name: OMEGAPRIME_SQL_DATABASE
+              value: {{ .Values.omegaprime.sqlDatabase | quote }}
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: {{ .Values.omegaprime.serviceBusFqdn | quote }}
+            - name: OMEGAPRIME_EVENT_TOPIC
+              value: {{ .Values.omegaprime.eventTopic | quote }}
+          resources:
+            {{- toYaml .Values.omegaprime.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omegaprime-worker
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: omegaprime
+    component: worker
+    {{- include "aof.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.omegaprime.workerReplicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 1, maxSurge: 1 }
+  selector:
+    matchLabels:
+      app: omegaprime
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: omegaprime
+        component: worker
+        azure.workload.identity/use: "true"
+        {{- include "aof.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.omegaprime.serviceAccount }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: {{ .Values.omegaprime.image }}
+          imagePullPolicy: {{ .Values.omegaprime.imagePullPolicy }}
+          command: ["python", "worker.py", "--lease-seconds",
+                    "{{ .Values.omegaprime.leaseSeconds }}",
+                    "--poll-seconds", "{{ .Values.omegaprime.pollSeconds }}"]
+          env:
+            - name: OMEGAPRIME_REQUIRE_MSSQL
+              value: {{ .Values.omegaprime.requireMssql | quote }}
+            - name: OMEGAPRIME_SQL_SERVER
+              value: {{ .Values.omegaprime.sqlServer | quote }}
+            - name: OMEGAPRIME_SQL_DATABASE
+              value: {{ .Values.omegaprime.sqlDatabase | quote }}
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: {{ .Values.omegaprime.serviceBusFqdn | quote }}
+            - name: OMEGAPRIME_EVENT_TOPIC
+              value: {{ .Values.omegaprime.eventTopic | quote }}
+          resources:
+            {{- toYaml .Values.omegaprime.workerResources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omegaprime
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: omegaprime
+    {{- include "aof.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: omegaprime
+    component: api
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http

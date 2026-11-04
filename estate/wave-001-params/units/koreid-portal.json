@@ -1,0 +1,14 @@
+{
+  "name": "koreid-portal",
+  "kind": "module",
+  "registerPath": "koreid-portal",
+  "manifestPath": "koreid-portal/k8s.yaml",
+  "hasK8s": true,
+  "manifestSha256": "e775e1411f14e3f996a8064ee7da2bcdea4a7d8f472862543388d8fc3807add4",
+  "imageRef": [
+    "korenetsacr.azurecr.io/koreid-portal:latest"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Authored k8s.yaml with Deployment/Service/SA all named koreid-portal; single-file manifest set. ACR lookup: repository 'koreid-portal' not found in korenetsacr, so imageDigest null - image may need building/pushing before deploy. | koreid-portal:latest absent from korenetsacr (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
+}
