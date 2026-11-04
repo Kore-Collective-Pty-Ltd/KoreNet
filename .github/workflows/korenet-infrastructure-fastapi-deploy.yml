@@ -46,6 +46,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Install dependencies
         run: |
@@ -77,6 +82,11 @@ jobs:
       image_ref: ${{ steps.tags.outputs.image_ref }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Resolve image tag
         id: tags
@@ -142,6 +152,11 @@ jobs:
       FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: azure/use-kubelogin@v1
         with:

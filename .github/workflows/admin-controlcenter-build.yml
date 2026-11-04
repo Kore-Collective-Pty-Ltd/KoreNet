@@ -29,6 +29,11 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v4
         with:
