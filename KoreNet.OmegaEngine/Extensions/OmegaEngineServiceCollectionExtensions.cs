@@ -94,22 +94,13 @@ public static class OmegaEngineServiceCollectionExtensions
         // services AddCommonFabric registers (FinancialTruthCascadeHandler).
         services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
         services.AddSingleton<Cascades.DomainCascadeHandler>();
-        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>(sp => new Cascades.FinancialTruthCascadeHandler(
-            sp.GetRequiredService<Cascades.DomainCascadeHandler>(),
-            sp,
-            sp.GetService<TruthMesh.TruthGraph>()));
-        services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
+        services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.DomainCascadeHandler>());
 
         // The engine resolves ICascadeStore at activation — fail closed if the
         // host never wired durable persistence rather than silently run on memory.
         services.AddSingleton<Cascades.CascadeEngine>(sp => new Cascades.CascadeEngine(
             sp.GetRequiredService<Cascades.ICascadeStore>(),
             sp.GetRequiredService<Cascades.ICascadeStageHandler>()));
-
-        // QUEST Hyperledger Quantum — spec-backed registry, diagnostics,
-        // declared-feed converter and sealed settlement-slip artifacts.
-        // Fail-closed on a missing/invalid spec; no fabricated registries.
-        services.AddSingleton<Services.QuestHyperledgerQuantumService>();
 
         // OMEGAOMEGA end-state evaluator — stateless; evaluates the canonical
         // catalogue (OmegaCapabilityCatalogue) against presented evidence and
