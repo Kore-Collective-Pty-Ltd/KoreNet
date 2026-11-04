@@ -522,6 +522,16 @@ services:
       health: 200
     adapterHints: [auth-entrypoint]
 
+  - key: quest-dashboard
+    aliases: [quest-dash]
+    host: quest.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint]
+
   - key: bank-api
     aliases: []
     host: bank-api.korenet.cloud
