@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-327108821A98DBBA",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "cert-manager-webhook",
+    "namespace": "cert-manager"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "quay.io/jetstack/cert-manager-webhook:v1.13.3"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/component": "webhook",
+      "app.kubernetes.io/instance": "cert-manager",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "webhook",
+      "app.kubernetes.io/version": "v1.13.3"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "mutable image tag (no sha256 pin)"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

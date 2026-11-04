@@ -1,0 +1,43 @@
+{
+  "status": "READY_FOR_GOVERNED_ROLLOUT",
+  "mode": "RENDER_ONLY",
+  "outputDirectory": "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet",
+  "declaredMainnets": 109,
+  "tierSizes": {
+    "tier1": 10,
+    "tier2": 30,
+    "tier3": 69
+  },
+  "validatorReplicas": 427,
+  "validatorReplicasByRegion": {
+    "eastus2": 159,
+    "japaneast": 149,
+    "australiaeast": 119
+  },
+  "coreNodes": 477,
+  "coreNodesByRegion": {
+    "eastus2": 159,
+    "japaneast": 159,
+    "australiaeast": 159
+  },
+  "coreStorageTiBByRegion": {
+    "eastus2": 348,
+    "japaneast": 348,
+    "australiaeast": 348
+  },
+  "tier1SigningPosture": "DISABLED_PENDING_MANDATORY_GATES",
+  "gateReference": "config/blockchain/supersonic-validator-fleet.v1.yaml",
+  "catalogueAdvisories": {
+    "quorum": "ADAPTER_REQUIRED_UNVERIFIED",
+    "hyperledger_besu": "ADAPTER_REQUIRED_UNVERIFIED"
+  },
+  "manifests": [
+    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\validators-eastus2.yaml",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\validators-japaneast.yaml",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\validators-australiaeast.yaml",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\core-eastus2.yaml",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\core-japaneast.yaml",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\core-australiaeast.yaml"
+  ],
+  "blockers": []
+}

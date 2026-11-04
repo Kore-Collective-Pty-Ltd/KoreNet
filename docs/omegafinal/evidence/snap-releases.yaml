@@ -1,0 +1,7 @@
+- app_version: 7.7.7
+  chart: korenet-umbrella-7.7.7
+  name: korenet-umbrella
+  namespace: korenet
+  revision: "1"
+  status: deployed
+  updated: 2026-06-22 06:42:32.7271103 +0200 SAST

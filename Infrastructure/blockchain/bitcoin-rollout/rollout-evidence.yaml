@@ -1,0 +1,54 @@
+# Bitcoin node rollout — usermod/CrashLoop fix evidence.
+#
+# OBSERVED STATE, collected 2026-10-13 from the live akskoreneet cluster.
+# Historical blocker in universal-chain-services.omegafinal.yaml said the live
+# legacy image "still calls usermod and CrashLoops". That blocker is stale:
+# the fixed image has been live for 13+ days. Recorded here so the correction
+# is auditable rather than silent.
+kind: RolloutEvidence
+apiVersion: fleet.korenet.cloud/v1
+metadata:
+  name: bitcoin-node-usermod-fix
+  collectedAt: "2026-10-13"
+
+# What the fix was ---------------------------------------------------------
+# Old korebtc-node image's entrypoint called `usermod` at runtime -> crashed
+# under runAsNonRoot. Fix in Infrastructure/docker/kbtcnode:
+#   - image creates uid 1000 `bitcoin` at BUILD time (useradd in Dockerfile)
+#   - `USER bitcoin` set in Dockerfile, entrypoint no longer mutates users
+#   - entrypoint still fails closed if KOREBTC_RPC_USER/PASSWORD unset
+fixCommit: Infrastructure/docker/kbtcnode/{Dockerfile,docker-entrypoint.sh}
+
+observedState:
+  bitcoinSupersonic:                    # korebtc-node image (the fixed build)
+    namespace: bitcoin-supersonic
+    pod: bitcoin-supersonic-0
+    status: "1/1 Running, 0 restarts, 13d uptime"
+    imageTag: korenetsacr.azurecr.io/korebtc-node:77.7.7
+    imageID: korenetsacr.azurecr.io/korebtc-node@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4
+    chartPinnedDigest: sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4
+    digestMatchesChart: true            # live tag resolves to the chart-pinned digest
+  bitcoinCore:                          # upstream bitcoind deployment
+    namespace: bitcoin-core
+    pod: bitcoin-core-0
+    status: "1/1 Running, 0 restarts, 173d uptime"
+    imageTag: bitcoin/bitcoin:27.0
+    imageID: docker.io/bitcoin/bitcoin@sha256:bf3748000b46aa9515f856326abbe61ce9f4f7af2ebf9da38930974323634f30
+
+gaps:
+  # Tag-pinned references remain mutable pointers; the digest-pinned chart values
+  # are the immutable binding. bitcoin-core runs upstream image without digest pin.
+  - "bitcoin-core-0 references bitcoin/bitcoin by tag; pin digest bf374800... at next governed rollout."
+  - "Supersonic StatefulSet should consume the digest field (not tag) so the immutableImage gate can verify it."
+
+reverifyCommands:
+  supersonicImageID: >-
+    kubectl get pod bitcoin-supersonic-0 -n bitcoin-supersonic \
+    -o jsonpath='{.status.containerStatuses[*].imageID}'
+  coreImageID: >-
+    kubectl get pod bitcoin-core-0 -n bitcoin-core \
+    -o jsonpath='{.status.containerStatuses[*].imageID}'
+  chartDigest: >-
+    grep -A3 'repository: korenetsacr' Infrastructure/helm/korenet-umbrella/charts/bitcoin-node/values.yaml
+
+status: OBSERVED_DEPLOYED_UNVERIFIED   # evidence collected; independent attestation still required

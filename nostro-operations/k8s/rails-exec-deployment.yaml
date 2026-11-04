@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nostro-rails-exec
+  namespace: korenet
+  labels:
+    app: nostro-rails-exec
+    component: nostro-clearance-sa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nostro-rails-exec
+  template:
+    metadata:
+      labels:
+        app: nostro-rails-exec
+        component: nostro-clearance-sa
+    spec:
+      imagePullSecrets:
+        - name: acr-credentials
+      containers:
+        - name: rails-exec
+          image: korenetsacr.azurecr.io/kore-ops/rails-exec:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nostro-secrets
+                  key: lick-hmac-key
+            # Bank-connector credentials are read by RailDispatcher from
+            # per-bank env vars (STANDARD_BANK_*, ABSA_*, ...). Connectors
+            # without credentials register disconnected — dispatch to those
+            # rails fails closed, never silently succeeds.
+            - name: KORENET_RAIL_TRANSPORT
+              value: "direct"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nostro-rails-exec
+  namespace: korenet
+  labels:
+    app: nostro-rails-exec
+    component: nostro-clearance-sa
+spec:
+  selector:
+    app: nostro-rails-exec
+  ports:
+    - port: 8080
+      targetPort: 8080

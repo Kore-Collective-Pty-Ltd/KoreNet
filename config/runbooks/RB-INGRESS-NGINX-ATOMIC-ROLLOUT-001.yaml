@@ -1,0 +1,72 @@
+runbookId: RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001
+version: "0.1.0"
+status: SOURCE_IMPLEMENTED
+registrationStatus: SOURCE_REGISTERED_NOT_LIVE_VERIFIED
+disabledForExecution: true
+title: Fixed-target shared ingress atomic configuration controller rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001"
+contract:
+  imageOnly: true
+  dryRunByDefault: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  durableNonceRequired: true
+  executionIntentRequired: true
+  modifiesRbac: false
+  modifiesCredentials: false
+  modifiesIngressRules: false
+  modifiesControllerConfiguration: false
+  movesMoney: false
+  setsCustomerVisible: true
+target:
+  namespace: ingress-nginx
+  deployment: ingress-nginx-controller
+  container: controller
+  candidateRepository: korenetsacr.azurecr.io/ingress-nginx/controller
+implementation:
+  script: Scripts/rb_ingress_nginx_atomic_rollout_001.py
+  enableEnvironmentVariable: RUNBOOK_ENABLE_INGRESS_NGINX_ATOMIC_ROLLOUT
+  requiresReviewedExecutorRegistration: true
+  errorRoutingOwner: shared-executor-audit-and-Teams-routing
+requiredParameters:
+  - image
+  - expectedCurrentImage
+  - rollbackImage
+  - expectedDeploymentUid
+  - expectedGeneration
+  - verificationReceiptSha256
+  - executionIntentObject
+optionalParameters: [execute]
+verification:
+  - actualExecutorIdentityPermissionPreflightWithoutImpersonation
+  - exactUidGenerationAndCurrentImageBaseline
+  - minimumTwoFullyConvergedReplicas
+  - rollbackDigestAttestedByOwnedReadyPods
+  - imageOnlyJsonPatchWithUidResourceVersionGenerationAndTemplateTests
+  - targetDigestAttestedByEveryOwnedReadyPod
+  - everyReplicaReadOnlyHealthEndpoint
+  - noParseOrReloadErrorsInPerReplicaLogWindow
+  - separateRouteAcceptanceRequiredBeforeClaimingConfigurationReloadFixed
+rollback:
+  strategy: restore-attested-immutable-image-only
+  refuseConcurrentTemplateChanges: true
+  verifyAllOwnedReadyPodDigests: true
+  reportRecoveryFailureExplicitly: true
+limitations:
+  - Source-only adapter is not an executable live registration or permission grant.
+  - Shared executor must publish failures and rollback outcomes to EventBus and Teams.
+  - Replica health and sampled logs do not establish complete NGINX configuration acceptance.
+  - Require separate correlated route verification before claiming the incident resolved.
+  - Do not invoke the underlying script directly as an approval or executor shortcut.
+enablementPrerequisites:
+  - reviewed shared-ingress blast radius and rollback evidence
+  - approved executor registration and packaging
+  - existing least-privilege access reviewed; this artifact grants no permissions
+  - exact operator confirmation and fresh trusted envelope for final payload
+permissionReview:
+  proposal: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml
+  notes: deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md
+  status: PROPOSED_NOT_APPLIED
+  selfGrantAllowed: false
+  podProxyScopeReviewRequired: true

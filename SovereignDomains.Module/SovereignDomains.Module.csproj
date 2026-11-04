@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SovereignDomains.Module</RootNamespace>
+    <AssemblyName>SovereignDomains.Module</AssemblyName>
+    <Version>7.7.7</Version>
+    <AssemblyVersion>7.7.7</AssemblyVersion>
+    <FileVersion>7.7.7</FileVersion>
+    <Authors>Kore Collective (Pty) Ltd</Authors>
+    <Company>Kore Collective (Pty) Ltd</Company>
+    <Product>KoreNet Sovereign Domains Module</Product>
+    <Description>KoreNet Sovereign Domains Module - real implementations for the sovereign-domain service set: tenant identity, unify aggregation, HQ intelligence, ISDO registry, reliability, auto-heal telemetry, sentinel comms, shadow balancing, reporting, asset/token registries, corridor and infrastructure domains. Persisted to Postgres, EventBus-audited, fail-closed on missing configuration.</Description>
+    <Copyright>Copyright © 2026 Kore Collective (Pty) Ltd. Registration Number: 2020/118214/07</Copyright>
+    <PackageTags>KoreNet;Sovereign;Domains;Fleet</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+    <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet/alchemy-node-gateway
+  tag: "77.7.7"
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+alchemy:
+  # Upstream base URL; the API key is injected from a secret, never values.
+  # With no key configured the gateway is intentionally fail-closed.
+  baseUrl: https://eth-mainnet.g.alchemy.com
+  apiKeySecret:
+    name: korenet-secrets
+    key: ALCHEMY_API_KEY
+    optional: true
+  upstreamTimeoutMs: "15000"
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

@@ -1,0 +1,32 @@
+{
+  "generator": "PAY_PACK_PDF_v7.7.7",
+  "generated_at": "2026-10-09T16:16:53.772530",
+  "total_payments": 2,
+  "output_directory": "deliverables/szl-pay-pack-v777",
+  "results": [
+    {
+      "payment": "SZL Settlement - Dlamini",
+      "transfer_id": "PAY-20261002-113D8D247FA6",
+      "uetr": "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+      "kore_id": "DLAMINI-NF",
+      "pid": "PID20261009161653e558a31a",
+      "pdf": "deliverables/szl-pay-pack-v777/PAY_PACK_v777_PAY-20261002-113D8D247FA6.pdf",
+      "mt950": "deliverables/szl-pay-pack-v777/MT950_PAY-20261002-113D8D247FA6.txt",
+      "pacs008": "deliverables/szl-pay-pack-v777/PACS008_PAY-20261002-113D8D247FA6.xml",
+      "mt103": null,
+      "status": "GENERATED"
+    },
+    {
+      "payment": "SZL Settlement - Sibuko Acres",
+      "transfer_id": "PAY-20261002-797A94675BF9",
+      "uetr": "1ec87c6e-bb98-55ff-a71d-e79dca389fa3",
+      "kore_id": "SIBUKO-ACRES",
+      "pid": "PID202610091616531cc8da1d",
+      "pdf": "deliverables/szl-pay-pack-v777/PAY_PACK_v777_PAY-20261002-797A94675BF9.pdf",
+      "mt950": "deliverables/szl-pay-pack-v777/MT950_PAY-20261002-797A94675BF9.txt",
+      "pacs008": "deliverables/szl-pay-pack-v777/PACS008_PAY-20261002-797A94675BF9.xml",
+      "mt103": null,
+      "status": "GENERATED"
+    }
+  ]
+}

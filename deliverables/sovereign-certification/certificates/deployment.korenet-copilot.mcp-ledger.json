@@ -1,0 +1,33 @@
+{
+  "certificateId": "SC-559A07408D09FF5F",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "mcp-ledger",
+    "namespace": "korenet-copilot"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/mcp/ledger:77.7.7@sha256:ce77d2acc00df8dd327a5b8dfd9f65b259b65d18620fe8024e4cace72c2a8603"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:ce77d2acc00df8dd327a5b8dfd9f65b259b65d18620fe8024e4cace72c2a8603",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/name": "mcp-ledger",
+      "app.kubernetes.io/part-of": "korenet-mcp"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -1,0 +1,47 @@
+{
+  "document": "stage12-execution-attempt",
+  "generatedUtc": "2026-09-29T23:23:22.408476Z",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+  "correlationId": "a60791be-f656-4c63-9e19-41253bfae584",
+  "gates": {
+    "quorum-approved": {
+      "status": "SATISFIED",
+      "detail": "QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json \u2014 4 distinct Ed25519-VERIFIED signatures (bryan-maiden, buddy, guy, millicent); quorumSize=3; QUORUM OBTAINED via docs/runbooks/tools/verify_quorum.py. Earlier 'OUTSTANDING-HUMAN x4' assessment was stale \u2014 the registered quorum was already met."
+    },
+    "confirmation-phrase": {
+      "status": "SUPPLIED",
+      "detail": "Owner supplied exact phrase 'CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE' in chat (AGENTS.md: chat = terminal)."
+    },
+    "executemode-flip": {
+      "status": "DECLARED",
+      "detail": "Owner declared executeMode=true in chat; carried in executionIntentObject.executeMode=true."
+    },
+    "approval-envelope": {
+      "status": "MINTED",
+      "detail": "RS256 envelope signed by Key Vault koreconfigsa/rb-approval-bryan-maiden (kid ...8acb7ff3), authorityId=bryan-maiden, role=sovereign-signer, parametersSha256=9aed403e368f4fe1bf9388d401a0546f02343235b6443684c1f3fc95bab00216, nonce yaB0vT5j..., TTL 300s."
+    },
+    "pnr-armed": {
+      "status": "UNVERIFIED",
+      "detail": "golive_readiness_check.py exits 0 but PNR preflight reads RED (state=None, configured=False) from this context \u2014 PNR endpoint not reachable locally; must re-verify inside cluster at execution time."
+    }
+  },
+  "executionAttempt": {
+    "tool": "runbooks_execute",
+    "result": "FAILED",
+    "executorMessage": "[RUNBOOK] No dispatcher for runbookId=RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE. Register and wire a real runbook handler before execution.",
+    "failurePoint": "no-dispatcher guard",
+    "explanation": "Catalog: executionPath='registration-only', implementationStatus='PENDING', 'dispatch handler pending'. The envelope, phrase and intent were accepted far enough to reach the dispatcher; execution is impossible until a handler is bound. Fail-closed worked as designed. Immutable audit event + CRITICAL Teams alert emitted by the executor."
+  },
+  "remainingBlockers": [
+    "Bind a real dispatch handler for RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE (registration-only -> handler) \u2014 HOLD note: executor image rebuilds are under AGENTS.local HOLD; a new handler requires executor code + redeploy",
+    "Validator fleet: 9 mandatory gates still MISSING (capacity, signed image+SBOM, per-validator HSM keys, anti-equivocation, chain admission, 3-zone PDB, backup/restore, slashing DB, observability)",
+    "ESTATE-ADMIN-UNSIGNABLE: legacy SECP256K1 curve name vs Azure KV ES256K",
+    "PNR must be GREEN at actual execution time",
+    "Fresh approval envelope required per attempt (300s TTL; consumed nonce cannot be reused)"
+  ],
+  "evidenceRefs": [
+    "docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json",
+    "Tools/runbook-executor/tmp/rb-master-sovereign-armable-envelope.json",
+    "Tools/runbook-executor/tmp/rb-master-sovereign-armable-params.json"
+  ]
+}
