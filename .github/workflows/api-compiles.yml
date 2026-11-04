@@ -25,6 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       # Restoring KoreNet.API pulls in 30+ projects and exhausted the runner:
       # 'No space left on device' from NuGet.targets with 73 MB free. These

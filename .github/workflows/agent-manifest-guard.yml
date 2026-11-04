@@ -31,6 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 2   # validator diffs each manifest against HEAD
 
       - name: Ensure PyYAML (best effort)
