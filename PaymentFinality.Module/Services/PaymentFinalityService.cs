@@ -182,7 +182,7 @@ namespace PaymentFinality.Module.Services
                     entity.SettlementSystem = eventData.SettlementSystem;
                     entity.SettlementArtifactType = eventData.ArtifactType;
                     entity.InterbankSettledAt = eventData.SettledAt;
-                    entity.SettlementArtifactHash = eventData.RawArtifactHash;
+                    entity.SettlementArtifactHash = eventData.RawArtifactHash?.Length > 64 ? eventData.RawArtifactHash[^64..] : eventData.RawArtifactHash;
                     entity.InterbankSettled = true;
                 },
                 $"Interbank settlement confirmed via {eventData.SettlementSystem}",
