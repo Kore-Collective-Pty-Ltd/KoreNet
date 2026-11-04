@@ -1,0 +1,24 @@
+enabled: true
+fullnameOverride: escrow-mirror-sync
+
+image:
+  repository: korenetsacr.azurecr.io/escrow-mirror-sync
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+cronJob:
+  enabled: true
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  restartPolicy: OnFailure
+  activeDeadlineSeconds: 600
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi

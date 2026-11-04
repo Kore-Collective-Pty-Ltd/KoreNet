@@ -1,0 +1,130 @@
+{{- if .Values.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "native-chain-node.fullname" . }}
+  labels: {{ include "native-chain-node.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "native-chain-node.fullname" . }}-headless
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {{ include "native-chain-node.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "native-chain-node.selectorLabels" . | nindent 8 }}
+        chain: {{ .Values.chain }}
+        korenet.cloud/tier: {{ .Values.tier }}
+        {{- if .Values.serviceAccount.workloadIdentityClientId }}
+        azure.workload.identity/use: "true"
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "native-chain-node.serviceAccountName" . }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.topologySpread.enabled }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: {{ .Values.topologySpread.topologyKey }}
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {{ include "native-chain-node.selectorLabels" . | nindent 14 }}
+      {{- end }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with .Values.initContainers }}
+      initContainers: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: node
+          image: {{ include "native-chain-node.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.command }}
+          command: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.args }}
+          args: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.env }}
+          env: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.envFrom }}
+          envFrom: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            {{- range .Values.service.ports }}
+            - name: {{ .name }}
+              containerPort: {{ .port }}
+              protocol: {{ .protocol | default "TCP" }}
+            {{- end }}
+          readinessProbe:
+            {{- if eq .Values.probes.mode "http" }}
+            httpGet:
+              path: {{ .Values.probes.httpPath }}
+              port: {{ .Values.probes.port }}
+            {{- else if eq .Values.probes.mode "exec" }}
+            exec:
+              command: {{- toYaml .Values.probes.execCommand | nindent 16 }}
+            {{- else }}
+            tcpSocket:
+              port: {{ .Values.probes.port }}
+            {{- end }}
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+          livenessProbe:
+            {{- if eq .Values.probes.mode "http" }}
+            httpGet:
+              path: {{ .Values.probes.httpPath }}
+              port: {{ .Values.probes.port }}
+            {{- else if eq .Values.probes.mode "exec" }}
+            exec:
+              command: {{- toYaml .Values.probes.execCommand | nindent 16 }}
+            {{- else }}
+            tcpSocket:
+              port: {{ .Values.probes.port }}
+            {{- end }}
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext: {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.persistence.enabled }}
+            - name: chain-data
+              mountPath: {{ .Values.persistence.mountPath }}
+            {{- end }}
+            {{- if .Values.configFiles }}
+            - name: chain-config
+              mountPath: {{ .Values.configMountPath }}
+              readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        {{- with .Values.sidecars }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      volumes:
+        {{- if .Values.configFiles }}
+        - name: chain-config
+          configMap:
+            name: {{ include "native-chain-node.fullname" . }}-config
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+  {{- if .Values.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: chain-data
+      spec:
+        accessModes: {{ .Values.persistence.accessModes | toJson }}
+        storageClassName: {{ .Values.persistence.storageClass }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}
+  {{- end }}
+{{- end }}

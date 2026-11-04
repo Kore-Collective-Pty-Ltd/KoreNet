@@ -1,0 +1,35 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/ksscp-sidecar
+  tag: "77.7.7"
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  port: 8080
+ksscp:
+  # mounted pairing manifest (from pairing-manifest ConfigMap/Secret)
+  pairingManifestPath: /etc/ksscp/pairing-manifest.json
+  heartbeatSeconds: 60
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: NO_MOCKS
+    value: 'true'
+  - name: NO_STUBS
+    value: 'true'
+  - name: NO_SIMULATION
+    value: 'true'
+  - name: PRODUCTION_MODE
+    value: 'true'
+  - name: AUDIT_MODE
+    value: 'true'
+# Pairing manifest content — emitted by BankNodeBootstrap/PairingManifestExporter.
+# Rendered into a Secret and mounted at ksscp.pairingManifestPath.
+pairingManifest: ""

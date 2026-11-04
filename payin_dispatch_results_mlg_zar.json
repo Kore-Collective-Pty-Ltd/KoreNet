@@ -1,0 +1,16 @@
+{
+  "mlg_iolta": {
+    "http": 202,
+    "response": "{\"status\":\"DISPATCHED\",\"handOff\":\"production_rail\",\"path\":\"/api/v1/payments/settle\",\"requestId\":\"1d256e0e-ec50-47fe-bf52-ad380cf06c07\",\"receivedAt\":\"2026-09-29T19:51:16.3686888+00:00\",\"uetr\":\"c182c68a-44dc-40b9-b18c-1b7fd1b04dbb\",\"koreId\":\"29092602/01140001-840c-0a1b-03e8-00010daa5e8a0\",\"reference\":\"KORE COLLECTIVE LEGAL FEES AND PROPERTY\",\"http_ok\":true,\"direction\":\"RETURN\",\"rail\":\"KORENET_PRODUC",
+    "transferId": "GFO-20260929195116-MLGIOLTA",
+    "koreId": "29092602/01140001-840c-0a1b-03e8-00010daa5e8a0",
+    "uetr": "c182c68a-44dc-40b9-b18c-1b7fd1b04dbb"
+  },
+  "zar_fnb": {
+    "http": 202,
+    "response": "{\"status\":\"DISPATCHED\",\"handOff\":\"production_rail\",\"path\":\"/api/v1/payments/settle\",\"requestId\":\"f5536b92-7ea9-40e9-ba01-83ac130ce0b8\",\"receivedAt\":\"2026-09-29T19:51:16.4024613+00:00\",\"uetr\":\"dae88efa-af08-4ff6-934a-7943e4108a6d\",\"koreId\":\"29092602/01140001-840c-0a1b-03e8-00010daa6eb3c\",\"reference\":null,\"http_ok\":true,\"direction\":\"RETURN\",\"rail\":\"KORENET_PRODUCTION\",\"toAccount\":null,\"toSwift\":null",
+    "transferId": "GFO-20260929195116-KZAR",
+    "koreId": "29092602/01140001-840c-0a1b-03e8-00010daa6eb3c",
+    "uetr": "dae88efa-af08-4ff6-934a-7943e4108a6d"
+  }
+}

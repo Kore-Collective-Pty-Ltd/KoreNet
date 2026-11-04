@@ -1,0 +1,44 @@
+# Polygon PoS — bor (execution) + heimdall (consensus) sidecars — Tier 1
+chain: polygon
+tier: tier1
+replicaCount: 1
+image:
+  repository: 0xpolygon/bor
+  tag: "2.2.10"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:9ee88ea6a71400ada93ba6d5003d8fef3d5b54fe731d2bb5e175669c8de65d2c"
+args:
+  - server --chain=mainnet --datadir=/data
+  - --syncmode=full
+  - --http --http.addr=0.0.0.0 --http.port=8545 --http.vhosts=* --http.api=eth,net,web3,bor,txpool
+  - --ws --ws.addr=0.0.0.0 --ws.port=8546
+  - --port=30303 --maxpeers=100 --cache=16384
+  - --bor.heimdall=http://localhost:1317
+  - --metrics --metrics.addr=0.0.0.0 --metrics.port=6060
+sidecars:
+  - name: heimdall
+    image: "0xpolygon/heimdall@sha256:4e964515cf84bd34da2687f49d28fe72f77fbc37dd2012c42d5910af66ad47cd"  # heimdall:1.6.0 bound 2026-10-13   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+    args: ["start", "--home=/heimdall", "--chain=mainnet", "--rest-server"]
+    ports:
+      - { name: heimdall-rest, containerPort: 1317 }
+      - { name: heimdall-rpc, containerPort: 26657 }
+      - { name: heimdall-p2p, containerPort: 26656 }
+    resources:
+      requests: { cpu: "1", memory: 4Gi }
+      limits:   { cpu: "2", memory: 8Gi }
+service:
+  ports:
+    - { name: rpc, port: 8545 }
+    - { name: ws, port: 8546 }
+    - { name: p2p, port: 30303 }
+    - { name: heimdall-rest, port: 1317 }
+    - { name: heimdall-rpc, port: 26657 }
+    - { name: metrics, port: 6060 }
+persistence: { size: 4Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "4", memory: 16Gi }
+  limits:   { cpu: "8", memory: 32Gi }
+probes: { mode: tcp, port: rpc }
+
+# Metrics endpoint is exposed via the `metrics` service port; scrape enabled.
+serviceMonitor:
+  enabled: true

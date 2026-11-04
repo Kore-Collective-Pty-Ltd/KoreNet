@@ -1,0 +1,377 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: universal-mainnet-catalog
+  namespace: universal-validators
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+data:
+  mainnets-109.yaml: "\nmainnets:\n  - name: bitcoin\n    chain_id: 1\n    symbol:\
+    \ BTC\n    rpc_url: http://bitcoin-validator:8332\n    confirmations: 6\n    \n\
+    \  - name: ethereum\n    chain_id: 1\n    symbol: ETH\n    rpc_url: http://ethereum-validator:8545\n\
+    \    confirmations: 12\n    \n  - name: binance_smart_chain\n    chain_id: 56\n\
+    \    symbol: BNB\n    rpc_url: http://bsc-validator:8575\n    confirmations: 15\n\
+    \    \n  - name: solana\n    chain_id: 1399811149\n    symbol: SOL\n    rpc_url:\
+    \ https://api.mainnet-beta.solana.com\n    confirmations: 32\n    \n  - name:\
+    \ cardano\n    chain_id: 1\n    symbol: ADA\n    rpc_url: https://cardano-mainnet.blockfrost.io/api/v0\n\
+    \    confirmations: 15\n    \n  - name: ripple\n    chain_id: 0\n    symbol: XRP\n\
+    \    rpc_url: https://s1.ripple.com:51234\n    confirmations: 1\n    \n  - name:\
+    \ polkadot\n    chain_id: 0\n    symbol: DOT\n    rpc_url: https://rpc.polkadot.io\n\
+    \    confirmations: 2\n    \n  - name: avalanche\n    chain_id: 43114\n    symbol:\
+    \ AVAX\n    rpc_url: http://avalanche-validator:9650\n    confirmations: 1\n \
+    \   \n  - name: polygon\n    chain_id: 137\n    symbol: MATIC\n    rpc_url: http://polygon-validator:8545\n\
+    \    confirmations: 128\n    \n  - name: tron\n    chain_id: 728126428\n    symbol:\
+    \ TRX\n    rpc_url: http://tron-validator:8090\n    confirmations: 19\n  \n  -\
+    \ name: arbitrum_one\n    chain_id: 42161\n    symbol: ARB\n    rpc_url: http://arbitrum-validator:8547\n\
+    \    confirmations: 1\n    \n  - name: optimism\n    chain_id: 10\n    symbol:\
+    \ OP\n    rpc_url: https://mainnet.optimism.io\n    confirmations: 1\n    \n \
+    \ - name: base\n    chain_id: 8453\n    symbol: ETH\n    rpc_url: https://mainnet.base.org\n\
+    \    confirmations: 1\n    \n  - name: zksync_era\n    chain_id: 324\n    symbol:\
+    \ ETH\n    rpc_url: https://mainnet.era.zksync.io\n    confirmations: 1\n    \n\
+    \  - name: starknet\n    chain_id: 23448594291968334\n    symbol: ETH\n    rpc_url:\
+    \ https://starknet-mainnet.public.blastapi.io\n    confirmations: 1\n    \n  -\
+    \ name: linea\n    chain_id: 59144\n    symbol: ETH\n    rpc_url: https://rpc.linea.build\n\
+    \    confirmations: 1\n    \n  - name: scroll\n    chain_id: 534352\n    symbol:\
+    \ ETH\n    rpc_url: https://rpc.scroll.io\n    confirmations: 1\n    \n  - name:\
+    \ mantle\n    chain_id: 5000\n    symbol: MNT\n    rpc_url: https://rpc.mantle.xyz\n\
+    \    confirmations: 1\n    \n  - name: metis\n    chain_id: 1088\n    symbol:\
+    \ METIS\n    rpc_url: https://andromeda.metis.io\n    confirmations: 1\n    \n\
+    \  - name: blast\n    chain_id: 81457\n    symbol: ETH\n    rpc_url: https://rpc.blast.io\n\
+    \    confirmations: 1\n  \n  - name: fantom\n    chain_id: 250\n    symbol: FTM\n\
+    \    rpc_url: https://rpc.ftm.tools\n    confirmations: 1\n    \n  - name: cronos\n\
+    \    chain_id: 25\n    symbol: CRO\n    rpc_url: https://evm.cronos.org\n    confirmations:\
+    \ 1\n    \n  - name: moonbeam\n    chain_id: 1284\n    symbol: GLMR\n    rpc_url:\
+    \ https://rpc.api.moonbeam.network\n    confirmations: 2\n    \n  - name: moonriver\n\
+    \    chain_id: 1285\n    symbol: MOVR\n    rpc_url: https://rpc.api.moonriver.moonbeam.network\n\
+    \    confirmations: 2\n    \n  - name: celo\n    chain_id: 42220\n    symbol:\
+    \ CELO\n    rpc_url: https://forno.celo.org\n    confirmations: 1\n    \n  - name:\
+    \ gnosis\n    chain_id: 100\n    symbol: xDAI\n    rpc_url: https://rpc.gnosischain.com\n\
+    \    confirmations: 1\n    \n  - name: aurora\n    chain_id: 1313161554\n    symbol:\
+    \ ETH\n    rpc_url: https://mainnet.aurora.dev\n    confirmations: 1\n    \n \
+    \ - name: harmony\n    chain_id: 1666600000\n    symbol: ONE\n    rpc_url: https://api.harmony.one\n\
+    \    confirmations: 1\n    \n  - name: klaytn\n    chain_id: 8217\n    symbol:\
+    \ KLAY\n    rpc_url: https://public-node-api.klaytnapi.com/v1/cypress\n    confirmations:\
+    \ 1\n    \n  - name: evmos\n    chain_id: 9001\n    symbol: EVMOS\n    rpc_url:\
+    \ https://eth.bd.evmos.org:8545\n    confirmations: 1\n  \n  - name: cosmos\n\
+    \    chain_id: cosmoshub-4\n    symbol: ATOM\n    rpc_url: https://rpc-cosmoshub.blockapsis.com\n\
+    \    confirmations: 1\n    \n  - name: osmosis\n    chain_id: osmosis-1\n    symbol:\
+    \ OSMO\n    rpc_url: https://rpc-osmosis.blockapsis.com\n    confirmations: 1\n\
+    \    \n  - name: injective\n    chain_id: injective-1\n    symbol: INJ\n    rpc_url:\
+    \ https://sentry.tm.injective.network:443\n    confirmations: 1\n    \n  - name:\
+    \ sei\n    chain_id: pacific-1\n    symbol: SEI\n    rpc_url: https://rpc.sei-apis.com\n\
+    \    confirmations: 1\n    \n  - name: celestia\n    chain_id: celestia\n    symbol:\
+    \ TIA\n    rpc_url: https://rpc.celestia.pops.one\n    confirmations: 1\n  \n\
+    \  - name: near\n    chain_id: mainnet\n    symbol: NEAR\n    rpc_url: https://rpc.mainnet.near.org\n\
+    \    confirmations: 1\n    \n  - name: aptos\n    chain_id: 1\n    symbol: APT\n\
+    \    rpc_url: https://fullnode.mainnet.aptoslabs.com/v1\n    confirmations: 1\n\
+    \    \n  - name: sui\n    chain_id: 1\n    symbol: SUI\n    rpc_url: https://fullnode.mainnet.sui.io\n\
+    \    confirmations: 1\n    \n  - name: algorand\n    chain_id: mainnet-v1.0\n\
+    \    symbol: ALGO\n    rpc_url: https://mainnet-api.algonode.cloud\n    confirmations:\
+    \ 1\n    \n  - name: hedera\n    chain_id: 295\n    symbol: HBAR\n    rpc_url:\
+    \ https://mainnet-public.mirrornode.hedera.com\n    confirmations: 1\n    \n \
+    \ - name: stellar\n    chain_id: Public Global Stellar Network\n    symbol: XLM\n\
+    \    rpc_url: https://horizon.stellar.org\n    confirmations: 1\n    \n  - name:\
+    \ eos\n    chain_id: aca376f206b8fc25a6ed44dbdc66547c36c6c33e3a119ffbeaef943642f0e906\n\
+    \    symbol: EOS\n    rpc_url: https://eos.greymass.com\n    confirmations: 1\n\
+    \    \n  - name: tezos\n    chain_id: NetXdQprcVkpaWU\n    symbol: XTZ\n    rpc_url:\
+    \ https://mainnet.api.tez.ie\n    confirmations: 2\n    \n  - name: iota\n   \
+    \ chain_id: 1\n    symbol: IOTA\n    rpc_url: https://chrysalis-nodes.iota.org\n\
+    \    confirmations: 1\n    \n  - name: flow\n    chain_id: flow-mainnet\n    symbol:\
+    \ FLOW\n    rpc_url: https://rest-mainnet.onflow.org\n    confirmations: 1\n \
+    \ \n  - name: immutable_x\n    chain_id: 13371\n    symbol: IMX\n    rpc_url:\
+    \ https://rpc.immutable.com\n    confirmations: 1\n    \n  - name: ronin\n   \
+    \ chain_id: 2020\n    symbol: RON\n    rpc_url: https://api.roninchain.com/rpc\n\
+    \    confirmations: 1\n    \n  - name: wax\n    chain_id: 1064487b3cd1a897ce03ae5b6a865651747e2e152090f99c1d19d44e01aea5a4\n\
+    \    symbol: WAXP\n    rpc_url: https://wax.greymass.com\n    confirmations: 1\n\
+    \    \n  - name: gala\n    chain_id: 9302\n    symbol: GALA\n    rpc_url: https://rpc.galachain.com\n\
+    \    confirmations: 1\n  \n  - name: thorchain\n    chain_id: thorchain-mainnet-v1\n\
+    \    symbol: RUNE\n    rpc_url: https://rpc.thorchain.info\n    confirmations:\
+    \ 1\n    \n  - name: kava\n    chain_id: kava_2222-10\n    symbol: KAVA\n    rpc_url:\
+    \ https://evm.kava.io\n    confirmations: 1\n    \n  - name: secret_network\n\
+    \    chain_id: secret-4\n    symbol: SCRT\n    rpc_url: https://lcd.mainnet.secretsaturn.net\n\
+    \    confirmations: 1\n  \n  - name: quorum\n    chain_id: 1337\n    symbol: ETH\n\
+    \    rpc_url: http://quorum-adapter.universal-core-mesh.svc.cluster.local:8545\n\
+    \    status: ADAPTER_REQUIRED_UNVERIFIED\n    confirmations: 1\n    \n  - name:\
+    \ hyperledger_besu\n    chain_id: 2018\n    symbol: ETH\n    rpc_url: http://besu-adapter.universal-core-mesh.svc.cluster.local:8545\n\
+    \    status: ADAPTER_REQUIRED_UNVERIFIED\n    confirmations: 1\n  \n  - name:\
+    \ zilliqa\n    chain_id: 1\n    symbol: ZIL\n    rpc_url: https://api.zilliqa.com\n\
+    \    confirmations: 3\n    \n  - name: vechain\n    chain_id: 100009\n    symbol:\
+    \ VET\n    rpc_url: https://mainnet.veblocks.net\n    confirmations: 12\n    \n\
+    \  - name: theta\n    chain_id: 361\n    symbol: THETA\n    rpc_url: https://eth-rpc-api.thetatoken.org/rpc\n\
+    \    confirmations: 2\n    \n  - name: elrond\n    chain_id: 1\n    symbol: EGLD\n\
+    \    rpc_url: https://gateway.multiversx.com\n    confirmations: 1\n    \n  -\
+    \ name: casper\n    chain_id: casper\n    symbol: CSPR\n    rpc_url: https://rpc.mainnet.casperlabs.io\n\
+    \    confirmations: 1\n    \n  - name: nervos\n    chain_id: ckb\n    symbol:\
+    \ CKB\n    rpc_url: https://mainnet.ckb.dev\n    confirmations: 24\n    \n  -\
+    \ name: conflux\n    chain_id: 1030\n    symbol: CFX\n    rpc_url: https://evm.confluxrpc.com\n\
+    \    confirmations: 50\n    \n  - name: oasis\n    chain_id: 42262\n    symbol:\
+    \ ROSE\n    rpc_url: https://emerald.oasis.dev\n    confirmations: 1\n    \n \
+    \ - name: mina\n    chain_id: mainnet\n    symbol: MINA\n    rpc_url: https://proxy.minaexplorer.com\n\
+    \    confirmations: 15\n    \n  - name: aion\n    chain_id: 256\n    symbol: AION\n\
+    \    rpc_url: https://mainnet-api.aion.network\n    confirmations: 1\n  \n  -\
+    \ name: boba_network\n    chain_id: 288\n    symbol: ETH\n    rpc_url: https://mainnet.boba.network\n\
+    \    confirmations: 1\n    \n  - name: fuse\n    chain_id: 122\n    symbol: FUSE\n\
+    \    rpc_url: https://rpc.fuse.io\n    confirmations: 1\n    \n  - name: syscoin\n\
+    \    chain_id: 57\n    symbol: SYS\n    rpc_url: https://rpc.syscoin.org\n   \
+    \ confirmations: 10\n    \n  - name: velas\n    chain_id: 106\n    symbol: VLX\n\
+    \    rpc_url: https://evmexplorer.velas.com/rpc\n    confirmations: 1\n    \n\
+    \  - name: oec\n    chain_id: 66\n    symbol: OKT\n    rpc_url: https://exchainrpc.okex.org\n\
+    \    confirmations: 1\n    \n  - name: heco\n    chain_id: 128\n    symbol: HT\n\
+    \    rpc_url: https://http-mainnet.hecochain.com\n    confirmations: 1\n    \n\
+    \  - name: tomochain\n    chain_id: 88\n    symbol: TOMO\n    rpc_url: https://rpc.tomochain.com\n\
+    \    confirmations: 1\n    \n  - name: thundercore\n    chain_id: 108\n    symbol:\
+    \ TT\n    rpc_url: https://mainnet-rpc.thundercore.com\n    confirmations: 1\n\
+    \    \n  - name: wanchain\n    chain_id: 888\n    symbol: WAN\n    rpc_url: https://gwan-ssl.wandevs.org:56891\n\
+    \    confirmations: 12\n    \n  - name: iotex\n    chain_id: 4689\n    symbol:\
+    \ IOTX\n    rpc_url: https://babel-api.mainnet.iotex.io\n    confirmations: 1\n\
+    \  \n  - name: bitcoin_cash\n    chain_id: 1\n    symbol: BCH\n    rpc_url: https://bch.api.blockchair.com\n\
+    \    confirmations: 6\n    \n  - name: litecoin\n    chain_id: 1\n    symbol:\
+    \ LTC\n    rpc_url: https://ltc.nownodes.io\n    confirmations: 6\n    \n  - name:\
+    \ dogecoin\n    chain_id: 1\n    symbol: DOGE\n    rpc_url: https://doge.nownodes.io\n\
+    \    confirmations: 6\n    \n  - name: zcash\n    chain_id: 1\n    symbol: ZEC\n\
+    \    rpc_url: https://mainnet.lightwalletd.com:9067\n    confirmations: 10\n \
+    \   \n  - name: dash\n    chain_id: 1\n    symbol: DASH\n    rpc_url: https://dash.nownodes.io\n\
+    \    confirmations: 6\n    \n  - name: monero\n    chain_id: 1\n    symbol: XMR\n\
+    \    rpc_url: https://xmr.nownodes.io\n    confirmations: 10\n    \n  - name:\
+    \ decred\n    chain_id: 1\n    symbol: DCR\n    rpc_url: https://mainnet.decred.org\n\
+    \    confirmations: 6\n  \n  - name: arweave\n    chain_id: 1\n    symbol: AR\n\
+    \    rpc_url: https://arweave.net\n    confirmations: 50\n    \n  - name: filecoin\n\
+    \    chain_id: 314\n    symbol: FIL\n    rpc_url: https://api.node.glif.io/rpc/v1\n\
+    \    confirmations: 900\n    \n  - name: storj\n    chain_id: 1\n    symbol: STORJ\n\
+    \    rpc_url: https://api.storj.io\n    confirmations: 12\n    \n  - name: siacoin\n\
+    \    chain_id: 1\n    symbol: SC\n    rpc_url: https://api.siacentral.com\n  \
+    \  confirmations: 6\n    \n  - name: golem\n    chain_id: 1\n    symbol: GLM\n\
+    \    rpc_url: https://mainnet.infura.io/v3/\n    confirmations: 12\n    \n  -\
+    \ name: render\n    chain_id: 1\n    symbol: RNDR\n    rpc_url: https://mainnet.infura.io/v3/\n\
+    \    confirmations: 12\n    \n  - name: ocean_protocol\n    chain_id: 1\n    symbol:\
+    \ OCEAN\n    rpc_url: https://mainnet.infura.io/v3/\n    confirmations: 12\n \
+    \   \n  - name: chainlink\n    chain_id: 1\n    symbol: LINK\n    rpc_url: https://mainnet.infura.io/v3/\n\
+    \    confirmations: 12\n    \n  - name: band_protocol\n    chain_id: laozi-mainnet\n\
+    \    symbol: BAND\n    rpc_url: https://rpc.bandchain.org\n    confirmations:\
+    \ 1\n  \n  - name: korechain\n    chain_id: 2025\n    symbol: KORE\n    rpc_url:\
+    \ http://korechain-validator:8550\n    confirmations: 2\n    \n  - name: korechain_testnet\n\
+    \    chain_id: 2025001\n    symbol: KORE\n    rpc_url: http://korechain-testnet:8550\n\
+    \    confirmations: 1\n    \n  - name: flare\n    chain_id: 14\n    symbol: FLR\n\
+    \    rpc_url: https://flare-api.flare.network/ext/C/rpc\n    confirmations: 1\n\
+    \    \n  - name: songbird\n    chain_id: 19\n    symbol: SGB\n    rpc_url: https://songbird-api.flare.network/ext/C/rpc\n\
+    \    confirmations: 1\n    \n  - name: rootstock\n    chain_id: 30\n    symbol:\
+    \ RBTC\n    rpc_url: https://public-node.rsk.co\n    confirmations: 12\n    \n\
+    \  - name: elastos\n    chain_id: 20\n    symbol: ELA\n    rpc_url: https://api.elastos.io/eth\n\
+    \    confirmations: 1\n    \n  - name: energy_web\n    chain_id: 246\n    symbol:\
+    \ EWT\n    rpc_url: https://rpc.energyweb.org\n    confirmations: 1\n    \n  -\
+    \ name: palm\n    chain_id: 11297108109\n    symbol: PALM\n    rpc_url: https://palm-mainnet.infura.io/v3/\n\
+    \    confirmations: 1\n    \n  - name: canto\n    chain_id: 7700\n    symbol:\
+    \ CANTO\n    rpc_url: https://canto.slingshot.finance\n    confirmations: 1\n\n\
+    \n    \n\n  - name: hyperliquid\n\n    chain_id: 999\n\n    symbol: HYPE\n\n \
+    \   rpc_url: https://rpc.hyperliquid.xyz/evm\n\n    confirmations: 1\n\n    \n\
+    \n  - name: berachain\n\n    chain_id: 80094\n\n    symbol: BERA\n\n    rpc_url:\
+    \ https://rpc.berachain.com\n\n    confirmations: 1\n\n    \n\n  - name: unichain\n\
+    \n    chain_id: 130\n\n    symbol: ETH\n\n    rpc_url: https://mainnet.unichain.org\n\
+    \n    confirmations: 1\n\n    \n\n  - name: worldchain\n\n    chain_id: 480\n\n\
+    \    symbol: ETH\n\n    rpc_url: https://worldchain-mainnet.g.alchemy.com/public\n\
+    \n    confirmations: 1\n\n    \n\n  - name: soneium\n\n    chain_id: 1868\n\n\
+    \    symbol: ETH\n\n    rpc_url: https://rpc.soneium.org\n\n    confirmations:\
+    \ 1\n\n    \n\n  - name: ink\n\n    chain_id: 57073\n\n    symbol: ETH\n\n   \
+    \ rpc_url: https://rpc-gel.inkonchain.com\n\n    confirmations: 1\n\n    \n\n\
+    \  - name: abstract\n\n    chain_id: 2741\n\n    symbol: ETH\n\n    rpc_url: https://api.mainnet.abs.xyz\n\
+    \n    confirmations: 1\n\n    \n\n  - name: apechain\n\n    chain_id: 33139\n\n\
+    \    symbol: APE\n\n    rpc_url: https://rpc.apechain.com\n\n    confirmations:\
+    \ 1\n\n    \n\n  - name: story_protocol\n\n    chain_id: 1514\n\n    symbol: IP\n\
+    \n    rpc_url: https://mainnet.storyrpc.io\n\n    confirmations: 1\n\n    \n\n\
+    \  - name: sonic\n\n    chain_id: 146\n\n    symbol: S\n\n    rpc_url: https://rpc.soniclabs.com\n\
+    \n    confirmations: 1\n\n"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: universal-validators
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+    korenet.cloud/mesh: quantum-sovereign
+    korenet.cloud/region: "centralus"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: universal-validator
+  namespace: universal-validators
+  annotations:
+    azure.workload.identity/client-id: "11111111-1111-4111-8111-111111111111"
+  labels:
+    azure.workload.identity/use: "true"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: universal-validator-config
+  namespace: universal-validators
+data:
+  topology.yaml: |
+    schema: korenet.universal-validator/v1
+    region: "centralus"
+    cluster: "akskoreneet-centralus"
+    mode: OBSERVE
+    financialAuthority: false
+    validationMode: ATTESTATION_ONLY
+    consensusSigning: DISABLED
+    settlementAuthority: false
+    supersonic: { enabled: true, profile: ATTESTATION, parallelism: 16, cacheMiB: 4096 }
+    replicaCount: 2
+    mainnetAttachment: TRANSPORT_VERIFIED_ADAPTER_REQUIRED
+    roles: [finality-observer, attestation-producer, topology-auditor, global-audit]
+    identityProfiles:
+      - master-quantum-sovereign-apex-elite
+      - global-audit-totality
+      - primeval-grandmaster
+      - world-expert-enterprise-military
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-validator
+  namespace: universal-validators
+  labels:
+    app.kubernetes.io/name: universal-validator
+spec:
+  selector:
+    app.kubernetes.io/name: universal-validator
+  sessionAffinity: ClientIP
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universal-validator
+  namespace: universal-validators
+  labels:
+    app.kubernetes.io/name: universal-validator
+    app.kubernetes.io/part-of: universal-node-mesh
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 1, maxSurge: 1 }
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: universal-validator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: universal-validator
+        app.kubernetes.io/part-of: universal-node-mesh
+        azure.workload.identity/use: "true"
+        korenet.cloud/fleet: universal
+        korenet.cloud/region: "centralus"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: universal-validator
+      terminationGracePeriodSeconds: 60
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: universal-validator }
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: universal-validator
+          image: korenetsacr.azurecr.io/universal-validator@sha256:422b14db7215f5506875345b079ba8b414867f19a22d156ffcc89cbe6abc8963
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+            - { name: NODE_ROLE, value: universal-validator }
+            - { name: VALIDATION_MODE, value: ATTESTATION_ONLY }
+            - { name: CONSENSUS_SIGNING_ENABLED, value: "false" }
+            - { name: SETTLEMENT_AUTHORITY, value: "false" }
+            - { name: REQUIRE_ADAPTER_CHAIN_IDENTITY, value: "true" }
+            - { name: SUPERSONIC_ENABLED, value: "true" }
+            - { name: SUPERSONIC_PROFILE, value: ATTESTATION }
+            - { name: SUPERSONIC_PARALLELISM, value: "16" }
+            - { name: SUPERSONIC_CACHE_MIB, value: "4096" }
+            - { name: NODE_REGION, value: "centralus" }
+            - { name: NODE_CLUSTER, value: "akskoreneet-centralus" }
+            - { name: NODE_KOREID, value: "KID-TIERED-RENDER-20261013-0123456789ABCDEF" }
+            - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+            - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
+            - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-109.yaml }
+            - { name: WORKFLOW_ENGINE_ENDPOINT, value: "https://api.korenet.cloud" }
+            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "korenet-servicebus.servicebus.windows.net" }
+            - { name: KoreNet__EventHub__Enabled, value: "true" }
+            - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "korenet-eventhub-ns.servicebus.windows.net" }
+            - { name: KoreNet__EventHub__SwallowPublishFailures, value: "false" }
+            - { name: EVENTGRID_TOPIC_ENDPOINT, value: "https://egt-benjii-prime.eastus-1.eventgrid.azure.net/api/events" }
+            - { name: DEPENDENCY_HEALTH_ENDPOINTS, value: "https://api.korenet.cloud/health/live,https://mcp-vectormesh.korenet.cloud/healthz" }
+            - { name: KORECHAIN_ENDPOINT, value: "https://rpc.korenet.cloud" }
+            - { name: VECTORMESH_ENDPOINT, value: "https://mcp-vectormesh.korenet.cloud" }
+            - { name: GRAPH_FANOUT_MODE, value: "GRAPH_AGENT_VIA_SENTINEL_EVENTS" }
+            - { name: SIGNALR_FANOUT_MODE, value: "CONTROL_PLANE_DOWNSTREAM" }
+            - { name: MAINNET_ATTACHMENT_MODE, value: "TRANSPORT_VERIFIED_ADAPTER_REQUIRED" }
+          volumeMounts:
+            - { name: runtime-config, mountPath: /etc/universal/topology.yaml, subPath: topology.yaml, readOnly: true }
+            - { name: mainnet-catalog, mountPath: /etc/universal/mainnets-109.yaml, subPath: mainnets-109.yaml, readOnly: true }
+            - { name: data, mountPath: /var/lib/universal }
+            - { name: tmp, mountPath: /tmp }
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { cpu: "2", memory: 4Gi }
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 15
+            failureThreshold: 4
+      volumes:
+        - { name: runtime-config, configMap: { name: universal-validator-config } }
+        - { name: mainnet-catalog, configMap: { name: universal-mainnet-catalog } }
+        - { name: data, emptyDir: { sizeLimit: 10Gi } }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-validator
+  namespace: universal-validators
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: universal-validator }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: universal-validator-ingress
+  namespace: universal-validators
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: universal-validator }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: universal-validators }
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: default }
+      ports:
+        - { protocol: TCP, port: 8080 }

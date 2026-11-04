@@ -1,0 +1,206 @@
+# EFG Bank (Luxembourg) S.A. (EFGBLULL) — beneficiary-bank edge scaffold
+#
+# Cluster:   aks-korenet-banks-westeurope  (rg-korenet-banks-westeurope)
+# Purpose:   terminate nothing yet — this namespace exists so that when EFG
+#            issues a connection sheet, the channel lands in an already
+#            hardened, already fail-closed home. It also hosts inbound
+#            statement/status collection once credentials exist.
+#
+# Every bank-issued value arrives from Key Vault through the CSI driver.
+# Nothing in this file contains a credential, a host name or a fingerprint.
+# The channel stays closed until EFG_LU_H2H_ENABLED is set and the secrets
+# below exist.
+#
+# Transmission is NOT performed by anything here. It runs only through
+# RB-EFG-LU-SWIFT-SUBMIT-001 on the runbook executor.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bank-efgblull
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: efgblull
+    korenet.cloud/bank-country: lu
+    korenet.cloud/channel: swift-fin
+---
+# Inbound is never required: the bank does not call us, we observe and (once
+# credentialed) collect. Egress is restricted to DNS and TLS control-plane
+# traffic only — no bank-channel port is opened until EFG issues its
+# connection sheet naming host, port and pin. The instance metadata endpoint
+# is excluded so a compromised pod cannot mint tokens from IMDS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: efg-lu-default-deny-ingress
+  namespace: bank-efgblull
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: efg-lu-egress
+  namespace: bank-efgblull
+spec:
+  podSelector:
+    matchLabels:
+      korenet.cloud/channel: swift-fin
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.0.0/16
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443 # Key Vault, Entra, control plane only — no bank channel
+    # Bank-channel egress is added here ONLY when EFG issues a connection
+    # sheet. Add the narrowest rule: a /32 ipBlock for the named host and the
+    # single documented port.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: efg-lu-rail
+  namespace: bank-efgblull
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+---
+# Operational contract. Bank-issued transport values live in Key Vault, not
+# here; this records only the shape of the channel and its current readiness.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: efg-lu-network-contract
+  namespace: bank-efgblull
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+data:
+  bankName: "EFG Bank (Luxembourg) S.A."
+  # Published BIC for EFG Bank (Luxembourg) S.A. — MUST be re-verified against
+  # the bank-issued connection sheet before any channel opens.
+  bic: EFGBLULL
+  country: LU
+  accountCurrency: EUR
+  channel: SWIFT_FIN
+  channelsSupported: SWIFT_FIN,ISO20022_H2H
+  supportedRails: SWIFT_MT103,TARGET2
+  outboundMessageFormat: pacs.008.001.08
+  swiftEquivalent: MT103
+  inboundStatementFormats: camt.053,MT940
+  inboundStatusFormats: pacs.002,MT910,camt.054
+  transmissionPath: runbook-executor
+  transmissionRunbookId: RB-EFG-LU-SWIFT-SUBMIT-001
+  hostKeyPinRequired: "true"
+  anonymousAuthPermitted: "false"
+  channelState: AWAITING_BANK_ISSUED_CREDENTIALS
+  # No ledgerAccounts entry: the beneficiary account number is recorded in the
+  # beneficiary config, but the account is UNVERIFIED — do not start a ledger
+  # pull against an account EFG has not confirmed to us directly.
+  ledgerAccounts: "{}"
+---
+# Values-free Key Vault references. Secrets materialise only while a pod
+# mounts this volume; nothing is written to the cluster ahead of that.
+# Secret names reserved for the EFG channel once issued — names are exact and
+# must match tools/load_bank_credentials.py (bank key: efg_lu).
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: efg-lu-swift
+  namespace: bank-efgblull
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: EFG-LU-H2H-HOST
+          objectAlias: EFG_LU_H2H_HOST
+          objectType: secret
+        - |
+          objectName: EFG-LU-H2H-PORT
+          objectAlias: EFG_LU_H2H_PORT
+          objectType: secret
+        - |
+          objectName: EFG-LU-H2H-USERNAME
+          objectAlias: EFG_LU_H2H_USERNAME
+          objectType: secret
+        - |
+          objectName: EFG-LU-H2H-PASSWORD
+          objectAlias: EFG_LU_H2H_PASSWORD
+          objectType: secret
+        - |
+          objectName: EFG-LU-H2H-HOST-KEY-SHA256
+          objectAlias: EFG_LU_H2H_HOST_KEY_SHA256
+          objectType: secret
+        - |
+          objectName: EFG-LU-H2H-OUTBOUND-DIR
+          objectAlias: EFG_LU_H2H_OUTBOUND_DIR
+          objectType: secret
+        - |
+          objectName: EFG-LU-H2H-INBOUND-DIR
+          objectAlias: EFG_LU_H2H_INBOUND_DIR
+          objectType: secret
+        - |
+          objectName: EFG-LU-BENEFICIARY-IBAN
+          objectAlias: EFG_LU_BENEFICIARY_IBAN
+          objectType: secret
+        - |
+          objectName: EFG-LU-BENEFICIARY-NAME
+          objectAlias: EFG_LU_BENEFICIARY_NAME
+          objectType: secret
+        - |
+          objectName: EFG-LU-BIC
+          objectAlias: EFG_LU_BIC
+          objectType: secret
+  secretObjects:
+    - secretName: efg-lu-swift
+      type: Opaque
+      data:
+        - objectName: EFG_LU_H2H_HOST
+          key: EFG_LU_H2H_HOST
+        - objectName: EFG_LU_H2H_PORT
+          key: EFG_LU_H2H_PORT
+        - objectName: EFG_LU_H2H_USERNAME
+          key: EFG_LU_H2H_USERNAME
+        - objectName: EFG_LU_H2H_PASSWORD
+          key: EFG_LU_H2H_PASSWORD
+        - objectName: EFG_LU_H2H_HOST_KEY_SHA256
+          key: EFG_LU_H2H_HOST_KEY_SHA256
+        - objectName: EFG_LU_H2H_OUTBOUND_DIR
+          key: EFG_LU_H2H_OUTBOUND_DIR
+        - objectName: EFG_LU_H2H_INBOUND_DIR
+          key: EFG_LU_H2H_INBOUND_DIR
+        - objectName: EFG_LU_BENEFICIARY_IBAN
+          key: EFG_LU_BENEFICIARY_IBAN
+        - objectName: EFG_LU_BENEFICIARY_NAME
+          key: EFG_LU_BENEFICIARY_NAME
+        - objectName: EFG_LU_BIC
+          key: EFG_LU_BIC
