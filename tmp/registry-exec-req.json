@@ -1,0 +1,60 @@
+{
+  "runbookId": "RB-KORECHAIN-CONTRACT-REGISTRY-001",
+  "parameters": {
+    "registrations": [
+      {
+        "table": "instrument_registry",
+        "match": {
+          "smart_contract_address": "0xc8029d1E47ddc0d531499e5366592E0f86C59a77"
+        },
+        "set": {
+          "smart_contract_address": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25"
+        },
+        "expectedRows": 35
+      },
+      {
+        "table": "bond_records",
+        "match": {
+          "smart_contract_address": "0xc8029d1E47ddc0d531499e5366592E0f86C59a77"
+        },
+        "set": {
+          "smart_contract_address": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25"
+        },
+        "expectedRows": 35
+      },
+      {
+        "table": "bond_issuances",
+        "match": {
+          "smart_contract_address": "0xc8029d1E47ddc0d531499e5366592E0f86C59a77"
+        },
+        "set": {
+          "smart_contract_address": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25"
+        },
+        "expectedRows": 35
+      }
+    ],
+    "execute": true,
+    "executionIntentObject": {
+      "runbookId": "RB-KORECHAIN-CONTRACT-REGISTRY-001",
+      "requestedAction": "REPOINT_CONTRACT_REGISTRY",
+      "verificationOnly": false
+    }
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-KORECHAIN-CONTRACT-REGISTRY-001",
+  "correlationId": "4532e0cf-b9a5-4f73-bb2b-e46e122fb32d",
+  "severity": "CRITICAL",
+  "approvalEnvelope": {
+    "version": 1,
+    "algorithm": "RS256",
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "sourceChannel": "sovereign-quorum-approvals",
+    "runbookId": "RB-KORECHAIN-CONTRACT-REGISTRY-001",
+    "correlationId": "4532e0cf-b9a5-4f73-bb2b-e46e122fb32d",
+    "parametersSha256": "ecbdfecc800568c6caf391014aadc1c48bda493cceaccd51b1b336e2fec49f90",
+    "nonce": "etW_KspZOWid8JUg6Wv7xAa6ZDlrJ5Jk8WP66o_4N7Y",
+    "issuedAt": "2026-10-20T09:23:58Z",
+    "expiresAt": "2026-10-20T09:27:58Z",
+    "signature": "DUJc8Kz7pOT3uP3vpkbYnnGI8uiYmA8ohtxGgD8qtbllptpPX8XIg2kPK/9+upFLQqun0Q+L2D+otJGAieHlu6M8G5QRelcsMvMIU/fiOk+sc0wY+SHBbikYCbldZtMkFBGzW5AFMlswIqLarf9icqSjznW062/Ln2ZUH7Bt+smaSTg4uTq+7zlMGkoYdSyIMAqcK9m1bITWlbojLqvyObTRJ5HGgl6FC3nxwpb1y3Lnq5J8AiUfSYPbye9/UzxCut3Q19gHIOiY80hzCqfNccT5RFBvWovzkiRQGwf5Coz04vOiMA5JJrVo/kGlGjgejSRR57i6rxzq4O4Fwrp+LkGopz7/zv9Y/2+52JMmGtThfi8i+cv60+K2eT+Cr6KObCsAjoxkBTEFAIC8Wf4G8LpMsNXBO6AdNrkJv1MczRxjgYZAaHxbBl8ddGtxKL+p+xD5RcLcfvGFEfgWZjVBQ06qG+qhjZ6PaNQ8G+YChEIZimF2ta3lB65knWbxAFaL"
+  }
+}

@@ -1,0 +1,133 @@
+# csob-sk-agent-node — the RTN (Rail Termination Node) for ČSOB Slovakia.
+#
+# Mirrors efg-agent-node.yaml (Scripts/bank_agent_node_rollout.py shape) for
+# bank slug "csob-sk". The generic bank-agent consumes instructions from
+# Service Bus (rail-events / csob-sk-ledger-sync) or HTTP push from
+# universal-settlement, and emits typed RTN evidence envelopes
+# (INSTRUCTION / STATUS_UPDATE / DEBIT_ADVICE / CREDIT_EVIDENCE / REJECTION)
+# to the universal-settlement callback surface — the credit evidence USETLE
+# finalises on.
+#
+# No bank credentials exist in this workload: instructions arrive via the
+# bus, evidence leaves signed with ICI_WEBHOOK_SECRET from
+# edge-gateway-secrets. The node reports `unmetRequirements` (degraded readiness)
+# until the ČSOB MultiCash channel is real (see
+# deploy/k8s/banks-westeurope/csob-sk-edge.yaml).
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: csob-sk-agent-node
+  namespace: korenet
+  labels:
+    app: bank-agent-node
+    bank: csob-sk
+    region: emea
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bank-agent-node
+      bank: csob-sk
+      region: emea
+  template:
+    metadata:
+      labels:
+        app: bank-agent-node
+        bank: csob-sk
+        region: emea
+    spec:
+      containers:
+        - name: bank-agent-node
+          image: korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: agent-csob-sk
+            - name: KORENET_EDGE_REGION
+              value: emea
+            - name: KORENET_BANK_SLUG
+              value: csob-sk
+            - name: KORENET_BANK_KEY
+              value: CSOB_SK
+            - name: KORENET_BANK_BIC
+              value: CEKOSKBX
+            - name: KORENET_BANK_NAME
+              value: "Ceskoslovenska obchodni banka, a.s."
+            - name: ICI_WEBHOOK_URL
+              value: http://inward-confirmation-ingestor.default.svc.cluster.local
+            - name: UNIVERSAL_SETTLEMENT_URL
+              value: http://universal-settlement.korenet.svc.cluster.local
+            - name: BANK_SERVICE_BUS_TOPIC
+              value: rail-events
+            - name: BANK_SERVICE_BUS_SUBSCRIPTION
+              value: csob-sk-ledger-sync
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: edge-gateway-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: EDGE_INSTRUCTION_BUS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: edge-gateway-secrets
+                  key: serviceBusConnection
+                  optional: true
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
+            - name: CONNECTIONSTRINGS__FABRICSQLDB
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+                  optional: true
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 250m
+              memory: 192Mi
+            requests:
+              cpu: 50m
+              memory: 96Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: csob-sk-agent-node
+  namespace: korenet
+  labels:
+    app: bank-agent-node
+    bank: csob-sk
+    region: emea
+spec:
+  type: ClusterIP
+  selector:
+    app: bank-agent-node
+    bank: csob-sk
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

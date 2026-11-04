@@ -1,0 +1,46 @@
+{
+  "eventType": "executor.reconciliation.preflight",
+  "timestampUtc": "2026-10-15T22:44:21.308511+00:00",
+  "correlationId": "86101854-ab7e-48ad-bdd2-87fa95c849b2",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "tenantSource": "Live executor deployment EXECUTOR_TENANT_ID literal",
+  "verdict": "BLOCKED",
+  "mutationsPerformed": false,
+  "fullRecordComparisonPerformed": false,
+  "sourceBindingVerified": false,
+  "target": {
+    "database": "KoreNetProd",
+    "server": "korenet-sql-san-prod",
+    "tables": {
+      "runs": {
+        "tenantRows": 1283
+      },
+      "artifacts": {
+        "tenantRows": 5
+      },
+      "operation_claims": {
+        "tenantRows": 5
+      },
+      "evidence_exports": {
+        "tenantRows": 0
+      },
+      "historical_evidence": {
+        "tenantRows": 0
+      }
+    },
+    "schemaVersions": [
+      1
+    ]
+  },
+  "sourceCandidate": {
+    "server": "korenetprog.postgres.database.azure.com",
+    "database": "korenet_persistence",
+    "selectionBasis": "Candidate database found in Azure inventory; not yet bound to executor secret reference"
+  },
+  "sourceReadError": {
+    "type": "OperationalError",
+    "sqlState": null,
+    "category": "AUTHENTICATION_FAILED",
+    "message": "Existing Azure identity source inspection unavailable; no password/role/grant substitutions attempted."
+  }
+}

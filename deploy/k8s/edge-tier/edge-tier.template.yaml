@@ -1,0 +1,761 @@
+# KoreNet edge-tier deployment template (per-bank edge namespace)
+#
+# Parameterized multi-document manifest covering the five platform modules:
+#   KoreRouter, KoreOrchestrator, KoreOracle, KoreID, KorePassport
+#
+# Tokens (substituted by render.ps1):
+#   NAMESPACE                    - edge namespace, e.g. bank-sbzazajj
+#   BIC                          - bank BIC, e.g. SBZAZAJJ
+#   WORKLOAD_IDENTITY_CLIENT_ID  - Azure Workload Identity client ID for the
+#                                  bank ServiceAccounts. render.ps1 OMITS the
+#                                  azure.workload.identity/client-id annotation
+#                                  entirely when no client ID is supplied.
+#
+# Edge deltas vs the core module k8s.yaml files:
+#   - replicas reduced to 1 (edge footprint)
+#   - korenet-secrets envFrom marked optional: true (fail soft if the edge
+#     namespace does not carry the full secret)
+#   - labels korenet.io/edge-tier: "true" and korenet.io/bic added to every
+#     resource and pod template
+#   - probes, securityContext, resources, topology spread and prometheus scrape
+#     annotations preserved verbatim from the module manifests
+#
+# GOVERNANCE: applying this manifest into a bank-<bic> namespace is a governed
+# runbook action. Render only; do not apply ad hoc.
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korerouter-sa
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: korerouter
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korerouter
+  namespace: ${NAMESPACE}
+  labels:
+    app: korerouter
+    app.kubernetes.io/name: korerouter
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: korerouter
+    korenet.io/layer: layer3
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korerouter
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: korerouter
+        app.kubernetes.io/name: korerouter
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+        korenet.io/edge-tier: "true"
+        korenet.io/bic: "${BIC}"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: korerouter-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: korerouter
+      containers:
+        - name: korerouter
+          image: korenetsacr.azurecr.io/korerouter:77.7.7@sha256:2cb74ade827c31e5d9a8c7abb0e187197c9ce6c4b0bcb1bedce668c02d2df540
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korerouter
+  namespace: ${NAMESPACE}
+  labels:
+    app: korerouter
+    app.kubernetes.io/name: korerouter
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  selector:
+    app: korerouter
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: koreorchestrator-sa
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: koreorchestrator
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreorchestrator
+  namespace: ${NAMESPACE}
+  labels:
+    app: koreorchestrator
+    app.kubernetes.io/name: koreorchestrator
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: koreorchestrator
+    korenet.io/layer: layer3
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: koreorchestrator
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: koreorchestrator
+        app.kubernetes.io/name: koreorchestrator
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+        korenet.io/edge-tier: "true"
+        korenet.io/bic: "${BIC}"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: koreorchestrator-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: koreorchestrator
+      containers:
+        - name: koreorchestrator
+          image: korenetsacr.azurecr.io/koreorchestrator:77.7.7@sha256:9bd6054e87521fc68839049a11c47ab0066bece0e9a90ebcbe5654dd829c9251
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreorchestrator
+  namespace: ${NAMESPACE}
+  labels:
+    app: koreorchestrator
+    app.kubernetes.io/name: koreorchestrator
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  selector:
+    app: koreorchestrator
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: koreoracle-sa
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: koreoracle
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreoracle
+  namespace: ${NAMESPACE}
+  labels:
+    app: koreoracle
+    app.kubernetes.io/name: koreoracle
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: koreoracle
+    korenet.io/layer: layer3
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: koreoracle
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: koreoracle
+        app.kubernetes.io/name: koreoracle
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+        korenet.io/edge-tier: "true"
+        korenet.io/bic: "${BIC}"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: koreoracle-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: koreoracle
+      containers:
+        - name: koreoracle
+          image: korenetsacr.azurecr.io/koreoracle:77.7.7@sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+            - name: Entra__Audience
+              value: "api://korenet-production"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreoracle
+  namespace: ${NAMESPACE}
+  labels:
+    app: koreoracle
+    app.kubernetes.io/name: koreoracle
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  selector:
+    app: koreoracle
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: koreid-sa
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: koreid
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreid
+  namespace: ${NAMESPACE}
+  labels:
+    app: koreid
+    app.kubernetes.io/name: koreid
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: koreid
+    korenet.io/layer: layer3
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: koreid
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: koreid
+        app.kubernetes.io/name: koreid
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+        korenet.io/edge-tier: "true"
+        korenet.io/bic: "${BIC}"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: koreid-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: koreid
+      containers:
+        - name: koreid
+          image: korenetsacr.azurecr.io/koreid:77.7.7@sha256:b809eb4516029ba8ffd679e09939eabbb8db7f79e35dd3baf6c6db1448801584
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreid
+  namespace: ${NAMESPACE}
+  labels:
+    app: koreid
+    app.kubernetes.io/name: koreid
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  selector:
+    app: koreid
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korepassport-sa
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: korepassport
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korepassport
+  namespace: ${NAMESPACE}
+  labels:
+    app: korepassport
+    app.kubernetes.io/name: korepassport
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: korepassport
+    korenet.io/layer: layer3
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korepassport
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: korepassport
+        app.kubernetes.io/name: korepassport
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+        korenet.io/edge-tier: "true"
+        korenet.io/bic: "${BIC}"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: korepassport-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: korepassport
+      containers:
+        - name: korepassport
+          image: korenetsacr.azurecr.io/korepassport:77.7.7@sha256:a38a418211a14e48d44c14d3e82391c9b1294ec3faca7c468fece1636551bb65
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korepassport
+  namespace: ${NAMESPACE}
+  labels:
+    app: korepassport
+    app.kubernetes.io/name: korepassport
+    app.kubernetes.io/part-of: korenet
+    korenet.io/edge-tier: "true"
+    korenet.io/bic: "${BIC}"
+spec:
+  selector:
+    app: korepassport
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP

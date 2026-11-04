@@ -1,0 +1,74 @@
+# Phemelo Ntsimane — receiving details for ALLOC-209 individual allocation
+# ZAR 1,000,000,000 (CSRB register amendment v1.25).
+#
+# Owner directive 2026-10-20: add the 1b allocation for Phemelo, linked to the
+# employee record and seeded pair with vault; disbursement settled to the
+# receiving vault under RB-CSRB-DISBURSEMENT-001 (SETTLED, is_spendable=1).
+# Disbursement is terminal in-vault — no bank-rail leg is dispatched.
+version: "1.0.0"
+status: ACTIVE
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: NTSIMANE-001
+  legalName: Phemelo Ntsimane
+  employeeId: EMP-104385
+  sovereignId: sovereign/payroll/EMP-104385
+  jurisdiction: ZA
+  contact:
+    email: phemelo@korenet.cloud
+  trustStatus: KYC_VERIFIED
+  screeningStatus: VERIFIED            # per 2026-09 payroll roster extract
+
+provenance:
+  source: payroll roster extract (artifacts/payroll_payslips/2026-09/roster-extract.json)
+    + payroll-employee-treaty-manifest.json EMP-104385
+    + config/contractors/phemelo.yaml (Kore Collective integration liaison)
+  receivedUtc: "2026-10-20"
+  verificationStatus: ROSTER-RECORDED
+  independentlyVerified: false
+  knownPayments:
+    - ref: payroll payslip 2026-09 (Phemelo_Ntsimane.pdf)
+      amount: "800100.00"
+      currency: ZAR
+      rail: payroll net pay
+      status: RECORDED
+      account: "17294452120"
+
+accounts:
+  - key: discovery-zar
+    bank: Discovery Bank
+    accountType: payroll receiving account
+    accountHolder: Phemelo Ntsimane
+    accountNumber: "17294452120"       # per 2026-09 payroll roster extract
+    branchCode: "679000"
+    swift: DISCZAJJ
+    currency: ZAR
+
+entitlements:
+  - ref: ALLOC-209
+    kind: individual-allocation
+    amount: "1000000000"
+    currency: ZAR
+    source: CSRB
+    status: DISBURSED — settled to receiving vault 2026-10-20 (SETTLED, is_spendable=1); disbursement is terminal in-vault, no bank-rail leg dispatched
+    vaultCredit:
+      correlationId: CSRB-DISBURSE-ALLOC209-20261020:ALLOC-209
+      uetr: b47fe447-abcd-5a01-8f97-b57f577e4c9d
+      ledger: fabric.vault_forced_credits
+      classification: CSRB_DISBURSEMENT
+      settlementBatch: csrb-settle-20261020
+      evidence:
+        - deployments/sovereign_evidence/42d3331a78cedd316319a51075449613b5482474e775434580d721c35c311b1c.json
+        - deployments/sovereign_evidence/c4bd75d30318c21bba46a69994404a0c9a6f4e33c449eccf673a60926a9cc426.json
+    receivingVault: CSRB-ZAR-ALLOC-209 (Investec IVESZAJJ route, per ZAR routing rule)
+    pairedWallet: IVESZAJJ-PAIRED-ALLOC-209
+
+guardrails:
+  fundsAvailable: false
+  liveExecutionBlockedUntil:
+    - funded source verified (bank-confirmed) per leg
+    - signed approval envelope + confirmation phrase
+    - sealed Block 07 genesis anchor bound (RB-CSRB-DISBURSEMENT-001)
+  moneyCreationEnabled: false
+  defaultDryRun: true
