@@ -37,6 +37,10 @@ jobs:
       - name: Checkout requested source
         uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
           ref: ${{ inputs.sourceSha }}
 
