@@ -1,0 +1,360 @@
+[
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.KeyVault/vaults/korehubvault",
+    "location": "eastus2",
+    "name": "korehubvault",
+    "resourceGroup": "AI",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-blockchain-prod/providers/Microsoft.KeyVault/vaults/kvkore23t7y",
+    "location": "eastus2",
+    "name": "kvkore23t7y",
+    "resourceGroup": "rg-korenet-blockchain-prod",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenet-eastus2/providers/Microsoft.KeyVault/vaults/kv-korenet-cjyr25pvnbxgm",
+    "location": "eastus2",
+    "name": "kv-korenet-cjyr25pvnbxgm",
+    "resourceGroup": "korenet-eastus2",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-blockchain-prod/providers/Microsoft.KeyVault/vaults/korenet-genesis-hsm",
+    "location": "eastus2",
+    "name": "korenet-genesis-hsm",
+    "resourceGroup": "rg-korenet-blockchain-prod",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-uksouth/providers/Microsoft.KeyVault/vaults/kv-uksouth-qeyi",
+    "location": "uksouth",
+    "name": "kv-uksouth-qeyi",
+    "resourceGroup": "rg-korenet-banks-uksouth",
+    "systemData": null,
+    "tags": {
+      "Component": "BankPlatform",
+      "Environment": "pilot",
+      "ManagedBy": "Terraform",
+      "Pilot": "true",
+      "Project": "KoreNet",
+      "Region": "uksouth"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-ukwest/providers/Microsoft.KeyVault/vaults/kv-ukwest-43c2",
+    "location": "ukwest",
+    "name": "kv-ukwest-43c2",
+    "resourceGroup": "rg-korenet-banks-ukwest",
+    "systemData": null,
+    "tags": {
+      "Component": "BankPlatform",
+      "Environment": "pilot",
+      "ManagedBy": "Terraform",
+      "Pilot": "true",
+      "Project": "KoreNet",
+      "Region": "ukwest"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/CorneML/providers/Microsoft.KeyVault/vaults/corneml8713129561",
+    "location": "eastus",
+    "name": "corneml8713129561",
+    "resourceGroup": "CorneML",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenet-southafricanorth/providers/Microsoft.KeyVault/vaults/kv-korenet-bffkoudglinj2",
+    "location": "southafricanorth",
+    "name": "kv-korenet-bffkoudglinj2",
+    "resourceGroup": "korenet-southafricanorth",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-edge-nedbank-production/providers/Microsoft.KeyVault/vaults/kv-edge-nedbank",
+    "location": "southafricanorth",
+    "name": "kv-edge-nedbank",
+    "resourceGroup": "rg-korenet-edge-nedbank-production",
+    "systemData": null,
+    "tags": {
+      "Bank": "Nedbank",
+      "BankCode": "NED",
+      "Compliance": "SARB-POPIA",
+      "Component": "EdgeNode",
+      "ManagedBy": "Terraform",
+      "Project": "KoreNet",
+      "Tier": "premium"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-edge-standard-bank-production/providers/Microsoft.KeyVault/vaults/kv-edge-standard-bank",
+    "location": "southafricanorth",
+    "name": "kv-edge-standard-bank",
+    "resourceGroup": "rg-korenet-edge-standard-bank-production",
+    "systemData": null,
+    "tags": {
+      "Bank": "Standard Bank",
+      "BankCode": "STD",
+      "Compliance": "SARB-POPIA",
+      "Component": "EdgeNode",
+      "ManagedBy": "Terraform",
+      "Project": "KoreNet",
+      "Tier": "premium"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-edge-investec-production/providers/Microsoft.KeyVault/vaults/kv-edge-investec",
+    "location": "southafricanorth",
+    "name": "kv-edge-investec",
+    "resourceGroup": "rg-korenet-edge-investec-production",
+    "systemData": null,
+    "tags": {
+      "Bank": "Investec Bank",
+      "BankCode": "INV",
+      "Compliance": "SARB-POPIA",
+      "Component": "EdgeNode",
+      "ManagedBy": "Terraform",
+      "Project": "KoreNet",
+      "Tier": "premium"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-edge-capitec-production/providers/Microsoft.KeyVault/vaults/kv-edge-capitec",
+    "location": "southafricanorth",
+    "name": "kv-edge-capitec",
+    "resourceGroup": "rg-korenet-edge-capitec-production",
+    "systemData": null,
+    "tags": {
+      "Bank": "Capitec Bank",
+      "BankCode": "CAP",
+      "Compliance": "SARB-POPIA",
+      "Component": "EdgeNode",
+      "ManagedBy": "Terraform",
+      "Project": "KoreNet",
+      "Tier": "standard"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-edge-fnb-production/providers/Microsoft.KeyVault/vaults/kv-edge-fnb",
+    "location": "southafricanorth",
+    "name": "kv-edge-fnb",
+    "resourceGroup": "rg-korenet-edge-fnb-production",
+    "systemData": null,
+    "tags": {
+      "Bank": "First National Bank",
+      "BankCode": "FNB",
+      "Compliance": "SARB-POPIA",
+      "Component": "EdgeNode",
+      "ManagedBy": "Terraform",
+      "Project": "KoreNet",
+      "Tier": "premium"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-edge-absa-production/providers/Microsoft.KeyVault/vaults/kv-edge-absa",
+    "location": "southafricanorth",
+    "name": "kv-edge-absa",
+    "resourceGroup": "rg-korenet-edge-absa-production",
+    "systemData": null,
+    "tags": {
+      "Bank": "ABSA Bank",
+      "BankCode": "ABSA",
+      "Compliance": "SARB-POPIA",
+      "Component": "EdgeNode",
+      "ManagedBy": "Terraform",
+      "Project": "KoreNet",
+      "Tier": "premium"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.KeyVault/vaults/kv-southafricanorth-r736",
+    "location": "southafricanorth",
+    "name": "kv-southafricanorth-r736",
+    "resourceGroup": "rg-korenet-banks-southafricanorth",
+    "systemData": null,
+    "tags": {
+      "Component": "BankPlatform",
+      "Environment": "pilot",
+      "ManagedBy": "Terraform",
+      "Pilot": "true",
+      "Project": "KoreNet",
+      "Region": "southafricanorth"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-cattle-prod/providers/Microsoft.KeyVault/vaults/kv-cattle-prod",
+    "location": "southafricanorth",
+    "name": "kv-cattle-prod",
+    "resourceGroup": "rg-cattle-prod",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-nomfc-production/providers/Microsoft.KeyVault/vaults/kv-nomfc-sdsbszmb",
+    "location": "southafricanorth",
+    "name": "kv-nomfc-sdsbszmb",
+    "resourceGroup": "rg-korenet-nomfc-production",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-nomfc-production/providers/Microsoft.KeyVault/vaults/kv-nomfc-sbswszmb",
+    "location": "southafricanorth",
+    "name": "kv-nomfc-sbswszmb",
+    "resourceGroup": "rg-korenet-nomfc-production",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenet-pg-migration/providers/Microsoft.KeyVault/vaults/korenet-pgmig-kv2",
+    "location": "westeurope",
+    "name": "korenet-pgmig-kv2",
+    "resourceGroup": "korenet-pg-migration",
+    "systemData": null,
+    "tags": {
+      "Component": "PostgreSQL-Migration",
+      "Environment": "production",
+      "ManagedBy": "Terraform",
+      "Owner": "bryan@korechain.cloud",
+      "Project": "KoreNet"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-westeurope/providers/Microsoft.KeyVault/vaults/kv-westeurope-o99e",
+    "location": "westeurope",
+    "name": "kv-westeurope-o99e",
+    "resourceGroup": "rg-korenet-banks-westeurope",
+    "systemData": null,
+    "tags": {
+      "Component": "BankPlatform",
+      "Environment": "pilot",
+      "ManagedBy": "Terraform",
+      "Pilot": "true",
+      "Project": "KoreNet",
+      "Region": "westeurope"
+    },
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.KeyVault/vaults/korenet-kv",
+    "location": "southafricanorth",
+    "name": "korenet-kv",
+    "resourceGroup": "korenetprod",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.KeyVault/vaults/koreconfigsa",
+    "location": "southafricanorth",
+    "name": "koreconfigsa",
+    "resourceGroup": "korenetprod",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-kip-cbs-dev/providers/Microsoft.KeyVault/vaults/kvkipbixd4clvjcoae",
+    "location": "eastus",
+    "name": "kvkipbixd4clvjcoae",
+    "resourceGroup": "rg-kip-cbs-dev",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.KeyVault/vaults/kip-vault-seal",
+    "location": "eastus",
+    "name": "kip-vault-seal",
+    "resourceGroup": "korenetprod",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.KeyVault/vaults/kore-sovereign-seal",
+    "location": "southafricanorth",
+    "name": "kore-sovereign-seal",
+    "resourceGroup": "korenetprod",
+    "systemData": null,
+    "tags": {},
+    "type": "Microsoft.KeyVault/vaults"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenet-staging/providers/Microsoft.KeyVault/managedHSMs/mhsm-staging",
+    "identity": null,
+    "location": "eastus",
+    "name": "mhsm-staging",
+    "properties": {
+      "createMode": null,
+      "enablePurgeProtection": true,
+      "enableSoftDelete": true,
+      "hsmUri": "https://mhsm-staging.managedhsm.azure.net/",
+      "initialAdminObjectIds": [
+        "555cfef1-9469-4c5a-87b2-d50fa89f876a"
+      ],
+      "networkAcls": {
+        "bypass": "AzureServices",
+        "defaultAction": "Allow",
+        "ipRules": [],
+        "serviceTags": [],
+        "virtualNetworkRules": []
+      },
+      "privateEndpointConnections": null,
+      "provisioningState": "PartiallyDeleted",
+      "publicNetworkAccess": "Enabled",
+      "regions": [],
+      "scheduledPurgeDate": null,
+      "securityDomainProperties": {
+        "activationStatus": "Unknown",
+        "activationStatusMessage": "An unknown error has occurred. Please contact Microsoft Support."
+      },
+      "softDeleteRetentionInDays": 90,
+      "statusMessage": "Resource creation in progress. Allocating hardware...",
+      "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    },
+    "resourceGroup": "korenet-staging",
+    "sku": {
+      "family": "B",
+      "name": "Standard_B1"
+    },
+    "systemData": {
+      "createdAt": "2025-10-21T09:09:05.412000+00:00",
+      "createdBy": "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288",
+      "createdByType": "Application",
+      "lastModifiedAt": "2025-10-21T09:13:21.734000+00:00",
+      "lastModifiedBy": "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288",
+      "lastModifiedByType": "Application"
+    },
+    "tags": {
+      "environment": "staging"
+    },
+    "type": "Microsoft.KeyVault/managedHSMs"
+  }
+]

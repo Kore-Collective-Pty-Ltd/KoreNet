@@ -1,0 +1,14 @@
+{
+  "name": "KoreNet.Data.Reconciler",
+  "kind": "module",
+  "registerPath": "KoreNet.Data.Reconciler",
+  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/reconciliation-cron",
+  "hasK8s": true,
+  "manifestSha256": "3f9a225507b8851e80f73e631baa8339a3090a9af36bf1544db60b94f2ece58b",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "AMBIGUOUS",
+  "notes": "No manifest references the module or its RECONCILER_*/POSTGRES env vars; several reconciliation workloads could host it (reconciliation-cron chosen, alternates: kore-reconcile, credit-reconciler, payment-reconciliation, korenet-data)."
+}

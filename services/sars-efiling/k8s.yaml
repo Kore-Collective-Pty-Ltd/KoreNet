@@ -1,0 +1,135 @@
+# sars-efiling — SARS eFiling connector: EMP201 declarations + gated channel
+# submission (Secure Web: HTTPS Data Flow when enrolled; e@syFile/evidence
+# packages otherwise). Event store persists to SQL Server when
+# KORENET_SQL_CONNECTION_STRING is projected. No secrets inline — channel
+# enrolment (SARS_CHANNEL_URL, SARS_CLIENT_CERT_PEM, SARS_EFILING_USER,
+# SARS_EFILING_PASSWORD) comes from Key Vault via CSI/korenet-secrets.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sars-efiling
+  namespace: default
+  labels:
+    app: sars-efiling
+    version: "1.0.0"
+    layer: "tax"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: sars-efiling
+  template:
+    metadata:
+      labels:
+        app: sars-efiling
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: sars-efiling
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+      containers:
+        - name: api
+          image: korenetsacr.azurecr.io/sars-efiling:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sqlConnectionString
+                  optional: false
+            - name: PNR_PREFLIGHT_URL
+              value: http://koreops-pnr.korenet.svc.cluster.local:8080
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: pnr-preflight-token
+                  optional: true
+            - name: SARS_EFILING_CHANNEL
+              value: MANUAL
+            - name: SARS_CHANNEL_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sars-channel-url
+                  optional: true
+            - name: SARS_CLIENT_CERT_PEM
+              value: /secrets/sars/client.pem
+            - name: SARS_EFILING_USER
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sars-efiling-user
+                  optional: true
+            - name: SARS_EFILING_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sars-efiling-password
+                  optional: true
+            - name: SARS_EFILING_ARTEFACT_DIR
+              value: /var/lib/sars-efiling/artefacts
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: artefacts
+              mountPath: /var/lib/sars-efiling
+            - name: sars-client-cert
+              mountPath: /secrets/sars
+              readOnly: true
+      volumes:
+        - name: artefacts
+          persistentVolumeClaim:
+            claimName: sars-efiling-artefacts
+        - name: sars-client-cert
+          secret:
+            secretName: sars-efiling-client-cert
+            optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sars-efiling
+  namespace: default
+spec:
+  selector:
+    app: sars-efiling
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

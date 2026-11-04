@@ -1,0 +1,49 @@
+# Golden Age System — Key Vault CSI secret provider class.
+# Mounts the canonical KoreNet secrets from koreconfigsa and syncs them
+# into the `golden-age-system-secrets` k8s Secret consumed via envFrom.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: golden-age-system-spc
+  namespace: default
+  labels:
+    app: golden-age-system
+    tier: sovereign-lifecycle
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: koreconfigsa
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    objects: |
+      array:
+        - |
+          objectName: korenet-sql-connection-string
+          objectType: secret
+          objectAlias: GAS_SQL_CONNECTION_STRING
+        - |
+          objectName: gas-lick-key
+          objectType: secret
+          objectAlias: GAS_RECEIPT_LICK_KEY
+        - |
+          objectName: korecert-signing-key
+          objectType: secret
+          objectAlias: GAS_SIGNING_LICK_KEY
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+          objectAlias: GAS_JWT_PUBLIC_KEY
+  secretObjects:
+    - secretName: golden-age-system-secrets
+      type: Opaque
+      data:
+        - objectName: GAS_SQL_CONNECTION_STRING
+          key: GAS_SQL_CONNECTION_STRING
+        - objectName: GAS_RECEIPT_LICK_KEY
+          key: GAS_RECEIPT_LICK_KEY
+        - objectName: GAS_SIGNING_LICK_KEY
+          key: GAS_SIGNING_LICK_KEY
+        - objectName: GAS_JWT_PUBLIC_KEY
+          key: GAS_JWT_PUBLIC_KEY

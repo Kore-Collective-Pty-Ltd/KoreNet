@@ -1,0 +1,374 @@
+{
+ "dryRun": false,
+ "targets": 92,
+ "results": {
+  "Scripts/create_bsuki_wise_vault.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_check_schema.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_crm_full_import.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_diag_beneficiary.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_find_blackstone.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_fix_cins_token.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_query_master_balance.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_test_beneficiary.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_test_beneficiary2.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "_verify_seed.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "alternative_spectrocoin_endpoints.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "barclays_consolidated_drawdown_200m.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "create_50m_usdt_escrow_marjorie_bingham_investec.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "create_banking_circle_dual_vaults.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "deploy-complete-blockchain-infrastructure.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "execute-final-250b-withdrawal.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "execute-validator-blockchain-transfers.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "final_eth_transfer_report.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "fix_crypto_transfer_authentication.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "fix_ssl_and_execute_production_loads.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "fund_wise_card_100m_with_pdf.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "generate_absa_consolidated_payment_pdfs.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "generate_azure_jwt_token.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "get-hamilton-mt103-trace.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/banking_rails/absa_connector.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/banking_rails/base.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/banking_rails/clearstream_connector.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/banking_rails/euroclear_connector.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/banking_rails/fnb_connector.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/banking_rails/zig_rail_connector.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/genesis/banks_regulators_genesis_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/genesis/block07_sovereign_genesis_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/genesis/celestial_transcendental_genesis_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/genesis/genesias07_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/genesis/real_evm_genesis_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/monetary/monetary_layer_genesis_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/apex_sovereign_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/benjii_master_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/compliance_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/gbcc_autonomous.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/global_infinity_mesh.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/godmode_autonomous_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/infinity_vortex.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/kore_now.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/kore_oracle.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/kore_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/koreiso_superpak.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/kors_autonomous.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/kors_watchdog_sentinel.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/mass_activation.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/master_infinity_omega_activator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/omega777_global_mesh.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/omega_governance_layer_2.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/omega_governance_layer_3.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/treasury_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/validation_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "korenet_infrastructure/sovereign/vault_orchestrator.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "pair_kcsa_vault_capitec_1m_eur.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "pair_wise_card_2b_vault.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "process_media_law_group_100m_usd.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "production_comprehensive_force_credit.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "repair-all-blockchain-modules.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "resync_kcsa_capitec_card_auto_approval.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/aile-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/banking-portal/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/benjii-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/dex-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/elite-bank/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/exchange-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/governance-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/irr-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/kip-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/lick-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/overdraft-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/sentinel-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/superadmin-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/swift-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/treasury-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/vault-dashboard/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "services/verification-portal/app.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "spectrocoin_transfer_solution.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_api_connectivity.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_api_direct.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_crypto_transfer_endpoints.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_nostro_transfer.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_production_api.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_production_jwt_generation.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_sovereign_vault_operations.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_user_jwt_token.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_vault_creation_direct.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "test_with_kubernetes_jwt_secret.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  },
+  "verify_production_environment_escrow.py": {
+   "status": "repaired",
+   "detail": "removed 0 U+FEFF"
+  }
+ }
+}
