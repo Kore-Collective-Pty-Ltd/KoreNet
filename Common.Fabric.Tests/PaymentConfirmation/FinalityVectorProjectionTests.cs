@@ -22,17 +22,20 @@ public sealed class FinalityVectorProjectionTests
     private static PaymentConfirmationEngine Engine() =>
         new(new InMemoryPaymentEvidenceStore(), new RailFinalityEvaluator());
 
-    private static async Task<PaymentConfirmationRecord> DriveToTop(PaymentConfirmationEngine engine)
+    private static async Task<PaymentConfirmationRecord> DriveToTop(
+        PaymentConfirmationEngine engine, bool withCompliance = true)
     {
         var r = IsoRef();
-        var types = new[]
+        var types = new List<PaymentEvidenceType>
         {
             PaymentEvidenceType.Pacs002, PaymentEvidenceType.BankApiStatus,
             PaymentEvidenceType.Camt054, PaymentEvidenceType.PostingConfirmation,
             PaymentEvidenceType.BankStatement,
         };
+        if (withCompliance) types.Add(PaymentEvidenceType.ComplianceScreeningEvidence);
+
         PaymentConfirmationRecord? c = null;
-        for (var i = 0; i < types.Length; i++)
+        for (var i = 0; i < types.Count; i++)
         {
             var res = await engine.RecordEvidenceAsync(
                 new PaymentEvidenceSubmission(r, types[i], Obs($"ev-{i}", "E2E-1")));
@@ -44,10 +47,10 @@ public sealed class FinalityVectorProjectionTests
     }
 
     [Fact]
-    public async Task FullChain_ProducesFinalVector_WithSpendableLiquidity()
+    public async Task FullChain_WithComplianceEvidence_ProducesFullyFinalVector()
     {
         var engine = Engine();
-        var record = await DriveToTop(engine);
+        var record = await DriveToTop(engine, withCompliance: true);
 
         var v = FinalityVectorProjection.Project(record, Now);
 
@@ -59,21 +62,44 @@ public sealed class FinalityVectorProjectionTests
         foreach (var name in FinalityVectorProjection.DimensionNames)
             Assert.True(v.Dimensions.ContainsKey(name), $"missing {name}");
 
-        Assert.Equal("VERIFIED", v.Dimensions["instructionValidity"].Status);
-        Assert.Equal("VERIFIED", v.Dimensions["beneficiaryCredit"].Status);
-        Assert.Equal("VERIFIED", v.Dimensions["interbankSettlement"].Status);
-        Assert.Equal("VERIFIED", v.Dimensions["liquidityAvailability"].Status);
-        Assert.Equal("VERIFIED", v.Dimensions["evidenceAuthenticity"].Status);
-        Assert.Equal("VERIFIED", v.Dimensions["ledgerReconciliation"].Status);
-
-        // Spendable: beneficiaryCredit + liquidityAvailability verified.
+        Assert.All(v.Dimensions.Values, d => Assert.Equal("VERIFIED", d.Status));
+        Assert.True(v.Final);
+        Assert.True(PaymentFinalityPolicy.IsFinal(v));
         Assert.True(PaymentFinalityPolicy.IsLiquiditySpendable(v));
+    }
 
-        // But never `final` while compliance is unmodelled — fail closed.
+    [Fact]
+    public async Task FullChain_WithoutCompliance_StaysPending_NotFinal()
+    {
+        var engine = Engine();
+        var record = await DriveToTop(engine, withCompliance: false);
+
+        var v = FinalityVectorProjection.Project(record, Now);
+
+        Assert.Equal("FINAL", v.FinalityState);
         Assert.Equal("PENDING_EVIDENCE", v.Dimensions["complianceAuthorization"].Status);
         Assert.False(v.Final);
         Assert.False(PaymentFinalityPolicy.IsFinal(v));
+        Assert.True(PaymentFinalityPolicy.IsLiquiditySpendable(v));
         Assert.Contains(v.Escalations, e => e.Contains("compliance", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task InternalComplianceEvidence_DoesNotAuthorize()
+    {
+        var engine = Engine();
+        var record = await DriveToTop(engine, withCompliance: false);
+        var r = IsoRef();
+        var res = await engine.RecordEvidenceAsync(
+            new PaymentEvidenceSubmission(r, PaymentEvidenceType.ComplianceScreeningEvidence,
+                Obs("internal-comp", "E2E-1", provenance: ProvenanceClass.InternalProjection)));
+        record = res.Confirmation!;
+
+        var v = FinalityVectorProjection.Project(record, Now);
+
+        Assert.Equal("PENDING_EVIDENCE", v.Dimensions["complianceAuthorization"].Status);
+        Assert.Equal("INSUFFICIENT_EVIDENCE", v.Dimensions["evidenceAuthenticity"].Status);
+        Assert.False(v.Final);
     }
 
     [Fact]
