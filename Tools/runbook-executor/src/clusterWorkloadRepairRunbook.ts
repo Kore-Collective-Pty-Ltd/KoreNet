@@ -7,6 +7,7 @@ export const CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID = 'RB-CLUSTER-WORKLOAD-REPAIR-RE
 export const SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID = 'RB-SA-BANKING-MODULE-IMAGE-RESTORE-001';
 export const SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID = 'RB-SA-IMAGE-RESTORE-WAVE-001';
 export const SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID = 'RB-SA-CRYPTOHOST-IMAGEPULLSECRET-001';
+export const OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID = 'RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001';
 const saBanksContext = 'aks-korenet-banks-southafricanorth';
 const targets = {
   'sa-api': [saBanksContext, 'korenet', 'korenet-api'],
@@ -23,6 +24,7 @@ const targets = {
   'sa-cryptohostservice-module': [saBanksContext, 'korenet', 'cryptohostservice-module'],
   'sa-microsoftfabric-integration': [saBanksContext, 'korenet', 'korenet-umbrella-microsoftfabric-integration'],
   'sa-cryptohost': [saBanksContext, 'korenet', 'korenet-umbrella-cryptohost'],
+  'omega-engine': ['akskoreneet', 'default', 'omega-engine'],
 } as const;
 const runbooks = {
   [CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID]: {
@@ -41,6 +43,10 @@ const runbooks = {
   },
   [SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID]: {
     targets: ['sa-cryptohost'],
+    signedBaselineRequired: true,
+  },
+  [OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID]: {
+    targets: ['omega-engine'],
     signedBaselineRequired: true,
   },
 } as const;
