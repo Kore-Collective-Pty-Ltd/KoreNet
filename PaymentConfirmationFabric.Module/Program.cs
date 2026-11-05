@@ -20,6 +20,9 @@ var app = builder.Build();
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
 app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
+// Repo-standard probe paths.
+app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }));
 
 // ---- Evidence ingest ------------------------------------------------------
 // One observation at a time. The engine decides whether it advances the
