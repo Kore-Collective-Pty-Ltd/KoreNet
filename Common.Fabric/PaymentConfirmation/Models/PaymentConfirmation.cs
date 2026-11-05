@@ -36,11 +36,12 @@ public sealed record PaymentConfirmationRecord(
     DateTimeOffset UpdatedAtUtc)
 {
     /// <summary>
-    /// Observations recorded that carried internal or self-reported provenance.
-    /// They are remembered so downstream consumers can see that weaker-class
-    /// evidence arrived — recording it is honest; upgrading it is not.
+    /// Every accepted observation, with its declared type and whether its
+    /// provenance counted as external. Stalled observations appear here too —
+    /// the record remembers weaker-class and non-advancing evidence honestly
+    /// rather than dropping it.
     /// </summary>
-    public IReadOnlyList<string> InternalObservationIds { get; init; } = [];
+    public IReadOnlyList<RecordedEvidenceRef> Recorded { get; init; } = [];
 
     /// <summary>A fresh record pending its first external evidence.</summary>
     public static PaymentConfirmationRecord Initial(PaymentReference reference, DateTimeOffset nowUtc) =>
@@ -51,3 +52,13 @@ public sealed record PaymentConfirmationRecord(
     /// <summary>True once a terminal outcome has been recorded.</summary>
     public bool IsTerminal => Terminal != PaymentTerminalOutcome.None;
 }
+
+/// <summary>
+/// One accepted observation's digest on the record. <paramref name="External"/>
+/// is false for internal projections and agent self-reports — they advance
+/// nothing but are remembered for the authenticity dimension.
+/// </summary>
+public sealed record RecordedEvidenceRef(
+    string ObservationId,
+    PaymentEvidenceType EvidenceType,
+    bool External);
