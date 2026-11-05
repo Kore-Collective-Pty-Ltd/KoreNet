@@ -522,3 +522,7 @@ enhancedCrossIntegration:
   koreoracle:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
+
+# Guard defaults restored — templates reference these keys; disabled by default.
+persistence:
+  enabled: false
