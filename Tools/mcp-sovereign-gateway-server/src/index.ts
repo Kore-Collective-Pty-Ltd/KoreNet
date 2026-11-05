@@ -171,7 +171,7 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Pro
   return { payload, sessionId: res.headers.get('mcp-session-id') ?? undefined };
 }
 
-async function fleetMcpCall(server: string, tool: string, args: Record<string, unknown>, correlationId: string): Promise<unknown> {
+async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string): Promise<unknown> {
   const url = fleetMcpUrl(server);
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
@@ -180,8 +180,21 @@ async function fleetMcpCall(server: string, tool: string, args: Record<string, u
   const sid = init.sessionId;
   if (!sid) throw new Error(`fleet MCP ${server} did not return a session id`);
   await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
-  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method: 'tools/call', params: { name: tool, arguments: args } }, sid);
+  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid);
   return result.payload;
+}
+
+/** Session-layer hiccups (stale session, dropped init) retry once with a fresh session. */
+async function fleetMcpCall(server: string, tool: string, args: Record<string, unknown>, correlationId: string): Promise<unknown> {
+  try {
+    return await fleetMcpCallOnce(server, 'tools/call', { name: tool, arguments: args }, correlationId);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/session|initialize|-32001/i.test(msg)) {
+      return await fleetMcpCallOnce(server, 'tools/call', { name: tool, arguments: args }, correlationId);
+    }
+    throw e;
+  }
 }
 
 const credential = new DefaultAzureCredential();
@@ -747,12 +760,8 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return tool('korenet.mcp_tools', corrId, async () => {
         const url = fleetMcpUrl(server);
-        const init = await fleetJsonRpc(url, { jsonrpc: '2.0', id: corrId, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } } });
-        const sid = init.sessionId;
-        if (!sid) throw new Error(`fleet MCP ${server} did not return a session id`);
-        await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
-        const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: corrId, method: 'tools/list' }, sid);
-        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${server}`, url, 'ALLOW_READ', 'direct fleet-MCP tools/list', result.payload);
+        const result = await fleetMcpCallOnce(server, 'tools/list', {}, corrId).catch(() => fleetMcpCallOnce(server, 'tools/list', {}, corrId));
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${server}`, url, 'ALLOW_READ', 'direct fleet-MCP tools/list', result);
       }, { server });
     }
   );
