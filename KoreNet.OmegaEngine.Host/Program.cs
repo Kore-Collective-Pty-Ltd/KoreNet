@@ -104,6 +104,32 @@ else
 builder.Services.AddSingleton<IDesiredStateManifestStore>(
     new FileDesiredStateManifestStore(dsmDirectory));
 
+// Live DSM feed: periodic kubectl snapshot → evaluate → cached report.
+// Disabled unless Omega:DesiredState:LiveFeedEnabled — a host without
+// cluster access must not shell out to kubectl unexpectedly, and a disabled
+// feed yields no reports rather than fabricated ones.
+builder.Services.AddSingleton<DesiredStateReportCache>();
+builder.Services.AddSingleton<IActualStateSnapshotSource, KubectlActualStateSnapshotSource>();
+if (builder.Configuration.GetValue("Omega:DesiredState:LiveFeedEnabled", false))
+{
+    builder.Services.AddSingleton(sp =>
+    {
+        var seconds = builder.Configuration.GetValue(
+            "Omega:DesiredState:EvaluationIntervalSeconds", 300);
+        return new DesiredStateEvaluationWorker(
+            sp.GetRequiredService<IDesiredStateManifestStore>(),
+            sp.GetRequiredService<IActualStateSnapshotSource>(),
+            sp.GetRequiredService<DesiredStateEvaluator>(),
+            sp.GetRequiredService<DesiredStateReportCache>(),
+            sp.GetRequiredService<ILogger<DesiredStateEvaluationWorker>>())
+        {
+            Interval = TimeSpan.FromSeconds(Math.Clamp(seconds, 15, 86400)),
+        };
+    });
+    builder.Services.AddHostedService(sp =>
+        sp.GetRequiredService<DesiredStateEvaluationWorker>());
+}
+
 // Closed loop (cascade -> seal -> anchor). The anchor submitter is wired
 // only when an anchor gateway endpoint is configured — without one the loop
 // endpoint reports UNANCHORED, never a synthesised receipt.
@@ -267,6 +293,36 @@ app.MapPost("/omega/desired-state/evaluate",
             req.KubectlDeploymentsJson, req.ClusterContext ?? "unknown");
         return Results.Ok(evaluator.Evaluate(manifest, snapshot, req.Strict));
     });
+
+// ---- Live feed reports ----------------------------------------------------
+// Last live evaluation per manifest. A manifest never evaluated answers 404;
+// an unavailable snapshot is reported as SNAPSHOT_UNAVAILABLE, not folded
+// into a verdict.
+app.MapGet("/omega/desired-state/reports", (DesiredStateReportCache cache) =>
+    Results.Ok(new { reports = cache.All().OrderBy(r => r.ManifestId, StringComparer.Ordinal) }));
+
+app.MapGet("/omega/desired-state/report/{manifestId}",
+    (string manifestId, DesiredStateReportCache cache) =>
+        cache.Get(manifestId) is { } evaluation
+            ? Results.Ok(evaluation)
+            : Results.NotFound(new
+            {
+                error = "NO_LIVE_EVALUATION",
+                detail = $"manifest {manifestId} has no live evaluation yet — " +
+                    "the feed is disabled or its first cycle has not completed",
+            }));
+
+app.MapPost("/omega/desired-state/evaluate-now",
+    async (DesiredStateEvaluationWorker? worker, CancellationToken ct) =>
+        worker is null
+            ? Results.Json(
+                new
+                {
+                    error = "LIVE_FEED_DISABLED",
+                    detail = "Omega:DesiredState:LiveFeedEnabled is not set",
+                },
+                statusCode: StatusCodes.Status503ServiceUnavailable)
+            : Results.Ok(new { evaluations = await worker.EvaluateOnceAsync(ct) }));
 
 app.MapGet("/omega/desired-state/evaluate/{manifestId}",
     async (string manifestId, IDesiredStateManifestStore store,
