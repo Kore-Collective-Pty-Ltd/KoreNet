@@ -129,13 +129,26 @@ namespace KoreNet.API.Services
             => (await GetProviderCapabilitiesAsync(ct)).SupportedCurrencies;
 
         /// <summary>
-        /// The vale service does not expose a balance-quote endpoint — verified
-        /// liquidity is evidenced per funding operation, not polled. Honest
-        /// response: availability unknown until a funding call succeeds.
+        /// POST /api/vale/liquidity/verify — upstream returns a structured
+        /// unavailable result when the provider exposes no verified balance
+        /// surface; the adapter relays it without inventing figures.
         /// </summary>
-        public Task<ValeLiquidityQuote> GetVerifiedLiquidityAsync(
+        public async Task<ValeLiquidityQuote> GetVerifiedLiquidityAsync(
             string currency, decimal amount, CancellationToken ct = default)
-            => Task.FromResult(new ValeLiquidityQuote(false, 0m, currency, null, null, null));
+        {
+            var doc = await PostJsonAsync($"{Endpoint}/api/vale/liquidity/verify",
+                new { currency, amount }, ct);
+            return new ValeLiquidityQuote(
+                Available: doc is not null && ReadBool(doc.RootElement, "available"),
+                VerifiedAmount: doc is not null && doc.RootElement.ValueKind == JsonValueKind.Object
+                    && doc.RootElement.TryGetProperty("verifiedAmount", out var v)
+                    && v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var d) ? d : 0m,
+                Currency: currency,
+                AccountRef: doc is null ? null : ReadString(doc.RootElement, "accountRef"),
+                EvidenceRef: doc is null ? null : ReadString(doc.RootElement, "evidenceRef")
+                    ?? ReadString(doc.RootElement, "reason"),
+                VerifiedAtUtc: null);
+        }
 
         /// <summary>
         /// Provider-status surface is the funding evidence the service offers;
@@ -203,16 +216,18 @@ namespace KoreNet.API.Services
                 : MapResult(doc);
         }
 
-        /// <summary>No upstream release endpoint exists — honest refusal.</summary>
-        public Task<ValeOperationResult> ReleaseReservationAsync(
+        /// <summary>POST /api/vale/reservations/{ref}/release — routed through the bridge.</summary>
+        public async Task<ValeOperationResult> ReleaseReservationAsync(
             string reservationRef, string reason, CancellationToken ct = default)
         {
-            _logger.LogWarning(
-                "Vale reservation release requested for {ReservationRef} ({Reason}) — no upstream endpoint; manual provider reconciliation required.",
-                reservationRef, reason);
-            return Task.FromResult(new ValeOperationResult(
-                false, false, reservationRef,
-                "PROVIDER_UNSUPPORTED: the deployed vale service has no reservation-release endpoint."));
+            var doc = await PostJsonAsync($"{Endpoint}/api/vale/reservations/{reservationRef}/release",
+                new { reason }, ct);
+            var result = MapResult(doc);
+            if (result.Success)
+            {
+                await _auditTrail.LogAsync("ValeLiquidityReleased", new { reservationRef, reason });
+            }
+            return result;
         }
 
         public async Task<ValeOperationResult> ReconcileFundingAsync(
