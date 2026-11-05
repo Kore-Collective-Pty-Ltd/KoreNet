@@ -1219,3 +1219,7 @@ regionalEdgeRouting:
   enabled: false
 clientMtls:
   enabled: false
+
+# Guard defaults restored — templates reference these keys; disabled by default.
+pnrGoLiveState:
+  enabled: false
