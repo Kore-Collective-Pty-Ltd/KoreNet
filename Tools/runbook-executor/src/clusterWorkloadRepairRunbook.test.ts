@@ -243,3 +243,146 @@ test('SA runbooks require the exact confirmation phrase before executing', () =>
   expect(result.stderrTail).toContain('Confirmation mismatch');
   expect(spawn).not.toHaveBeenCalled();
 });
+
+// ---------------------------------------------------------------------------
+// RB-SA-IMAGE-RESTORE-WAVE-001 ordered multi-target `repairs` contract —
+// sequential {target, container, image, expected*} entries, fail-closed stop.
+// ---------------------------------------------------------------------------
+
+const waveId = SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID;
+const wavePhrase = `CONFIRM RUNBOOK EXECUTION: ${waveId}`;
+const waveEntries = [
+  { target: 'sa-lickcli', deploymentName: 'lickcli', container: 'lickcli',
+    image: `korenetsacr.azurecr.io/lickcli:77.7.7@sha256:${'b'.repeat(64)}` },
+  { target: 'sa-cryptohostservice-module', deploymentName: 'cryptohostservice-module', container: 'cryptohostservice-module',
+    image: `korenetsacr.azurecr.io/cryptohostservice.module:77.7.7@sha256:${'c'.repeat(64)}` },
+  { target: 'sa-microsoftfabric-integration', deploymentName: 'korenet-umbrella-microsoftfabric-integration', container: 'microsoftfabric-integration',
+    image: 'korenetsacr.azurecr.io/korenet/microsoftfabric-integration:77.7.7@sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e' },
+];
+const waveDocuments = () => waveEntries.map((entry) => saDeployment(entry.container));
+const waveParams = (documents: Array<{ spec: Record<string, unknown> }>, extra: Record<string, unknown> = {}) => ({
+  tenantId: saTenantId,
+  repairs: waveEntries.map((entry, index) => ({
+    target: entry.target, container: entry.container, image: entry.image,
+    expectedDeploymentUid: saDeploymentUid, expectedResourceVersion: '10',
+    expectedSpecSha256: hashApprovalParameters(documents[index].spec),
+  })),
+  executionIntentObject: {
+    runbookId: waveId, requestedAction: 'RESTORE_SA_WORKLOAD_IMAGES_WAVE1', movesMoney: false,
+    enablesPaymentRails: false, changesPermissions: false, changesSecrets: false,
+  },
+  ...extra,
+});
+
+test('wave repairs resolves all three targets in declared order', () => {
+  const documents = waveDocuments();
+  for (const document of documents) spawn.mockReturnValueOnce(success(JSON.stringify(document))).mockReturnValueOnce(success());
+  const result = dispatch(correlationId, wavePhrase, waveId, waveParams(documents));
+  expect(result.exitCode).toBe(0);
+  expect(spawn).toHaveBeenCalledTimes(6);
+  expect(spawn.mock.calls[0][1]).toContain('lickcli');
+  expect(spawn.mock.calls[2][1]).toContain('cryptohostservice-module');
+  expect(spawn.mock.calls[4][1]).toContain('korenet-umbrella-microsoftfabric-integration');
+  const summary = JSON.parse(result.stdoutTail);
+  expect(summary.mode).toBe('DRY_RUN');
+  expect(summary.completedTargets).toEqual(['sa-lickcli', 'sa-cryptohostservice-module', 'sa-microsoftfabric-integration']);
+  expect(summary.results).toHaveLength(3);
+});
+
+test('wave repairs dry-run plans every target without applying a single patch', () => {
+  const documents = waveDocuments();
+  for (const document of documents) spawn.mockReturnValueOnce(success(JSON.stringify(document))).mockReturnValueOnce(success());
+  expect(dispatch(correlationId, wavePhrase, waveId, waveParams(documents)).status).toBe('COMPLETED');
+  const patches = spawn.mock.calls.filter((call) => call[1].includes('patch'));
+  expect(patches).toHaveLength(3);
+  for (const call of patches) expect(call[1]).toContain('--dry-run=server');
+  expect(spawn.mock.calls.some((call) => call[1].includes('rollout'))).toBe(false);
+});
+
+test('wave repairs execution stops at the failed target, rolls back only it, and reports index and completed set', () => {
+  const documents = waveDocuments();
+  const updated0 = structuredClone(documents[0]);
+  updated0.spec.template.spec.containers[0].image = waveEntries[0].image;
+  const updated1 = structuredClone(documents[1]);
+  updated1.spec.template.spec.containers[0].image = waveEntries[1].image;
+  const healthy0 = { ...updated0, status: { observedGeneration: 1, replicas: 2, updatedReplicas: 2, readyReplicas: 2, availableReplicas: 2 } };
+  spawn
+    // target 0: read, server dry-run, apply, rollout, verified read
+    .mockReturnValueOnce(success(JSON.stringify(documents[0]))).mockReturnValueOnce(success())
+    .mockReturnValueOnce(success()).mockReturnValueOnce(success())
+    .mockReturnValueOnce(success(JSON.stringify(healthy0)))
+    // target 1: read, server dry-run, apply, rollout fails
+    .mockReturnValueOnce(success(JSON.stringify(documents[1]))).mockReturnValueOnce(success())
+    .mockReturnValueOnce(success()).mockReturnValueOnce({ status: 1 })
+    // rollback: read applied template, restore patch, verified read
+    .mockReturnValueOnce(success(JSON.stringify(updated1))).mockReturnValueOnce(success())
+    .mockReturnValueOnce(success(JSON.stringify(documents[1])));
+  const result = dispatch(correlationId, wavePhrase, waveId, waveParams(documents, { execute: true }));
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('original template restored');
+  const summary = JSON.parse(result.stdoutTail);
+  expect(summary.failedIndex).toBe(1);
+  expect(summary.failedTarget).toBe('sa-cryptohostservice-module');
+  expect(summary.completedTargets).toEqual(['sa-lickcli']);
+  expect(spawn).toHaveBeenCalledTimes(12);
+  expect(spawn.mock.calls.some((call) => call[1].join(' ').includes('microsoftfabric'))).toBe(false);
+});
+
+test('wave repairs dry-run stops at the first failed plan without touching later targets', () => {
+  const documents = waveDocuments();
+  spawn.mockReturnValueOnce(success(JSON.stringify(documents[0]))).mockReturnValueOnce(success())
+    .mockReturnValueOnce(success(JSON.stringify(documents[1]))).mockReturnValueOnce({ status: 1 });
+  const result = dispatch(correlationId, wavePhrase, waveId, waveParams(documents));
+  expect(result.status).toBe('FAILED');
+  const summary = JSON.parse(result.stdoutTail);
+  expect(summary.failedIndex).toBe(1);
+  expect(summary.completedTargets).toEqual(['sa-lickcli']);
+  expect(spawn).toHaveBeenCalledTimes(4);
+});
+
+test('repairs combined with a top-level target fails validation before kubectl', () => {
+  const documents = waveDocuments();
+  const params = waveParams(documents, { target: 'sa-lickcli', container: 'lickcli' });
+  expect(dispatch(correlationId, wavePhrase, waveId, params).status).toBe('FAILED');
+  expect(spawn).not.toHaveBeenCalled();
+});
+
+test('repairs is rejected on runbooks without the ordered multi-target contract', () => {
+  const document = saDeployment('banking-module');
+  const id = SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID;
+  const singleTargetRunbook = {
+    tenantId: saTenantId,
+    repairs: [{
+      target: 'sa-banking-module', container: 'banking-module',
+      image: `korenetsacr.azurecr.io/banking-module:77.7.7@sha256:${'d'.repeat(64)}`,
+      expectedDeploymentUid: saDeploymentUid, expectedResourceVersion: '10',
+      expectedSpecSha256: hashApprovalParameters(document.spec),
+    }],
+    executionIntentObject: {
+      runbookId: id, requestedAction: 'RESTORE_SA_BANKING_MODULE_IMAGE', movesMoney: false,
+      enablesPaymentRails: false, changesPermissions: false, changesSecrets: false,
+    },
+  };
+  expect(dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, singleTargetRunbook).status).toBe('FAILED');
+  const legacyRunbook = {
+    tenantId: saTenantId,
+    repairs: [{
+      target: 'sa-api', container: 'korenet-api',
+      image: `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`,
+      expectedDeploymentUid: saDeploymentUid, expectedResourceVersion: '10', expectedSpecSha256: 'e'.repeat(64),
+    }],
+    executionIntentObject: { runbookId, requestedAction: 'REPAIR_SOUTH_AFRICA_WORKLOAD', movesMoney: false, verificationOnly: false },
+  };
+  expect(dispatch(correlationId, phrase, runbookId, legacyRunbook).status).toBe('FAILED');
+  const documents = waveDocuments();
+  const foreignTarget = waveParams(documents);
+  foreignTarget.repairs[0].target = 'sa-api';
+  expect(dispatch(correlationId, wavePhrase, waveId, foreignTarget).status).toBe('FAILED');
+  expect(spawn).not.toHaveBeenCalled();
+});
+
+test('empty repairs list fails validation before kubectl', () => {
+  const documents = waveDocuments();
+  expect(dispatch(correlationId, wavePhrase, waveId, waveParams(documents, { repairs: [] })).status).toBe('FAILED');
+  expect(spawn).not.toHaveBeenCalled();
+});
