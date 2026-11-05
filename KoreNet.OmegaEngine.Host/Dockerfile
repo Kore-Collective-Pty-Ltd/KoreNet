@@ -9,10 +9,7 @@ COPY ["KoreNet.Governance/KoreNet.Governance.csproj", "KoreNet.Governance/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "KoreNet.OmegaEngine.Host/KoreNet.OmegaEngine.Host.csproj"
 
-COPY KoreNet.OmegaEngine.Host/ KoreNet.OmegaEngine.Host/
-COPY KoreNet.OmegaEngine/ KoreNet.OmegaEngine/
-COPY KoreNet.Governance/ KoreNet.Governance/
-COPY Common.Fabric/ Common.Fabric/
+COPY . .
 WORKDIR "/src/KoreNet.OmegaEngine.Host"
 RUN dotnet publish "KoreNet.OmegaEngine.Host.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
