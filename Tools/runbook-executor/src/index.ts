@@ -211,6 +211,10 @@ import {
   OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID,
   dispatchClusterWorkloadRepairRunbook,
 } from './clusterWorkloadRepairRunbook';
+import {
+  PCF_SERVICE_CREATE_RUNBOOK_ID,
+  dispatchPcfServiceCreateRunbook,
+} from './pcfServiceCreateRunbook';
 import { FNB_WORKER_ROLLOUT_ID, dispatchFnbWorkerRollout } from './fnbWorkerRolloutRunbook';
 import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, apiRedisKube, readCanonicalRedis, verifyCanonicalRedis, verifyPublicRedisHealth } from './apiRedisAliasRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
