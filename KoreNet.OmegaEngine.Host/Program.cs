@@ -1,5 +1,6 @@
 using KoreNet.OmegaEngine.Capabilities;
 using KoreNet.OmegaEngine.Cascades;
+using KoreNet.OmegaEngine.DesiredState;
 using KoreNet.OmegaEngine.Extensions;
 using KoreNet.OmegaEngine.Harmonic;
 using KoreNet.OmegaEngine.Mqsga;
@@ -72,6 +73,36 @@ builder.Services.AddSingleton<ICascadeStageHandler, DomainCascadeHandler>();
 builder.Services.AddSingleton(new CascadeDefinitionRegistry(CascadeDefinitions.All()));
 builder.Services.AddSingleton<CascadeEngine>();
 builder.Services.AddSingleton<MqsgaAuditEngine>();
+
+// Desired State Manifests: file-backed store bound to
+// Omega:DesiredState:ManifestDirectory (default config/desired-state under
+// the content root; a relative configured path resolves against the content
+// root too). A missing directory surfaces as a load warning on the store,
+// never a startup failure — manifests can be dropped in later and Reload()
+// makes them evaluable without a restart.
+var dsmDirConfig = builder.Configuration["Omega:DesiredState:ManifestDirectory"];
+var dsmDirectory = dsmDirConfig;
+if (string.IsNullOrWhiteSpace(dsmDirectory))
+{
+    dsmDirectory = Path.Combine(
+        builder.Environment.ContentRootPath, "config", "desired-state");
+}
+else
+{
+    // An unresolvable configured path is not a startup failure — the store
+    // reports it as a load warning (fail-closed), so keep it verbatim.
+    try
+    {
+        dsmDirectory = Path.GetFullPath(dsmDirectory, builder.Environment.ContentRootPath);
+    }
+    catch (Exception ex) when (ex is ArgumentException or NotSupportedException
+        or System.Security.SecurityException)
+    {
+        // fall through with the configured value; the store accounts for it.
+    }
+}
+builder.Services.AddSingleton<IDesiredStateManifestStore>(
+    new FileDesiredStateManifestStore(dsmDirectory));
 
 // Closed loop (cascade -> seal -> anchor). The anchor submitter is wired
 // only when an anchor gateway endpoint is configured — without one the loop
@@ -190,6 +221,101 @@ app.MapPost("/omega/mqsga/audits", (AuditRequest req, MqsgaAuditEngine engine) =
     }
 });
 
+// ---- Desired state manifests (Ω07 convergence inputs) ---------------------
+app.MapGet("/omega/desired-state/manifests", (IDesiredStateManifestStore store) =>
+    Results.Ok(new
+    {
+        manifests = store.List()
+            .Select(m => new
+            {
+                manifestId = m.ManifestId,
+                scope = m.Scope.ToString(),
+                scopeKey = m.ScopeKey,
+                version = m.Version,
+                componentCount = m.Components.Count,
+                contentHash = m.ComputeContentHash(),
+            })
+            .OrderBy(m => m.manifestId, StringComparer.Ordinal),
+        loadWarnings = store.LoadWarnings,
+    }));
+
+app.MapPost("/omega/desired-state/manifests/reload", (IDesiredStateManifestStore store) =>
+{
+    store.Reload();
+    return Results.Ok(new
+    {
+        manifests = store.List().Count,
+        loadWarnings = store.LoadWarnings,
+    });
+});
+
+app.MapPost("/omega/desired-state/evaluate",
+    (DesiredStateEvaluateRequest req, IDesiredStateManifestStore store,
+     DesiredStateEvaluator evaluator) =>
+    {
+        if (string.IsNullOrWhiteSpace(req.ManifestId))
+            return Results.BadRequest(new { error = "manifestId is required" });
+        if (string.IsNullOrWhiteSpace(req.KubectlDeploymentsJson))
+            return Results.BadRequest(new { error = "kubectlDeploymentsJson is required" });
+        if (store.Get(req.ManifestId) is not { } manifest)
+            return Results.NotFound(new { error = $"unknown manifest {req.ManifestId}" });
+
+        // Fail-closed by construction: unparseable kubectl output yields an
+        // empty snapshot with counted warnings and an Incomplete verdict —
+        // never a fabricated convergence.
+        var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(
+            req.KubectlDeploymentsJson, req.ClusterContext ?? "unknown");
+        return Results.Ok(evaluator.Evaluate(manifest, snapshot, req.Strict));
+    });
+
+app.MapGet("/omega/desired-state/evaluate/{manifestId}",
+    async (string manifestId, IDesiredStateManifestStore store,
+           DesiredStateEvaluator evaluator, IConfiguration config,
+           IWebHostEnvironment env, CancellationToken ct, bool strict = false) =>
+    {
+        if (store.Get(manifestId) is not { } manifest)
+            return Results.NotFound(new { error = $"unknown manifest {manifestId}" });
+
+        // The observed half comes from a captured `kubectl get deploy -o json`
+        // file on disk — the same feed the POST endpoint accepts inline. No
+        // configured path means UNCONFIGURED; an unreadable file means
+        // SNAPSHOT_UNAVAILABLE. The host never fabricates observed state.
+        var configured = config["Omega:DesiredState:SnapshotFile"];
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            return Results.Json(
+                new
+                {
+                    error = "UNCONFIGURED",
+                    detail = "Omega:DesiredState:SnapshotFile is not set — no on-disk snapshot feed is configured",
+                },
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        string json;
+        string path;
+        try
+        {
+            path = Path.GetFullPath(configured, env.ContentRootPath);
+            json = await File.ReadAllTextAsync(path, ct);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+            or ArgumentException or System.Security.SecurityException
+            or NotSupportedException)
+        {
+            return Results.Json(
+                new
+                {
+                    error = "SNAPSHOT_UNAVAILABLE",
+                    detail = $"snapshot file could not be read: {ex.Message}",
+                },
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(json);
+        return Results.Ok(evaluator.Evaluate(manifest, snapshot, strict));
+    });
+
 app.Run();
 
 public sealed record SealRequest(
@@ -211,3 +337,21 @@ public sealed record AuditRequest(
     IReadOnlyList<MqsgaGateResult> Gates,
     IReadOnlyList<string> Exceptions,
     IReadOnlyList<string> Limitations);
+
+/// <summary>
+/// Body for POST /omega/desired-state/evaluate — the manifest to evaluate
+/// against plus the raw `kubectl get deploy -o json` output that becomes the
+/// observed snapshot. <see cref="Strict"/> promotes undeclared observed
+/// components from informational extras to divergence.
+/// </summary>
+public sealed record DesiredStateEvaluateRequest(
+    string ManifestId,
+    string KubectlDeploymentsJson,
+    bool Strict)
+{
+    /// <summary>
+    /// Optional kube-context recorded on the snapshot for evidence; defaults
+    /// to "unknown" when the caller does not name the source cluster.
+    /// </summary>
+    public string? ClusterContext { get; init; }
+}
