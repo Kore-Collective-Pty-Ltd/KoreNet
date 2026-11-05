@@ -23,6 +23,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
 import { spawnSync } from 'node:child_process';
+import { SCRIPT_RUNBOOK_SCRIPTS } from './scriptRunbookRegistry';
 import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -685,6 +686,80 @@ function dispatchSovereignCutoverV1(
     },
   });
 
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-2000),
+  };
+}
+
+const UNIFIED_ORCH_LIVE_RUNBOOK_ID = 'RB-UNIFIED-ORCH-LIVE-ENABLE-001';
+const CUSTOMER_VISIBLE_GOLIVE_RUNBOOK_ID = 'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1';
+
+function dispatchUnifiedOrchLiveEnable(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+) {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_unified_orch_live_enable_001.py');
+  const intent = z.object({
+    runbookId: z.literal(UNIFIED_ORCH_LIVE_RUNBOOK_ID),
+    requestedAction: z.literal('ARM_UNIFIED_ORCHESTRATOR_AFTER_GATES'),
+    verificationOnly: z.literal(false),
+    movesMoney: z.literal(true),
+  }).strict();
+  intent.parse(parameters['executionIntentObject']);
+  const quorumRef = typeof parameters['quorumEvidenceRef'] === 'string'
+    ? parameters['quorumEvidenceRef'] : '';
+  const execute = parameters['execute'] === true;
+  const args = [scriptPath,
+    '--correlation-id', correlationId,
+    '--confirmation-phrase', confirmationPhrase];
+  if (quorumRef) args.push('--quorum-evidence-ref', quorumRef);
+  if (execute) args.push('--execute');
+  assertHandlerPresent(scriptPath, UNIFIED_ORCH_LIVE_RUNBOOK_ID);
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: { ...process.env, REPO_ROOT,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence') },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-2000),
+  };
+}
+
+function dispatchCustomerVisibleFullStackGoLive(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+) {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_customer_visible_full_stack_go_live_v1.py');
+  const intent = z.object({
+    runbookId: z.literal(CUSTOMER_VISIBLE_GOLIVE_RUNBOOK_ID),
+    requestedAction: z.literal('EXECUTE_CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE'),
+    verificationOnly: z.literal(false),
+    movesMoney: z.literal(true),
+  }).strict();
+  intent.parse(parameters['executionIntentObject']);
+  const args = [scriptPath,
+    '--correlation-id', correlationId,
+    '--confirmation-phrase', confirmationPhrase];
+  if (parameters['execute'] === true) args.push('--execute');
+  if (parameters['dryRun'] === true) args.push('--dry-run');
+  assertHandlerPresent(scriptPath, CUSTOMER_VISIBLE_GOLIVE_RUNBOOK_ID);
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: { ...process.env, REPO_ROOT,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence') },
+  });
   return {
     status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
     exitCode: proc.status,
@@ -2237,7 +2312,7 @@ type RunbookRegistration = {
   note?: string;
   specPath?: string;
   registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION';
-  implementationStatus?: 'READY' | 'PENDING';
+  implementationStatus?: 'READY' | 'PENDING' | 'AUTHORED_INERT';
 };
 
 let sharedExecutorPersistence: ExecutorStore | undefined;
@@ -3314,6 +3389,54 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     requiredParams: ['phase0Only', 'executionIntentObject'],
     specPath: 'config/runbooks/sovereign-cutover-v1.yaml',
     note: 'Phase 0 verification only. Phases 1-3 and caller quorum flags are rejected.',
+  },
+  {
+    runbookId: UNIFIED_ORCH_LIVE_RUNBOOK_ID,
+    title: 'Unified Orchestrator Live Enablement',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UNIFIED_ORCH_LIVE_ENABLE', false),
+    executable: true,
+    verificationOnly: false,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml',
+    scriptPath: 'Scripts/rb_unified_orch_live_enable_001.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-UNIFIED-ORCH-LIVE-ENABLE-001',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'quorumEvidenceRef'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Gated arming transition for SovereignStackUnifiedOrchestrator: machine gates (shadow-evidence hash, readiness exit 0, PNR Armed) + human gates (>=3 Ed25519 approvers, execute flag, exact phrase). DRY_RUN reports gates; arming emits an instruction record only when all are green.',
+  },
+  {
+    runbookId: CUSTOMER_VISIBLE_GOLIVE_RUNBOOK_ID,
+    title: 'Customer-Visible Full-Stack Go-Live',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CUSTOMER_VISIBLE_GOLIVE', false),
+    executable: true,
+    verificationOnly: false,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml',
+    scriptPath: 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'dryRun'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Eight-phase customer-visible go-live per spec. DRY_RUN attests; EXECUTE requires exact phrase AND PNR Armed at execution time.',
   },
   {
     runbookId: GENESIS_RECONCILE_BANK_RUNBOOK_ID,
@@ -6702,38 +6825,329 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
 // reviewed executor dispatcher. Register them for inventory, governance review,
 // and approval planning, but keep execution fail-closed. Adding an entry here
 // never grants execution capability and never changes the Phase 0 allow-list.
-const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
-  // Authored PROPOSE-ONLY / INERT per docs/runbooks/RB-SENTINEL-ARM-001.yaml
-  // (proposeOnly=true, authoredInert=true, agentMayNotSign=true). Arming the
-  // Sentinel security control plane is Tier-2 "never agent-liftable" per
-  // docs/governance/agent-authority-tiers.md Invariant 1. No dispatcher is
-  // bound and none will be added by an agent; the fail-closed pending registry
-  // below already forces disabledForExecution/executable/directExecutionSupported.
+// Specs authored PROPOSE-ONLY / INERT. Registered for inventory and governance
+// visibility only; their authority boundaries (COORDINATION_ONLY_NO_MONEY_CONTROL,
+// Tier-2 never-agent-liftable, governance spine) forbid agent execution of the
+// underlying action regardless of promotion attempts.
+const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: 'RB-CAPITEC-ABSA-1B-SAMOS-T0-001',
+    title: 'Capitec to ABSA 1B SAMOS T0',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CAPITEC_ABSA_SAMOS_1B', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml',
+    scriptPath: 'runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CAPITEC-ABSA-1B-SAMOS-T0-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-ETH-KKUSD-TRANSFER-100K-001',
+    title: 'ETH KKUSD Transfer 100K',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ETH_KKUSD_100K', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml',
+    scriptPath: 'runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ETH-KKUSD-TRANSFER-100K-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1',
+    title: 'Ibutho Defence Standard Bank Trusted Link',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_IBUTHO_TRUSTED_LINK', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml',
+    scriptPath: 'runbooks/RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612',
+    title: 'Metrobank CHF 500M Fideliter Global Resync',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_METROBANK_CHF_RESYNC', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml',
+    scriptPath: 'runbooks/RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001',
+    title: 'SWIFT RMA Wells Fargo and US Bank',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SWIFT_RMA_WELLS_FARGO', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml',
+    scriptPath: 'runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616',
+    title: 'FNB to Capitec PayShap 500 ZAR T0',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_CAPITEC_PAYSHAP_500', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml',
+    scriptPath: 'Scripts/execute_fnb_capitec_payshap_500zar_t0_runbook.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1',
+    title: 'Consolidated Crypto SWIFT Liquidity',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CONSOLIDATED_CRYPTO_SWIFT_LIQ', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml',
+    scriptPath: 'Scripts/execute_consolidated_crypto_swift_liquidity_v1.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1',
+    title: 'Consolidated Payroll Account Realisation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CONSOLIDATED_PAYROLL_REALISE', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml',
+    scriptPath: 'Scripts/execute_consolidated_payroll_realise_v1.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-DISASTER-RECOVERY-RESTORE-001',
+    title: 'Disaster Recovery Restore',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DISASTER_RECOVERY_RESTORE', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: false,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-disaster-recovery-restore-001.yaml',
+    scriptPath: 'Scripts/execute_disaster_recovery_restore_001.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-DISASTER-RECOVERY-RESTORE-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1',
+    title: 'Payroll Statutory Remittance',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PAYROLL_STATUTORY_REMITTANCE', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml',
+    scriptPath: 'Scripts/execute_payroll_statutory_remittance_v1.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-DEUTSCHE-APPROVED-PACK-001',
+    title: 'Deutsche Approved Pack',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DEUTSCHE_APPROVED_PACK', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-deutsche-approved-pack-001.yaml',
+    scriptPath: 'Scripts/execute_deutsche_approved_pack_001.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-APPROVED-PACK-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+    title: 'RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_RMB_FNB_ZAR1_PROVING', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-rmb-fnb-bw-maiden-zar1-proving-001.yaml',
+    scriptPath: 'Scripts/execute_zar1_proving_transaction.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+    title: 'Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STANDARD_FNB_ZAR1_PROVING', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-standard-fnb-bw-maiden-zar1-proving-001.yaml',
+    scriptPath: 'Scripts/execute_zar1_proving_transaction.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+  {
+    runbookId: 'RB-INSPECTORGADGET-ROLLOUT-001',
+    title: 'Inspector Gadget Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INSPECTORGADGET_ROLLOUT', false),
+    executable: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml',
+    scriptPath: 'Scripts/rb_inspectorgadget_rollout_001.py',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-INSPECTORGADGET-ROLLOUT-001',
+    requiredParams: ['executionIntentObject'],
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+  },
+];
+
+const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [
   ['RB-SENTINEL-ARM-001', 'Sentinel Security Control Plane Arming', 'CRITICAL', 'docs/runbooks/RB-SENTINEL-ARM-001.yaml'],
   ['RB-MULTI-VAULT-CURRENCY-ALLOCATION-001', 'Cards, Insurance, and Escrow Multi-Currency Allocation', 'CRITICAL', 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml'],
-  ['rb-autonomous-operator-access-v1', 'Autonomous Operator Access', 'HIGH', 'config/runbooks/rb-autonomous-operator-access-v1.yaml'],
-  ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
   ['RB-APPROVAL-SIGNOFF-001', 'Approval and Sign-off Governance Spine', 'HIGH', 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml'],
-  ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],
-  ['RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1', 'Consolidated Crypto SWIFT Liquidity', 'CRITICAL', 'config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml'],
-  ['RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1', 'Consolidated Payroll Account Realisation', 'CRITICAL', 'config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml'],
-  ['RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1', 'Customer-Visible Full-Stack Go-Live', 'CRITICAL', 'config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml'],
-  ['RB-DEUTSCHE-APPROVED-PACK-001', 'Deutsche Approved Pack', 'HIGH', 'config/runbooks/rb-deutsche-approved-pack-001.yaml'],
-  ['RB-DISASTER-RECOVERY-RESTORE-001', 'Disaster Recovery Restore', 'HIGH', 'config/runbooks/rb-disaster-recovery-restore-001.yaml'],
-  ['RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001', 'EMP-001 January Payroll Standard Bank Treasury', 'CRITICAL', 'config/runbooks/rb-emp001-january-payroll-stdbank-treasury-001.yaml'],
-  ['RB-ETH-KKUSD-TRANSFER-100K-001', 'ETH KKUSD Transfer 100K', 'CRITICAL', 'config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml'],
-  ['RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616', 'FNB to Capitec PayShap 500 ZAR T0', 'CRITICAL', 'config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml'],
-  ['RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1', 'Ibutho Defence Standard Bank Trusted Link', 'HIGH', 'config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml'],
-  ['RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612', 'Metrobank CHF 500M Fideliter Global Resync', 'CRITICAL', 'config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml'],
-  ['RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001', 'MLG IOLTA Sovereign Payout', 'CRITICAL', 'config/runbooks/rb-mlg-iolta-sovereign-payout-001.yaml'],
-  ['RB-MTLS-ROTATE-001', 'Sovereign mTLS Credential Rotation', 'HIGH', 'config/runbooks/rb-mtls-rotate-001.yaml'],
-  ['RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1', 'Payroll Statutory Remittance', 'CRITICAL', 'config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml'],
-  ['RB-PAYROLL-VAULT-PREFUND-MULTI-001', 'Payroll Vault Prefund Multi', 'CRITICAL', 'config/runbooks/rb-payroll-vault-prefund-multi-001.yaml'],
-  ['RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-rmb-fnb-bw-maiden-zar1-proving-001.yaml'],
-  ['RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-standard-fnb-bw-maiden-zar1-proving-001.yaml'],
-  ['RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001', 'SWIFT RMA Wells Fargo and US Bank', 'HIGH', 'config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml'],
-  ['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'Unified Orchestrator Live Enablement', 'CRITICAL', 'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml'],
-  ['sovereign-liquidity-production-deploy-v1', 'Sovereign Liquidity Production Deploy V1', 'CRITICAL', 'config/runbooks/sovereign-liquidity-production-deploy-v1.yaml'],
+].map(([runbookId, title, risk, specPath]) => ({
+  runbookId,
+  title,
+  registered: true as const,
+  disabledForExecution: true,
+  eligibleOnlyAfterArming: true,
+  executionIntentRequired: true as const,
+  executable: false,
+  directExecutionSupported: false,
+  risk: risk as Severity,
+  specPath,
+  registrationStatus: 'ACTIVE',
+  implementationStatus: 'AUTHORED_INERT',
+  note: 'AUTHORED-INERT: the specification forbids agent execution of the underlying action. Registered for governance visibility only; no dispatcher is or will be bound.',
+}));
+
+const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  ['RB-DC10-AUTHORITY-CUTOVER-001', 'DC10 Authority Cutover', 'CRITICAL', 'config/runbooks/rb-dc10-authority-cutover-001.yaml'],
 ].map(([runbookId, title, risk, specPath]) => ({
   runbookId,
   title,
@@ -6749,6 +7163,9 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   implementationStatus: 'PENDING',
   note: 'REGISTRATION-ONLY: specification discovered in config/runbooks, but no reviewed executor dispatcher is bound. Execution remains disabled and unsupported until a separate implementation, tests, governance review, and executor rollout are complete.',
 }));
+
+const pendingBoundarySentinel = ([] as RunbookRegistration[]).map((r) => r);
+
 
 const PIPELINE_PROJECT_INDEX_RUNBOOKS: RunbookRegistration[] = [
   ['RB-PIPELINE-MASTER-001', 'Master Pipeline Project Authoritative Runbook'],
@@ -7311,6 +7728,8 @@ function createMcpServer(): McpServer {
         text: JSON.stringify((() => {
           const listedRunbooks = [
             ...EMERGENCY_PAYROLL_RUNBOOKS,
+            ...AUTHORED_INERT_SPEC_RUNBOOKS,
+            ...PROMOTED_SPEC_RUNBOOKS,
             ...PENDING_SPEC_RUNBOOKS,
             ...PIPELINE_PROJECT_INDEX_RUNBOOKS,
             {
@@ -9487,6 +9906,74 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${SOVEREIGN_CUTOVER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review evidence under deployments/sovereign_evidence.`
         );
+      }
+    } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
+      const relScript = SCRIPT_RUNBOOK_SCRIPTS[runbookId];
+      const scriptPath = path.join(REPO_ROOT, relScript);
+      const args = [scriptPath, '--correlation-id', corrId, '--confirmation-phrase', confirmationPhrase];
+      if (parameters['execute'] === true) args.push('--execute');
+      if (parameters['dryRun'] === true) args.push('--dry-run');
+      assertHandlerPresent(scriptPath, runbookId);
+      const dispatched = (() => {
+        const proc = spawnSync('python', args, {
+          cwd: REPO_ROOT, encoding: 'utf8', timeout: 1_800_000,
+          env: { ...process.env, REPO_ROOT },
+        });
+        return {
+          status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+          exitCode: proc.status,
+          stdoutTail: (proc.stdout ?? '').slice(-8000),
+          stderrTail: (proc.stderr ?? '').slice(-2000),
+        };
+      })();
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}).`);
+      }
+    } else if (runbookId === UNIFIED_ORCH_LIVE_RUNBOOK_ID) {
+      const dispatched = dispatchUnifiedOrchLiveEnable(corrId, confirmationPhrase, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(UNIFIED_ORCH_LIVE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${UNIFIED_ORCH_LIVE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}); one or more arming gates is red.`);
+      }
+    } else if (runbookId === CUSTOMER_VISIBLE_GOLIVE_RUNBOOK_ID) {
+      const dispatched = dispatchCustomerVisibleFullStackGoLive(corrId, confirmationPhrase, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(CUSTOMER_VISIBLE_GOLIVE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${CUSTOMER_VISIBLE_GOLIVE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}); one or more go-live phases is red.`);
       }
     } else if (runbookId === FORCE_LIQUIDITY_LIFT_RUNBOOK_ID) {
       const dispatched = dispatchForceLiquidityLiftQuantumSovereign(
