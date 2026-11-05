@@ -489,6 +489,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationServic
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementLedgerPostingService, KoreNet.API.Services.SettlementLedgerPostingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridge, KoreNet.API.Services.ValeLiquidityBridgeAdapter>();
 builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
     new KoreNet.API.Services.SqlVaultEntitlementStore(
         KoreDb.ResolveConnectionString(builder.Configuration, "VaultDb")
