@@ -208,6 +208,7 @@ import {
   SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID,
   SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID,
   SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID,
+  OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID,
   dispatchClusterWorkloadRepairRunbook,
 } from './clusterWorkloadRepairRunbook';
 import { FNB_WORKER_ROLLOUT_ID, dispatchFnbWorkerRollout } from './fnbWorkerRolloutRunbook';
@@ -5084,6 +5085,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/clusterWorkloadRepairRunbook.ts fixed target sa-cryptohost (aks-korenet-banks-southafricanorth/korenet/korenet-umbrella-cryptohost). Diagnostic-first: verifies korenetsacr-secret exists carrying .dockerconfigjson/.dockercfg (key presence only, never values) and fails closed if absent; Secret material is never created, written, read back or logged. Dry-run by default; signed UID/resourceVersion/spec-hash baseline and GitOps/termination rejection required; imagePullSecrets reference-only patch with template-equality rollback.',
+  },
+  {
+    runbookId: OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID,
+    title: 'Omega Engine Image Rollout (akskoreneet/default)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_OMEGA_ENGINE_IMAGE_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['tenantId', 'target', 'container', 'image', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/clusterWorkloadRepairRunbook.ts fixed target omega-engine (akskoreneet/default/omega-engine). Dry-run by default; signed UID/resourceVersion/spec-hash baseline and GitOps/termination rejection required; image must be a digest-pinned korenetsacr reference. Resource-version guarded apply, post-repair health verification and template-equality rollback; no payment, replay, scaling, Secret-value read or resource creation.',
   },
   {
     runbookId: KORS_ROUTING_REPAIR_RUNBOOK_ID,
@@ -12015,7 +12036,8 @@ function createMcpServer(): McpServer {
       runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID ||
       runbookId === SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID ||
       runbookId === SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID ||
-      runbookId === SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID
+      runbookId === SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID ||
+      runbookId === OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
