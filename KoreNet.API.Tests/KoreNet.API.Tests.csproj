@@ -54,6 +54,7 @@
     <Compile Include="..\KoreNet.API\Tests\DelegatedAuthorityApprovalPolicyTests.cs" Link="Tests\DelegatedAuthorityApprovalPolicyTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AzureAdSsoApprovalRolesTests.cs" Link="Tests\AzureAdSsoApprovalRolesTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\SettlementLedgerPostingTests.cs" Link="Tests\SettlementLedgerPostingTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
