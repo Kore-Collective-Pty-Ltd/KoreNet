@@ -349,6 +349,14 @@ ABN_AMRO_KORENET_BRANDED/**
 !src/KoreNet.Messaging/**
 !RailSync.Contracts/
 !RailSync.Contracts/**
+!PaymentConfirmationFabric.Module/
+!PaymentConfirmationFabric.Module/**
+!KoreNet.OmegaEngine/
+!KoreNet.OmegaEngine/**
+!KoreNet.OmegaEngine.Host/
+!KoreNet.OmegaEngine.Host/**
+!KoreNet.Governance/
+!KoreNet.Governance/**
 !Directory.Build.props
 !Directory.Build.targets
 
