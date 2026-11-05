@@ -1,0 +1,117 @@
+using System.Text.Json.Serialization;
+using Common.Fabric.ObserverNode.Models;
+using Common.Fabric.PaymentConfirmation.Interfaces;
+using Common.Fabric.PaymentConfirmation.Models;
+using Common.Fabric.PaymentConfirmation.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Fail closed at startup: the engine, store and rail evaluator are the whole
+// evidence→finality contract. No durable store is wired yet — when one lands
+// it replaces InMemoryPaymentEvidenceStore behind the same interface.
+builder.Services.AddSingleton<IPaymentEvidenceStore, InMemoryPaymentEvidenceStore>();
+builder.Services.AddSingleton<IFinalityEvaluator, RailFinalityEvaluator>();
+builder.Services.AddSingleton<IPaymentConfirmationEngine, PaymentConfirmationEngine>();
+
+var app = builder.Build();
+
+app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
+
+// ---- Evidence ingest ------------------------------------------------------
+// One observation at a time. The engine decides whether it advances the
+// chain, stalls for provenance, or is rejected outright — the host never
+// interprets evidence itself.
+app.MapPost("/payments/evidence",
+    async (EvidenceIngestRequest req, IPaymentConfirmationEngine engine, CancellationToken ct) =>
+    {
+        if (req.Reference is null || req.Observation is null)
+            return Results.BadRequest(new { error = "REFERENCE_AND_OBSERVATION_REQUIRED" });
+
+        var reference = new PaymentReference(
+            req.Reference.Uetr, req.Reference.EndToEndId, req.Reference.TransactionRef,
+            req.Reference.BankReference, req.Reference.SenderBic, req.Reference.ReceiverBic,
+            req.Reference.RailIdentifier);
+
+        var observation = new ObservedEvidence(
+            req.Observation.ObservationId, req.Observation.ObserverId,
+            req.Observation.SubjectRef, req.Observation.Kind,
+            req.Observation.Source, req.Observation.ProvenanceClass,
+            req.Observation.PayloadHash, req.Observation.CapturedAtUtc,
+            req.Observation.ReceivedAtUtc, req.Observation.Channel,
+            req.Observation.RawRef);
+
+        var result = await engine.RecordEvidenceAsync(
+            new PaymentEvidenceSubmission(reference, req.EvidenceType, observation), ct);
+
+        if (!result.Accepted)
+            return Results.BadRequest(new
+            {
+                error = result.RejectionReason,
+                state = result.Confirmation?.CurrentState.ToString(),
+            });
+
+        return Results.Ok(new
+        {
+            state = result.Confirmation!.CurrentState.ToString(),
+            terminal = result.Confirmation.Terminal.ToString(),
+            advancements = result.Confirmation.Advancements.Count,
+        });
+    });
+
+// ---- Finality vector (consumer contract: payment-finality-vector.v1) ------
+// The ONLY read path KoreOracle/ULL use. Unknown payments answer 404 — the
+// vector client treats any non-OK as unavailable, which fails closed.
+app.MapGet("/payments/{paymentId}/finality-vector",
+    async (string paymentId, IPaymentConfirmationEngine engine,
+        IPaymentEvidenceStore store, CancellationToken ct) =>
+    {
+        var record = await FindByPaymentIdAsync(store, paymentId, ct);
+        if (record is null)
+            return Results.NotFound(new { error = "UNKNOWN_PAYMENT" });
+
+        return Results.Ok(FinalityVectorProjection.Project(record, DateTimeOffset.UtcNow));
+    });
+
+app.Run();
+
+static async Task<PaymentConfirmationRecord?> FindByPaymentIdAsync(
+    IPaymentEvidenceStore store, string paymentId, CancellationToken ct)
+{
+    // paymentId resolves as a UETR first, then as an EndToEndId — the same
+    // correlation keys the store uses. No fuzzy matching.
+    var byUetr = await store.GetAsync(
+        new PaymentReference(paymentId, null, null, null, null, null, null), ct);
+    if (byUetr is not null) return byUetr;
+
+    var byEndToEnd = await store.GetAsync(
+        new PaymentReference(null, paymentId, null, null, null, null, null), ct);
+    if (byEndToEnd is not null) return byEndToEnd;
+
+    // Try each known rail — EndToEndId keys are rail-scoped.
+    foreach (var rail in new[] { "iso20022-pacs", "swift", "rtgs", "ach", "sepa-instant", "internal" })
+    {
+        var hit = await store.GetAsync(
+            new PaymentReference(null, paymentId, null, null, null, null, rail), ct);
+        if (hit is not null) return hit;
+    }
+    return null;
+}
+
+public sealed record EvidenceIngestRequest(
+    ReferenceDto? Reference,
+    PaymentEvidenceType EvidenceType,
+    ObservationDto? Observation);
+
+public sealed record ReferenceDto(
+    string? Uetr, string? EndToEndId, string? TransactionRef,
+    string? BankReference, string? SenderBic, string? ReceiverBic, string? RailIdentifier);
+
+public sealed record ObservationDto(
+    string ObservationId, string ObserverId, string SubjectRef,
+    EvidenceKind Kind, string Source, ProvenanceClass ProvenanceClass,
+    string PayloadHash, DateTimeOffset CapturedAtUtc, DateTimeOffset ReceivedAtUtc,
+    string Channel, string RawRef);
