@@ -142,8 +142,16 @@ public sealed class PaymentConfirmationEngine : IPaymentConfirmationEngine
                 || !FinalityStates.EvidenceSatisfies(next, type, observation.ProvenanceClass))
             {
                 // Evidence recorded but cannot advance: either insufficient
-                // provenance or state beyond this rail's ceiling.
-                var stalled = current with { ObservationIds = ids, UpdatedAtUtc = now };
+                // provenance or state beyond this rail's ceiling. Internal-class
+                // observations are flagged so consumers can see weaker evidence arrived.
+                var stalled = current with
+                {
+                    ObservationIds = ids,
+                    InternalObservationIds = FinalityStates.IsExternalClass(observation.ProvenanceClass)
+                        ? current.InternalObservationIds
+                        : [.. current.InternalObservationIds, observation.ObservationId],
+                    UpdatedAtUtc = now,
+                };
                 await _store.SaveAsync(stalled, observation.ObservationId, ct).ConfigureAwait(false);
                 return RecordEvidenceResult.Ok(stalled);
             }
