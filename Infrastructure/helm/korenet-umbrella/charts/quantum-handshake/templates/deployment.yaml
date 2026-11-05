@@ -146,6 +146,14 @@ spec:
               name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
+        {{- with .Values.livenessProbe }}
+        livenessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .Values.readinessProbe }}
+        readinessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
