@@ -5111,6 +5111,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to src/clusterWorkloadRepairRunbook.ts fixed target omega-engine (akskoreneet/default/omega-engine). Dry-run by default; signed UID/resourceVersion/spec-hash baseline and GitOps/termination rejection required; image must be a digest-pinned korenetsacr reference. Resource-version guarded apply, post-repair health verification and template-equality rollback; no payment, replay, scaling, Secret-value read or resource creation.',
   },
   {
+    runbookId: PCF_SERVICE_CREATE_RUNBOOK_ID,
+    title: 'Payment Confirmation Fabric Service Create (akskoreneet/default)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_SERVICE_CREATE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['tenantId', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/pcfServiceCreateRunbook.ts fixed target payment-confirmation-fabric (akskoreneet/default) via PaymentConfirmationFabric.Module/k8s.yaml. Server-side dry-run validates before any mutation; idempotent — an existing deployment must match the manifest pod template or apply refuses. Dry-run by default; rollout-status health gate after apply; no payment, replay, scaling, Secret-value read or resource deletion.',
+  },
+  {
     runbookId: KORS_ROUTING_REPAIR_RUNBOOK_ID,
     title: 'KORS PASA and RTGS Seven-URL Routing Repair',
     registered: true,
@@ -12044,6 +12064,22 @@ function createMcpServer(): McpServer {
       runbookId === OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === PCF_SERVICE_CREATE_RUNBOOK_ID) {
+      const dispatched = dispatchPcfServiceCreateRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),
