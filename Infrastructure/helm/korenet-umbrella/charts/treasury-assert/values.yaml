@@ -614,3 +614,8 @@ enhancedCrossIntegration:
   koreoracle:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
+
+# Fleet identity (AGENTS.md uniform posture): CSI-projected RS256 verify key + LICK HMAC.
+# Disabled by default; enable per-cluster once the Key Vault objects exist.
+fleetIdentity:
+  enabled: false
