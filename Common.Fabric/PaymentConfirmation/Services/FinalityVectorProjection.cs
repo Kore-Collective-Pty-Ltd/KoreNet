@@ -58,12 +58,12 @@ public static class FinalityVectorProjection
             : state == FinalityState.BeneficiaryAvailabilityVerified ? "CONVERGED"
             : "PARTIALLY_CONVERGED";
 
-        var internalIds = record?.InternalObservationIds ?? (IReadOnlyList<string>)[];
+        var recorded = record?.Recorded ?? (IReadOnlyList<RecordedEvidenceRef>)[];
 
         var dimensions = new Dictionary<string, FinalityDimension>(StringComparer.Ordinal);
         foreach (var name in DimensionNames)
         {
-            dimensions[name] = BuildDimension(name, state, terminal, advancements, internalIds);
+            dimensions[name] = BuildDimension(name, state, terminal, advancements, recorded);
         }
 
         var escalations = new List<string>();
@@ -90,7 +90,7 @@ public static class FinalityVectorProjection
 
     private static FinalityDimension BuildDimension(
         string name, FinalityState state, bool terminal,
-        IReadOnlyList<FinalityAdvancement> advancements, IReadOnlyList<string> internalIds)
+        IReadOnlyList<FinalityAdvancement> advancements, IReadOnlyList<RecordedEvidenceRef> recorded)
     {
         var requiredState = RequiredState(name);
         string status;
@@ -103,12 +103,15 @@ public static class FinalityVectorProjection
         }
         else if (name == "evidenceAuthenticity")
         {
-            status = AuthenticityStatus(advancements, internalIds, conditions);
+            status = AuthenticityStatus(advancements, recorded, conditions);
         }
         else if (name == "complianceAuthorization")
         {
-            status = Pending;
-            conditions.Add("no compliance-authorization evidence class is modelled; screening evidence required");
+            status = recorded.Any(r => r.EvidenceType == PaymentEvidenceType.ComplianceScreeningEvidence && r.External)
+                ? Verified
+                : Pending;
+            if (status == Pending)
+                conditions.Add("external compliance-screening evidence not yet observed");
         }
         else if (name == "ledgerReconciliation")
         {
@@ -165,12 +168,13 @@ public static class FinalityVectorProjection
     };
 
     private static string AuthenticityStatus(
-        IReadOnlyList<FinalityAdvancement> advancements, IReadOnlyList<string> internalIds,
+        IReadOnlyList<FinalityAdvancement> advancements, IReadOnlyList<RecordedEvidenceRef> recorded,
         List<string> conditions)
     {
-        if (internalIds.Count > 0)
+        var internalCount = recorded.Count(r => !r.External);
+        if (internalCount > 0)
         {
-            conditions.Add($"{internalIds.Count} internal/self-reported observation(s) recorded; " +
+            conditions.Add($"{internalCount} internal/self-reported observation(s) recorded; " +
                 "external evidence required");
             return Insufficient;
         }
