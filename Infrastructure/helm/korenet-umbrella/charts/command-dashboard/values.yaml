@@ -4,7 +4,7 @@ image:
   # It previously pinned korenet-api, so ArgoCD selfHeal kept replacing the UI with the API's
   # JSON banner on command-dashboard.korenet.cloud.
   repository: korenetsacr.azurecr.io/command-dashboard
-  tag: "77.7.7"
+  tag: "77.7.8"
   pullPolicy: Always
 service:
   type: ClusterIP
