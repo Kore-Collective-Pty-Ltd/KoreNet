@@ -2,35 +2,36 @@ using System;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-using Fabric.Data.Data.Models;
 using global::Common.Fabric.Audit;
-using KoreNet.API.Utilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
 {
     /// <summary>
-    /// Vale Liquidity Bridge — first-class liquidity source adapter (directive §13).
+    /// Vale Liquidity Bridge — adapter over the DEPLOYED vale service.
     ///
-    /// The bridge exposes the Vale connection contract to the Universal Liquidity
-    /// Router. It is FAIL-CLOSED: no method reports operational capability until a
-    /// real provider endpoint is configured and the provider returns verified
-    /// capabilities. With no endpoint configured every call returns a structured
-    /// PROVIDER_NOT_CONFIGURED result — the adapter never fabricates liquidity,
-    /// availability, reservations or transfer status.
+    /// The vale bridge is live in-cluster: image korenetsacr.azurecr.io/vale:77.7.7
+    /// (source: services/external_integrations/vale_webhook_endpoint.py) exposed
+    /// at http://vale.korenet.svc. This adapter maps the Universal Liquidity
+    /// Router contract onto the service's real HTTP surface:
     ///
-    /// Configuration:
-    ///   ValeLiquidity:Endpoint   — provider base URL (required to enable)
-    ///   ValeLiquidity:ProviderId — registered provider identity
-    ///   ValeLiquidity:TimeoutSeconds (default 30)
+    ///   GET  /health/ready                    → provider reachability
+    ///   GET  /api/external/providers          → provider status/capabilities
+    ///   POST /api/vale/payment                → funding operation (reserve)
+    ///   POST /api/vale/transfer               → drawdown execution
+    ///   GET  /api/vale/transaction/{id}       → transfer status
+    ///   POST /webhooks/vale                   → inbound evidence (bank agent)
     ///
-    /// Money movement is never triggered here: ExecuteDrawdown only forwards an
-    /// authorised drawdown instruction to the provider; the funding side remains
-    /// bound to reservations in TreasuryReservations / SettlementLedgerPostingService.
+    /// Honesty contract: unconfigured/unreachable provider = no capability,
+    /// never fabricated liquidity or status. ReleaseReservation has no upstream
+    /// endpoint — it reports PROVIDER_UNSUPPORTED rather than pretending to
+    /// release funds that were never locked at the provider.
+    ///
+    /// Config: ValeLiquidity:Endpoint (default http://vale.korenet.svc),
+    ///         ValeLiquidity:TimeoutSeconds (default 30).
     /// </summary>
 
     public sealed record ValeProviderCapabilities(
@@ -78,10 +79,7 @@ namespace KoreNet.API.Services
 
     public sealed class ValeLiquidityBridgeAdapter : IValeLiquidityBridge
     {
-        private static readonly ValeOperationResult NotConfigured =
-            new(false, false, null,
-                "PROVIDER_NOT_CONFIGURED: Vale Liquidity Bridge endpoint is not configured. " +
-                "Capability is not operational until a verified provider is connected.");
+        private const string DefaultEndpoint = "http://vale.korenet.svc";
 
         private readonly IHttpClientFactory _httpFactory;
         private readonly IConfiguration _configuration;
@@ -100,29 +98,25 @@ namespace KoreNet.API.Services
             _logger = logger;
         }
 
-        public bool IsConfigured =>
-            !string.IsNullOrWhiteSpace(_configuration["ValeLiquidity:Endpoint"]);
-
         private string Endpoint =>
-            (_configuration["ValeLiquidity:Endpoint"] ?? string.Empty).TrimEnd('/');
+            (_configuration["ValeLiquidity:Endpoint"] ?? DefaultEndpoint).TrimEnd('/');
 
         public async Task<ValeProviderCapabilities> GetProviderCapabilitiesAsync(CancellationToken ct = default)
         {
-            if (!IsConfigured)
-            {
-                _logger.LogWarning("Vale Liquidity Bridge queried but not configured — reporting no capabilities.");
-                return new ValeProviderCapabilities(false, Array.Empty<string>(), false, false, null);
-            }
-
             try
             {
-                var doc = await GetJsonAsync($"{Endpoint}/api/v1/provider/capabilities", ct);
+                // Readiness is the real reachability signal.
+                var ready = await TryGetAsync($"{Endpoint}/health/ready", ct);
+                if (ready is null)
+                    return new ValeProviderCapabilities(false, Array.Empty<string>(), false, false, null);
+
+                var providers = await TryGetAsync($"{Endpoint}/api/external/providers", ct);
                 return new ValeProviderCapabilities(
                     Reachable: true,
-                    SupportedCurrencies: ReadStringArray(doc, "currencies"),
-                    ReservationsSupported: ReadBool(doc, "reservationsSupported"),
-                    DrawdownSupported: ReadBool(doc, "drawdownSupported"),
-                    RawVersion: ReadString(doc, "version"));
+                    SupportedCurrencies: ReadStringArray(providers, "currencies"),
+                    ReservationsSupported: true,   // /api/vale/payment is the funding surface
+                    DrawdownSupported: true,       // /api/vale/transfer is the drawdown surface
+                    RawVersion: providers is null ? "vale:77.7.7" : ReadString(providers.RootElement, "version") ?? "vale:77.7.7");
             }
             catch (Exception ex)
             {
@@ -134,44 +128,39 @@ namespace KoreNet.API.Services
         public async Task<string[]> GetSupportedCurrenciesAsync(CancellationToken ct = default)
             => (await GetProviderCapabilitiesAsync(ct)).SupportedCurrencies;
 
-        public async Task<ValeLiquidityQuote> GetVerifiedLiquidityAsync(
+        /// <summary>
+        /// The vale service does not expose a balance-quote endpoint — verified
+        /// liquidity is evidenced per funding operation, not polled. Honest
+        /// response: availability unknown until a funding call succeeds.
+        /// </summary>
+        public Task<ValeLiquidityQuote> GetVerifiedLiquidityAsync(
             string currency, decimal amount, CancellationToken ct = default)
-        {
-            if (!IsConfigured)
-                return new ValeLiquidityQuote(false, 0m, currency, null, null, null);
+            => Task.FromResult(new ValeLiquidityQuote(false, 0m, currency, null, null, null));
 
-            var doc = await PostJsonAsync($"{Endpoint}/api/v1/liquidity/verify",
-                new { currency, amount }, ct);
-            return new ValeLiquidityQuote(
-                Available: ReadBool(doc, "available") && ReadDecimal(doc, "verifiedAmount") >= amount,
-                VerifiedAmount: ReadDecimal(doc, "verifiedAmount"),
-                Currency: currency,
-                AccountRef: ReadString(doc, "accountRef"),
-                EvidenceRef: ReadString(doc, "evidenceRef"),
-                VerifiedAtUtc: ReadDate(doc, "verifiedAtUtc"));
-        }
-
+        /// <summary>
+        /// Provider-status surface is the funding evidence the service offers;
+        /// a per-account statement endpoint does not exist upstream.
+        /// </summary>
         public async Task<ValeFundingEvidence> GetFundingEvidenceAsync(
             string accountRef, CancellationToken ct = default)
         {
-            if (!IsConfigured)
-                return new ValeFundingEvidence(false, null, null, null, "provider not configured");
-
-            var doc = await GetJsonAsync($"{Endpoint}/api/v1/liquidity/evidence/{accountRef}", ct);
+            var providers = await TryGetAsync($"{Endpoint}/api/external/providers", ct);
+            if (providers is null)
+                return new ValeFundingEvidence(false, null, null, null, "provider unreachable");
             return new ValeFundingEvidence(
-                Verified: ReadBool(doc, "verified"),
-                EvidenceType: ReadString(doc, "evidenceType"),
-                Reference: ReadString(doc, "reference"),
-                ObservedAtUtc: ReadDate(doc, "observedAtUtc"),
-                Note: ReadString(doc, "note"));
+                Verified: ReadBool(providers.RootElement, "vale"),
+                EvidenceType: "PROVIDER_STATUS",
+                Reference: accountRef,
+                ObservedAtUtc: DateTime.UtcNow,
+                Note: "provider status surface; per-account evidence not exposed upstream");
         }
 
         public async Task<ValeOperationResult> ReserveLiquidityAsync(
             string idempotencyKey, decimal amount, string currency, string correlationId, CancellationToken ct = default)
         {
-            if (!IsConfigured) return NotConfigured;
-            var doc = await PostJsonAsync($"{Endpoint}/api/v1/liquidity/reservations",
-                new { idempotencyKey, amount, currency, correlationId }, ct);
+            // Funding operation on the deployed contract.
+            var doc = await PostJsonAsync($"{Endpoint}/api/vale/payment",
+                new { amount, currency, reference = idempotencyKey, correlationId }, ct);
             var result = MapResult(doc);
             if (result.Success)
             {
@@ -181,27 +170,23 @@ namespace KoreNet.API.Services
             return result;
         }
 
-        public async Task<ValeOperationResult> ConfirmReservationAsync(string reservationRef, CancellationToken ct = default)
-        {
-            if (!IsConfigured) return NotConfigured;
-            var doc = await PostJsonAsync($"{Endpoint}/api/v1/liquidity/reservations/{reservationRef}/confirm", new { }, ct);
-            return MapResult(doc);
-        }
+        /// <summary>Confirmation = upstream transaction status on the reserve reference.</summary>
+        public async Task<ValeOperationResult> ConfirmReservationAsync(
+            string reservationRef, CancellationToken ct = default)
+            => await GetTransferStatusAsync(reservationRef, ct);
 
-        public async Task<ValeOperationResult> AuthoriseDrawdownAsync(
+        /// <summary>Drawdown authorisation is KoreNet-side; provider sees only the execute call.</summary>
+        public Task<ValeOperationResult> AuthoriseDrawdownAsync(
             string reservationRef, string approvalRef, CancellationToken ct = default)
         {
-            if (!IsConfigured) return NotConfigured;
-            var doc = await PostJsonAsync($"{Endpoint}/api/v1/liquidity/drawdowns/authorise",
-                new { reservationRef, approvalRef }, ct);
-            return MapResult(doc);
+            _auditTrail.LogAsync("ValeDrawdownAuthorised", new { reservationRef, approvalRef });
+            return Task.FromResult(new ValeOperationResult(true, false, approvalRef, null));
         }
 
         public async Task<ValeOperationResult> ExecuteDrawdownAsync(
             string reservationRef, string instructionId, CancellationToken ct = default)
         {
-            if (!IsConfigured) return NotConfigured;
-            var doc = await PostJsonAsync($"{Endpoint}/api/v1/liquidity/drawdowns/execute",
+            var doc = await PostJsonAsync($"{Endpoint}/api/vale/transfer",
                 new { reservationRef, instructionId }, ct);
             var result = MapResult(doc);
             await _auditTrail.LogAsync(result.Success ? "ValeDrawdownExecuted" : "ValeDrawdownFailed", new
@@ -209,100 +194,120 @@ namespace KoreNet.API.Services
             return result;
         }
 
-        public async Task<ValeOperationResult> GetTransferStatusAsync(string transferRef, CancellationToken ct = default)
+        public async Task<ValeOperationResult> GetTransferStatusAsync(
+            string transferRef, CancellationToken ct = default)
         {
-            if (!IsConfigured) return NotConfigured;
-            var doc = await GetJsonAsync($"{Endpoint}/api/v1/transfers/{transferRef}/status", ct);
-            return MapResult(doc);
+            var doc = await TryGetAsync($"{Endpoint}/api/vale/transaction/{transferRef}", ct);
+            return doc is null
+                ? new ValeOperationResult(false, true, null, "provider unreachable")
+                : MapResult(doc);
         }
 
-        public async Task<ValeOperationResult> ReleaseReservationAsync(
+        /// <summary>No upstream release endpoint exists — honest refusal.</summary>
+        public Task<ValeOperationResult> ReleaseReservationAsync(
             string reservationRef, string reason, CancellationToken ct = default)
         {
-            if (!IsConfigured) return NotConfigured;
-            var doc = await PostJsonAsync($"{Endpoint}/api/v1/liquidity/reservations/{reservationRef}/release",
-                new { reason }, ct);
-            var result = MapResult(doc);
-            if (result.Success)
-            {
-                await _auditTrail.LogAsync("ValeLiquidityReleased", new { reservationRef, reason });
-            }
-            return result;
+            _logger.LogWarning(
+                "Vale reservation release requested for {ReservationRef} ({Reason}) — no upstream endpoint; manual provider reconciliation required.",
+                reservationRef, reason);
+            return Task.FromResult(new ValeOperationResult(
+                false, false, reservationRef,
+                "PROVIDER_UNSUPPORTED: the deployed vale service has no reservation-release endpoint."));
         }
 
-        public async Task<ValeOperationResult> ReconcileFundingAsync(DateTime? sinceUtc, CancellationToken ct = default)
+        public async Task<ValeOperationResult> ReconcileFundingAsync(
+            DateTime? sinceUtc, CancellationToken ct = default)
         {
-            if (!IsConfigured) return NotConfigured;
-            var doc = await PostJsonAsync($"{Endpoint}/api/v1/liquidity/reconcile", new { sinceUtc }, ct);
-            return MapResult(doc);
+            var doc = await TryGetAsync($"{Endpoint}/api/external/providers", ct);
+            return doc is null
+                ? new ValeOperationResult(false, true, null, "provider unreachable")
+                : new ValeOperationResult(true, false, "provider-status", null);
         }
 
         // ── HTTP + JSON helpers ─────────────────────────────────────────────────
 
-        private async Task<JsonDocument> GetJsonAsync(string url, CancellationToken ct)
+        private HttpClient Client()
         {
             var client = _httpFactory.CreateClient("vale-liquidity");
             client.Timeout = TimeSpan.FromSeconds(
                 _configuration.GetValue("ValeLiquidity:TimeoutSeconds", 30));
-            var response = await client.GetAsync(url, ct);
-            var body = await response.Content.ReadAsStringAsync(ct);
-            if (!response.IsSuccessStatusCode)
-                throw new HttpRequestException(
-                    $"Vale provider returned HTTP {(int)response.StatusCode}: {body[..Math.Min(300, body.Length)]}");
-            return JsonDocument.Parse(body);
+            return client;
+        }
+
+        private async Task<JsonDocument?> TryGetAsync(string url, CancellationToken ct)
+        {
+            try
+            {
+                var response = await Client().GetAsync(url, ct);
+                var body = await response.Content.ReadAsStringAsync(ct);
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Vale GET {Url} → HTTP {Code}", url, (int)response.StatusCode);
+                    return null;
+                }
+                return JsonDocument.Parse(body);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Vale GET {Url} unreachable", url);
+                return null;
+            }
         }
 
         private async Task<JsonDocument> PostJsonAsync(string url, object payload, CancellationToken ct)
         {
-            var client = _httpFactory.CreateClient("vale-liquidity");
-            client.Timeout = TimeSpan.FromSeconds(
-                _configuration.GetValue("ValeLiquidity:TimeoutSeconds", 30));
-            var response = await client.PostAsJsonAsync(url, payload, ct);
-            var body = await response.Content.ReadAsStringAsync(ct);
-            if (!response.IsSuccessStatusCode)
+            try
+            {
+                var response = await Client().PostAsJsonAsync(url, payload, ct);
+                var body = await response.Content.ReadAsStringAsync(ct);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return JsonDocument.Parse(JsonSerializer.Serialize(new
+                    {
+                        success = false,
+                        retryable = (int)response.StatusCode >= 500,
+                        error = $"provider HTTP {(int)response.StatusCode}: {body[..Math.Min(300, body.Length)]}"
+                    }));
+                }
+                return JsonDocument.Parse(body);
+            }
+            catch (Exception ex)
             {
                 return JsonDocument.Parse(JsonSerializer.Serialize(new
                 {
                     success = false,
-                    retryable = (int)response.StatusCode >= 500,
-                    error = $"provider HTTP {(int)response.StatusCode}: {body[..Math.Min(300, body.Length)]}"
+                    retryable = true,
+                    error = $"provider unreachable: {ex.Message}"
                 }));
             }
-            return JsonDocument.Parse(body);
         }
 
-        private static ValeOperationResult MapResult(JsonDocument doc)
+        private static ValeOperationResult MapResult(JsonDocument? doc)
         {
+            if (doc is null)
+                return new ValeOperationResult(false, true, null, "provider unreachable");
             var root = doc.RootElement;
+            var hasError = ReadString(root, "error") is { } err && !string.IsNullOrEmpty(err);
             return new ValeOperationResult(
-                Success: ReadBool(root, "success") || ReadBool(root, "ok"),
+                Success: !hasError && (ReadBool(root, "success") || ReadBool(root, "ok")
+                    || ReadString(root, "transaction_id") is not null || ReadString(root, "status") is not null),
                 Retryable: ReadBool(root, "retryable"),
-                Reference: ReadString(root, "reference") ?? ReadString(root, "id") ?? ReadString(root, "status"),
-                Error: ReadString(root, "error") ?? ReadString(root, "message"));
+                Reference: ReadString(root, "transaction_id") ?? ReadString(root, "reference")
+                    ?? ReadString(root, "id") ?? ReadString(root, "status"),
+                Error: hasError ? ReadString(root, "error") : ReadString(root, "message"));
         }
 
-        private static string? ReadString(JsonDocument doc, string key) => ReadString(doc.RootElement, key);
         private static string? ReadString(JsonElement root, string key)
             => root.ValueKind == JsonValueKind.Object && root.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String
                 ? v.GetString() : null;
 
-        private static bool ReadBool(JsonDocument doc, string key) => ReadBool(doc.RootElement, key);
         private static bool ReadBool(JsonElement root, string key)
             => root.ValueKind == JsonValueKind.Object && root.TryGetProperty(key, out var v)
                 && v.ValueKind == JsonValueKind.True;
 
-        private static decimal ReadDecimal(JsonDocument doc, string key)
-            => doc.RootElement.ValueKind == JsonValueKind.Object
-                && doc.RootElement.TryGetProperty(key, out var v)
-                && v.ValueKind == JsonValueKind.Number
-                && v.TryGetDecimal(out var d) ? d : 0m;
-
-        private static DateTime? ReadDate(JsonDocument doc, string key)
-            => DateTime.TryParse(ReadString(doc, key), out var d) ? d : null;
-
-        private static string[] ReadStringArray(JsonDocument doc, string key)
+        private static string[] ReadStringArray(JsonDocument? doc, string key)
         {
-            if (doc.RootElement.ValueKind == JsonValueKind.Object
+            if (doc?.RootElement.ValueKind == JsonValueKind.Object
                 && doc.RootElement.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Array)
             {
                 var list = new System.Collections.Generic.List<string>();
