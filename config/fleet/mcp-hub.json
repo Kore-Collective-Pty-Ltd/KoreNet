@@ -451,6 +451,16 @@
    "tier": "Read",
    "deployed": false,
    "description": "OMEGAFINAL Library Factory control plane \u2014 read-only catalogs, component graph, drift, gaps, certification, impact."
+  },
+  {
+   "key": "kalef",
+   "kind": "Mcp",
+   "baseUrlEnvVar": "KALEF_MCP_URL",
+   "defaultBaseUrl": "http://kalef.default.svc.cluster.local:8080/mcp",
+   "statusPath": "/health",
+   "tier": "WriteGated",
+   "deployed": false,
+   "description": "K-ALEF Agent Learning and Evolution Fabric (Omega-50): omega50_*/kpaef_*/korenet_*/mqsga_* reads + agent_* feedback writes (WriteGated). deployed=false until the service has a live endpoint — never advertise a dead server. Tool catalog: config/kalef/mcp-federation-tools.v1.json."
   }
  ]
 }
