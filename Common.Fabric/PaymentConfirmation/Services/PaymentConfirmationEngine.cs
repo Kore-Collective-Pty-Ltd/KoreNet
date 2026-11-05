@@ -123,6 +123,9 @@ public sealed class PaymentConfirmationEngine : IPaymentConfirmationEngine
 
             var now = _clock.GetUtcNow();
             var ids = AppendId(current.ObservationIds, observation.ObservationId);
+            var recorded = AppendRecorded(current.Recorded, new RecordedEvidenceRef(
+                observation.ObservationId, type,
+                FinalityStates.IsExternalClass(observation.ProvenanceClass)));
 
             // Rejection/return terminates the chain regardless of position.
             if (IsRejectionOrReturn(type, observation))
@@ -131,6 +134,7 @@ public sealed class PaymentConfirmationEngine : IPaymentConfirmationEngine
                 {
                     Terminal = PaymentTerminalOutcome.RejectedOrReturned,
                     ObservationIds = ids,
+                    Recorded = recorded,
                     UpdatedAtUtc = now,
                 };
                 await _store.SaveAsync(terminal, observation.ObservationId, ct).ConfigureAwait(false);
@@ -142,14 +146,11 @@ public sealed class PaymentConfirmationEngine : IPaymentConfirmationEngine
                 || !FinalityStates.EvidenceSatisfies(next, type, observation.ProvenanceClass))
             {
                 // Evidence recorded but cannot advance: either insufficient
-                // provenance or state beyond this rail's ceiling. Internal-class
-                // observations are flagged so consumers can see weaker evidence arrived.
+                // provenance or state beyond this rail's ceiling.
                 var stalled = current with
                 {
                     ObservationIds = ids,
-                    InternalObservationIds = FinalityStates.IsExternalClass(observation.ProvenanceClass)
-                        ? current.InternalObservationIds
-                        : [.. current.InternalObservationIds, observation.ObservationId],
+                    Recorded = recorded,
                     UpdatedAtUtc = now,
                 };
                 await _store.SaveAsync(stalled, observation.ObservationId, ct).ConfigureAwait(false);
@@ -166,6 +167,7 @@ public sealed class PaymentConfirmationEngine : IPaymentConfirmationEngine
                 CurrentState = next,
                 Advancements = [.. current.Advancements, advancement],
                 ObservationIds = ids,
+                Recorded = recorded,
                 UpdatedAtUtc = now,
             };
             await _store.SaveAsync(advanced, observation.ObservationId, ct).ConfigureAwait(false);
@@ -195,6 +197,15 @@ public sealed class PaymentConfirmationEngine : IPaymentConfirmationEngine
         var next = new string[ids.Count + 1];
         for (var i = 0; i < ids.Count; i++) next[i] = ids[i];
         next[^1] = id;
+        return next;
+    }
+
+    private static RecordedEvidenceRef[] AppendRecorded(
+        IReadOnlyList<RecordedEvidenceRef> recorded, RecordedEvidenceRef entry)
+    {
+        var next = new RecordedEvidenceRef[recorded.Count + 1];
+        for (var i = 0; i < recorded.Count; i++) next[i] = recorded[i];
+        next[^1] = entry;
         return next;
     }
 }

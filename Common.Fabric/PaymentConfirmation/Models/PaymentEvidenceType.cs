@@ -25,6 +25,13 @@ public enum PaymentEvidenceType
     PostingConfirmation,
     SettlementSystemEvidence,
     ObserverAttestation,
+
+    /// <summary>
+    /// A bank/authority attestation that compliance screening (sanctions, AML,
+    /// regulatory hold checks) was completed for the payment. The asserting
+    /// institution's own claim — never KoreNet's.
+    /// </summary>
+    ComplianceScreeningEvidence,
 }
 
 /// <summary>Who actually asserts the evidence — provenance, not payload.</summary>
@@ -53,7 +60,8 @@ public static class PaymentEvidenceClassification
             or PaymentEvidenceType.Mt910
             or PaymentEvidenceType.Camt053
             or PaymentEvidenceType.Camt054
-            or PaymentEvidenceType.Camt029 => EvidenceProvenanceKind.BankOriginated,
+            or PaymentEvidenceType.Camt029
+            or PaymentEvidenceType.ComplianceScreeningEvidence => EvidenceProvenanceKind.BankOriginated,
 
         PaymentEvidenceType.Mt103
             or PaymentEvidenceType.Mt199
