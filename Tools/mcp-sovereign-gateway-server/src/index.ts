@@ -706,6 +706,21 @@ function createMcpServer(): McpServer {
     { name: 'bank.connectivity', desc: 'Bank connectivity status (read).', server: 'bank', tool: 'bank_getConnectivityStatus' },
     { name: 'bank.nostro_coverage', desc: 'Nostro coverage (read).', server: 'bank', tool: 'bank_getNostroCoverage' },
     { name: 'bank.recent_transactions', desc: 'Recent bank transactions (read).', server: 'bank', tool: 'bank_getRecentTransactions' },
+    { name: 'eventbus.peek', desc: 'Peek messages on an EventBus topic/subscription (read). Args: {topic, subscription?, maxMessages?}.', server: 'eventbus', tool: 'eventbus_peek' },
+    { name: 'eventbus.deadletter', desc: 'Inspect dead-letter queue (read). Args: {topic, subscription?, maxMessages?}.', server: 'eventbus', tool: 'eventbus_deadletter' },
+    { name: 'agents.memory_recent', desc: 'Recent memory-fabric records (read). Args: {limit?}.', server: 'memory', tool: 'memory_recent' },
+    { name: 'agents.memory_get', desc: 'Get a memory-fabric record by id (read). Args: {id}.', server: 'memory', tool: 'memory_get' },
+    { name: 'agents.memory_lineage', desc: 'Memory record lineage/provenance chain (read). Args: {id}.', server: 'memory', tool: 'memory_lineage' },
+    { name: 'agents.memory_stats', desc: 'Memory fabric statistics (read).', server: 'memory', tool: 'memory_stats' },
+    { name: 'knowledge.query', desc: 'Knowledge graph query (read). Args: {query} or {pattern}.', server: 'knowledge-graph', tool: 'kg_query' },
+    { name: 'knowledge.get_node', desc: 'Get a knowledge-graph node by id (read). Args: {id}.', server: 'knowledge-graph', tool: 'kg_getNode' },
+    { name: 'knowledge.neighbors', desc: 'Knowledge-graph node neighbors (read). Args: {id, depth?}.', server: 'knowledge-graph', tool: 'kg_neighbors' },
+    { name: 'knowledge.traverse', desc: 'Knowledge-graph traversal (read). Args: {startId, depth?, relation?}.', server: 'knowledge-graph', tool: 'kg_traverse' },
+    { name: 'knowledge.stats', desc: 'Knowledge-graph statistics (read).', server: 'knowledge-graph', tool: 'kg_stats' },
+    { name: 'development.repo_status', desc: 'GitHub repo status (read). Args: {repo?}.', server: 'github', tool: 'github_getRepo' },
+    { name: 'development.pull_requests', desc: 'List pull requests (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listPullRequests' },
+    { name: 'development.issues', desc: 'List issues (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listIssues' },
+    { name: 'development.workflow_runs', desc: 'List CI workflow runs (read). Args: {repo?, workflow?}.', server: 'github', tool: 'github_listWorkflowRuns' },
   ];
   for (const t of FLEET_TOOLS) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
