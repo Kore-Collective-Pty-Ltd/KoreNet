@@ -35,6 +35,13 @@ public sealed record PaymentConfirmationRecord(
     PaymentTerminalOutcome Terminal,
     DateTimeOffset UpdatedAtUtc)
 {
+    /// <summary>
+    /// Observations recorded that carried internal or self-reported provenance.
+    /// They are remembered so downstream consumers can see that weaker-class
+    /// evidence arrived — recording it is honest; upgrading it is not.
+    /// </summary>
+    public IReadOnlyList<string> InternalObservationIds { get; init; } = [];
+
     /// <summary>A fresh record pending its first external evidence.</summary>
     public static PaymentConfirmationRecord Initial(PaymentReference reference, DateTimeOffset nowUtc) =>
         new(reference, FinalityState.PendingEvidence,
