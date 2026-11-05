@@ -62,6 +62,7 @@ public static class RailFinalityProfiles
                     PaymentEvidenceType.PostingConfirmation,
                     PaymentEvidenceType.SettlementSystemEvidence,
                     PaymentEvidenceType.ObserverAttestation,
+                    PaymentEvidenceType.ComplianceScreeningEvidence,
                 }),
             [PaymentRail.Iso20022Pacs] = new(
                 PaymentRail.Iso20022Pacs, FinalityState.BeneficiaryAvailabilityVerified,
@@ -73,6 +74,7 @@ public static class RailFinalityProfiles
                     PaymentEvidenceType.Camt056, PaymentEvidenceType.BankApiStatus,
                     PaymentEvidenceType.BankStatement, PaymentEvidenceType.PostingConfirmation,
                     PaymentEvidenceType.ObserverAttestation,
+                    PaymentEvidenceType.ComplianceScreeningEvidence,
                 }),
             [PaymentRail.Rtgs] = new(
                 PaymentRail.Rtgs, FinalityState.SettlementFinalityConfirmed,
@@ -81,6 +83,7 @@ public static class RailFinalityProfiles
                     PaymentEvidenceType.SettlementSystemEvidence,
                     PaymentEvidenceType.PostingConfirmation,
                     PaymentEvidenceType.BankStatement, PaymentEvidenceType.ObserverAttestation,
+                    PaymentEvidenceType.ComplianceScreeningEvidence,
                 }),
             [PaymentRail.Ach] = new(
                 PaymentRail.Ach, FinalityState.BankCreditConfirmed,
@@ -88,6 +91,7 @@ public static class RailFinalityProfiles
                 {
                     PaymentEvidenceType.BankApiStatus, PaymentEvidenceType.BankStatement,
                     PaymentEvidenceType.PostingConfirmation, PaymentEvidenceType.ObserverAttestation,
+                    PaymentEvidenceType.ComplianceScreeningEvidence,
                 }),
             [PaymentRail.SepaInstant] = new(
                 PaymentRail.SepaInstant, FinalityState.BeneficiaryAvailabilityVerified,
@@ -95,6 +99,7 @@ public static class RailFinalityProfiles
                 {
                     PaymentEvidenceType.Pacs002, PaymentEvidenceType.Camt054,
                     PaymentEvidenceType.PostingConfirmation, PaymentEvidenceType.ObserverAttestation,
+                    PaymentEvidenceType.ComplianceScreeningEvidence,
                 }),
             [PaymentRail.Internal] = new(
                 PaymentRail.Internal, FinalityState.PendingEvidence,
