@@ -214,4 +214,5 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001': 'Scripts/execute_zar1_proving_transaction.py',
   'RB-TRUELAYER-PAYMENT-INITIATE-001': 'Scripts/rb_truelayer_payment_initiate_001.py',
   'RB-ABNAMRO-SWIFT-INITIATE-001': 'Scripts/rb_abnamro_swift_initiate_001.py',
+  'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
 };
