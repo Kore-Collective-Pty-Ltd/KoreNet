@@ -417,3 +417,11 @@ Copy-RepoPath "services/benjii-prime/ingress.yaml"
 Copy-RepoPath "services/search-events/searchevents/pipeline-project-discovery-catalog.json"
 
 Write-Output $StageRoot
+Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
+Copy-RepoPath "Scripts/rb_unified_orch_live_enable_001.py"
+Copy-RepoPath "Scripts/rb_multi_vault_currency_allocation_001.py"
+Copy-RepoPath "docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml"
+Copy-RepoPath "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json"
+Copy-RepoPath "docs/runbooks/tools/golive_readiness_check.py"
+Copy-RepoPath "KoreNet.API/Fleet/fleet-sovereign-control-planes.json"

@@ -435,6 +435,27 @@ RUN test -s dist/index.js \
   && test -s config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml \
   && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function');"
 
+# --- Promoted runbook handlers: multi-vault allocation (coordination-only),
+# --- unified orchestrator arming gate, customer-visible go-live phases ---
+COPY Scripts/rb_multi_vault_currency_allocation_001.py ./Scripts/
+COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/
+COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/
+COPY config/runbooks/rb-multi-vault-currency-allocation-001.yaml ./config/runbooks/
+COPY config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml ./config/runbooks/
+COPY docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml ./docs/runbooks/
+COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json ./docs/runbooks/evidence/
+COPY docs/runbooks/tools/golive_readiness_check.py ./docs/runbooks/tools/
+COPY KoreNet.API/Fleet/fleet-sovereign-control-planes.json ./KoreNet.API/Fleet/fleet-sovereign-control-planes.json
+COPY korenet_portal/visibility_settlements.json ./korenet_portal/
+COPY config/portal/beneficiary_bank_credits.json ./config/portal/
+
+COPY runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py runbooks/RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1.py runbooks/RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612.py runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py ./runbooks/
+COPY Scripts/execute_fnb_capitec_payshap_500zar_t0_runbook.py Scripts/execute_consolidated_crypto_swift_liquidity_v1.py Scripts/execute_consolidated_payroll_realise_v1.py Scripts/execute_disaster_recovery_restore_001.py Scripts/execute_payroll_statutory_remittance_v1.py Scripts/execute_deutsche_approved_pack_001.py Scripts/execute_zar1_proving_transaction.py ./Scripts/
+COPY config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml config/runbooks/rb-disaster-recovery-restore-001.yaml config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml config/runbooks/rb-deutsche-approved-pack-001.yaml config/runbooks/rb-rmb-fnb-bw-maiden-zar1-proving-001.yaml config/runbooks/rb-standard-fnb-bw-maiden-zar1-proving-001.yaml config/runbooks/rb-dc10-authority-cutover-001.yaml ./config/runbooks/
+
+COPY Scripts/rb_inspectorgadget_rollout_001.py ./Scripts/rb_inspectorgadget_rollout_001.py
+COPY config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml ./config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml
+
 USER mcpuser
 
 EXPOSE 8080
