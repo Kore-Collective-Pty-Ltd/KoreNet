@@ -192,20 +192,6 @@
       "scopes": ["personal", "team"]
     },
     {
-      "entityId": "kalef-settlement-status",
-      "name": "Settlement Status",
-      "contentUrl": "https://api.korenet.cloud/kalef/settlement-status.html",
-      "websiteUrl": "https://api.korenet.cloud/kalef/settlement-status.html",
-      "scopes": ["personal", "team"]
-    },
-    {
-      "entityId": "kalef-liquidity-status",
-      "name": "Liquidity Status",
-      "contentUrl": "https://api.korenet.cloud/kalef/liquidity-status.html",
-      "websiteUrl": "https://api.korenet.cloud/kalef/liquidity-status.html",
-      "scopes": ["personal", "team"]
-    },
-    {
       "entityId": "kalef-mqsga-certification",
       "name": "MQSGA Certification",
       "contentUrl": "https://api.korenet.cloud/kalef/mqsga-certification.html",
