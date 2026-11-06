@@ -25,7 +25,7 @@ public sealed class KrptVoiceAuditSink(IEventPublisher publisher) : IKrptVoiceAu
                 source = "krpt-voice",
                 triggerId = audit.TriggerId,
                 organizationId = audit.OrganizationId,
-                sessionReference = audit.SessionReference,
+                sessionReference = audit.SubjectReference,
                 reportedBy = audit.SourceSystem,
                 severity = refused ? "MEDIUM" : "INFO",
                 status = audit.Status,
