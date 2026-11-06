@@ -14,7 +14,12 @@ from fastapi import FastAPI, Request, Response
 import httpx
 
 TENANT_ID = os.environ["ENTRA_TENANT_ID"]
-CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]          # audience expected on tokens
+CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]          # app registration (client) id
+ACCEPTED_AUDIENCES = {
+    CLIENT_ID,
+    f"api://{CLIENT_ID}",
+    "api://korenet-production",
+}
 UPSTREAM = os.environ.get("MCP_UPSTREAM", "https://mcp-sovereign.korenet.cloud/mcp")
 UPSTREAM_TOKEN = os.environ["MCP_UPSTREAM_TOKEN"]
 ISSUER = f"https://login.microsoftonline.com/{TENANT_ID}/v2.0"
@@ -38,13 +43,18 @@ async def mcp_proxy(request: Request):
     token = auth[7:].strip()
     try:
         signing_key = jwks.get_signing_key_from_jwt(token)
+        header = jwt.get_unverified_header(token)
         claims = jwt.decode(
             token, signing_key.key,
             algorithms=["RS256"],
-            audience=CLIENT_ID,
+            audience=None,
             issuer=ISSUER,
             options={"require": ["exp", "iss", "aud", "tid"]},
         )
+        aud = claims.get("aud")
+        auds = aud if isinstance(aud, list) else [aud]
+        if not any(a in ACCEPTED_AUDIENCES for a in auds):
+            raise jwt.InvalidAudienceError("unrecognised audience")
         if claims.get("tid") != TENANT_ID:
             raise jwt.InvalidTokenError("wrong tenant")
     except Exception as exc:
