@@ -459,8 +459,8 @@
    "defaultBaseUrl": "http://kalef.default.svc.cluster.local:8080/mcp",
    "statusPath": "/health",
    "tier": "WriteGated",
-   "deployed": false,
-   "description": "K-ALEF Agent Learning and Evolution Fabric (Omega-50): omega50_*/kpaef_*/korenet_*/mqsga_* reads + agent_* feedback writes (WriteGated). deployed=false until the service has a live endpoint — never advertise a dead server. Tool catalog: config/kalef/mcp-federation-tools.v1.json."
+   "deployed": true,
+   "description": "K-ALEF Agent Learning and Evolution Fabric (Omega-50): omega50_*/kpaef_*/korenet_*/mqsga_* reads + agent_* feedback writes (WriteGated). Live on akskoreneet (deploy/kalef + deploy/kalef-worker, durable MSSQL). Tool catalog: config/kalef/mcp-federation-tools.v1.json."
   }
  ]
 }

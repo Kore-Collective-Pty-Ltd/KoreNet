@@ -1,6 +1,6 @@
 # K-ALEF — KoreNet Agent Learning and Evolution Fabric.
 # Build context is the services/ directory (mirrors omegaprime):
-#   az acr build --registry korenetsacr --image kalef:TAG \
+#   az acr build --registry korenetsacr --image kalef:0.1.1 \
 #     --file services/kalef/Dockerfile services
 FROM python:3.11-slim
 

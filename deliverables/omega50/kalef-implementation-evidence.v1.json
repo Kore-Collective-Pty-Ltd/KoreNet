@@ -37,8 +37,20 @@
     "mcpHubEntry": {
       "file": "config/fleet/mcp-hub.json",
       "key": "kalef",
-      "deployed": false,
-      "reason": "documented but excluded from served catalog until a live endpoint exists"
+      "deployed": true,
+      "endpoint": "http://kalef.default.svc.cluster.local:8080/mcp"
+    },
+    "deployment": {
+      "cluster": "akskoreneet",
+      "image": "korenetsacr.azurecr.io/kalef:0.1.1",
+      "imageDigest": "sha256:ac2ba6ac5a0b6ddc0f8e055bafb0c876b172341a23e17cae071864cf80bf6720",
+      "workloads": ["deploy/kalef (api, 1/1)", "deploy/kalef-worker (1/1)"],
+      "persistence": "MssqlStore — KoreNetProd/kalef.* via Workload Identity, KALEF_REQUIRE_MSSQL=1",
+      "verified": {
+        "health": "GET /health → durable:true, mssqlConnected:true",
+        "seed": "config/kalef/seed_registry.py → 74 registered, 0 failed",
+        "federation": "kpaef_get_worker_health → live omegaprime workers via svc"
+      }
     },
     "docs": "docs/omega50/OMEGA50-KALEF-ADDENDUM.md"
   },
@@ -59,15 +71,14 @@
     "mode C eligibility gated on agent mode + trainingEligibility + model/provider training support"
   ],
   "notClaimed": [
-    "live cluster deployment (mcp-hub entry deployed=false until endpoint exists)",
     "retraining of proprietary third-party models (OpenAI, M365 Copilot, GitHub Copilot)",
     "financial action execution by the learning fabric",
     "access to private ChatGPT conversations"
   ],
   "blockers": [
-    "K-ALEF image build + MSSQL schema apply + AKS deploy required before mcp-hub deployed=true",
     "Teams app repackaging needed to ship the new tabs/cards to the tenant catalog",
     "Copilot Studio connected-agent wiring requires tenant admin consent",
-    "GitHub Copilot repo-level config (custom agents/instructions) is per-repository owner action"
+    "GitHub Copilot repo-level config (custom agents/instructions) is per-repository owner action",
+    "live MQSGA certification run against deployed evidence"
   ]
 }
