@@ -53,7 +53,7 @@ namespace Fabric.Data.Repositories
         public async Task<List<SettlementTransactionEntity>> GetPendingForPostAsync(int limit = 100, CancellationToken ct = default)
         {
             return await _context.SettlementTransactions
-                .Where(s => (s.Status == "SETTLEMENT_PENDING_GL_POST" || s.Status == "SETTLED") && !s.GlPosted)
+                .Where(s => (s.Status == "SETTLEMENT_PENDING_GL_POST" || s.Status == "SETTLED" || s.Status == "BANK_ACCEPTED") && !s.GlPosted)
                 .OrderBy(s => s.CreatedAt)
                 .Take(limit)
                 .ToListAsync(ct);
