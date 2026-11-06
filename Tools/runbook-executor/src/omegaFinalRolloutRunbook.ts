@@ -8,6 +8,8 @@ export const MCP_GITHUB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-GITHUB-ROLLOUT-001';
 export const MCP_BOB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-BOB-ROLLOUT-001';
+export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-SETTLEMENT-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -116,6 +118,22 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       return payload['status'] === 'ready' && payload['githubAppAuthenticated'] === true
         ? null
         : 'mcp-github readiness must report status=ready and githubAppAuthenticated=true';
+    },
+  },
+  [MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_SETTLEMENT',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-settlement',
+    container: 'mcp-settlement',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/settlement@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-settlement.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-settlement-server'
+        ? null
+        : 'mcp-settlement readiness must report status=ready and service=mcp-settlement-server';
     },
   },
 };
