@@ -298,7 +298,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { success = true, service = "Dashboard", status = "healthy", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "Dashboard");
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -308,7 +308,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { success = true, service = "Dashboard", ready = true, timestamp = DateTime.UtcNow });
+    public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this, "Dashboard");
     /// <summary>
     /// Metrics.
     /// </summary>
