@@ -16,10 +16,15 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
+postgres_password = os.environ.get("POSTGRES_PASSWORD")
+if not os.environ.get("DATABASE_URL") and not postgres_password:
+    raise RuntimeError(
+        "POSTGRES_PASSWORD (or DATABASE_URL) must be set; no default credentials are permitted"
+    )
 db_url = os.environ.get(
     "DATABASE_URL",
     f"postgresql://{os.environ.get('POSTGRES_USER', 'essl')}:"
-    f"{os.environ.get('POSTGRES_PASSWORD', 'essl_dev_password')}@"
+    f"{postgres_password}@"
     f"{os.environ.get('POSTGRES_HOST', 'localhost')}:"
     f"{os.environ.get('POSTGRES_PORT', '5432')}/"
     f"{os.environ.get('POSTGRES_DB', 'essl')}",
