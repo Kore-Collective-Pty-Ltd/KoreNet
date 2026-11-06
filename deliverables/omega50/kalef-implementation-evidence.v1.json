@@ -76,7 +76,7 @@
     "access to private ChatGPT conversations"
   ],
   "blockers": [
-    "Teams catalog publish attempted via deploy/teams/publish-all-agents.ps1 (target 90015.0.0) — AppCatalog.ReadWrite.All already granted to mcp-graph, but az ad app credential reset on app registration 9af5cceb-3e55-4f49-9d70-8d5dadfd7e05 was denied in this session (needs app owner/admin to mint the client secret or publish interactively). Package staged at MSTeamsNotification.Module/TeamsAppPackages/korenet-teams-integration.zip.",
+    "Teams catalog publish — attempted via deploy/teams/publish-all-agents.ps1 (target 90015.0.0). Root causes found: (a) default AppId 9af5cceb is the uami-mcp-graph managed identity which cannot hold secrets; (b) repointed to real app reg korenetmcp 40509499-c09d-481f-ba4b-8e514efcad0f and AppCatalog.ReadWrite.All was CONSENT-GRANTED on it 2026-11-06 (appRoleAssignment verified in Graph); (c) publish script's credential-reset parsing is buggy (az returns password, never keyId — orphan creds cleaned manually); (d) token issuance with minted secret still returns invalid_client/401 on the catalog POST — remaining work is an owner-interactive publish run or delegated Teams-admin path. Package staged at MSTeamsNotification.Module/TeamsAppPackages/korenet-teams-integration.zip.",
     "Copilot Studio connected-agent wiring requires tenant admin consent",
     "GitHub Copilot repo-level config (custom agents/instructions) is per-repository owner action",
     "live MQSGA certification run against deployed evidence",
