@@ -107,8 +107,8 @@ namespace KoreNet.API.Controllers
                     Uetr = uetr,
                     Description = $"GFO777 Transfer to {beneficiaryName}",
                     CreatedAt = DateTime.UtcNow,
-                    SettledAt = DateTime.UtcNow,
-                    PostedAt = DateTime.UtcNow,
+                    SettledAt = null,
+                    PostedAt = null,
                     Metadata = JsonSerializer.Serialize(new
                     {
                         koreId,

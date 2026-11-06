@@ -133,12 +133,19 @@ namespace KoreNet.API.Controllers
                     "[Settlement] Execute: KoreId={KoreId} UETR={Uetr} Amount={Amount} {Currency}",
                     request.KoreId, request.Uetr, request.Amount, request.Currency);
 
-                // Check for existing settlement
+                // Check for existing settlement. Any non-terminal-failure record
+                // for this KoreId blocks a second settlement — duplicate legs for
+                // one payment intent are a settlement-risk defect, not a retry.
                 var existing = await _settlementRepo.GetByPaymentIdAsync(request.KoreId);
-                if (existing != null && existing.Status == "SETTLED")
+                var existingTerminal = existing != null && (
+                    existing.Status is "FAILED" or "REVERSED" or "CANCELLED"
+                        or "REJECTED" or "RETURNED" or "REFUNDED");
+                if (existing != null && !existingTerminal)
                 {
                     _logger.LogInformation("[Settlement] Already settled for {KoreId}", request.KoreId);
-                    var existingStatus = existing.GlPosted ? "SETTLED" : "SETTLEMENT_PENDING_GL_POST";
+                    var existingStatus = existing.SettledAt.HasValue ? "SETTLED"
+                        : existing.GlPosted ? "POSTED"
+                        : existing.Status;
                     return Ok(new
                     {
                         success = true,
@@ -162,7 +169,7 @@ namespace KoreNet.API.Controllers
                 var settlement = new SettlementTransactionEntity
                 {
                     PaymentId = request.KoreId,
-                    Status = "SETTLED",
+                    Status = "SETTLEMENT_PENDING_GL_POST",
                     GlPosted = false,
                     Amount = request.Amount,
                     Currency = request.Currency,
@@ -180,7 +187,7 @@ namespace KoreNet.API.Controllers
                         sovereignOverride = request.SovereignOverride,
                         executedAt = DateTime.UtcNow
                     }),
-                    SettledAt = DateTime.UtcNow
+                    SettledAt = null
                 };
 
                 var created = await _settlementRepo.CreateAsync(settlement);
@@ -207,7 +214,9 @@ namespace KoreNet.API.Controllers
                         settlementId = created.Id,
                         koreId = request.KoreId,
                         uetr = request.Uetr,
-                        status = created.GlPosted ? "SETTLED" : "SETTLEMENT_PENDING_GL_POST",
+                        status = created.SettledAt.HasValue ? "SETTLED"
+                            : created.GlPosted ? "POSTED"
+                            : "SETTLEMENT_PENDING_GL_POST",
                         glPosted = created.GlPosted,
                         pendingStatus = created.GlPosted ? null : "PENDING_GL_POST",
                         amount = request.Amount,
