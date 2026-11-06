@@ -21,6 +21,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
+    [Authorize]
     public partial class SettlementController : ControllerBase
     {
         private readonly SettlementCompletionService _svc;
@@ -450,7 +451,7 @@ namespace KoreNet.API.Controllers
                 var settlement = new SettlementTransactionEntity
                 {
                     PaymentId = request.PaymentId,
-                    Status = "SETTLED",
+                    Status = "SETTLEMENT_PENDING_GL_POST",
                     GlPosted = false,
                     Amount = request.Amount,
                     Currency = request.Currency,
@@ -466,7 +467,7 @@ namespace KoreNet.API.Controllers
                     GlAccount = request.GlAccount,
                     Description = request.Description,
                     Metadata = request.Metadata != null ? JsonSerializer.Serialize(request.Metadata) : null,
-                    SettledAt = DateTime.UtcNow
+                    SettledAt = null
                 };
 
                 var created = await _settlementRepo.CreateAsync(settlement);
