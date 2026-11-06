@@ -1,3 +1,4 @@
+using Common.Fabric;
 using KoreNet.OmegaEngine.Capabilities;
 using KoreNet.OmegaEngine.Cascades;
 using KoreNet.OmegaEngine.DesiredState;
@@ -40,9 +41,17 @@ if (!string.IsNullOrWhiteSpace(omegaSqlServer) && !string.IsNullOrWhiteSpace(ome
     builder.Services.AddSingleton<ICascadeStore>(sp => new SqlCascadeStore(sp.GetRequiredService<System.Data.Common.DbConnection>()));
     builder.Services.AddSingleton<SqlSealStore>(sp => new SqlSealStore(sp.GetRequiredService<System.Data.Common.DbConnection>()));
 }
-else
+else if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddSingleton<ICascadeStore, InMemoryCascadeStore>();
+}
+else
+{
+    // Non-development hosts must not run cascades on volatile storage —
+    // a crash would silently lose runs, dead-letters and the audit trail.
+    throw new InvalidOperationException(
+        "[OMEGA-STORE] No durable cascade store configured. Set Omega:SqlServer and " +
+        "Omega:SqlDatabase (Workload Identity) for SqlCascadeStore, or run in Development.");
 }
 // Service Bus ingress: hosted only when a real namespace + topic +
 // subscription are configured — no listener, no fake consumption.
@@ -67,11 +76,14 @@ if ((!string.IsNullOrWhiteSpace(sbNamespace) || !string.IsNullOrWhiteSpace(sbCon
         sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.OmegaEngine.Cascades.ServiceBusCascadeListener>>()));
 }
 
-// Domain handler is the default: unimplemented stages fail closed rather
+// Cascade stage handling is wired by AddOmegaSubsystems above:
+// FinancialTruthCascadeHandler delegates money-claim stages to the scoped
+// FinancialTruthEnforcement services and falls through to
+// DomainCascadeHandler, which fails closed on unimplemented stages rather
 // than fabricate success. AuditOnlyStageHandler remains for plumbing tests.
-builder.Services.AddSingleton<ICascadeStageHandler, DomainCascadeHandler>();
-builder.Services.AddSingleton(new CascadeDefinitionRegistry(CascadeDefinitions.All()));
-builder.Services.AddSingleton<CascadeEngine>();
+// The FTE services themselves come from AddCommonFabric (scoped); without
+// them the owned stages dead-letter instead of attesting unverified truth.
+builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddSingleton<MqsgaAuditEngine>();
 
 // Desired State Manifests: file-backed store bound to
