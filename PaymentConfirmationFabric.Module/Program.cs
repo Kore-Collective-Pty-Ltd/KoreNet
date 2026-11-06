@@ -9,14 +9,59 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// Fail closed at startup: the engine, store and rail evaluator are the whole
-// evidence→finality contract. No durable store is wired yet — when one lands
-// it replaces InMemoryPaymentEvidenceStore behind the same interface.
-builder.Services.AddSingleton<IPaymentEvidenceStore, InMemoryPaymentEvidenceStore>();
+// Evidence store selection. The durable SQL registry is the production
+// contract; in-memory is a dev/test fallback only — it loses all evidence on
+// restart and is not shared across the 2 replicas, so it must never be the
+// silent default when a connection string is configured.
+var storeMode = (builder.Configuration["PCF_EVIDENCE_STORE"]
+    ?? Environment.GetEnvironmentVariable("PCF_EVIDENCE_STORE"))?.Trim();
+var connectionString =
+    builder.Configuration.GetConnectionString("FabricSqlDb")
+    ?? builder.Configuration["PCF_SQL_CONNECTION_STRING"]
+    ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING");
+
+var useSql = storeMode?.Equals("sql", StringComparison.OrdinalIgnoreCase) == true
+    || (storeMode is null && !string.IsNullOrWhiteSpace(connectionString));
+
+if (useSql)
+{
+    if (string.IsNullOrWhiteSpace(connectionString))
+        throw new InvalidOperationException(
+            "PCF_EVIDENCE_STORE=sql requires a SQL connection string " +
+            "(ConnectionStrings:FabricSqlDb, PCF_SQL_CONNECTION_STRING or FABRIC_SQL_CONNECTION_STRING)");
+
+    builder.Services.AddSingleton<IPaymentEvidenceStore>(sp =>
+        new SqlPaymentEvidenceStore(
+            connectionString,
+            sp.GetRequiredService<ILogger<SqlPaymentEvidenceStore>>()));
+}
+else
+{
+    builder.Services.AddSingleton<IPaymentEvidenceStore, InMemoryPaymentEvidenceStore>();
+}
+
 builder.Services.AddSingleton<IFinalityEvaluator, RailFinalityEvaluator>();
 builder.Services.AddSingleton<IPaymentConfirmationEngine, PaymentConfirmationEngine>();
 
 var app = builder.Build();
+
+// Fail closed: a configured durable store that cannot create its tables must
+// not be silently replaced by memory — that would lose the ACK registry.
+if (useSql)
+{
+    var store = app.Services.GetRequiredService<IPaymentEvidenceStore>();
+    if (store is SqlPaymentEvidenceStore sqlStore)
+    {
+        await sqlStore.EnsureTablesExistAsync();
+        app.Logger.LogInformation("PCF evidence store: durable SQL registry");
+    }
+}
+else
+{
+    app.Logger.LogWarning(
+        "PCF evidence store: IN-MEMORY fallback active — evidence is lost on restart " +
+        "and not shared across replicas. Configure a SQL connection string for production.");
+}
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
 app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
