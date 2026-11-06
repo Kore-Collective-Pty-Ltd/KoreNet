@@ -5172,11 +5172,6 @@ fiatbridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
