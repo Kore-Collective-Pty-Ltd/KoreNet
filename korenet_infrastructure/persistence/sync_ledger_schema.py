@@ -725,7 +725,7 @@ def seed_service_sync_gates_sql(
             (
                 """INSERT INTO uv_sync_ledger
                    (service_name, current_state, updated_at)
-                   VALUES (?, 'SETTLED', SYSUTCDATETIME())""",
+                   VALUES (?, 'PENDING', SYSUTCDATETIME())""",
                 (service_name,),
             )
         )
