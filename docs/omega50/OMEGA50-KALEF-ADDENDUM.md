@@ -30,11 +30,16 @@ beyond what exists in this checkout (NO CLAIM WITHOUT EVIDENCE).
 | §18 | M365 Copilot / Copilot Studio | `adapters.py` m365copilot adapter — operational interface, federated knowledge only |
 | §19 | GitHub Copilot | `adapters.py` githubcopilot adapter — repo-scoped engineering signals |
 
-## Deliberately not claimed
+## Deployment (verified 2026-11-06)
 
-- **Cluster deployment** — `services/kalef/k8s.yaml` is ready; no live
-  endpoint exists yet, so `config/fleet/mcp-hub.json` ships the entry with
-  `deployed:false` (never advertise a dead server).
+- `deploy/kalef` + `deploy/kalef-worker` live on `akskoreneet`,
+  `korenetsacr.azurecr.io/kalef:0.1.1`, MSSQL durable (`KALEF_REQUIRE_MSSQL=1`).
+- Schema `db/azure-sql/130_kalef.sql` applied to `KoreNetProd`.
+- 74 agents seeded via `config/kalef/seed_registry.py` (0 failures).
+- MCP federation verified live: `kpaef_get_worker_health` → omegaprime workers.
+- `config/fleet/mcp-hub.json` `kalef` entry is `deployed:true`.
+
+## Deliberately not claimed
 - **Proprietary model training** — OpenAI/M365/GitHub Copilot weights are
   outside KoreNet's reach; Mode C is gated to models where provider terms
   permit.

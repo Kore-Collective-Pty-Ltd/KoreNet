@@ -30,7 +30,7 @@ from knowledge import KnowledgeEngine, MemoryGovernor
 from predictive import PredictiveEngine
 
 SERVICE = "kalef-worker"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 SLEEP = int(os.getenv("KALEF_WORKER_SLEEP_SECONDS", "60"))
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
