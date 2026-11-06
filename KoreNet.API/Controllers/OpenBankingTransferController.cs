@@ -45,8 +45,8 @@ namespace KoreNet.API.Controllers
                 {
                     Id = Guid.NewGuid(),
                     PaymentId = paymentId,
-                    Status = "POSTED",
-                    GlPosted = true,
+                    Status = "PENDING_SETTLEMENT",
+                    GlPosted = false,
                     Amount = amount,
                     Currency = currency ?? "ZAR",
                     CustomerName = beneficiaryName,
@@ -56,9 +56,7 @@ namespace KoreNet.API.Controllers
                     Uetr = uetr,
                     Description = $"OpenBanking transfer to {beneficiaryName}",
                     CreatedAt = DateTime.UtcNow,
-                    SettledAt = DateTime.UtcNow,
-                    PostedAt = DateTime.UtcNow,
-                    Metadata = JsonSerializer.Serialize(new { senderAccount, channel = "openbanking", apoState = "SPENDABLE" })
+                    Metadata = JsonSerializer.Serialize(new { senderAccount, channel = "openbanking", evidenceStatus = "AWAITING_BANK_CONFIRMATION" })
                 };
 
                 _dbContext.SettlementTransactions.Add(txn);
@@ -73,9 +71,10 @@ namespace KoreNet.API.Controllers
                     currency,
                     beneficiaryName,
                     beneficiaryAccount,
-                    status = "POSTED",
-                    apoState = "SPENDABLE",
-                    settledAt = DateTime.UtcNow.ToString("O")
+                    status = "PENDING_SETTLEMENT",
+                    apoState = "PENDING",
+                    evidenceStatus = "AWAITING_BANK_CONFIRMATION",
+                    settledAt = (DateTime?)null
                 });
             }
             catch (Exception ex)
@@ -140,8 +139,8 @@ namespace KoreNet.API.Controllers
                 {
                     Id = Guid.NewGuid(),
                     PaymentId = paymentId,
-                    Status = "POSTED",
-                    GlPosted = true,
+                    Status = "PENDING_SETTLEMENT",
+                    GlPosted = false,
                     Amount = amount,
                     Currency = currency ?? "ZAR",
                     CustomerName = creditorName,
@@ -150,9 +149,7 @@ namespace KoreNet.API.Controllers
                     Uetr = uetr,
                     Description = $"OpenBanking payment: {remittanceInfo}",
                     CreatedAt = DateTime.UtcNow,
-                    SettledAt = DateTime.UtcNow,
-                    PostedAt = DateTime.UtcNow,
-                    Metadata = JsonSerializer.Serialize(new { debtorAccount, channel = "openbanking-payment", apoState = "SPENDABLE" })
+                    Metadata = JsonSerializer.Serialize(new { debtorAccount, channel = "openbanking-payment", evidenceStatus = "AWAITING_BANK_CONFIRMATION" })
                 };
 
                 _dbContext.SettlementTransactions.Add(txn);
@@ -163,12 +160,13 @@ namespace KoreNet.API.Controllers
                     success = true,
                     paymentId,
                     uetr,
-                    status = "POSTED",
-                    statusDescription = "Platform ledger posted — SWIFT GPI settlement not implied",
+                    status = "PENDING_SETTLEMENT",
+                    statusDescription = "Instruction recorded — awaiting bank confirmation before settlement",
+                    evidenceStatus = "AWAITING_BANK_CONFIRMATION",
                     isSimulated = false,
                     amount,
                     currency,
-                    postedAt = DateTime.UtcNow.ToString("O")
+                    settledAt = (DateTime?)null
                 });
             }
             catch (Exception ex)

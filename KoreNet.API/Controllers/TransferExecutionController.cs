@@ -366,14 +366,19 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
+                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+
                 return Ok(new
                 {
                     uetr = txn.Uetr,
                     trn = txn.SettlementReference,
                     koreId = txn.PaymentId,
                     status = txn.Status,
-                    gpiStatus = txn.SettledAt.HasValue ? "ACCC" : "ACSP",
-                    gpiStatusDescription = txn.SettledAt.HasValue ? "Accepted Settlement Completed" : "Accepted Settlement in Process",
+                    gpiStatus = bankConfirmed && txn.SettledAt.HasValue ? "ACCC" : null,
+                    gpiStatusDescription = bankConfirmed && txn.SettledAt.HasValue
+                        ? "Accepted Settlement Completed"
+                        : "No bank-originated gpi evidence captured for this UETR",
+                    bankEvidenceStatus = bankConfirmed ? "BANK_CONFIRMATION_CAPTURED" : "AWAITING_BANK_CONFIRMATION",
                     amount = txn.Amount,
                     currency = txn.Currency,
                     beneficiaryName = txn.CustomerName,
@@ -383,8 +388,8 @@ namespace KoreNet.API.Controllers
                     {
                         new { stage = "INITIATED", at = txn.CreatedAt.ToString("O"), status = "COMPLETE" },
                         new { stage = "POSTED", at = (txn.PostedAt ?? txn.CreatedAt).ToString("O"), status = txn.GlPosted ? "COMPLETE" : "PENDING" },
-                        new { stage = "SETTLED", at = (txn.SettledAt ?? DateTime.UtcNow).ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" },
-                        new { stage = "CREDITED", at = (txn.SettledAt ?? DateTime.UtcNow).ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" }
+                        new { stage = "SETTLED", at = txn.SettledAt?.ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" },
+                        new { stage = "CREDITED", at = txn.SettledAt?.ToString("O"), status = bankConfirmed && txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" }
                     }
                 });
             }
