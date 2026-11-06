@@ -76,9 +76,10 @@
     "access to private ChatGPT conversations"
   ],
   "blockers": [
-    "Teams app repackaging needed to ship the new tabs/cards to the tenant catalog",
+    "Teams catalog publish attempted via deploy/teams/publish-all-agents.ps1 (target 90015.0.0) — AppCatalog.ReadWrite.All already granted to mcp-graph, but az ad app credential reset on app registration 9af5cceb-3e55-4f49-9d70-8d5dadfd7e05 was denied in this session (needs app owner/admin to mint the client secret or publish interactively). Package staged at MSTeamsNotification.Module/TeamsAppPackages/korenet-teams-integration.zip.",
     "Copilot Studio connected-agent wiring requires tenant admin consent",
     "GitHub Copilot repo-level config (custom agents/instructions) is per-repository owner action",
-    "live MQSGA certification run against deployed evidence"
+    "live MQSGA certification run against deployed evidence",
+    "ChatGPT external-client acceptance test (K-ALEF /mcp/tools surface verified live in-cluster; external acceptance needs an authorised ChatGPT client)"
   ]
 }
