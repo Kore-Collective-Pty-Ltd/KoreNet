@@ -2022,7 +2022,7 @@ CREATE TABLE IF NOT EXISTS uv_sync_ledger (
     id BIGSERIAL PRIMARY KEY,
     service_name TEXT NOT NULL,
     uetr TEXT,
-    current_state TEXT NOT NULL DEFAULT 'SETTLED',
+    current_state TEXT NOT NULL DEFAULT 'PENDING',
     transition_count INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -2361,6 +2361,9 @@ ALTER TABLE crm_notes ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
 ALTER TABLE crm_relationships ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
 ALTER TABLE crm_beneficiary_links ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
 ALTER TABLE crm_audit_trail ADD COLUMN IF NOT EXISTS tenant_id TEXT DEFAULT '';
+-- Absence of evidence must not read as settlement: the UV ladder defaults to
+-- PENDING, never SETTLED. SETTLED is written only by an explicit transition.
+ALTER TABLE uv_sync_ledger ALTER COLUMN current_state SET DEFAULT 'PENDING';
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_tenant ON crm_contacts(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_email ON crm_contacts(email);
 CREATE INDEX IF NOT EXISTS idx_crm_contacts_bic ON crm_contacts(primary_bic);

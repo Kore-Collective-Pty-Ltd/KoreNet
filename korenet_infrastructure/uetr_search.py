@@ -236,7 +236,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                    FROM fabric.settlement_transactions
                    WHERE (CAST(uetr AS NVARCHAR(64)) IN ({placeholders})
                       OR LOWER(REPLACE(CAST(uetr AS NVARCHAR(64)), '-', '')) = ?)
-                     AND status IN ('POSTED','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED')""",
+                     AND status IN ('POSTED','SETTLEMENT_PENDING_GL_POST','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED')""",
                 *forms,
                 uetr.replace("-", "").lower(),
             )
@@ -545,8 +545,8 @@ async def persist_uetr_uv_bundle(
     uetr: str,
     kore_id: str,
     service_name: str = "korenet-api",
-    uv_state: str = "SPENDABLE",
-    core_status: str = "SETTLED",
+    uv_state: str = "PENDING",
+    core_status: str = "RECORDED",
     kore_status: str = "SYNCED",
     correlation_id: str = "",
     amount: Optional[float] = None,
