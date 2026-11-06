@@ -1,6 +1,7 @@
 ﻿using global::Common.Fabric.Services;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Fabric.Data.Repositories;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -24,15 +25,18 @@ namespace KoreNet.API.Controllers
     private readonly ILogger<LedgerController> _logger;
     private readonly IUniversalLickService _lickService;
     private readonly IUniversalVisibilityService _visibilityService;
+    private readonly IBankConfirmationLookup _bankConfirmations;
 
         private readonly FabricDbContext _dbContext;
 
         public LedgerController(FabricDbContext dbContext, ILogger<LedgerController> logger,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            IBankConfirmationLookup bankConfirmations)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
+        _bankConfirmations = bankConfirmations;
 
         _logger = logger;
 
@@ -211,6 +215,21 @@ namespace KoreNet.API.Controllers
                 if (transaction == null)
                 {
                     return NotFound(new { error = "Transaction not found" });
+                }
+
+                if (request.Posted)
+                {
+                    var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(transaction.Uetr);
+                    if (!confirmedByBank)
+                    {
+                        return StatusCode(409, new
+                        {
+                            error = "BANK_CONFIRMATION_REQUIRED",
+                            transactionId = transaction.Id,
+                            uetr = transaction.Uetr,
+                            message = "GL posting cannot be marked without a bank-originated confirmation for this UETR"
+                        });
+                    }
                 }
 
                 transaction.GlPosted = request.Posted;

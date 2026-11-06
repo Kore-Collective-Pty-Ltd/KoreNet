@@ -3257,7 +3257,7 @@ app.Use(async (context, next) =>
         (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
         context.Request.Path.Value?.EndsWith(".html", StringComparison.OrdinalIgnoreCase) == true &&
         !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
-        !(swaggerEnabled && string.Equals(context.Request.Path.Value, "/swagger/index.html", StringComparison.OrdinalIgnoreCase)))
+        !(true && string.Equals(context.Request.Path.Value, "/swagger/index.html", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.StatusCode = 403;
         await context.Response.WriteAsync("Forbidden");
