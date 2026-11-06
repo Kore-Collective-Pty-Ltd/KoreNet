@@ -36,7 +36,7 @@ from fastapi import FastAPI, HTTPException, Query
 from mcp_tools import McpToolSurface
 from pydantic import BaseModel, Field
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 SERVICE = "kalef"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
@@ -367,8 +367,8 @@ def training_eligibility(agent_id: str, modelId: Optional[str] = None,
 
 
 @app.post("/api/v1/learning/aggregation-plan")
-def aggregation_plan(participantIds: list) -> Dict[str, Any]:
-    return _call(_federated.aggregation_plan, participantIds)
+def aggregation_plan(req: models.AggregationPlanRequest) -> Dict[str, Any]:
+    return _call(_federated.aggregation_plan, req.participantIds)
 
 
 # --------------------------------------------------------------- predictive
