@@ -30,6 +30,14 @@ namespace Fabric.Data.Data.Models
         public bool MoneyCreationEnabled { get; set; } = true;
         public bool GoldCertificatesEnabled { get; set; } = true;
 
+        /// <summary>
+        /// True only after <c>RecordBankAcceptanceAsync</c> has captured real
+        /// bank-side acceptance evidence. Internal provisioning never sets this.
+        /// </summary>
+        public bool BankAccepted { get; set; } = false;
+        public DateTime? BankAcceptedAt { get; set; }
+        public string? BankAcceptanceEvidence { get; set; }
+
         
         public VaultRecord Vault { get; set; }
     }
