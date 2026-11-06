@@ -86,8 +86,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "payments-dashboard",
@@ -97,8 +96,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "treasury-dashboard",
@@ -108,8 +106,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "unified-dashboard",
@@ -119,8 +116,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "monitoring-dashboard",
@@ -130,8 +126,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-omega50-command-centre",
@@ -141,8 +136,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-kpaef-campaigns",
@@ -152,8 +146,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-agent-fleet",
@@ -163,8 +156,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-agent-learning",
@@ -174,8 +166,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-deployments",
@@ -185,8 +176,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-incidents",
@@ -196,8 +186,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-approvals",
@@ -207,8 +196,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-node-health",
@@ -218,8 +206,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-pipeline-health",
@@ -229,8 +216,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     },
     {
       "entityId": "kalef-mqsga-certification",
@@ -240,8 +226,7 @@
       "scopes": [
         "personal",
         "team"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     }
   ],
   "configurableTabs": [
@@ -251,8 +236,7 @@
       "scopes": [
         "team",
         "groupChat"
-      ],
-      "supportsChannelFeatures": "tier1"
+      ]
     }
   ],
   "webApplicationInfo": {
@@ -292,5 +276,6 @@
     "copilotstudio.microsoft.com",
     "*.windows.net",
     "eventhubs.azure.net"
-  ]
+  ],
+  "supportsChannelFeatures": "tier1"
 }
