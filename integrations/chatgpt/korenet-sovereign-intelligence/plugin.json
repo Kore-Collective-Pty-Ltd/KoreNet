@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "korenet-sovereign-intelligence",
+  "version": "0.1.0",
+  "description": "Discover the KoreNet fleet and inspect server-reported provenance.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "KoreNet Sovereign Intelligence",
+        "shortDescription": "KoreNet fleet discovery",
+        "longDescription": "Connects to the KoreNet Sovereign MCP endpoint for fleet discovery and provenance.",
+        "category": "Productivity",
+        "defaultPrompt": "Call korenet.discover and show the fleet catalogue and provenance block."
+      }
+    }
+  }
+}
