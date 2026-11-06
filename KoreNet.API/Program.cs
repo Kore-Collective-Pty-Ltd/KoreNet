@@ -497,6 +497,8 @@ builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.AP
 
 builder.Services.AddHostedService<KoreNet.API.Workers.MovementOrchestratorWorker>();
 builder.Services.AddHostedService<KoreNet.API.Workers.MovementReconciliationWorker>();
+builder.Services.AddHostedService<KoreNet.API.Workers.PaymentFinalitySentinelWorker>();
+builder.Services.AddHostedService<KoreNet.API.Workers.AckRetrievalWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
