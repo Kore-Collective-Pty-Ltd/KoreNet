@@ -866,6 +866,133 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
+
+// ---------------------------------------------------------------------------
+// REST bridge for ChatGPT Custom GPT Actions (Plus-tier path: no custom MCP
+// connectors needed). Same underlying handlers, same provenance envelope,
+// same bearer guard. POST /tool {name, arguments} → tool result JSON.
+// ---------------------------------------------------------------------------
+
+async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
+  switch (name) {
+    case 'korenet.discover':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response',
+        await gatewayRequest('GET', '/api/v1/mcp', null, corrId));
+    case 'korenet.system_status':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/controlplane', 'ALLOW_READ', 'gateway catalogue response',
+        await gatewayRequest('GET', '/api/v1/controlplane', null, corrId));
+    case 'korenet.service_health':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', `/api/v1/controlplane/${args.plane}/status`, 'ALLOW_READ', 'downstream health probe via gateway',
+        await gatewayRequest('GET', `/api/v1/controlplane/${encodeURIComponent(String(args.plane ?? ''))}/status`, null, corrId));
+    case 'agents.discover':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mesh/status', 'ALLOW_READ', 'fleet topology snapshot via gateway',
+        await gatewayRequest('GET', '/api/v1/mesh/status', null, corrId));
+    case 'agents.memory_search':
+      return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'vectormesh-via-korenet-api', '/api/v1/memory/retrieve', 'ALLOW_READ', 'memory fabric retrieval via gateway',
+        await gatewayRequest('POST', '/api/v1/memory/retrieve', { query: args.query, limit: args.limit }, corrId));
+    case 'treasury.transaction_status':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
+        await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
+    case 'governance.pnr_status':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway',
+        await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId));
+    case 'benjii.identify': {
+      let liveIdentity: unknown = null;
+      try { liveIdentity = (await benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId)).payload; } catch { /* record still returned */ }
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/status', 'IDENTITY_RECORD', 'delegate identity; live status attached when reachable',
+        { delegate: benjiiDelegateIdentity(corrId), liveStatus: liveIdentity });
+    }
+    case 'benjii.status': {
+      const [health, status, policy, stats] = await Promise.all([
+        benjiiDelegateRequest('GET', '/health', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        benjiiDelegateRequest('GET', '/api/v1/prime/autonomy-policy', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        benjiiDelegateRequest('GET', '/api/v1/mesh/stats', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+      ]);
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', BENJII_DELEGATE_URL, 'ALLOW_READ', 'live delegate reads (open QUEST paths)',
+        { health: health.payload, primeStatus: status.payload, autonomyPolicy: policy.payload, meshStats: stats.payload });
+    }
+    case 'benjii.memory_records':
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/mesh/records', 'ALLOW_READ', 'delegate mesh memory; source-of-truth stays with benjii-prime',
+        (await benjiiDelegateRequest('GET', `/api/v1/mesh/records?verified_only=${args.verifiedOnly ?? true}`, null, corrId)).payload);
+    case 'benjii.ask': {
+      const body = { objective: args.objective, steps: args.steps ?? [] };
+      try {
+        const result = questConfigured()
+          ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
+          : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
+        return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'DELEGATED_ORCHESTRATION', 'real delegate orchestrate response', result.payload);
+      } catch (e) {
+        const err = e as Error & { httpStatus?: number; payload?: unknown };
+        if (err.httpStatus === 401 || err.httpStatus === 403) {
+          return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'GATED_QUEST_REJECTED', 'real QUEST-gate rejection evidence — the enforcement is working',
+            { status: 'GATED', httpStatus: err.httpStatus, gateEvidence: err.payload });
+        }
+        throw e;
+      }
+    }
+    case 'global_benjii.identify':
+      return toolResult(corrId, 'GLOBAL_ORIGINAL_UNVERIFIED', 'global-benjii-identity-registry', null as unknown as string, 'IDENTITY_RECORD', 'no verified external endpoint located',
+        globalBenjiiIdentityRecord(corrId));
+    case 'global_benjii.ask':
+      return toolResult(corrId, GLOBAL_BENJII_FEDERATION_URL ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE', GLOBAL_BENJII_FEDERATION_URL ? 'global-benjii-federation' : 'global-benjii-identity-registry', GLOBAL_BENJII_FEDERATION_URL || (null as unknown as string), GLOBAL_BENJII_FEDERATION_URL ? 'FEDERATED_ASK' : 'BLOCKED_UNVERIFIED_IDENTITY', GLOBAL_BENJII_FEDERATION_URL ? 'response from configured federation endpoint; identity verification outstanding' : 'no verified authoritative endpoint; refusing to fabricate a response',
+        await globalBenjiiAsk(corrId, String(args.prompt ?? args.objective ?? '')));
+    default:
+      if (name.startsWith('korenet.mcp_call')) {
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${args.server}`, fleetMcpUrl(String(args.server)), 'DIRECT_FLEET_CALL', `direct fleet-MCP tools/call ${args.toolName}`,
+          await fleetMcpCall(String(args.server), String(args.toolName), (args.args as Record<string, unknown>) ?? {}, corrId));
+      }
+      if (name.startsWith('korenet.mcp_tools')) {
+        const url = fleetMcpUrl(String(args.server));
+        const result = await fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId).catch(() => fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId));
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${args.server}`, url, 'ALLOW_READ', 'direct fleet-MCP tools/list', result);
+      }
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `fleet/${REST_FLEET[name]?.server ?? 'unknown'}`, REST_FLEET[name] ? fleetMcpUrl(REST_FLEET[name].server) : '', 'ALLOW_READ', `direct fleet-MCP tools/call ${REST_FLEET[name]?.tool}`,
+        await fleetMcpCall(REST_FLEET[name].server, REST_FLEET[name].tool, args.args as Record<string, unknown> ?? {}, corrId));
+  }
+}
+
+// Tool-name → fleet mapping for REST dispatch (mirrors the MCP FLEET_TOOLS list).
+const REST_FLEET: Record<string, { server: string; tool: string }> = {
+  'treasury.settlement_totals': { server: 'settlement', tool: 'settlement_getTotals' },
+  'treasury.settlement_pending': { server: 'settlement', tool: 'settlement_getPending' },
+  'treasury.reconciliation': { server: 'settlement', tool: 'settlement_getReconciliation' },
+  'treasury.exceptions': { server: 'settlement', tool: 'settlement_getExceptions' },
+  'treasury.sla_status': { server: 'settlement', tool: 'settlement_getSlaStatus' },
+  'treasury.liquidity_snapshot': { server: 'ull', tool: 'ull_getLiquiditySnapshot' },
+  'treasury.liquidity_system_status': { server: 'ull', tool: 'ull_getSystemStatus' },
+  'bank.overview': { server: 'bank', tool: 'bank_getOverview' },
+  'bank.list_banks': { server: 'bank', tool: 'bank_listBanks' },
+  'bank.connectivity': { server: 'bank', tool: 'bank_getConnectivityStatus' },
+  'bank.nostro_coverage': { server: 'bank', tool: 'bank_getNostroCoverage' },
+  'bank.recent_transactions': { server: 'bank', tool: 'bank_getRecentTransactions' },
+  'eventbus.peek': { server: 'eventbus', tool: 'eventbus_peek' },
+  'eventbus.deadletter': { server: 'eventbus', tool: 'eventbus_deadletter' },
+  'agents.memory_recent': { server: 'memory', tool: 'memory_recent' },
+  'agents.memory_get': { server: 'memory', tool: 'memory_get' },
+  'agents.memory_lineage': { server: 'memory', tool: 'memory_lineage' },
+  'agents.memory_stats': { server: 'memory', tool: 'memory_stats' },
+  'knowledge.query': { server: 'knowledge-graph', tool: 'kg_query' },
+  'knowledge.get_node': { server: 'knowledge-graph', tool: 'kg_getNode' },
+  'knowledge.neighbors': { server: 'knowledge-graph', tool: 'kg_neighbors' },
+  'knowledge.traverse': { server: 'knowledge-graph', tool: 'kg_traverse' },
+  'knowledge.stats': { server: 'knowledge-graph', tool: 'kg_stats' },
+  'development.repo_status': { server: 'github', tool: 'github_getRepo' },
+  'development.pull_requests': { server: 'github', tool: 'github_listPullRequests' },
+  'development.issues': { server: 'github', tool: 'github_listIssues' },
+  'development.workflow_runs': { server: 'github', tool: 'github_listWorkflowRuns' },
+};
+
+const REST_TOOLS = [
+  'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
+  'agents.discover', 'agents.memory_search',
+  'treasury.transaction_status',
+  'governance.pnr_status',
+  'benjii.identify', 'benjii.status', 'benjii.memory_records', 'benjii.ask',
+  'global_benjii.identify', 'global_benjii.ask',
+  ...Object.keys(REST_FLEET),
+];
+
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
   status: 'healthy',
   service: SERVICE_NAME,
@@ -880,6 +1007,43 @@ app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
 app.get('/readyz', (_req, res) => {
   if (!gatewayConfigured()) return res.status(503).json({ status: 'not ready', reason: 'SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN not configured' });
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+});
+
+function openApiDoc() {
+  const props: Record<string, unknown> = { name: { type: 'string', enum: REST_TOOLS, description: 'Tool name (e.g. korenet.discover, benjii.ask, treasury.settlement_totals)' }, arguments: { type: 'object', additionalProperties: true, description: 'Tool arguments (e.g. {"objective":"..."} for benjii.ask, {"uetr":"..."} for treasury.transaction_status, {"plane":"sentinel"} for korenet.service_health)' } };
+  return {
+    openapi: '3.1.0',
+    info: { title: 'KoreNet Sovereign Intelligence', version: '1.0.0', description: 'Governed read+delegate surface over the KoreNet fleet. Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false).' },
+    servers: [{ url: 'https://mcp-sovereign.korenet.cloud' }],
+    paths: {
+      '/tool': { post: { operationId: 'invokeTool', summary: 'Invoke a KoreNet sovereign tool by name', requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['name'], properties: props } } } }, responses: { '200': { description: 'Tool result with provenance envelope' } } } },
+      '/tools': { get: { operationId: 'listTools', summary: 'List available tool names', responses: { '200': { description: 'Tool catalogue' } } } },
+    },
+    components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
+    security: [{ bearerAuth: [] }],
+  };
+}
+
+function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
+  if (!INBOUND_AUTH_TOKEN) return next();
+  if ((req.header('authorization') ?? '') === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  res.status(401).json({ error: 'unauthorized' });
+}
+
+app.get('/tools', restAuthGuard, (_req, res) => res.json({ tools: REST_TOOLS }));
+app.get('/openapi.json', (_req, res) => res.json(openApiDoc()));
+app.post('/tool', restAuthGuard, express.json(), async (req, res) => {
+  const corrId = uuidv4();
+  const { name, arguments: args } = req.body ?? {};
+  if (typeof name !== 'string' || !REST_TOOLS.includes(name)) {
+    return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
+  }
+  try {
+    const result = await restDispatch(name, (args as Record<string, unknown>) ?? {}, corrId);
+    res.json(result);
+  } catch (e) {
+    res.status(502).json({ error: e instanceof Error ? e.message : String(e), correlationId: corrId });
+  }
 });
 
 async function main(): Promise<void> {
