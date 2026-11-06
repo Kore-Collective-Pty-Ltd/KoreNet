@@ -344,6 +344,26 @@ namespace KoreNet.API.Controllers
             return ProductionEndpointUnavailable("cross-integration/sync");
         }
         /// <summary>
+        /// Read-only cross-integration dependency status for Universal Settlement.
+        /// Returns the live dependency probe (lick, visibility, tenant, sentinel,
+        /// ecosystem, module probes) — the same checks the health endpoint exposes —
+        /// so fleet consumers can inspect integration state without parsing health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="503">One or more integrations unhealthy</response>
+        [HttpGet("cross-integration/status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetCrossIntegrationStatus(
+            [FromServices] KoreNet.API.Services.ILiveDependencyHealthService liveHealth,
+            CancellationToken ct = default)
+        {
+            var result = await liveHealth.ProbeHealthAsync("UniversalSettlement", ct);
+            return StatusCode(
+                result.Healthy ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable,
+                result.Payload);
+        }
+        /// <summary>
         /// Orchestrator Execute.
         /// </summary>
         /// <param name="request">The request payload.</param>
