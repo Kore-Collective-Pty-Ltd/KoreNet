@@ -104,3 +104,45 @@ Code-level fixes shipped against the defects identified above. Build verified: `
 - No outbound channel to real bank cores — external dependency, cannot be fixed in code.
 - Payment Confirmation Fabric still uses `InMemoryPaymentEvidenceStore` — durable ACK registry remains unimplemented.
 - KoreSettlement `search` SETTLED-vs-PENDING_GL_POST disagreement — partially addressed by the TrackTransfer fix; the search projection itself still trusts stored status.
+
+---
+
+## REMEDIATION ADDENDUM — 2026-11-06 (Devin session 3)
+
+Three further commits, all `dotnet build` verified at 0 errors.
+
+### Commit 486e72d177 — sync-ledger defaults
+
+- `uv_sync_ledger.current_state` DEFAULT `'SETTLED'` → `'PENDING'` in `pg_database.py`, `sql_database.py`, `sync_ledger_schema.py` (PENDING already satisfies the CHECK constraint). Absence of evidence no longer reads as settlement.
+- `persist_payment_bundle` / `persist_uetr_uv_bundle` defaults: `uv_state` SPENDABLE→PENDING, `core_status` SETTLED→RECORDED.
+- `map_portal_status_to_uv_state`: POSTED/COMPLETE/COMPLETED → AVAILABLE (was SETTLED) — a ledger post is not beneficiary-credit evidence.
+- `backfill_uv_from_settlements` derives `core_status` from the mapped UV state instead of hardcoding SETTLED.
+- New migration `korenet_infrastructure/migrations/uv_sync_ledger_default_pending.py` swaps the default constraint on existing SQL Server databases (idempotent).
+
+### Commit 2043ea89d1 — credit-grade evidence + duplicate-dispatch guard
+
+- `InwardConfirmationLookup.HasConfirmationAsync` previously counted ANY row in `settlement.inward_confirmations` — including RJCT rejections and debit-only MT900 — as "bank confirmation", gating GL posts, SETTLED and ACCC. Now requires credit-grade evidence matching the RailsyncCanonicalPaymentController classification (credit ack status or credit-source message that is not a rejection).
+- `SettlementTransactionRepository.MarkAsPostedAsync` no longer fabricates `SettledAt` or reports SETTLED on GL posting; reports SETTLED only when settlement evidence already exists.
+- `TransferExecutionController.ExecuteTransfer` no longer stamps `SettledAt`/`PostedAt` at record creation.
+- `PaymentRecoveryController.RetrySwiftDispatch` gained an intent-level duplicate-dispatch guard: 409 `DUPLICATE_DISPATCH_RISK` when a non-terminal settlement record exists for the UETR/KoreId, unless `forceRetry=true` (audited). This is the code-side half of the Modhumoti duplicate-leg defect — the live legs still need an authorized operator cancel.
+- `SettlementMxUllOmniFinalController` dedupes on ANY non-terminal record for the KoreId and stops reporting SETTLED from `GlPosted` alone.
+
+### Commit 66895466d2 — fabricated confirmations removed
+
+- `KoreTunnelController` (~20 endpoints) returned fabricated financial confirmations — fake ZK proofs, contract addresses, COMPLETED/SETTLED rail statuses, invented TPS — to anonymous callers. All responses now carry `Simulated=true` and the controller requires `[Authorize]`.
+- `SettlementController` gained `[Authorize]` (was anonymous — any caller could plant SETTLED rows); `CreateSettlement` now writes `SETTLEMENT_PENDING_GL_POST` with `SettledAt=null`.
+- `VNextPlusOrchestrator.ExecuteTreasurySettlementAsync` internal book settlement reports `INTERNAL_SETTLED`; the certificate carries the real status and states it is internal ledger evidence only, not bank-confirmed finality.
+- `InvestecNostroService` records `BANK_ACCEPTED` (API acceptance evidence) with `SettledAt=null` instead of SETTLED.
+
+### Commit 82502d9276 — durable ACK registry foundation
+
+- New `SqlPaymentEvidenceStore` (`Common.Fabric/PaymentConfirmation/Services/`): durable `IPaymentEvidenceStore` on SQL Server — `pcf_payment_records` + `pcf_payment_observations`, atomic dedupe+upsert, same idempotency contract as the in-memory store.
+- `PaymentConfirmationFabric.Module` selects the store by config: `PCF_EVIDENCE_STORE=sql` or any configured SQL connection string → durable registry (tables ensured at startup, fail-closed); in-memory is now an explicit dev fallback that logs a warning. **Deployment note:** the k8s manifest has no DB connection string yet — ops must inject `ConnectionStrings__FabricSqlDb` (or `PCF_SQL_CONNECTION_STRING`) via the existing secret mechanism before the durable registry is active in production.
+- `sync_ledger_schema` bootstrap seeds `uv_sync_ledger` rows as `PENDING`, not `SETTLED`.
+
+### Still open
+
+- The two live Modhumoti SETTLED legs still require an authorized operator cancel/reconcile — code now prevents *new* duplicates but cannot undo existing ones.
+- `korenet_infrastructure/migrations/uv_sync_ledger_default_pending.py` must be run against production SQL Server to fix existing default constraints.
+- Active ACK retrieval engine (query banks/network for missing confirmations, retry/escalation) — not yet implemented; the durable store is the foundation it needs.
+- External dependencies unchanged: no SWIFT egress, no bank-core channels, no real bank confirmations for Barclays/Mashreq/Modhumoti.
