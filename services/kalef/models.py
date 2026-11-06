@@ -350,6 +350,10 @@ class ExperimentCreateRequest(BaseModel):
     correlationId: Optional[str] = None
 
 
+class AggregationPlanRequest(BaseModel):
+    participantIds: List[str] = Field(min_length=1)
+
+
 class ApprovalIssueRequest(BaseModel):
     approvalType: str = Field(min_length=1)
     transactionOrChangeId: str = Field(min_length=1)
