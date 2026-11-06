@@ -43,7 +43,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kalef
-          image: korenetsacr.azurecr.io/kalef:0.1.0
+          image: korenetsacr.azurecr.io/kalef:0.1.1
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -61,7 +61,7 @@ spec:
             - name: KALEF_EVENT_TOPIC
               value: "kalef-events"
             - name: OMEGAPRIME_URL
-              value: "http://omegaprime.default.svc.cluster.local:8080"
+              value: "http://omegaprime.default.svc.cluster.local"
             - name: KALEF_CARD_SIGNING_KEY
               valueFrom:
                 secretKeyRef:
@@ -113,7 +113,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kalef-worker
-          image: korenetsacr.azurecr.io/kalef:0.1.0
+          image: korenetsacr.azurecr.io/kalef:0.1.1
           imagePullPolicy: Always
           command: ["python", "worker.py"]
           env:
