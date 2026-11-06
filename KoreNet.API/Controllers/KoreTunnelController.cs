@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class KoreTunnelController : ControllerBase
         {
             private readonly ILogger<KoreTunnelController> _logger;
@@ -57,6 +58,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 SettlementId = settlementId,
                 ContractAddress = "0xKT01...PerpetualV2",
                 ZkProof = $"PLONK_PROOF_{_koreIdService.GenerateEntityKoreId()}",
@@ -90,6 +92,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 CascadeId = cascadeId,
                 Protocol = "Quantum Atomic Proof Cascade",
                 Components = new[] { "VaultState→Layer1", "Layer1→KoreTunnel", "KoreTunnel→FIAT" },
@@ -124,6 +127,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 ChannelId = channelId,
                 Status = "COMPLETED",
                 Protocol = "SWIFT→ERC7689",
@@ -161,6 +165,7 @@ namespace KoreNet.API.Controllers
             var fedNowReference = $"FDN-{_koreIdService.GenerateTransactionKoreId()}";
             var result = new
             {
+                Simulated = true,
                 ChannelId = channelId,
                 Status = "COMPLETED",
                 Protocol = "USDC→FedNow",
@@ -197,6 +202,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 ChannelId = channelId,
                 Status = "COMPLETED",
                 Protocol = "Visa→SKR-X",
@@ -235,6 +241,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 SwapId = swapId,
                 Status = "COMPLETED",
                 SwapProof = swapProof,
@@ -270,6 +277,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 NetworkId = networkId,
                 Status = "INITIALIZED",
                 Specification = "RFC-8888",
@@ -305,6 +313,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 TransactionId = transactionId,
                 Status = "COMMITTED",
                 Protocol = "Two-Phase Commit",
@@ -339,6 +348,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 SyncId = syncId,
                 Status = "SYNCHRONIZED",
                 Algorithm = "BFT-Sync++",
@@ -372,6 +382,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 ResolutionId = resolutionId,
                 Status = "RESOLVED",
                 Engine = "Quantum Conflict Resolution",
@@ -404,6 +415,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 PoolId = poolId,
                 Formula = "(TotalDebits/1.02) + StressBuffer + VaultCoverage + NetworkFactor",
                 TotalReserve = 1500000.00,
@@ -438,6 +450,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 RebalancingId = rebalancingId,
                 Status = "EXECUTED",
                 Contract = "0xRB02...AutoRebalanceV2",
@@ -472,6 +485,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 TestId = testId,
                 StressScenario = "EXTREME",
                 SeverityLevel = "HIGH",
@@ -507,6 +521,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 ValidationId = validationId,
                 Framework = "FATF-X",
                 IsCompliant = true,
@@ -545,6 +560,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 ValidationId = validationId,
                 Framework = "Basel IV",
                 IsCompliant = true,
@@ -583,6 +599,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 ProcessId = processId,
                 IsCompliant = true,
                 AverageComplianceScore = 0.96,
@@ -621,6 +638,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 ValidationId = validationId,
                 Status = "COMPLIANT",
                 CBDCBridges = new[]
@@ -654,6 +672,7 @@ namespace KoreNet.API.Controllers
 
             var result = new
             {
+                Simulated = true,
                 Status = "OPERATIONAL",
                 Channels = new
                 {
@@ -682,6 +701,7 @@ namespace KoreNet.API.Controllers
         {
             var status = new
             {
+                Simulated = true,
                 version = "KoreTunnel-v20.4.1-omniversal",
                 metadata = new
                 {
@@ -778,6 +798,7 @@ namespace KoreNet.API.Controllers
         {
             var manifest = new
             {
+                Simulated = true,
                 KoreNet = new
                 {
                     metadata = new
@@ -913,6 +934,7 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new
             {
+                Simulated = true,
                 service = "KoreTunnel",
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
                 requestCount = 0,
@@ -951,6 +973,7 @@ namespace KoreNet.API.Controllers
             var keyRotation = await _lickService.RotateLickKeysAsync("KoreTunnel", ct);
             return Ok(new
             {
+                Simulated = true,
                 authenticated = true,
                 variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
                 signature = lickResult.Signature,
@@ -976,6 +999,7 @@ namespace KoreNet.API.Controllers
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
             return Ok(new
             {
+                Simulated = true,
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
                 apoState = "SPENDABLE",
