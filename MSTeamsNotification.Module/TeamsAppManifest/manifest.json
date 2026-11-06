@@ -127,6 +127,90 @@
         "personal",
         "team"
       ]
+    },
+    {
+      "entityId": "kalef-omega50-command-centre",
+      "name": "OMEGA50 Command",
+      "contentUrl": "https://api.korenet.cloud/kalef/omega50-command-centre.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/omega50-command-centre.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-kpaef-campaigns",
+      "name": "K-PAEF Campaigns",
+      "contentUrl": "https://api.korenet.cloud/kalef/kpaef-campaigns.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/kpaef-campaigns.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-agent-fleet",
+      "name": "Agent Fleet",
+      "contentUrl": "https://api.korenet.cloud/kalef/agent-fleet.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/agent-fleet.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-agent-learning",
+      "name": "Agent Learning",
+      "contentUrl": "https://api.korenet.cloud/kalef/agent-learning.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/agent-learning.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-deployments",
+      "name": "Deployments",
+      "contentUrl": "https://api.korenet.cloud/kalef/deployments.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/deployments.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-incidents",
+      "name": "Incidents",
+      "contentUrl": "https://api.korenet.cloud/kalef/incidents.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/incidents.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-approvals",
+      "name": "Approvals",
+      "contentUrl": "https://api.korenet.cloud/kalef/approvals.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/approvals.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-node-health",
+      "name": "Node Health",
+      "contentUrl": "https://api.korenet.cloud/kalef/node-health.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/node-health.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-pipeline-health",
+      "name": "Pipeline Health",
+      "contentUrl": "https://api.korenet.cloud/kalef/pipeline-health.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/pipeline-health.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-settlement-status",
+      "name": "Settlement Status",
+      "contentUrl": "https://api.korenet.cloud/kalef/settlement-status.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/settlement-status.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-liquidity-status",
+      "name": "Liquidity Status",
+      "contentUrl": "https://api.korenet.cloud/kalef/liquidity-status.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/liquidity-status.html",
+      "scopes": ["personal", "team"]
+    },
+    {
+      "entityId": "kalef-mqsga-certification",
+      "name": "MQSGA Certification",
+      "contentUrl": "https://api.korenet.cloud/kalef/mqsga-certification.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/mqsga-certification.html",
+      "scopes": ["personal", "team"]
     }
   ],
   "configurableTabs": [
