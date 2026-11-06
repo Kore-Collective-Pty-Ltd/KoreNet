@@ -420,9 +420,14 @@ namespace Fabric.Data.Data
         public DbSet<SignatureEntity> Signatures { get; set; }
         public DbSet<DisputeEntity> Disputes { get; set; }
         public DbSet<AnchorEntity> Anchors { get; set; }
+        public DbSet<LiquiditySourceRegistryEntity> LiquiditySourceRegistries { get; set; }
+        public DbSet<QgmKoreIdEntity> QgmKoreIds { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {
+            model.Entity<LiquiditySourceRegistryEntity>()
+                .HasKey(e => new { e.Source, e.LookupKey });
+
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
 

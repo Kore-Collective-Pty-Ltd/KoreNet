@@ -1,0 +1,106 @@
+# INTERNAL SETTLEMENT RECONCILIATION REPORT — USD 100,000,000 Modhumoti
+**Classification: INTERNAL — not bank-issued, not externally verified | 2026-11-06**
+**Omegafinal directive | Correlation 829fc34a | Runbook RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001**
+
+## FINALITY DETERMINATION: EXTERNAL_CONFIRMATION_PENDING + DUPLICATE_RISK
+
+## WHAT KORENET SYSTEMS CAN PROVE (internal, verified)
+| Stage | Evidence | Class |
+|---|---|---|
+| Authorised instruction | Runbook executed; gates PNR/compliance APPROVE (CSR-8c7b3de2)/LICK/multi-sig passed | internal |
+| pacs.008 built | IntrmyAgt1=BOMLAEAD present in payload (leg 1) | internal |
+| Dispatch | Both dispatches TRANSMITTED in Redis; autoApprove | internal |
+| Debtor stage | AGENT_NODE_ACCEPTED at agent-barclays, forwarded to ingestor | internal-mesh |
+| Creditor stage | Instructions delivered to agent-modhumoti, UETR-indexed | internal-mesh |
+| pacs.002 acks | RCVD/PDNG classified STATUS_UPDATE at node; RTN callbacks 2/2 OK after repair | internal-mesh |
+| Settlement records | settlement/execute recorded both legs; store reads SETTLED | internal-assertion |
+| Searchability | UETRs resolve via /api/v1/uetr/search + korenet-swift-gpi | internal |
+
+## WHAT CANNOT BE PROVEN — external, outstanding
+- Bank debit of ESC-BARC-001-20260418 (Barclays) — no bank statement/MT900
+- Any real SWIFT-network transmission or FIN ack — no live egress exists
+- Mashreq processing (BOMLAEAD leg) — node is KoreNet-hosted
+- Modhumoti receipt/credit of 101-11200000003 — agent node is our representation, not their core
+- Funds availability — no bank-confirmed balance
+- GL posting — execute returned PENDING_GL_POST; search projection reads SETTLED regardless
+
+## TWO-LEG RECONCILIATION — DUPLICATE_RISK confirmed
+| | Leg 1 (Mashreq) | Leg 2 (direct) |
+|---|---|---|
+| UETR | cde594b6-… | 4185c38f-… |
+| Dispatch | DISPATCH-1793587169-B334663A | DISPATCH-1793514663-08156CA8 |
+| Rail | 5bf1589c-… | 70cb9ec9-… |
+| Settlement | 1369aefa-… | fd63606e-… |
+| Store | SETTLED | SETTLED |
+Relationship: NOT two payments. Same $100M acquisition intent; leg 2 dispatched first (607b35d6), leg 1 re-dispatched after Mashreq correspondent added (829fc34a). Internal state now holds TWO independent SETTLED records + two live instructions for one intent — a double-settlement exposure that must be reconciled/cancelled, not settled twice. An earlier dispatch (DISPATCH-1793514452-59CB70E6) failed AGENT_NODE_UNREACHABLE — dead, no risk.
+
+## DEFECTS FOUND & REPAIRED (this session)
+1. rail-events Service Bus subscriptions missing fleet-wide → 20+25 created
+2. ledger-events subscriptions missing for 15 new banks → created (hyphen+underscore naming)
+3. UNIVERSAL_SETTLEMENT_URL missing :8080 on ~60 nodes → patched
+4. RTN_CALLBACK_TOKEN absent → provisioned fleet-wide from bank-ledger-sync-secrets
+5. No creditor-side delivery → e2e delivery performed; mesh-forward added to AgentNodeConnector (gpi23)
+6. WFBIUS6SXXX/aliases unconnected → connector ordering + alias pass fixed (gpi17–21)
+7. BankBridge fallback account accepted as escrow → guard requires exact account match
+8. Pod restart wiped node tracking → events redelivered + re-indexed
+
+## DEFECTS STILL OPEN
+- Certificate/settlement store promotes to SETTLED without external credit evidence (internal assertion, not bank confirmation) — root cause of the mislabeled FINALISED cert
+- Two SETTLED records for one payment intent — needs idempotency/intent-lock + cancel of one leg
+- No outbound channel to real bank cores (no bank_api_url on nodes; no SWIFT egress)
+- KoreSettlement search returns SETTLED while GL post pending — status fields disagree
+- BankBridge cannot resolve ESC-BARC-001-20260418 → attestation fallback in use
+- settlement.inward_statement_entries table missing (GPI evidence join errors)
+- korenet-koreid needed KoreId__ServiceKoreId env (fixed)
+
+## BANK ENQUIRY PACKAGE (for authorised operators)
+- Barclays: confirm debit of ESC-BARC-001-20260418, transmission evidence, UETR 4185c38f/cde594b6 status
+- Mashreq: confirm correspondent processing for UETR cde594b6
+- Modhumoti OBU: confirm credit of 101-11200000003, value date, availability
+
+## VERIFICATION GATES (A–J)
+A instruction: PASS | B source debit: OPEN | C transmission: OPEN | D correspondent: OPEN | E receiving bank: OPEN | F beneficiary credit: OPEN | G availability: OPEN | H duplicate protection: FAIL — DUPLICATE_RISK | I ledger truth: PARTIAL (internal only) | J audit: FAIL — cert overstated
+
+## EXECUTIVE ANSWERS
+1. Debit: not proven — internal instruction only.
+2. One payment intent; TWO dispatches transmitted internally (duplicate risk live).
+3. Both direct and Mashreq-correspondent internal routes staged.
+4. Banks: no independent confirmation obtained — none exists in any store.
+5. Modhumoti credit: not proven — observed only at our staged node.
+6. Availability: unverified.
+7. SETTLED = internal orchestration record, NOT bank finality.
+8. FINALISED label was produced by the settlement/execute + finalizer registrations, which record intent as settled absent external evidence — this is the core defect to fix.
+9. Repairs: subscriptions, callback URL/token, mesh-forward, e2e delivery, connector ordering, escrow guard, koreid env — all deployed.
+10. Required: bank enquiries (above); reconcile/cancel one leg; fix state-promotion rule; real egress or authenticated bank API before external finality.
+
+---
+
+## REMEDIATION ADDENDUM — 2026-11-06 (Devin session 2)
+
+Code-level fixes shipped against the defects identified above. Build verified: `dotnet build KoreNet.API.csproj` → 0 errors.
+
+### Evidence-integrity fixes (financial-truth defects)
+
+1. **OpenBankingTransferController** (`api/v1/openbanking/transfer`, `/payment`): previously created `SettlementTransactionEntity` records with `Status="POSTED"`, `GlPosted=true`, `SettledAt=now` and returned `apoState="SPENDABLE"` — a fabricated settled state with zero bank dispatch or evidence. Now records `Status="PENDING_SETTLEMENT"`, `GlPosted=false`, no settled/posted timestamps, `evidenceStatus="AWAITING_BANK_CONFIRMATION"`. These records no longer satisfy the UETR-search settled-status filter and no longer inflate account balances.
+
+2. **TransferExecutionController.TrackTransfer** (`api/v1/transfers/track`, anonymous): previously emitted `gpiStatus="ACCC"` / "Accepted Settlement Completed" purely from internal `SettledAt` — an internal assertion masquerading as a SWIFT gpi status. Now `gpiStatus` returns `ACCC` only when `IBankConfirmationLookup` confirms a bank-originated record exists for the UETR **and** the transaction settled; otherwise `null` with `bankEvidenceStatus=AWAITING_BANK_CONFIRMATION`. CREDITED timeline stage likewise requires bank evidence.
+
+3. **LedgerController.UpdateStatus** (`PUT api/v1/ledger/update-status`): previously set `GlPosted = request.Posted` unconditionally — arbitrary caller-controlled posting flag. Now `Posted=true` requires `HasConfirmationAsync(uetr)` against `settlement.inward_confirmations` (the Inward Confirmation Ingestor's bank-originated evidence table); returns 409 `BANK_CONFIRMATION_REQUIRED` otherwise. `IBankConfirmationLookup` injected via existing DI registration.
+
+### Build-unblocking fixes (pre-existing broken tree, all verified by successful build)
+
+4. `FleetToolsClient`: added missing `FleetToolsOptions.ApiKey` property referenced by `FleetToolsAuthHandler`.
+5. `ControlPlaneEvents`: added missing `ControlPlaneEventTypes.ReconciliationRequested` (+ Settlement topic routing) referenced by `OrchestratorReconcileController`.
+6. `Fabric.Data`: added `BankAccepted`/`BankAcceptedAt`/`BankAcceptanceEvidence` to `BankAccountPairing` (the bank-acceptance evidence gate in `BankRegistrationHandler`/`KipLiveSequenceRunner` now compiles — acceptance still requires caller-supplied bank-side evidence).
+7. `Fabric.Data`: added `LiquiditySourceRegistries` + `QgmKoreIds` DbSets with composite key config for `LiquiditySourceRegistryEntity`.
+8. `Fabric.Data.DependencyInjection`: added `ResolveFabricDbConnectionString` used by `SqlServerAuditPersistence`.
+9. `KrptVoiceAuditSink`/`KrptLibraryAuditSink`: corrected to `audit.SubjectReference` (records never had `SessionReference`/`ItemReference`).
+10. `Program.cs`: removed dangling `swaggerEnabled` reference (Swagger UI is unconditionally registered).
+
+### Still open (unchanged)
+
+- Two live SETTLED records for one payment intent — requires operational cancel/reconcile of one leg plus an intent-level idempotency lock (not a code-only fix; needs the dispatch path keyed on payment intent, not per-leg KoreId).
+- `uv_sync_ledger.current_state DEFAULT 'SETTLED'` and `persist_payment_bundle(core_status="SETTLED")` defaults in `korenet_infrastructure` — internal UV ladder still defaults to settled wording; flagged for the durable ACK-registry work.
+- No outbound channel to real bank cores — external dependency, cannot be fixed in code.
+- Payment Confirmation Fabric still uses `InMemoryPaymentEvidenceStore` — durable ACK registry remains unimplemented.
+- KoreSettlement `search` SETTLED-vs-PENDING_GL_POST disagreement — partially addressed by the TrackTransfer fix; the search projection itself still trusts stored status.
