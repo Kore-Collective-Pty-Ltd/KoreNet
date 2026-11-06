@@ -80,7 +80,7 @@ CREATE TABLE uv_sync_ledger (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(256) NOT NULL,
     uetr NVARCHAR(256),
-    current_state NVARCHAR(16) NOT NULL DEFAULT 'SETTLED'
+    current_state NVARCHAR(16) NOT NULL DEFAULT 'PENDING'
         CHECK (current_state IN ('VISIBLE', 'DEPENDABLE', 'AVAILABLE', 'SPENDABLE', 'SETTLED', 'PENDING')),
     transition_count INT NOT NULL DEFAULT 0,
     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
