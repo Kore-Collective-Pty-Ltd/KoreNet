@@ -153,9 +153,18 @@ function questConfigured(): boolean {
 // notifications/initialized, call, done. One short-lived session per call.
 // ---------------------------------------------------------------------------
 
-function fleetMcpUrl(server: string): string {
+function fleetMcpUrls(server: string): string[] {
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
-  return (process.env[envKey] ?? `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`).replace(/\/+$/, '');
+  const urls = [
+    process.env[envKey],
+    `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`,
+    `http://mcp-${server}.default.svc.cluster.local:8080/mcp`,
+  ];
+  return urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, ''));
+}
+
+function fleetMcpUrl(server: string): string {
+  return fleetMcpUrls(server)[0];
 }
 
 async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Promise<{ payload: unknown; sessionId?: string }> {
@@ -171,8 +180,8 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Pro
   return { payload, sessionId: res.headers.get('mcp-session-id') ?? undefined };
 }
 
-async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string): Promise<unknown> {
-  const url = fleetMcpUrl(server);
+async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
+  url = url ?? fleetMcpUrl(server);
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
@@ -184,17 +193,21 @@ async function fleetMcpCallOnce(server: string, method: string, params: Record<s
   return result.payload;
 }
 
-/** Session-layer hiccups (stale session, dropped init) retry once with a fresh session. */
+/** Session-layer hiccups retry once per candidate URL (servers span namespaces). */
 async function fleetMcpCall(server: string, tool: string, args: Record<string, unknown>, correlationId: string): Promise<unknown> {
-  try {
-    return await fleetMcpCallOnce(server, 'tools/call', { name: tool, arguments: args }, correlationId);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (/session|initialize|-32001/i.test(msg)) {
-      return await fleetMcpCallOnce(server, 'tools/call', { name: tool, arguments: args }, correlationId);
+  let lastErr: unknown = new Error('unreachable');
+  for (const url of fleetMcpUrls(server)) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await fleetMcpCallOnce(server, 'tools/call', { name: tool, arguments: args }, correlationId, url);
+      } catch (e) {
+        lastErr = e;
+        const msg = e instanceof Error ? e.message : String(e);
+        if (!/session|initialize|-32001|fetch|ECONN|ENOTFOUND|ETIMEDOUT|socket|404/i.test(msg)) throw e;
+      }
     }
-    throw e;
   }
+  throw lastErr;
 }
 
 const credential = new DefaultAzureCredential();
