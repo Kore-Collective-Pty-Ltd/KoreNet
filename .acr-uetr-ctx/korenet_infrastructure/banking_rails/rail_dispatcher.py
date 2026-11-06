@@ -615,6 +615,9 @@ class RailDispatcher:
             # Correspondent network
             "BOMLAEAD": "mashreq",
         }
+        # Publish to module scope so connectors can resolve creditor-node
+        # slugs for mesh-forward delivery after initialize() has run.
+        globals()["_AGENT_NODE_BIC_SLUG"] = _AGENT_NODE_BIC_SLUG
         _SA_BICS = {bic for bic in SA_BANK_REGISTRY}
         # Initialize Wells Fargo (US)
         wf_connector = _safe_construct(
