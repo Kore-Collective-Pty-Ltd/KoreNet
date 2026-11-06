@@ -46,7 +46,7 @@ spec:
               app: payment-confirmation-fabric
       containers:
         - name: payment-confirmation-fabric
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:latest
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.0@sha256:b589c4742c5310f9f083f517c1c792ce5b4fa16c39947a6bec1bdf3d3e7af3ae
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
