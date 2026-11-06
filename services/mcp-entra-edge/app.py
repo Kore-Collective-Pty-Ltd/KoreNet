@@ -1,0 +1,64 @@
+"""KoreNet MCP Entra edge — validates Microsoft Entra OAuth JWTs and proxies
+to the sovereign MCP gateway with its static bearer token injected upstream.
+
+ChatGPT (or any MCP client) completes OAuth against login.microsoftonline.com;
+the resulting Bearer JWT is verified here (signature via Entra JWKS, issuer,
+audience, tenant, expiry) and the request is forwarded to the sovereign MCP
+endpoint with the gateway credential attached server-side. The gateway token
+never leaves the cluster.
+"""
+import os, time, json, urllib.request
+import jwt
+from jwt import PyJWKClient
+from fastapi import FastAPI, Request, Response
+import httpx
+
+TENANT_ID = os.environ["ENTRA_TENANT_ID"]
+CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]          # audience expected on tokens
+UPSTREAM = os.environ.get("MCP_UPSTREAM", "https://mcp-sovereign.korenet.cloud/mcp")
+UPSTREAM_TOKEN = os.environ["MCP_UPSTREAM_TOKEN"]
+ISSUER = f"https://login.microsoftonline.com/{TENANT_ID}/v2.0"
+JWKS_URL = f"https://login.microsoftonline.com/{TENANT_ID}/discovery/v2.0/keys"
+
+jwks = PyJWKClient(JWKS_URL, cache_keys=True, lifespan=3600)
+app = FastAPI(title="korenet-mcp-entra-edge")
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "upstream": UPSTREAM.split("/")[2]}
+
+
+@app.api_route("/mcp", methods=["GET", "POST", "DELETE"])
+async def mcp_proxy(request: Request):
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith("bearer "):
+        return Response(json.dumps({"error": "missing bearer token"}), status_code=401,
+                        media_type="application/json")
+    token = auth[7:].strip()
+    try:
+        signing_key = jwks.get_signing_key_from_jwt(token)
+        claims = jwt.decode(
+            token, signing_key.key,
+            algorithms=["RS256"],
+            audience=CLIENT_ID,
+            issuer=ISSUER,
+            options={"require": ["exp", "iss", "aud", "tid"]},
+        )
+        if claims.get("tid") != TENANT_ID:
+            raise jwt.InvalidTokenError("wrong tenant")
+    except Exception as exc:
+        return Response(json.dumps({"error": "invalid token", "detail": str(exc)[:120]}),
+                        status_code=401, media_type="application/json")
+
+    body = await request.body()
+    headers = {
+        "Authorization": f"Bearer {UPSTREAM_TOKEN}",
+        "Content-Type": request.headers.get("content-type", "application/json"),
+        "Accept": request.headers.get("accept", "application/json, text/event-stream"),
+    }
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        upstream = await client.request(
+            request.method, UPSTREAM, content=body, headers=headers)
+    return Response(content=upstream.content, status_code=upstream.status_code,
+                    media_type=upstream.headers.get("content-type", "application/json"))
