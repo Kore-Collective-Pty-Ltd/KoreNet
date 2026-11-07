@@ -302,6 +302,7 @@ COPY Scripts/rb_korenet_omegafinal_migration_001.py ./Scripts/rb_korenet_omegafi
 COPY config/blockchain/omegafinal-ledger-target.v1.json ./config/blockchain/omegafinal-ledger-target.v1.json
 COPY Scripts/verify_genesis_block07.py ./Scripts/verify_genesis_block07.py
 COPY config/blockchain/csrb-allocation-register.v1.json ./config/blockchain/csrb-allocation-register.v1.json
+COPY config/blockchain/genesis-monetary-layers.v2.json ./config/blockchain/genesis-monetary-layers.v2.json
 COPY config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml ./config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
 # RB-FABRICDB-AMOUNT-MIGRATE-001 pins this artifact by SHA-256, so the image copy
 # cannot silently diverge from Fabric.Data without the handler refusing to run it.

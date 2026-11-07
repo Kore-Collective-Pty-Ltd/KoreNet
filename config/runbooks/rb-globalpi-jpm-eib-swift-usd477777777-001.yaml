@@ -1,0 +1,169 @@
+# JPMorgan SWIFT to Khadija Islam Perfume Trading L.L.C at Emirates Islamic Bank, USD 477,777,777.77
+#
+# GlobalPI ledger-sync instruction GLOBALPI-OUT-20261007-006 (UETR b00e2331-7e98-5204-9198-1c6808059116).
+# Bound to manifest GLOBALPI-LSI-20261007-001. This runbook submits the bank
+# instruction ONLY — it never marks the ledger-sync record settled. Settlement
+# is claimed exclusively by the reconciler on real bank evidence for the UETR.
+#
+# The beneficiary record's name-confirmation caveat is RESOLVED: the
+# bank-issued CIS account-details sheet (2026-10-09) confirms the registered
+# legal name KHADIJA ISLAM PERFUME TRADING L.L.C against account
+# AE10 0340 0037 0850 1517 102. No open risk flags remain.
+
+runbookId: RB-GLOBALPI-JPM-EIB-SWIFT-USD477777777-001
+version: "1.0.0"
+status: ACTIVE
+title: JPMorgan SWIFT to Khadija Islam Perfume Trading L.L.C at Emirates Islamic Bank, USD 477,777,777.77
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPI-JPM-EIB-SWIFT-USD477777777-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: false
+  approverAuthorityId: bryan-maiden
+  failClosed: true
+
+ledgerSyncBinding:
+  manifestId: GLOBALPI-LSI-20261007-001
+  instructionId: GLOBALPI-OUT-20261007-006
+  uetr: b00e2331-7e98-5204-9198-1c6808059116
+  settlementStateAtRegistration: PENDING
+  settlementOwnedBy: ledger-reconciler
+  handlerMarksSettled: false
+
+payment:
+  amount: "477777777.77"
+  currency: USD
+  totalDebit: "477777777.77"
+  reference: OWNER_DIRECTED_TRANSFER
+
+source:
+  treasuryId: TREASURY-AMERICAS-USD-001
+  bank: JPMorgan Chase
+  bic: CHASUS33XXX
+  # The treasury account number is not in config and must not be typed at the
+  # console. Execution supplies a Key Vault secret reference; the API resolves
+  # it server-side. RESOLVED 2026-10-11: JPM account secrets confirmed present
+  # in koreconfigsa (JPM-ACCOUNT-NAME / -NUMBER / -ROUTING-NUMBER / -SWIFT-CODE).
+  accountRef: "KV:koreconfigsa/JPM-ACCOUNT-NUMBER"
+  accountResolution: RESOLVED_VIA_KEYVAULT
+  accountSecretRefParam: senderAccountSecretRef
+  accountSecretRefVault: koreconfigsa
+  accountSecretName: JPM-ACCOUNT-NUMBER
+
+beneficiary:
+  beneficiaryId: BEN-MEBL-3708501517102
+  name: Khadija Islam Perfume Trading L.L.C
+  bank: Emirates Islamic Bank
+  bic: MEBLAEADXXX
+  accountSuffix: "7102"
+  # Full number is held in the beneficiary record and supplied at execution;
+  # it must end with the approved suffix. accountMasking is LAST_FOUR_ONLY.
+  beneficiaryRef: config/accounts/beneficiaries/emirates-islamic-3708501517102-khadija.yaml
+  screeningStatus: CLEARED
+  openRiskFlags: []
+
+rail:
+  selected: SWIFT_GPI
+  corridor: JPM-EIB-AE
+  settlementSpeed: SAME_DAY_IF_RAIL_SUPPORTS
+  finality: NOT_FINAL_UNTIL_BANK_CONFIRMED
+  # Submission returning SUBMITTED is acceptance for processing, not credit.
+  # creditFinal is always false in the handler result.
+
+ackWorkflow:
+  # Two-stage acknowledgement. PRE_ACK: the payment-order API accepted the
+  # instruction for dispatch; the bank has not acknowledged it. ACKNOWLEDGED:
+  # the bank returned an acknowledgement status. Ack is read from the bank
+  # response only — it is never assumed or minted locally.
+  preAckState: PRE_ACK
+  ackStates:
+    - ACKNOWLEDGED
+    - ACTC
+    - ACCP
+    - ACWC
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+preflightGate:
+  refusePlaceholderValue: true
+  placeholderTokens:
+    - UNRESOLVED
+    - REQUIRED_BEFORE_EXECUTION
+    - MISSING_REQUIRES_CURRENT_BANK_EVIDENCE
+  scanFields:
+    - source.accountRef
+    - beneficiary.accountSuffix
+    - senderAccountSecretRef
+  onRefusal: FAIL_CLOSED_AND_PUBLISH_PAYMENT_ERROR
+  errorTopic: korenet-payment-errors
+
+sourceFundingControls:
+  clearedFundsRequired: true
+  overdraftFundingPermitted: false
+  creditLineFundingPermitted: false
+  clearedBalanceMustCover: "477777777.77"
+  clearedFundsAttestedParam: clearedFundsAttested
+
+manualSettlement:
+  permitted: false
+  transmitsBankInstruction: true
+  requiredEvidence:
+    - Bank-issued payment id returned by the JPMorgan treasury API
+    - Bank-issued payment reference (Fedwire IMAD/OMAD or SWIFT UETR echo)
+    - Bank statement line or credit advice matching the UETR
+  ledgerEffect:
+    commitOnCreditEvidence: true
+    ambiguousStatus: UNKNOWN
+
+acceptance:
+  - sender account resolves from a Key Vault reference, never an inline number
+  - every approval-pinned parameter equals the runbook spec exactly
+  - beneficiary account ends with the approved suffix
+  - all open risk flags on the beneficiary record enumerated in riskAttestations
+  - no field still holds a placeholder value
+  - bank response carries bank-issued identifiers and no synthetic flag
+  - UETR echo, if returned, matches the registered instruction UETR
+
+evidenceContract:
+  submittedStatusRequires: bank-issued payment id and payment reference
+  debitStatusRequires: JPMorgan statement line or debit advice
+  creditStatusRequires: beneficiary-bank credit evidence matched by UETR
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+  syntheticResponses: REJECTED
+
+idempotency:
+  retries: 0
+  keyField: uetr
+  referenceUniquenessRequired: true
+  note: >-
+    The UETR is the idempotency key on the wire (x-idempotency-key). A timeout
+    or ambiguous response is UNKNOWN and requires bank inquiry — never an
+    automatic retry.
+
+implementation:
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executionPath: globalpi-outbound-payment-order
+  executorHandler: Tools/runbook-executor/src/globalPiOutboundRunbook.ts
+  requestedAction: SUBMIT_GLOBALPI_OUTBOUND_PAYMENT
+  endpoint: api/jpmorgan-treasury/payment-orders
+  endpointPathEnv: GLOBALPI_JPM_ENDPOINT_PATH
+  apiBaseUrlEnv: GLOBALPI_JPM_API_BASE_URL
+  allowedHostsEnv: GLOBALPI_JPM_ALLOWED_HOSTS
+  apiTokenEnv: GLOBALPI_JPM_API_TOKEN
+  jwtSecretFileEnv: GLOBALPI_JPM_JWT_SECRET_FILE
+  disableEnv: RUNBOOK_DISABLE_GLOBALPI_JPM_EIB_SWIFT_USD477777777_001
+  prohibitedInputs:
+    - raw sender account numbers
+    - synthetic connector responses as bank evidence

@@ -300,6 +300,11 @@ import {
   executeMlgIoltaWfAch,
   type MlgIoltaWfAchResult,
 } from './mlgIoltaWfAchRunbook';
+import {
+  GLOBALPI_OUTBOUND_SPECS,
+  executeGlobalPiOutbound,
+  type GlobalPiOutboundResult,
+} from './globalPiOutboundRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -2296,6 +2301,7 @@ type RunbookExecutionResult =
   | BenjiiCertificateResult
   | FnbKoreCollectiveR25mResult
   | MlgIoltaWfAchResult
+  | GlobalPiOutboundResult
   | {
       status: string;
       message: string;
@@ -2393,6 +2399,13 @@ function isMlgIoltaWfAchResult(
   result: RunbookExecutionResult
 ): result is MlgIoltaWfAchResult {
   return result.runbookId === MLG_IOLTA_WF_ACH_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isGlobalPiOutboundResult(
+  result: RunbookExecutionResult
+): result is GlobalPiOutboundResult {
+  return GLOBALPI_OUTBOUND_SPECS.some((spec) => spec.runbookId === result.runbookId)
+    && 'bankInstructionSent' in result;
 }
 
 function isFnbFourOne7R10mResult(
@@ -2756,6 +2769,48 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     note: 'On-us ACH: both accounts are at Wells Fargo. This DOES submit a bank instruction, via api/wells-fargo-ach/vault-to-account, which escrows the amount before calling Wells Fargo and releases the escrow if the bank rejects. settlementSpeed is pinned to STANDARD because that is what the runbook approves; at USD 777,777.77 the amount is under the NACHA same-day cap of USD 1,000,000, so SAME_DAY is eligible but not selected, and the API model default of SAME_DAY is refused. Beneficiary ACH routing is 125008547 (Wells Fargo Direct Deposit and Electronic Payments); 121000248 is its domestic wire routing and is refused on this rail. Every identifier returned is bank-issued; locally-generated WF-PAY-/WF-TRC-/ACH- patterns are rejected, and a success response missing paymentId, traceNumber, escrowId, status or operationKoreId fails closed. A non-2xx is UNKNOWN and is never auto-retried. Submission is not finality: ACH returns can arrive for five business days. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
   },
+  // GlobalPI outbound ledger-sync instructions (manifest GLOBALPI-LSI-20261007-001).
+  // One spec-bound entry per corridor; the shared handler validates every
+  // approval-pinned field against the spec, binds execution to the registered
+  // instruction UETR, resolves the sender account only via a Key Vault
+  // reference, and rejects synthetic or fabricated bank responses.
+  ...GLOBALPI_OUTBOUND_SPECS.map((spec): RunbookRegistration => ({
+    runbookId: spec.runbookId,
+    title: `GlobalPI outbound ${spec.rail} — ${spec.corridor}, ${spec.currency} ${spec.amount}`,
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      `RUNBOOK_DISABLE_${spec.runbookId.replace(/^RB-/, '').replace(/-/g, '_')}`,
+      false,
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'globalpi-outbound-payment-order',
+    requiredParams: [
+      'instructionId', 'uetr', 'senderTreasuryId', 'senderBic',
+      'senderAccountSecretRef', 'beneficiaryId', 'beneficiaryName',
+      'beneficiaryBic', 'beneficiaryAccountNumber', 'beneficiaryScreeningStatus',
+      'amount', 'currency', 'rail', 'corridor', 'purpose',
+      'clearedFundsAttested', 'complianceCleared', 'executionIntentObject',
+    ],
+    optionalParams: ['riskAttestations'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL' as const,
+    specPath: `config/runbooks/rb-${spec.runbookId
+      .replace(/^RB-/, '')
+      .toLowerCase()}.yaml`,
+    registrationStatus: 'ACTIVE' as const,
+    implementationStatus: 'READY' as const,
+    note: `Ledger-sync instruction ${spec.instructionId} (UETR ${spec.uetr}). ` +
+      `Submits a JPMorgan treasury payment order via api/jpmorgan-treasury/payment-orders; ` +
+      `sender account resolves from a Key Vault reference, never an inline number. ` +
+      `SUBMITTED is bank acceptance only — creditFinal is always false and settlement ` +
+      `is claimed solely by the reconciler on real bank evidence. ` +
+      `Synthetic-flagged or locally-patterned references fail closed.`,
+  })),
   {
     runbookId: FNB_R1_EFT_RUNBOOK_ID,
     title: 'FNB EFT to BW Maiden ZAR 1.00 Trial',
@@ -7130,6 +7185,31 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       // Submission is not finality: ACH returns can arrive for five business days.
       creditFinal: result.creditFinal,
       returnWindowDays: result.returnWindowDays,
+    };
+  }
+
+  if (isGlobalPiOutboundResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      instructionId: result.instructionId,
+      uetr: result.uetr,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      executionStatus: result.executionStatus,
+      rail: result.rail,
+      corridor: result.corridor,
+      paymentId: result.paymentId,
+      bankReference: result.bankReference,
+      bankStatus: result.bankStatus,
+      ackStage: result.ackStage,
+      bankAcknowledgedAt: result.bankAcknowledgedAt,
+      // Submission is never settlement; only the reconciler can claim SETTLED.
+      creditFinal: result.creditFinal,
+      settlementEvidence: result.settlementEvidence,
     };
   }
 
@@ -12738,6 +12818,16 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === MLG_IOLTA_WF_ACH_RUNBOOK_ID) {
       result = await executeMlgIoltaWfAch({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (GLOBALPI_OUTBOUND_SPECS.some((spec) => spec.runbookId === runbookId)) {
+      // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
+      // and kill-switch gates above have passed before the payment order is
+      // submitted. The handler returns SUBMITTED only on bank-issued
+      // identifiers; settlement stays PENDING for the reconciler.
+      result = await executeGlobalPiOutbound({
+        runbookId,
         parameters,
         correlationId: corrId,
       });
