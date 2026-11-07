@@ -1,0 +1,31 @@
+{
+ "amendmentVersion": "1.13.0",
+ "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+ "note": "v1.13 per owner directive 2026-10-08: add Superman ZAR 10,000,000,000 and Jen ZAR 1,000,000,000 allocations. Verified absent from register v1.0-1.12 prior to this amendment.",
+ "allocations": [
+  {
+   "id": "ALLOC-200",
+   "beneficiary": "Superman",
+   "amount": "10000000000",
+   "currency": "ZAR",
+   "source": "CSRB",
+   "purpose": "sovereign allocation per owner directive",
+   "notes": "Individual beneficiary allocation; ZAR per register v1.1 currency rules for individuals."
+  },
+  {
+   "id": "ALLOC-201",
+   "beneficiary": "Jen",
+   "amount": "1000000000",
+   "currency": "ZAR",
+   "source": "CSRB",
+   "purpose": "sovereign allocation per owner directive",
+   "notes": "Individual beneficiary allocation; ZAR per register v1.1 currency rules for individuals."
+  }
+ ],
+ "seal": {
+  "version": "v1.13",
+  "status": "SEALED",
+  "note": "sealed per owner directive 2026-10-08 - ALLOC-200/ALLOC-201 added; sha256 over canonical JSON of all fields except seal",
+  "sha256": "11fefc97ab26b9579bf30946881287a5e88835947c113f4c758823ab7202f134"
+ }
+}
