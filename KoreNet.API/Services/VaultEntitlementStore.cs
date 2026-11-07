@@ -1,4 +1,4 @@
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace KoreNet.API.Services;
 
@@ -22,34 +22,32 @@ public interface IVaultEntitlementStore
 }
 
 /// <summary>
-/// PostgreSQL-backed entitlements. Reads are parameterized and read-only; infrastructure
+/// SQL Server-backed entitlements (formerly PostgreSQL). Reads are parameterized and read-only; infrastructure
 /// failures propagate rather than being reported as a clean denial.
 /// </summary>
 public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
 {
     private const string Sql = """
-        SELECT 1
+        SELECT TOP 1 1
         FROM treasury_vault_entitlements
         WHERE tenant_id = @tenant
           AND principal_id = @principal
           AND vault_id = @vault
           AND currency = @currency
-          AND is_active
+          AND is_active = 1
           AND max_amount >= @amount
-          AND (expires_at_utc IS NULL OR expires_at_utc > now())
-        LIMIT 1
+          AND (expires_at_utc IS NULL OR expires_at_utc > SYSUTCDATETIME())
         """;
 
     private const string BeneficiarySql = """
-        SELECT 1
+        SELECT TOP 1 1
         FROM treasury_vault_beneficiaries
         WHERE tenant_id = @tenant
           AND vault_id = @vault
           AND beneficiary_account = @beneficiary
           AND currency = @currency
-          AND is_active
-          AND (expires_at_utc IS NULL OR expires_at_utc > now())
-        LIMIT 1
+          AND is_active = 1
+          AND (expires_at_utc IS NULL OR expires_at_utc > SYSUTCDATETIME())
         """;
 
     private readonly string _connectionString;
@@ -69,13 +67,13 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
             || string.IsNullOrWhiteSpace(vaultId) || string.IsNullOrWhiteSpace(currency) || amount <= 0)
             return false;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", connection, transaction))
+        await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        await using (var readOnly = new SqlCommand("SET TRANSACTION ISOLATION LEVEL READ COMMITTED", connection, transaction))
             await readOnly.ExecuteNonQueryAsync(cancellationToken);
 
-        await using var command = new NpgsqlCommand(Sql, connection, transaction);
+        await using var command = new SqlCommand(Sql, connection, transaction);
         command.Parameters.AddWithValue("tenant", tenantId);
         command.Parameters.AddWithValue("principal", principalId);
         command.Parameters.AddWithValue("vault", vaultId);
@@ -100,13 +98,13 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
             || string.IsNullOrWhiteSpace(beneficiaryAccount) || string.IsNullOrWhiteSpace(currency))
             return false;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", connection, transaction))
+        await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        await using (var readOnly = new SqlCommand("SET TRANSACTION ISOLATION LEVEL READ COMMITTED", connection, transaction))
             await readOnly.ExecuteNonQueryAsync(cancellationToken);
 
-        await using var command = new NpgsqlCommand(BeneficiarySql, connection, transaction);
+        await using var command = new SqlCommand(BeneficiarySql, connection, transaction);
         command.Parameters.AddWithValue("tenant", tenantId);
         command.Parameters.AddWithValue("vault", vaultId);
         command.Parameters.AddWithValue("beneficiary", beneficiaryAccount);
