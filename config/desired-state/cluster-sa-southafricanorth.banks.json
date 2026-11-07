@@ -2,11 +2,11 @@
  "ManifestId": "dsm-bank-sa-southafricanorth-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-southafricanorth",
- "Version": 1,
- "IssuedAtUtc": "2026-11-02T00:00:00Z",
+ "Version": 2,
+ "IssuedAtUtc": "2026-11-07T10:30:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
-  "capturedAtUtc": "2026-11-02",
+  "capturedAtUtc": "2026-11-07",
   "source": "live kubectl inventory \u2014 27 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed)",
   "edgeNamespaces": [
    "bank-absazajj",
@@ -115,7 +115,7 @@
    }
   },
   {
-   "Name": "barclays-agent-node",
+   "Name": "absa-uganda-agent-node",
    "Kind": "Deployment",
    "Namespace": "bank-barcugkx",
    "MinReplicas": 1,
@@ -126,7 +126,8 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "note": "renamed 2026-11-07: live state is absa-uganda-agent-node (BIC BARCUGKX = ABSA Uganda); barclays name was stale pre-RBAC-loss inventory"
    }
   },
   {
