@@ -51,10 +51,19 @@ LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY")
 SQL_SERVER = os.getenv("KORENET_SQL_SERVER", "korenet-sql-san-prod.database.windows.net")
 SQL_DATABASE = os.getenv("KORENET_SQL_DATABASE", "KoreNetProd")
 SQL_ODBC_DRIVER = os.getenv("KORENET_SQL_ODBC_DRIVER", "ODBC Driver 17 for SQL Server")
-# fabric.settlement_transactions.amount is decimal(18,2); ledger.ledger_entries
-# amount_cents is bigint. Anything larger cannot be persisted — fail closed.
-SQL_MAX_SETTLEMENT_AMOUNT = 999_999_999_999_999.99
+# fabric.settlement_transactions.amount is decimal(38,2) (widened).
+# ledger.ledger_entries.amount_cents is legacy bigint cents (NULL-able);
+# ledger.ledger_entries.amount_decimal decimal(38,10) carries the exact
+# amount for values that overflow bigint cents.
+SQL_MAX_SETTLEMENT_AMOUNT = 1e36
 SQL_MAX_LEDGER_CENTS = 9_223_372_036_854_775_807
+
+
+def _compute_ledger_cents():
+    cents = AMOUNT * 100
+    if cents == int(cents) and abs(cents) <= SQL_MAX_LEDGER_CENTS:
+        return int(cents)
+    return None
 
 LEDGER_ID = "KV-LEDGER-20170628-001"
 TRANSACTION_ID = "17-0628-789-US-1"
@@ -70,6 +79,8 @@ AUTHORIZED_SIGNERS = [
     "General Benjii",
     "Kore Society Sovereign DAO Cooperative",
 ]
+
+SQL_LEDGER_CENTS = _compute_ledger_cents()
 
 
 def generate_superadmin_jwt():
@@ -276,7 +287,7 @@ def _sql_json(value):
 
 
 def _amount_fits_sql():
-    return AMOUNT <= SQL_MAX_SETTLEMENT_AMOUNT and int(AMOUNT * 100) <= SQL_MAX_LEDGER_CENTS
+    return AMOUNT <= SQL_MAX_SETTLEMENT_AMOUNT
 
 
 # Stable IDs so every leg references the same SQL settlement row.
@@ -293,15 +304,22 @@ def persist_settlement_lock_sql(api_result, api_ok):
 
     if not _amount_fits_sql():
         msg = (
-            f"Amount {AMOUNT} exceeds Azure SQL decimal(18,2)/bigint capacity "
+            f"Amount {AMOUNT} exceeds Azure SQL decimal(38,2) capacity "
             "for fabric.settlement_transactions / ledger.ledger_entries"
         )
         logger.error(f"❌ {msg}")
         return {"sqlPersisted": False, "error": msg}
 
+    if SQL_LEDGER_CENTS is None:
+        logger.warning(
+            "Amount cents overflow legacy bigint column; "
+            "exact value persisted in amount_decimal + settlement_transactions.amount"
+        )
+
     metadata = _sql_json(
         {
             "operation": "settlement_lock",
+            "amountCentsOverflow": SQL_LEDGER_CENTS is None,
             "ledgerId": LEDGER_ID,
             "transactionId": TRANSACTION_ID,
             "vaultId": MAHKOTA_VAULT_ID,
@@ -348,14 +366,14 @@ def persist_settlement_lock_sql(api_result, api_ok):
     sql_execute(
         """
         INSERT INTO ledger.ledger_entries
-            (id, entry_id, account_id, entry_type, amount_cents, currency,
-             balance_after_cents, description, reference_id, transaction_id,
-             vault_id, metadata, created_at)
-        VALUES (?, ?, ?, 'SETTLEMENT_LOCK', ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+            (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
+             currency, balance_after_cents, description, reference_id,
+             transaction_id, vault_id, metadata, created_at)
+        VALUES (?, ?, ?, 'SETTLEMENT_LOCK', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
             str(uuid.uuid4()), f"{SQL_LOCK_ID}-LEDGER", MAHKOTA_VAULT_ID,
-            int(AMOUNT * 100), CURRENCY,
+            SQL_LEDGER_CENTS, AMOUNT, CURRENCY,
             f"M1 settlement lock {TRANSACTION_ID} ({settlement_status})",
             SQL_LOCK_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID, metadata,
         ),
@@ -383,14 +401,14 @@ def persist_m1_classification_sql(classification_payload, api_result, api_ok):
     sql_execute(
         """
         INSERT INTO ledger.ledger_entries
-            (id, entry_id, account_id, entry_type, amount_cents, currency,
-             balance_after_cents, description, reference_id, transaction_id,
-             vault_id, metadata, created_at)
-        VALUES (?, ?, ?, 'M1_CLASSIFICATION', ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+            (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
+             currency, balance_after_cents, description, reference_id,
+             transaction_id, vault_id, metadata, created_at)
+        VALUES (?, ?, ?, 'M1_CLASSIFICATION', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
             str(uuid.uuid4()), f"{SQL_CLASSIFICATION_ID}-LEDGER", MAHKOTA_VAULT_ID,
-            int(AMOUNT * 100), CURRENCY,
+            SQL_LEDGER_CENTS, AMOUNT, CURRENCY,
             f"M1 classification {AMOUNT:,.2f} {CURRENCY} -> {FUND_CLASSIFICATION}",
             SQL_CLASSIFICATION_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID, metadata,
         ),
@@ -424,14 +442,14 @@ def persist_ull_broadcast_sql(ull_payload, api_result, api_ok):
     sql_execute(
         """
         INSERT INTO ledger.ledger_entries
-            (id, entry_id, account_id, entry_type, amount_cents, currency,
-             balance_after_cents, description, reference_id, transaction_id,
-             vault_id, kore_id, metadata, created_at)
-        VALUES (?, ?, ?, 'ULL_BROADCAST', ?, ?, 0, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+            (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
+             currency, balance_after_cents, description, reference_id,
+             transaction_id, vault_id, kore_id, metadata, created_at)
+        VALUES (?, ?, ?, 'ULL_BROADCAST', ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
             str(uuid.uuid4()), f"{SQL_BROADCAST_ID}-LEDGER", MAHKOTA_VAULT_ID,
-            int(AMOUNT * 100), CURRENCY,
+            SQL_LEDGER_CENTS, AMOUNT, CURRENCY,
             f"ULL broadcast {SQL_BROADCAST_ID} for {TRANSACTION_ID}",
             SQL_BROADCAST_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID,
             str(uuid.uuid4()), metadata,
@@ -465,14 +483,13 @@ def persist_korenet_broadcast_sql(korenet_payload, broadcast_results):
     sql_execute(
         """
         INSERT INTO ledger.ledger_entries
-            (id, entry_id, account_id, entry_type, amount_cents, currency,
-             balance_after_cents, description, reference_id, transaction_id,
-             vault_id, metadata, created_at)
-        VALUES (?, ?, ?, 'KORENET_BROADCAST', ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+            (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
+             currency, balance_after_cents, description, reference_id,
+             transaction_id, vault_id, metadata, created_at)
+        VALUES (?, ?, ?, 'KORENET_BROADCAST', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
             str(uuid.uuid4()), f"{SQL_KNET_BROADCAST_ID}-LEDGER", MAHKOTA_VAULT_ID,
-            int(AMOUNT * 100), CURRENCY,
             f"KoreNet broadcast {SQL_KNET_BROADCAST_ID}: "
             f"{len(successes)}/{len(broadcast_results)} systems succeeded",
             SQL_KNET_BROADCAST_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID, metadata,
