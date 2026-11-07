@@ -1,4 +1,4 @@
-import urllib.request, json
+﻿import urllib.request, json
 
 login_data = json.dumps({'username':'admin','password':'NotMyCircu$_NotMyMonkey$'}).encode()
 r = urllib.request.urlopen(urllib.request.Request('http://korenet-api/api/v1/auth/login', data=login_data, headers={'Content-Type':'application/json'}))

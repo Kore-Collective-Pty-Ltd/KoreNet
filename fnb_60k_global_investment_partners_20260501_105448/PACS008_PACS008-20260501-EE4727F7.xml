@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260501-EE4727F7</MsgId>
+      <CreDtTm>2026-05-01T10:54:48.328308+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="ZAR">60000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-20260501105448-76688E</InstrId>
+        <EndToEndId>79CA135359A74172BA8D8296E6B327BF</EndToEndId>
+        <UETR>79CA135359A74172BA8D8296E6B327BF</UETR>
+        <TxId>KORE-TXN-01052648/89DD-3D7F</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Prtry>DOMESTIC_EFT</Prtry>
+        </LclInstrm>
+        <CtgyPurp>
+          <Cd>SUPP</Cd>
+        </CtgyPurp>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="ZAR">60000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>62792142095</Id>
+          </Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>FIRNZAJJ</BICFI>
+          <Nm>First National Bank</Nm>
+          <PstlAdr>
+            <Ctry>ZA</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>FIRNZAJJ</BICFI>
+          <Nm>First National Bank</Nm>
+          <PstlAdr>
+            <Ctry>ZA</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Global Investment Partners (Pty) Ltd</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>South Africa</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>63125544642</Id>
+          </Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>T+0 LOCAL BOOK TRANSFER GFO 777 | KOREID: KORE-TXN-01052648/89DD-3D7F | UETR: 79CA135359A74172BA8D8296E6B327BF</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -39,7 +39,7 @@ Each step targets a named variable; the engine records a per-step trace
 
 | Env | Default | Purpose |
 |---|---|---|
-| `SIM_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` / `SQL_CONNECTION_STRING` | — | Connection string (else Workload Identity via `SQL_SERVER`/`SQL_DATABASE`) |
+| `SIM_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection (else Workload Identity) |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out |
 | `SIM_EVENT_TOPIC` | — | Optional topic for simulation events |
 | `SIM_SCHEMA` | `sim_lab` | Storage schema |
@@ -48,7 +48,7 @@ Each step targets a named variable; the engine records a per-step trace
 ## Provisioning, build & test
 
 ```sh
-sqlcmd -S <server> -d <database> -i sql/schema.sql   # or run via Azure SQL client
+psql "$SIM_PG_CONNECTION_STRING" -f sql/schema.sql
 npm install && npm run build && npm test    # 12 fixed-point/engine unit tests
 MCP_HTTP_ENABLED=true node dist/index.js
 ```

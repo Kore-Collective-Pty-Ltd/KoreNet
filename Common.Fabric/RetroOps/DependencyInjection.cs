@@ -55,7 +55,7 @@ namespace Common.Fabric.RetroOps
             else
             {
                 throw new InvalidOperationException(
-                    "RetroOps requires an Azure SQL connection string for idempotency store. " +
+                    "RetroOps requires a PostgreSQL connection string for idempotency store. " +
                     "Configure RetroOps:Sql:ConnectionString.");
             }
 

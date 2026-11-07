@@ -99,49 +99,19 @@ def _notify_teams(correlation_id: str, pending_total: int,
              message=str(e)[:200])
 
 
-def _q(name: str) -> str:
-    """Quote a T-SQL identifier."""
-    return "[" + name.replace("]", "]]") + "]"
-
-
-def _parse_conn(cs: str) -> str:
-    """Normalise an ADO.NET-style connection string into an ODBC one for
-    pyodbc. Ensures a DRIVER= is present and maps User Id/Password-style
-    keys to UID/PWD."""
+def _parse_conn(cs: str) -> dict:
     pairs = {}
     for part in cs.split(";"):
         if "=" in part:
             k, v = part.split("=", 1)
             pairs[k.strip().lower()] = v.strip()
-    if "driver" not in pairs:
-        pairs["driver"] = "{ODBC Driver 18 for SQL Server}"
-    server = pairs.pop("host", None) or pairs.get("server")
-    if server:
-        if "port" in pairs and "," not in server and "tcp:" not in server:
-            server = f"{server},{pairs.pop('port')}"
-        pairs["server"] = server
-    pairs.pop("port", None)
-    for src, dst in (("user id", "uid"), ("username", "uid"), ("user", "uid"),
-                     ("password", "pwd")):
-        if src in pairs and dst not in pairs:
-            pairs[dst] = pairs.pop(src)
-    auth = pairs.get("authentication", "")
-    if auth.lower().replace(" ", "") == "activedirectoryserviceprincipal":
-        pairs["authentication"] = "ActiveDirectoryServicePrincipal"
-    elif auth.lower().replace(" ", "") == "activedirectorydefault":
-        # ODBC has no DefaultAzureCredential chain — use the SP creds if present.
-        pairs["authentication"] = "ActiveDirectoryServicePrincipal"
-    for key in ("encrypt", "trustservercertificate"):
-        v = pairs.get(key, "").lower()
-        if v in ("true", "mandatory", "strict"):
-            pairs[key] = "yes"
-        elif v in ("false", "optional"):
-            pairs[key] = "no"
-    pairs.setdefault("encrypt", "yes")
-    pairs.setdefault("trustservercertificate", "no")
-    pairs.setdefault("applicationintent", "ReadOnly")
-    pairs.setdefault("connection timeout", "20")
-    return ";".join(f"{k}={v}" for k, v in pairs.items())
+    return {
+        "host": pairs.get("host") or pairs.get("server"),
+        "dbname": pairs.get("database"),
+        "port": pairs.get("port", "5432"),
+        "user": pairs.get("username") or pairs.get("user id") or pairs.get("uid"),
+        "password": pairs.get("password") or pairs.get("pwd"),
+    }
 
 
 def main() -> int:
@@ -149,10 +119,7 @@ def main() -> int:
 
     cs = ""
     for k in (
-        "KORENET_SQL_CONNECTION_STRING",
-        "SQL_CONNECTION_STRING",
-        "ConnectionStrings__FabricSqlDb",
-        "ConnectionStrings__DefaultConnection",
+        "POSTGRES_CONNECTION_STRING",
         "FABRIC_DB_CONNECTION_STRING",
         "DATABASE_CONNECTION_STRING",
         "DB_CONNECTION_STRING",
@@ -163,20 +130,21 @@ def main() -> int:
             break
     if not cs:
         _log("CRITICAL", "MONITOR_MISCONFIGURED", correlation_id,
-             message="no KORENET_SQL_CONNECTION_STRING/SQL_CONNECTION_STRING in env")
+             message="no POSTGRES_CONNECTION_STRING in env")
         return 2
 
-    odbc_cs = _parse_conn(cs)
+    params = _parse_conn(cs)
 
     try:
-        import pyodbc  # provided by the monitor image
+        import psycopg2  # provided by the ncd-portal base image
     except Exception as e:  # pragma: no cover
         _log("CRITICAL", "MONITOR_DRIVER_MISSING", correlation_id,
-             message=f"pyodbc import failed: {e}")
+             message=f"psycopg2 import failed: {e}")
         return 3
 
     try:
-        conn = pyodbc.connect(odbc_cs, timeout=20, autocommit=True)
+        conn = psycopg2.connect(sslmode="require", connect_timeout=20, **params)
+        conn.set_session(readonly=True, autocommit=True)
     except Exception as e:
         _log("CRITICAL", "MONITOR_DB_UNREACHABLE", correlation_id,
              message=f"connect failed: {str(e)[:200]}")
@@ -188,24 +156,18 @@ def main() -> int:
 
     try:
         cur = conn.cursor()
-        placeholders = ",".join(["?"] * len(TERMINAL))
-        internal_ph = ",".join(["?"] * len(INTERNAL_SUBMITTERS))
+        placeholders = ",".join(["%s"] * len(TERMINAL))
+        internal_ph = ",".join(["%s"] * len(INTERNAL_SUBMITTERS))
         internal_list = tuple(sorted(INTERNAL_SUBMITTERS))
         for table in PIPELINE_TABLES:
-            cur.execute(
-                "SELECT TABLE_SCHEMA FROM INFORMATION_SCHEMA.TABLES "
-                "WHERE TABLE_NAME = ? AND TABLE_TYPE = 'BASE TABLE'",
-                (table,),
-            )
-            row = cur.fetchone()
-            if row is None:
+            cur.execute("SELECT to_regclass(%s)", (f"public.{table}",))
+            if cur.fetchone()[0] is None:
                 continue
-            schema = row[0]
             # Resolve actual column names (casing differs between tables).
             cur.execute(
-                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
-                "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?",
-                (schema, table),
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema='public' AND table_name=%s",
+                (table,),
             )
             cols = [r[0] for r in cur.fetchall()]
             status_col = next((c for c in cols if c.lower() == "status"), None)
@@ -228,35 +190,28 @@ def main() -> int:
                 None,
             )
 
-            qtable = f"{_q(schema)}.{_q(table)}"
-
             # Build the "genuine external inbound" predicate.
-            where = [f'lower({_q(status_col)}) NOT IN ({placeholders})']
+            where = [f'lower("{status_col}") NOT IN ({placeholders})']
             args: list = list(TERMINAL)
             if email_col:
-                where.append(f'{_q(email_col)} LIKE ?')
+                where.append(f'"{email_col}" LIKE %s')
                 args.append("%@%")  # must look like an email
-                where.append(f'lower({_q(email_col)}) NOT LIKE ?')
+                where.append(f'lower("{email_col}") NOT LIKE %s')
                 args.append(f"%{INTERNAL_EMAIL_DOMAIN}")
-                where.append(f'lower({_q(email_col)}) NOT IN ({internal_ph})')
+                where.append(f'lower("{email_col}") NOT IN ({internal_ph})')
                 args.extend(internal_list)
             where_sql = " AND ".join(where)
 
-            cur.execute(f'SELECT COUNT(*) FROM {qtable} WHERE {where_sql}', args)
+            cur.execute(f'SELECT COUNT(*) FROM "{table}" WHERE {where_sql}', args)
             n = cur.fetchone()[0]
             if n:
                 by_pipeline[table] = n
                 pending_total += n
                 if name_col and table == "bank_applications":
-                    # T-SQL has no NULLS LAST — emulate with a CASE key.
-                    order = (
-                        f'ORDER BY CASE WHEN {_q(created_col)} IS NULL '
-                        f'THEN 1 ELSE 0 END, {_q(created_col)} DESC'
-                        if created_col else ""
-                    )
+                    order = f'ORDER BY "{created_col}" DESC NULLS LAST' if created_col else ""
                     cur.execute(
-                        f'SELECT TOP 25 {_q(name_col)} FROM {qtable} WHERE {where_sql} '
-                        f'{order}',
+                        f'SELECT "{name_col}" FROM "{table}" WHERE {where_sql} '
+                        f'{order} LIMIT 25',
                         args,
                     )
                     bank_institutions = [r[0] for r in cur.fetchall()]

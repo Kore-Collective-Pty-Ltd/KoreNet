@@ -135,7 +135,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "250655",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
-        "agent_node_slug": "fnb",
+        "agent_node_slug": "fnb-bank",
         "api_base_url": "https://api.p.fnb.co.za/apigateway",
         "auth_url": "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
         # FNB's token endpoint rejects unknown scope claims (invalid_scope) —
@@ -523,6 +523,99 @@ class RailDispatcher:
             "Stanlib Asset Management",
         )
 
+        # Initialize Barclays (GB) — staged transactions terminate at the
+        # in-cluster barclays-agent-node (RTN). The escrow debtor BIC BUKBGB22
+        # resolves here; the node itself reports BARCGB22, so the connector's
+        # identity BIC is BARCGB22 and both keys resolve to it.
+        barclays_creds = _resolve_bank_credentials("BARCGB22", credentials)
+        barclays_creds.setdefault("agent_node_url", agent_node_url_for("barclays"))
+        barclays_connector = _safe_construct(
+            lambda: AgentNodeConnector(
+                bank_name="Barclays Bank",
+                bic="BARCGB22",
+                rail_type=BankingRailType.SWIFT_PACS008,
+                agent_node_url=barclays_creds["agent_node_url"],
+            ),
+            "Barclays Bank",
+        )
+        barclays_connected = (
+            _safe_connect(barclays_connector, barclays_creds, "Barclays Bank")
+            if barclays_connector is not None
+            else False
+        )
+        _register("BARCGB22", barclays_connector, barclays_connected, "Barclays Bank")
+        if barclays_connector is not None:
+            self._connectors["BUKBGB22"] = barclays_connector
+
+        # Initialize Modhumoti (BD, OBU) — staged transactions terminate at
+        # the in-cluster modhumoti-agent-node (RTN). Registered as destination
+        # connector for beneficiary validation on the Barclays corridor.
+        modhumoti_creds = _resolve_bank_credentials("MODHBDDH", credentials)
+        modhumoti_creds.setdefault("agent_node_url", agent_node_url_for("modhumoti"))
+        modhumoti_connector = _safe_construct(
+            lambda: AgentNodeConnector(
+                bank_name="Modhumoti Bank PLC",
+                bic="MODHBDDH",
+                rail_type=BankingRailType.SWIFT_PACS008,
+                agent_node_url=modhumoti_creds["agent_node_url"],
+                validation_profile="obu",
+            ),
+            "Modhumoti Bank PLC",
+        )
+        modhumoti_connected = (
+            _safe_connect(modhumoti_connector, modhumoti_creds, "Modhumoti Bank PLC")
+            if modhumoti_connector is not None
+            else False
+        )
+        _register("MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC")
+
+        # Across-the-board agent-node connectors — every deployed bank-agent
+        # node (RTN) gets a staged-transaction connector keyed by its BIC.
+        # Non-SA BICs use the OBU validation profile; SA BICs already
+        # registered above are skipped.
+        _AGENT_NODE_BIC_SLUG = {
+            # Southern Africa (ZA + neighbours)
+            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "LOYDZA2X": "discovery",
+            "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
+            "LISAZAJJ": "mercantile", "SARBZAJP": "sarb", "SASFZAJJ": "sasfin",
+            "UBANZAJJ": "ubank",
+            # Uganda
+            "BARCUGKX": "absa-uganda", "UGBAUGKA": "bank-of-uganda",
+            "CITIUGKA": "citibank-uganda", "DFCUUGKA": "dfcu-uganda",
+            "EQBLUGKA": "equity-uganda", "SBICUGKX": "stanbic-uganda",
+            # UK / Europe / Nordics
+            "HBUKGB4B": "hsbc-uk", "LOYDGB2L": "lloyds", "INGBNL2A": "ing",
+            "RABONL2U": "rabobank", "DEUTDEFF": "deutsche-bank",
+            "EFGBLULL": "efg", "CEKOSKBX": "csob-sk",
+            # North America
+            "BOFAUS3N": "bank-of-america", "IRVTUS3N": "bny-mellon",
+            "CSCHUS6S": "charles-schwab-ny", "CITIUS33": "citibank-ny",
+            "TRUSUS33": "truist", "TDOMCATT": "td-bank",
+            # Middle East / Asia-Pacific
+            "EBILAEAD": "emirates-nbd", "SGBDBHB2": "sgbd",
+            "BNORPHMM": "bdo", "BKCHCNBJ": "bank-of-china",
+            "HSBCHKHH": "hsbc-hong-kong", "MHCBJPJT": "mizuho",
+            "BOTKJPJT": "mufg", "SMBCJPJT": "smbc",
+            "ANZBAU3M": "anz", "CTBAAU2S": "commonwealth-bank",
+            "WPACAU2S": "westpac",
+            # Switzerland
+            "UBSWCHZH": "ubs", "ZKBKCHZZ": "zurich-kantonalbank",
+            # Asset management (live BIC differs from SA registry SANLZAJJ)
+            "SLIBZAJJ": "stanlib",
+            # Global rollout — new RTNs deployed for held-account banks and
+            # regional anchors (BW/NA/ZM/MZ/AO/MU/MV/ZW/TG + securities CSDs).
+            "FMBZBWGA": "fnb-botswana", "MEBLAEAD": "emirates-islamic",
+            "BNDCCAMM": "national-bank-canada", "CIBCCATT": "cibc",
+            "RBZWZWHAXXX": "rbz", "MGTCBEBEECL": "euroclear",
+            "DAKVDEFFXXX": "clearstream", "ECOCTGTG": "ecobank-togo",
+            "SBICZMLX": "stanbic-zambia", "FIRNNANX": "fnb-namibia",
+            "BIMOMZMX": "bim-mozambique", "BAODAOLU": "bai-angola",
+            "MCBLMUMU": "mcb-mauritius", "BMLBMVMV": "bml-maldives",
+            "WFBIUS6S": "wells-fargo",
+            # Correspondent network
+            "BOMLAEAD": "mashreq",
+        }
+        _SA_BICS = {bic for bic in SA_BANK_REGISTRY}
         # Initialize Wells Fargo (US)
         wf_connector = _safe_construct(
             lambda: WellsFargoConnector(rail_type=BankingRailType.FEDWIRE),
@@ -735,6 +828,60 @@ class RailDispatcher:
             self._swift_connector = _safe_construct(SWIFTConnectorCls, "SWIFT")
         if self._swift_connector is not None:
             _safe_connect(self._swift_connector, credentials or {}, "SWIFT")
+
+        # Register agent-node connectors AFTER all direct registrations so a
+        # live node replaces a failed direct connector (never the reverse).
+        for bic, slug in _AGENT_NODE_BIC_SLUG.items():
+            if bic in _SA_BICS:
+                continue
+            _existing = self._connectors.get(bic)
+            if _existing is not None and getattr(_existing, "connected", False):
+                continue
+            creds = _resolve_bank_credentials(bic, credentials)
+            node_url = (
+                f"http://{slug}-agent-node.korenet.svc.cluster.local"
+                if slug == "csob-sk"
+                else agent_node_url_for(slug)
+            )
+            creds.setdefault("agent_node_url", node_url)
+            profile = "sa" if bic.endswith("AJJ") else "obu"
+            conn, ok = _agent_node_connect(
+                bic,
+                {"name": f"{slug}-agent-node", "agent_node_slug": slug},
+                creds,
+                f"{slug} (agent-node)",
+            )
+            if conn is None and _existing is not None:
+                continue
+            if conn is not None and hasattr(conn, "_validation_profile"):
+                conn._validation_profile = profile
+            _register(bic, conn, ok, f"{slug} (agent-node)")
+
+        # Alias stale/11-char BIC keys to their live agent-node connectors —
+        # must run AFTER all direct registrations so live connectors win
+        # (same remediation as the BUKBGB22 -> BARCGB22 alias above).
+        for _alias, _target in {
+            "SANLZAJJ": "SLIBZAJJ",
+            "WFBIUS6SXXX": "WFBIUS6S",
+            "CITIUS33XXX": "CITIUS33",
+            "BOFAUS3NXXX": "BOFAUS3N",
+            "ABSAZAJJXXX": "ABSAZAJJ",
+            "FIRNZAJJXXX": "FIRNZAJJ",
+            "CABLZAJJXXX": "CABLZAJJ",
+            "NEDSZAJJXXX": "NEDSZAJJ",
+            "SBZAZAJJXXX": "SBZAZAJJ",
+            "IVESZAJJXXX": "IVESZAJJ",
+        }.items():
+            _t = self._connectors.get(_target)
+            if _t is not None and getattr(_t, "connected", False):
+                self._connectors[_alias] = _t
+                if _alias in results and not results[_alias].get("connected"):
+                    results[_alias] = {
+                        "bank": results[_alias].get("bank", _target),
+                        "connected": True,
+                        "status": getattr(_t, "connectivity_status", "CONNECTED"),
+                        "aliasedTo": _target,
+                    }
 
         self._initialized = True
         logger.info(

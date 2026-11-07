@@ -84,8 +84,18 @@ class _Pool:
     def connection(self):
         import pyodbc
 
-        conn = pyodbc.connect(self._dsn, autocommit=True)
         try:
+            conn = pyodbc.connect(self._dsn, autocommit=True, timeout=10)
+        except pyodbc.Error as error:
+            raise RuntimeError(
+                f"SQL connection rejected ({type(error).__name__})"
+            ) from None
+        try:
+            expected = os.getenv("KORENET_SQL_EXPECTED_DATABASE", "").strip()
+            if expected and conn.execute("SELECT DB_NAME()").fetchone()[0] != expected:
+                raise RuntimeError(
+                    "Configured SQL database does not match the approved target"
+                )
             yield conn
         finally:
             conn.close()
@@ -93,6 +103,20 @@ class _Pool:
 
 def is_configured() -> bool:
     return bool(_SQL_CONN)
+
+
+def check_connection() -> bool:
+    """Verify the approved SQL database without schema initialization or writes."""
+    expected = os.getenv("KORENET_SQL_EXPECTED_DATABASE", "").strip()
+    if not _SQL_CONN or not expected:
+        return False
+    import pyodbc
+
+    conn = pyodbc.connect(_SQL_CONN, autocommit=True, timeout=10)
+    try:
+        return conn.execute("SELECT DB_NAME()").fetchone()[0] == expected
+    finally:
+        conn.close()
 
 
 def get_pool() -> Optional[Any]:
@@ -114,3 +138,11 @@ def get_pool() -> Optional[Any]:
                         conn.execute(statement)
                 _schema_ready = True
     return _pool
+
+
+def readiness() -> bool:
+    """Probe an initialized backend without creating schema from a health request."""
+    if _pool is None or not _schema_ready:
+        return False
+    with _pool.connection() as conn:
+        return conn.execute("SELECT 1").fetchone()[0] == 1

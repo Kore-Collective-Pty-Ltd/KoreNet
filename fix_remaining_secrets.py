@@ -1,5 +1,3 @@
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 import subprocess, base64, json
 
 NAMESPACE = "korenet-umbrella"

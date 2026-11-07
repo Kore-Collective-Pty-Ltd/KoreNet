@@ -58,7 +58,7 @@ export interface AuditPort {
   ): Promise<void>;
 }
 
-/** Read-only data access — MUST route through sql-mcp. */
+/** Read-only data access — MUST route through postgres-mcp. */
 export interface McpReadPort {
   query<T>(
     ctx: CorrelationContext,

@@ -5,10 +5,6 @@ No external dependencies beyond asyncpg + stdlib.
 Designed to execute via: kubectl exec <pod> -- python3 /tmp/run_all_orch.py
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import asyncio
 import hashlib
 import hmac

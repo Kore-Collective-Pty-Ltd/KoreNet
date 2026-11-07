@@ -1,6 +1,6 @@
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,12 +8,12 @@ namespace GSSC.Module.Services;
 
 public sealed class IncidentService : IIncidentService
 {
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly IEvidencePacketService _evidence;
     private readonly ISimulationContext _simCtx;
     private readonly ILogger<IncidentService> _logger;
 
-    public IncidentService(GSSCDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<IncidentService> logger)
+    public IncidentService(FabricDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<IncidentService> logger)
     {
         _db = db;
         _evidence = evidence;
@@ -39,7 +39,7 @@ public sealed class IncidentService : IIncidentService
             OpenedAt = DateTime.UtcNow
         };
 
-        _db.SystemicIncidents.Add(incident);
+        _db.GsscSystemicIncidents.Add(incident);
         await _db.SaveChangesAsync();
 
         await _evidence.GeneratePacketAsync("INCIDENT_OPENED",
@@ -60,14 +60,14 @@ public sealed class IncidentService : IIncidentService
 
     public async Task<IncidentRecord?> GetIncidentAsync(string incidentId)
     {
-        var incident = await _db.SystemicIncidents.FirstOrDefaultAsync(i => i.IncidentId == incidentId);
+        var incident = await _db.GsscSystemicIncidents.FirstOrDefaultAsync(i => i.IncidentId == incidentId);
         if (incident is null) return null;
         return MapToRecord(incident);
     }
 
     public async Task<List<IncidentRecord>> GetOpenIncidentsAsync()
     {
-        var incidents = await _db.SystemicIncidents
+        var incidents = await _db.GsscSystemicIncidents
             .Where(i => i.Status == "OPEN" && !i.IsSimulation)
             .OrderByDescending(i => i.OpenedAt)
             .ToListAsync();
@@ -76,7 +76,7 @@ public sealed class IncidentService : IIncidentService
 
     public async Task<IncidentRecord> ResolveIncidentAsync(string incidentId, string resolutionNotes)
     {
-        var incident = await _db.SystemicIncidents.FirstAsync(i => i.IncidentId == incidentId);
+        var incident = await _db.GsscSystemicIncidents.FirstAsync(i => i.IncidentId == incidentId);
         incident.Status = "RESOLVED";
         incident.ResolutionNotes = resolutionNotes;
         incident.ResolvedAt = DateTime.UtcNow;

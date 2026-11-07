@@ -148,7 +148,6 @@ COMPONENT_LOST_CI_REFERENCE|local-manual-payment|local-manual-payment#0
 COMPONENT_LOST_CI_REFERENCE|services/teams-inbound-responder|teams-inbound-responder#0
 COMPONENT_LOST_CI_REFERENCE|src/Common.Eventing|korenet.common.eventing#0
 COMPONENT_LOST_CI_REFERENCE|src/Explorer.ApiGateway|korenet.explorer.apigateway#0
-COMPONENT_LOST_CI_REFERENCE|src/KoreNet.AzureSql.Host|korenet.azuresql.host#0
 COMPONENT_LOST_CI_REFERENCE|src/KoreNet.Ksscp.Functions|korenet.ksscp.functions#0
 COMPONENT_LOST_CI_REFERENCE|src/KoreNet.Ksscp.Sidecar|korenet.ksscp.sidecar#0
 COMPONENT_LOST_CI_REFERENCE|src/Liquidity.Oracle|korenet.liquidity.oracle#0

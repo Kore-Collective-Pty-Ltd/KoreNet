@@ -77,6 +77,3 @@ signatories:
   - Treasurer
   - Operator
   - The Commander
-
-# Bound orchestrator (lane dispatch; children carry own phrases)
-scriptPath: Scripts/execute_consolidated_crypto_swift_liquidity_v1.py

@@ -901,7 +901,7 @@ namespace KoreNet.API.Controllers
 
     [HttpGet("metrics")]
 
-    public IActionResult Metrics() => Ok(new { service = "TreasuryTransferOrchestrator", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TreasuryTransferOrchestrator");
 
     /// <summary>
 

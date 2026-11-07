@@ -5,13 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 REPO = Path(__file__).resolve().parents[2]
 VAULT_ID = "KORE-USDT-VAULT-20B-DEUTSCHE"
@@ -41,7 +35,7 @@ def _load_conn() -> dict:
 
 def main() -> int:
     parts = _load_conn()
-    conn = _sql_connect(
+    conn = psycopg2.connect(
         host=parts.get("host"),
         dbname=parts.get("database", "korenet_fabric"),
         user=parts.get("username"),
@@ -51,12 +45,12 @@ def main() -> int:
     )
     cur = conn.cursor()
     cur.execute(
-        'SELECT "Id", "Currency", "Balance" FROM "Vaults" WHERE "Id" = ?',
+        'SELECT "Id", "Currency", "Balance" FROM "Vaults" WHERE "Id" = %s',
         (VAULT_ID,),
     )
     vault = cur.fetchone()
     cur.execute(
-        'SELECT "VaultId", "Currency", "AvailableBalance" FROM "VaultBalances" WHERE "VaultId" = ?',
+        'SELECT "VaultId", "Currency", "AvailableBalance" FROM "VaultBalances" WHERE "VaultId" = %s',
         (VAULT_ID,),
     )
     balance = cur.fetchone()

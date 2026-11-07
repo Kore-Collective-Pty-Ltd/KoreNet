@@ -36,7 +36,6 @@ type RolloutDefinition = {
   container: string;
   context?: string;
   verifyPodImages?: boolean;
-  rolloutTimeoutSeconds?: number;
   imagePattern: RegExp;
   verificationUrl: string;
   verify: (body: string) => string | null;
@@ -71,7 +70,6 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
     namespace: 'default',
     deployment: 'korenet-infrastructure-fastapi',
     container: 'korenet-infrastructure-fastapi',
-    rolloutTimeoutSeconds: 1_800,
     imagePattern:
       /^korenetsacr\.azurecr\.io\/korenet\/korenet-infrastructure-fastapi@sha256:[a-f0-9]{64}$/,
     verificationUrl: 'https://api.korenet.cloud/api/v1/operator/health',
@@ -139,13 +137,9 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
 };
 
 const defaultKubectlRunner: KubectlRunner = (args) => {
-  const rolloutTimeoutArg = args.find((arg) => arg.startsWith('--timeout='));
-  const rolloutTimeoutSeconds = rolloutTimeoutArg
-    ? Number(rolloutTimeoutArg.slice('--timeout='.length).replace(/s$/, ''))
-    : 0;
   const process = spawnSync('kubectl', args, {
     encoding: 'utf8',
-    timeout: rolloutTimeoutSeconds > 0 ? rolloutTimeoutSeconds * 1_000 + 60_000 : 120_000,
+    timeout: args.includes('rollout') ? 660_000 : 120_000,
     env: { ...processEnv() },
   });
   return {
@@ -302,7 +296,7 @@ function setImage(
 function waitForRollout(definition: RolloutDefinition, runner: KubectlRunner): CommandResult {
   return runner([
     '-n', definition.namespace, 'rollout', 'status', `deployment/${definition.deployment}`,
-    `--timeout=${definition.rolloutTimeoutSeconds ?? 600}s`,
+    '--timeout=600s',
   ]);
 }
 

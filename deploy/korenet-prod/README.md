@@ -19,7 +19,7 @@ This is deliberately additive and non-destructive. It should be merged, then use
 The scaffold assumes:
 - AKS only
 - Azure managed services only
-- no in-cluster Redis, RabbitMQ, or databases
-- Azure SQL Database
+- no in-cluster Redis, RabbitMQ, PostgreSQL, or SQL Server
+- Azure Database for PostgreSQL Flexible Server
 - Azure Service Bus for EventBus
 - Microsoft Graph wired across agents, bots, teams, and relevant services

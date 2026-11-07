@@ -27,7 +27,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="korenet-cosign")
     parser.add_argument("--payload", required=True, help="Path to AWAITING_SIGNATURE JSON")
     parser.add_argument("--key-name", required=True, help="Key Vault key name for this co-signatory")
-    parser.add_argument("--algorithm", default="auto", choices=["auto", "RS256", "ES256"])
+    parser.add_argument("--algorithm", default="RS256", choices=["RS256", "ES256"])
     parser.add_argument("--evidence-dir", default="deployments/sovereign_evidence")
     args = parser.parse_args()
 
@@ -43,7 +43,7 @@ def main() -> None:
 
     out_dir = Path(args.evidence_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"signature-{envelope['payloadSha256'][:16]}-{identity['upn'].split('@')[0]}-{args.key_name}.json"
+    out = out_dir / f"signature-{envelope['payloadSha256'][:16]}-{identity['upn'].split('@')[0]}.json"
     out.write_text(json.dumps(envelope, indent=2), encoding="utf-8")
     print(json.dumps({"status": "SIGNED", "envelopeFile": str(out), "payloadSha256": envelope["payloadSha256"], "signedBy": identity["upn"]}))
 

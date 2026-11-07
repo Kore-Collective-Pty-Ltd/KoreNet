@@ -1,6 +1,6 @@
 ﻿# KoreNet Fleet Intel  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `22db0c7d-6204-4c83-b06f-c972cc12dbf2`
 **Folder**: `korenet-fleet`
 **Generated from**: `infra/agent-registry/agents.yaml`

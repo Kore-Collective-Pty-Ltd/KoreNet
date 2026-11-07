@@ -1,0 +1,155 @@
+{
+  "execution_id": "EXEC-20260220_205548",
+  "timestamp": "2026-02-20T20:55:48.517579+00:00",
+  "transfer": {
+    "transfer_id": "BARCLAYS-INAYAT-10MGBP-1771620948",
+    "kore_id": "KORE-TXN-20022602/36419EAA-AC02",
+    "uetr": "E0206E420E18413D9250F942208DB014583D",
+    "trn": "TRN202602202055489B5016",
+    "message_id": "PACS008-20260220205548-2FAEEB11",
+    "amount": 10000000.0,
+    "currency": "GBP",
+    "formatted_amount": "GBP 10,000,000.00",
+    "settlement": "T+0 Faster Payments Service",
+    "source": {
+      "entity_name": "Kore Collective Pty Ltd - Treasury",
+      "account": "BARCLAYS-TREASURY-KC-GBP-001",
+      "bank": "Barclays Bank UK PLC",
+      "swift": "BUKBGB22XXX",
+      "branch": "Holborn",
+      "address": "Holborn, Leicester LE87 2BB, United Kingdom",
+      "bank_color": "#00AEEF"
+    },
+    "beneficiary": {
+      "name": "INAYAT PROPERTY INVESTMENTS",
+      "account_number": "23162540",
+      "iban": "GB54BUKB20989823162540",
+      "bank": "Barclays Bank UK PLC",
+      "swift": "BUKBGB22",
+      "branch": "Leeds Albion Street",
+      "address": "69 Albion St, Leeds LS1 5AA, United Kingdom",
+      "country": "United Kingdom",
+      "company_reg": "13821121",
+      "company_address": "57 Track Road, Batley, England, WF17 7AB",
+      "director": "Mr. Ersilan Haroon Hussain",
+      "director_passport": "148378694"
+    },
+    "status": "EXECUTED"
+  },
+  "gfo_protocol": {
+    "session": "GFO-20260220205548-67859244",
+    "operations_completed": 16,
+    "all_completed": true,
+    "clsl_status": "FINALIZED",
+    "lcr_status": "COMMITTED",
+    "shade_tags": "CLEARED",
+    "last_mile_closing": "COMPLETED"
+  },
+  "kore_orchestrator": {
+    "session": "ORCH-20260220_205548-BDBB6891",
+    "steps_completed": 8
+  },
+  "post_transfer_completion": {
+    "completion_id": "COMP-20260220_205548-53D3DC2B",
+    "steps_completed": 8
+  },
+  "post_settlement_monitoring": {
+    "monitoring_session": "MON-20260220_205548-762999EE",
+    "checks_passed": 8
+  },
+  "ledger_sync": {
+    "ledgers_synced": [
+      "KoreLedger",
+      "CoreLedger",
+      "ULL",
+      "UAL",
+      "UBL",
+      "KoreChain"
+    ],
+    "sync_status": "ALL_SYNCED",
+    "timestamp": "2026-02-20T20:55:53.257626+00:00"
+  },
+  "release_codes": {
+    "release_id": "REL-20260220205548-0E6967",
+    "certificate_hash": "f1ddbddf8841e3ee6769c4e263fdad73",
+    "settlement_tx_id": "SET-8A47D789",
+    "compliance_cert": "CC-20260220-cf131c92fb7d",
+    "primary_pid": "PID-P-9D4B74DA297C",
+    "secondary_pid": "PID-S-4B607F606565",
+    "verification_hash": "ab7f831f9ae6e718ca7d544e29d2b9c7",
+    "blockchain_anchor": "e2ab192aac9c31849775cc392a8cb6f5"
+  },
+  "digital_notarization": {
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "title": "Governor",
+        "sig": "29f45e871c9dc65479b15874ad83e905"
+      },
+      {
+        "name": "General Benjii",
+        "title": "Chief Operating Officer",
+        "sig": "e33f4ea21c7181adbe179a316b8ac970"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "sig": "6966d3efacecd846b168e8758ea48ffc"
+      },
+      {
+        "name": "Notary Public",
+        "title": "Digital Notary",
+        "sig": "c4608e6bbeac50126924af66a7f20faf"
+      }
+    ],
+    "blockchain_anchor": {
+      "block_hash": "e2ab192aac9c31849775cc392a8cb6f547b1eaed75f5c5f618ec66b168854ede"
+    },
+    "timestamp": "2026-02-20T20:55:48.517579+00:00"
+  },
+  "documentation": {
+    "pay_pack_v777_pdf": "/home/ubuntu/repos/KoreNet/barclays_10m_gbp_inayat_gfo_t0_20260220_205548/PAY_PACK_V777_10M_GBP_INAYAT_20260220_205548.pdf",
+    "pages": 11,
+    "template": "Pay Pack v7.7.7 LOCKED"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.194554+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.194562+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.194567+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.194569+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.194569+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.194569+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.194569+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.194569+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.194569+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.194569+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

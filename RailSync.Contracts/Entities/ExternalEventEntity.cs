@@ -53,11 +53,11 @@ namespace RailSync.Module.Entities
 
         /// <summary>Raw payload as received (immutable, for forensics)</summary>
         [Required]
-        [Column("raw_payload", TypeName = "nvarchar(max)")]
+        [Column("raw_payload", TypeName = "jsonb")]
         public string RawPayload { get; set; } = "{}";
 
         /// <summary>Normalized payload with canonical fields extracted</summary>
-        [Column("normalized_payload", TypeName = "nvarchar(max)")]
+        [Column("normalized_payload", TypeName = "jsonb")]
         public string? NormalizedPayload { get; set; }
 
         /// <summary>Deterministic idempotency key for deduplication</summary>
@@ -152,7 +152,7 @@ namespace RailSync.Module.Entities
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

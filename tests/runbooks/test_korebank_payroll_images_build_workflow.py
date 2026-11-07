@@ -37,21 +37,68 @@ def test_workflow_builds_exactly_seven_approved_repositories() -> None:
         "uma",
     }
 
-    assert text.count("az acr build ") == 7
-    assert text.count("az acr repository show ") == 7
+    assert text.count("az acr build ") == 8
+    assert text.count("az acr repository show ") == 8
     for repository in expected:
         assert f'--image "{repository}:${{SOURCE_SHA}}"' in text
     assert "--build-arg PORTAL_VARIANT=kcm1" in text
 
 
+def test_banking_branch_builds_one_repository_then_exits() -> None:
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    inputs = workflow[True]["workflow_dispatch"]["inputs"]
+    assert inputs["imageScope"]["options"] == ["payroll", "banking"]
+    step = next(
+        item
+        for item in workflow["jobs"]["build-only"]["steps"]
+        if item.get("name") == "Build seven release images in ACR"
+    )
+    branch = (
+        step["run"]
+        .split('if [ "${IMAGE_SCOPE}" = "banking" ]; then', 1)[1]
+        .split("\nfi\n", 1)[0]
+    )
+    assert branch.count("az acr build ") == 1
+    assert '--image "korebank-portal:${SOURCE_SHA}"' in branch
+    assert "exit 0" in branch
+
+
+def test_runbook_scope_is_optional_and_requires_matching_intent() -> None:
+    spec = yaml.safe_load(
+        (ROOT / "config/runbooks/RB-KOREBANK-PAYROLL-IMAGES-BUILD-001.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert "imageScope" in spec["optionalParameters"]
+    assert spec["scope"]["imageScope"] == {
+        "default": "payroll",
+        "allowed": ["payroll", "banking"],
+        "bankingRepository": "korebank-portal",
+        "intentMustMatch": True,
+    }
+    assert spec["contract"]["pnrPreflightRequired"] is True
+    assert spec["contract"]["approvalEnvelopeRequired"] is True
+
+
 def test_treasury_build_includes_shared_guard_in_bounded_context() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
-    dockerfile = (ROOT / "services/treasury-dashboard/Dockerfile").read_text(encoding="utf-8")
+    dockerfile = (ROOT / "services/treasury-dashboard/Dockerfile").read_text(
+        encoding="utf-8"
+    )
     assert "WORKDIR /app/services/treasury-dashboard" in dockerfile
     assert "COPY services/treasury-dashboard/ ./" in dockerfile
-    assert "COPY services/shared/fabricated_write_guard.py /app/services/shared/" in dockerfile
-    assert 'cp services/shared/fabricated_write_guard.py "${treasury_context}/services/shared/"' in text
-    assert '--file "${treasury_context}/services/treasury-dashboard/Dockerfile" "${treasury_context}"' in text
+    assert (
+        "COPY services/shared/fabricated_write_guard.py /app/services/shared/"
+        in dockerfile
+    )
+    assert (
+        'cp services/shared/fabricated_write_guard.py "${treasury_context}/services/shared/"'
+        in text
+    )
+    assert (
+        '--file "${treasury_context}/services/treasury-dashboard/Dockerfile" "${treasury_context}"'
+        in text
+    )
 
 
 def test_receipt_contains_exact_rollout_keys_and_compiles() -> None:
