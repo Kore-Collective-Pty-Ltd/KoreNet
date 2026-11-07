@@ -1201,8 +1201,10 @@ namespace OmniView.Module.Services
                     BeneficiaryBank = $"Bank {i}",
                     BeneficiarySwift = $"BANK{i:D4}XX",
                     ValueDate = DateTime.UtcNow.AddHours(-i),
-                    SettlementStatus = "SETTLED",
-                    VisibilityStatus = "VISIBLE",
+                    // Synthetic demo rows — no real payment store is integrated.
+                    // They must never present as settled/posted evidence.
+                    SettlementStatus = "SIMULATED",
+                    VisibilityStatus = "SIMULATED",
                     ApoState = "SPENDABLE",
                     ComplianceStatus = "CLEARED",
                     CustomerVisible = true,
@@ -1213,7 +1215,11 @@ namespace OmniView.Module.Services
                     LickSignature = ComputeHash($"LICK_{i}"),
                     UvBroadcastStatus = "BROADCAST_COMPLETE",
                     ReleaseCode = GenerateKoreId("RELCODE"),
-                    MultiSigValidated = true
+                    MultiSigValidated = true,
+                    Metadata = new GodMode48TransactionMetadata
+                    {
+                        AdditionalData = new Dictionary<string, object> { ["simulated"] = true }
+                    }
                 });
             }
 
