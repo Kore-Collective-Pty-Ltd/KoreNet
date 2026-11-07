@@ -134,16 +134,17 @@ namespace KoreNet.API.Services
 
             try
             {
-                var cs = KoreDb.ResolveConnectionString(_config)
+                var cs = KoreDb.ResolveConnectionString(_config, "FabricSqlDb")
                     ?? throw new InvalidOperationException(
                         "No SQL Server connection string resolvable (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb).");
 
-                await using var conn = await KoreDb.OpenAsync(cs, cancellationToken: ct);
+                await using var conn = await KoreDb.OpenAsync(cs, ct: ct);
                 await using var tx = await conn.BeginTransactionAsync(ct);
 
                 await UpsertSettlementRowAsync(conn, tx, settlementId, leg, settlementStatus, metadata, ct);
                 await InsertLedgerEntryAsync(conn, tx, entryId, leg, entryType,
-                    $"M1 {stage} {leg.TransactionId} ({statusValue})", metadata, ct);
+                    $"M1 {stage} {leg.TransactionId} ({statusValue})", metadata,
+                    leg.LockId ?? leg.BroadcastId ?? settlementId, ct);
 
                 await tx.CommitAsync(ct);
                 result.Persisted = true;
@@ -169,9 +170,9 @@ namespace KoreNet.API.Services
             var result = new M1SettlementLegResult { SettlementId = settlementId };
             try
             {
-                var cs = KoreDb.ResolveConnectionString(_config)
+                var cs = KoreDb.ResolveConnectionString(_config, "FabricSqlDb")
                     ?? throw new InvalidOperationException("No SQL Server connection string resolvable.");
-                await using var conn = await KoreDb.OpenAsync(cs, cancellationToken: ct);
+                await using var conn = await KoreDb.OpenAsync(cs, ct: ct);
                 await using var tx = await conn.BeginTransactionAsync(ct);
                 await InsertLedgerEntryAsync(conn, tx, entryId, leg, entryType,
                     description, metadata, referenceId ?? entryId, ct);
