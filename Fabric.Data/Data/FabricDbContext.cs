@@ -33,7 +33,7 @@ namespace Fabric.Data.Data
         /// context-type check on <see cref="DbContextOptions{TContext}"/>; the
         /// non-generic path lets a derived shim reuse its own registered options.
         /// </summary>
-        public FabricDbContext(DbContextOptions opts) : base(opts) { }
+        protected FabricDbContext(DbContextOptions opts) : base(opts) { }
         public DbSet<VaultRecord> Vaults { get; set; }
         public DbSet<IdentityRecord> Identities { get; set; }
         public DbSet<ValueRecord> Values { get; set; }
