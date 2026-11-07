@@ -235,8 +235,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                           bank_swift AS beneficiary_bic
                    FROM fabric.settlement_transactions
                    WHERE (CAST(uetr AS NVARCHAR(64)) IN ({placeholders})
-                      OR LOWER(REPLACE(CAST(uetr AS NVARCHAR(64)), '-', '')) = ?)
-                     AND status IN ('POSTED','SETTLEMENT_PENDING_GL_POST','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED')""",
+                      OR LOWER(REPLACE(CAST(uetr AS NVARCHAR(64)), '-', '')) = ?)""",
                 *forms,
                 uetr.replace("-", "").lower(),
             )
@@ -266,7 +265,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                     data = resp.json()
                     kore_id = data.get("koreId")
                     core_status = data.get("status") or data.get("gpiStatus")
-                    kore_status = data.get("apoState") or "POSTED"
+                    kore_status = data.get("apoState") or "UNKNOWN"
                     amount = float(data["amount"]) if data.get("amount") is not None else None
                     currency = data.get("currency")
                     beneficiary_name = data.get("beneficiaryName")
