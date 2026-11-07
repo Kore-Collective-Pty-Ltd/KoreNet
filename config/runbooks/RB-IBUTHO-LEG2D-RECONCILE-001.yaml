@@ -1,0 +1,65 @@
+runbookId: RB-IBUTHO-LEG2D-RECONCILE-001
+version: "1.0.0"
+status: EXECUTED
+title: Ibutho Defence R1.101T Allocation — Directive-vs-Ledger Reconciliation
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-IBUTHO-LEG2D-RECONCILE-001"
+executedAt: "2026-10-14"
+executedBy: owner-instruction ("continue and remediate")
+evidencePack: deployments/sovereign_evidence/IBUTHO-LEG2D-DUPLICATE-EVIDENCE-PACK.md
+
+contract:
+  movesMoney: false            # annotation only — settled rows never voided
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: false  # metadata reconciliation, no financial execution
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  sandboxTestExecuted: false
+
+findings:
+  directive:
+    composition: "2 x R500B + R100B + R1B = R1.101T"
+    parent: CSRB-ALLOC-193 / UETR 4e16f4e5-dd90-59e3-a990-a5fee01f07ba
+  ledger:
+    settled: "4 x R500B + R100B = R2.1T recorded"
+    missing: "R1B tail never instructed — no ledger record"
+    variance: "R999B executed overshoot"
+  rootCause: >
+    The May-1 GFO-777 session (GFO-777-20260501_131826-CD48713C) fired two R500B
+    settlements under the LEG-2D label ~2s apart; the May-2 treasury session
+    settled the intended 2 x R500B legs; the May-3 bank instruction settled the
+    R100B leg-2D. Both overshoot rows are real rail settlements with distinct
+    UETRs — annotation, not voiding, is the correct disposition.
+
+actionsPerformed:
+  - annotated 5 finality.payment_finality rows (metadata_json.directiveReconciliation)
+  - annotated 4 fabric.settlement_transactions rows (metadata.directiveReconciliation)
+  - corrected TT-TT-EMIRATES-9B-ZAR-USD-1759358417 uetr to anchored
+    5e00e5e7-8e9b-48d5-9b1c-2ec9f88dffb7 (synthetic 06232d20-… preserved in metadata)
+
+dispositions:
+  - {kore_id: KORE-TXN-B0D5ADFB-3937,          leg: "500B-A",  disposition: IN-DIRECTIVE}
+  - {kore_id: OB-202605020806598666-34713F,    leg: "500B-B",  disposition: IN-DIRECTIVE}
+  - {kore_id: BANK-LEG-2D-IBUTHO-20260503095836, leg: "2D-100B", disposition: IN-DIRECTIVE-CANONICAL}
+  - {kore_id: KORE-20260501131838-CA7D3B77,    leg: OVERSHOOT-1, disposition: OVERSHOOT-PENDING-OWNER}
+  - {kore_id: OB-202605011318400737-AE1016,    leg: OVERSHOOT-2, disposition: OVERSHOOT-PENDING-OWNER}
+
+uetrRepair:
+  runbook: RB-UETR-ANCHOR-REPAIR-001
+  executedAt: "2026-10-14"
+  result: >
+    31 finality rows corrected to anchored UETRs (settlement_reference,
+    payment_instructions, TreasuryTransfers, kore_id_anchors sources);
+    8 rows tagged GENERATED_INTERNAL_INVALID_STORED_UETR (HIST-* rows carry
+    non-hex placeholder UETRs, e.g. 'j2gig8k4-…', preserved in metadata);
+    39 rows tagged GENERATED_INTERNAL_NO_BANK_UETR (internal transfers and
+    on-chain escrow batches — no bank-rail UETR exists; not fabricated);
+    ~3 rows already anchored via TreasuryTransfers.Uetr (incl. Inohtrah 2.7B).
+
+pendingOwnerDecisions:
+  - "Disposition of OVERSHOOT-1/-2 (2 x R500B settled beyond directive): return / reallocate / write-off memo"
+  - "R1B tail: instruct via governed payment runbook, or formally close as not-instructed"
+  - "ACE Global payments remain HELD for round 2 (owner directive 2026-10-13); exclusion enforced in Tools/finality-resync"

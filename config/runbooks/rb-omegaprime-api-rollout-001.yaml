@@ -1,0 +1,88 @@
+# OmegaPrime API (mission registry + KUAO surface) image rollout.
+# Fail-closed and infrastructure-only.
+runbookId: RB-OMEGAPRIME-API-ROLLOUT-001
+title: OmegaPrime API Deployment Rollout
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAPRIME-API-ROLLOUT-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, wallet, blockchain, treasury, or vault mutation
+    - mission approval, runbook approval, or authority grant actions
+    - database INSERT, UPDATE, DELETE, or DDL
+    - secret reads, writes, logging, or inline credentials
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace: { required: true, exact: default }
+  deployment: { required: true, exact: omegaprime }
+  container: { required: true, exact: omegaprime }
+  image:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/omegaprime@sha256:[0-9a-f]{64}$"
+    note: "Immutable digest only; bound by the approval envelope."
+  sourceCommit:
+    required: true
+    pattern: "^[0-9a-f]{40}$"
+    evidence: exact source commit used by the governed image build
+  rollbackImage:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/omegaprime(@sha256:[0-9a-f]{64}|:[0-9]+\\.[0-9]+\\.[0-9]+)$"
+    rule: must be the image currently running on default/omegaprime and must differ from image
+  rollbackOnFailure: { required: true, exact: true }
+  verificationUrls:
+    required: true
+    exact:
+      - http://omegaprime.default.svc.cluster.local/health
+      - http://omegaprime.default.svc.cluster.local/api/v1/capabilities
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun: { required: false, default: true }
+
+execution:
+  dryRunBehavior: read current Deployment image only; no mutation or HTTP calls
+  apply:
+    - preserve all existing environment, Workload Identity and probe settings
+    - set only the exact omegaprime container image
+    - wait up to 600 seconds for Deployment rollout completion
+    - verify the immutable target digest before and after in-cluster checks
+  verification:
+    health: status=healthy, service=omegaprime, durable=true, mssqlConnected=true
+    capabilities: response is a JSON object containing a capabilities array (proves the KUAO surface shipped in the image)
+  rollback:
+    automatic: true
+    trigger: any rollout, image, health, capabilities, or anti-reversion failure after mutation
+    action: restore the exact rollbackImage reference without changing environment or identity settings, then verify rollback completion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+limitations:
+  - ClusterIP-only service; verification runs from the executor pod network, not the public ingress path.
+  - Health proves MSSQL connectivity and KUAO endpoint presence; it does not prove worker dispatch throughput.
+  - The executor needs the pinned kubeconfig context and least-privilege access; this runbook grants neither.
+
+secrets:
+  inline: forbidden
+  required: []

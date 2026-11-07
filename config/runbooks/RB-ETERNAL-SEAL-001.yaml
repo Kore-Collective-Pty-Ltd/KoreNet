@@ -1,0 +1,79 @@
+runbookId: RB-ETERNAL-SEAL-001
+title: Eternal Seal — durable seal of the SQL-authoritative final architecture
+version: "1.0.0"
+status: ACTIVE
+risk: CRITICAL
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: true
+  production: true
+  blockedReason: ""
+implementation:
+  script: Scripts/rb_eternal_seal_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - Block 07 genesis anchor present in ledger.genesis_anchors (KoreNetProd, Azure SQL)
+    - KORENET_SQL_CONNECTION_STRING connectivity to KoreNetProd (Azure SQL, AAD token auth)
+    - LICK key material resolvable (korenet-secrets)
+    - sovereignAttestationDigest evidence for master-sequence stage 9 (owner-attested)
+    - finalArchitectureDigest over the deployed SQL-era architecture inventory (approver-bound via paramsSha256)
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject, finalArchitectureDigest, sovereignAttestationDigest]
+  properties:
+    execute:
+      type: boolean
+      default: false
+      description: when false the seal material is computed and reported only; no durable write
+    finalArchitectureDigest:
+      type: string
+      pattern: "^[0-9a-f]{64}$"
+      description: hex sha256 over the final SQL-era architecture inventory (module/image/schema evidence). Approver-bound via paramsSha256 — a stale or PostgreSQL-era digest produces a seal that fails downstream verification.
+    sovereignAttestationDigest:
+      type: string
+      pattern: "^[0-9a-f]{64}$"
+      description: hex sha256 of the stage-9 sovereign attestation/unification evidence satisfying the genesis master sequence gate
+    sealId:
+      type: string
+      description: optional explicit seal id; default generated ETERNAL-SEAL-<utc>-<rand>
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly]
+      properties:
+        runbookId:
+          const: RB-ETERNAL-SEAL-001
+        requestedAction:
+          const: APPLY_ETERNAL_SEAL
+        verificationOnly:
+          const: false
+notes: >-
+  Phase 27 (ETERNAL_SEAL_VERIFIED) of the OmegaFinal register, executed against
+  the SQL-authoritative deployment per amendment A35 — a PostgreSQL-era seal is
+  never reused. Seal material binds the live Block 07 genesis anchor
+  (ledger.genesis_anchors), a deterministic MSSQL schema fingerprint, the
+  monetary-layers definition digest, the approver-declared final architecture
+  digest and the stage-9 sovereign attestation digest. The seal is persisted
+  append-only as an eternal-seal anchor row chained via previous_anchor_hash;
+  an independent VERIFY leg re-reads and recomputes every digest before
+  emitting ETERNAL_SEAL_VERIFIED. No funds move; sole side effect is one
+  anchor row plus the evidence pack. If a seal already exists the runbook is
+  read-only: it re-verifies and reports SEAL_ALREADY_VERIFIED or
+  SEAL_SUPERSEDES_EXISTING — supersession requires an explicit new sealId.
