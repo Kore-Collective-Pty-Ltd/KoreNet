@@ -198,7 +198,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "CrossChain", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CrossChain");
 
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
