@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   persistence:
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
       postgres:
