@@ -1,0 +1,100 @@
+================================================================================
+                         KORE COLLECTIVE PTY LTD
+                    DIGITALLY NOTARIZED RELEASE NOTES
+                    250K GBP FPS - FITZGERALD-REA SC
+================================================================================
+
+RELEASE CONFIRMATION
+Release ID: REL-1768496444
+Transfer ID: FPS-FITZ-1768496444
+KoreID: 15012601/09AA5289-3CB2-4934-BB9C-2C61
+UETR: 9c962986-33f0-401e-908e-14ee4906a01d
+Release Timestamp: 2026-01-15T17:00:44.810918+00:00
+
+FUND RELEASE DETAILS
+Source Vault: BARC-SOVEREIGN-VAULT-UK-TREASURY
+Source Bank: Barclays Bank Plc
+Amount Released: GBP 250,000.00
+Beneficiary: FITZGERALD-REA SC
+Destination Account: 78708192
+
+RELEASE WORKFLOW STEPS
+1. Fund Release from Vault: COMPLETED
+2. Vault Pairings Dissolved: COMPLETED (Critical escrows preserved)
+3. Master Vault Sync: COMPLETED
+4. ULL Broadcast: COMPLETED (15 targets)
+5. Vault Pairings Reinstated: COMPLETED
+6. Escrow Contract Concluded: COMPLETED
+
+RELEASE CODES
+- RC-970998BB
+- RC-96C8BBBB
+- RC-EA5FDD37
+- RC-05A57237
+- RC-E4FB1A43
+
+ESCROW SETTLEMENT
+Escrow ID: ESC-FPS-20260115-7DF605E4
+Escrow Status: CONCLUDED
+Tamper Lock: APPLIED
+Settlement Transaction ID: KESF-20260115-1556202F
+
+COMPLIANCE CERTIFICATION
+Compliance Certificate: CC-20260115-28978CE0
+AML Clearance: APPROVED
+KYC Verification: PASSED
+Sanctions Screening: CLEAR
+
+DIGITAL NOTARIZATION
+================================================================================
+
+SIGNATORY 1: BW Maiden Governor
+Name: Bryan Wayne Maiden
+Title: Governor
+Organization: Kore Collective Pty Ltd
+Signature ID: SIG-BWM-GOV-001
+Digital Signature: [DIGITALLY SIGNED]
+Timestamp: 2026-01-15T17:00:44.810918+00:00
+
+SIGNATORY 2: General Benjii
+Name: General Benjii
+Title: Chief Operations Officer
+Signature ID: SIG-GBJ-COO-001
+Digital Signature: [DIGITALLY SIGNED]
+Timestamp: 2026-01-15T17:00:44.810918+00:00
+
+SIGNATORY 3: Kore Society Sovereign DAO Cooperative
+Name: Kore Society Sovereign DAO Cooperative
+Title: Sovereign Authority
+Signature ID: SIG-KSDAO-001
+Digital Signature: [DIGITALLY SIGNED]
+Timestamp: 2026-01-15T17:00:44.810918+00:00
+
+SIGNATORY 4: Notary Public
+Name: Notary Public
+Title: Legal Notary
+Signature ID: SIG-NOTARY-001
+Digital Signature: [DIGITALLY SIGNED]
+Timestamp: 2026-01-15T17:00:44.810918+00:00
+
+================================================================================
+
+BLOCKCHAIN ANCHORING
+Block Hash: 0x5e39aa074a073119450df110cdc3f57f2b12e226817e3e0f18419652027be40a
+Transaction Hash: 0xe30c1bed537c4dbc355866eea732546648e39d72afabac8f76f7498d3380d00d
+Anchor Status: IMMUTABLE
+Confirmations: 6+
+
+VERIFICATION
+Verification Hash: 2297ce51fbe16b07442ea8e5ef9ce78bb2ddf10b1dee7e02167677504200476e
+Verification URL: https://verify.korenet.cloud/FPS-FITZ-1768496444
+Certificate Hash: a5c30bd6ba7b046754389edf7f7ca77afd8bd6fcc61adf98216b0d290789e8b5
+
+================================================================================
+This document has been digitally notarized and blockchain anchored.
+Any tampering, diversion, trading, or mirroring has been recorded and protected.
+
+Kore Collective Pty Ltd
+Registration: 2020/118214/07
+Address: 70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa
+================================================================================

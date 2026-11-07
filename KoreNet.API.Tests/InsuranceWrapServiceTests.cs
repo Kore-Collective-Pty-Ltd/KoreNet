@@ -211,8 +211,7 @@ public sealed class InsuranceWrapServiceTests
     public async Task MissingTenantMappingStopsBeforeDatabaseAccess()
     {
         var (request, _) = Evidence();
-        var service = new InsuranceEvidenceService(new ConfigurationBuilder().Build(),
-            Mock.Of<KoreNet.API.Data.IDbConnectionSource>());
+        var service = new InsuranceEvidenceService(new ConfigurationBuilder().Build());
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.AssessAsync(request, default));
         Assert.Contains("Tenant insurance fund mapping", error.Message);
     }
@@ -224,9 +223,7 @@ public sealed class InsuranceWrapServiceTests
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> {
             [$"InsuranceEvidence:TenantFunds:{request.TenantId:D}"] = Guid.NewGuid().ToString()
         }).Build();
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new InsuranceEvidenceService(configuration, Mock.Of<KoreNet.API.Data.IDbConnectionSource>())
-                .AssessAsync(request, default));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => new InsuranceEvidenceService(configuration).AssessAsync(request, default));
         Assert.Contains("data source", error.Message);
     }
 

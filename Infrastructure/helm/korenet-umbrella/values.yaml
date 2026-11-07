@@ -2679,7 +2679,7 @@ bank-onboarding:
       secretName: wildcardcloudcert-fullchain
   database:
     host: korenet-sql-san-prod.database.windows.net
-    port: 5432
+    port: 1433
     name: korenet_onboarding
   storage:
     accountName: stonboardinguploads
@@ -3785,3 +3785,7 @@ native-chain-node:
 
 whitepapers:
   enabled: true
+
+# Omega engine host — off until its Key Vault seal secrets and image are provisioned.
+omega-engine:
+  enabled: false

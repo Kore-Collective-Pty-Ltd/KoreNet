@@ -1,0 +1,49 @@
+# SUPERSEDED — do not apply. Kept for reference only, outside the
+# deploy/k8s/*.yaml glob that Scripts/detect_cluster_drift.py scans.
+#
+# commandos.korenet.cloud is served by the Helm-managed ingress
+# default/command-dashboard (charts/command-dashboard), and one.korenet.cloud
+# by default/onekore (charts/onekore). Applying this file would create a
+# duplicate `commandos` ingress for both hosts.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: commandos
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: onekore
+    app.kubernetes.io/name: onekore
+    korenet.cloud/component: onekore
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: commandos.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: onekore
+            port:
+              number: 80
+  - host: one.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: onekore
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - commandos.korenet.cloud
+    - one.korenet.cloud
+    secretName: wildcardcloudcert-fullchain

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FNBSouthAfrica300KZARSystemLedger version="1.0" currency="ZAR" amount="300000.0" generated="2026-05-19T11:34:28.581263+00:00">
+  <ledger_header>
+    <ledger_id>FNB_SA_300K_ZAR_SYSTEM_20260519_113428</ledger_id>
+    <certificate_number>KORE-LEDGER-FNB-300K-20260519_113428</certificate_number>
+    <bank_name>FirstRand Bank Limited (trading as First National Bank)</bank_name>
+    <bank_code>FIRNZAJJXXX</bank_code>
+    <swift_code>FIRNZAJJ</swift_code>
+    <branch_code>250655</branch_code>
+    <branch_name>FNB Corporate Banking Centre</branch_name>
+    <branch_address>4 First Place, Bank City, Johannesburg, 2001, South Africa</branch_address>
+    <country_code>ZA</country_code>
+    <regulatory_authority>South African Reserve Bank (SARB)</regulatory_authority>
+    <vault_id>FNB-ZAR-VAULT-TREASURY-627921</vault_id>
+  </ledger_header>
+  <ledger_details>
+    <principal_amount>300000.0</principal_amount>
+    <currency>ZAR</currency>
+    <ledger_type>SA_COMMERCIAL_DEPOSIT_LEDGER</ledger_type>
+    <deposit_class>FNB_SYSTEM_LEDGER_DEPOSIT</deposit_class>
+    <purpose>FNB_LEDGER_DEPOSIT_READY</purpose>
+    <maturity_period>ON_DEMAND</maturity_period>
+    <ledger_status>ACTIVE_VERIFIED</ledger_status>
+    <deposit_readiness>READY_FOR_FNB_LEDGER_DEPOSIT</deposit_readiness>
+    <collateral_ready>True</collateral_ready>
+    <risk_rating>LOW_VALUE_OPERATIONAL</risk_rating>
+  </ledger_details>
+  <account_information>
+    <account_holder>Kore Collective Pty Ltd</account_holder>
+    <account_holder_registration>2020/118214/07</account_holder_registration>
+    <account_number>62792142095</account_number>
+    <account_type>SOVEREIGN_TREASURY</account_type>
+    <account_status>ACTIVE_VERIFIED</account_status>
+    <opening_date>2026-05-19T11:34:28.579278+00:00</opening_date>
+  </account_information>
+  <ledger_entries>
+    <item_0>
+      <entry_id>FNB_SA_300K_ZAR_SYSTEM_20260519_113428_OPEN</entry_id>
+      <timestamp>2026-05-19T11:34:28.579278+00:00</timestamp>
+      <description>System ledger opening - FNB ledger deposit slot</description>
+      <debit_amount>0.0</debit_amount>
+      <credit_amount>300000.0</credit_amount>
+      <balance>300000.0</balance>
+      <reference>LEDGER-DEPOSIT-FNB-300K-20260519_113428</reference>
+    </item_0>
+  </ledger_entries>
+  <verification_trail>
+    <item_0>
+      <step>1</step>
+      <description>Amount verification (R300,000.00 ZAR)</description>
+      <status>VERIFIED</status>
+      <timestamp>2026-05-19T11:34:28.579278+00:00</timestamp>
+    </item_0>
+    <item_1>
+      <step>2</step>
+      <description>FNB treasury account routing validation</description>
+      <status>VERIFIED</status>
+      <timestamp>2026-05-19T11:34:28.579278+00:00</timestamp>
+    </item_1>
+    <item_2>
+      <step>3</step>
+      <description>SARB / FICA compliance pre-check</description>
+      <status>VERIFIED</status>
+      <timestamp>2026-05-19T11:34:28.579278+00:00</timestamp>
+    </item_2>
+    <item_3>
+      <step>4</step>
+      <description>Ledger deposit certificate binding</description>
+      <status>VERIFIED</status>
+      <timestamp>2026-05-19T11:34:28.579278+00:00</timestamp>
+    </item_3>
+  </verification_trail>
+  <ledger_metadata>
+    <creation_timestamp>2026-05-19T11:34:28.579278+00:00</creation_timestamp>
+    <ledger_version>FNB_SA_SYSTEM_LEDGER_300K_V1</ledger_version>
+    <system_reference>FNB_SYS_LEDGER_20260519_113428</system_reference>
+    <processing_node>FNB Core Banking - KoreNet Sovereign Stack</processing_node>
+    <time_zone>SAST (UTC+2)</time_zone>
+  </ledger_metadata>
+  <verification>
+    <verification_hash>1F3F90BD710ADB9AC1864E0ED08BC215</verification_hash>
+    <verification_algorithm>HMAC_SHA256</verification_algorithm>
+    <verification_key_id>FNB_LEDGER_KEY_a8527cb70893a194</verification_key_id>
+    <verification_timestamp>2026-05-19T11:34:28.579278+00:00</verification_timestamp>
+    <verification_status>VERIFIED_AUTHENTIC</verification_status>
+  </verification>
+  <digital_signature>
+    <signature_hash>E9C037A271720BCE52F9623EF1D77150</signature_hash>
+    <signature_algorithm>SHA256</signature_algorithm>
+    <signature_version>FNB_SA_LEDGER_DEPOSIT_V1.0</signature_version>
+    <signature_timestamp>2026-05-19T11:34:28.579525+00:00</signature_timestamp>
+  </digital_signature>
+  <ledger_summary>
+    <total_amount>R 300,000.00</total_amount>
+    <amount_numeric>300000.0</amount_numeric>
+    <currency>ZAR</currency>
+    <bank>First National Bank</bank>
+    <account_holder>Kore Collective Pty Ltd</account_holder>
+    <status>VERIFIED_READY_FOR_FNB_LEDGER_DEPOSIT</status>
+    <collateral_ready>True</collateral_ready>
+  </ledger_summary>
+</FNBSouthAfrica300KZARSystemLedger>

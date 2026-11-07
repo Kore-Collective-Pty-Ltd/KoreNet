@@ -15,18 +15,16 @@ on:
       - '.github/workflows/omegaomega-korenet-portal.yml'
   workflow_dispatch:
 
-# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
-# run of this workflow on the same ref. Started runs are never cancelled, and
-# dispatch/schedule runs get a unique group so requested runs are never dropped.
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   build-and-test:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -48,6 +46,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -71,6 +74,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Azure Login
         uses: azure/login@v2
         with:

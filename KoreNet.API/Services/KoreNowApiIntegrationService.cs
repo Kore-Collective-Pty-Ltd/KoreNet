@@ -276,7 +276,7 @@ namespace KoreNet.API.Services
 
                             "Visa/Mastercard gateway",
 
-                            "Visa/Mastercard gateway",
+                            "Visa/Mastercard gateway", 
 
                             "ACH/FedNow rails",
 
@@ -455,3 +455,4 @@ namespace KoreNet.API.Services
     }
 
 }
+

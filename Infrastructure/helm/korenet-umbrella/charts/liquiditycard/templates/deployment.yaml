@@ -77,21 +77,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: ConnectionStrings__KoreNetDb
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: sql-connection-string
-          - name: KORENET_SQL_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: sql-connection-string
-          - name: ConnectionStrings__LedgerFinalityDb
+          - name: ConnectionStrings__PostgresConnection
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
                 key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: ConnectionStrings__LedgerFinalityDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: ledger-finality-db-connection
                 optional: true
           - name: ENCRYPTION_KEY
             valueFrom:

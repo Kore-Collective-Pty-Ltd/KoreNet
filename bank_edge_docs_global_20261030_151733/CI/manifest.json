@@ -1,0 +1,34 @@
+{
+  "country": "CI",
+  "total_in_index": 40,
+  "generated": 5,
+  "banks": {
+    "BCAOCIAB": {
+      "bank_name": "Banque Centrale Des Etats De L'Afrique De L'Ouest",
+      "swift": "BCAOCIAB",
+      "accounts": 3
+    },
+    "AFGICIAB": {
+      "bank_name": "Afg Bank Cote D'Ivoire",
+      "swift": "AFGICIAB",
+      "accounts": 3
+    },
+    "AFDBCIAB": {
+      "bank_name": "African Development Bank",
+      "swift": "AFDBCIAB",
+      "accounts": 3
+    },
+    "OMFNCIAB": {
+      "bank_name": "Afriland First Bank Ci",
+      "swift": "OMFNCIAB",
+      "accounts": 3
+    },
+    "SOACCIAB": {
+      "bank_name": "Alios Finance (Safca)",
+      "swift": "SOACCIAB",
+      "accounts": 3
+    }
+  },
+  "zip": "CI_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

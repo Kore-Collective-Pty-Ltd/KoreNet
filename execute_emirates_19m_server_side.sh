@@ -116,3 +116,4 @@ echo "========================================================================"
 
 # Cleanup
 rm -f /tmp/emirates_payment_exec.py /tmp/execute_payment.sh
+

@@ -17,10 +17,11 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.3" />
     <PackageReference Include="OpenTelemetry.Api" Version="1.15.3" />
     <PackageReference Include="Azure.Identity" Version="1.*" />
+    <PackageReference Include="Nethereum.Web3" Version="4.26.0" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
-    <PackageReference Include="Dapper" Version="2.*" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
 </Project>

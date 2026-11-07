@@ -1,7 +1,6 @@
 using KoreNet.API.Utilities;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
-using Fabric.Data.Gates;
 using global::Common.Fabric.Audit;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -12,6 +11,7 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -51,7 +51,6 @@ namespace KoreNet.API.Services
 
         public async Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey)
         {
-            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_create_bank_transfer");
             if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128
                 || string.IsNullOrWhiteSpace(transfer.InitiatedBy))
                 throw new ArgumentException("A caller-bound idempotency key is required");
@@ -65,8 +64,7 @@ namespace KoreNet.API.Services
                 transfer.MovementStatus = "PENDING";
                 _context.TreasuryTransfers.Add(transfer);
                 try { await _context.SaveChangesAsync(); }
-                catch (DbUpdateException error) when (
-                    error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+                catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
                 {
                     _context.Entry(transfer).State = EntityState.Detached;
                     existing = await _context.TreasuryTransfers.AsNoTracking().SingleOrDefaultAsync(row => row.TransferId == transfer.TransferId);
@@ -162,7 +160,6 @@ namespace KoreNet.API.Services
         public async Task<TreasuryTransfer> RecordBankDispatchAsync(string transferId, string uetr,
             string? providerReference, string provider, string rail, CancellationToken ct = default)
         {
-            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_record_bank_dispatch", ct);
             if (string.IsNullOrWhiteSpace(uetr))
                 throw new ArgumentException("Bank acknowledgement UETR is required", nameof(uetr));
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
@@ -211,7 +208,6 @@ namespace KoreNet.API.Services
 
         public async Task<TreasuryTransfer> MarkDispatchUnknownAsync(string transferId, CancellationToken ct = default)
         {
-            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_mark_dispatch_unknown", ct);
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
             await _context.Entry(transfer).ReloadAsync(ct);
@@ -360,87 +356,6 @@ namespace KoreNet.API.Services
 
             return transfer;
         }
-
-        public async Task RecordPostingAcceptanceAsync(
-            string transferId, string? koreId, string? uetr,
-            string? nodeId, string? acceptanceReference, string? upstreamDigest,
-            string? bankId = null, CancellationToken ct = default)
-        {
-            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
-                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
-            _context.KoreIdAnchors.Add(new Fabric.Data.Entities.KoreIdAnchorEntity
-            {
-                Id = Guid.NewGuid(),
-                KoreId = (koreId ?? transfer.TransferId).Length > 34 ? (koreId ?? transfer.TransferId)[..34] : (koreId ?? transfer.TransferId),
-                Uetr = string.IsNullOrWhiteSpace(uetr) ? transfer.Uetr : uetr,
-                SettlementReference = transferId,
-                AnchorType = "ACK_POSTING_ACCEPTED",
-                AnchorStatus = "ACTIVE",
-                Amount = transfer.Amount,
-                Currency = transfer.Currency,
-                SourceSystem = "RTN_EVIDENCE",
-                SourceTransactionId = transferId,
-                Metadata = JsonSerializer.Serialize(new
-                {
-                    nodeId,
-                    bankId,
-                    acceptanceReference,
-                    upstreamDigest,
-                    acceptedAt = DateTime.UtcNow
-                }),
-                CreatedAt = DateTime.UtcNow
-            });
-            await _context.SaveChangesAsync(ct);
-
-            await _auditTrail.LogAsync("PostingAcceptanceAck", new
-            {
-                transferId,
-                uetr = uetr ?? transfer.Uetr,
-                nodeId,
-                bankId,
-                acceptanceReference,
-                upstreamDigest
-            });
-        }
-
-        public async Task RecordBeneficiaryCreditAsync(
-            string transferId, string? koreId, string? uetr,
-            string? bankReference, string? upstreamDigest,
-            CancellationToken ct = default)
-        {
-            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
-                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
-            _context.KoreIdAnchors.Add(new Fabric.Data.Entities.KoreIdAnchorEntity
-            {
-                Id = Guid.NewGuid(),
-                KoreId = (koreId ?? transfer.TransferId).Length > 34 ? (koreId ?? transfer.TransferId)[..34] : (koreId ?? transfer.TransferId),
-                Uetr = string.IsNullOrWhiteSpace(uetr) ? transfer.Uetr : uetr,
-                SettlementReference = transferId,
-                AnchorType = "ACK_BENEFICIARY_CREDITED",
-                AnchorStatus = "ACTIVE",
-                Amount = transfer.Amount,
-                Currency = transfer.Currency,
-                SourceSystem = "RTN_EVIDENCE",
-                SourceTransactionId = transferId,
-                Metadata = JsonSerializer.Serialize(new
-                {
-                    bankReference,
-                    upstreamDigest,
-                    creditedAt = DateTime.UtcNow
-                }),
-                CreatedAt = DateTime.UtcNow
-            });
-            await _context.SaveChangesAsync(ct);
-
-            await _auditTrail.LogAsync("BeneficiaryCreditAck", new
-            {
-                transferId,
-                uetr = uetr ?? transfer.Uetr,
-                bankReference,
-                upstreamDigest
-            });
-        }
     }
 }
+

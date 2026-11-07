@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-SSB1-20260118_181656-290F2838",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "SSB1",
+    "name": "1ST SOURCE BANK",
+    "swift": "SRCEUS31",
+    "region": "AMERICAS_NORTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "1ST SOURCE BANK Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "1ST SOURCE BANK Treasury",
+    "compliance": "1ST SOURCE BANK Compliance",
+    "operations": "1ST SOURCE BANK Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 6,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 6,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 12,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 18,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 24,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 30,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 36,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC",
+    "FED",
+    "FDIC"
+  ],
+  "lick_signature": "LICK-77DE8983F2CD980D2CC665662574FF8D",
+  "confirmation_hash": "6b44302ae67f05e2bc650df58b0e4b2425db39849f20d7e87ed90b5934edfa25"
+}

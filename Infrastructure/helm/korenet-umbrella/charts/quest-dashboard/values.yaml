@@ -1,0 +1,94 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/quest-dashboard
+  pullPolicy: Always
+  tag: "3.0.0"
+imagePullSecrets: []
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+service:
+  type: ClusterIP
+  port: 8080
+  http:
+    port: 8080
+    targetPort: 8080
+korenetApiUrl: "http://korenet-akskoreneet-korenet-api.korenet:8080"
+env: []
+resources:
+  limits:
+    cpu: 250m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi
+nodeSelector: {}
+tolerations: []
+affinity: {}
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 20
+  periodSeconds: 30
+  failureThreshold: 3
+  timeoutSeconds: 5
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 15
+  failureThreshold: 3
+  timeoutSeconds: 5
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  failureThreshold: 12
+  timeoutSeconds: 5
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  tls:
+    - hosts:
+        - quest.korenet.cloud
+  hosts:
+    - host: quest.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+metrics:
+  enabled: false
+  path: /metrics
+  port: 9090
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 80

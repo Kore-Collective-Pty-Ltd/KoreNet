@@ -1,4 +1,4 @@
-{{- if and .Values.node.enabled .Values.federation.enabled }}
+{{- if .Values.federation.enabled }}
 apiVersion: batch/v1
 kind: Job
 metadata:

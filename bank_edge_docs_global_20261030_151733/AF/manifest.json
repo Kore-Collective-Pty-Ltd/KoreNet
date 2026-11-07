@@ -1,0 +1,34 @@
+{
+  "country": "AF",
+  "total_in_index": 14,
+  "generated": 5,
+  "banks": {
+    "AFIBAFKA": {
+      "bank_name": "Afghanistan International Bank",
+      "swift": "AFIBAFKA",
+      "accounts": 3
+    },
+    "NBPAAFKA": {
+      "bank_name": "National Bank Of Pakistan Kabul Branch- Pakistan",
+      "swift": "NBPAAFKA",
+      "accounts": 3
+    },
+    "AFGUAFKA": {
+      "bank_name": "Afghan United Bank",
+      "swift": "AFGUAFKA",
+      "accounts": 3
+    },
+    "AFABAFK1": {
+      "bank_name": "Arian Bank",
+      "swift": "AFABAFK1",
+      "accounts": 3
+    },
+    "AZBAAFKA": {
+      "bank_name": "Azizi Bank",
+      "swift": "AZBAAFKA",
+      "accounts": 3
+    }
+  },
+  "zip": "AF_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

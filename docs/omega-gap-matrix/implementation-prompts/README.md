@@ -1,6 +1,6 @@
 # Implementation prompts
 
-_Generated 2026-10-20T09:55:41Z._
+_Generated 2026-09-13T02:35:05Z._
 
 One repository-specific implementation prompt per open P0, P1 and P2 gap (48 prompts). Each is scoped to this codebase — no generic instructions.
 
@@ -44,8 +44,8 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (48 pro
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | 6 | ENGINEERING | [G-P1-015.md](implementation-prompts/G-P1-015.md) |
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | P1 | 0 | HUMAN | [G-P1-016.md](implementation-prompts/G-P1-016.md) |
 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | P1 | 1 | OPERATOR | [G-P1-017.md](implementation-prompts/G-P1-017.md) |
-| G-P2-001 — 16 families have no owning component directory | P2 | 3 | ENGINEERING | [G-P2-001.md](implementation-prompts/G-P2-001.md) |
-| G-P2-002 — Four components carry a build manifest with no source (was 52; the rest was packaging) | P2 | 3 | ENGINEERING | [G-P2-002.md](implementation-prompts/G-P2-002.md) |
+| G-P2-001 — 17 families have no owning component directory | P2 | 3 | ENGINEERING | [G-P2-001.md](implementation-prompts/G-P2-001.md) |
+| G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging) | P2 | 3 | ENGINEERING | [G-P2-002.md](implementation-prompts/G-P2-002.md) |
 | G-P2-003 — Only 94 of 730 components carry a README | P2 | 4 | ENGINEERING | [G-P2-003.md](implementation-prompts/G-P2-003.md) |
 | G-P2-004 — GodMode bypass counting still inflates completion in 70 orchestrators | P2 | 5 | ENGINEERING | [G-P2-004.md](implementation-prompts/G-P2-004.md) |
 | G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | P2 | 5 | ENGINEERING | [G-P2-005.md](implementation-prompts/G-P2-005.md) |

@@ -163,14 +163,7 @@ public class StandardBankIso20022Controller : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
-    {
-        success = true,
-        service = "StandardBankIso20022",
-        channel = "STANDARD_BANK_H2H",
-        bic = "SBZAZAJJ",
-        tier = "SOVEREIGN_OMEGA_ULTRA",
-    });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "StandardBankIso20022");
 
     private bool ValidateInboundWebhook()
     {

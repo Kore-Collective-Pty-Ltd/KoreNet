@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/dex-dashboard
-  tag: "77.7.7-lick"
+  tag: "77.7.7"
   pullPolicy: Always
 
 service:

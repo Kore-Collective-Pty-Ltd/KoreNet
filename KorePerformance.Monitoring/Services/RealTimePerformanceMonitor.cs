@@ -56,12 +56,12 @@ namespace KorePerformance.Monitoring.Services
             _transactionLatencyHistogram = metricFactory.CreateHistogram(
                 "kore_transaction_latency_ms", 
                 "Transaction processing latency in milliseconds",
-                new[] { 10, 25, 50, 75, 100, 150, 200, 300, 500, 1000, 2000, 5000 });
+                new[] { 10.0, 25, 50, 75, 100, 150, 200, 300, 500, 1000, 2000, 5000 }).Unlabelled;
             
             _complianceProcessingHistogram = metricFactory.CreateHistogram(
                 "kore_compliance_processing_ms", 
                 "Compliance check processing time in milliseconds",
-                new[] { 5, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200 });
+                new[] { 5.0, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200 }).Unlabelled;
             
             _currentTPSGauge = metricFactory.CreateGauge(
                 "kore_current_tps", 

@@ -217,14 +217,7 @@ public sealed class eSIMController : ControllerBase
     /// <summary>eSIM module health check.</summary>
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
-    {
-        status = "healthy",
-        module = "eSIM",
-        version = "2.0.0",
-        endpoints = new[] { "profiles", "connectivity", "auth", "satellite", "fleet", "passport", "ar" },
-        timestamp = DateTime.UtcNow
-    });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "eSIM");
 
     /// <summary>
     /// SANDBOX-ONLY self-service demo: issues a test eSIM end-to-end
@@ -412,3 +405,4 @@ public record InitiateCallRequest([Required] string InitiatorEID, [Required] str
 public record StartArSessionRequest([Required] string AgentSlug, [Required] string VideoStreamId, ArDeviceType DeviceType);
 public record AddOverlayRequest([Required] string OverlayType, [Required] Dictionary<string, string> Fields, GeoLocation? AnchorLocation);
 public record SandboxProvisionRequest(string? Eid, string? ActivationCode, string? KoreID);
+
