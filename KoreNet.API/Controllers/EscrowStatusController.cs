@@ -18,72 +18,13 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<EscrowStatusController> _logger;
         private readonly KoreNetDbContext _dbContext;
-        private readonly IConfiguration _configuration;
 
         public EscrowStatusController(
             ILogger<EscrowStatusController> logger,
-            KoreNetDbContext dbContext,
-            IConfiguration configuration)
+            KoreNetDbContext dbContext)
         {
             _logger = logger;
             _dbContext = dbContext;
-            _configuration = configuration;
-        }
-
-        /// <summary>
-        /// Queue of escrow settlements awaiting dual sign-off, with the caller's
-        /// roster-designated sign-off role so the UI can offer the correct leg.
-        /// </summary>
-        [HttpGet("settlement/signoff-queue")]
-        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
-        public async Task<IActionResult> GetSignOffQueue(
-            [FromQuery] int limit = 500,
-            CancellationToken ct = default)
-        {
-            try
-            {
-                if (limit > 1000) limit = 1000;
-                if (limit < 1) limit = 500;
-
-                var entities = await _dbContext.EscrowSettlements
-                    .AsNoTracking()
-                    .Where(e => e.FinalStatus == "INITIATED_AWAITING_BANK_CONFIRMATION")
-                    .OrderBy(e => e.CreatedAt)
-                    .Take(limit)
-                    .ToListAsync(ct);
-
-                var callerEntry = KoreNet.API.Services.EscrowSignerRoster.ResolveSigner(
-                    _configuration, User, _logger);
-                var callerRole = KoreNet.API.Services.EscrowSignerRoster
-                    .MapRosterRoleToSignOffRole(callerEntry?.Role);
-
-                return Ok(new
-                {
-                    count = entities.Count,
-                    callerSignerId = callerEntry?.SignerId,
-                    callerRole,
-                    settlements = entities.Select(e => new
-                    {
-                        escrowId = e.EscrowId,
-                        purpose = e.Purpose,
-                        amount = e.Amount,
-                        currency = e.Currency,
-                        beneficiaryAccountName = e.BeneficiaryAccountName,
-                        beneficiaryBankName = e.BeneficiaryBankName,
-                        uetr = e.Uetr,
-                        initiatedAt = e.InitiatedAt,
-                        treasurySigned = !string.IsNullOrEmpty(e.TreasurySignature),
-                        treasurySignerName = e.TreasurySignerName,
-                        legalSigned = !string.IsNullOrEmpty(e.LegalSignature),
-                        legalSignerName = e.LegalSignerName
-                    })
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error querying escrow sign-off queue");
-                return StatusCode(500, new { error = "An error occurred while retrieving the sign-off queue", code = "QUEUE_ERROR" });
-            }
         }
         [HttpGet("settlement/status")]
         [AllowAnonymous]
@@ -206,14 +147,6 @@ namespace KoreNet.API.Controllers
         }
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new
-        {
-            service = "EscrowSettlement",
-            version = "7.7.7",
-            uptime = Environment.TickCount64 / 1000,
-            requests = 0,
-            errors = 0,
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "EscrowSettlement");
     }
 }

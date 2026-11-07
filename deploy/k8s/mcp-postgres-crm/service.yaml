@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-postgres-crm
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-postgres-crm
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
+  selector:
+    app: mcp-postgres-crm
+  type: ClusterIP
+  ports:
+    - name: health
+      port: 8080
+      targetPort: health
+      protocol: TCP

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+<FIToFICstmrCdtTrf>
+<GrpHdr>
+<MsgId>PACS008-20260305-CED5C899</MsgId>
+<CreDtTm>2026-03-05T00:07:41.671428+00:00</CreDtTm>
+<NbOfTxs>1</NbOfTxs>
+<SttlmInf>
+<SttlmMtd>INDA</SttlmMtd>
+</SttlmInf>
+<InstgAgt>
+<FinInstnId>
+<BICFI>SARBZAJJ</BICFI>
+</FinInstnId>
+</InstgAgt>
+<InstdAgt>
+<FinInstnId>
+<BICFI>CABLZAJJ</BICFI>
+</FinInstnId>
+</InstdAgt>
+</GrpHdr>
+<CdtTrfTxInf>
+<PmtId>
+<InstrId>INSTR-SARB-RTGS-CAPITEC-RTGS-300K-ZAR-CVISSER-14F48F25</InstrId>
+<EndToEndId>KORE-TXN-05032641/CC9F-B44A</EndToEndId>
+<UETR>ced5c89975f94bca97a4bacb76833d40</UETR>
+<TxId>PAY-20260305-415FFC</TxId>
+</PmtId>
+<PmtTpInf>
+<InstrPrty>HIGH</InstrPrty>
+<SvcLvl>
+<Cd>URGP</Cd>
+</SvcLvl>
+<LclInstrm>
+<Prtry>SAMOS_RTGS_VIA_SARB_RTGS_SETTLEMENT_TO_CAPITEC_RTGS_SETTLEMENT</Prtry>
+</LclInstrm>
+<CtgyPurp>
+<Cd>CASH</Cd>
+</CtgyPurp>
+</PmtTpInf>
+<IntrBkSttlmAmt Ccy="ZAR">300000.00</IntrBkSttlmAmt>
+<IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+<SttlmTmIndctn>
+<DbtDtTm>2026-03-05T00:07:41.671428+00:00</DbtDtTm>
+</SttlmTmIndctn>
+<ChrgBr>DEBT</ChrgBr>
+<Dbtr>
+<Nm>KORE COLLECTIVE PTY LTD - TREASURY</Nm>
+<PstlAdr>
+<Ctry>ZA</Ctry>
+<AdrLine>370 Church Street, Pretoria, Gauteng, 0002, South Africa</AdrLine>
+</PstlAdr>
+</Dbtr>
+<DbtrAcct>
+<Id>
+<Othr>
+<Id>SARB-TREAS-001</Id>
+</Othr>
+</Id>
+</DbtrAcct>
+<DbtrAgt>
+<FinInstnId>
+<BICFI>SARBZAJJ</BICFI>
+<Nm>SOUTH AFRICAN RESERVE BANK</Nm>
+</FinInstnId>
+</DbtrAgt>
+<IntrmyAgt1>
+<FinInstnId>
+<BICFI>SARBZAJJ</BICFI>
+<Nm>SOUTH AFRICAN RESERVE BANK</Nm>
+</FinInstnId>
+</IntrmyAgt1>
+<IntrmyAgt1Acct>
+<Id>
+<Othr>
+<Id>SARB-RTGS-SETTLE-001</Id>
+</Othr>
+</Id>
+</IntrmyAgt1Acct>
+<IntrmyAgt2>
+<FinInstnId>
+<BICFI>CABLZAJJ</BICFI>
+<Nm>CAPITEC BANK LIMITED</Nm>
+</FinInstnId>
+</IntrmyAgt2>
+<IntrmyAgt2Acct>
+<Id>
+<Othr>
+<Id>CAPITEC-RTGS-SETTLE-001</Id>
+</Othr>
+</Id>
+</IntrmyAgt2Acct>
+<CdtrAgt>
+<FinInstnId>
+<BICFI>CABLZAJJ</BICFI>
+<Nm>Capitec Bank Limited</Nm>
+</FinInstnId>
+</CdtrAgt>
+<Cdtr>
+<Nm>Chris Visser</Nm>
+<PstlAdr>
+<Ctry>ZA</Ctry>
+<AdrLine>1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa</AdrLine>
+</PstlAdr>
+</Cdtr>
+<CdtrAcct>
+<Id>
+<Othr>
+<Id>2409754836</Id>
+</Othr>
+</Id>
+</CdtrAcct>
+<RmtInf>
+<Ustrd>300K ZAR T+0 Settlement to Chris Visser via SARB RTGS Settlement and Capitec RTGS Settlement</Ustrd>
+</RmtInf>
+</CdtTrfTxInf>
+</FIToFICstmrCdtTrf>
+</Document>

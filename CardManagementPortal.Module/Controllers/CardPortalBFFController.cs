@@ -1561,14 +1561,14 @@ public class CardPortalBFFController : ControllerBase
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var requestBody = new
             {
-                email = userEmail,
-                vaultName = request.VaultName,
+                name = request.VaultName,
+                owner_bic = userEmail,
                 currency = request.Currency ?? "USD",
-                vaultType = request.VaultType ?? "personal"
+                initial_balance = 0.0
             };
 
             var response = await apiClient.PostAsync(
-                "/api/vaults",
+                "/api/v1/vault-manager/create",
                 new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
             );
 
@@ -1971,14 +1971,12 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var userEmail = GetEmailFromClaims();
-
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var response = await koreNetClient.GetAsync($"/vault/get-vaults?email={userEmail}");
+            var response = await koreNetClient.GetAsync("/api/v1/vault-manager/list");
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogError($"Quantum API error: {response.StatusCode}");
+                _logger.LogError($"Vault manager API error: {response.StatusCode}");
 
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
@@ -1994,13 +1992,61 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var content = await response.Content.ReadAsStringAsync();
-            return Content(content, "application/json");
+            return Ok(NormalizeVaultList(content));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching user vaults");
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
+    }
+
+    private static string? VaultString(JsonElement v, params string[] names)
+    {
+        foreach (var name in names)
+            if (v.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String)
+                return p.GetString();
+        return null;
+    }
+
+    private static double VaultNumber(JsonElement v, params string[] names)
+    {
+        foreach (var name in names)
+            if (v.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Number
+                && p.TryGetDouble(out var d))
+                return d;
+        return 0;
+    }
+
+    // The vault-manager API returns snake_case under a { vaults: [...] } envelope;
+    // the vaults page renders a bare array of camelCase vault objects.
+    private static object[] NormalizeVaultList(string content)
+    {
+        using var doc = JsonDocument.Parse(content);
+        var root = doc.RootElement;
+        JsonElement items = root;
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            if (!root.TryGetProperty("vaults", out items) &&
+                !root.TryGetProperty("items", out items))
+            {
+                items = root;
+            }
+        }
+        if (items.ValueKind != JsonValueKind.Array)
+        {
+            return Array.Empty<object>();
+        }
+        return items.EnumerateArray().Select(v => (object)new
+        {
+            vaultId = VaultString(v, "vaultId", "vault_id", "id"),
+            vaultName = VaultString(v, "vaultName", "vault_name", "name"),
+            currency = VaultString(v, "currency") ?? "ZAR",
+            balance = VaultNumber(v, "balance"),
+            status = VaultString(v, "status") ?? "ACTIVE",
+            vaultType = VaultString(v, "vaultType", "vault_type"),
+            createdAt = VaultString(v, "createdAt", "created_at"),
+        }).ToArray();
     }
 
     /// <summary>

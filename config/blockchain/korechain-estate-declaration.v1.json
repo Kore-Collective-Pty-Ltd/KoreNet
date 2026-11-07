@@ -69,11 +69,11 @@
           "deployMode": "PREDEPLOYED_IN_GENESIS_ALLOC",
           "decimals": 6,
           "supply": {
-            "issuanceBaseUnits": "5000000000000000000000",
-            "intendedTotalTokens": 5000000000000000,
-            "confirmedSplit": "2Q LOCKED_SOVEREIGN_RESERVE + 0.5Q ECONOMY_FLOAT + 0.5Q AFRICA_ALLOCATION (CSRB) + 2Q BANK_VAULT_SEEDING_M1 - owner confirmed",
+            "issuanceBaseUnits": "2500000000000000000000",
+            "intendedTotalTokens": 2500000000000000,
+            "confirmedSplit": "2Q LOCKED_SOVEREIGN_RESERVE + 0.5Q ECONOMY_FLOAT - owner confirmed",
             "scheduleRef": "config/blockchain/kusdv2-supply-schedule.v1.json",
-            "note": "Burn-mint ratio 1:1 supply-neutral — contract-enforced (burnCreditBps=10000). RESOLVED per owner decision 2026-10-11: velocity-primary M1, burns recycle not deflate.",
+            "note": "Burn-mint ratio 0.5:1 policy PENDING: contract-enforced vs operational.",
             "replacesOnchain": {
               "totalSupplyBaseUnits": "2000001005019999000000",
               "lockedAtPrecompile0x7": "2000000000000000000000",
@@ -96,7 +96,7 @@
           "sourcePath": "KoreNet.Blockchain/contracts_v2/MonetaryLayerV2.sol",
           "decimals": null,
           "supply": null,
-          "note": "RESOLVED 2026-10-11: contract-enforced 1:1 supply-neutral mint-against-burn (burnCreditBps=10000 at genesis). Deflation available only via POLICY_ADMIN lowering the ratio, never above 1:1.",
+          "note": "PENDING_OWNER_DECISION: encode 0.5:1 mint-against-burn in contract (historical ran 1:1) or keep operational",
           "expectedRuntimeCodeSha256": "17caea70beb86f4bae4da82b31740d74a290814602b2b5c96f290ad978e2bae2"
         },
         {

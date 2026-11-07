@@ -1,0 +1,44 @@
+runbookId: RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001
+version: "1.0.0"
+status: ACTIVE
+title: QUEST Hyperledger Quantum Activation Intent Record
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001"
+summary: >
+  Records QUEST Hyperledger Quantum activation intent as a sealed evidence
+  artifact: loads and validates the spec, requires all diagnostics to PASS,
+  then writes an activation-intent record (RECORDED_INTENT, sovereign seal)
+  to the quest_hyperledger event/ledger stores and docs/reports. The record
+  is evidence of intent only — it arms nothing and moves no money. Live-fire
+  arming of any value-bearing path remains under its own governed runbook,
+  PNR preflight and approval envelope.
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  assertsBalance: false
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  createOnly: true
+parameterisation:
+  signedOverApprovalEnvelope: true
+  required:
+    execute: {type: boolean, description: "Must be true to write the activation-intent record"}
+  optional:
+    activatedBy: {type: string, default: "BENJII_SOVEREIGN_MASTER"}
+    specPath: {type: string, description: "Override for QUEST_HYPERLEDGER_SPEC_PATH"}
+execution:
+  executor: korenet-python
+  script: runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001.py
+  environment:
+    KORENET_RUNBOOK_ID: RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001
+evidence:
+  - source: "docs/reports/quest-hyperledger-activation-*.json"
+    description: "Sealed activation-intent record with diagnostics snapshot"
+  - source: "quest_hyperledger_events audit stream"
+    description: "activation_intent.recorded event with correlationId/causationId"
+audit:
+  eventBus: korenet-runbook-executions
+  events: [REJECTED, DRY_RUN, STEP_COMPLETED, COMPLETED, FAILED]

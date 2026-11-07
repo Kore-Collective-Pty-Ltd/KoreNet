@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "korehq.fullname" . }}
+  namespace: {{ if .Values.global }}{{ .Values.global.namespace | default "default" }}{{ else }}default{{ end }}
+  labels:
+    {{- include "korehq.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type | default "ClusterIP" }}
+  ports:
+    - name: http
+      port: {{ .Values.service.http.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "korehq.selectorLabels" . | nindent 4 }}

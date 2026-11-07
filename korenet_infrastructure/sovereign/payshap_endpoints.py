@@ -23,7 +23,7 @@ PAYSHAP_BANKS = [
     ("INV", "Investec", "IVESZAJJ"),
     ("DISC", "Discovery Bank", "DISCZAJJ"),
     ("TYMEBANK", "TymeBank", "CBZAZAJJ"),
-    ("BANKZERO", "Bank Zero", "BRZEZAJJ"),
+    ("BANKZERO", "Bank Zero", "ZERMZAJJ"),
     ("AFRICAN", "African Bank", "AFRCZAJJ"),
     ("BIDVEST", "Bidvest Bank", "BIDVZAJJ"),
     ("SASFIN", "Sasfin Bank", "SASFZAJJ"),

@@ -1,11 +1,11 @@
 using Common.Fabric;
 using Common.Fabric.Auth;
+using Fabric.Data;
 using Fabric.Data.Data;
 using KoreNet.API.Services.BankOnboarding;
 using KoreNet.API.Services.Sovereign;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,14 +24,10 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? throw new InvalidOperationException(
-        "FAIL-CLOSED: no database connection string configured (DATABASE_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING).");
-
-builder.Services.AddDbContext<FabricDbContext>(options => options.UseKoreDb(connectionString, builder.Configuration));
+// Bank onboarding persistence — all data access via the Fabric data layer (SQL Server).
+// Connection resolves via ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING and fails closed when absent.
+builder.Services.AddFabricData(builder.Configuration);
 
 // Onboarding uses IDistributedCache for idempotency keys; Redis when configured, in-memory
 // otherwise so a missing Redis endpoint cannot silently disable idempotency checks.

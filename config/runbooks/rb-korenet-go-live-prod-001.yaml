@@ -27,9 +27,3 @@ environment:
   auditTopic: korenet-infrastructure-errors
 
 scriptPath: Scripts/execute_korenet_go_live_prod_001.py
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

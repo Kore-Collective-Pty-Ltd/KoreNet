@@ -23,27 +23,6 @@
     "humanGateEmail": {
       "type": "string",
       "defaultValue": "bryan@korenet.cloud"
-    },
-    "webhookSignEndpoint": {
-      "type": "String",
-      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
-      "metadata": {
-        "description": "Shared webhook signing oracle endpoint"
-      }
-    },
-    "webhookSignFunctionKey": {
-      "type": "String",
-      "defaultValue": "",
-      "metadata": {
-        "description": "Function key for the signing oracle (wired via app setting)"
-      }
-    },
-    "webhookSignSecretName": {
-      "type": "String",
-      "defaultValue": "GENESIS_WEBHOOK_SECRET",
-      "metadata": {
-        "description": "Environment variable name on the signing function holding the HMAC secret"
-      }
     }
   },
   "triggers": {
@@ -75,39 +54,17 @@
         "schema": {
           "type": "object",
           "properties": {
-            "koreId": {
-              "type": "string"
-            },
-            "correlationId": {
-              "type": "string"
-            },
-            "currentTier": {
-              "type": "string"
-            },
-            "previousTier": {
-              "type": "string"
-            },
-            "escalationReason": {
-              "type": "string"
-            },
-            "sourceBank": {
-              "type": "string"
-            },
-            "amount": {
-              "type": "number"
-            },
-            "currency": {
-              "type": "string"
-            },
-            "slaDurationHours": {
-              "type": "number"
-            },
-            "requiresHumanGate": {
-              "type": "boolean"
-            },
-            "timestamp": {
-              "type": "string"
-            }
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "currentTier": { "type": "string" },
+            "previousTier": { "type": "string" },
+            "escalationReason": { "type": "string" },
+            "sourceBank": { "type": "string" },
+            "amount": { "type": "number" },
+            "currency": { "type": "string" },
+            "slaDurationHours": { "type": "number" },
+            "requiresHumanGate": { "type": "boolean" },
+            "timestamp": { "type": "string" }
           }
         }
       },
@@ -127,46 +84,15 @@
                 "uri": "@parameters('sentinelEnforceEndpoint')",
                 "headers": {
                   "Content-Type": "application/json",
-                  "x-lick-variant": "sovereign",
-                  "X-Webhook-Signature": "@{body('Sign_Request_Start_ACK_Timer')?['detail']?['signature']}"
-                },
-                "body": "@{string(outputs('Compose_Body_Start_ACK_Timer'))}"
-              },
-              "runAfter": {
-                "Sign_Request_Start_ACK_Timer": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Compose_Body_Start_ACK_Timer": {
-              "type": "Compose",
-              "inputs": {
-                "action": "START_ACK_TIMER",
-                "koreId": "@body('Parse_Escalation_Event')?['koreId']",
-                "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
-                "tier": "OBSERVATION",
-                "slaHours": 24
-              },
-              "runAfter": {}
-            },
-            "Sign_Request_Start_ACK_Timer": {
-              "type": "Http",
-              "inputs": {
-                "method": "POST",
-                "uri": "@parameters('webhookSignEndpoint')",
-                "headers": {
-                  "Content-Type": "application/json",
-                  "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                  "x-lick-variant": "sovereign"
                 },
                 "body": {
-                  "secretKey": "@parameters('webhookSignSecretName')",
-                  "payload": "@{string(outputs('Compose_Body_Start_ACK_Timer'))}"
+                  "action": "START_ACK_TIMER",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "tier": "OBSERVATION",
+                  "slaHours": 24
                 }
-              },
-              "runAfter": {
-                "Compose_Body_Start_ACK_Timer": [
-                  "Succeeded"
-                ]
               }
             }
           }
@@ -181,15 +107,16 @@
                 "uri": "@parameters('forensicPackEndpoint')",
                 "headers": {
                   "Content-Type": "application/json",
-                  "x-lick-variant": "sovereign",
-                  "X-Webhook-Signature": "@{body('Sign_Request_Generate_Technical_Inquiry_Pack')?['detail']?['signature']}"
+                  "x-lick-variant": "sovereign"
                 },
-                "body": "@{string(outputs('Compose_Body_Generate_Technical_Inquiry_Pack'))}"
-              },
-              "runAfter": {
-                "Sign_Request_Generate_Technical_Inquiry_Pack": [
-                  "Succeeded"
-                ]
+                "body": {
+                  "packType": "TECHNICAL_INQUIRY",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "tone": "neutral_technical",
+                  "slaHours": 48
+                }
               }
             },
             "Notify_Ops_Light": {
@@ -218,18 +145,9 @@
                           {
                             "type": "FactSet",
                             "facts": [
-                              {
-                                "title": "KoreID",
-                                "value": "@{body('Parse_Escalation_Event')?['koreId']}"
-                              },
-                              {
-                                "title": "Bank",
-                                "value": "@{body('Parse_Escalation_Event')?['sourceBank']}"
-                              },
-                              {
-                                "title": "Amount",
-                                "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}"
-                              }
+                              { "title": "KoreID", "value": "@{body('Parse_Escalation_Event')?['koreId']}" },
+                              { "title": "Bank", "value": "@{body('Parse_Escalation_Event')?['sourceBank']}" },
+                              { "title": "Amount", "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}" }
                             ]
                           }
                         ]
@@ -237,38 +155,6 @@
                     }
                   ]
                 }
-              }
-            },
-            "Compose_Body_Generate_Technical_Inquiry_Pack": {
-              "type": "Compose",
-              "inputs": {
-                "packType": "TECHNICAL_INQUIRY",
-                "koreId": "@body('Parse_Escalation_Event')?['koreId']",
-                "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
-                "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
-                "tone": "neutral_technical",
-                "slaHours": 48
-              },
-              "runAfter": {}
-            },
-            "Sign_Request_Generate_Technical_Inquiry_Pack": {
-              "type": "Http",
-              "inputs": {
-                "method": "POST",
-                "uri": "@parameters('webhookSignEndpoint')",
-                "headers": {
-                  "Content-Type": "application/json",
-                  "x-functions-key": "@parameters('webhookSignFunctionKey')"
-                },
-                "body": {
-                  "secretKey": "@parameters('webhookSignSecretName')",
-                  "payload": "@{string(outputs('Compose_Body_Generate_Technical_Inquiry_Pack'))}"
-                }
-              },
-              "runAfter": {
-                "Compose_Body_Generate_Technical_Inquiry_Pack": [
-                  "Succeeded"
-                ]
               }
             }
           }
@@ -283,47 +169,16 @@
                 "uri": "@parameters('forensicPackEndpoint')",
                 "headers": {
                   "Content-Type": "application/json",
-                  "x-lick-variant": "sovereign",
-                  "X-Webhook-Signature": "@{body('Sign_Request_Compile_Ops_Evidence_Pack')?['detail']?['signature']}"
-                },
-                "body": "@{string(outputs('Compose_Body_Compile_Ops_Evidence_Pack'))}"
-              },
-              "runAfter": {
-                "Sign_Request_Compile_Ops_Evidence_Pack": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Compose_Body_Compile_Ops_Evidence_Pack": {
-              "type": "Compose",
-              "inputs": {
-                "packType": "OPS_EVIDENCE",
-                "koreId": "@body('Parse_Escalation_Event')?['koreId']",
-                "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
-                "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
-                "requestBlockClassification": true,
-                "slaHours": 72
-              },
-              "runAfter": {}
-            },
-            "Sign_Request_Compile_Ops_Evidence_Pack": {
-              "type": "Http",
-              "inputs": {
-                "method": "POST",
-                "uri": "@parameters('webhookSignEndpoint')",
-                "headers": {
-                  "Content-Type": "application/json",
-                  "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                  "x-lick-variant": "sovereign"
                 },
                 "body": {
-                  "secretKey": "@parameters('webhookSignSecretName')",
-                  "payload": "@{string(outputs('Compose_Body_Compile_Ops_Evidence_Pack'))}"
+                  "packType": "OPS_EVIDENCE",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "requestBlockClassification": true,
+                  "slaHours": 72
                 }
-              },
-              "runAfter": {
-                "Compose_Body_Compile_Ops_Evidence_Pack": [
-                  "Succeeded"
-                ]
               }
             }
           }
@@ -338,48 +193,17 @@
                 "uri": "@parameters('forensicPackEndpoint')",
                 "headers": {
                   "Content-Type": "application/json",
-                  "x-lick-variant": "sovereign",
-                  "X-Webhook-Signature": "@{body('Sign_Request_Generate_Compliance_Notice')?['detail']?['signature']}"
-                },
-                "body": "@{string(outputs('Compose_Body_Generate_Compliance_Notice'))}"
-              },
-              "runAfter": {
-                "Sign_Request_Generate_Compliance_Notice": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Compose_Body_Generate_Compliance_Notice": {
-              "type": "Compose",
-              "inputs": {
-                "packType": "COMPLIANCE_NOTICE",
-                "koreId": "@body('Parse_Escalation_Event')?['koreId']",
-                "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
-                "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
-                "tone": "formal_record",
-                "logForAudit": true,
-                "slaHours": 120
-              },
-              "runAfter": {}
-            },
-            "Sign_Request_Generate_Compliance_Notice": {
-              "type": "Http",
-              "inputs": {
-                "method": "POST",
-                "uri": "@parameters('webhookSignEndpoint')",
-                "headers": {
-                  "Content-Type": "application/json",
-                  "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                  "x-lick-variant": "sovereign"
                 },
                 "body": {
-                  "secretKey": "@parameters('webhookSignSecretName')",
-                  "payload": "@{string(outputs('Compose_Body_Generate_Compliance_Notice'))}"
+                  "packType": "COMPLIANCE_NOTICE",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "tone": "formal_record",
+                  "logForAudit": true,
+                  "slaHours": 120
                 }
-              },
-              "runAfter": {
-                "Compose_Body_Generate_Compliance_Notice": [
-                  "Succeeded"
-                ]
               }
             }
           }
@@ -394,15 +218,16 @@
                 "uri": "@parameters('forensicPackEndpoint')",
                 "headers": {
                   "Content-Type": "application/json",
-                  "x-lick-variant": "sovereign",
-                  "X-Webhook-Signature": "@{body('Sign_Request_Generate_Executive_Brief')?['detail']?['signature']}"
+                  "x-lick-variant": "sovereign"
                 },
-                "body": "@{string(outputs('Compose_Body_Generate_Executive_Brief'))}"
-              },
-              "runAfter": {
-                "Sign_Request_Generate_Executive_Brief": [
-                  "Succeeded"
-                ]
+                "body": {
+                  "packType": "EXECUTIVE_BRIEF",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "tone": "executive_factual",
+                  "slaHours": 168
+                }
               }
             },
             "Notify_Executive_Channel": {
@@ -432,22 +257,10 @@
                           {
                             "type": "FactSet",
                             "facts": [
-                              {
-                                "title": "KoreID",
-                                "value": "@{body('Parse_Escalation_Event')?['koreId']}"
-                              },
-                              {
-                                "title": "Bank",
-                                "value": "@{body('Parse_Escalation_Event')?['sourceBank']}"
-                              },
-                              {
-                                "title": "Amount",
-                                "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}"
-                              },
-                              {
-                                "title": "SLA Duration",
-                                "value": "@{body('Parse_Escalation_Event')?['slaDurationHours']} hours"
-                              }
+                              { "title": "KoreID", "value": "@{body('Parse_Escalation_Event')?['koreId']}" },
+                              { "title": "Bank", "value": "@{body('Parse_Escalation_Event')?['sourceBank']}" },
+                              { "title": "Amount", "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}" },
+                              { "title": "SLA Duration", "value": "@{body('Parse_Escalation_Event')?['slaDurationHours']} hours" }
                             ]
                           }
                         ]
@@ -455,38 +268,6 @@
                     }
                   ]
                 }
-              }
-            },
-            "Compose_Body_Generate_Executive_Brief": {
-              "type": "Compose",
-              "inputs": {
-                "packType": "EXECUTIVE_BRIEF",
-                "koreId": "@body('Parse_Escalation_Event')?['koreId']",
-                "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
-                "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
-                "tone": "executive_factual",
-                "slaHours": 168
-              },
-              "runAfter": {}
-            },
-            "Sign_Request_Generate_Executive_Brief": {
-              "type": "Http",
-              "inputs": {
-                "method": "POST",
-                "uri": "@parameters('webhookSignEndpoint')",
-                "headers": {
-                  "Content-Type": "application/json",
-                  "x-functions-key": "@parameters('webhookSignFunctionKey')"
-                },
-                "body": {
-                  "secretKey": "@parameters('webhookSignSecretName')",
-                  "payload": "@{string(outputs('Compose_Body_Generate_Executive_Brief'))}"
-                }
-              },
-              "runAfter": {
-                "Compose_Body_Generate_Executive_Brief": [
-                  "Succeeded"
-                ]
               }
             }
           }
@@ -497,10 +278,7 @@
             "Check_Human_Gate": {
               "type": "If",
               "expression": {
-                "equals": [
-                  "@body('Parse_Escalation_Event')?['requiresHumanGate']",
-                  true
-                ]
+                "equals": ["@body('Parse_Escalation_Event')?['requiresHumanGate']", true]
               },
               "actions": {
                 "Send_Human_Gate_Approval_Request": {
@@ -530,30 +308,12 @@
                               {
                                 "type": "FactSet",
                                 "facts": [
-                                  {
-                                    "title": "Tier",
-                                    "value": "REGULATORY_READINESS"
-                                  },
-                                  {
-                                    "title": "KoreID",
-                                    "value": "@{body('Parse_Escalation_Event')?['koreId']}"
-                                  },
-                                  {
-                                    "title": "Bank",
-                                    "value": "@{body('Parse_Escalation_Event')?['sourceBank']}"
-                                  },
-                                  {
-                                    "title": "Amount",
-                                    "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}"
-                                  },
-                                  {
-                                    "title": "Required Actor",
-                                    "value": "bryan@korenet.cloud"
-                                  },
-                                  {
-                                    "title": "Action",
-                                    "value": "Approve regulatory pack submission"
-                                  }
+                                  { "title": "Tier", "value": "REGULATORY_READINESS" },
+                                  { "title": "KoreID", "value": "@{body('Parse_Escalation_Event')?['koreId']}" },
+                                  { "title": "Bank", "value": "@{body('Parse_Escalation_Event')?['sourceBank']}" },
+                                  { "title": "Amount", "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}" },
+                                  { "title": "Required Actor", "value": "bryan@korenet.cloud" },
+                                  { "title": "Action", "value": "Approve regulatory pack submission" }
                                 ]
                               }
                             ]
@@ -570,58 +330,20 @@
                     "uri": "@parameters('forensicPackEndpoint')",
                     "headers": {
                       "Content-Type": "application/json",
-                      "x-lick-variant": "sovereign",
-                      "X-Webhook-Signature": "@{body('Sign_Request_Assemble_Regulatory_Pack')?['detail']?['signature']}"
-                    },
-                    "body": "@{string(outputs('Compose_Body_Assemble_Regulatory_Pack'))}"
-                  },
-                  "runAfter": {
-                    "Sign_Request_Assemble_Regulatory_Pack": [
-                      "Succeeded"
-                    ]
-                  }
-                },
-                "Compose_Body_Assemble_Regulatory_Pack": {
-                  "type": "Compose",
-                  "inputs": {
-                    "packType": "REGULATORY_SUBMISSION",
-                    "koreId": "@body('Parse_Escalation_Event')?['koreId']",
-                    "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
-                    "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
-                    "freezeReplayActions": true,
-                    "awaitingHumanAck": true,
-                    "supportedRegulators": [
-                      "SARB",
-                      "FED",
-                      "ECB",
-                      "FCA",
-                      "BIS"
-                    ]
-                  },
-                  "runAfter": {
-                    "Send_Human_Gate_Approval_Request": [
-                      "Succeeded"
-                    ]
-                  }
-                },
-                "Sign_Request_Assemble_Regulatory_Pack": {
-                  "type": "Http",
-                  "inputs": {
-                    "method": "POST",
-                    "uri": "@parameters('webhookSignEndpoint')",
-                    "headers": {
-                      "Content-Type": "application/json",
-                      "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                      "x-lick-variant": "sovereign"
                     },
                     "body": {
-                      "secretKey": "@parameters('webhookSignSecretName')",
-                      "payload": "@{string(outputs('Compose_Body_Assemble_Regulatory_Pack'))}"
+                      "packType": "REGULATORY_SUBMISSION",
+                      "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                      "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                      "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                      "freezeReplayActions": true,
+                      "awaitingHumanAck": true,
+                      "supportedRegulators": ["SARB", "FED", "ECB", "FCA", "BIS"]
                     }
                   },
                   "runAfter": {
-                    "Compose_Body_Assemble_Regulatory_Pack": [
-                      "Succeeded"
-                    ]
+                    "Send_Human_Gate_Approval_Request": ["Succeeded"]
                   }
                 }
               },
@@ -653,9 +375,7 @@
         }
       },
       "runAfter": {
-        "Parse_Escalation_Event": [
-          "Succeeded"
-        ]
+        "Parse_Escalation_Event": ["Succeeded"]
       }
     }
   },

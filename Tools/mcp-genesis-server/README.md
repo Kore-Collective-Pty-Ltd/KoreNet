@@ -5,7 +5,8 @@ an append-only **SHA-256 hash chain** that anchors the provenance and integrity 
 fleet knowledge — memory roots, snapshots, decisions and arbitrary knowledge
 subjects. Any downstream tampering is detectable by re-walking the chain.
 
-Backed by **PostgreSQL**, authenticated with **Microsoft Entra Workload Identity**.
+Backed by **Azure SQL / SQL Server**, using the configured SQL connection or
+**Microsoft Entra Workload Identity**. PostgreSQL is not a runtime fallback.
 
 ## Governance posture (MACHINE LAW)
 
@@ -13,7 +14,7 @@ Backed by **PostgreSQL**, authenticated with **Microsoft Entra Workload Identity
   burning, bridging, or settlement. It anchors *truth about* state, never value.
 - **Immutable + append-only.** Anchors and snapshots are never updated or deleted;
   each anchor is its own audit record.
-- **Serialized appends.** Chain writes take a transaction advisory lock so block
+- **Serialized appends.** Chain writes take a transaction-scoped SQL application lock so block
   heights and `prev_hash` linkage are strictly ordered under concurrency.
 - **Fails closed** if the chain is not seeded, on invalid input, or unreachable DB.
 - **Event law**: every anchor/snapshot emits `correlationId` / `causationId` /
@@ -42,26 +43,45 @@ SQL genesis seed, so `genesis_verifyChain` can recompute and validate every bloc
 | `genesis_listAnchors` | READ | Browse anchors by type / subject |
 | `genesis_snapshot` | WRITE | Take a sovereign state snapshot pinned to the chain head (#94) |
 | `genesis_getProvenance` | READ | Full anchor trail for a subject (#95) |
-| `genesis_getRoot` | READ | Genesis root + current head + total anchors (#92) |
+| `genesis_getRoot` | READ | Evidence-chain root/head/count plus actual SQL server/database/schema; not EVM Genesis completeness (#92) |
 
 ## Configuration
 
 | Env | Default | Purpose |
 |---|---|---|
-| `GENESIS_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection string (else Workload Identity via `PGHOST/PGDATABASE/PGUSER`) |
-| `POSTGRES_AAD_SCOPE` | `https://ossrdbms-aad.database.windows.net/.default` | Entra token scope |
+| `GENESIS_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` / `SQL_CONNECTION_STRING` | — | SQL connection string precedence; supply through approved references, never print values |
+| `SQL_SERVER` / `SQL_DATABASE` | — | Explicit Azure SQL identity when using Workload Identity without a connection string |
+| `SQL_PORT` | `1433` | SQL Server port |
+| `GENESIS_STATEMENT_TIMEOUT_MS` | `15000` | SQL request timeout |
+| `GENESIS_POOL_MAX` | `5` | Maximum SQL pool connections |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out |
 | `GENESIS_EVENT_TOPIC` | — | Optional topic for anchor/snapshot events |
 | `GENESIS_SCHEMA` | `genesis_block` | Storage schema |
-| `GENESIS_CHAIN_LOCK_KEY` | `70707` | Advisory-lock key serializing appends |
+| `GENESIS_CHAIN_LOCK_KEY` | `70707` | SQL application-lock resource serializing appends |
 | `MCP_HTTP_ENABLED` | — | `true` for HTTP `/mcp`, else stdio |
 | `HEALTH_PORT` | `8080` | Health port |
 
 ## Provisioning
 
-```sh
-psql "$GENESIS_PG_CONNECTION_STRING" -f sql/schema.sql   # seeds block 0
-```
+Apply the T-SQL `sql/schema.sql` through the approved SQL migration process,
+using the explicit target server/database and authorized operator identity.
+Do not run a PostgreSQL migration or recreate an existing seeded chain.
+
+## Evidence-chain identity
+
+`genesis_getRoot` preserves `root`, `head` and `totalAnchors`, and additionally
+returns `chainScope: "evidence-anchor-hash-chain"`, `isEvmChainState: false`
+and `storage` with the actual SQL server, database and selected schema.
+The server obtains database identity from a read-only SQL query, not from a
+guessed connection-string label. Failed identity/count reads return errors;
+they never become a success-shaped empty store.
+
+An anchor height of zero means this selected evidence store has only its seed.
+It says nothing about EVM block zero, monetary deployments in blocks 1-5,
+reserve initialization or SQL migration completeness. Schemas such as
+`genesis_block` and `brain_genesis_block` are separate stores; do not silently
+combine them or repoint one because its count differs. Use chain-ID and
+block-zero-hash-bound RPC checks for actual monetary-chain verification.
 
 ## Build & run
 

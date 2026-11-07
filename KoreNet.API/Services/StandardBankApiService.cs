@@ -189,7 +189,6 @@ public class StandardBankApiService : IStandardBankApiService
         using var request = new HttpRequestMessage(HttpMethod.Post, authUrl);
         request.Headers.Add("x-api-key", apiKey);
         AddTopologyIdentity(request);
-        AddCloudflareAccessIdentity(request);
         request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["grant_type"] = "client_credentials",
@@ -236,7 +235,6 @@ public class StandardBankApiService : IStandardBankApiService
         request.Headers.Add("x-fapi-financial-id", "korenet-treasury");
         request.Headers.Add("X-Sovereign-Version", "7.7.7");
         AddTopologyIdentity(request);
-        AddCloudflareAccessIdentity(request);
         if (!string.IsNullOrWhiteSpace(apiKey))
         {
             request.Headers.Add("x-api-key", apiKey);
@@ -271,24 +269,6 @@ public class StandardBankApiService : IStandardBankApiService
         {
             request.Headers.TryAddWithoutValidation("X-KoreNet-Topology-Trust-Ref", trustReference);
         }
-    }
-
-    /// <summary>
-    /// Standard Bank fronts the H2H IdP and API with Cloudflare Access. When the bank issues a
-    /// service token, both headers must ride every request — a partial pair is worse than none,
-    /// so they are emitted only when both resolve.
-    /// </summary>
-    private void AddCloudflareAccessIdentity(HttpRequestMessage request)
-    {
-        var clientId = StandardBankApiCredentialResolver.ResolveCfAccessClientId(_configuration);
-        var clientSecret = StandardBankApiCredentialResolver.ResolveCfAccessClientSecret(_configuration);
-        if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
-        {
-            return;
-        }
-
-        request.Headers.TryAddWithoutValidation("CF-Access-Client-Id", clientId);
-        request.Headers.TryAddWithoutValidation("CF-Access-Client-Secret", clientSecret);
     }
 
     private string? ResolveRailSetting(StandardBankRail rail, string setting)

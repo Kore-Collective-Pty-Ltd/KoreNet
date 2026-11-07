@@ -21,13 +21,6 @@ env:
   IMAGE_TAG: ${{ github.sha }}
   AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
 
-# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
-# run of this workflow on the same ref. Started runs are never cancelled, and
-# dispatch/schedule runs get a unique group so requested runs are never dropped.
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   build-only:
     runs-on: ubuntu-latest
@@ -35,6 +28,10 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 2
 
       - name: Setup .NET

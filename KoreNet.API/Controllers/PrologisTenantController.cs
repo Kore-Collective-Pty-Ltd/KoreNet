@@ -34,14 +34,7 @@ public sealed class PrologisTenantController : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
-    {
-        success = true,
-        tenantId = "prologis",
-        service = "PrologisTenant",
-        status = "live",
-        timestampUtc = DateTime.UtcNow,
-    });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "PrologisTenant");
 
     [HttpGet("readiness")]
     [AllowAnonymous]

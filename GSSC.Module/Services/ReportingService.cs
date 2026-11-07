@@ -1,6 +1,6 @@
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,12 +9,12 @@ namespace GSSC.Module.Services;
 public sealed class ReportingService : IReportingService
 {
     private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ISRIComputationService _sri;
     private readonly IModeTransitionService _mode;
     private readonly ILogger<ReportingService> _logger;
 
-    public ReportingService(GSSCDbContext db, ISRIComputationService sri, IModeTransitionService mode, ILogger<ReportingService> logger)
+    public ReportingService(FabricDbContext db, ISRIComputationService sri, IModeTransitionService mode, ILogger<ReportingService> logger)
     {
         _db = db;
         _sri = sri;
@@ -33,27 +33,27 @@ public sealed class ReportingService : IReportingService
         var start = periodStart ?? DateTime.UtcNow.AddDays(-1);
         var end = periodEnd ?? DateTime.UtcNow;
 
-        var sriSnapshots = await _db.SystemicIndices
+        var sriSnapshots = await _db.GsscSystemicIndices
             .Where(i => i.ComputedAt >= start && i.ComputedAt <= end && !i.IsSimulation)
             .ToListAsync();
 
-        var decisions = await _db.SystemicDecisions
+        var decisions = await _db.GsscSystemicDecisions
             .Where(d => d.CreatedAt >= start && d.CreatedAt <= end && !d.IsSimulation)
             .ToListAsync();
 
-        var directives = await _db.SystemicDirectives
+        var directives = await _db.GsscSystemicDirectives
             .Where(d => d.IssuedAt >= start && d.IssuedAt <= end && !d.IsSimulation)
             .ToListAsync();
 
-        var incidents = await _db.SystemicIncidents
+        var incidents = await _db.GsscSystemicIncidents
             .Where(i => i.OpenedAt >= start && i.OpenedAt <= end && !i.IsSimulation)
             .ToListAsync();
 
-        var evidencePackets = await _db.SystemicEvidencePackets
+        var evidencePackets = await _db.GsscSystemicEvidencePackets
             .Where(p => p.GeneratedAt >= start && p.GeneratedAt <= end && !p.IsSimulation)
             .ToListAsync();
 
-        var modes = await _db.SystemicModes
+        var modes = await _db.GsscSystemicModes
             .Where(m => m.TransitionedAt >= start && m.TransitionedAt <= end && !m.IsSimulation)
             .ToListAsync();
 
@@ -67,7 +67,7 @@ public sealed class ReportingService : IReportingService
             Math.Round(avgSRI, 2),
             Math.Round(peakSRI, 2),
             dominantMode,
-            await _db.SystemicSignals.CountAsync(s => s.Timestamp >= start && s.Timestamp <= end && !s.IsSimulation),
+            await _db.GsscSystemicSignals.CountAsync(s => s.Timestamp >= start && s.Timestamp <= end && !s.IsSimulation),
             decisions.Count,
             directives.Count,
             incidents.Count,
@@ -106,7 +106,7 @@ public sealed class ReportingService : IReportingService
             preventedIncidents, unresolvedRisks, policyViolations,
             DateTime.UtcNow);
 
-        var record = new StabilityReportRecord
+        var record = new GsscStabilityReportRecord
         {
             Id = Guid.NewGuid(),
             ReportId = reportId,
@@ -115,7 +115,7 @@ public sealed class ReportingService : IReportingService
             PayloadJson = JsonSerializer.Serialize(report, _jsonOpts),
             GeneratedAt = report.GeneratedAt
         };
-        _db.StabilityReports.Add(record);
+        _db.GsscStabilityReports.Add(record);
         await _db.SaveChangesAsync();
 
         _logger.LogInformation("Generated {Type} stability report {ReportId}", reportType, reportId);
@@ -124,7 +124,7 @@ public sealed class ReportingService : IReportingService
 
     public async Task<List<StabilityReport>> GetReportHistoryAsync(int limit)
     {
-        var records = await _db.StabilityReports
+        var records = await _db.GsscStabilityReports
             .OrderByDescending(r => r.GeneratedAt)
             .Take(limit)
             .ToListAsync();
@@ -137,7 +137,7 @@ public sealed class ReportingService : IReportingService
     public async Task<string> SubscribeAsync(ReportSubscriptionRequest request)
     {
         var subscriptionId = $"GSSC-SUB-{Guid.NewGuid():N}"[..30];
-        _db.ReportSubscriptions.Add(new ReportSubscriptionRecord
+        _db.GsscReportSubscriptions.Add(new GsscReportSubscriptionRecord
         {
             Id = Guid.NewGuid(),
             SubscriptionId = subscriptionId,
@@ -157,7 +157,7 @@ public sealed class ReportingService : IReportingService
 
     public async Task UnsubscribeAsync(string subscriptionId)
     {
-        var sub = await _db.ReportSubscriptions
+        var sub = await _db.GsscReportSubscriptions
             .FirstOrDefaultAsync(s => s.SubscriptionId == subscriptionId && s.IsActive);
         if (sub is not null)
         {

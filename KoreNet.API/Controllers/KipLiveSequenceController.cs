@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers;
@@ -16,7 +18,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/kip")]
-[AllowAnonymous]
+[Authorize]
 public class KipLiveSequenceController : ControllerBase
 {
     public const string StandardBankBic = "SBZAZAJJ";
@@ -25,11 +27,19 @@ public class KipLiveSequenceController : ControllerBase
 
     private readonly IAuditTrail _auditTrail;
     private readonly ILogger<KipLiveSequenceController> _logger;
+    private readonly IKipPairingVerifier _pairingVerifier;
+    private readonly IConfiguration _configuration;
 
-    public KipLiveSequenceController(IAuditTrail auditTrail, ILogger<KipLiveSequenceController> logger)
+    public KipLiveSequenceController(
+        IAuditTrail auditTrail,
+        ILogger<KipLiveSequenceController> logger,
+        IKipPairingVerifier pairingVerifier,
+        IConfiguration configuration)
     {
         _auditTrail = auditTrail;
         _logger = logger;
+        _pairingVerifier = pairingVerifier;
+        _configuration = configuration;
     }
 
     [HttpPost("handshake")]
@@ -56,8 +66,11 @@ public class KipLiveSequenceController : ControllerBase
     public async Task<IActionResult> LiveSequence([FromBody] KipLivePhaseRequest? request, CancellationToken ct)
     {
         request = NormalizeRequest(request);
+        var missing = ValidateRequired(request);
+        if (missing is not null) return BadRequest(missing);
         var sequence = await KipLiveSequenceRunner.RunAsync(
-            _auditTrail, _logger, request, IsOverrideActive(), ct);
+            _auditTrail, _logger, request, IsOverrideActive(),
+            _pairingVerifier, AllowSkipEnv(), ct);
         return Ok(new
         {
             success = sequence.Success,
@@ -78,10 +91,33 @@ public class KipLiveSequenceController : ControllerBase
     private async Task<IActionResult> RunPhase(string phase, KipLivePhaseRequest? request, CancellationToken ct)
     {
         request = NormalizeRequest(request);
+        var missing = ValidateRequired(request);
+        if (missing is not null) return BadRequest(missing);
         var (result, _) = await KipLiveSequenceRunner.RunPhaseAsync(
-            phase, request, IsOverrideActive(), _auditTrail, _logger, ct);
+            phase, request, IsOverrideActive(), _auditTrail, _logger,
+            _pairingVerifier, AllowSkipEnv(), ct);
         return result;
     }
+
+    /// <summary>
+    /// A live-sequence run must name its corridor explicitly. The endpoint
+    /// previously defaulted every missing field to Standard Bank values, which
+    /// let an unqualified request mint a "successful" Standard Bank sequence.
+    /// </summary>
+    private static object? ValidateRequired(KipLivePhaseRequest request)
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(request.Bic) && string.IsNullOrWhiteSpace(request.SwiftCode))
+            missing.Add("bic/swiftCode");
+        if (string.IsNullOrWhiteSpace(request.VaultId))
+            missing.Add("vaultId");
+        return missing.Count == 0
+            ? null
+            : new { error = "required fields missing", missing };
+    }
+
+    private bool AllowSkipEnv() =>
+        string.Equals(_configuration["KipLive:AllowSkipHandshakeEnv"], "true", StringComparison.OrdinalIgnoreCase);
 
     private KipLivePhaseRequest NormalizeRequest(KipLivePhaseRequest? request)
     {
@@ -94,20 +130,29 @@ public class KipLiveSequenceController : ControllerBase
         request.CorrelationId = correlationId;
 
         var swift = (request.Bic ?? request.SwiftCode
-            ?? Request.Headers["X-Swift-Code"].FirstOrDefault()
-            ?? StandardBankBic).Trim().ToUpperInvariant();
-        request.Bic ??= swift;
-        request.SwiftCode ??= swift;
+            ?? Request.Headers["X-Swift-Code"].FirstOrDefault())?.Trim().ToUpperInvariant();
+        if (!string.IsNullOrWhiteSpace(swift))
+        {
+            request.Bic ??= swift;
+            request.SwiftCode ??= swift;
+        }
 
         request.VaultId ??= Request.Headers["X-Entity-Id"].FirstOrDefault()?.Trim();
-        if (string.IsNullOrWhiteSpace(request.VaultId))
-            request.VaultId = swift == StandardBankBic ? StandardBankVaultId : $"{swift}_CORRIDOR";
 
         request.KoreId ??= request.VaultId;
-        request.Uetr ??= $"UNITY-{correlationId}-{swift}";
-        var cidSuffix = correlationId.Length >= 8 ? correlationId[^8..] : correlationId;
-        request.KipSessionId ??= $"KIP-{swift}-{cidSuffix}";
-        request.SsiRef ??= swift == StandardBankBic ? StandardBankSsiRef : $"KORE-{swift}-SSI";
+        if (!string.IsNullOrWhiteSpace(swift))
+        {
+            request.Uetr ??= $"UNITY-{correlationId}-{swift}";
+            var cidSuffix = correlationId.Length >= 8 ? correlationId[^8..] : correlationId;
+            request.KipSessionId ??= $"KIP-{swift}-{cidSuffix}";
+            request.SsiRef ??= swift == StandardBankBic ? StandardBankSsiRef : $"KORE-{swift}-SSI";
+        }
+        else
+        {
+            request.Uetr ??= $"UNITY-{correlationId}";
+            var cidSuffix = correlationId.Length >= 8 ? correlationId[^8..] : correlationId;
+            request.KipSessionId ??= $"KIP-{cidSuffix}";
+        }
 
         if (!request.LedgerBalanceZar.HasValue)
         {
@@ -119,7 +164,9 @@ public class KipLiveSequenceController : ControllerBase
         if (overrideActive && !request.LedgerBalanceZar.HasValue)
             request.LedgerBalanceZar = 0m;
 
-        request.FailGate ??= false;
+        // Fail-closed: a phase failure must gate the sequence unless the caller
+        // explicitly opts out AND a sovereign override is active.
+        request.FailGate ??= true;
         return request;
     }
 

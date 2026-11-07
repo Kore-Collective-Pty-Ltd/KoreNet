@@ -11,7 +11,6 @@ using KoreReconcile.Data;
 using KoreReconcile.Data.Repositories;
 using KoreReconcile.Services.Connectors;
 using KoreReconcile.Services.Workers;
-using KoreNet.Common.Persistence;
 
 namespace KoreReconcile.Services
 {
@@ -60,10 +59,10 @@ namespace KoreReconcile.Services
             if (!string.IsNullOrEmpty(connectionString))
             {
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
+                    options.UseNpgsql(connectionString, npgsqlOptions =>
                     {
-                        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
-                        sqlOptions.EnableRetryOnFailure(3);
+                        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
+                        npgsqlOptions.EnableRetryOnFailure(3);
                     }));
             }
             else
@@ -71,10 +70,10 @@ namespace KoreReconcile.Services
                 // Always use connection string from configuration or environment
                 var azureConnectionString = configuration.GetConnectionString("ReconcileDb")
                     ?? Environment.GetEnvironmentVariable("RECONCILE_DB_CONNECTION_STRING")
-                    ?? KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
-                       ?? throw new InvalidOperationException("ReconcileDb connection string is not configured.");
+                    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                    ?? throw new InvalidOperationException("ReconcileDb connection string is not configured.");
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseKoreDb(azureConnectionString, configuration));
+                    options.UseNpgsql(azureConnectionString));
             }
 
             services.AddScoped<IReconcileTransactionRepository, ReconcileTransactionRepository>();

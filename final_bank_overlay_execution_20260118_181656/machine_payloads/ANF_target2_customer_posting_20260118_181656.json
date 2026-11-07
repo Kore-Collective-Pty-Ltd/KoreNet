@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ANF-20260118_181656-AEB13285",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPE_WEST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ANF",
+    "name": "ABBEY NATIONAL FINANCIAL AND INVESTMENT SERVICES PLC. 287 ST. VINCENT STREET",
+    "swift": "ABFIGB21",
+    "country": "GB",
+    "currency": "GBP",
+    "region": "EUROPE_WEST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS"
+  },
+  "settlement_system": "CHAPS",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "TARGET2 confirmation vs internal posting",
+    "Compliance desk post-settlement blocking"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-5E46C55181E7165728EB6138EC2A2C62",
+  "confirmation_hash": "9c5bcc5fed48aa6c2c0c543d2feaecf203dc663abced750301ee68306e45b6e3"
+}

@@ -3,14 +3,15 @@ using System.Text;
 using Common.Fabric.Audit;
 using Common.Fabric.Clients;
 using Common.Fabric.Logging;
-using Escrow.Module.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Escrow.Module.Services;
 
 /// <summary>
-/// Production escrow service backed by EF Core / PostgreSQL (<see cref="EscrowDbContext"/>).
+/// Production escrow service backed by EF Core / SQL Server via the Fabric data layer (<see cref="FabricDbContext"/>).
 /// Replaces the previous in-memory ConcurrentDictionary stores so escrow, condition,
 /// signature, dispute and anchor state is durable across restarts.
 /// </summary>
@@ -19,14 +20,14 @@ public class EscrowService : IEscrowService
     private readonly ILogger<EscrowService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
-    private readonly EscrowDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly IFabricClient _fabricClient;
 
     public EscrowService(
         ILogger<EscrowService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        EscrowDbContext db,
+        FabricDbContext db,
         IFabricClient fabricClient)
     {
         _logger = logger;

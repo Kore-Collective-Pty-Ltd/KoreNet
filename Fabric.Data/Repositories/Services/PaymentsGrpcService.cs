@@ -11,6 +11,7 @@ using Fabric.Data.Protos.Payments;
 
 namespace Fabric.Data.Services
 {
+    [AllowAnonymous]
     public class PaymentsGrpcService : Payments.PaymentsBase
     {
         private readonly ILogger<PaymentsGrpcService> _logger;
@@ -228,7 +229,7 @@ TRANSACTION DETAILS
       KORENETVXXX
       KoreNet Financial Services
 
-:56A: Intermediary Institution
+:56A: Intermediary Institution  
       {request.SwiftBic}
       {request.BankName}
 

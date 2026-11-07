@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "90014.0.0",
+  "version": "90.0.0",
   "id": "f974d3d5-87d9-451f-aba8-a8f32d641619",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "Sniff Sniff",
-    "full": "Sniff Sniff - Anomaly Detection and Audit Review"
+    "full": "Sniff Sniff - Anomaly Detection and Forensic Review"
   },
   "description": {
-    "short": "Anomaly sniffing, pattern detection, and audit review.",
-    "full": "Sniff Sniff detects anomalies in payment and settlement streams, sniffs audit signals, and routes compliance-adjacent review without proactive defensive tooling."
+    "short": "Anomaly sniffing, pattern detection, and forensic review.",
+    "full": "Sniff Sniff detects anomalies in payment and settlement streams, sniffs forensic signals, and routes compliance-adjacent review without proactive defensive tooling."
   },
   "icons": {
     "color": "color.png",
