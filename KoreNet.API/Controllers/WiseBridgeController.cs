@@ -225,8 +225,7 @@ public class WiseBridgeController : ControllerBase
         });
     }
     [HttpGet("metrics")]
-    public IActionResult Metrics() =>
-        Ok(new { service = "WiseBridge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "WiseBridge");
     /// <summary>
     /// LICK authentication — validates LICK HMAC-SHA256 signature from headers X-LICK-SIG + X-LICK-TS
     /// and returns per-variant authentication status for all supported protocol variants.
