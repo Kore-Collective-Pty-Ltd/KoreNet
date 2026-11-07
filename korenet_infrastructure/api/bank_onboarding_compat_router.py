@@ -805,7 +805,8 @@ async def open_banking_payment_initiation(
     return {
         "success": True,
         "paymentId": payment_id,
-        "status": "ACCEPTED",
+        "status": "RECEIVED",
+        "bankDispatched": False,
         "amount": body.get("amount"),
         "currency": body.get("currency") or "USD",
         **_override_from_request(request),
@@ -815,13 +816,12 @@ async def open_banking_payment_initiation(
 
 @open_banking_router.get("/api/open-banking/payment-initiation/payments/{payment_id}/status")
 async def open_banking_payment_status(payment_id: str, request: Request) -> Dict[str, Any]:
-    return {
-        "paymentId": payment_id,
-        "status": "SETTLED",
-        "success": True,
-        **_override_from_request(request),
-        "timestamp": _utc_now(),
-    }
+    # No payment store or bank rail is bound to this compat surface, so no
+    # settlement state can be evidenced. Fail closed instead of claiming SETTLED.
+    raise HTTPException(
+        status_code=404,
+        detail={"error": "PAYMENT_NOT_FOUND", "message": "No record of this payment exists on this surface"},
+    )
 
 
 @open_banking_router.post("/api/open-banking/webhooks/settlement")
@@ -895,9 +895,9 @@ async def bank_registration_link_treasury(
         "success": True,
         "linkId": link_id,
         "treasuryLinked": True,
-        "status": "ACTIVE",
-        "apoState": "SPENDABLE",
-        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "status": "LINK_RECORDED",
+        "apoState": "PENDING_VERIFICATION",
+        "note": "Link recorded internally; spendability requires bank evidence and is not established by this endpoint.",
         "service": "BankRegistration",
         **body,
         **_override_from_request(request),
