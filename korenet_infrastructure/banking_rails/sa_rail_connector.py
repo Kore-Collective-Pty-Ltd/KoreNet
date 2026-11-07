@@ -675,10 +675,9 @@ class SARailConnector(BankingRailConnector):
                     "COMPLETED",
                     "SETTLED",
                     "ACCEPTED_SETTLEMENT_COMPLETED",
-                    "RJCT_COMPLETED",
                     "SETTLEMENT_COMPLETED",
                 }
-                failed_statuses = {"RJCT", "FAILED", "REJECTED", "CANC", "CANCELLED"}
+                failed_statuses = {"RJCT", "RJCT_COMPLETED", "FAILED", "REJECTED", "CANC", "CANCELLED"}
                 if rail_status.upper() in completed_statuses:
                     response.status = PaymentStatus.SETTLED
                     response.rail_status = rail_status
