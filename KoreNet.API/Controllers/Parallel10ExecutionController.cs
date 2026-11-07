@@ -452,7 +452,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Parallel10Execution", version = "7.7.7", maxParallelism = MaxParallelism, uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Parallel10Execution");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>

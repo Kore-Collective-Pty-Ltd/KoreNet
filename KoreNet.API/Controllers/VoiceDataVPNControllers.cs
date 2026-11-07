@@ -73,7 +73,7 @@ public sealed class VoiceController(IVoiceService voice) : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", module = "eSIM.Voice", version = "1.0.0" });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "eSIM.Voice");
 }
 
 /// <summary>Data session management — LTE/5G/NB-IoT, QoS, throttling, plan info.</summary>
@@ -144,7 +144,7 @@ public sealed class DataController(IDataService data) : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", module = "eSIM.Data", version = "1.0.0" });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "eSIM.Data");
 }
 
 /// <summary>
@@ -230,13 +230,7 @@ public sealed class VPNController(IVPNService vpn) : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
-    {
-        status = "healthy",
-        module = "eSIM.VPN",
-        version = "1.0.0",
-        protocols = new[] { "WireGuard", "IKEv2", "IPsec", "OpenVPN" }
-    });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "eSIM.VPN");
 }
 
 // ── Request DTOs ──────────────────────────────────────────────────────────────

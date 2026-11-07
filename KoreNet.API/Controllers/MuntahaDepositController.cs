@@ -466,7 +466,7 @@ public class MuntahaDepositController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "MuntahaDeposit", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "MuntahaDeposit");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
