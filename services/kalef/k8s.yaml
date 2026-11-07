@@ -1,0 +1,152 @@
+# K-ALEF — KoreNet Agent Learning and Evolution Fabric.
+# Internal ClusterIP: fleet agents, Benjii Prime, dashboards, and the MCP
+# Federation Gateway query the registry and feedback loop; the worker runs
+# the continuous maintenance cycle against shared MSSQL.
+#
+# Two workloads, one image:
+#   deploy/kalef        — control plane API (uvicorn app:app)
+#   deploy/kalef-worker — continuous learning-loop worker (python worker.py)
+#
+# Persistence: MSSQL via KALEF_* env, Entra-token auth via AKS Workload
+# Identity (azure.workload.identity/use + azuresql-host-sa) — no secrets
+# inlined. KALEF_REQUIRE_MSSQL=1 fails the pod closed without durable
+# persistence — that is the session-independence guarantee (Omega-50 §4).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kalef
+  namespace: default
+  labels:
+    app: kalef
+    component: api
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kalef
+      component: api
+  template:
+    metadata:
+      labels:
+        app: kalef
+        component: api
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: azuresql-host-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kalef
+          image: korenetsacr.azurecr.io/kalef:0.1.1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            - name: KALEF_REQUIRE_MSSQL
+              value: "1"
+            - name: KALEF_SQL_SERVER
+              value: "korenet-sql-san-prod.database.windows.net"
+            - name: KALEF_SQL_DATABASE
+              value: "KoreNetProd"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: ""   # set to enable the Service Bus event sink
+            - name: KALEF_EVENT_TOPIC
+              value: "kalef-events"
+            - name: OMEGAPRIME_URL
+              value: "http://omegaprime.default.svc.cluster.local"
+            - name: KALEF_CARD_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kalef-secrets
+                  key: card-signing-key
+                  optional: true   # falls back to dev key only in non-prod
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "100m", memory: "192Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kalef-worker
+  namespace: default
+  labels:
+    app: kalef
+    component: worker
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels:
+      app: kalef
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: kalef
+        component: worker
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: azuresql-host-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kalef-worker
+          image: korenetsacr.azurecr.io/kalef:0.1.1
+          imagePullPolicy: Always
+          command: ["python", "worker.py"]
+          env:
+            - name: KALEF_REQUIRE_MSSQL
+              value: "1"
+            - name: KALEF_SQL_SERVER
+              value: "korenet-sql-san-prod.database.windows.net"
+            - name: KALEF_SQL_DATABASE
+              value: "KoreNetProd"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: ""
+            - name: KALEF_EVENT_TOPIC
+              value: "kalef-events"
+            - name: KALEF_WORKER_SLEEP_SECONDS
+              value: "60"
+          resources:
+            requests: { cpu: "50m", memory: "128Mi" }
+            limits: { cpu: "250m", memory: "256Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kalef
+  namespace: default
+  labels:
+    app: kalef
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+  selector:
+    app: kalef
+    component: api
