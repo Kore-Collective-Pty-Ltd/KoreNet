@@ -129,36 +129,6 @@ COPY Scripts/rb_emirates_tenant_portal_rollout_001.py ./Scripts/rb_emirates_tena
 COPY config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml
 COPY config/runbooks/RB-EIB-TENANT-DNS-001.yaml ./config/runbooks/RB-EIB-TENANT-DNS-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
-COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
-COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
-COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
-COPY config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml ./config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml
-COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
-COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
-COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
-COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
-COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.py
-COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
-COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
-COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
-COPY Scripts/rb_watchdog_route_repair_001.py ./Scripts/rb_watchdog_route_repair_001.py
-COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
-COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.py
-COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
-COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
-COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
-COPY Scripts/rb_blockchainmonitor_image_build_001.py ./Scripts/rb_blockchainmonitor_image_build_001.py
-COPY config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml ./config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml
-COPY Scripts/rb_escrow_image_build_001.py ./Scripts/rb_escrow_image_build_001.py
-COPY config/runbooks/RB-ESCROW-IMAGE-BUILD-001.yaml ./config/runbooks/RB-ESCROW-IMAGE-BUILD-001.yaml
-COPY Scripts/rb_fx_image_build_001.py ./Scripts/rb_fx_image_build_001.py
-COPY config/runbooks/RB-FX-IMAGE-BUILD-001.yaml ./config/runbooks/RB-FX-IMAGE-BUILD-001.yaml
-COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
-COPY Scripts/missing_image_remediation_worker.py ./Scripts/missing_image_remediation_worker.py
-COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml
-COPY config/releases/missing-image-remediation.v1.json ./config/releases/missing-image-remediation.v1.json
-COPY config/releases/teams-approval-pod-template.v1.json ./config/releases/teams-approval-pod-template.v1.json
-COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/treasury-regional-pod-template.v1.json
 
 FROM scratch AS runtime-payload-2
 WORKDIR /payload
@@ -456,6 +426,38 @@ COPY services/koreone-chip/schema/V001__chip_events.sql services/koreone-chip/sc
 # Handler payload previously copied straight into the runtime stage; kept in
 # its own scratch stage so the runtime image stays well under the overlay
 # layer limit. Each file is copied exactly once in this stage.
+COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
+COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
+COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
+COPY config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml ./config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml
+COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
+COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
+COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
+COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
+COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.py
+COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
+COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
+COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
+COPY Scripts/rb_watchdog_route_repair_001.py ./Scripts/rb_watchdog_route_repair_001.py
+COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
+COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.py
+COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
+COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
+COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
+COPY Scripts/rb_blockchainmonitor_image_build_001.py ./Scripts/rb_blockchainmonitor_image_build_001.py
+COPY config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml ./config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_escrow_image_build_001.py ./Scripts/rb_escrow_image_build_001.py
+COPY config/runbooks/RB-ESCROW-IMAGE-BUILD-001.yaml ./config/runbooks/RB-ESCROW-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_fx_image_build_001.py ./Scripts/rb_fx_image_build_001.py
+COPY config/runbooks/RB-FX-IMAGE-BUILD-001.yaml ./config/runbooks/RB-FX-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
+COPY Scripts/missing_image_remediation_worker.py ./Scripts/missing_image_remediation_worker.py
+COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml
+COPY config/releases/missing-image-remediation.v1.json ./config/releases/missing-image-remediation.v1.json
+COPY config/releases/teams-approval-pod-template.v1.json ./config/releases/teams-approval-pod-template.v1.json
+COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/treasury-regional-pod-template.v1.json
+COPY config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml
+COPY config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml ./config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml
 FROM scratch AS runtime-payload-5
 WORKDIR /payload
 COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
