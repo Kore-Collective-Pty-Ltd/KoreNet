@@ -1,0 +1,121 @@
+runbookId: RB-FNB-RMB-JIHF-ZAR2500000000-001
+version: "1.0.0"
+status: DRAFT
+title: FNB Treasury -> RMB Private Bank ZAR 2.5B payment to AJ HIEPNER INC (ref JIHF NPC)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-RMB-JIHF-ZAR2500000000-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  createsNonZeroBalance: true        # beneficiary account credited ZAR 2.5B
+  unlocksVault: false
+  raisesLimits: false
+  idempotent: false                  # a second run would submit a second payment - blocked
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: false           # settled payments are irreversible - remediation only
+  notes: >-
+    ZAR 2,500,000,000.00 from FNB Treasury (ZAR) to AJ HIEPNER INC,
+    RMB Private Bank juristic account 62643029003, reference JIHF NPC.
+    Beneficiary BIC FIRNZAJJ is the FirstRand group BIC, so the primary
+    rail is an intra-group book transfer; domestic RTGS/SAMOS is the
+    fallback if the bank does not honour book treatment. SARB BoP code
+    297 (Other Business - Sovereign) applies per
+    config/payments/bop-reporting-defaults.yaml unless overridden.
+
+requiredParameters:
+  - executionIntentObject
+  - sourceAccount           # owner-designated FNB treasury ZAR account
+  - bankConfirmationRef     # fresh FNB/RMB account verification reference
+  - approvalEnvelopeRef     # signed approval envelope id
+optionalParameters: [execute, dryRunOnly, railOverride]
+
+executionIntent:
+  runbookId: RB-FNB-RMB-JIHF-ZAR2500000000-001
+  requestedAction: FNB_TREASURY_TO_RMB_JIHF_NPC_PAYOUT
+
+topology:
+  corridor: FNB-TREASURY-ZA -> RMB-PRIVATE-BANK-ZA
+  source:
+    holder: FNB Treasury
+    account: PENDING_OPERATOR_INPUT   # sourceAccount required parameter
+    currency: ZAR
+  destination:
+    holder: AJ HIEPNER INC
+    registrationNumber: "2012/080753/21"
+    bank: RMB Private Bank (a division of FirstRand Limited)
+    accountType: RMB PRIVATE BANK JURISTIC ACCOUNT
+    account: "62643029003"
+    branchCode: "258605"
+    branchName: FNB PRIVATE WEALTH SANDTON
+    bic: FIRNZAJJ
+    record: config/beneficiaries/aj-hiepner-inc-rmb.yaml
+  payment:
+    amount: "2500000000.00"
+    currency: ZAR
+    reference: JIHF NPC
+    bopCode: "297"
+    bopDescription: Other Business - Sovereign
+    settlement: T+0 target
+  rails:
+    primary: FIRSTRAND_INTRA_GROUP_BOOK_TRANSFER   # same-BIC (FIRNZAJJ) book move
+    fallback: SARB_SAMOS_RTGS                       # domestic RTGS if book declined
+  evidence:
+    paymentOrder: config/payments/payment-order-jihf-npc-rmb-zar2-5b-20261012.md
+
+phases:
+  - id: PREFLIGHT
+    steps:
+      - PNR armed + approval envelope + owner confirmation phrase on this runbookId.
+      - "Beneficiary verification current: owner confirmed account verified 2026-10-12;
+        bankConfirmationRef recorded (verification letter ref VODS2YJRQY1P refreshed
+        or equivalent bank-side confirmation)."
+      - Sanctions/AML screening CLEAR on AJ HIEPNER INC (2012/080753/21).
+      - "Funded source verified: bank-confirmed available balance >= ZAR 2,500,000,000.00
+        on sourceAccount."
+      - BoP 297 declaration prepared for SARB reporting via authorised dealer.
+      - Rail confirmed with bank: intra-group book transfer vs RTGS.
+  - id: EXECUTE
+    steps:
+      - Human operator submits the payment through the FNB bank channel
+        (treasury desk / host-to-host), quoting payment-order GLOBALPI-OUT-20261012-007.
+      - Record bank-issued TRN / UETR / batch reference on submission.
+  - id: EVIDENCE
+    steps:
+      - Write bank proof of payment into the payment order Tracking section.
+      - Emit settlement event to EventBus with correlationId; post Teams alert.
+      - Update beneficiary record screening/verification status.
+
+refuses:
+  - Any execution without exact confirmation phrase on this runbookId.
+  - Amount, account, branch or beneficiary-name changes after confirmation -
+    full re-confirmation required.
+  - Execution with an unverified or stale beneficiary confirmation.
+  - Any source account other than the owner-designated FNB treasury account.
+  - BoP code other than 297 unless the payment instruction explicitly overrides.
+  - Retry after a bank ACCEPTED/SETTLED response (idempotent=false).
+
+postConditions:
+  - FNB treasury account debited ZAR 2,500,000,000.00.
+  - RMB juristic account 62643029003 credited, bank confirmation recorded.
+  - BoP 297 reported via authorised dealer.
+  - Evidence pack complete; payment order Tracking section updated with TRN/UETR.
+
+notThisRunbook:
+  - FNB internal book transfers to Kore Collective (4One7 leg used BoP 401).
+  - Any payment to a beneficiary other than AJ HIEPNER INC 62643029003.
+
+implementation:
+  executionPath: human bank channel (FNB treasury desk / host-to-host)
+  note: >-
+    No runbook-executor dispatcher is bound to this runbookId; execution is
+    by human submission at the bank. The confirmation phrase commits the
+    instruction; it does not itself transmit funds.
+
+errorRouting:
+  payments: korenet-payment-errors
+  compliance: korenet-compliance-errors

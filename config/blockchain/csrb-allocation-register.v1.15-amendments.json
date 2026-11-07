@@ -1,0 +1,28 @@
+{
+    "amendmentVersion": "1.15.0",
+    "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+    "note": "v1.15 per owner directive 2026-10-10: ALLOC-083 beneficiary renamed Funding Africa -> Quei Capital (PTE) Ltd (same allocation, same USD 50,000,000,000 posted 2026-10-05 to CSRB-USD-ALLOC-083 / JPMorgan Chase, CHASUS33-PAIRED-ALLOC-083). Also confirms ALLOC-084 split: Phidile (correct spelling) and Kofi Smith are SEPARATE 1,000,000,000 ZAR allocations, each with own certificate and Investec vault - already executed as ALLOC-084-R1 / ALLOC-084-R2.",
+    "amendments": [
+        {
+            "amendsAllocation": "ALLOC-083",
+            "field": "beneficiary",
+            "value": "Quei Capital (PTE) Ltd"
+        },
+        {
+            "amendsAllocation": "ALLOC-083",
+            "field": "notes",
+            "value": "Beneficiary renamed from Funding Africa to Quei Capital (PTE) Ltd per owner directive 2026-10-10. Identity and vault posting unchanged - disbursement evidence records the pre-rename beneficiary string."
+        },
+        {
+            "amendsAllocation": "ALLOC-084",
+            "field": "notes",
+            "value": "SUPERSEDED-SPLIT: Phidile Smith (ALLOC-084-R1) and Kofi Smith (ALLOC-084-R2) are separate 1B ZAR allocations, disbursed 2026-10-05 to CSRB-ZAR-ALLOC-084-R1 / -R2 (Investec Bank)."
+        }
+    ],
+    "seal": {
+        "version": "v1.15",
+        "status": "SEALED",
+        "note": "sealed per owner directive 2026-10-10 - ALLOC-083 renamed Quei Capital (PTE) Ltd; ALLOC-084 split confirmed; sha256 over canonical JSON of all fields except seal",
+        "sha256": "654afb4d30676c5894ebef1b987bf624dd790437e70118a96f52b19e55fb0f80"
+    }
+}
