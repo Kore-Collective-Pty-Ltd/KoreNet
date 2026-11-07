@@ -23,6 +23,10 @@ namespace Fabric.Data.Data.Models
         public bool EnableDrawdownManagement { get; set; } = false;
         public bool EnableImmediateSettlement { get; set; } = false;
         public string Custodian { get; set; } = string.Empty;
+        public string[] SecondaryCustodians { get; set; } = Array.Empty<string>();
+        public string[] JointOwners { get; set; } = Array.Empty<string>();
+        public OwnershipTier OwnershipTier { get; set; } = OwnershipTier.Unassigned;
+        public string OwnershipEvidenceRef { get; set; } = string.Empty;
         public string[] IntegrationTags { get; set; } = Array.Empty<string>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
