@@ -1,0 +1,113 @@
+
+================================================================================
+                    PACS.008 PAYMENT INITIATION MESSAGE
+================================================================================
+
+Message Type:       PACS.008.001.08 FIToFICstmrCdtTrf
+UETR:               3d399fbe-62ec-4f0e-a34b-f93c9c458d14
+Transaction Ref:    PAY-20251118-9940
+Generated:          2025-11-18T02:06:57.094432
+
+================================================================================
+XML MESSAGE STRUCTURE
+================================================================================
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20251118-9940</MsgId>
+      <CreDtTm>2025-11-18T02:06:57.094436</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20251118-9940</InstrId>
+        <EndToEndId>PAY-20251118-9940</EndToEndId>
+        <TxId>PAY-20251118-9940</TxId>
+        <UETR>3d399fbe-62ec-4f0e-a34b-f93c9c458d14</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">100000,00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>KoreNet Settlement Node</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KORENET-VAULT-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJ</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr><Id>7778979940</Id></Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Test Payment - Account Activation - KoreID: KORE-ENT-058F062B-0E5A</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+================================================================================
+MESSAGE SUMMARY
+================================================================================
+
+Message ID:             PAY-20251118-9940
+Creation DateTime:      2025-11-18T02:06:57.094445
+Number of Transactions: 1
+Settlement Method:      CLRG (Clearing)
+
+Debtor:                 KoreNet Settlement Node
+Debtor Agent:           KORENETVXXX
+Debtor Account:         KORENET-VAULT-001
+
+Creditor:               Kore Collective Pty Ltd
+Creditor Agent:         IVESZAJJ
+Creditor Account:       7778979940
+
+
+Amount:                 ZAR 100000,00
+Settlement Date:        2025-11-18
+Charge Bearer:          SLEV (Service Level)
+
+Remittance Info:        Test Payment - Account Activation
+                        KoreID: KORE-ENT-058F062B-0E5A
+
+================================================================================
+COMPLIANCE STATUS
+================================================================================
+
+ISO 20022 Version:      PACS.008.001.08
+Schema Validation:      ✓ Valid
+UETR Present:           ✓ Yes
+Mandatory Fields:       ✓ Complete
+Optional Fields:        ✓ Included
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+UETR: 3d399fbe-62ec-4f0e-a34b-f93c9c458d14
+Generated: 2025-11-18T02:06:57.094450
+================================================================================

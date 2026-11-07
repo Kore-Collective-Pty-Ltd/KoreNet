@@ -9,6 +9,7 @@ on:
       - 'KoreNet.Common/**'
       - 'Fabric.Data/**'
       - 'RailSync.Contracts/**'
+      - 'src/KoreNet.AzureSql/Protos/**'
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
       - 'Directory.Packages.props'
@@ -29,21 +30,15 @@ env:
 
 jobs:
   build:
-    # ubuntu-latest-labeled runners in this estate are self-hosted machines
-    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
-    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
-    # .github/runner-posture-exemptions.yml.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
-
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -91,6 +86,8 @@ jobs:
           cp -a KoreNet.Common "$CONTEXT/"
           cp -a Fabric.Data "$CONTEXT/"
           cp -a RailSync.Contracts "$CONTEXT/"
+          mkdir -p "$CONTEXT/src/KoreNet.AzureSql"
+          cp -a src/KoreNet.AzureSql/Protos "$CONTEXT/src/KoreNet.AzureSql/"
           cp config/fleet/kcm-upstream-sources.v1.json "$CONTEXT/config/fleet/"
           find "$CONTEXT" -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
           test -f "$CONTEXT/CardManagementPortal.Module/Dockerfile"
@@ -99,6 +96,7 @@ jobs:
           test -f "$CONTEXT/Fabric.Data/Fabric.Data.csproj"
           test -f "$CONTEXT/RailSync.Contracts/RailSync.Contracts.csproj"
           test -d "$CONTEXT/Fabric.Data/Protos"
+          test -f "$CONTEXT/src/KoreNet.AzureSql/Protos/korenet_data.proto"
           test -f "$CONTEXT/config/fleet/kcm-upstream-sources.v1.json"
           echo "KCM2_ACR_CONTEXT=$CONTEXT" >> "$GITHUB_ENV"
           du -sh "$CONTEXT"

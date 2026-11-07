@@ -28,22 +28,19 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BankBridgeController> _logger;
         private readonly BankBridgeAccountDetailsService _accountDetailsService;
-        private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
 
         public BankBridgeController(
             FabricDbContext dbContext,
             ILogger<BankBridgeController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
-            BankBridgeAccountDetailsService accountDetailsService,
-            global::Common.Fabric.Services.IKoreIdService koreIdService)
+            BankBridgeAccountDetailsService accountDetailsService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _dbContext = dbContext;
             _logger = logger;
             _accountDetailsService = accountDetailsService;
-            _koreIdService = koreIdService;
         }
 
         private sealed record BankProfile(
@@ -659,7 +656,7 @@ namespace KoreNet.API.Controllers
                 return SettlementNotVerified(request.Uetr, request.KoreId);
             }
 
-            var docId = _koreIdService.GenerateSpecialKoreId("DOC", Guid.NewGuid().ToString()[..8].ToUpper());
+            var docId = $"KORE-DOC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
@@ -1140,7 +1137,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("payroll/mt910/retrieve")]
         public IActionResult RetrievePayrollMt910([FromBody] PayrollBankBridgeDocumentRequest request)
         {
-            request.ApplyDocumentDefaults(_koreIdService);
+            request.ApplyDocumentDefaults();
             _logger.LogInformation(
                 "Retrieving Payroll MT910 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
                 request.Uetr, request.EmployeeId, request.PayrollRunbookId);
@@ -1248,7 +1245,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("payroll/mt950/retrieve")]
         public IActionResult RetrievePayrollMt950([FromBody] PayrollBankBridgeDocumentRequest request)
         {
-            request.ApplyDocumentDefaults(_koreIdService);
+            request.ApplyDocumentDefaults();
             _logger.LogInformation(
                 "Retrieving Payroll MT950 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
                 request.Uetr, request.EmployeeId, request.PayrollRunbookId);
@@ -1894,10 +1891,10 @@ namespace KoreNet.API.Controllers
         /// <summary>sender or receiver — selects which bank API perspective to brand.</summary>
         public string BankSide { get; set; } = "receiver";
 
-        public void ApplyDocumentDefaults(global::Common.Fabric.Services.IKoreIdService koreIdService)
+        public void ApplyDocumentDefaults()
         {
             if (string.IsNullOrWhiteSpace(Uetr))
-                Uetr = koreIdService.GenerateSpecialKoreId("INT-UETR", Guid.NewGuid().ToString("N"));
+                Uetr = $"KORE-INT-UETR-{Guid.NewGuid():N}";
             if (string.IsNullOrWhiteSpace(KoreId))
                 KoreId = "SOVEREIGN_GLOBAL";
             if (string.IsNullOrWhiteSpace(TransactionRef))

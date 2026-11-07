@@ -1,4 +1,3 @@
-# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/usr/bin/env bash
 # =============================================================================
 # PostgreSQL Secret Rotation Script
@@ -80,16 +79,16 @@ log_success() { log "SUCCESS" "$@"; }
 send_notification() {
     local message="$1"
     local severity="${2:-info}"
-    
+
     log_info "Notification: $message"
-    
+
     if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
         local color="good"
         case "$severity" in
             error) color="danger" ;;
             warning) color="warning" ;;
         esac
-        
+
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
             -d "{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"PostgreSQL Secret Rotation\",\"weight\":\"bolder\",\"size\":\"medium\"},{\"type\":\"TextBlock\",\"text\":\"$message\",\"wrap\":true}]}}]}" \
@@ -109,24 +108,24 @@ push_rollback() {
 execute_rollback() {
     log_error "Executing rollback sequence..."
     send_notification "SECRET ROTATION FAILED - Executing rollback" "error"
-    
+
     local i
     for ((i=${#ROLLBACK_STACK[@]}-1; i>=0; i--)); do
         local action="${ROLLBACK_STACK[$i]}"
         log_info "Executing rollback: $action"
-        
+
         set +e
         eval "$action"
         local result=$?
         set -e
-        
+
         if [[ $result -ne 0 ]]; then
             log_warn "Rollback action failed: $action"
         else
             log_success "Rollback action completed: $action"
         fi
     done
-    
+
     log_error "Rollback sequence completed. Manual verification required."
 }
 
@@ -138,40 +137,40 @@ trap 'log_error "Unexpected error at line $LINENO"; execute_rollback; exit 1' ER
 # -----------------------------------------------------------------------------
 check_prerequisites() {
     log_info "Checking prerequisites..."
-    
+
     local missing_tools=()
     for tool in az psql openssl; do
         if ! command -v "$tool" &> /dev/null; then
             missing_tools+=("$tool")
         fi
     done
-    
+
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         log_error "Missing required tools: ${missing_tools[*]}"
         exit 1
     fi
-    
+
     # Check required variables
     local required_vars=(TGT_HOST TGT_DB TGT_USER TGT_PW RESOURCE_GROUP KEY_VAULT_NAME)
     local missing_vars=()
-    
+
     for var in "${required_vars[@]}"; do
         if [[ -z "${!var:-}" ]]; then
             missing_vars+=("$var")
         fi
     done
-    
+
     if [[ ${#missing_vars[@]} -gt 0 ]]; then
         log_error "Missing required environment variables: ${missing_vars[*]}"
         exit 1
     fi
-    
+
     # Check Azure CLI authentication
     if ! az account show &> /dev/null; then
         log_error "Not logged into Azure. Please run 'az login' first."
         exit 1
     fi
-    
+
     log_success "Prerequisites check passed."
 }
 
@@ -241,12 +240,12 @@ EOF
 
 generate_password() {
     local length="${1:-$PASSWORD_LENGTH}"
-    
+
     # Generate a strong password with mixed characters
     # Avoid characters that might cause issues in connection strings
     local password
     password=$(openssl rand -base64 48 | tr -dc 'a-zA-Z0-9!@#$%^&*()_+-=' | head -c "$length")
-    
+
     # Ensure password meets complexity requirements
     # At least one uppercase, one lowercase, one digit, one special char
     if ! echo "$password" | grep -q '[A-Z]'; then
@@ -261,7 +260,7 @@ generate_password() {
     if ! echo "$password" | grep -q '[!@#$%^&*()_+-=]'; then
         password="${password:0:3}!${password:4}"
     fi
-    
+
     echo "$password"
 }
 
@@ -270,22 +269,22 @@ generate_password() {
 # -----------------------------------------------------------------------------
 backup_current_secrets() {
     log_info "Backing up current secrets..."
-    
+
     if [[ "$DRY_RUN" == "true" ]]; then
         log_info "[DRY-RUN] Would backup current secrets."
         return 0
     fi
-    
+
     local backup_suffix
     backup_suffix=$(date +%Y%m%d%H%M%S)
-    
+
     # Backup admin password
     local current_admin_pw
     current_admin_pw=$(az keyvault secret show \
         --vault-name "$KEY_VAULT_NAME" \
         --name "$ADMIN_PASSWORD_SECRET" \
         --query "value" -o tsv 2>/dev/null || echo "")
-    
+
     if [[ -n "$current_admin_pw" ]]; then
         az keyvault secret set \
             --vault-name "$KEY_VAULT_NAME" \
@@ -294,14 +293,14 @@ backup_current_secrets() {
             &>> "$LOG_FILE"
         log_success "Admin password backed up."
     fi
-    
+
     # Backup connection string
     local current_conn_string
     current_conn_string=$(az keyvault secret show \
         --vault-name "$CONFIG_KEY_VAULT" \
         --name "$CONNECTION_STRING_SECRET" \
         --query "value" -o tsv 2>/dev/null || echo "")
-    
+
     if [[ -n "$current_conn_string" ]]; then
         az keyvault secret set \
             --vault-name "$CONFIG_KEY_VAULT" \
@@ -310,7 +309,7 @@ backup_current_secrets() {
             &>> "$LOG_FILE"
         log_success "Connection string backed up."
     fi
-    
+
     # Backup app user password if rotating
     if [[ "$ROTATE_APP_USER" == "true" ]]; then
         local current_app_pw
@@ -318,7 +317,7 @@ backup_current_secrets() {
             --vault-name "$CONFIG_KEY_VAULT" \
             --name "$APP_DB_PASSWORD_SECRET" \
             --query "value" -o tsv 2>/dev/null || echo "")
-        
+
         if [[ -n "$current_app_pw" ]]; then
             az keyvault secret set \
                 --vault-name "$CONFIG_KEY_VAULT" \
@@ -332,24 +331,24 @@ backup_current_secrets() {
 
 rotate_admin_password() {
     log_info "Rotating admin password..."
-    
+
     local new_password
     new_password=$(generate_password)
-    
+
     if [[ "$DRY_RUN" == "true" ]]; then
         log_info "[DRY-RUN] Would rotate admin password."
         log_info "[DRY-RUN] New password length: ${#new_password}"
         return 0
     fi
-    
+
     # Store old password for rollback
     local old_password="$TGT_PW"
     push_rollback "restore_admin_password '$old_password'"
-    
+
     # Update password in Azure PostgreSQL Flexible Server
     if [[ -n "$PG_SERVER_NAME" ]]; then
         log_info "Updating password in Azure PostgreSQL Flexible Server..."
-        
+
         if az postgres flexible-server update \
             --resource-group "$RESOURCE_GROUP" \
             --name "$PG_SERVER_NAME" \
@@ -363,9 +362,9 @@ rotate_admin_password() {
     else
         # Update password directly via SQL (for non-Azure managed databases)
         log_info "Updating password via SQL..."
-        
+
         export PGPASSWORD="$TGT_PW"
-        
+
         if psql -h "$TGT_HOST" -p "$TGT_PORT" -U "$TGT_USER" -d "$TGT_DB" -c \
             "ALTER USER $TGT_USER WITH PASSWORD '$new_password';" &>> "$LOG_FILE"; then
             log_success "Admin password updated via SQL."
@@ -374,7 +373,7 @@ rotate_admin_password() {
             return 1
         fi
     fi
-    
+
     # Update password in Key Vault
     if az keyvault secret set \
         --vault-name "$KEY_VAULT_NAME" \
@@ -386,10 +385,10 @@ rotate_admin_password() {
         log_error "Failed to store admin password in Key Vault."
         return 1
     fi
-    
+
     # Update connection string in config Key Vault
     local new_conn_string="Host=${TGT_HOST};Database=${TGT_DB};Username=${TGT_USER};Password=${new_password};SSLMode=Require"
-    
+
     if az keyvault secret set \
         --vault-name "$CONFIG_KEY_VAULT" \
         --name "$CONNECTION_STRING_SECRET" \
@@ -400,18 +399,18 @@ rotate_admin_password() {
         log_error "Failed to update connection string in Key Vault."
         return 1
     fi
-    
+
     # Update local variable for subsequent operations
     TGT_PW="$new_password"
-    
+
     log_success "Admin password rotation completed."
 }
 
 restore_admin_password() {
     local old_password="$1"
-    
+
     log_info "Restoring admin password..."
-    
+
     if [[ -n "$PG_SERVER_NAME" ]]; then
         az postgres flexible-server update \
             --resource-group "$RESOURCE_GROUP" \
@@ -419,7 +418,7 @@ restore_admin_password() {
             --admin-password "$old_password" \
             &>> "$LOG_FILE" || true
     fi
-    
+
     az keyvault secret set \
         --vault-name "$KEY_VAULT_NAME" \
         --name "$ADMIN_PASSWORD_SECRET" \
@@ -429,46 +428,46 @@ restore_admin_password() {
 
 rotate_app_user_password() {
     log_info "Rotating application user password..."
-    
+
     if [[ "$ROTATE_APP_USER" != "true" ]]; then
         log_info "Skipping app user rotation (admin-only mode)."
         return 0
     fi
-    
+
     # Get app user name from Key Vault
     local app_user
     app_user=$(az keyvault secret show \
         --vault-name "$CONFIG_KEY_VAULT" \
         --name "$APP_DB_USER_SECRET" \
         --query "value" -o tsv 2>/dev/null || echo "")
-    
+
     if [[ -z "$app_user" ]]; then
         log_warn "App user not configured in Key Vault. Skipping app user rotation."
         return 0
     fi
-    
+
     local new_password
     new_password=$(generate_password)
-    
+
     if [[ "$DRY_RUN" == "true" ]]; then
         log_info "[DRY-RUN] Would rotate app user password for: $app_user"
         return 0
     fi
-    
+
     # Store old password for rollback
     local old_app_password
     old_app_password=$(az keyvault secret show \
         --vault-name "$CONFIG_KEY_VAULT" \
         --name "$APP_DB_PASSWORD_SECRET" \
         --query "value" -o tsv 2>/dev/null || echo "")
-    
+
     if [[ -n "$old_app_password" ]]; then
         push_rollback "restore_app_user_password '$app_user' '$old_app_password'"
     fi
-    
+
     # Update password in database
     export PGPASSWORD="$TGT_PW"
-    
+
     if psql -h "$TGT_HOST" -p "$TGT_PORT" -U "$TGT_USER" -d "$TGT_DB" -c \
         "ALTER USER \"$app_user\" WITH PASSWORD '$new_password';" &>> "$LOG_FILE"; then
         log_success "App user password updated in database."
@@ -476,7 +475,7 @@ rotate_app_user_password() {
         log_error "Failed to update app user password in database."
         return 1
     fi
-    
+
     # Update password in Key Vault
     if az keyvault secret set \
         --vault-name "$CONFIG_KEY_VAULT" \
@@ -488,10 +487,10 @@ rotate_app_user_password() {
         log_error "Failed to store app user password in Key Vault."
         return 1
     fi
-    
+
     # Update app connection string
     local app_conn_string="Host=${TGT_HOST};Database=${TGT_DB};Username=${app_user};Password=${new_password};SSLMode=Require"
-    
+
     if az keyvault secret set \
         --vault-name "$CONFIG_KEY_VAULT" \
         --name "pg-app-connection-string" \
@@ -499,21 +498,21 @@ rotate_app_user_password() {
         &>> "$LOG_FILE"; then
         log_success "App connection string updated in Key Vault."
     fi
-    
+
     log_success "App user password rotation completed."
 }
 
 restore_app_user_password() {
     local app_user="$1"
     local old_password="$2"
-    
+
     log_info "Restoring app user password..."
-    
+
     export PGPASSWORD="$TGT_PW"
-    
+
     psql -h "$TGT_HOST" -p "$TGT_PORT" -U "$TGT_USER" -d "$TGT_DB" -c \
         "ALTER USER \"$app_user\" WITH PASSWORD '$old_password';" &>> "$LOG_FILE" || true
-    
+
     az keyvault secret set \
         --vault-name "$CONFIG_KEY_VAULT" \
         --name "$APP_DB_PASSWORD_SECRET" \
@@ -526,22 +525,22 @@ restore_app_user_password() {
 # -----------------------------------------------------------------------------
 verify_new_credentials() {
     log_info "Verifying new credentials..."
-    
+
     if [[ "$DRY_RUN" == "true" ]]; then
         log_info "[DRY-RUN] Would verify new credentials."
         return 0
     fi
-    
+
     # Test admin connection with new password
     export PGPASSWORD="$TGT_PW"
-    
+
     if psql -h "$TGT_HOST" -p "$TGT_PORT" -U "$TGT_USER" -d "$TGT_DB" -c "SELECT 1;" &> /dev/null; then
         log_success "Admin credentials verified."
     else
         log_error "Admin credentials verification failed."
         return 1
     fi
-    
+
     # Test app user connection if rotated
     if [[ "$ROTATE_APP_USER" == "true" ]]; then
         local app_user
@@ -549,16 +548,16 @@ verify_new_credentials() {
             --vault-name "$CONFIG_KEY_VAULT" \
             --name "$APP_DB_USER_SECRET" \
             --query "value" -o tsv 2>/dev/null || echo "")
-        
+
         local app_password
         app_password=$(az keyvault secret show \
             --vault-name "$CONFIG_KEY_VAULT" \
             --name "$APP_DB_PASSWORD_SECRET" \
             --query "value" -o tsv 2>/dev/null || echo "")
-        
+
         if [[ -n "$app_user" ]] && [[ -n "$app_password" ]]; then
             export PGPASSWORD="$app_password"
-            
+
             if psql -h "$TGT_HOST" -p "$TGT_PORT" -U "$app_user" -d "$TGT_DB" -c "SELECT 1;" &> /dev/null; then
                 log_success "App user credentials verified."
             else
@@ -567,7 +566,7 @@ verify_new_credentials() {
             fi
         fi
     fi
-    
+
     return 0
 }
 
@@ -596,7 +595,7 @@ print_summary() {
     log_info "  - Verify all applications can connect with new credentials"
     log_info "  - Old credentials are backed up with timestamp suffix"
     log_info "=============================================="
-    
+
     send_notification "Secret rotation completed successfully" "info"
 }
 
@@ -606,29 +605,29 @@ print_summary() {
 main() {
     # Create directories
     mkdir -p "$LOG_DIR"
-    
+
     log_info "Starting PostgreSQL secret rotation..."
     log_info "Log file: $LOG_FILE"
-    
+
     parse_args "$@"
     load_config
     check_prerequisites
-    
+
     send_notification "Starting secret rotation" "info"
-    
+
     # Backup current secrets
     backup_current_secrets
-    
+
     # Rotate secrets
     rotate_admin_password
     rotate_app_user_password
-    
+
     # Verify new credentials
     verify_new_credentials
-    
+
     # Summary
     print_summary
-    
+
     log_success "Secret rotation completed successfully!"
 }
 

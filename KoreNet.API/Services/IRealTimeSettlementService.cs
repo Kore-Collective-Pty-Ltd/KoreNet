@@ -338,3 +338,4 @@ namespace KoreNet.API.Services
         public DateTime ProcessedAt { get; set; }
     }
 }
+

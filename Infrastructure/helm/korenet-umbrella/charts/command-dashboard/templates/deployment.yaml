@@ -24,6 +24,10 @@ spec:
         - name: command-dashboard
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # The image's default CMD is not the Command Center UI — run the
+          # Flask app explicitly (same invocation the african-ai sidecar uses)
+          # or the service answers with the API's JSON banner.
+          command: ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "60", "--access-logfile", "-", "app:app"]
           ports:
             - name: http
               containerPort: 8080
@@ -80,16 +84,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -138,6 +142,9 @@ spec:
               mountPath: /config/sentinel
               readOnly: true
           envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
             - configMapRef:
                 name: korenet-topology-hydration
             - configMapRef:

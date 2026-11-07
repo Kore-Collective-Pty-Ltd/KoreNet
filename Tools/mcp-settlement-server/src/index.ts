@@ -32,13 +32,16 @@ const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BAS
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-settlement-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
-// A dead upstream (API stall or unreachable Service Bus) must never hang a read
-// tool: bound both the backend fetch and the error-routing publish.
-const KORENET_GET_TIMEOUT_MS = 15_000;
-const ERROR_ROUTE_TIMEOUT_MS = 5_000;
 
 const credential = new DefaultAzureCredential();
-const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+// Prefer the mounted connection string (mcp-bus-secrets) — the workload
+// identity is not guaranteed Service Bus Data Sender on the namespace.
+const SERVICE_BUS_CONNECTION_STRING = process.env['SERVICE_BUS_CONNECTION_STRING'];
+const serviceBusClient = SERVICE_BUS_CONNECTION_STRING
+  ? new ServiceBusClient(SERVICE_BUS_CONNECTION_STRING)
+  : SERVICE_BUS_NAMESPACE_FQDN
+    ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential)
+    : undefined;
 
 // In-cluster JWT auth (preferred): the KoreNet API validates a kid-less HS256
 // token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).
@@ -169,7 +172,7 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
       return { status: body.trim(), raw: body } as unknown;
     }
   }
-  const response = await fetch(url, { method: 'GET', headers, signal: AbortSignal.timeout(KORENET_GET_TIMEOUT_MS) });
+  const response = await fetch(url, { method: 'GET', headers });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
   const text = await response.text();
@@ -188,14 +191,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
-    try {
-      await Promise.race([
-        routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context),
-        new Promise<void>((resolve) => setTimeout(resolve, ERROR_ROUTE_TIMEOUT_MS)),
-      ]);
-    } catch {
-      // Error routing must never block or break the tool response.
-    }
+    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
     return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }

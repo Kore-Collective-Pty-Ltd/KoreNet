@@ -5,7 +5,6 @@ using Sentinel.LedgerFinality.Data;
 using Sentinel.LedgerFinality.Models;
 using Sentinel.LedgerFinality.Services;
 using Sentinel.LedgerFinality.Workers;
-using KoreNet.Common.Persistence;
 
 namespace Sentinel.LedgerFinality;
 
@@ -34,18 +33,18 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
-            ?? KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException("LedgerFinalityDb connection string is not configured.");
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
-            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
+            options.UseNpgsql(connectionString, npgsqlOptions =>
             {
-                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
-                sqlOptions.EnableRetryOnFailure(
+                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
+                npgsqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorNumbersToAdd: null);
+                    errorCodesToAdd: null);
             });
         });
 

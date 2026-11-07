@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Render and validate the governed universal node/validator release manifests."""
 
+# Tests assert on exact source lines in this renderer; keep its layout.
+# fmt: off
+
 from __future__ import annotations
 
 import argparse
@@ -10,12 +13,11 @@ import re
 import shutil
 import subprocess
 import sys
-from urllib.parse import urlparse
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[3]
 ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
@@ -518,8 +520,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--validator-image", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--live-discovery", action="store_true")
-    parser.add_argument("--tiered", action="store_true",
-                        help="also render the per-chain tiered fleet (427 validators / 477 core nodes)")
     args = parser.parse_args()
     if not CLIENT_ID_PATTERN.fullmatch(args.client_id):
         parser.error("--client-id must be a GUID")
@@ -542,18 +542,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    args = parse_args()
-    report = render(args)
-    if args.tiered:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from render_tiered_fleet import render as render_tiered
-        tiered_report = render_tiered(args)
-        report["tieredFleet"] = tiered_report
-        if tiered_report["status"] == "BLOCKED":
-            report["status"] = "BLOCKED"
+    report = render(parse_args())
     print(json.dumps(report, indent=2))
     return 2 if report["status"] == "BLOCKED" else 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+# fmt: on

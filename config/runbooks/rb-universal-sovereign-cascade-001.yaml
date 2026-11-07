@@ -52,9 +52,3 @@ blockers:
       status: BLOCKED_INVALID_SCOPE_AND_MISSING_SIGNING_KEY_ID
   masterSovereign:
     status: HUMAN_QUORUM_AND_ARMING_REQUIRED
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

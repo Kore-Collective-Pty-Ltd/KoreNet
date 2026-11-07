@@ -8,6 +8,8 @@ export const MCP_GITHUB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-GITHUB-ROLLOUT-001';
 export const MCP_BOB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-BOB-ROLLOUT-001';
+export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-SETTLEMENT-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -34,7 +36,6 @@ type RolloutDefinition = {
   container: string;
   context?: string;
   verifyPodImages?: boolean;
-  rolloutTimeoutSeconds?: number;
   imagePattern: RegExp;
   verificationUrl: string;
   verify: (body: string) => string | null;
@@ -69,7 +70,6 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
     namespace: 'default',
     deployment: 'korenet-infrastructure-fastapi',
     container: 'korenet-infrastructure-fastapi',
-    rolloutTimeoutSeconds: 1_800,
     imagePattern:
       /^korenetsacr\.azurecr\.io\/korenet\/korenet-infrastructure-fastapi@sha256:[a-f0-9]{64}$/,
     verificationUrl: 'https://api.korenet.cloud/api/v1/operator/health',
@@ -118,16 +118,28 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
         : 'mcp-github readiness must report status=ready and githubAppAuthenticated=true';
     },
   },
+  [MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_SETTLEMENT',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-settlement',
+    container: 'mcp-settlement',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/settlement@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-settlement.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-settlement-server'
+        ? null
+        : 'mcp-settlement readiness must report status=ready and service=mcp-settlement-server';
+    },
+  },
 };
 
 const defaultKubectlRunner: KubectlRunner = (args) => {
-  const rolloutTimeoutArg = args.find((arg) => arg.startsWith('--timeout='));
-  const rolloutTimeoutSeconds = rolloutTimeoutArg
-    ? Number(rolloutTimeoutArg.slice('--timeout='.length).replace(/s$/, ''))
-    : 0;
   const process = spawnSync('kubectl', args, {
     encoding: 'utf8',
-    timeout: rolloutTimeoutSeconds > 0 ? rolloutTimeoutSeconds * 1_000 + 60_000 : 120_000,
+    timeout: args.includes('rollout') ? 660_000 : 120_000,
     env: { ...processEnv() },
   });
   return {
@@ -284,7 +296,7 @@ function setImage(
 function waitForRollout(definition: RolloutDefinition, runner: KubectlRunner): CommandResult {
   return runner([
     '-n', definition.namespace, 'rollout', 'status', `deployment/${definition.deployment}`,
-    `--timeout=${definition.rolloutTimeoutSeconds ?? 600}s`,
+    '--timeout=600s',
   ]);
 }
 

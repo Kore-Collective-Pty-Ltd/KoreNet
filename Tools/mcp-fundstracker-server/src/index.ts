@@ -15,6 +15,7 @@ import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { createBackendGet } from './backendClient.js';
 import cfg from './tools.json';
 
 type ToolParam = { name: string; in: 'path' | 'query'; required?: boolean };
@@ -33,9 +34,11 @@ const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 const API_BASE = (process.env[CFG.baseEnv] ?? CFG.baseDefault).replace(/\/+$/, '');
 const HTTP_TIMEOUT_MS = parseInt(process.env['HTTP_TIMEOUT_MS'] ?? '15000', 10);
 const API_TOKEN = process.env['API_TOKEN'] ?? process.env['JWT_BEARER'] ?? process.env['KORENET_PROD_TOKEN'] ?? '';
+const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? 'api://korenet-production/.default';
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+const httpGet = createBackendGet({ apiBase: API_BASE, scope: KORENET_API_SCOPE, credential, timeoutMs: HTTP_TIMEOUT_MS, explicitToken: API_TOKEN });
 const SAFE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
@@ -56,24 +59,6 @@ async function routeError(correlationId: string, errorCode: string, message: str
     log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) });
   } finally {
     await sender.close();
-  }
-}
-
-async function httpGet(path: string, correlationId: string): Promise<{ status: number; body: unknown }> {
-  const url = `${API_BASE}${path}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS);
-  try {
-    const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId };
-    if (API_TOKEN) headers['Authorization'] = `Bearer ${API_TOKEN}`;
-    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
-    const text = await res.text();
-    let body: unknown = text;
-    try { body = text ? JSON.parse(text) : null; } catch { /* keep raw */ }
-    if (res.status >= 400) throw new Error(`GET ${path} -> HTTP ${res.status}${typeof body === 'string' ? `: ${body.slice(0, 300)}` : ''}`);
-    return { status: res.status, body };
-  } finally {
-    clearTimeout(timer);
   }
 }
 

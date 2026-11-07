@@ -1,25 +1,6 @@
 using KoreNet.API.Controllers;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Services;
-
-/// <summary>
-/// One onboarded row from public.linked_bank_accounts — the authoritative
-/// unified-view source for FabricGateway routes.
-/// </summary>
-public sealed record LinkedBankAccountRecord(
-    string Id,
-    string VaultId,
-    string EntityId,
-    string AccountName,
-    string BankName,
-    string SwiftCode,
-    string AccountNumber,
-    string Currency,
-    string? Jurisdiction,
-    decimal AvailableBalance,
-    decimal PendingBalance);
 
 /// <summary>
 /// Resolves CoreLedger-configured accounts for FabricGateway unified-view routes.
@@ -28,10 +9,6 @@ public sealed class FabricGatewayAccountCatalog
 {
     private readonly IConfiguration _configuration;
     private readonly ILogger<FabricGatewayAccountCatalog> _logger;
-    private readonly object _linkedSync = new();
-    private IReadOnlyList<LinkedBankAccountRecord>? _linkedCache;
-    private DateTime _linkedCacheUtc = DateTime.MinValue;
-    private static readonly TimeSpan LinkedCacheTtl = TimeSpan.FromSeconds(60);
 
     public FabricGatewayAccountCatalog(IConfiguration configuration, ILogger<FabricGatewayAccountCatalog> logger)
     {
@@ -39,102 +16,7 @@ public sealed class FabricGatewayAccountCatalog
         _logger = logger;
     }
 
-    private string? LinkedAccountsConnectionString()
-        => KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-           ?? _configuration["ConnectionStrings:FabricSqlDb"]
-           ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-           ?? _configuration.GetConnectionString("DefaultConnection");
-
-    /// <summary>
-    /// Authoritative onboarded accounts from public.linked_bank_accounts —
-    /// same completeness predicate as RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001.
-    /// Cached for 60s; on any DB failure returns the last good snapshot (or empty).
-    /// </summary>
-    public IReadOnlyList<LinkedBankAccountRecord> GetLinkedAccounts()
-    {
-        lock (_linkedSync)
-        {
-            if (_linkedCache != null && DateTime.UtcNow - _linkedCacheUtc < LinkedCacheTtl)
-                return _linkedCache;
-        }
-
-        var connStr = LinkedAccountsConnectionString();
-        if (string.IsNullOrWhiteSpace(connStr))
-            return _linkedCache ?? Array.Empty<LinkedBankAccountRecord>();
-
-        try
-        {
-            using var conn = KoreDb.CreateResolved(connStr);
-            conn.Open();
-            using var cmd = conn.CreateCommand();
-            cmd.CommandTimeout = 15;
-            cmd.CommandText = KoreDb.Sql("""
-                SELECT id, vault_id, kore_id, account_name, bank_name, swift_code,
-                       account_number, currency, jurisdiction, available_balance, pending_balance
-                FROM public.linked_bank_accounts
-                WHERE linked_at IS NOT NULL
-                  AND nullif(trim(id), '') IS NOT NULL
-                  AND nullif(trim(vault_id), '') IS NOT NULL
-                  AND nullif(trim(kore_id), '') IS NOT NULL
-                  AND nullif(trim(account_number), '') IS NOT NULL
-                """, null, null);
-            var rows = new List<LinkedBankAccountRecord>();
-            using var reader = cmd.ExecuteReader();
-            while (reader.Read())
-            {
-                rows.Add(new LinkedBankAccountRecord(
-                    reader.GetString(0),
-                    reader.GetString(1),
-                    reader.GetString(2),
-                    reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
-                    reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
-                    reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
-                    reader.GetString(6),
-                    reader.IsDBNull(7) ? string.Empty : reader.GetString(7),
-                    reader.IsDBNull(8) ? null : reader.GetString(8),
-                    reader.IsDBNull(9) ? 0m : reader.GetDecimal(9),
-                    reader.IsDBNull(10) ? 0m : reader.GetDecimal(10)));
-            }
-            lock (_linkedSync)
-            {
-                _linkedCache = rows;
-                _linkedCacheUtc = DateTime.UtcNow;
-            }
-            return rows;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "[FabricGateway] linked_bank_accounts read failed — serving last snapshot");
-            lock (_linkedSync)
-                return _linkedCache ?? Array.Empty<LinkedBankAccountRecord>();
-        }
-    }
-
-    /// <summary>Provider-backed entities: distinct kore_id values with at least one onboarded account.</summary>
-    public IReadOnlyList<string> GetLinkedEntityIds()
-        => GetLinkedAccounts()
-            .Select(a => a.EntityId)
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(e => e, StringComparer.Ordinal)
-            .ToList();
-
-    public LinkedBankAccountRecord? FindLinkedAccount(string key)
-    {
-        var k = key.Trim();
-        return GetLinkedAccounts().FirstOrDefault(a =>
-            string.Equals(a.Id, k, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(a.AccountNumber, k, StringComparison.OrdinalIgnoreCase));
-    }
-
-    public IReadOnlyList<LinkedBankAccountRecord> GetLinkedAccountsForEntity(string entityId)
-        => GetLinkedAccounts()
-            .Where(a => string.Equals(a.EntityId, entityId.Trim(), StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-    public bool IsKnownAccount(string key)
-        => FindLinkedAccount(key) != null || FindAccount(key) != null;
-
-    private IReadOnlyList<CoreLedgerAccount> GetConfiguredAccounts()
+    public IReadOnlyList<CoreLedgerAccount> GetAccounts()
     {
         var section = _configuration.GetSection("CoreLedger:Accounts");
         if (section.Exists())
@@ -170,33 +52,9 @@ public sealed class FabricGatewayAccountCatalog
         return accounts;
     }
 
-    private static CoreLedgerAccount ToCoreLedgerAccount(LinkedBankAccountRecord r) => new()
-    {
-        AccountId = r.Id,
-        AccountNumber = r.AccountNumber,
-        AccountHolder = string.IsNullOrWhiteSpace(r.AccountName) ? r.EntityId : r.AccountName,
-        AccountType = "LINKED_BANK_ACCOUNT",
-        Bank = r.BankName,
-        SwiftCode = r.SwiftCode,
-        Currency = string.IsNullOrWhiteSpace(r.Currency) ? "USD" : r.Currency,
-        Status = "ACTIVE",
-        Custodian = r.VaultId,
-        Jurisdiction = r.Jurisdiction,
-    };
-
-    public IReadOnlyList<CoreLedgerAccount> GetAccounts()
-        => GetConfiguredAccounts()
-            .Concat(GetLinkedAccounts().Select(ToCoreLedgerAccount))
-            .ToList();
-
     public IReadOnlyList<CoreLedgerAccount> MatchEntity(string entityId)
     {
         var key = entityId.Trim();
-
-        var linkedEntity = GetLinkedAccountsForEntity(key);
-        if (linkedEntity.Count > 0)
-            return linkedEntity.Select(ToCoreLedgerAccount).ToList();
-
         var accounts = GetAccounts();
         if (accounts.Count == 0)
             return Array.Empty<CoreLedgerAccount>();

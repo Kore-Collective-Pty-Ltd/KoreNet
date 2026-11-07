@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
     {
         private static readonly string RailsSwiftEndpoint =
             Environment.GetEnvironmentVariable("RAILS_SWIFT_ENDPOINT")
-            ?? "http://korenet-akskoreneet-rails.korenet.svc.cluster.local/api/v1/rails/swift";
+            ?? "http://korenet-akskoreneet-rails.korenet.svc.cluster.local:8080/api/v1/rails/swift";
 
         private static readonly HashSet<string> TerminalStatuses = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -154,20 +154,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var client = _httpClientFactory.CreateClient("rails");
-                using var railsRequest = new HttpRequestMessage(HttpMethod.Post, RailsSwiftEndpoint)
-                {
-                    Content = JsonContent.Create(railsPayload)
-                };
-                // The rails service requires the same JWT contract as this
-                // API — forward the caller's bearer so the internal hop is
-                // authenticated rather than relying on an unauthenticated
-                // service-to-service call.
-                var authHeader = Request.Headers.Authorization.ToString();
-                if (!string.IsNullOrWhiteSpace(authHeader))
-                {
-                    railsRequest.Headers.TryAddWithoutValidation("Authorization", authHeader);
-                }
-                railsResponse = await client.SendAsync(railsRequest, ct);
+                railsResponse = await client.PostAsJsonAsync(RailsSwiftEndpoint, railsPayload, ct);
             }
             catch (Exception ex)
             {

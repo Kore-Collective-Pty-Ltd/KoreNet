@@ -1,809 +1,858 @@
+# =============================================================================
+# Public ingresses for the MCP server fleet.
+#
+# Each MCP server is reachable on its own korenet.cloud subdomain so external
+# agents (Sovereign Cloud, Copilot Prime, The Oracle, Sentinel, etc.) can
+# reach them via the production wildcard TLS cert.
+#
+# All ingresses share:
+#   - ingressClassName: nginx
+#   - LoadBalancer IP locked to the static 241 address (per ops standard)
+#   - TLS via wildcardcloudcert-fullchain (wildcard *.korenet.cloud)
+#   - HTTPS-only (ssl-redirect + force-ssl-redirect)
+# =============================================================================
+
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: machine-to-machine
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '3600'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '3600'
-    nginx.ingress.kubernetes.io/session-cookie-name: mcp_eventbus_route
-    nginx.ingress.kubernetes.io/session-cookie-path: /mcp
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-eventbus
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-eventbus
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-eventbus
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "mcp_eventbus_route"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/mcp"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    korenet.cloud/integration-boundary: "machine-to-machine"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-eventbus.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-eventbus
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-eventbus.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-eventbus.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-eventbus.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-eventbus
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: microsoft-graph-webhook
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-graph
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-graph
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-graph
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "microsoft-graph-webhook"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-graph.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-graph
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-graph.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-graph.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-graph.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-graph
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: korenet-tools
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-korenet
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-korenet
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-korenet
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "korenet-tools"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-korenet.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-korenet
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-korenet.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-korenet.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-korenet.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-korenet
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: runbook-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '3600'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '3600'
-    nginx.ingress.kubernetes.io/session-cookie-name: mcp_runbook_route
-    nginx.ingress.kubernetes.io/session-cookie-path: /mcp
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-runbook-executor
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-runbook-executor
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "mcp_runbook_route"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/mcp"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    korenet.cloud/integration-boundary: "runbook-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-runbook-executor.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-runbook-executor
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-runbook-executor.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-runbook-executor.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-runbook-executor.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-runbook-executor
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: settlement-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-atomic-settlement
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-atomic-settlement
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-atomic-settlement
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "settlement-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-atomic-settlement.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-atomic-settlement
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-atomic-settlement.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-atomic-settlement.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-atomic-settlement.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-atomic-settlement
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: control-plane-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-control-plane
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-control-plane
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-control-plane
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "control-plane-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-control-plane.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-control-plane
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-control-plane.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-control-plane.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-control-plane.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-control-plane
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: escrow-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-escrow-smart-contracts
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-escrow-smart-contracts
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-escrow-smart-contracts
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "escrow-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-escrow-smart-contracts.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-escrow-smart-contracts
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-escrow-smart-contracts.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-escrow-smart-contracts.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-escrow-smart-contracts.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-escrow-smart-contracts
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: github-webhook
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-github
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-github
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-github
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "github-webhook"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-github.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-github
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-github.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-github.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-github.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-github
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: payment-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-payments
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-payments
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-payments
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "payment-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-payments.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-payments
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-payments.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-payments.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-payments.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-payments
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: settlement-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-settlement
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-settlement
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-settlement
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "settlement-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-settlement.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-settlement
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-settlement.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-settlement.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-settlement.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-settlement
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: ull-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-ull
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-ull
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-ull
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "ull-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-ull.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-ull
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-ull.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-ull.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-ull.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-ull
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: koreoracle-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-koreoracle
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-koreoracle
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-koreoracle
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "koreoracle-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-koreoracle.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-koreoracle
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-koreoracle.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-koreoracle.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-koreoracle.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-koreoracle
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  name: mcp-postgres
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-postgres
+    app.kubernetes.io/part-of: korenet-mcp
   annotations:
     nginx.ingress.kubernetes.io/affinity: cookie
     nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
     nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
     nginx.ingress.kubernetes.io/session-cookie-path: /
     nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-postgres.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-postgres.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-postgres
+                port:
+                  number: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-redis
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-redis
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-redis
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-redis.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-redis
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-redis.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-redis.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-redis.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-redis
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: fabric-proxy-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-fabric-proxy
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-fabric-proxy
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-fabric-proxy
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "fabric-proxy-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-fabric-proxy.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-fabric-proxy
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-fabric-proxy.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-fabric-proxy.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-fabric-proxy.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-fabric-proxy
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-devin
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-devin
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-devin
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-devin.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-devin
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-devin.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-devin.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-devin.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-devin
+                port:
+                  number: 8080
+
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: foundry-toolkit-mcp
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-foundry-toolkit
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-foundry-toolkit
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-foundry-toolkit
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "foundry-toolkit-mcp"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-foundry-toolkit.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-foundry-toolkit
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-foundry-toolkit.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-foundry-toolkit.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-foundry-toolkit.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-foundry-toolkit
+                port:
+                  number: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    korenet.cloud/integration-boundary: machine-to-machine
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '3600'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '3600'
-    nginx.ingress.kubernetes.io/session-cookie-name: mcp_golive_route
-    nginx.ingress.kubernetes.io/session-cookie-path: /mcp
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  name: mcp-golive
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-golive
     app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-golive
-  namespace: korenet-copilot
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "mcp_golive_route"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/mcp"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    korenet.cloud/integration-boundary: "machine-to-machine"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-golive.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-golive
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-golive.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-golive.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-golive.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-golive
+                port:
+                  number: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  name: mcp-treasury-ops
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-treasury-ops
+    app.kubernetes.io/part-of: korenet-mcp
   annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "treasury-ops-mcp"
     nginx.ingress.kubernetes.io/affinity: cookie
     nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
     nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
     nginx.ingress.kubernetes.io/session-cookie-path: /
     nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-  labels:
-    app.kubernetes.io/name: mcp-sql
-    app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-sql
-  namespace: korenet-copilot
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-sql.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-sql
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-sql.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-treasury-ops.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-treasury-ops.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-treasury-ops
+                port:
+                  number: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  annotations:
-    nginx.ingress.kubernetes.io/affinity: cookie
-    nginx.ingress.kubernetes.io/affinity-mode: persistent
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '2'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-global-auth: 'false'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
-    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
-    nginx.ingress.kubernetes.io/session-cookie-path: /
-    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-  labels:
-    app.kubernetes.io/name: mcp-sql-crm
-    app.kubernetes.io/part-of: korenet-mcp
-  name: mcp-sql-crm
+  name: mcp-sovereign-gateway
   namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-gateway
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    # ChatGPT-facing plugin surface (KoreNet Sovereign Intelligence).
+    # Deliberately NO client-mTLS: ChatGPT connects server-to-server and
+    # cannot present a client cert. Inbound auth is the bearer guard in the
+    # server (SOVEREIGN_MCP_AUTH_TOKEN) until OAuth 2.1 + PKCE via Entra ID
+    # is wired for the public plugin registration (Omega777 §4.2).
+    korenet.cloud/integration-boundary: "chatgpt-mcp-plugin"
 spec:
   ingressClassName: nginx
-  rules:
-  - host: mcp-sql-crm.korenet.cloud
-    http:
-      paths:
-      - backend:
-          service:
-            name: mcp-sql-crm
-            port:
-              number: 8080
-        path: /
-        pathType: Prefix
   tls:
-  - hosts:
-    - mcp-sql-crm.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts: [mcp-sovereign.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-sovereign.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-sovereign-gateway
+                port:
+                  number: 8080

@@ -14,10 +14,6 @@ Integrity rules (non-negotiable):
   KMIRROR leg. Customer visibility requires independent Standard Bank confirmation.
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import json
 import os
 from datetime import datetime, timezone

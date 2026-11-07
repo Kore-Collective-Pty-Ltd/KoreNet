@@ -11,6 +11,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 2
+      - name: Materialize changed files under excluded generated output
+        # Checkout skips global_sovereign_binder_output/ for disk space. Write
+        # this commit's changed files there back to disk so the scan sees them.
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse -q --verify HEAD^1 >/dev/null || exit 0
+          git diff --name-only -z --diff-filter=d HEAD^1 HEAD -- global_sovereign_binder_output/ |
+            while IFS= read -r -d '' f; do
+              mkdir -p "$(dirname "$f")"
+              git show "HEAD:$f" > "$f"
+            done
       - name: Setup Python
         uses: actions/setup-python@v5
         with:

@@ -8,8 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
+using Microsoft.Data.SqlClient;
 
 namespace BlockchainMonitor.Module.Services
 {
@@ -34,7 +33,9 @@ namespace BlockchainMonitor.Module.Services
             _auditTrail = auditTrail;
             _httpClient = httpClient;
             
-            _dbConnectionString = _configuration.GetConnectionString("FabricDb") 
+            _dbConnectionString = _configuration.GetConnectionString("FabricDb")
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
             
             _blockchainProviders = new Dictionary<string, string>
@@ -325,16 +326,16 @@ namespace BlockchainMonitor.Module.Services
                     return addresses;
                 }
                 
-                await using var connection = KoreDb.CreateResolved(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = connection.Command(KoreDb.Sql(@"
+
+                await using var command = new SqlCommand(@"
                     SELECT address, user_id, currency, last_scanned_block
                     FROM monitored_blockchain_addresses
-                    WHERE currency = @currency AND active = true
-                ", null, null));
+                    WHERE currency = @currency AND active = 1
+                ", connection);
                 
-                command.AddParam("currency", currency);
+                command.Parameters.AddWithValue("currency", currency);
                 
                 await using var reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())

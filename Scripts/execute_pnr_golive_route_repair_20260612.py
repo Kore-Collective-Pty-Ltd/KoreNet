@@ -164,7 +164,7 @@ def pnr_manifest() -> str:
                 "korenet.cloud/zero-trust": "enabled",
                 "nginx.ingress.kubernetes.io/auth-response-headers": "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated",
                 "nginx.ingress.kubernetes.io/auth-snippet": "proxy_set_header X-Zero-Trust-Probe \"sovereign-gate\";\nproxy_set_header X-Original-URI $request_uri;",
-                "nginx.ingress.kubernetes.io/auth-url": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health",
+                "nginx.ingress.kubernetes.io/auth-url": "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate",
                 "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
                 "nginx.ingress.kubernetes.io/enable-modsecurity": "true",
                 "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
@@ -350,7 +350,7 @@ def verify_route() -> dict[str, Any]:
         "ingressBackendService": SERVICE_NAME,
         "ingressBackendPort": API_PORT,
         "tlsSecret": TLS_SECRET,
-        "authUrl": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health",
+        "authUrl": "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate",
     }
 
     mismatches = {

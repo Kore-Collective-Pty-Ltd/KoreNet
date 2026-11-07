@@ -30,7 +30,7 @@ service:
   targetPort: 80
   name: http
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'

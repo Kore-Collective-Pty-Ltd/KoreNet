@@ -2,7 +2,7 @@
 # Build context is the services/ directory (mirrors korenet-prime):
 #   az acr build --registry korenetsacr --image omegaprime:TAG \
 #     --file services/omegaprime/Dockerfile services
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 
 # ODBC Driver 18 for SQL Server (pyodbc runtime dep).
 RUN apt-get update \
@@ -21,7 +21,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
 COPY omegaprime/models.py omegaprime/events.py omegaprime/db.py \
      omegaprime/store.py omegaprime/registry.py omegaprime/kernel.py \
-     omegaprime/policy.py omegaprime/app.py omegaprime/worker.py /app/
+     omegaprime/policy.py omegaprime/app.py omegaprime/worker.py \
+     shared/koreone_release_assurance.py omegaprime/release_assessment.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080

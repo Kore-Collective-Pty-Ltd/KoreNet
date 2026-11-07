@@ -57,13 +57,13 @@ module.exports = {
       url: process.env.KORECHAIN_RPC_URL || "https://rpc.korenet.cloud",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
       chainId: parseInt(process.env.KORECHAIN_CHAIN_ID || "7777"),
-      gasPrice: "auto",
+      gasPrice: parseInt(process.env.KORECHAIN_GAS_PRICE || "0"),
     },
     korechain_testnet: {
       url: process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korenet.cloud",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
       chainId: parseInt(process.env.KORECHAIN_TESTNET_CHAIN_ID || "7778"),
-      gasPrice: "auto",
+      gasPrice: parseInt(process.env.KORECHAIN_TESTNET_GAS_PRICE || "0"),
     },
     // ── Public EVM mainnets (PR-6 ecosystem deploys) ─────────────────────────
     ethereum: {
@@ -170,9 +170,6 @@ module.exports = {
         "TRON-PRO-API-KEY": process.env.TRON_API_KEY || ""
       }
     }
-  },
-  sourcify: {
-    enabled: true
   },
   etherscan: {
     apiKey: {

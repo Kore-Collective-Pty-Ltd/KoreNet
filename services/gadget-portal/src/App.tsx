@@ -8,14 +8,37 @@ import {
   sumCounts,
 } from "./api";
 import type { GraphSearchResult, Health, Overview } from "./types";
+import { AuditWorkspace } from "./AuditWorkspace";
+import { SignIn } from "./SignIn";
+import { DiagnosticStatus } from "./DiagnosticStatus";
+import { clearSession } from "./session";
+import { errorMessage } from "./audit";
+import { reportClientError } from "./diagnostics";
 
 const POLL_MS = 15_000;
 
 export function App() {
+  const [authenticated, setAuthenticated] = useState(false);
+  if (!authenticated) return <SignIn onAuthenticated={() => setAuthenticated(true)} />;
+  return <AuthenticatedApp onSignedOut={() => setAuthenticated(false)} />;
+}
+
+function AuthenticatedApp({ onSignedOut }: { onSignedOut: () => void }) {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [streamError, setStreamError] = useState(false);
+  const signOut = async () => {
+    try {
+      await api.logout();
+      clearSession();
+      onSignedOut();
+    } catch (reason) {
+      setError(`Sign-out failed: ${errorMessage(reason)}. Retry to revoke this session.`);
+      void reportClientError("session-revocation");
+    }
+  };
 
   const refresh = useCallback(async () => {
     try {
@@ -27,6 +50,7 @@ export function App() {
     } catch (e) {
       const msg = e instanceof ApiError ? `${e.message} (${e.status})` : String(e);
       setError(msg);
+      void reportClientError("agent-os-overview");
     }
   }, []);
 
@@ -36,11 +60,11 @@ export function App() {
     const unsubscribe = subscribeOverview(
       (ov) => {
         setOverview(ov);
-        setError(null);
+        setStreamError(false);
         setLastUpdated(new Date());
       },
       () => {
-        /* SSE dropped — polling loop keeps the UI fresh */
+        setStreamError(true);
       },
     );
     const t = setInterval(() => void refresh(), POLL_MS);
@@ -53,7 +77,15 @@ export function App() {
   return (
     <div className="app">
       <Header health={health} lastUpdated={lastUpdated} onRefresh={refresh} />
+      <button className="btn" onClick={() => void signOut()}>Sign out and revoke session</button>
+      <DiagnosticStatus />
       {error && <div className="error-banner">Connection issue: {error}</div>}
+      {streamError && <p className="error-banner" role="alert">Live stream unavailable or invalid; polling every 15 seconds.</p>}
+      {health && (health.trust === "ephemeral-keys" ||
+        Object.values(health.memoryBackends).some((value) => value === "InMemoryBackend") ||
+        health.eventSinks.every((value) => value === "stdout")) &&
+        <p className="error-banner" role="alert">Agent OS persistence, signing or audit transport is degraded. Do not treat its configured posture as verified production readiness.</p>}
+      <AuditWorkspace />
       {overview ? (
         <>
           <PostureBanner overview={overview} />
@@ -85,7 +117,7 @@ function Header({
     <header className="header">
       <div>
         <h1>gadget.korenet.cloud</h1>
-        <span className="subtitle">Inspector Gadget — Mission Control</span>
+        <span className="subtitle">Inspector Gadget — Master Quantum Sovereign Global Audit</span>
       </div>
       <div className="header-meta">
         {health && (
@@ -107,6 +139,7 @@ function Header({
 }
 
 function PostureBanner({ overview }: { overview: Overview }) {
+  if (overview.fleet.total === 0) return <p className="posture">No fleet observations recorded; operational posture cannot be determined.</p>;
   const color = postureColor(overview.posture);
   return (
     <div className="posture" style={{ borderColor: color }}>
@@ -149,7 +182,8 @@ function ThreatPanel({ overview }: { overview: Overview }) {
   const { active, bySeverity } = overview.threats;
   return (
     <Panel title="Threat Centre">
-      <div className="metric">{active} active alerts</div>
+      <div className="metric">{active} recorded active alerts</div>
+      {active === 0 && <p className="muted">No active alerts recorded; this does not establish complete threat coverage.</p>}
       <ul className="chips">
         <li className="chip">LOW {bySeverity.LOW ?? 0}</li>
         <li className="chip warn">MEDIUM {bySeverity.MEDIUM ?? 0}</li>
@@ -164,7 +198,8 @@ function CompliancePanel({ overview }: { overview: Overview }) {
   const { total, byStatus, failing } = overview.compliance;
   return (
     <Panel title="Compliance Centre">
-      <div className="metric">{total} checks</div>
+      <div className="metric">{total} recorded checks</div>
+      {total === 0 && <p className="muted">No compliance evidence recorded. Absence is not PASS.</p>}
       <ul className="chips">
         <li className="chip ok">PASS {byStatus.PASS ?? 0}</li>
         <li className="chip warn">WARN {byStatus.WARN ?? 0}</li>
@@ -204,14 +239,18 @@ function GlobalSearch() {
   const [q, setQ] = useState("");
   const [result, setResult] = useState<GraphSearchResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const run = async () => {
     if (!q.trim()) return;
     setBusy(true);
+    setError(null);
     try {
       setResult(await api.graphSearch(q.trim()));
-    } catch {
+    } catch (reason) {
       setResult(null);
+      setError(errorMessage(reason));
+      void reportClientError("knowledge-search");
     } finally {
       setBusy(false);
     }
@@ -220,6 +259,7 @@ function GlobalSearch() {
   return (
     <section className="panel search">
       <h2>Global Knowledge Search</h2>
+      {error && <p role="alert" className="error-banner">Search unavailable: {error}</p>}
       <div className="search-row">
         <input
           value={q}

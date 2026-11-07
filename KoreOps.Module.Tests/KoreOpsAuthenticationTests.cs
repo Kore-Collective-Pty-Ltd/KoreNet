@@ -52,7 +52,7 @@ public class KoreOpsAuthenticationTests
         start.Environment["ASPNETCORE_URLS"] = $"http://127.0.0.1:{port}";
         start.Environment["KORENET_JWT_SECRET"] = key;
         start.Environment["Encryption__Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-        start.Environment["KORENET_SQL_CONNECTION_STRING"] = "Server=offline-test.database.windows.net;Database=offline_test;Encrypt=True";
+        start.Environment["KORENET_PG_CONNECTION_STRING"] = "Host=offline-test.postgres.database.azure.com;Database=offline_test";
         using var process = new Process { StartInfo = start };
         var diagnostics = new StringBuilder();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

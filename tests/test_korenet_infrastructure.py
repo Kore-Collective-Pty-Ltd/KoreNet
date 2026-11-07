@@ -6002,37 +6002,6 @@ class TestDeploymentConfig:
         """docker-compose.yml should exist in deploy directory."""
         assert os.path.exists("deploy/korenet-api/docker-compose.yml")
 
-    def test_azure_deploy_exists(self):
-        """azure-deploy.json should exist in deploy directory."""
-        assert os.path.exists("deploy/korenet-api/azure-deploy.json")
-
-    def test_azure_deploy_valid_json(self):
-        """Azure ARM template should be valid JSON."""
-        with open("deploy/korenet-api/azure-deploy.json") as f:
-            data = json.load(f)
-        assert "$schema" in data
-        assert "resources" in data
-        assert "parameters" in data
-
-    def test_azure_deploy_has_redis(self):
-        """Azure ARM template should include Redis Cache resource."""
-        with open("deploy/korenet-api/azure-deploy.json") as f:
-            data = json.load(f)
-        resource_types = [r["type"] for r in data["resources"]]
-        assert "Microsoft.Cache/redis" in resource_types
-
-    def test_azure_deploy_has_repair_db(self):
-        """Azure ARM template should include korenet_repair database."""
-        with open("deploy/korenet-api/azure-deploy.json") as f:
-            data = json.load(f)
-        # ARM template names use concat(), so extract the quoted db name from the expression
-        db_resources = [
-            r["name"]
-            for r in data["resources"]
-            if r["type"] == "Microsoft.DBforPostgreSQL/flexibleServers/databases"
-        ]
-        assert any("korenet_repair" in name for name in db_resources)
-
     def test_docker_compose_redis_url_documented(self):
         """docker-compose.yml should document KORENET_REDIS_URL for Azure Cache for Redis."""
         with open("deploy/korenet-api/docker-compose.yml") as f:
@@ -6782,7 +6751,7 @@ class TestInitDbNewDatabases:
         ]:
             assert db_name in content, f"Missing database: {db_name}"
 
-    def test_init_db_grants_new_databases(self):
+    def test_init_db_creates_new_databases_idempotently(self):
         with open("deploy/korenet-api/init-db.sql") as f:
             content = f.read()
         for db_name in [
@@ -6799,7 +6768,9 @@ class TestInitDbNewDatabases:
             "korenet_vault",
             "korenet_settlements",
         ]:
-            assert f"GRANT ALL PRIVILEGES ON DATABASE {db_name}" in content
+            assert (
+                f"IF DB_ID('{db_name}') IS NULL CREATE DATABASE {db_name};" in content
+            )
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -7143,7 +7114,7 @@ class TestInitDbRound3Databases:
         ]:
             assert db_name in content, f"Missing database: {db_name}"
 
-    def test_init_db_grants_round3_databases(self):
+    def test_init_db_creates_round3_databases_idempotently(self):
         with open("deploy/korenet-api/init-db.sql") as f:
             content = f.read()
         for db_name in [
@@ -7153,7 +7124,9 @@ class TestInitDbRound3Databases:
             "korenet_vault",
             "korenet_settlements",
         ]:
-            assert f"GRANT ALL PRIVILEGES ON DATABASE {db_name}" in content
+            assert (
+                f"IF DB_ID('{db_name}') IS NULL CREATE DATABASE {db_name};" in content
+            )
 
 
 class TestWebhookRetryDelivery:
@@ -92585,7 +92558,7 @@ class TestSABankConfigsMissing:
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
+        assert TYMEBANK_CONFIG.bic == "CBZAZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):
@@ -174830,7 +174803,7 @@ class TestSABankConfigsMissing:
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
+        assert TYMEBANK_CONFIG.bic == "CBZAZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):

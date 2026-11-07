@@ -1,4 +1,3 @@
-# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/usr/bin/env bash
 # =============================================================================
 # Azure Database Migration Service (DMS) Orchestration Script
@@ -86,37 +85,37 @@ log_success() { log "SUCCESS" "$@"; }
 # -----------------------------------------------------------------------------
 check_prerequisites() {
     log_info "Checking prerequisites..."
-    
+
     if ! command -v az &> /dev/null; then
         log_error "Azure CLI is not installed."
         exit 1
     fi
-    
+
     if ! az account show &> /dev/null; then
         log_error "Not logged into Azure. Please run 'az login' first."
         exit 1
     fi
-    
+
     if ! command -v jq &> /dev/null; then
         log_error "jq is not installed. Please install it."
         exit 1
     fi
-    
+
     # Check required variables for most actions
     local required_vars=(DMS_RESOURCE_GROUP DMS_SERVICE DMS_PROJECT)
     local missing_vars=()
-    
+
     for var in "${required_vars[@]}"; do
         if [[ -z "${!var:-}" ]]; then
             missing_vars+=("$var")
         fi
     done
-    
+
     if [[ ${#missing_vars[@]} -gt 0 ]]; then
         log_error "Missing required environment variables: ${missing_vars[*]}"
         exit 1
     fi
-    
+
     log_success "Prerequisites check passed."
 }
 
@@ -192,7 +191,7 @@ EOF
 # -----------------------------------------------------------------------------
 generate_task_payload() {
     log_info "Generating DMS task payload..."
-    
+
     # Build schema mappings
     local schema_mappings=""
     IFS=',' read -ra schemas <<< "$SCHEMAS_TO_MIGRATE"
@@ -203,7 +202,7 @@ generate_task_payload() {
         fi
         schema_mappings+="{\"source\":{\"schema\":\"$schema\",\"table\":\"%\"},\"target\":{\"schema\":\"$schema\",\"table\":\"%\"}}"
     done
-    
+
     cat > "$TASK_PAYLOAD_FILE" << EOF
 {
   "properties": {
@@ -244,7 +243,7 @@ generate_task_payload() {
   }
 }
 EOF
-    
+
     log_success "Task payload generated: $TASK_PAYLOAD_FILE"
 }
 
@@ -253,50 +252,50 @@ EOF
 # -----------------------------------------------------------------------------
 prepare_source_for_replication() {
     log_info "Preparing source database for logical replication..."
-    
+
     export PGPASSWORD="$SRC_PW"
-    
+
     # Check wal_level
     local wal_level
     wal_level=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c "SHOW wal_level;" 2>/dev/null | tr -d ' ')
-    
+
     if [[ "$wal_level" != "logical" ]]; then
         log_error "Source database wal_level is '$wal_level'. Must be 'logical' for DMS."
         log_info "Set wal_level = logical in postgresql.conf and restart the server."
         exit 1
     fi
-    
+
     log_success "wal_level is set to logical."
-    
+
     # Check max_replication_slots
     local max_slots
     max_slots=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c "SHOW max_replication_slots;" 2>/dev/null | tr -d ' ')
-    
+
     if [[ "$max_slots" -lt 5 ]]; then
         log_warn "max_replication_slots is $max_slots. Consider increasing to at least 10."
     fi
-    
+
     # Check max_wal_senders
     local max_senders
     max_senders=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c "SHOW max_wal_senders;" 2>/dev/null | tr -d ' ')
-    
+
     if [[ "$max_senders" -lt 5 ]]; then
         log_warn "max_wal_senders is $max_senders. Consider increasing to at least 10."
     fi
-    
+
     # Grant replication privileges
     log_info "Ensuring replication privileges for user $SRC_USER..."
-    
+
     # Check if user has replication privilege
     local has_replication
     has_replication=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c \
         "SELECT rolreplication FROM pg_roles WHERE rolname = '$SRC_USER';" 2>/dev/null | tr -d ' ')
-    
+
     if [[ "$has_replication" != "t" ]]; then
         log_warn "User $SRC_USER does not have REPLICATION privilege."
         log_info "Grant it with: ALTER USER $SRC_USER WITH REPLICATION;"
     fi
-    
+
     log_success "Source database preparation check completed."
 }
 
@@ -305,37 +304,37 @@ prepare_source_for_replication() {
 # -----------------------------------------------------------------------------
 create_dms_task() {
     log_info "Creating DMS migration task: $DMS_TASK_NAME"
-    
+
     # Check additional required variables
     local required_vars=(SRC_HOST SRC_DB SRC_USER SRC_PW TGT_HOST TGT_DB TGT_USER TGT_PW)
     local missing_vars=()
-    
+
     for var in "${required_vars[@]}"; do
         if [[ -z "${!var:-}" ]]; then
             missing_vars+=("$var")
         fi
     done
-    
+
     if [[ ${#missing_vars[@]} -gt 0 ]]; then
         log_error "Missing required variables for task creation: ${missing_vars[*]}"
         exit 1
     fi
-    
+
     # Prepare source
     prepare_source_for_replication
-    
+
     # Generate task payload
     generate_task_payload
-    
+
     # Create the task using Azure REST API
     local subscription_id
     subscription_id=$(az account show --query id -o tsv)
-    
+
     local api_version="2021-06-30"
     local resource_id="/subscriptions/${subscription_id}/resourceGroups/${DMS_RESOURCE_GROUP}/providers/Microsoft.DataMigration/services/${DMS_SERVICE}/projects/${DMS_PROJECT}/tasks/${DMS_TASK_NAME}"
-    
+
     log_info "Creating DMS task via Azure REST API..."
-    
+
     if az rest --method PUT \
         --uri "https://management.azure.com${resource_id}?api-version=${api_version}" \
         --body @"$TASK_PAYLOAD_FILE" \
@@ -351,13 +350,13 @@ create_dms_task() {
 
 start_dms_task() {
     log_info "Starting DMS migration task: $DMS_TASK_NAME"
-    
+
     local subscription_id
     subscription_id=$(az account show --query id -o tsv)
-    
+
     local api_version="2021-06-30"
     local resource_id="/subscriptions/${subscription_id}/resourceGroups/${DMS_RESOURCE_GROUP}/providers/Microsoft.DataMigration/services/${DMS_SERVICE}/projects/${DMS_PROJECT}/tasks/${DMS_TASK_NAME}"
-    
+
     # Start the task
     if az rest --method POST \
         --uri "https://management.azure.com${resource_id}/run?api-version=${api_version}" \
@@ -366,51 +365,51 @@ start_dms_task() {
     else
         log_warn "Task may already be running or in a state that cannot be started."
     fi
-    
+
     # Get initial status
     get_dms_status
 }
 
 get_dms_status() {
     log_info "Getting DMS task status: $DMS_TASK_NAME"
-    
+
     local subscription_id
     subscription_id=$(az account show --query id -o tsv)
-    
+
     local api_version="2021-06-30"
     local resource_id="/subscriptions/${subscription_id}/resourceGroups/${DMS_RESOURCE_GROUP}/providers/Microsoft.DataMigration/services/${DMS_SERVICE}/projects/${DMS_PROJECT}/tasks/${DMS_TASK_NAME}"
-    
+
     local status_output
     if status_output=$(az rest --method GET \
         --uri "https://management.azure.com${resource_id}?api-version=${api_version}" \
         --output json 2>> "$LOG_FILE"); then
-        
+
         echo "$status_output" > "${LOG_FILE}.status.json"
-        
+
         # Parse status
         local task_state
         task_state=$(echo "$status_output" | jq -r '.properties.state // "Unknown"')
-        
+
         log_info "Task State: $task_state"
-        
+
         # Get migration details if available
         local migration_status
         migration_status=$(echo "$status_output" | jq -r '.properties.output // []')
-        
+
         if [[ "$migration_status" != "[]" ]]; then
             log_info "Migration Progress:"
             echo "$migration_status" | jq -r '.[] | "  Database: \(.databaseName // "N/A"), Status: \(.migrationState // "N/A"), Tables: \(.numberOfTablesCompleted // 0)/\(.numberOfTablesInProgress // 0)"' 2>/dev/null || true
         fi
-        
+
         # Check for errors
         local errors
         errors=$(echo "$status_output" | jq -r '.properties.errors // []')
-        
+
         if [[ "$errors" != "[]" ]]; then
             log_warn "Errors detected:"
             echo "$errors" | jq -r '.[] | "  \(.message // "Unknown error")"' 2>/dev/null || true
         fi
-        
+
         echo "$task_state"
     else
         log_error "Failed to get task status."
@@ -421,19 +420,19 @@ get_dms_status() {
 monitor_dms_task() {
     log_info "Monitoring DMS task: $DMS_TASK_NAME"
     log_info "Press Ctrl+C to stop monitoring."
-    
+
     local check_interval=30
     local last_state=""
-    
+
     while true; do
         local current_state
         current_state=$(get_dms_status)
-        
+
         if [[ "$current_state" != "$last_state" ]]; then
             log_info "State changed: $last_state -> $current_state"
             last_state="$current_state"
         fi
-        
+
         case "$current_state" in
             "Succeeded"|"Completed")
                 log_success "Migration completed successfully!"
@@ -447,47 +446,47 @@ monitor_dms_task() {
                 log_error "Error getting status. Retrying..."
                 ;;
         esac
-        
+
         sleep "$check_interval"
     done
 }
 
 perform_dms_cutover() {
     log_info "Performing DMS cutover for task: $DMS_TASK_NAME"
-    
+
     # First, check current status
     local current_state
     current_state=$(get_dms_status)
-    
+
     if [[ "$current_state" != "Running" ]] && [[ "$current_state" != "ReadyForCutover" ]]; then
         log_error "Task is not in a state ready for cutover. Current state: $current_state"
         exit 1
     fi
-    
+
     log_warn "CUTOVER WARNING: This will stop replication and complete the migration."
     log_warn "Ensure all writes to source have stopped before proceeding."
-    
+
     read -p "Are you sure you want to proceed with cutover? (yes/no): " confirm
     if [[ "$confirm" != "yes" ]]; then
         log_info "Cutover cancelled."
         exit 0
     fi
-    
+
     local subscription_id
     subscription_id=$(az account show --query id -o tsv)
-    
+
     local api_version="2021-06-30"
     local resource_id="/subscriptions/${subscription_id}/resourceGroups/${DMS_RESOURCE_GROUP}/providers/Microsoft.DataMigration/services/${DMS_SERVICE}/projects/${DMS_PROJECT}/tasks/${DMS_TASK_NAME}"
-    
+
     # Perform cutover
     local cutover_payload='{"input":{"objectName":"*"}}'
-    
+
     if az rest --method POST \
         --uri "https://management.azure.com${resource_id}/cutover?api-version=${api_version}" \
         --body "$cutover_payload" \
         --output json 2>> "$LOG_FILE"; then
         log_success "Cutover initiated."
-        
+
         # Monitor until complete
         monitor_dms_task
     else
@@ -498,19 +497,19 @@ perform_dms_cutover() {
 
 cancel_dms_task() {
     log_info "Cancelling DMS task: $DMS_TASK_NAME"
-    
+
     read -p "Are you sure you want to cancel the migration task? (yes/no): " confirm
     if [[ "$confirm" != "yes" ]]; then
         log_info "Cancel operation aborted."
         exit 0
     fi
-    
+
     local subscription_id
     subscription_id=$(az account show --query id -o tsv)
-    
+
     local api_version="2021-06-30"
     local resource_id="/subscriptions/${subscription_id}/resourceGroups/${DMS_RESOURCE_GROUP}/providers/Microsoft.DataMigration/services/${DMS_SERVICE}/projects/${DMS_PROJECT}/tasks/${DMS_TASK_NAME}"
-    
+
     if az rest --method POST \
         --uri "https://management.azure.com${resource_id}/cancel?api-version=${api_version}" \
         --output json 2>> "$LOG_FILE"; then
@@ -523,18 +522,18 @@ cancel_dms_task() {
 
 list_dms_tasks() {
     log_info "Listing DMS tasks in project: $DMS_PROJECT"
-    
+
     local subscription_id
     subscription_id=$(az account show --query id -o tsv)
-    
+
     local api_version="2021-06-30"
     local resource_id="/subscriptions/${subscription_id}/resourceGroups/${DMS_RESOURCE_GROUP}/providers/Microsoft.DataMigration/services/${DMS_SERVICE}/projects/${DMS_PROJECT}/tasks"
-    
+
     local tasks_output
     if tasks_output=$(az rest --method GET \
         --uri "https://management.azure.com${resource_id}?api-version=${api_version}" \
         --output json 2>> "$LOG_FILE"); then
-        
+
         log_info "Tasks:"
         echo "$tasks_output" | jq -r '.value[] | "  Name: \(.name), State: \(.properties.state)"' 2>/dev/null || echo "  No tasks found."
     else
@@ -548,14 +547,14 @@ list_dms_tasks() {
 main() {
     # Create directories
     mkdir -p "$(dirname "$LOG_FILE")"
-    
+
     log_info "Starting DMS migration orchestration..."
     log_info "Log file: $LOG_FILE"
-    
+
     parse_args "$@"
     load_config
     check_prerequisites
-    
+
     case "$ACTION" in
         create)
             create_dms_task
@@ -584,7 +583,7 @@ main() {
             exit 1
             ;;
     esac
-    
+
     log_success "DMS operation completed."
 }
 

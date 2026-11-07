@@ -30,6 +30,15 @@ spec:
           env:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
+            - name: Omega__SqlServer
+              value: "korenet-sql-san-prod.database.windows.net"
+            - name: Omega__SqlDatabase
+              value: "KoreNetProd"
+            - name: Omega__SqlConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_MSSQL_SP_CONNECTION_STRING
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -109,21 +118,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: ConnectionStrings__FabricSqlDb
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

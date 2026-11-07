@@ -1,0 +1,52 @@
+═══════════════════════════════════════════════════════════════════
+                    INVESTEC BANK LIMITED
+                  ACCOUNT CONFIRMATION LETTER
+═══════════════════════════════════════════════════════════════════
+
+Date: 2025-11-17
+Reference: KORE-ENT-00BC4261-1D73
+
+Dear Valued Client,
+
+SUBJECT: ACCOUNT OPENING CONFIRMATION
+
+We are pleased to confirm the successful opening of your account with Investec Bank Limited.
+
+ACCOUNT DETAILS:
+  Entity Name:        Philip Sklar Snr
+  Account Number:     1093454567
+  KoreID:             KORE-ENT-00BC4261-1D73
+  SWIFT/BIC:          IVESZAJJ
+  Bank Name:          Investec Bank Limited
+  Account Status:     ACTIVE
+
+RELATIONSHIP MANAGER:
+  Name:               Sarah van der Merwe
+  Title:              Executive Relationship Manager
+  Email:              sarah.vandermerwe@investec.co.za
+  Phone:              +27 11 286 7100
+  Department:         Private Banking
+
+BANK OFFICER:
+  Name:               Zanele Khumalo
+  Title:              Senior Bank Officer
+  Email:              zanele.khumalo@investec.co.za
+  Phone:              +27 11 286 8000
+  Department:         Account Services
+
+This account has been configured with KYC broadcasting via Universal Ledger Layer (ULL)
+with LICK HMAC authentication for enhanced security and compliance.
+
+Your account is now active and ready for use. Please contact your relationship manager
+for any questions or assistance.
+
+Yours sincerely,
+
+Investec Bank Limited
+Account Services Department
+
+═══════════════════════════════════════════════════════════════════
+Generated: 2025-11-17 11:48:51 UTC
+This is a system-generated document. Digital signatures apply.
+Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative
+═══════════════════════════════════════════════════════════════════

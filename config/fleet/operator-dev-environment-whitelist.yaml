@@ -8,9 +8,22 @@
 #   POST https://api.korenet.cloud/api/v1/zero-trust/register-ip
 #   Scripts/register_operator_environment_ip.py
 version: "1.0.0"
-updatedAt: "2026-06-13T00:00:00Z"
+updatedAt: "2026-10-24T00:00:00Z"
 
 environments:
+  - id: devin-desktop-agent
+    label: Devin Desktop agent (Quantum v13 dashboard host)
+    purpose: Human-operated LIVE payment execution UI — api.korenet.cloud /api/v1/payment + /api/Auth (M365 SSO)
+    egressIps:
+      - 52.252.112.110/32
+      - 20.110.205.206/32
+      - 20.110.0.0/16   # rotating Azure egress range observed across sessions
+    alsoRegisteredIn:
+      - KoreNet.API/appsettings.Production.json
+      - omniversal-config.yaml
+      - korenet-api + korenet-korenet-api deployment env (ZeroTrust__AllowedIPs__3, TrustedCIDRs)
+    notes: Egress IP probed 2026-10-24 via api.ipify.org; re-probe if 403 returns
+
   - id: cursor-dev-windows-bryan-maiden
     label: Cursor IDE dev (Bryan Maiden Windows)
     purpose: Local onboarding scripts, sovereign stack orchestration, FastAPI compat probes
@@ -60,4 +73,4 @@ ingressPolicy:
 remediation20260613:
   rootCause: Cross-namespace auth-tls-secret on korenet-api-sovereign-routes denied entire api.korenet.cloud server block
   fix: Set auth-tls-secret to default/korenet-client-mtls; apply onboarding ingress paths; restart ingress-nginx if needed
-  verified: 'curl -sL -H "X-KoreNet-Sovereign-Override: 1" https://api.korenet.cloud/api/onboard/health returns HTTP 200'
+  verified: curl -sL -H "X-KoreNet-Sovereign-Override: 1" https://api.korenet.cloud/api/onboard/health returns HTTP 200

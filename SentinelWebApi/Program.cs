@@ -7,7 +7,6 @@ using Sentinel.Core.Data;
 using Sentinel.Core.Services;
 using SentinelWebApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -197,10 +196,7 @@ string connectionString;
 // Prefer explicit PostgreSQL connection string from environment
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
+    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
 
 if (!string.IsNullOrWhiteSpace(envConnectionString))
 {
@@ -225,17 +221,18 @@ else
     }
 }
 
-if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] No database connection string available (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb for SQL Server).");
+if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required. SQL Server is not supported.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
+    options.UseNpgsql(connectionString,
+        npgsqlOptions =>
         {
-            sqlOptions.EnableRetryOnFailure(
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorNumbersToAdd: null);
-            sqlOptions.MigrationsAssembly("SentinelWebApi");
+                errorCodesToAdd: null);
+            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();

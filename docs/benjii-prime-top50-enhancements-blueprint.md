@@ -14,7 +14,7 @@ The Top 50 turn Benjii Prime from a single-authority service into a **governed, 
 
 1. **Governed delegation** — every task flows `queryFleet → getAgentStatus → routeToAgent`, correlation-stamped, with fail-closed error events. No agent is ever invoked blind.
 2. **Unified memory** — VectorMesh becomes the single episodic/semantic/operational/evidence recall layer, read-only at runtime, signed on write.
-3. **Provable state changes** — every write is JWT-authenticated, LICK-signed, routed through fabric-proxy-mcp, and audited immutably. Reads only via sql-mcp.
+3. **Provable state changes** — every write is JWT-authenticated, LICK-signed, routed through fabric-proxy-mcp, and audited immutably. Reads only via postgres-mcp.
 4. **Operable at enterprise scale** — standardized eventing, retries/DLQ, tracing, SLOs, self-hosted CI/CD, and a fleet simulation harness.
 
 **Why the order matters:** you cannot safely add intelligence (Phase 2) on top of an ungoverned, unobservable core. Phase 0 installs the governance spine (routing + correlation + signing + error contract + MCP boundaries). Phase 1 makes it reliable and observable. Phase 2 adds autonomy on a trustworthy substrate.
@@ -121,7 +121,7 @@ Each item lists the 17 required fields. Items marked **(slice)** are implemented
 1–5. Signed state changes; solves unauthenticated mutations. 6. Key Vault HMAC. 7. Medium. 8. P0.
 9. `security/lickSigner.ts` (implemented): sign/verify HMAC-SHA256 over `timestamp\nnonce\nbody`, freshness gate, timing-safe compare; nonce replay store injected. 11. seal attached to state-changing envelopes. 12. **The signing point** — required on all writes + fabric-approved paths. 13. `lick.verify.rejected`. 14. `lickSigner.test.ts` (roundtrip, tamper, stale). 15. enforce on write endpoints first. 17. Risk: replay → pair with a nonce store (Table/Redis); key rotation → `keyResolver` supports versioned keys.
 
-#### 47. MCP client SDK (sql-mcp + fabric-proxy-mcp)  **(slice)**
+#### 47. MCP client SDK (postgres-mcp + fabric-proxy-mcp)  **(slice)**
 1–5. The ONLY data paths; solves direct DB access + ungoverned writes. 6. JWT provider. 7. Medium. 8. P0.
 9. `infrastructure/mcpClients.ts` (implemented): `PostgresMcpReadClient` rejects non-SELECT; `FabricProxyWriteClient` requires `LickSeal`, fail-closed. 11. n/a (transport). 12. read/write boundary enforcement; JWT bearer per call; seal headers. 13. `mcp.call.latency`, `mcp.call.error`. 14. unit (SELECT-guard, seal headers), integration (against a mock MCP). 15. swap direct DB calls → these clients module-by-module. 17. Risk: SQL still parameterised (no interpolation); proxy down → required writes surface `{ok:false}` not fabricated success.
 
@@ -149,7 +149,7 @@ Each item lists the 17 required fields. Items marked **(slice)** are implemented
 
 Format: **# Name** — gap · key interface/files · events · security · tests · risk.
 
-- **2 Fleet capability registry** — no capability index · `FleetRegistryPort` + `infrastructure/fleet/registryFromAgentsYaml.ts` reading `infra/agent-registry/agents.yaml` via sql-mcp/config · `fleet.queried` · read-only, JWT · contract test vs registry (42 agents) · risk: registry/live drift → nightly reconcile.
+- **2 Fleet capability registry** — no capability index · `FleetRegistryPort` + `infrastructure/fleet/registryFromAgentsYaml.ts` reading `infra/agent-registry/agents.yaml` via postgres-mcp/config · `fleet.queried` · read-only, JWT · contract test vs registry (42 agents) · risk: registry/live drift → nightly reconcile.
 - **5 queryFleet caching + capability index** — **(slice)** `QueryFleetService` TTL cache + `findCapable` · risk: stale cache → short TTL + invalidate on `fleet.queried`.
 - **22 Domain event schema registry** — unvalidated payloads · `src/events/schemaRegistry.ts` (Zod per `EventType`) · validate on publish+consume · reject → error event · contract tests per schema · risk: schema evolution → additive + `specVersion`.
 - **24 Retry/backoff/poison** — transient failures kill flows · `infrastructure/resilience/retryPolicy.ts` (exp backoff+jitter, max attempts) · emits `agent.error.occurred{retryable}` · bounded attempts · unit (backoff), chaos (inject 5xx) · risk: retry storms → jitter + circuit breaker.
@@ -208,7 +208,7 @@ flowchart TB
   RT --> AG[(42 Agents)]
   RT --> EB[(EventBus)]
   MW --> MEM[VectorMesh MemoryPort]
-  RT -->|reads| PG[[sql-mcp]]
+  RT -->|reads| PG[[postgres-mcp]]
   RT -->|writes+LICK| FB[[fabric-proxy-mcp]]
   EB --> EG[(Event Grid)]
   EB --> EH[(Event Hub telemetry)]
@@ -219,7 +219,7 @@ flowchart TB
 - **Runtime:** single-authority Benjii Prime (Recreate, durable VectorMesh volume) + stateless agents (shared context only).
 - **Event flow:** `agent.task.requested → agent.status.checked → agent.task.routed → agent.task.completed | agent.error.occurred`; every state change → `signed.write.requested → signed.write.completed → audit.record.appended`.
 - **Memory:** VectorMesh durable + Redis hot cache; layers episodic/semantic/operational/evidence; retrieval read-only, writes signed.
-- **Security:** JWT (Entra) → LICK (HMAC) → AuthorityGuard → SoD → fabric-proxy write. Reads sql-mcp only. Fail-closed everywhere.
+- **Security:** JWT (Entra) → LICK (HMAC) → AuthorityGuard → SoD → fabric-proxy write. Reads postgres-mcp only. Fail-closed everywhere.
 - **CI/CD:** self-hosted runners only (validators + gate **shipped**); PR-gated; env-protected prod; policy-as-code checks.
 
 ---

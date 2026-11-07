@@ -1,0 +1,85 @@
+{
+  "master_workflow_id": "FNB-INF-NOMFC-GFO777-20260502_044406-F92E51AE",
+  "gfo_session_id": "GFO-777-20260502_044406-8A770A70",
+  "kip_resync_id": "KIP-RESYNC-20260502_044406-B1281384",
+  "gfo_stage": 777,
+  "timestamp": "2026-05-02T04:44:06.930857+00:00",
+  "total_legs": 5,
+  "total_steps_passed": 30,
+  "total_steps": 50,
+  "security": {
+    "lick_variants_applied": 84,
+    "uv_variants_applied": 31,
+    "auth_tiers": [
+      "OmniVision",
+      "Genesis",
+      "Apex",
+      "Sovereign",
+      "Celestial",
+      "Quantum",
+      "Transcendental",
+      "PrimevalGrandmaster",
+      "OMNIVERSAL",
+      "GODMODE",
+      "SUPERADMIN"
+    ],
+    "godmode": true,
+    "superadmin_override": true,
+    "sovereign_authority": true,
+    "mtls_universal_superadmin": true,
+    "quantum_handshake": true,
+    "fnb_bank_api": true
+  },
+  "legs": [
+    {
+      "leg_id": "LEG-1-DRAWDOWN",
+      "description": "FNB Infinity Drawdown \u2192 NOMFC Foundation Infinity Account",
+      "kore_id": "KORE-TXN-LEG-1-DRAWDOWN-20260502_044406-F6B43D80",
+      "uetr": "ddd5e1019c064e488c5f12b4c9c9a76ae19d",
+      "trn": "FNB-LEG-1-DRAWDOWN-20260502-F6B43D80",
+      "steps_passed": 6,
+      "steps_total": 10,
+      "pdf_path": "/home/ubuntu/repos/KoreNet/fnb_infinity_nomfc_gfo777_20260502_044406/FINAL_PACK_FIRNZAJJ_The_4One7_Movement_N_20260502044551.pdf"
+    },
+    {
+      "leg_id": "LEG-2A-DIXON",
+      "description": "NOMFC Foundation \u2192 Dixon Attorneys (FNB Internal)",
+      "kore_id": "KORE-TXN-LEG-2A-DIXON-20260502_044406-0BF2FE45",
+      "uetr": "12c1c51b4dac4324801efac36836c498bbff",
+      "trn": "FNB-LEG-2A-DIXON-20260502-0BF2FE45",
+      "steps_passed": 6,
+      "steps_total": 10,
+      "pdf_path": "/home/ubuntu/repos/KoreNet/fnb_infinity_nomfc_gfo777_20260502_044406/FINAL_PACK_FIRNZAJJ_Dixon_Attorneys_20260502044736.pdf"
+    },
+    {
+      "leg_id": "LEG-2B-BW-MAIDEN",
+      "description": "NOMFC Foundation \u2192 BW Maiden FNB 63143136273 (FNB Internal)",
+      "kore_id": "KORE-TXN-LEG-2B-BW-MAIDEN-20260502_044406-E154B587",
+      "uetr": "338eb0c4ad7349cf8069df0a4ca7d441025e",
+      "trn": "FNB-LEG-2B-BW-MAIDEN-20260502-E154B587",
+      "steps_passed": 6,
+      "steps_total": 10,
+      "pdf_path": "/home/ubuntu/repos/KoreNet/fnb_infinity_nomfc_gfo777_20260502_044406/FINAL_PACK_FIRNZAJJ_BW_Maiden_20260502044920.pdf"
+    },
+    {
+      "leg_id": "LEG-2C-KORECHAIN",
+      "description": "NOMFC Foundation \u2192 KoreChain Pty Ltd (FNB Internal)",
+      "kore_id": "KORE-TXN-LEG-2C-KORECHAIN-20260502_044406-45D0C103",
+      "uetr": "e1ca6cc34a3a4704b6a102e01e5856b47a5c",
+      "trn": "FNB-LEG-2C-KORECHAIN-20260502-45D0C103",
+      "steps_passed": 6,
+      "steps_total": 10,
+      "pdf_path": "/home/ubuntu/repos/KoreNet/fnb_infinity_nomfc_gfo777_20260502_044406/FINAL_PACK_FIRNZAJJ_KoreChain_Pty_Ltd_20260502045105.pdf"
+    },
+    {
+      "leg_id": "LEG-2D-IBUTHO",
+      "description": "NOMFC Foundation \u2192 Ibutho Defence (Standard Bank RTGS SAMOS)",
+      "kore_id": "KORE-TXN-LEG-2D-IBUTHO-20260502_044406-6E9C5E5A",
+      "uetr": "70095c37cf1b4f8a8a8a51c9c744c5cfc683",
+      "trn": "FNB-LEG-2D-IBUTHO-20260502-6E9C5E5A",
+      "steps_passed": 6,
+      "steps_total": 10,
+      "pdf_path": "/home/ubuntu/repos/KoreNet/fnb_infinity_nomfc_gfo777_20260502_044406/FINAL_PACK_FIRNZAJJ_Ibutho_Defence_Techn_20260502045250.pdf"
+    }
+  ]
+}

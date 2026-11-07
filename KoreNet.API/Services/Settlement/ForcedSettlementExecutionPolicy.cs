@@ -1,7 +1,6 @@
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
+using Npgsql;
 
 namespace KoreNet.API.Services.Settlement;
 
@@ -19,11 +18,11 @@ public sealed class SettlementRailEligibilityService(FabricDbContext db) : ISett
         CancellationToken ct)
     {
         var corridors = EligibleCorridors(currency, beneficiaryBic);
-        await using var connection = KoreDb.CreateResolved(
+        await using var connection = new NpgsqlConnection(
             db.Database.GetConnectionString()
             ?? throw new InvalidOperationException("Fabric database connection is not configured"));
         await connection.OpenAsync(ct);
-        await using var command = connection.Command(KoreDb.Sql("""
+        await using var command = new NpgsqlCommand("""
             SELECT EXISTS (
                 SELECT 1
                 FROM canonical_payment_rail_sync_state
@@ -31,9 +30,9 @@ public sealed class SettlementRailEligibilityService(FabricDbContext db) : ISett
                   AND (status IS NULL OR lower(status) = 'active')
                   AND lower(corridor) = ANY(@corridors)
             );
-            """, null, null));
-        command.AddParam("rail_id", railId);
-        command.AddParam("corridors", corridors);
+            """, connection);
+        command.Parameters.AddWithValue("rail_id", railId);
+        command.Parameters.AddWithValue("corridors", corridors);
         return await command.ExecuteScalarAsync(ct) is true;
     }
 
@@ -71,29 +70,29 @@ public sealed class ForcedSettlementExecutionGuard(FabricDbContext db) : IForced
         string correlationId,
         CancellationToken ct)
     {
-        await using var connection = KoreDb.CreateResolved(
+        await using var connection = new NpgsqlConnection(
             db.Database.GetConnectionString()
             ?? throw new InvalidOperationException("Fabric database connection is not configured"));
         await connection.OpenAsync(ct);
-        await using var command = connection.Command(KoreDb.Sql("""
+        await using var command = new NpgsqlCommand("""
             UPDATE koreid_control.forced_settlement_attempts
             SET status = 'EXECUTING'
             WHERE idempotency_key = @idempotency_key
               AND correlation_id = @correlation_id
               AND status = 'STARTED'
-            OUTPUT INSERTED.attempt_id;
-            """, null, null));
-        command.AddParam("idempotency_key", idempotencyKey);
-        command.AddParam("correlation_id", correlationId);
+            RETURNING attempt_id;
+            """, connection);
+        command.Parameters.AddWithValue("idempotency_key", idempotencyKey);
+        command.Parameters.AddWithValue("correlation_id", correlationId);
         if (await command.ExecuteScalarAsync(ct) is not null)
             return ForcedSettlementClaimStatus.Claimed;
 
-        await using var statusCommand = connection.Command(KoreDb.Sql("""
+        await using var statusCommand = new NpgsqlCommand("""
             SELECT status
             FROM koreid_control.forced_settlement_attempts
             WHERE idempotency_key = @idempotency_key;
-            """, null, null));
-        statusCommand.AddParam("idempotency_key", idempotencyKey);
+            """, connection);
+        statusCommand.Parameters.AddWithValue("idempotency_key", idempotencyKey);
         return await statusCommand.ExecuteScalarAsync(ct) is null
             ? ForcedSettlementClaimStatus.AttemptNotFound
             : ForcedSettlementClaimStatus.AlreadyClaimed;

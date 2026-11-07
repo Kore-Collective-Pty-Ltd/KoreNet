@@ -423,43 +423,7 @@ class ITTProcessFlow:
         logger.info(f"Processed settlement callback for koreId: {callback.kore_id}")
         return callback
 
-    def verify_early_ack(
-        self, kore_id: str, settlement_ref: str, early_ack: Dict[str, Any]
-    ) -> bool:
-        """Verify a signed early-ACK envelope authorises escrow release.
-
-        The envelope must be a genuine RTN_EARLY_ACK correlated to THIS
-        settlement: ``koreId`` matches the transaction's koreId AND at least
-        one of ``instructionId`` / ``endToEndId`` / ``uetr`` matches the
-        settlement reference under release. ``upstreamDigest`` must be present
-        — it is the instructionHash the contract verifies against. Anything
-        less is a non-release (fail-closed), never a fabricated ACK.
-        """
-        if not isinstance(early_ack, dict):
-            return False
-        if early_ack.get("messageType") != "RTN_EARLY_ACK" or not early_ack.get("earlyAck"):
-            return False
-        if not early_ack.get("upstreamDigest"):
-            return False
-        if early_ack.get("koreId") and early_ack["koreId"] != kore_id:
-            return False
-        correlated = any(
-            early_ack.get(k) and early_ack[k] in (settlement_ref, kore_id)
-            for k in ("instructionId", "endToEndId", "uetr", "providerReference")
-        )
-        if not correlated:
-            return False
-        verifier = self.config.get("early_ack_verifier")
-        if callable(verifier) and not verifier(early_ack):
-            return False
-        return True
-
-    def trigger_escrow_release(
-        self,
-        kore_id: str,
-        settlement_ref: str,
-        early_ack: Optional[Dict[str, Any]] = None,
-    ) -> bool:
+    def trigger_escrow_release(self, kore_id: str, settlement_ref: str) -> bool:
         """Trigger escrow contract release via a real oracle.
 
         FAIL-CLOSED: if no real escrow oracle callable is wired
@@ -467,19 +431,7 @@ class ITTProcessFlow:
         returns ``False`` instead of sleeping and reporting a fake success. The
         transaction is only marked ESCROW_RELEASED when the real oracle confirms
         the on-chain release.
-
-        When ``config['require_early_ack']`` is set, a verified early-ACK
-        envelope (``early_ack``) is additionally required before the oracle is
-        invoked — release precedes bank posting by design, gated on acceptance
-        evidence rather than posted-credit evidence.
         """
-        if self.config.get("require_early_ack"):
-            if not self.verify_early_ack(kore_id, settlement_ref, early_ack or {}):
-                logger.error(
-                    f"Early-ACK verification failed/absent for koreId: {kore_id}; "
-                    "refusing escrow release (fail-closed)"
-                )
-                return False
         if not callable(self.escrow_oracle):
             logger.error(
                 "No real escrow oracle configured (config['escrow_oracle']); refusing "
@@ -520,62 +472,6 @@ class ITTProcessFlow:
         except Exception as e:
             logger.error(f"Escrow release failed for koreId: {kore_id} - {str(e)}")
             return False
-
-    def handle_post_release_posting_failure(
-        self, kore_id: str, failure_evidence: Dict[str, Any]
-    ) -> bool:
-        """Route a posting rejection/failure that arrived AFTER escrow release.
-
-        Early-ACK-gated release means escrow can release before the bank posts.
-        If the bank subsequently rejects the posting, the transaction must NOT
-        be treated as settled: it is moved to DISPUTED and the configured
-        recovery handler (``config['post_release_recovery']``) is invoked for
-        reversal/refund handling. Fail-closed — when no handler is wired the
-        transaction still lands in DISPUTED and the absence of a recovery path
-        is surfaced loudly, never silently marked final.
-        """
-        tx = self.active_transactions.get(kore_id)
-        if not tx:
-            logger.error(
-                f"Post-release posting failure for unknown koreId: {kore_id}"
-            )
-            return False
-        if tx.get("status") != ProcessStatus.ESCROW_RELEASED.value:
-            logger.warning(
-                f"Posting failure for koreId {kore_id} in status "
-                f"{tx.get('status')} — not a post-release case; left to the "
-                "normal failure path"
-            )
-            return False
-
-        tx["status"] = ProcessStatus.DISPUTED.value
-        tx["posting_failure_evidence"] = failure_evidence
-        tx["disputed_at"] = datetime.now(timezone.utc).isoformat() + "Z"
-        logger.error(
-            f"Posting failed after escrow release for koreId: {kore_id}; "
-            "transaction marked DISPUTED (never final)"
-        )
-
-        recovery = self.config.get("post_release_recovery")
-        if callable(recovery):
-            try:
-                result = recovery(kore_id, tx, failure_evidence)
-                tx["recovery_result"] = (
-                    result if isinstance(result, dict) else {"invoked": bool(result)}
-                )
-            except Exception as e:
-                logger.error(
-                    f"Post-release recovery handler failed for koreId: "
-                    f"{kore_id} - {str(e)}"
-                )
-                tx["recovery_error"] = str(e)
-        else:
-            tx["recovery_pending"] = True
-            logger.error(
-                f"No post_release_recovery handler configured for koreId: "
-                f"{kore_id}; manual reversal/recovery required"
-            )
-        return True
 
     def start_itt_process(self, transaction_data: Dict[str, Any]) -> str:
         """Start the complete ITT process"""

@@ -20,6 +20,6 @@ runbook:
     version: 90014.0.0
     externalId: 6479bf13-bfc5-4524-ac92-229400f56156
     teamsAppId: a058afb0-287f-45ba-8f85-82e4b841d54b
-    zipSha256: 073288790c7ea2697c4dbf130430df0fb4a58800aca172933d2d10f13cdc684c
+    zipSha256: 5166f1725a503b527f12adc2ba585c652cd6701a5538151cbe2db403a5509b3f
     teamName: KoreNet Docs
   dispatcher: Scripts/rb_copilot_prime_catalog_deploy_001.py

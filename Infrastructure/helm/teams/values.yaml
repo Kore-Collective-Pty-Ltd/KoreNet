@@ -47,6 +47,9 @@ envFrom:
   - secretRef:
       name: korenet-sql-connection
       optional: false
+  - configMapRef:
+      name: teams-eventbus-channels
+      optional: false
 env: {}
 
 securityContext:

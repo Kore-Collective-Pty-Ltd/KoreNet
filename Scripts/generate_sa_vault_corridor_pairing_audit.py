@@ -165,7 +165,7 @@ def main() -> None:
             "helm upgrade korenet-api Infrastructure/helm/KoreNet-umbrella/charts/korenet-api -n korenet",
             "kubectl rollout restart deployment/korenet-api -n korenet",
             'curl -sS -X POST https://api.korenet.cloud/api/v1/kip/vault-pairing-verify -H "Content-Type: application/json" -d "{\\"correlationId\\":\\"SA-VAULT-CORRIDOR-PAIRING-COMPLETE\\"}"',
-            "sqlcmd -S $SQL_SERVER -d $SQL_DATABASE -i ops_commands/seed_shadow_ledger_corridors.sql",
+            "psql $DATABASE_URL -f ops_commands/seed_shadow_ledger_corridors.sql",
         ],
         "pendingOnboardingBics": [
             r["swift"] for r in rows if r.get("onboardingStatus") == "PENDING_ONBOARDING"

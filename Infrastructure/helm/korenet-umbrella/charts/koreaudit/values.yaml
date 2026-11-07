@@ -301,34 +301,34 @@ healthCheck:
   # Health actions plus MapHealthChecks("/health")), so ASP.NET raises
   # AmbiguousMatchException and the request 500s every single time. Pointing
   # liveness at it meant the kubelet killed a container that was working:
-  # /healthz and /healthz both return 200 on the same pod.
+  # /health/live and /health/ready both return 200 on the same pod.
   #
   # Liveness must answer "is the process alive", not "is every dependency
   # reachable" - otherwise a Postgres or Redis blip restarts containers that
   # could have served traffic, and restarting cannot fix a downstream outage.
-  # /healthz is Predicate => false (no dependency checks) and /healthz
+  # /health/live is Predicate => false (no dependency checks) and /health/ready
   # gates traffic on the "ready"-tagged subset, which is the correct split.
   startup:
     # BicDirectoryPopulationService loads 46,878 banks in StartAsync before
     # Kestrel binds - measured at ~32s, which already exceeded the old 30s
     # liveness delay, so pods were killed mid-startup and never converged.
     # 30 x 10s = 5 minutes of headroom; liveness only begins after this passes.
-    path: /healthz
-    port: 8080
+    path: /health/live
+    port: http
     initialDelaySeconds: 10
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 30
   liveness:
-    path: /healthz
-    port: 8080
+    path: /health/live
+    port: http
     initialDelaySeconds: 0
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   readiness:
-    path: /healthz
-    port: 8080
+    path: /health/ready
+    port: http
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 3

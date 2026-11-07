@@ -1,9 +1,5 @@
 version: '3.8'
 
-# PostgreSQL is retired: KoreNetProd (Azure SQL) is authoritative.
-# Supply the connection string via SQL_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING
-# (Key Vault in deployed environments — never inline credentials).
-
 services:
   fabric-data:
     build:
@@ -13,9 +9,27 @@ services:
       - "5001:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__FabricDb=${SQL_CONNECTION_STRING}
+      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+    depends_on:
+      - postgresql
     networks:
       - korenet-network
+
+  postgresql:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=bryanadmin
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=korenet_fabric
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgresql_data:/var/lib/postgresql/data
+    networks:
+      - korenet-network
+
+volumes:
+  postgresql_data:
 
 networks:
   korenet-network:

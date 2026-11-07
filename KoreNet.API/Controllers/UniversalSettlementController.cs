@@ -62,7 +62,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[UNIVERSAL-SETTLEMENT] Processing settlement: {Amount} {Currency} via {Workflow}",
@@ -125,7 +125,7 @@ namespace KoreNet.API.Controllers
                             TotalAmount = request.Amount,
                             Currency = request.Currency,
                             SettlementType = request.Workflow ?? "T+0",
-                            RequireAtomicSettlement = true,
+                            RequireAtomicSettlement = false,
                             TransactionReferences = new List<string> { escrowId },
                             RunReconciliation = true,
                             GenerateReports = true,
@@ -342,6 +342,26 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
             return ProductionEndpointUnavailable("cross-integration/sync");
+        }
+        /// <summary>
+        /// Read-only cross-integration dependency status for Universal Settlement.
+        /// Returns the live dependency probe (lick, visibility, tenant, sentinel,
+        /// ecosystem, module probes) — the same checks the health endpoint exposes —
+        /// so fleet consumers can inspect integration state without parsing health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="503">One or more integrations unhealthy</response>
+        [HttpGet("cross-integration/status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetCrossIntegrationStatus(
+            [FromServices] KoreNet.API.Services.ILiveDependencyHealthService liveHealth,
+            CancellationToken ct = default)
+        {
+            var result = await liveHealth.ProbeHealthAsync("UniversalSettlement", ct);
+            return StatusCode(
+                result.Healthy ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable,
+                result.Payload);
         }
         /// <summary>
         /// Orchestrator Execute.

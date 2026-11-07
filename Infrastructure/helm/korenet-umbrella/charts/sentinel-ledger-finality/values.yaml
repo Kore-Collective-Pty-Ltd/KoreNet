@@ -441,8 +441,8 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
-    port: 8080
+    path: /health
+    port: http
   initialDelaySeconds: 10
   periodSeconds: 5
   timeoutSeconds: 3

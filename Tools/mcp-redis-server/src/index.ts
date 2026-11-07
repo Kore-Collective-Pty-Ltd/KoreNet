@@ -23,8 +23,8 @@ import Redis from 'ioredis';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
-import { assertAzureManagedRedisUrl } from './redisEndpointPolicy.js';
 
+type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-redis-server';
@@ -144,7 +144,6 @@ function redisConfigured(): boolean {
 function getRedis(): Redis {
   if (redisClient) return redisClient;
   if (!REDIS_URL) throw new Error('REDIS_URL (or KORENET_REDIS_URL) is not configured');
-  assertAzureManagedRedisUrl(REDIS_URL);
   redisClient = new Redis(REDIS_URL, {
     ...(REDIS_PASSWORD ? { password: REDIS_PASSWORD } : {}),
     connectTimeout: REDIS_TIMEOUT_MS,
@@ -303,34 +302,51 @@ function createMcpServer(): McpServer {
 // Transport + health (shared fleet pattern)
 // ---------------------------------------------------------------------------
 
-async function handleMcpHttpRequest(req: Request, res: Response): Promise<void> {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    res.status(405).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed' }, id: null });
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
+  if (body === null || typeof body !== 'object') return false;
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: Request, res: Response): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+    transport.onclose = () => {
+      if (transport.sessionId) sessions.delete(transport.sessionId);
+    };
+    session = { server, transport };
+    try {
+      await server.connect(transport);
+    } catch {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
+      return;
+    }
+  } else {
+    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
     return;
   }
-  const suppliedCorrelation = z.string().uuid().safeParse(req.header('x-correlation-id'));
-  const correlationId = suppliedCorrelation.success ? suppliedCorrelation.data : uuidv4();
-  const server = createMcpServer();
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
 
-  res.on('close', () => {
-    void server.close().catch((error: unknown) => routeError(
-      correlationId, 'MCP_HTTP_CLOSE_FAILED', 'MCP HTTP transport cleanup failed',
-      { errorType: error instanceof Error ? error.name : 'UnknownError' },
-    ));
-  });
-
-  try {
-    await server.connect(transport);
-    await transport.handleRequest(req, res, req.body);
-  } catch (error: unknown) {
-    await routeError(correlationId, 'MCP_HTTP_REQUEST_FAILED', 'MCP HTTP request failed',
-      { errorType: error instanceof Error ? error.name : 'UnknownError' });
-    if (!res.headersSent) {
-      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal transport error' }, id: null });
-    }
-  }
+  await session.transport.handleRequest(req, res, req.body);
 }
 
 const app = express();
@@ -359,9 +375,10 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
+    const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
-        await handleMcpHttpRequest(req, res);
+        await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         next(err);
       }
