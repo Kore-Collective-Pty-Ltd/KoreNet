@@ -48,7 +48,9 @@ LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY")
 
 # --- Azure SQL Server persistence (KoreNetProd) ---
 # The settlement book of record is Azure SQL, not PostgreSQL.
-SQL_SERVER = os.getenv("KORENET_SQL_SERVER", "korenet-sql-san-prod.database.windows.net")
+SQL_SERVER = os.getenv(
+    "KORENET_SQL_SERVER", "korenet-sql-san-prod.database.windows.net"
+)
 SQL_DATABASE = os.getenv("KORENET_SQL_DATABASE", "KoreNetProd")
 SQL_ODBC_DRIVER = os.getenv("KORENET_SQL_ODBC_DRIVER", "ODBC Driver 17 for SQL Server")
 # fabric.settlement_transactions.amount is decimal(38,2) (widened).
@@ -64,6 +66,7 @@ def _compute_ledger_cents():
     if cents == int(cents) and abs(cents) <= SQL_MAX_LEDGER_CENTS:
         return int(cents)
     return None
+
 
 LEDGER_ID = "KV-LEDGER-20170628-001"
 TRANSACTION_ID = "17-0628-789-US-1"
@@ -188,6 +191,7 @@ def get_session():
 # Azure SQL Server persistence layer
 # ---------------------------------------------------------------------------
 
+
 def _sql_access_token():
     """Acquire an Entra access token for Azure SQL.
 
@@ -209,12 +213,21 @@ def _sql_access_token():
     for az_cmd in az_commands:
         try:
             result = subprocess.run(
-                az_cmd + [
-                    "account", "get-access-token",
-                    "--resource", "https://database.windows.net",
-                    "--query", "accessToken", "-o", "tsv",
+                az_cmd
+                + [
+                    "account",
+                    "get-access-token",
+                    "--resource",
+                    "https://database.windows.net",
+                    "--query",
+                    "accessToken",
+                    "-o",
+                    "tsv",
                 ],
-                capture_output=True, text=True, check=True, timeout=30,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=30,
             )
             token = result.stdout.strip()
             if token:
@@ -232,7 +245,9 @@ def _sql_access_token():
             f"{identity_endpoint}?resource=https%3A%2F%2Fdatabase.windows.net"
             "&api-version=2019-08-01"
         )
-        req = urllib.request.Request(url, headers={"X-IDENTITY-HEADER": identity_header})
+        req = urllib.request.Request(
+            url, headers={"X-IDENTITY-HEADER": identity_header}
+        )
         payload = json.loads(urllib.request.urlopen(req, timeout=10).read())
         return payload["access_token"]
 
@@ -307,7 +322,9 @@ def _amount_fits_sql():
 
 
 # Stable IDs so every leg references the same SQL settlement row.
-SQL_SETTLEMENT_ID = str(uuid.uuid5(uuid.NAMESPACE_URL, f"korenet:{LEDGER_ID}:{TRANSACTION_ID}"))
+SQL_SETTLEMENT_ID = str(
+    uuid.uuid5(uuid.NAMESPACE_URL, f"korenet:{LEDGER_ID}:{TRANSACTION_ID}")
+)
 SQL_LOCK_ID = f"SQL-LOCK-{SQL_SETTLEMENT_ID[:8].upper()}"
 SQL_CLASSIFICATION_ID = f"SQL-CLASS-{SQL_SETTLEMENT_ID[:8].upper()}"
 SQL_BROADCAST_ID = f"SQL-ULL-{SQL_SETTLEMENT_ID[:8].upper()}"
@@ -369,13 +386,24 @@ def persist_settlement_lock_sql(api_result, api_ok):
             # IF EXISTS id
             SQL_SETTLEMENT_ID,
             # UPDATE branch: status, settlement_status, metadata, last_error, id
-            "SETTLEMENT_LOCK", settlement_status, metadata, last_error,
+            "SETTLEMENT_LOCK",
+            settlement_status,
+            metadata,
+            last_error,
             SQL_SETTLEMENT_ID,
             # INSERT branch: id, payment_id, status, amount, currency, vault_id,
             #                settlement_reference, metadata, settlement_status,
             #                last_error (retry_count is literal 0)
-            SQL_SETTLEMENT_ID, TRANSACTION_ID, "SETTLEMENT_LOCK", AMOUNT, CURRENCY,
-            MAHKOTA_VAULT_ID, SQL_LOCK_ID, metadata, settlement_status, last_error,
+            SQL_SETTLEMENT_ID,
+            TRANSACTION_ID,
+            "SETTLEMENT_LOCK",
+            AMOUNT,
+            CURRENCY,
+            MAHKOTA_VAULT_ID,
+            SQL_LOCK_ID,
+            metadata,
+            settlement_status,
+            last_error,
         ),
     )
 
@@ -388,15 +416,26 @@ def persist_settlement_lock_sql(api_result, api_ok):
         VALUES (?, ?, ?, 'SETTLEMENT_LOCK', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
-            str(uuid.uuid4()), f"{SQL_LOCK_ID}-LEDGER", MAHKOTA_VAULT_ID,
-            SQL_LEDGER_CENTS, AMOUNT, CURRENCY,
+            str(uuid.uuid4()),
+            f"{SQL_LOCK_ID}-LEDGER",
+            MAHKOTA_VAULT_ID,
+            SQL_LEDGER_CENTS,
+            AMOUNT,
+            CURRENCY,
             f"M1 settlement lock {TRANSACTION_ID} ({settlement_status})",
-            SQL_LOCK_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID, metadata,
+            SQL_LOCK_ID,
+            TRANSACTION_ID,
+            MAHKOTA_VAULT_ID,
+            metadata,
         ),
     )
 
     logger.info(f"   ✅ SQL settlement row id={SQL_SETTLEMENT_ID} lock={SQL_LOCK_ID}")
-    return {"sqlPersisted": True, "settlementId": SQL_SETTLEMENT_ID, "lockId": SQL_LOCK_ID}
+    return {
+        "sqlPersisted": True,
+        "settlementId": SQL_SETTLEMENT_ID,
+        "lockId": SQL_LOCK_ID,
+    }
 
 
 def persist_m1_classification_sql(classification_payload, api_result, api_ok):
@@ -407,7 +446,9 @@ def persist_m1_classification_sql(classification_payload, api_result, api_ok):
         {
             "operation": "fund_classification",
             "classification": FUND_CLASSIFICATION,
-            "classificationDetails": classification_payload.get("classificationDetails"),
+            "classificationDetails": classification_payload.get(
+                "classificationDetails"
+            ),
             "lockReference": SQL_LOCK_ID,
             "apiResult": api_result,
             "apiOk": api_ok,
@@ -423,17 +464,27 @@ def persist_m1_classification_sql(classification_payload, api_result, api_ok):
         VALUES (?, ?, ?, 'M1_CLASSIFICATION', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
-            str(uuid.uuid4()), f"{SQL_CLASSIFICATION_ID}-LEDGER", MAHKOTA_VAULT_ID,
-            SQL_LEDGER_CENTS, AMOUNT, CURRENCY,
+            str(uuid.uuid4()),
+            f"{SQL_CLASSIFICATION_ID}-LEDGER",
+            MAHKOTA_VAULT_ID,
+            SQL_LEDGER_CENTS,
+            AMOUNT,
+            CURRENCY,
             f"M1 classification {AMOUNT:,.2f} {CURRENCY} -> {FUND_CLASSIFICATION}",
-            SQL_CLASSIFICATION_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID, metadata,
+            SQL_CLASSIFICATION_ID,
+            TRANSACTION_ID,
+            MAHKOTA_VAULT_ID,
+            metadata,
         ),
     )
 
     _sql_merge_metadata(
         SQL_SETTLEMENT_ID,
-        {"classificationId": SQL_CLASSIFICATION_ID,
-         "classification": FUND_CLASSIFICATION, "apiOk": api_ok},
+        {
+            "classificationId": SQL_CLASSIFICATION_ID,
+            "classification": FUND_CLASSIFICATION,
+            "apiOk": api_ok,
+        },
         "M1_CLASSIFIED" if api_ok else "M1_CLASSIFICATION_API_FAILED",
     )
 
@@ -464,11 +515,18 @@ def persist_ull_broadcast_sql(ull_payload, api_result, api_ok):
         VALUES (?, ?, ?, 'ULL_BROADCAST', ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
-            str(uuid.uuid4()), f"{SQL_BROADCAST_ID}-LEDGER", MAHKOTA_VAULT_ID,
-            SQL_LEDGER_CENTS, AMOUNT, CURRENCY,
+            str(uuid.uuid4()),
+            f"{SQL_BROADCAST_ID}-LEDGER",
+            MAHKOTA_VAULT_ID,
+            SQL_LEDGER_CENTS,
+            AMOUNT,
+            CURRENCY,
             f"ULL broadcast {SQL_BROADCAST_ID} for {TRANSACTION_ID}",
-            SQL_BROADCAST_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID,
-            str(uuid.uuid4()), metadata,
+            SQL_BROADCAST_ID,
+            TRANSACTION_ID,
+            MAHKOTA_VAULT_ID,
+            str(uuid.uuid4()),
+            metadata,
         ),
     )
 
@@ -505,18 +563,26 @@ def persist_korenet_broadcast_sql(korenet_payload, broadcast_results):
         VALUES (?, ?, ?, 'KORENET_BROADCAST', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         """,
         (
-            str(uuid.uuid4()), f"{SQL_KNET_BROADCAST_ID}-LEDGER", MAHKOTA_VAULT_ID,
+            str(uuid.uuid4()),
+            f"{SQL_KNET_BROADCAST_ID}-LEDGER",
+            MAHKOTA_VAULT_ID,
             f"KoreNet broadcast {SQL_KNET_BROADCAST_ID}: "
             f"{len(successes)}/{len(broadcast_results)} systems succeeded",
-            SQL_KNET_BROADCAST_ID, TRANSACTION_ID, MAHKOTA_VAULT_ID, metadata,
+            SQL_KNET_BROADCAST_ID,
+            TRANSACTION_ID,
+            MAHKOTA_VAULT_ID,
+            metadata,
         ),
     )
 
     all_ok = len(successes) == len(broadcast_results) and len(broadcast_results) > 0
     _sql_merge_metadata(
         SQL_SETTLEMENT_ID,
-        {"korenetBroadcastId": SQL_KNET_BROADCAST_ID,
-         "successful": len(successes), "total": len(broadcast_results)},
+        {
+            "korenetBroadcastId": SQL_KNET_BROADCAST_ID,
+            "successful": len(successes),
+            "total": len(broadcast_results),
+        },
         "KORENET_BROADCAST" if all_ok else "KORENET_BROADCAST_PARTIAL",
     )
 
@@ -680,7 +746,9 @@ def finalize_m1_classification(jwt_token, lock_data):
 
     sql_result = persist_m1_classification_sql(classification_payload, result, api_ok)
     return {
-        "classificationId": SQL_CLASSIFICATION_ID if sql_result.get("sqlPersisted") else None,
+        "classificationId": (
+            SQL_CLASSIFICATION_ID if sql_result.get("sqlPersisted") else None
+        ),
         "status": "FINALIZED" if api_ok else "FAILED",
         "apiOk": api_ok,
         "sql": sql_result,
@@ -875,7 +943,11 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
         "broadcastId": sql_summary.get("broadcastId"),
         "systems": korenet_systems,
         "results": broadcast_results,
-        "status": "COMPLETE" if sql_summary.get("successful") == sql_summary.get("total") else "PARTIAL",
+        "status": (
+            "COMPLETE"
+            if sql_summary.get("successful") == sql_summary.get("total")
+            else "PARTIAL"
+        ),
         "sql": sql_summary,
     }
 
@@ -890,10 +962,9 @@ def generate_comprehensive_audit_pack(
         d.get("apiOk") and (d.get("sql") or {}).get("sqlPersisted")
         for d in (lock_data, classification_data, ull_data)
     )
-    broadcast_ok = (
-        korenet_data.get("status") == "COMPLETE"
-        and (korenet_data.get("sql") or {}).get("sqlPersisted")
-    )
+    broadcast_ok = korenet_data.get("status") == "COMPLETE" and (
+        korenet_data.get("sql") or {}
+    ).get("sqlPersisted")
     overall_status = (
         "FINALIZED_AND_LOCKED" if (legs_ok and broadcast_ok) else "PARTIAL_FAILURE"
     )
@@ -1127,12 +1198,14 @@ def main():
             lock_data, classification_data, ull_data, korenet_data
         )
 
-        all_legs_ok = all(
-            d.get("apiOk") and (d.get("sql") or {}).get("sqlPersisted")
-            for d in (lock_data, classification_data, ull_data)
-        ) and korenet_data.get("status") == "COMPLETE" and (
-            korenet_data.get("sql") or {}
-        ).get("sqlPersisted")
+        all_legs_ok = (
+            all(
+                d.get("apiOk") and (d.get("sql") or {}).get("sqlPersisted")
+                for d in (lock_data, classification_data, ull_data)
+            )
+            and korenet_data.get("status") == "COMPLETE"
+            and (korenet_data.get("sql") or {}).get("sqlPersisted")
+        )
 
         logger.info("=" * 80)
         if all_legs_ok:
