@@ -2,12 +2,12 @@
  "ManifestId": "dsm-region-sa-southafricanorth-korenet-v1",
  "Scope": "Region",
  "ScopeKey": "aks-korenet-banks-southafricanorth/korenet",
- "Version": 1,
- "IssuedAtUtc": "2026-11-02T00:00:00Z",
+ "Version": 2,
+ "IssuedAtUtc": "2026-11-07T10:30:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
-  "capturedAtUtc": "2026-11-02",
-  "source": "live kubectl inventory against aks-korenet-banks-southafricanorth/korenet (231 deployments), pre-RBAC-loss; corroborated by docs/omegafinal/ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06.md",
+  "capturedAtUtc": "2026-11-07",
+  "source": "rebaseline: live aks-korenet-banks-southafricanorth snapshot via DSM live feed (2026-11-07)",
   "imageAssertion": "deferred to v2 \u2014 known pattern-hotfix substitution documented per-component in Baseline.observedImage; ExpectedImage deliberately unset",
   "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
  },
@@ -69,7 +69,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -172,7 +172,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -263,7 +263,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -276,7 +276,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -289,7 +289,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -302,7 +302,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -315,7 +315,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -328,7 +328,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -341,7 +341,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -354,7 +354,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -367,7 +367,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -469,7 +469,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -495,7 +495,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -586,7 +586,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -614,7 +614,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -653,7 +653,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -679,7 +679,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -692,7 +692,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 7,
+   "MaxReplicas": 8,
    "Required": true,
    "Metadata": {},
    "Baseline": {
@@ -718,7 +718,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -783,7 +783,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -809,7 +809,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 9,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -822,7 +822,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -859,7 +859,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -936,7 +936,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -962,7 +962,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1053,7 +1053,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1078,7 +1078,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1117,7 +1117,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1221,7 +1221,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1349,7 +1349,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1401,7 +1401,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1427,7 +1427,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1556,7 +1556,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 30,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1595,7 +1595,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1843,7 +1843,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1972,7 +1972,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 6,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -1985,7 +1985,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 20,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2101,7 +2101,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2140,7 +2140,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2269,7 +2269,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2346,7 +2346,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2436,7 +2436,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 6,
+   "MaxReplicas": 8,
    "Required": true,
    "Metadata": {},
    "Baseline": {
@@ -2566,7 +2566,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 5,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2750,7 +2750,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2789,7 +2789,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2802,7 +2802,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2828,7 +2828,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 5,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2854,7 +2854,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2919,7 +2919,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
    "Metadata": {},
    "Baseline": {
