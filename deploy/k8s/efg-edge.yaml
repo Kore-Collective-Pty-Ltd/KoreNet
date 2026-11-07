@@ -31,7 +31,7 @@ spec:
         region: emea
     spec:
       containers:
-        - name: edge-gateway
+        - name: edge-nginx-proxy  # nginx TLS reverse proxy; NOT the korenet-edge mtls-gateway (pairing-enforcing) service
           image: nginx:1.27-alpine
           imagePullPolicy: IfNotPresent
           env:

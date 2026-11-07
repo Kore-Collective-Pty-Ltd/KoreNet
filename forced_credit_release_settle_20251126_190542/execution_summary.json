@@ -1,0 +1,298 @@
+{
+  "session_id": "FCRS-20251126190542-B345D917",
+  "timestamp": "2025-11-26T19:05:45.948343+00:00",
+  "universal_bank_instruction": {
+    "document_type": "UNIVERSAL_BANK_INSTRUCTION",
+    "issuer": "AFRA",
+    "document_path": "/home/ubuntu/attachments/7371c1d8-2263-45c3-90f7-8dcf814eea46/Universal+Bank+Instruction+Signed.pdf",
+    "instruction_id": "UBI-AFRA-20251126190542-7FEB201D",
+    "effective_date": "2025-11-26T19:05:42.640532+00:00",
+    "status": "ACTIVE",
+    "broadcast_frequency": "CONTINUOUS",
+    "broadcast_interval_seconds": 30,
+    "authorization_level": "SOVEREIGN",
+    "signatories": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ]
+  },
+  "payments_processed": 2,
+  "results": {
+    "Nordic Trust Alliance KB $1B USD": {
+      "payment_name": "Nordic Trust Alliance KB $1B USD",
+      "kore_id": "KORE-TXN-26112502/01140001-840c-0a1b-03e8-00010dafbf542",
+      "uetr": "49317dab-d644-48fe-b54e-59841b9d1439",
+      "trn": "PAY-20251126-12D1E785",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "beneficiary": "Nordic Trust Alliance KB",
+      "account_number": "595097828",
+      "status": "COMPLETED",
+      "forced_credit_id": "FC-20251126-C0FF40D9",
+      "forced_release_id": "FR-20251126-AE9E835B",
+      "forced_settle_id": "FS-20251126-F1B4EA23",
+      "escrow_address": "0xf144df9909384e04a9cb58f3d6c7100b",
+      "escrow_hash": "3145f1355943e9b126b7cd51da5077fde0c9c41d696d4b13f8acccca9fbf22db",
+      "treasury_hold_id": "HOLD-20251126-EF8217E4361C",
+      "mt103_reference": "MT103-20251126-24D196F2",
+      "pacs008_reference": "PACS008-20251126-9E575ED7",
+      "standard_lick_signature": "f477adf97eb8248824f3206dbb46b228a1da3fd02c8e55fe0cedba822ef81469",
+      "universal_lick_signature": "5e34d8b26cd9cd29fcc7207fd494ce6f3c31ad8260d75e95babb00054a4600a0",
+      "sovereign_lick_signature": "dba3fe3e4c2027d2c2a8d45751654ae721f378a9b4254e1f0b5ec744b0fe9fff",
+      "visibility_status": "LIFTED",
+      "ull_broadcast_id": "ULLB-20251126-0FC3ECA1",
+      "compliance_certificate": "CC-20251126-A29AFFBE",
+      "timestamp": "2025-11-26T19:05:45.647706+00:00"
+    },
+    "Media Law Group IOLTA $9M USD": {
+      "payment_name": "Media Law Group IOLTA $9M USD",
+      "kore_id": "KORE-TXN-26112502/01140001-840c-0a1b-03e8-00010da373326",
+      "uetr": "9fe5b981-c9d9-4675-ad95-072f99eabb96",
+      "trn": "PAY-20251126-BBCFB1F6",
+      "amount": 9000000.0,
+      "currency": "USD",
+      "beneficiary": "MEDIA LAW GROUP IOLTA",
+      "account_number": "138135116634",
+      "status": "COMPLETED",
+      "forced_credit_id": "FC-20251126-013A010E",
+      "forced_release_id": "FR-20251126-2C4363FC",
+      "forced_settle_id": "FS-20251126-20937759",
+      "escrow_address": "0xa4f20283e6614b90a6c7ba4c8b9d9862",
+      "escrow_hash": "1d7f73dcb69c20854e97dbe443d0f0d4a2699ff5cc8b49c2202396d84188f209",
+      "treasury_hold_id": "HOLD-20251126-5E51D21E03EE",
+      "mt103_reference": "MT103-20251126-613AA8F6",
+      "pacs008_reference": "PACS008-20251126-279BE84F",
+      "standard_lick_signature": "24dcbe6993a197235db9c90acad66a29753de92cc3b18dab55b326acc73c04d2",
+      "universal_lick_signature": "8a86f7c478e78b24043614e04b522c942853cc7635f05275352d3ae1820b4009",
+      "sovereign_lick_signature": "ec1726c0dd7875c185d2da1233f033f70849b288ba8adfdd964edc869f975d47",
+      "visibility_status": "LIFTED",
+      "ull_broadcast_id": "ULLB-20251126-1A98FE18",
+      "compliance_certificate": "CC-20251126-45CECB1B",
+      "timestamp": "2025-11-26T19:05:45.937047+00:00"
+    }
+  },
+  "operations_log": [
+    {
+      "timestamp": "2025-11-26T19:05:45.331581+00:00",
+      "operation": "UBI_CONTINUOUS_BROADCAST_STARTED",
+      "status": "SUCCESS",
+      "details": {
+        "instruction_id": "UBI-AFRA-20251126190542-7FEB201D",
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.332826+00:00",
+      "operation": "STANDARD_LICK_AUTH_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "authorization_level": "STANDARD",
+        "signature": "f477adf97eb8248824f3206dbb46b228..."
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.333381+00:00",
+      "operation": "UNIVERSAL_LICK_AUTH_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "authorization_level": "UNIVERSAL",
+        "signature": "5e34d8b26cd9cd29fcc7207fd494ce6f..."
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.333992+00:00",
+      "operation": "SOVEREIGN_LICK_AUTH_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "authorization_level": "SOVEREIGN",
+        "signature": "dba3fe3e4c2027d2c2a8d45751654ae7..."
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.642833+00:00",
+      "operation": "FORCED_CREDIT_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "forced_credit_id": "FC-20251126-C0FF40D9",
+        "amount": "USD 1,000,000,000.00",
+        "beneficiary": "Nordic Trust Alliance KB"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.645086+00:00",
+      "operation": "FORCED_RELEASE_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "forced_release_id": "FR-20251126-AE9E835B",
+        "vault_release_id": "VR-42A11E12",
+        "ull_broadcast_id": "ULL-DB8F4FAB"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.645879+00:00",
+      "operation": "FORCED_SETTLE_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "forced_settle_id": "FS-20251126-F1B4EA23",
+        "escrow_address": "0xf144df9909384e04a9cb58f3d6c7100b",
+        "settlement_status": "COMPLETED"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.646408+00:00",
+      "operation": "VISIBILITY_BLANKET_LIFTED_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "visibility_id": "VIS-20251126-0F3BDBEF",
+        "status": "LIFTED"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.647260+00:00",
+      "operation": "ULL_VALIDATION_BROADCAST_Nordic Trust Alliance KB $1B USD",
+      "status": "SUCCESS",
+      "details": {
+        "broadcast_id": "ULLB-20251126-0FC3ECA1",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.661469+00:00",
+      "operation": "STANDARD_LICK_AUTH_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "authorization_level": "STANDARD",
+        "signature": "24dcbe6993a197235db9c90acad66a29..."
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.662043+00:00",
+      "operation": "UNIVERSAL_LICK_AUTH_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "authorization_level": "UNIVERSAL",
+        "signature": "8a86f7c478e78b24043614e04b522c94..."
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.662587+00:00",
+      "operation": "SOVEREIGN_LICK_AUTH_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "authorization_level": "SOVEREIGN",
+        "signature": "ec1726c0dd7875c185d2da1233f033f7..."
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.931826+00:00",
+      "operation": "FORCED_CREDIT_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "forced_credit_id": "FC-20251126-013A010E",
+        "amount": "USD 9,000,000.00",
+        "beneficiary": "MEDIA LAW GROUP IOLTA"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.934266+00:00",
+      "operation": "FORCED_RELEASE_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "forced_release_id": "FR-20251126-2C4363FC",
+        "vault_release_id": "VR-FD28D7DE",
+        "ull_broadcast_id": "ULL-F4127DC7"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.935067+00:00",
+      "operation": "FORCED_SETTLE_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "forced_settle_id": "FS-20251126-20937759",
+        "escrow_address": "0xa4f20283e6614b90a6c7ba4c8b9d9862",
+        "settlement_status": "COMPLETED"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.935679+00:00",
+      "operation": "VISIBILITY_BLANKET_LIFTED_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "visibility_id": "VIS-20251126-032D8FEB",
+        "status": "LIFTED"
+      }
+    },
+    {
+      "timestamp": "2025-11-26T19:05:45.936618+00:00",
+      "operation": "ULL_VALIDATION_BROADCAST_Media Law Group IOLTA $9M USD",
+      "status": "SUCCESS",
+      "details": {
+        "broadcast_id": "ULLB-20251126-1A98FE18",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC"
+        ]
+      }
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.856482+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.856491+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.856494+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.856497+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.856497+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.856497+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.856497+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.856497+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.856497+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.856497+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

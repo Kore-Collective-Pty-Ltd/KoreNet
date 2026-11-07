@@ -7,14 +7,14 @@ corridor: standard-bank-to-fnb-domestic-zar
 registration:
   registered: true
   registrationStatus: PENDING_IMPLEMENTATION
-  implementationStatus: BLOCKED_BANK_EVIDENCE_DISPATCHER_BOUND
+  implementationStatus: BLOCKED_BANK_EVIDENCE_AND_NO_DISPATCHER
   executable: false
   verificationOnly: false
   directExecutionSupported: false
   movesMoney: true
   disabledByDefault: true
   blockedReason: >-
-    Dispatcher bound to Scripts/execute_zar1_proving_transaction.py. Runtime bank-evidence gates still fail closed: Current FNB
+    Registration-only. No reviewed payment dispatcher is bound. Current FNB
     beneficiary ownership/status evidence, Standard Bank source authority and
     cleared-balance evidence, bank endpoint/transport readiness, duplicate
     checks, and human approvals are not attached. No confirmation phrase has
@@ -77,4 +77,3 @@ idempotency:
   retries: 0
   referenceUniquenessRequired: true
   note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
-scriptPath: Scripts/execute_zar1_proving_transaction.py

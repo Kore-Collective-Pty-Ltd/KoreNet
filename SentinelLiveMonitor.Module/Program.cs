@@ -12,7 +12,6 @@ using Fabric.Data.Data;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -37,7 +36,7 @@ var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? throw new InvalidOperationException("Database connection string not configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING environment variable."); // Production: operation guard
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddSentinelCore(builder.Configuration);
 

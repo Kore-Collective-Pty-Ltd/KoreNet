@@ -1,0 +1,33 @@
+{
+  "document_id": "SA-ABL-20260118_181656-8F872543",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "AFRICA_SOUTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABL",
+    "name": "ABSA BANK LIMITED",
+    "swift": "ABSAZAJJ",
+    "country": "ZA",
+    "currency": "ZAR",
+    "region": "AFRICA_SOUTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "RTGS/SAMOS/SASWITCH"
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Core ledger vs suspense mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-226312AB223E300F76B8DC304F872FA6",
+  "confirmation_hash": "9e255585303c741cd9029781e8202a55c7a0c63d7a399e16ebf57cdace47f5cb"
+}

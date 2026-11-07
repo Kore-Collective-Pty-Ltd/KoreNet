@@ -72,53 +72,17 @@ LEGACY_USER_SLUG_BY_EMAIL = {
 # immutable employee_id). Overrides the roster row so a canonical person is
 # never anonymized and always resolves the primary email.
 CANONICAL_PEOPLE: Dict[str, Dict[str, str]] = {
-    "EMP-002": {
-        "slug": "buddy-ford",
-        "name": "David Andrew Ford",
-        "email": "buddyf@korenet.cloud",
-    },
-    "EMP-008": {
-        "slug": "millicent",
-        "name": "Millicent E Bozeman",
-        "email": "millicent@korenet.cloud",
-    },
-    "EMP-001": {
-        "slug": "bryan-maiden",
-        "name": "Bryan Wayne Maiden",
-        "email": "bryan@korenet.cloud",
-    },
-    "EMP-005": {
-        "slug": "guy-vandal",
-        "name": "Guy R Vandal",
-        "email": "guy@korenet.cloud",
-    },
-    "EMP-003": {
-        "slug": "zaheer-sheikh",
-        "name": "Zaheer Mohammed Sheikh",
-        "email": "zaheer@korenet.cloud",
-    },
-    "EMP-007": {"slug": "brett", "name": "Brett Riley", "email": "brett@korenet.cloud"},
-    "EMP-013": {
-        "slug": "sarah-thompson",
-        "name": "Sarah Thompson",
-        "email": "sarah@korenet.cloud",
-    },
-    "EMP-110513": {
-        "slug": "superman",
-        "name": "Daniel Venges",
-        "email": "superman@korenet.cloud",
-    },
-    "EMP-308736": {
-        "slug": "jesse-brookes",
-        "name": "Jesse Brookes",
-        "email": "jesse@korenet.cloud",
-    },
+    "EMP-002":    {"slug": "buddy-ford",     "name": "David Andrew Ford",      "email": "buddyf@korenet.cloud"},
+    "EMP-008":    {"slug": "millicent",      "name": "Millicent E Bozeman",    "email": "millicent@korenet.cloud"},
+    "EMP-001":    {"slug": "bryan-maiden",   "name": "Bryan Wayne Maiden",     "email": "bryan@korenet.cloud"},
+    "EMP-005":    {"slug": "guy-vandal",     "name": "Guy R Vandal",           "email": "guy@korenet.cloud"},
+    "EMP-003":    {"slug": "zaheer-sheikh",  "name": "Zaheer Mohammed Sheikh", "email": "zaheer@korenet.cloud"},
+    "EMP-007":    {"slug": "brett",          "name": "Brett Riley",            "email": "brett@korenet.cloud"},
+    "EMP-013":    {"slug": "sarah-thompson", "name": "Sarah Thompson",         "email": "sarah@korenet.cloud"},
+    "EMP-110513": {"slug": "superman",       "name": "Daniel Venges",          "email": "superman@korenet.cloud"},
+    "EMP-308736": {"slug": "jesse-brookes",  "name": "Jesse Brookes",          "email": "jesse@korenet.cloud"},
     # Keeps the already-issued slug so her live KoreID chain is not revoked and re-minted.
-    "EMP-004": {
-        "slug": "employee-emp-004",
-        "name": "Lara Lavi",
-        "email": "lara@korenet.cloud",
-    },
+    "EMP-004":    {"slug": "employee-emp-004", "name": "Lara Lavi",            "email": "lara@korenet.cloud"},
 }
 
 # Workforce members with no payroll roster row (the roster also feeds payroll, so
@@ -140,9 +104,9 @@ DUPLICATE_EMPLOYEE_IDS = frozenset({"EMP-480554", "EMP-191538", "EMP-366705"})
 # The old anonymized KoreID (and its bio/passport/esim children) is REVOKED and
 # re-issued under the canonical slug during --canonicalize + issuance.
 RENAMED_ANONYMIZED_SLUGS: Dict[str, str] = {
-    "employee-emp-001": "bryan-maiden",
-    "employee-emp-003": "zaheer-sheikh",
-    "employee-emp-013": "sarah-thompson",
+    "employee-emp-001":    "bryan-maiden",
+    "employee-emp-003":    "zaheer-sheikh",
+    "employee-emp-013":    "sarah-thompson",
     "employee-emp-110513": "superman",
     "employee-emp-308736": "jesse-brookes",
 }
@@ -164,62 +128,26 @@ LICK_KEY_KV_PATH = "https://koreconfigsa.vault.azure.net/secrets/KORE-LICK-HMAC-
 # issued its own KoreID; operating across two of them still requires a passport.
 # (slug, display name, identity_class)
 INFRA_ENTITIES: List[Dict[str, str]] = [
-    {
-        "slug": "benjii-prime-mcp",
-        "name": "Benjii Prime Master Orchestration Control Plane",
-        "class": "MASTER_CONTROL_PLANE",
-    },
-    {
-        "slug": "control-plane",
-        "name": "KoreNet Control Plane",
-        "class": "CONTROL_PLANE",
-    },
-    {
-        "slug": "koreops-pnr",
-        "name": "KoreOps PNR Control Plane",
-        "class": "CONTROL_PLANE",
-    },
+    {"slug": "benjii-prime-mcp", "name": "Benjii Prime Master Orchestration Control Plane", "class": "MASTER_CONTROL_PLANE"},
+    {"slug": "control-plane", "name": "KoreNet Control Plane", "class": "CONTROL_PLANE"},
+    {"slug": "koreops-pnr", "name": "KoreOps PNR Control Plane", "class": "CONTROL_PLANE"},
     {"slug": "gbcc", "name": "GBCC Operational Authority", "class": "CONTROL_PLANE"},
     {"slug": "kors", "name": "KORS Orchestrator", "class": "CONTROL_PLANE"},
-    {
-        "slug": "orchestration-swarm",
-        "name": "Benjii Prime Orchestration Swarm",
-        "class": "SWARM",
-    },
-    {
-        "slug": "korenet-fleet-plane",
-        "name": "KoreNet Fleet (fleet-level identity)",
-        "class": "FLEET",
-    },
+    {"slug": "orchestration-swarm", "name": "Benjii Prime Orchestration Swarm", "class": "SWARM"},
+    {"slug": "korenet-fleet-plane", "name": "KoreNet Fleet (fleet-level identity)", "class": "FLEET"},
     {"slug": "korenet-mcp", "name": "KoreNet MCP Server", "class": "MCP_SERVER"},
-    {"slug": "sql-mcp", "name": "PostgreSQL MCP Server", "class": "MCP_SERVER"},
+    {"slug": "postgres-mcp", "name": "PostgreSQL MCP Server", "class": "MCP_SERVER"},
     {"slug": "github-mcp", "name": "GitHub MCP Server", "class": "MCP_SERVER"},
     {"slug": "devin-mcp", "name": "Devin MCP Server", "class": "MCP_SERVER"},
     {"slug": "koreoracle-mcp", "name": "KoreOracle MCP Server", "class": "MCP_SERVER"},
     {"slug": "graph-mcp", "name": "Microsoft Graph MCP Server", "class": "MCP_SERVER"},
     {"slug": "eventbus-mcp", "name": "EventBus MCP Server", "class": "MCP_SERVER"},
-    {
-        "slug": "fabric-proxy-mcp",
-        "name": "Fabric Proxy MCP Server",
-        "class": "MCP_SERVER",
-    },
-    {
-        "slug": "control-plane-mcp",
-        "name": "Control Plane MCP Server",
-        "class": "MCP_SERVER",
-    },
+    {"slug": "fabric-proxy-mcp", "name": "Fabric Proxy MCP Server", "class": "MCP_SERVER"},
+    {"slug": "control-plane-mcp", "name": "Control Plane MCP Server", "class": "MCP_SERVER"},
     {"slug": "settlement-mcp", "name": "Settlement MCP Server", "class": "MCP_SERVER"},
     {"slug": "ull-mcp", "name": "ULL MCP Server", "class": "MCP_SERVER"},
-    {
-        "slug": "atomic-settlement-mcp",
-        "name": "Atomic Settlement MCP Server",
-        "class": "MCP_SERVER",
-    },
-    {
-        "slug": "runbook-executor-mcp",
-        "name": "Runbook Executor MCP Server",
-        "class": "MCP_SERVER",
-    },
+    {"slug": "atomic-settlement-mcp", "name": "Atomic Settlement MCP Server", "class": "MCP_SERVER"},
+    {"slug": "runbook-executor-mcp", "name": "Runbook Executor MCP Server", "class": "MCP_SERVER"},
 ]
 
 
@@ -250,9 +178,7 @@ def _load_registry_agents() -> List[Dict[str, Any]]:
 def _load_workforce_roster() -> List[Dict[str, str]]:
     """Load every canonical workforce row with a stable, unique KoreID slug."""
     if not WORKFORCE_ROSTER_JSON.exists():
-        raise FileNotFoundError(
-            f"Missing canonical workforce roster: {WORKFORCE_ROSTER_JSON}"
-        )
+        raise FileNotFoundError(f"Missing canonical workforce roster: {WORKFORCE_ROSTER_JSON}")
 
     raw: Any = json.loads(WORKFORCE_ROSTER_JSON.read_text(encoding="utf-8"))
     if not isinstance(raw, list) or not raw:
@@ -267,9 +193,7 @@ def _load_workforce_roster() -> List[Dict[str, str]]:
         name = str(candidate.get("full_name") or "").strip()
         email = str(candidate.get("email") or "").strip().lower()
         if not employee_id or not name:
-            raise ValueError(
-                f"Workforce roster row {index} is missing employee_id or full_name"
-            )
+            raise ValueError(f"Workforce roster row {index} is missing employee_id or full_name")
         if employee_id in seen_employee_ids:
             raise ValueError(f"Duplicate workforce employee_id: {employee_id}")
         seen_employee_ids.add(employee_id)
@@ -278,8 +202,7 @@ def _load_workforce_roster() -> List[Dict[str, str]]:
         if employee_id in DUPLICATE_EMPLOYEE_IDS:
             logger.warning(
                 "SKIP duplicate roster row %s (%s) -- merged into canonical identity.",
-                employee_id,
-                name,
+                employee_id, name,
             )
             continue
         # Pin canonical people to their stable slug / primary email / display name.
@@ -289,9 +212,7 @@ def _load_workforce_roster() -> List[Dict[str, str]]:
             name = canon["name"]
             email = canon["email"]
         else:
-            slug = LEGACY_USER_SLUG_BY_EMAIL.get(
-                email, f"employee-{employee_id.lower()}"
-            )
+            slug = LEGACY_USER_SLUG_BY_EMAIL.get(email, f"employee-{employee_id.lower()}")
         users.append(
             {
                 "slug": slug,
@@ -308,8 +229,7 @@ def _load_workforce_roster() -> List[Dict[str, str]]:
         else:
             logger.warning(
                 "SKIP slug collision '%s' (employee_id %s) -- kept first.",
-                u["slug"],
-                u["employee_id"],
+                u["slug"], u["employee_id"],
             )
     return list(deduped.values())
 
@@ -327,9 +247,7 @@ def _build_service():
     )
     if not have_env and os.environ.get("KOREID_ALLOW_DEV_KEY") == "1":
         dev_key = b"dev-koreid-lick-hmac-key-0123456789abcdef"
-        logger.warning(
-            "Using DEV LICK HMAC key (KOREID_ALLOW_DEV_KEY=1) -- not for production."
-        )
+        logger.warning("Using DEV LICK HMAC key (KOREID_ALLOW_DEV_KEY=1) -- not for production.")
     return KoreIDService(hmac_key=dev_key) if dev_key else KoreIDService()
 
 
@@ -418,9 +336,7 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
             skipped.append({"slug": slug, "kore_id": existing[slug]["identity_id"]})
             continue
         if dry_run:
-            issued.append(
-                {"slug": slug, "kore_id": "(dry-run)", "class": item["identity_class"]}
-            )
+            issued.append({"slug": slug, "kore_id": "(dry-run)", "class": item["identity_class"]})
             continue
         claims = {
             "koreSlug": slug,
@@ -436,9 +352,7 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
         if item.get("entraObjectId"):
             claims["entraObjectId"] = item["entraObjectId"]
         rec = svc.issue_identity(item["name"], item["identity_class"], claims)
-        issued.append(
-            {"slug": slug, "kore_id": rec.identity_id, "class": item["identity_class"]}
-        )
+        issued.append({"slug": slug, "kore_id": rec.identity_id, "class": item["identity_class"]})
 
     # Second pass: mint a chained biometric (KORE-BIO) KoreID for every fleet
     # agent AND every human user, linked to that subject's KoreID as its parent
@@ -456,29 +370,19 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
         parent = existing_after.get(agent_slug)
         parent_kid = parent["identity_id"] if parent else None
         if dry_run:
-            biometrics.append(
-                {"slug": bio_slug, "kore_id": "(dry-run)", "parent": agent_slug}
-            )
+            biometrics.append({"slug": bio_slug, "kore_id": "(dry-run)", "parent": agent_slug})
             continue
         bio_claims = {
             "koreSlug": bio_slug,
             "kind": "biometric",
             "koreIdType": "KORE-BIO",
             "holder": agent_slug,
-            "parentKoreId": parent_kid,  # chain link to the agent's KoreID
+            "parentKoreId": parent_kid,          # chain link to the agent's KoreID
             "chain": "sovereign-identity",
             "requiresKoreIdToOperate": True,
         }
-        bio = svc.issue_identity(
-            f"Biometric: {item['name']}", BIOMETRIC_IDENTITY_CLASS, bio_claims
-        )
-        biometrics.append(
-            {
-                "slug": bio_slug,
-                "kore_id": bio.identity_id,
-                "parent": parent_kid or agent_slug,
-            }
-        )
+        bio = svc.issue_identity(f"Biometric: {item['name']}", BIOMETRIC_IDENTITY_CLASS, bio_claims)
+        biometrics.append({"slug": bio_slug, "kore_id": bio.identity_id, "parent": parent_kid or agent_slug})
 
     # Third pass: mint a chained PASSPORT (KORE-PASS) for every fleet agent AND
     # every human user, parented to that subject's biometric — completing the
@@ -502,9 +406,7 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
         pass_slug = f"{subject_slug}-passport"
         if pass_slug not in index_after_bio:
             if dry_run:
-                passports.append(
-                    {"slug": pass_slug, "kore_id": "(dry-run)", "parent": subject_slug}
-                )
+                passports.append({"slug": pass_slug, "kore_id": "(dry-run)", "parent": subject_slug})
             else:
                 p_claims = {
                     "koreSlug": pass_slug,
@@ -515,23 +417,13 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
                     "chain": "sovereign-identity",
                     "requiresKoreIdToOperate": True,
                 }
-                p = svc.issue_identity(
-                    f"Passport: {item['name']}", PASSPORT_IDENTITY_CLASS, p_claims
-                )
-                passports.append(
-                    {
-                        "slug": pass_slug,
-                        "kore_id": p.identity_id,
-                        "parent": bio_kid or identity_kid or subject_slug,
-                    }
-                )
+                p = svc.issue_identity(f"Passport: {item['name']}", PASSPORT_IDENTITY_CLASS, p_claims)
+                passports.append({"slug": pass_slug, "kore_id": p.identity_id, "parent": bio_kid or identity_kid or subject_slug})
 
         esim_slug = f"{subject_slug}-esim"
         if esim_slug not in index_after_bio:
             if dry_run:
-                esims.append(
-                    {"slug": esim_slug, "kore_id": "(dry-run)", "parent": subject_slug}
-                )
+                esims.append({"slug": esim_slug, "kore_id": "(dry-run)", "parent": subject_slug})
             else:
                 e_claims = {
                     "koreSlug": esim_slug,
@@ -542,16 +434,8 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
                     "chain": "sovereign-identity",
                     "requiresKoreIdToOperate": True,
                 }
-                e = svc.issue_identity(
-                    f"eSIM: {item['name']}", ESIM_IDENTITY_CLASS, e_claims
-                )
-                esims.append(
-                    {
-                        "slug": esim_slug,
-                        "kore_id": e.identity_id,
-                        "parent": identity_kid or subject_slug,
-                    }
-                )
+                e = svc.issue_identity(f"eSIM: {item['name']}", ESIM_IDENTITY_CLASS, e_claims)
+                esims.append({"slug": esim_slug, "kore_id": e.identity_id, "parent": identity_kid or subject_slug})
 
     return {
         "dry_run": dry_run,
@@ -606,9 +490,7 @@ def issue_tenant(
     if slug in existing:
         skipped.append({"slug": slug, "kore_id": existing[slug]["identity_id"]})
     elif dry_run:
-        issued.append(
-            {"slug": slug, "kore_id": "(dry-run)", "class": TENANT_IDENTITY_CLASS}
-        )
+        issued.append({"slug": slug, "kore_id": "(dry-run)", "class": TENANT_IDENTITY_CLASS})
     else:
         claims = {
             "koreSlug": slug,
@@ -618,9 +500,7 @@ def issue_tenant(
         if email:
             claims["email"] = email
         rec = svc.issue_identity(name, TENANT_IDENTITY_CLASS, claims)
-        issued.append(
-            {"slug": slug, "kore_id": rec.identity_id, "class": TENANT_IDENTITY_CLASS}
-        )
+        issued.append({"slug": slug, "kore_id": rec.identity_id, "class": TENANT_IDENTITY_CLASS})
 
     # Refresh so chained children parent to the freshly-minted KoreID.
     index_after = existing if dry_run else _index_by_slug(svc)
@@ -649,20 +529,12 @@ def issue_tenant(
             },
         )
         bio_kid = bio.identity_id
-        biometrics.append(
-            {
-                "slug": bio_slug,
-                "kore_id": bio.identity_id,
-                "parent": identity_kid or slug,
-            }
-        )
+        biometrics.append({"slug": bio_slug, "kore_id": bio.identity_id, "parent": identity_kid or slug})
 
     # 3) chained PASSPORT (KORE-PASS), parent = biometric (fallback KoreID)
     pass_slug = f"{slug}-passport"
     if pass_slug in index_after:
-        skipped.append(
-            {"slug": pass_slug, "kore_id": index_after[pass_slug]["identity_id"]}
-        )
+        skipped.append({"slug": pass_slug, "kore_id": index_after[pass_slug]["identity_id"]})
     elif dry_run:
         passports.append({"slug": pass_slug, "kore_id": "(dry-run)", "parent": slug})
     else:
@@ -679,20 +551,12 @@ def issue_tenant(
                 "requiresKoreIdToOperate": True,
             },
         )
-        passports.append(
-            {
-                "slug": pass_slug,
-                "kore_id": p.identity_id,
-                "parent": bio_kid or identity_kid or slug,
-            }
-        )
+        passports.append({"slug": pass_slug, "kore_id": p.identity_id, "parent": bio_kid or identity_kid or slug})
 
     # 4) chained eSIM sovereign device credential (KORE-ESIM), parent = KoreID
     esim_slug = f"{slug}-esim"
     if esim_slug in index_after:
-        skipped.append(
-            {"slug": esim_slug, "kore_id": index_after[esim_slug]["identity_id"]}
-        )
+        skipped.append({"slug": esim_slug, "kore_id": index_after[esim_slug]["identity_id"]})
     elif dry_run:
         esims.append({"slug": esim_slug, "kore_id": "(dry-run)", "parent": slug})
     else:
@@ -709,13 +573,7 @@ def issue_tenant(
                 "requiresKoreIdToOperate": True,
             },
         )
-        esims.append(
-            {
-                "slug": esim_slug,
-                "kore_id": e.identity_id,
-                "parent": identity_kid or slug,
-            }
-        )
+        esims.append({"slug": esim_slug, "kore_id": e.identity_id, "parent": identity_kid or slug})
 
     return {
         "dry_run": dry_run,
@@ -752,31 +610,23 @@ def build_register() -> Dict[str, Any]:
         elif kind in ("platform", "agent", "user", "infrastructure"):
             primaries.append(r)
     rows: List[Dict[str, Any]] = []
-    for r in sorted(
-        primaries,
-        key=lambda x: (
-            x["identity_class"],
-            ((x.get("claims") or {}).get("koreSlug") or ""),
-        ),
-    ):
+    for r in sorted(primaries, key=lambda x: (x["identity_class"], ((x.get("claims") or {}).get("koreSlug") or ""))):
         claims = r.get("claims") or {}
         slug = claims.get("koreSlug")
-        rows.append(
-            {
-                "name": r["subject"],
-                "slug": slug,
-                "class": r["identity_class"],
-                "status": r.get("status", "ACTIVE"),
-                "kore_id": r["identity_id"],
-                "lick_signature_hex": r.get("lick_signature_hex", ""),
-                "canonical_sha256": r.get("canonical_sha256", ""),
-                "lick_key_kv_path": LICK_KEY_KV_PATH,
-                "biometric_kore_id": children["biometric"].get(slug, ""),
-                "passport_kore_id": children["passport"].get(slug, ""),
-                "esim_kore_id": children["esim"].get(slug, ""),
-                "email": claims.get("email", ""),
-            }
-        )
+        rows.append({
+            "name": r["subject"],
+            "slug": slug,
+            "class": r["identity_class"],
+            "status": r.get("status", "ACTIVE"),
+            "kore_id": r["identity_id"],
+            "lick_signature_hex": r.get("lick_signature_hex", ""),
+            "canonical_sha256": r.get("canonical_sha256", ""),
+            "lick_key_kv_path": LICK_KEY_KV_PATH,
+            "biometric_kore_id": children["biometric"].get(slug, ""),
+            "passport_kore_id": children["passport"].get(slug, ""),
+            "esim_kore_id": children["esim"].get(slug, ""),
+            "email": claims.get("email", ""),
+        })
     return {"total_primary": len(rows), "register": rows}
 
 
@@ -829,11 +679,7 @@ def canonicalize(dry_run: bool = False) -> Dict[str, Any]:
             if not dry_run:
                 svc.revoke_identity(r["identity_id"])
             actions["revoked_duplicates"].append(
-                {
-                    "employeeId": claims.get("employeeId"),
-                    "kore_id": r["identity_id"],
-                    "slug": claims.get("koreSlug"),
-                }
+                {"employeeId": claims.get("employeeId"), "kore_id": r["identity_id"], "slug": claims.get("koreSlug")}
             )
 
     # 3. Reconcile surviving canonical identities' subject + primary email.
@@ -852,12 +698,7 @@ def canonicalize(dry_run: bool = False) -> Dict[str, Any]:
                 claims_update={"email": spec["email"], "employeeId": emp},
             )
         actions["reconciled"].append(
-            {
-                "slug": spec["slug"],
-                "kore_id": rec["identity_id"],
-                "email": spec["email"],
-                "name": spec["name"],
-            }
+            {"slug": spec["slug"], "kore_id": rec["identity_id"], "email": spec["email"], "name": spec["name"]}
         )
 
     return actions
@@ -866,22 +707,16 @@ def canonicalize(dry_run: bool = False) -> Dict[str, Any]:
 PASSPORT_IDENTITY_CLASS = "PASSPORT"
 
 
-def issue_passport(
-    holder_slug: str, home_entity: str, target_entity: str
-) -> Dict[str, Any]:
+def issue_passport(holder_slug: str, home_entity: str, target_entity: str) -> Dict[str, Any]:
     """Issue a cross-entity passport (a KoreID-backed credential) that authorizes
     an actor to operate within a target entity that is NOT its home entity.
 
     Retired identities benjii/general-benjii can never hold a passport.
     """
     if holder_slug in FORBIDDEN_SLUGS:
-        raise ValueError(
-            f"Refusing to issue a passport to retired identity '{holder_slug}'."
-        )
+        raise ValueError(f"Refusing to issue a passport to retired identity '{holder_slug}'.")
     if home_entity == target_entity:
-        raise ValueError(
-            "A passport is only required to operate in a DIFFERENT entity than the home entity."
-        )
+        raise ValueError("A passport is only required to operate in a DIFFERENT entity than the home entity.")
     svc = _build_service()
     claims = {
         "kind": "passport",
@@ -904,9 +739,7 @@ def issue_passport(
     }
 
 
-def _passport_authorizes(
-    svc, passport_kore_id: str, holder_slug: str, target_entity: str
-) -> Tuple[bool, str]:
+def _passport_authorizes(svc, passport_kore_id: str, holder_slug: str, target_entity: str) -> Tuple[bool, str]:
     """True only if the passport is ACTIVE and authorizes holder -> target_entity."""
     if not passport_kore_id:
         return False, "no passport supplied for cross-entity operation"
@@ -919,10 +752,7 @@ def _passport_authorizes(
         return False, f"{passport_kore_id} is not a PASSPORT"
     claims = rec.claims or {}
     if claims.get("holder") != holder_slug:
-        return (
-            False,
-            f"passport holder mismatch (holder={claims.get('holder')}, actor={holder_slug})",
-        )
+        return False, f"passport holder mismatch (holder={claims.get('holder')}, actor={holder_slug})"
     if claims.get("targetEntity") != target_entity:
         return False, f"passport not valid for entity '{target_entity}'"
     return True, "PASSPORT_VALID"
@@ -953,17 +783,12 @@ def verify_mutual(
     if not actor.verified:
         reasons.append(f"actor KoreID {actor_kore_id} {actor.reason}")
 
-    cross_entity = bool(
-        operating_entity and home_entity and operating_entity != home_entity
-    )
+    cross_entity = bool(operating_entity and home_entity and operating_entity != home_entity)
     passport_ok = True
     passport_reason = "same-entity (no passport required)"
     if cross_entity:
-        holder = actor_slug or (
-            svc.get_identity(actor_kore_id).claims.get("koreSlug")
-            if svc.get_identity(actor_kore_id)
-            else None
-        )
+        holder = actor_slug or (svc.get_identity(actor_kore_id).claims.get("koreSlug")
+                                if svc.get_identity(actor_kore_id) else None)
         passport_ok, passport_reason = _passport_authorizes(
             svc, passport_kore_id or "", holder, operating_entity
         )
@@ -996,30 +821,12 @@ def main() -> int:
         level=logging.INFO,
         format='{"ts":"%(asctime)s","level":"%(levelname)s","source":"%(name)s","msg":"%(message)s"}',
     )
-    parser = argparse.ArgumentParser(
-        description="Issue fleet + platform KoreIDs and test the mutual gate."
-    )
-    parser.add_argument(
-        "--dry-run", action="store_true", help="Show the issuance plan without issuing."
-    )
-    parser.add_argument(
-        "--list", action="store_true", help="List current KoreIDs and exit."
-    )
-    parser.add_argument(
-        "--register",
-        action="store_true",
-        help="Emit the full enriched identity register (read-only) and exit.",
-    )
-    parser.add_argument(
-        "--canonicalize",
-        action="store_true",
-        help="Revoke duplicate/superseded identities and reconcile canonical survivors.",
-    )
-    parser.add_argument(
-        "--canonicalize-dry-run",
-        action="store_true",
-        help="Show the canonicalization plan without changing anything.",
-    )
+    parser = argparse.ArgumentParser(description="Issue fleet + platform KoreIDs and test the mutual gate.")
+    parser.add_argument("--dry-run", action="store_true", help="Show the issuance plan without issuing.")
+    parser.add_argument("--list", action="store_true", help="List current KoreIDs and exit.")
+    parser.add_argument("--register", action="store_true", help="Emit the full enriched identity register (read-only) and exit.")
+    parser.add_argument("--canonicalize", action="store_true", help="Revoke duplicate/superseded identities and reconcile canonical survivors.")
+    parser.add_argument("--canonicalize-dry-run", action="store_true", help="Show the canonicalization plan without changing anything.")
     parser.add_argument(
         "--verify",
         nargs=2,
@@ -1041,13 +848,7 @@ def main() -> int:
     parser.add_argument(
         "--verify-cross",
         nargs=5,
-        metavar=(
-            "APP_KOREID",
-            "ACTOR_KOREID",
-            "HOME_ENTITY",
-            "OPERATING_ENTITY",
-            "PASSPORT_KOREID",
-        ),
+        metavar=("APP_KOREID", "ACTOR_KOREID", "HOME_ENTITY", "OPERATING_ENTITY", "PASSPORT_KOREID"),
         help="Test the full three-tier gate for a cross-entity operation.",
     )
     args = parser.parse_args()
@@ -1070,28 +871,19 @@ def main() -> int:
         else:
             t_email = ""
             t_name = " ".join(rest)
-        print(
-            json.dumps(
-                issue_tenant(t_slug, t_name, t_email or None, dry_run=args.dry_run),
-                indent=2,
-            )
-        )
+        print(json.dumps(
+            issue_tenant(t_slug, t_name, t_email or None, dry_run=args.dry_run),
+            indent=2,
+        ))
         return 0
 
     if args.verify_cross:
         app_id, actor_id, home, operating, passport = args.verify_cross
-        print(
-            json.dumps(
-                verify_mutual(
-                    app_id,
-                    actor_id,
-                    home_entity=home,
-                    operating_entity=operating,
-                    passport_kore_id=passport,
-                ),
-                indent=2,
-            )
-        )
+        print(json.dumps(
+            verify_mutual(app_id, actor_id, home_entity=home, operating_entity=operating,
+                          passport_kore_id=passport),
+            indent=2,
+        ))
         return 0
 
     if args.verify:

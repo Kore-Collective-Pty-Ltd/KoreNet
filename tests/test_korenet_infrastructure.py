@@ -92558,7 +92558,7 @@ class TestSABankConfigsMissing:
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
+        assert TYMEBANK_CONFIG.bic == "CBZAZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):
@@ -174803,7 +174803,7 @@ class TestSABankConfigsMissing:
     def test_tymebank_config(self):
         from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
 
-        assert TYMEBANK_CONFIG.bic == "TYMEZAJJ"
+        assert TYMEBANK_CONFIG.bic == "CBZAZAJJ"
         assert "PayShap" in TYMEBANK_CONFIG.supported_rails
 
     def test_african_bank_config(self):

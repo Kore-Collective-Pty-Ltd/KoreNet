@@ -9,8 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Migrations\PostgreSql\**\*.cs" />
-
     <PackageReference Include="Grpc.AspNetCore" Version="2.70.0" />
     <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.67.0" />
     <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="10.0.3" />
@@ -21,6 +19,7 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3" PrivateAssets="All" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,7 +28,6 @@
     <ProjectReference Include="..\KoreCardGateway.Module\KoreCardGateway.Module.csproj" />
     <ProjectReference Include="..\KoreVirtualCardManager.Module\KoreVirtualCardManager.Module.csproj" />
     <ProjectReference Include="..\CardCorrespondence.Module\CardCorrespondence.Module.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

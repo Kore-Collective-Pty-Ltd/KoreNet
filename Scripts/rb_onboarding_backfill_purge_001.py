@@ -32,9 +32,8 @@ Safety contract (fail-closed):
     nostro, or treasury state is touched. movesMoney=false.
 
 Database access:
-  Azure SQL / SQL Server only, via KORENET_SQL_CONNECTION_STRING (Key Vault /
-  Workload Identity injected into the executor environment). Fails closed if
-  absent.
+  MANAGED Postgres only, via KORENET_PG_CONNECTION_STRING (Key Vault / Workload
+  Identity injected into the executor environment). Fails closed if absent.
 
 Parameters (all optional):
   execute (bool)          : perform the live delete. Default False (dry-run).
@@ -48,14 +47,6 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
-
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
 
 RUNBOOK_ID = "RB-ONBOARDING-BACKFILL-PURGE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -88,15 +79,39 @@ def _truthy(value) -> bool:
     return value is True or str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _parse_conn(cs: str) -> dict:
+    pairs = {}
+    for part in cs.split(";"):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            pairs[k.strip().lower()] = v.strip()
+    if pairs:
+        return {
+            "host": pairs.get("host") or pairs.get("server"),
+            "dbname": pairs.get("database"),
+            "port": pairs.get("port", "5432"),
+            "user": pairs.get("username") or pairs.get("user id") or pairs.get("uid"),
+            "password": pairs.get("password") or pairs.get("pwd"),
+        }
+    # libpq/URI style — let psycopg2 parse it directly
+    return {"dsn": cs}
+
+
 def _connect(readonly: bool):
     cs = (
-        _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
-        or _sql_connstr_opt("SQL_CONNECTION_STRING").strip()
+        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        or os.environ.get("POSTGRES_CONNECTION_STRING", "").strip()
         or os.environ.get("FABRIC_DB_CONNECTION_STRING", "").strip()
     )
     if not cs:
-        raise RuntimeError("no KORENET_SQL_CONNECTION_STRING in environment")
-    conn = _sql_connect(cs, timeout=30)
+        raise RuntimeError("no KORENET_PG_CONNECTION_STRING in environment")
+    import psycopg2
+
+    params = _parse_conn(cs)
+    if "dsn" in params:
+        conn = psycopg2.connect(params["dsn"], connect_timeout=30)
+    else:
+        conn = psycopg2.connect(sslmode="require", connect_timeout=30, **params)
     if readonly:
         conn.set_session(readonly=True, autocommit=True)
     else:
@@ -105,17 +120,13 @@ def _connect(readonly: bool):
 
 
 def _eligible_predicate(col: str):
-    ph = ",".join(["?"] * len(INTERNAL_SUBMITTERS))
+    ph = ",".join(["%s"] * len(INTERNAL_SUBMITTERS))
     sql = (
         f'(lower("{col}") IN ({ph}) '
-        f'OR lower("{col}") LIKE ? OR "{col}" NOT LIKE ?)'
+        f'OR lower("{col}") LIKE %s OR "{col}" NOT LIKE %s)'
     )
     args = list(INTERNAL_SUBMITTERS) + [f"%{INTERNAL_EMAIL_DOMAIN}", "%@%"]
     return sql, args
-
-
-def _in_clause(ids) -> str:
-    return "(" + ",".join("?" for _ in ids) + ")"
 
 
 def _fk_children(cur, table: str):
@@ -128,7 +139,7 @@ def _fk_children(cur, table: str):
         JOIN information_schema.constraint_column_usage ccu
           ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
         WHERE tc.constraint_type = 'FOREIGN KEY'
-          AND ccu.table_schema = 'dbo' AND ccu.table_name = ?
+          AND ccu.table_schema = 'public' AND ccu.table_name = %s
         """,
         (table,),
     )
@@ -140,7 +151,7 @@ def _appid_column_tables(cur):
     cur.execute(
         """
         SELECT table_name, column_name FROM information_schema.columns
-        WHERE table_schema = 'dbo' AND lower(column_name) = 'applicationid'
+        WHERE table_schema = 'public' AND lower(column_name) = 'applicationid'
         """
     )
     return [(r[0], r[1]) for r in cur.fetchall()]
@@ -159,7 +170,7 @@ def _run_dryrun(expected: dict) -> dict:
             eligible = cur.fetchone()[0]
             cur.execute(
                 f'SELECT COUNT(*) FROM "{table}" WHERE {pred} '
-                f'AND "{scol}" LIKE ? AND lower("{scol}") NOT LIKE ?',
+                f'AND "{scol}" LIKE %s AND lower("{scol}") NOT LIKE %s',
                 args + ["%@%", f"%{INTERNAL_EMAIL_DOMAIN}"],
             )
             external = cur.fetchone()[0]
@@ -190,7 +201,7 @@ def _run_delete(expected: dict) -> dict:
             pred, args = _eligible_predicate(scol)
             cur.execute(
                 f'SELECT COUNT(*) FROM "{table}" WHERE {pred} '
-                f'AND "{scol}" LIKE ? AND lower("{scol}") NOT LIKE ?',
+                f'AND "{scol}" LIKE %s AND lower("{scol}") NOT LIKE %s',
                 args + ["%@%", f"%{INTERNAL_EMAIL_DOMAIN}"],
             )
             if cur.fetchone()[0] != 0:
@@ -209,7 +220,7 @@ def _run_delete(expected: dict) -> dict:
             if not ids:
                 continue
             for ch_table, fk_col in _fk_children(cur, table):
-                cur.execute(f'DELETE FROM "{ch_table}" WHERE "{fk_col}" IN {_in_clause(ids)}', tuple(ids))
+                cur.execute(f'DELETE FROM "{ch_table}" WHERE "{fk_col}" = ANY(%s)', (ids,))
                 if cur.rowcount:
                     result["deleted"][f"{ch_table}[{fk_col}]"] = cur.rowcount
 
@@ -218,17 +229,14 @@ def _run_delete(expected: dict) -> dict:
             for tbl, col in _appid_column_tables(cur):
                 if tbl in TARGETS:
                     continue
-                cur.execute(f'DELETE FROM "{tbl}" WHERE "{col}" IN {_in_clause(all_ids)}', tuple(all_ids))
+                cur.execute(f'DELETE FROM "{tbl}" WHERE "{col}" = ANY(%s)', (all_ids,))
                 if cur.rowcount:
                     result["deleted"][f"{tbl}[{col}](sweep)"] = cur.rowcount
 
         # delete parents and verify counts
         for table, ids in purge_ids.items():
-            if ids:
-                cur.execute(f'DELETE FROM "{table}" WHERE "{IDCOL}" IN {_in_clause(ids)}', tuple(ids))
-                pc = cur.rowcount
-            else:
-                pc = 0
+            cur.execute(f'DELETE FROM "{table}" WHERE "{IDCOL}" = ANY(%s)', (ids,))
+            pc = cur.rowcount
             result["deleted"][table] = pc
             if pc != len(ids):
                 raise RuntimeError(f"{table}: deleted {pc} != selected {len(ids)} — aborting")

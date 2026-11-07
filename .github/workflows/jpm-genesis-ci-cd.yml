@@ -47,13 +47,6 @@ env:
   DOTNET_VERSION: '10.0.x'
   HELM_VERSION: '3.13.0'
 
-# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
-# run of this workflow on the same ref. Started runs are never cancelled, and
-# dispatch/schedule runs get a unique group so requested runs are never dropped.
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   # ============================================================================
   # Build and Test
@@ -67,6 +60,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
 
       - name: Setup .NET
@@ -124,6 +121,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@v0.36.0
@@ -150,6 +152,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Login to Azure Container Registry
         uses: azure/docker-login@v2
@@ -212,6 +219,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Setup Helm
         uses: azure/setup-helm@v4
@@ -238,6 +250,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Setup Azure CLI
         uses: azure/login@v2
@@ -268,6 +285,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Setup Helm
         uses: azure/setup-helm@v4
@@ -336,6 +358,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Azure Login
         uses: azure/login@v2

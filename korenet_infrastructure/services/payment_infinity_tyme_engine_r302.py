@@ -1,11 +1,15 @@
 """Infinity Engine for TymeBank Limited (R302)."""
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 
 def _utcnow() -> str:
@@ -19,7 +23,7 @@ class Record:
     )
     bank_name: str = "TymeBank Limited"
     service_type: str = "Infinity Engine"
-    bic: str = "TYMEZAJJ"
+    bic: str = "CBZAZAJJ"
     status: str = "ACTIVE"
     created_at: str = field(default_factory=_utcnow)
 
@@ -28,7 +32,10 @@ class PaymentInfinityTymeEngineR302:
     """TymeBank Limited Infinity Engine."""
 
     def __init__(self) -> None:
-        self._records = ScaffoldPersistedRecords('payment_infinity_tyme_engine_r302', Record, id_field='record_id')
+        self._records = ScaffoldPersistedRecords(
+            "payment_infinity_tyme_engine_r302", Record, id_field="record_id"
+        )
+
     def create(self, **kwargs) -> Record:
         rec = Record()
         self._records.append(rec)
@@ -38,7 +45,7 @@ class PaymentInfinityTymeEngineR302:
         return {
             "bank": "TymeBank Limited",
             "service_type": "Infinity Engine",
-            "bic": "TYMEZAJJ",
+            "bic": "CBZAZAJJ",
             "total_records": len(self._records),
             "status": "ACTIVE",
         }

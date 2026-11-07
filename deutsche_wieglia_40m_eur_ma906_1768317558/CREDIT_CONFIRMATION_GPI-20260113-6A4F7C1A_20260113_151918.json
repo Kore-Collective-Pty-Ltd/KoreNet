@@ -1,0 +1,53 @@
+{
+  "confirmationId": "CONF-08DDB20AD210",
+  "confirmationType": "CREDIT_APPLIED",
+  "transferId": "GPI-20260113-6A4F7C1A",
+  "koreId": "KORE-TXN-E981F16E-26011315",
+  "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+  "reference": "REF-Project-MA906",
+  "timestamp": "2026-01-13T15:19:18.322796+00:00",
+  "creditDetails": {
+    "amount": 40000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 40,000,000.00",
+    "valueDate": "2026-01-13",
+    "creditStatus": "CONFIRMED",
+    "creditTimestamp": "2026-01-13T15:19:18.322796+00:00"
+  },
+  "beneficiaryDetails": {
+    "accountHolder": "Wieglia Beheer B.V.",
+    "accountHolderAddress": "De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands",
+    "iban": "NL12ABNA0555670082",
+    "bic": "ABNANL2A",
+    "accountNumber": "0555670082",
+    "bankName": "ABN AMRO NV",
+    "bankAddress": "Gustav Mahlerlaan 10, 1082PP, Amsterdam, Netherlands"
+  },
+  "sourceDetails": {
+    "accountHolder": "Kore Collective Pty Ltd",
+    "iban": "DE89370400440532013000",
+    "bic": "DEUTDEFFXXX",
+    "bankName": "Deutsche Bank AG",
+    "ledgerType": "TREASURY_ACCOUNT"
+  },
+  "wireConfirmation": {
+    "remittanceId": "KESF-20260113151918-2cd8c37a-2cfc-4af4-889e-f78ce62cde62",
+    "gpiTrackerId": "GPI-05EC2FB090F0",
+    "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+    "trn": "GPI-20260113-6A4F7C1A"
+  },
+  "lickAuthentication": {
+    "signatures": {
+      "standard": "C56663E07676877143B8E484CE77E6EC7F252C0551F337D8AB1D623749CC0434",
+      "uv": "C63EF55D7002E914FEC7BCFD6E9E263965AE8A57BDF779516DAABF3159F9D5D7",
+      "omni-view": "ECBC856BDBC5BC07409488AB82D279F3242EBA0862AD0D6927787F4D4DC8C875",
+      "omega-celestial": "EE37C4A2203E1A2414872B482256484161155052C3C87A444E669A02D567A5D3",
+      "omega-ultra-sovereign-universal": "7E470F4E82CD5073938538A9741792F7C0476963D63B5D205A4A8C1F183C9E2B",
+      "omega-celestial-sovereign-quantum": "899ACE79EB3E50C7117340EF1BB17B5F1A38C589F3EA09DFD314FFE025E406D1",
+      "omega-ultra-prime-infinity+++": "F91E111208A2BEF68BD723574ED2006E240B181427A491F6669CB39C71E95F48",
+      "primeval-grandmaster": "0F255B5FD330022A5DE08B6C9BFD803A8548BF81B7850B1865EDD1199D3C5101",
+      "genesis": "943346E122C8EE20BBCA9F6D1CF6B197E4E8B5330F5085A15D65AFB0AE3DB069"
+    },
+    "status": "VERIFIED"
+  }
+}

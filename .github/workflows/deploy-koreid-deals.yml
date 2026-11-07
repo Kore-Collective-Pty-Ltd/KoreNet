@@ -26,13 +26,6 @@ env:
   CLUSTER_NAME: akskoreneet
   NAMESPACE: koreid-deals
 
-# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
-# run of this workflow on the same ref. Started runs are never cancelled, and
-# dispatch/schedule runs get a unique group so requested runs are never dropped.
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   build-and-push:
     name: Build & Push Docker Image
@@ -43,6 +36,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -95,6 +93,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Azure Login
         uses: azure/login@v2

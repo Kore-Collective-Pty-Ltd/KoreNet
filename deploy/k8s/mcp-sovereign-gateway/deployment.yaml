@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-sovereign-gateway
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-gateway
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-sovereign-gateway
+  template:
+    metadata:
+      labels:
+        app: mcp-sovereign-gateway
+        app.kubernetes.io/name: mcp-sovereign-gateway
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-sovereign-gateway
+          image: "korenetsacr.azurecr.io/mcp/sovereign-gateway:77.7.7@sha256:c137417f5cd18b785855537671c337e5573fd3eb89d6512fee6e7c915f8a210a"
+          imagePullPolicy: Always
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: SOVEREIGN_GATEWAY_URL
+              value: "http://korenet-api.default.svc.cluster.local"
+            # SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and
+            # SOVEREIGN_MCP_AUTH_TOKEN are injected from Key Vault via the
+            # Secrets Store CSI driver — never hardcoded here.
+            - name: SOVEREIGN_GATEWAY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: agent-api-key
+            - name: SOVEREIGN_MCP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: sovereign-mcp-auth-token
+            # QUEST signing material for benjii.ask (fleet JWT + LICK HMAC).
+            # Values mirror benjii-prime-secrets so QUEST accepts this service
+            # as a signed fleet caller on the delegate's gated paths.
+            - name: BENJII_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: benjii-jwt-secret
+            - name: BENJII_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: benjii-lick-hmac-key
+            # GLOBAL_BENJII_FEDERATION_URL stays unset until a verified
+            # external authoritative endpoint exists (Omega777 §2.2).
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-sovereign-gateway

@@ -116,7 +116,7 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
 
     private async Task RunResyncCycleAsync(CancellationToken ct)
     {
-        using var scope = _scopeFactory.CreateScope();
+        await using var scope = _scopeFactory.CreateAsyncScope();
         var fabric = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var finalityDb = scope.ServiceProvider
             .GetRequiredService<PaymentFinalityDbContext>();

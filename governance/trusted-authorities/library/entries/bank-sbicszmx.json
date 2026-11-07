@@ -1,0 +1,47 @@
+{
+  "algorithms": [
+    "RS256"
+  ],
+  "auditTrail": [
+    {
+      "action": "created",
+      "actor": "BryanMaiden",
+      "at": "2026-10-27T09:47:32.795Z",
+      "fingerprint": "sha256:4e310954ceab45d65fbe0c799dfd28b5be93f441c1be1258945554f0d42aab7b"
+    },
+    {
+      "action": "enabled",
+      "actor": "BryanMaiden",
+      "at": "2026-10-27T11:06:42.241Z",
+      "fingerprint": "sha256:4e310954ceab45d65fbe0c799dfd28b5be93f441c1be1258945554f0d42aab7b"
+    }
+  ],
+  "authorityId": "bank-sbicszmx",
+  "classification": {
+    "environment": "production",
+    "scope": "eswatini",
+    "sensitivity": "high",
+    "tier": "service"
+  },
+  "createdAt": "2026-10-27T09:47:32.795Z",
+  "createdBy": "BryanMaiden",
+  "description": "SBICSZMX Standard Bank Eswatini trust anchor. ENABLED per owner directive 2026-10-27 with KoreNet-held interim key \u2014 KoreNet-side signing for this lane, NOT bank-issued trust; replace with bank key on receipt. Onboarding: RB-ONBOARD-SBICSZMX-001",
+  "enabled": true,
+  "fingerprint": "sha256:4e310954ceab45d65fbe0c799dfd28b5be93f441c1be1258945554f0d42aab7b",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEArscm1V9mU21Iw2R0OXvE\n8JHkYhACuRKZ+UDI3JjiFYrWrMMQ7yVuaZBf6yyePyLwWN6yEIuAHPs8Wy8BKAX+\n8uGir3oO2N8QYWOFaameEkfbGYByE/wadsJNfGhdyXfXh3ifX8jh4hwRUpSHolw1\nn2sXDQBF+475ph59kdD2MN1vsXp+z3ynLubZRrEkKfuWG6I6Y3uCALN+heBlSd/7\nOUYAdFd6XKPfQXRQYOKXj3d3ncePSC7KsV4MmtTgcLT6StH7656oqxYDc7t5GeP3\nFG+pzd01jf8UBOSRBPjHszBiSc1ONB8IzCFOPV60DSCSKDkgre9ZiUVo5RqLDE6O\n4MJ2MFWCw7TelbLZQS3lEFwaUP0TVxtoDyZYkjl778Rg1UycYl5MPLk9YJUCU2uo\nVAChVshSBJfUrzdxDM97o4u6o3oOlwSgOlcpMHFMACpqpTJA5Ay6LYOgZWpxtNMY\neyuST+4yU2BX5QlNgY19EHZcIr4+zIrqYo3guFByuqHLtg0e/VqNGhbgbn5SKlon\nC6J3NvnFNrdkoazwNA1LPORfoarpdJ+Le0qEep6WykFVzyNPtL2MkjjoeZK5vygy\nOOz1eV2lAqgI2FJ0/ItIFj8HiX/8fqOYHQQ29iqGCFa3YRFA4oGTO75x34zo6zta\ni/UlYXWnWZJJPI0/cn9eyzMCAwEAAQ==\n-----END PUBLIC KEY-----\n",
+  "roles": [
+    "bank-rail-trust-anchor"
+  ],
+  "schemaVersion": 1,
+  "sourceChannels": [
+    "rails-provisioning",
+    "bank-issued-pending"
+  ],
+  "tags": [
+    "sbicszmx",
+    "standard-bank-eswatini",
+    "sz",
+    "shadow"
+  ],
+  "updatedAt": "2026-10-27T11:06:42.241Z"
+}

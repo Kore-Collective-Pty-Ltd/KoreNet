@@ -24,7 +24,6 @@ namespace PaymentFinality.Module.Services
     public class PaymentFinalityService : IPaymentFinalityService
     {
         private readonly PaymentFinalityDbContext _dbContext;
-        private readonly ISettlementSentinelService _settlementSentinel;
         private readonly IPostingSentinelService _postingSentinel;
         private readonly IBookingClassificationService _bookingClassification;
         private readonly IReconciliationEngineService _reconciliationEngine;
@@ -32,14 +31,12 @@ namespace PaymentFinality.Module.Services
 
         public PaymentFinalityService(
             PaymentFinalityDbContext dbContext,
-            ISettlementSentinelService settlementSentinel,
             IPostingSentinelService postingSentinel,
             IBookingClassificationService bookingClassification,
             IReconciliationEngineService reconciliationEngine,
             ILogger<PaymentFinalityService> logger)
         {
             _dbContext = dbContext;
-            _settlementSentinel = settlementSentinel;
             _postingSentinel = postingSentinel;
             _bookingClassification = bookingClassification;
             _reconciliationEngine = reconciliationEngine;
@@ -185,7 +182,7 @@ namespace PaymentFinality.Module.Services
                     entity.SettlementSystem = eventData.SettlementSystem;
                     entity.SettlementArtifactType = eventData.ArtifactType;
                     entity.InterbankSettledAt = eventData.SettledAt;
-                    entity.SettlementArtifactHash = eventData.RawArtifactHash;
+                    entity.SettlementArtifactHash = eventData.RawArtifactHash?.Length > 64 ? eventData.RawArtifactHash[^64..] : eventData.RawArtifactHash;
                     entity.InterbankSettled = true;
                 },
                 $"Interbank settlement confirmed via {eventData.SettlementSystem}",

@@ -40,21 +40,21 @@ EMPLOYEE_QUERY = """
     SELECT employee_id, full_name, lower(btrim(email)) AS email, status,
            salary_usd, kyc_status, sanctions_status, pep_status,
            account_number, beneficial_holder, payslip_generated_at
-    FROM dbo.crm_payroll_employees
-    WHERE email IS NOT NULL AND lower(email) LIKE ?
+    FROM public.crm_payroll_employees
+    WHERE email IS NOT NULL AND lower(email) LIKE %s
 """
 
 
 def connection_string(database: str) -> str:
     """Resolve the Postgres connection string without printing it."""
-    explicit = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    explicit = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
     if explicit:
         source = explicit
     else:
         raw = subprocess.run(
             ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
              "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
-             "-o", "jsonpath={.data.SQL_CONNECTION_STRING}", "--request-timeout=60s"],
+             "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}", "--request-timeout=60s"],
             stdout=subprocess.PIPE, check=True,
         ).stdout.decode()
         source = base64.b64decode(raw).decode()
@@ -192,16 +192,10 @@ def main() -> int:
         print(f"KoreID allocation list not found: {args.koreid_list}", file=sys.stderr)
         return 2
 
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+    import psycopg
 
     issued = load_koreids(args.koreid_list)
-    with _sql_connect(connection_string(args.database), connect_timeout=30) as cx:
+    with psycopg.connect(connection_string(args.database), connect_timeout=30) as cx:
         with cx.cursor() as cur:
             cur.execute("SET TRANSACTION READ ONLY")
             cur.execute(EMPLOYEE_QUERY, (f"%{PORTAL_EMAIL_DOMAIN}",))

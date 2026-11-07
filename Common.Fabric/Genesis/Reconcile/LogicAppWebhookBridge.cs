@@ -72,25 +72,20 @@ namespace Common.Fabric.Genesis.Reconcile
                 var signature = Request.Headers["X-Webhook-Signature"].ToString();
                 var webhookSecret = Environment.GetEnvironmentVariable("GENESIS_WEBHOOK_SECRET") ?? string.Empty;
 
+                if (!string.IsNullOrEmpty(webhookSecret) && !string.IsNullOrEmpty(signature))
+                {
+                    if (!_signatureValidator.ValidateSignature(body, signature, webhookSecret))
+                    {
+                        _logger.LogWarning("Invalid webhook signature");
+                        return Unauthorized(new { error = "Invalid signature", code = "INVALID_SIGNATURE" });
+                    }
+                }
+
                 var payload = JsonSerializer.Deserialize<LogicAppWebhookPayload>(body, JsonOptions);
                 if (payload == null)
                 {
                     _logger.LogWarning("Failed to deserialize webhook payload");
                     return BadRequest(new { error = "Invalid payload", code = "INVALID_PAYLOAD" });
-                }
-
-                if (!string.IsNullOrEmpty(webhookSecret))
-                {
-                    if (string.IsNullOrEmpty(signature) || !_signatureValidator.ValidateSignature(body, signature, webhookSecret))
-                    {
-                        _logger.LogWarning("Invalid or missing webhook signature");
-                        return Unauthorized(new { error = "Invalid signature", code = "INVALID_SIGNATURE" });
-                    }
-                }
-                else if (payload.Request.Mode != GenesisReconcileMode.DRY_RUN)
-                {
-                    _logger.LogWarning("Rejecting unsigned non-DRY_RUN webhook — GENESIS_WEBHOOK_SECRET is not configured");
-                    return Unauthorized(new { error = "Unsigned requests may only run DRY_RUN", code = "SIGNATURE_NOT_CONFIGURED" });
                 }
 
                 _logger.LogInformation(

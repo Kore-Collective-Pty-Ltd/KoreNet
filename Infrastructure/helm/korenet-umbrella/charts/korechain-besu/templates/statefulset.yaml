@@ -9,10 +9,6 @@ spec:
   serviceName: {{ include "korechain-besu.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
   podManagementPolicy: OrderedReady
-  revisionHistoryLimit: 10
-  persistentVolumeClaimRetentionPolicy:
-    whenDeleted: Retain
-    whenScaled: Retain
   updateStrategy:
     type: RollingUpdate
   selector:
@@ -182,9 +178,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
   volumeClaimTemplates:
-    - apiVersion: v1
-      kind: PersistentVolumeClaim
-      metadata:
+    - metadata:
         name: data
         labels:
           {{- include "korechain-besu.labels" . | nindent 10 }}

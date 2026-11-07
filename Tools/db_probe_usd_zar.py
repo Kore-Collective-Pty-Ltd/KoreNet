@@ -14,55 +14,25 @@ CANDIDATE_TABLES = [
     "ledger",
 ]
 
-Q_STD = "SELECT TOP 1000 id, bank, currency, available_balance, account_number FROM {table} WHERE UPPER(currency) IN ('USD','ZAR') ORDER BY available_balance DESC"
-Q_ALT = "SELECT TOP 1000 id, bank, curr as currency, balance as available_balance, account as account_number FROM {table} WHERE UPPER(curr) IN ('USD','ZAR') ORDER BY balance DESC"
-
-
-def _sql_connection_string() -> str:
-    for key in (
-        "KORENET_SQL_CONNECTION_STRING",
-        "SQL_CONNECTION_STRING",
-        "ConnectionStrings__FabricSqlDb",
-        "ConnectionStrings__DefaultConnection",
-    ):
-        v = os.environ.get(key, "").strip()
-        if v:
-            return v
-    return ""
-
-
-def _to_odbc(cs: str) -> str:
-    """Normalise an ADO.NET-style connection string for pyodbc."""
-    pairs = {}
-    for part in cs.split(";"):
-        if "=" in part:
-            k, v = part.split("=", 1)
-            pairs[k.strip().lower()] = v.strip()
-    if "driver" not in pairs:
-        pairs["driver"] = "{ODBC Driver 18 for SQL Server}"
-    for src, dst in (("user id", "uid"), ("username", "uid"), ("user", "uid"),
-                     ("password", "pwd")):
-        if src in pairs and dst not in pairs:
-            pairs[dst] = pairs.pop(src)
-    pairs.setdefault("encrypt", "yes")
-    pairs.setdefault("trustservercertificate", "no")
-    pairs.setdefault("connection timeout", "20")
-    return ";".join(f"{k}={v}" for k, v in pairs.items())
+Q_STD = "SELECT id, bank, currency, available_balance, account_number FROM {table} WHERE UPPER(currency) IN ('USD','ZAR') ORDER BY available_balance DESC LIMIT 1000"
+Q_ALT = "SELECT id, bank, curr as currency, balance as available_balance, account as account_number FROM {table} WHERE UPPER(curr) IN ('USD','ZAR') ORDER BY balance DESC LIMIT 1000"
 
 
 def connect_via_dsn(dsn: str):
-    import pyodbc
+    import psycopg2
 
-    return pyodbc.connect(_to_odbc(dsn))
+    return psycopg2.connect(dsn)
 
 
 def connect(host: str, port: int, db: str, user: str, password: str):
-    import pyodbc
+    import psycopg2
 
-    return pyodbc.connect(
-        "DRIVER={ODBC Driver 18 for SQL Server};"
-        f"SERVER={host},{port};DATABASE={db};UID={user};PWD={password};"
-        "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=20;"
+    return psycopg2.connect(
+        host=host,
+        port=port,
+        dbname=db,
+        user=user,
+        password=password,
     )
 
 
@@ -91,10 +61,7 @@ def normalize_row(r: Tuple, keys: List[str]) -> Dict[str, Any]:
 def probe_tables(cur) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
     for t in CANDIDATE_TABLES:
-        try:
-            rows = run_query(cur, Q_STD.format(table=t))
-        except Exception:
-            rows = []
+        rows = run_query(cur, Q_STD.format(table=t))
         if rows:
             for r in rows:
                 results.append(
@@ -110,10 +77,7 @@ def probe_tables(cur) -> List[Dict[str, Any]]:
                     )
                 )
             continue
-        try:
-            rows2 = run_query(cur, Q_ALT.format(table=t))
-        except Exception:
-            rows2 = []
+        rows2 = run_query(cur, Q_ALT.format(table=t))
         if rows2:
             for r in rows2:
                 results.append(
@@ -158,11 +122,11 @@ def pick_candidates(items: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def main():
-    import pyodbc  # noqa: F401
+    import psycopg2  # noqa: F401
 
     args = sys.argv[1:]
     conn = None
-    if len(args) == 1 and ("=" in args[0] or args[0].startswith("Server")):
+    if len(args) == 1 and args[0].startswith("postgres"):
         conn = connect_via_dsn(args[0])
     elif len(args) >= 5:
         host = args[0]
@@ -172,13 +136,16 @@ def main():
         password = args[4]
         conn = connect(host, port, db, user, password)
     else:
-        dsn = _sql_connection_string()
+        dsn = os.environ.get("PG_DSN")
         if not dsn:
-            raise SystemExit(
-                "no connection info: pass an ADO.NET/ODBC connection string, "
-                "host port db user password, or set KORENET_SQL_CONNECTION_STRING"
-            )
-        conn = connect_via_dsn(dsn)
+            host = os.environ.get("PGHOST", "127.0.0.1")
+            port = int(os.environ.get("PGPORT", "15432"))
+            db = os.environ.get("PGDATABASE", "korenet_fabric")
+            user = os.environ.get("PGUSER", "korenet")
+            password = os.environ["PGPASSWORD"]
+            conn = connect(host, port, db, user, password)
+        else:
+            conn = connect_via_dsn(dsn)
     cur = conn.cursor()
     items = probe_tables(cur)
     out = pick_candidates(items)

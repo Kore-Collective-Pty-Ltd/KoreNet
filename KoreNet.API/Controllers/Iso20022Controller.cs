@@ -713,8 +713,9 @@ namespace KoreNet.API.Controllers
 
         public string Currency { get; set; } = "ZAR";
 
-
+    
 
     }
 
 }
+

@@ -209,7 +209,7 @@ BANK_SWIFT_CODES = {
     PaymentSource.CAPITEC: "CABLZAJJ",
     PaymentSource.INVESTEC: "IVESZAJJ",
     PaymentSource.DISCOVERY: "DISCZA22",
-    PaymentSource.TYME: "TYMEZAJJ",
+    PaymentSource.TYME: "CBZAZAJJ",
     PaymentSource.WELLS_FARGO: "WFBIUS6S",
     PaymentSource.JPM_CHASE: "CHASUS33",
     PaymentSource.CITIBANK: "CITIUS33",
@@ -430,25 +430,25 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
                         logger.warning(
                             "Azure Service Principal not available, using fallback"
                         )
-                        self.hmac_key_bytes = (
-                            os.environ["JWT_SECRET"] or ""
-                        ).encode("utf-8")
+                        self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode(
+                            "utf-8"
+                        )
 
                 except Exception as vault_error:
                     logger.warning(
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
-                    self.hmac_key_bytes = (
-                        os.environ["JWT_SECRET"] or ""
-                    ).encode("utf-8")
+                    self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode(
+                        "utf-8"
+                    )
             else:
-                self.hmac_key_bytes = (
-                    os.environ["JWT_SECRET"] or ""
-                ).encode("utf-8")
+                self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode("utf-8")
 
-            self.production_token = os.getenv(
-                "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
-            ) or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+            self.production_token = (
+                os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+                or os.getenv("KORENET_PROD_TOKEN")
+                or os.getenv("JWT_BEARER")
+            )
             if not self.production_token:
                 logger.warning("Production token not set, some operations may fail")
 

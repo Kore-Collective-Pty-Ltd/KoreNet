@@ -1,6 +1,6 @@
 runbookId: RB-TEAMS-ESTATE-CONVERGE-001
 version: "1.0.0"
-status: DRAFT
+status: REGISTERED
 title: KoreNet Teams Estate Convergence - single canonical bot host
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TEAMS-ESTATE-CONVERGE-001"
@@ -27,14 +27,15 @@ background: >-
 currentState:
   botServiceEndpoint: https://msteams.korenet.cloud/api/messages
   hostContention:
-    - ingress: default/korenet-korenet-msteams
-      created: "2026-05-17T12:54:17Z"
+    - ingress: default/korenet-comms-teams-bot
+      created: "2026-05-17T19:10:00Z"
       backend: korenet-korenet-msteams:8080
-      verdict: WINS (oldest)
-    - ingress: korenet/korenet-akskoreneet-korenet-msteams
-      created: "2026-07-05T15:06:08Z"
-      backend: korenet-akskoreneet-korenet-msteams:8080
-      verdict: dormant; would silently take over if the older one is deleted
+      verdict: sole claimant (verified 2026-10-25)
+      note: >-
+        Live state drifted since this spec was authored. The originally named
+        ingresses (default/korenet-korenet-msteams, korenet/korenet-akskoreneet-
+        korenet-msteams) no longer exist. This ingress also claims
+        teams-bot.korenet.cloud (sibling rule preserved by stage 3).
   deployments:
     - name: default/msteams-notification
       bots: 43
@@ -78,23 +79,27 @@ stages:
     abortIf: route missing or bot list unverifiable
 
   - id: 2-remove-dormant-ingress
-    name: Delete the losing korenet-namespace ingress
+    name: Delete any non-canonical claimants for the host
     changes:
-      - delete ingress korenet/korenet-akskoreneet-korenet-msteams
+      - delete every ingress claiming msteams.korenet.cloud that is not the
+        canonical claimant (default/korenet-comms-teams-bot)
     rationale: >-
-      It serves no traffic today but would silently capture
-      msteams.korenet.cloud the moment the older ingress is modified or
-      recreated. Removing it first makes stage 3 deterministic.
+      Any additional claimant for the host would silently capture it when the
+      canonical ingress is modified or recreated. Removing it first makes
+      stage 3 deterministic. As of 2026-10-25 no dormant claimants exist —
+      this stage is expected to be a verified no-op.
     verify:
-      - msteams.korenet.cloud still resolves to korenet-korenet-msteams
+      - exactly one claimant remains for msteams.korenet.cloud
       - a known bot still receives a Teams message
-    rollback: re-apply the deleted ingress manifest (captured pre-delete)
+    rollback: re-apply any deleted ingress manifest (captured pre-delete)
 
   - id: 3-repoint-canonical-host
     name: Point msteams.korenet.cloud at the canonical deployment
     changes:
-      - patch ingress default/korenet-korenet-msteams backend ->
-        msteams-notification:8080
+      - >-
+        patch ingress default/korenet-comms-teams-bot: for each path under the
+        msteams.korenet.cloud rule, replace backend service with
+        msteams-notification:8080 (paths/pathType and sibling host rules preserved)
     verify:
       - POST /api/messages returns an auth challenge, not 404/502
       - live Teams round-trip for at least 3 distinct personas
@@ -128,6 +133,7 @@ notes:
     route."
 
 implementation:
-  executionPath: not-yet-implemented
+  executionPath: python-script
   scriptPath: Scripts/rb_teams_estate_converge_001.py
-  state: MISSING
+  state: IMPLEMENTED
+  registered: "2026-10-24"

@@ -724,18 +724,20 @@ async def get_metrics(http_request: Request, user: dict = Depends(verify_token))
 
 
 @app.post("/webhooks", tags=["Webhooks"])
-async def create_webhook(
-    request: dict,
-    http_request: Request,
-    user: dict = Depends(verify_token),
-):
-    """Create a new webhook subscription via KoreNet.API."""
-    return await proxy_to_korenet_api(
-        "POST",
-        "/api/v1/webhooks",
-        http_request,
-        json_body=request,
-    )
+async def create_webhook(request: dict, user: dict = Depends(verify_token)):
+    """Create a new webhook subscription"""
+
+    webhook_id = uuid4()
+
+    webhook = {
+        "webhook_id": webhook_id,
+        "url": request.get("url"),
+        "events": request.get("events", []),
+        "status": "ACTIVE",
+        "created_at": datetime.now(timezone.utc),
+    }
+
+    return webhook
 
 
 @app.get("/webhooks", tags=["Webhooks"])

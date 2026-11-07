@@ -32,10 +32,9 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-# Configuration
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
-)
+# Configuration — fail closed: no inline or placeholder key. The key must come
+# from the environment (populated from Key Vault by the deploy pipeline).
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [
@@ -135,6 +134,12 @@ class UVLICKHandshakeResult:
     handshake_timestamp: str = ""
     confirmation_hash: str = ""
 
+    # Evidence classification — this script performs a LOCAL, self-attested
+    # sequence. Nothing it produces is counterpart- or externally-verified and
+    # must never be treated as settlement/trust evidence.
+    evidence_class: str = "LOCAL_SELF_ATTESTED_NON_EVIDENCE"
+    counterpart_verified: bool = False
+
     # Audit
     audit_trail: List[str] = field(default_factory=list)
 
@@ -143,7 +148,15 @@ class LICKAuthenticatorV3:
     """LICK V3 Authentication - All 6 Forms"""
 
     def __init__(self, hmac_key: str):
-        self.hmac_key = (hmac_key or "fallback-key").encode("utf-8")
+        # Fail closed: never sign with a placeholder/fallback key. A signature
+        # made with a well-known default is worse than no signature — it is
+        # forgeable evidence.
+        if not hmac_key:
+            raise RuntimeError(
+                "KORE_LICK_HMAC_KEY is not set — refusing to generate LICK signatures. "
+                "Provide the Key Vault-sourced key via the environment."
+            )
+        self.hmac_key = hmac_key.encode("utf-8")
 
     def generate_all_signatures(
         self, payload: str, signer_id: str = "BW_MAIDEN_SOVEREIGN"
@@ -413,9 +426,11 @@ class UVLICKHandshakeExecutor:
             anchor_hash=anchor_hash,
             korechain_hash=korechain_hash,
             ull_hash=ull_hash,
-            integrity_verified=True,
+            # These hashes are derived locally from data generated in this same
+            # process — they are self-consistent, not externally verified.
+            integrity_verified=False,
             verification_timestamp=timestamp,
-            discrepancies=[],
+            discrepancies=["LOCAL_SELF_ATTESTED — no external anchor consulted"],
         )
 
     def _execute_ledger_rebind(
@@ -440,7 +455,8 @@ class UVLICKHandshakeExecutor:
             rebind_id=rebind_id,
             previous_binding="VISIBILITY_LOCKED",
             new_binding="EXECUTION_ACTIVE",
-            rebind_successful=True,
+            # Local bookkeeping only — no ledger was written.
+            rebind_successful=False,
             rebind_timestamp=timestamp,
             affected_ledgers=affected_ledgers,
         )
@@ -448,30 +464,23 @@ class UVLICKHandshakeExecutor:
     def _propagate_signatures(
         self, kore_id: str, lick_sigs: LICKSignatureV3
     ) -> GlobalSignaturePropagationResult:
-        """Propagate signatures to all target systems"""
+        """Propagate signatures to all target systems.
+
+        No external propagation is performed — this step only declares the
+        intended target list. Marked DECLARED_NOT_SENT so the output cannot be
+        read as delivery evidence."""
         timestamp = datetime.now(timezone.utc).isoformat()
         propagation_id = f"PROP-{uuid.uuid4().hex[:12]}"
-
-        propagation_status = {}
-        for target in ULL_BROADCAST_TARGETS:
-            propagation_status[target] = "PROPAGATED"
 
         return GlobalSignaturePropagationResult(
             propagation_id=propagation_id,
             target_systems=ULL_BROADCAST_TARGETS,
-            propagation_status=propagation_status,
-            all_propagated=True,
+            # Honest labels: no network call was made; entries below are the
+            # intended targets, and the status is self-declared.
+            propagation_status={t: "DECLARED_NOT_SENT" for t in ULL_BROADCAST_TARGETS},
+            all_propagated=False,
             propagation_timestamp=timestamp,
         )
-
-    def _propagate_signatures(self, *args, **kwargs):
-        return self.__init__(*args, **kwargs)
-
-    def _check_anchor_integrity(self, *args, **kwargs):
-        return self.__init__(*args, **kwargs)
-
-    def _execute_ledger_rebind(self, *args, **kwargs):
-        return self.__init__(*args, **kwargs)
 
 
 def submit_to_production_rail(payload):
@@ -564,18 +573,14 @@ def main():
     print(f"Confirmation Hash: {result.confirmation_hash[:64]}...")
     print("=" * 80 + "\n")
 
-    # Submit to production rail
-    try:
-        rail_result = submit_to_production_rail(
-            {
-                "status": "SETTLED",
-                "settlementMode": "PRODUCTION_RAIL",
-            }
-        )
-        print(f"Production rail settlement: {rail_result}")
-    except Exception as e:
-        print(f"Production rail submission failed: {e}")
-        raise
+    # Production-rail submission REMOVED. A local self-attested handshake must
+    # never submit settlement state — that path is gated runbook executor only.
+    # (Previously this POSTed {"status": "SETTLED"} based solely on locally
+    # generated hashes — fabricated execution evidence.)
+    print(
+        "Production-rail submission is not permitted from this script: "
+        "settlement state changes require the governed runbook executor."
+    )
 
     return result
 

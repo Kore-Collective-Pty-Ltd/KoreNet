@@ -166,10 +166,10 @@ runtime:
   registrationDisabledDefault: true
   sendEnableVariable: FNB_R1_ALLOW_SEND
   bindingFileVariable: FNB_R1_BINDING_PATH
-  persistenceBackend: executor-sqlserver
-  databaseConnectionVariable: KORENET_SQL_CONNECTION_STRING
-  optionalDatabaseConnectionOverride: EXECUTOR_SQL_CONNECTION_STRING
-  optionalExpectedDatabaseVariable: EXECUTOR_SQL_DATABASE
+  persistenceBackend: executor-postgresql
+  databaseConnectionVariable: KORENET_PG_CONNECTION_STRING
+  optionalDatabaseConnectionOverride: EXECUTOR_PG_CONNECTION_STRING
+  optionalExpectedDatabaseVariable: EXECUTOR_PG_DATABASE
   databaseNameSource: configured-connection-uri
   tenantVariable: EXECUTOR_TENANT_ID
   schema: Tools/runbook-executor/runtime/executor-persistence.sql

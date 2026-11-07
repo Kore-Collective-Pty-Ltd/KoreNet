@@ -1,26 +1,16 @@
 using Azure.Messaging.ServiceBus;
-using FastPass.Module.Data;
-using FastPass.Module.Security;
 using FastPass.Module.Services;
-using Microsoft.EntityFrameworkCore;
-using KoreNet.Common.Persistence;
+using Fabric.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// Database
-builder.Services.AddDbContext<FastPassDbContext>(options =>
-{
-    var connectionString =
-        builder.Configuration.GetConnectionString("FastPassDb")
-        ?? Environment.GetEnvironmentVariable("FASTPASS_DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[FASTPASS] FastPassDb connection string is required. " +
-            "Set ConnectionStrings:FastPassDb or FASTPASS_DB_CONNECTION_STRING.");
-    options.UseKoreDb(connectionString, builder.Configuration);
-});
+// Persistence — all data access via the Fabric data layer (SQL Server).
+// Connection resolves via ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING.
+builder.Services.AddFabricData(builder.Configuration);
 
 // Azure Service Bus
 var sbConnection = builder.Configuration["ServiceBus:ConnectionString"]
@@ -36,12 +26,11 @@ builder.Services.AddSingleton(_ => sbClient.CreateSender("korenet-transit-events
 builder.Services.AddScoped<ISettlementService, SettlementService>();
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<FastPassDbContext>("fastpass-db");
+    .AddDbContextCheck<Fabric.Data.Data.FabricDbContext>("fastpass-db");
 
 var app = builder.Build();
 
 app.UseRouting();
-app.UseMiddleware<ApiKeyMiddleware>();
 app.MapControllers();
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready");
