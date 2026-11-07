@@ -425,15 +425,19 @@ class WellsFargoConnector(BankingRailConnector):
                 import json as _json
 
                 body = _json.loads(body)
-            api_status = body.get("status", "SETTLED")
+            api_status = body.get("status", "UNKNOWN")
             status_map = {
                 "ACCEPTED": PaymentStatus.DISPATCHED,
                 "PENDING": PaymentStatus.DISPATCHED,
+                "PROCESSING": PaymentStatus.PROCESSING,
                 "SETTLED": PaymentStatus.SETTLED,
+                "COMPLETED": PaymentStatus.COMPLETED,
                 "REJECTED": PaymentStatus.REJECTED,
                 "FAILED": PaymentStatus.FAILED,
             }
-            resolved = status_map.get(api_status.upper(), PaymentStatus.SETTLED)
+            # Fail closed: an unrecognised or missing provider status must never
+            # be promoted to SETTLED.
+            resolved = status_map.get(api_status.upper(), PaymentStatus.PROCESSING)
             if rail_payment_id in self._payment_history:
                 cached = self._payment_history[rail_payment_id]
                 cached.status = resolved
@@ -443,12 +447,7 @@ class WellsFargoConnector(BankingRailConnector):
                 return cached
 
         if rail_payment_id in self._payment_history:
-            response = self._payment_history[rail_payment_id]
-            if response.status == PaymentStatus.DISPATCHED:
-                response.status = PaymentStatus.SETTLED
-                response.rail_status = "SETTLED"
-                response.settled_at = datetime.now(timezone.utc).isoformat()
-            return response
+            return self._payment_history[rail_payment_id]
 
         return PaymentResponse(
             status=PaymentStatus.FAILED,
