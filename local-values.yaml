@@ -231,7 +231,7 @@ globaldashboard:
       memory: "512Mi"
       cpu: "300m"
 
-atomicswap:
+:
   enabled: true
   replicaCount: 1
   resources:

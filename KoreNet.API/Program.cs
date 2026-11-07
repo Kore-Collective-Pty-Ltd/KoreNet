@@ -28,6 +28,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using KoreNet.Governance.Extensions;
 using KoreNet.BankingLayers.Extensions;
+using KoreNet.Common.Persistence;
 using KoreNet.OmegaEngine.Extensions;
 using KoreNet.TransactionGate.Extensions;
 using KoreNet.Topology.Extensions;
@@ -460,6 +461,7 @@ builder.Services.AddHttpClient("BlockchainMonitor", client =>
     PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2)
 });
 builder.Services.AddHttpClient("RailsService", client => client.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddHttpClient("postman", client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddScoped<IRailsService, RailsService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.UniversalLickService>();
@@ -501,6 +503,7 @@ builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.BitcoinOnchainRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.PayShapRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WiseRailProvider>();
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.UniversalSettlementRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WellsFargoRailProvider>(); // default/catch-all
 
 builder.Services.AddHostedService<KoreNet.API.Workers.MovementOrchestratorWorker>();
@@ -540,6 +543,10 @@ builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOm
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
+// Bounded client for the Teams approval bridge -> Apex Elite decision hop in
+// TeamsApprovalBridgeController. Internal cluster endpoints only, no TLS
+// termination required, fail-closed on timeout.
+builder.Services.AddHttpClient("TeamsApprovalBridge", client => client.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddHttpClient("esim-smdp");
 builder.Services.AddHttpClient("esim-voice");
 // ── Sovereign Gateway: single allow-listed egress to control planes, MCP fleet,
@@ -575,6 +582,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>(
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
+builder.Services.AddTransient<KoreNet.API.Auth.FabricGatewayServiceAuthHandler>();
 builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
 {
     var configuration = sp.GetRequiredService<IConfiguration>();
@@ -583,7 +591,7 @@ builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
         ?? "https://api.korenet.cloud";
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(30);
-});
+}).AddHttpMessageHandler<KoreNet.API.Auth.FabricGatewayServiceAuthHandler>();
 builder.Services.AddHttpClient("GlobalAccountUnifiedViewOrchestrator", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(60);
@@ -604,6 +612,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.A
 builder.Services.AddScoped<global::Common.Fabric.Services.IInvestecOpenBankingService, global::Common.Fabric.Services.InvestecOpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.API.Services.BankOfAmericaService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IWellsFargoAchService, KoreNet.API.Services.WellsFargoAchService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.IJpmorganTreasuryService, KoreNet.API.Services.JpmorganTreasuryService>();
 builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.ISharePointDocumentService, KoreNet.API.Services.SharePointDocumentService>();
@@ -665,6 +674,10 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionL
 builder.Services.AddSentinelLedgerFinality(builder.Configuration);
 builder.Services.AddSentinelLedgerFinalityWorkers();
 
+// OmegaFinal Stage C dual-write — mirrors FabricDbContext VaultRecord saves to
+// omegafinal.vault_pair when OmegaFinal:DualWrite=true (non-fatal on mirror error)
+builder.Services.AddSingleton<Microsoft.EntityFrameworkCore.Diagnostics.ISaveChangesInterceptor,
+    KoreNet.API.Services.OmegaFinalVaultMirrorInterceptor>();
 builder.Services.AddFabricData(builder.Configuration);
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
@@ -3262,6 +3275,7 @@ app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 app.Use(async (context, next) =>
 {
     var ztCfg = context.RequestServices.GetRequiredService<IConfiguration>();
+    var swaggerEnabled = ztCfg.GetValue<bool>("Swagger:Enabled", true);
     if (ztCfg.GetValue<bool>("ZeroTrust:Enabled", true) &&
         (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
         context.Request.Path.Value?.EndsWith(".html", StringComparison.OrdinalIgnoreCase) == true &&
