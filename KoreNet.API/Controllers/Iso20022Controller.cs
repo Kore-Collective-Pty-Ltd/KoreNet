@@ -314,6 +314,8 @@ namespace KoreNet.API.Controllers
 
                 success = true,
 
+                simulated = true,
+
                 messageId,
 
                 traceEvents = new[]

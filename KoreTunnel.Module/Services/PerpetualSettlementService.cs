@@ -97,7 +97,7 @@ namespace KoreTunnel.Module.Services
                 ContractAddress = CONTRACT_ADDRESS,
                 ZkProof = zkProof.Proof,
                 QuantumProofCascade = quantumProofCascade.CascadeProof,
-                Status = "SETTLED",
+                Status = "PROOF_GENERATED",
                 FinalityTime = 0.2,
                 ProcessingTime = processingTime
             };
