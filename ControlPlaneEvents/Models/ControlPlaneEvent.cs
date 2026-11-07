@@ -110,7 +110,6 @@ public static class ControlPlaneEventTypes
     public const string SettlementDispatched = "SETTLEMENT_DISPATCHED";
     public const string SettlementAcknowledged = "SETTLEMENT_ACKNOWLEDGED";
     public const string SettlementFinality = "SETTLEMENT_FINALITY";
-    public const string ReconciliationRequested = "RECONCILIATION_REQUESTED";
 }
 
 /// <summary>Service Bus topic routing table.</summary>
