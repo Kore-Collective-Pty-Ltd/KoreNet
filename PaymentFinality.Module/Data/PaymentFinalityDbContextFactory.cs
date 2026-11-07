@@ -14,11 +14,13 @@ namespace PaymentFinality.Module.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<PaymentFinalityDbContext>();
             
-            // Use PostgreSQL for design-time migrations
-            // Connection string is for design-time only; production uses Azure Key Vault
-            var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION") 
+            // Design-time migrations require an explicit connection string from
+            // the environment. No production host/credential defaults are
+            // embedded in source.
+            var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION")
                 ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
+                ?? throw new InvalidOperationException(
+                    "Set PAYMENT_FINALITY_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF design-time tools.");
             
             optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
             {
