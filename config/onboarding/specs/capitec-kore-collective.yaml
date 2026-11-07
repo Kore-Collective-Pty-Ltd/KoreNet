@@ -1,0 +1,36 @@
+# Onboarding spec — Kore Collective Pty Ltd Capitec Business 1053597150
+# 2026-10-10: registers the missing linked_bank_accounts row so
+# RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001's onboarding gate passes.
+# beneficiaries row BEN-KORE-COLLECTIVE-20251222-001 already exists (VERIFIED);
+# pg_register inserts ON CONFLICT DO NOTHING.
+bank:
+  code: CAPITEC_BUSI
+  name: "Capitec Business Bank"
+  swiftCode: CABLZAJJ
+  country: ZA
+  region: AFRICA_SOUTH
+  timezone: "Africa/Johannesburg"
+  regulator: SARB
+  baseCurrency: ZAR
+  currencies: [ZAR]
+  ledgerModelType: NOSTRO_VOSTRO
+
+vault:
+  vaultId: CABLZAJJ_CORRIDOR
+  pairingId: PAIR-CABLZAJJ
+  treasuryAccountId: SOV-CABLZAJJ-1560706447
+
+beneficiary:
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+  name: "Kore Collective Pty Ltd"
+  accountNumber: "1053597150"
+  branchCode: "470010"
+  type: CORPORATE
+  currency: ZAR
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+  verified: true
+
+rails: [SAMOS_RTGS, PAYSHAP, PASA_EFT]
+serviceBus: false

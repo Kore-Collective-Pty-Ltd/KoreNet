@@ -1,0 +1,130 @@
+# KoreNet GlobalPI ledger-sync instruction manifest
+#
+# Registers owner-directed outbound flows as PENDING ledger-sync instructions
+# on the banking-rail event surface. This file records INTENT only — it never
+# moves money, never marks anything SETTLED, and never claims a bank observed
+# anything. The UETR-keyed GlobalLedgerSyncOrchestrator tracks each
+# instruction until rails / UV / statement evidence confirms (or refutes)
+# settlement. An instruction that never settles remains PENDING and surfaces
+# as divergence — that is the point of the wiring.
+#
+# Consumed by: korenet_infrastructure.global_sync.ledger_sync_instructions
+schema: korenet.globalpi-ledger-sync-instructions/v1
+manifestId: GLOBALPI-LSI-20261007-001
+source: OWNER_DIRECTIVE_2026-10-07
+generatedUtc: "2026-10-07"
+
+# Sending treasury. The raw sender account number is intentionally NOT here —
+# TREASURY-AMERICAS-USD-001 carries no account number in
+# config/treasury/treasury-accounts-global.yaml. Resolution is required before
+# any execution path; ledger-sync tracking does not need it.
+sender:
+  treasuryId: TREASURY-AMERICAS-USD-001
+  custodianBank: JPMorgan Chase
+  bic: CHASUS33XXX
+  accountRef: UNRESOLVED
+  accountResolution: REQUIRED_BEFORE_EXECUTION
+
+# Each instruction: beneficiaryRef must resolve to config/beneficiaries/*.yaml
+# holding an account for the instruction currency. Instructions that cannot
+# resolve are emitted as LedgerSyncInstructionBlocked — never registered.
+instructions:
+  - instructionId: GLOBALPI-OUT-20261007-001
+    beneficiaryRef: BOZEMAN-JPM-001
+    beneficiaryName: William S Bozeman III
+    beneficiaryBank: JPMorgan Chase Bank, N.A.
+    beneficiaryBic: CHASUS33XXX
+    amount: "7777777.77"
+    currency: USD
+    rail: BOOK_TRANSFER
+    corridor: JPM-INTERNAL-US
+    purpose: OWNER_DIRECTED_TRANSFER
+    note: Same-bank book transfer — sender and beneficiary both at JPMorgan.
+
+  - instructionId: GLOBALPI-OUT-20261007-002
+    beneficiaryRef: DELTA-ENERGIS-BOFA-001
+    beneficiaryName: Delta Energis LLC
+    beneficiaryBank: Bank of America, N.A.
+    beneficiaryBic: BOFAUS3NXXX
+    amount: "7777777.77"
+    currency: USD
+    rail: FEDWIRE
+    corridor: JPM-BOFA-US
+    purpose: OWNER_DIRECTED_TRANSFER
+
+  - instructionId: GLOBALPI-OUT-20261007-003
+    beneficiaryRef: VANDAL-WISE-001
+    beneficiaryName: Guy R Vandal
+    beneficiaryBank: Community Federal Savings Bank (Wise USD)
+    beneficiaryBic: CMFGUS33XXX
+    amount: "7777777.77"
+    currency: USD
+    rail: FEDWIRE
+    corridor: JPM-CFSB-US
+    purpose: OWNER_DIRECTED_TRANSFER
+    note: Wise-issued USD receive details; CMFGUS33 not in the rail registry —
+      ledger-sync tracking only, no destination-side connector validation.
+
+  - instructionId: GLOBALPI-OUT-20261007-004
+    beneficiaryRef: VANDAL-WISE-001
+    beneficiaryName: Guy R Vandal
+    beneficiaryBank: Royal Bank of Canada
+    beneficiaryBic: ROYCCAT2XXX
+    beneficiaryAccountKey: rbc-canada
+    amount: "7777777.77"
+    currency: USD
+    rail: SWIFT_GPI
+    corridor: JPM-RBC-CA
+    purpose: OWNER_DIRECTED_TRANSFER
+    note: >-
+      Beneficiary details extracted from the scanned RBC account-information
+      sheet (transit 08577 / institution 003). RBC's stated USD intermediary is
+      JP Morgan Chase NY (CHASUS33) — the sender, so this routes direct.
+
+  - instructionId: GLOBALPI-OUT-20261007-005
+    beneficiaryRef: MLG-IOLTA-001
+    beneficiaryName: Media Law Group Inc (Laura A. Lavi — IOLTA)
+    beneficiaryBank: Wells Fargo Bank, N.A.
+    beneficiaryBic: WFBIUS6SXXX
+    beneficiaryAccountKey: wells-fargo
+    amount: "7777777.77"
+    currency: USD
+    rail: FEDWIRE
+    corridor: JPM-WF-US
+    purpose: KORE COLLECTIVE LEGAL FEES AND PROPERTY
+    note: Client funds into a segregated attorney trust account. Execution
+      surface already exists as runbook RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001;
+      this manifest records the instruction for ledger-sync tracking only.
+
+  - instructionId: GLOBALPI-OUT-20261007-006
+    beneficiaryRef: BEN-MEBL-3708501517102
+    beneficiaryName: Khadija Islam Perfume Trading L.L.C
+    beneficiaryBank: Emirates Islamic Bank
+    beneficiaryBic: MEBLAEADXXX
+    amount: "477777777.77"
+    currency: USD
+    rail: SWIFT_GPI
+    corridor: JPM-EIB-AE
+    purpose: OWNER_DIRECTED_TRANSFER
+    note: >-
+      Resolved to the approved linked-account record
+      config/accounts/beneficiaries/emirates-islamic-3708501517102-khadija.yaml
+      (IBAN AE10 0340 0037 0850 1517 102, vault KORE-VLT-EIB-KHADIJA-20251226).
+      Legal name confirmed 2026-10-09 against the bank-issued CIS sheet:
+      registered as KHADIJA ISLAM PERFUME TRADING L.L.C — the earlier masked
+      repo artifact read "Khadija Islam Trading L.L.C".
+
+  - instructionId: GLOBALPI-OUT-20261007-007
+    beneficiaryRef: BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001
+    beneficiaryName: Delta Resorts (Pvt) Ltd
+    beneficiaryBank: Bank of Ceylon, Male
+    beneficiaryBic: BCEYMVMV
+    amount: "477777777.77"
+    currency: USD
+    rail: SWIFT_GPI
+    corridor: JPM-BCEY-MV
+    purpose: OWNER_DIRECTED_TRANSFER
+    note: >-
+      Beneficiary trusted by OWNER_DIRECTIVE_2026-10-06 with documented open
+      risk flags (self-declared details sheet, screening OWNER_WAIVED,
+      correspondent chain unconfirmed). Sync record carries those flags.

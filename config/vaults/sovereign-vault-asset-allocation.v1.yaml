@@ -1,0 +1,76 @@
+# Sovereign Vault Asset Allocation Structure
+# Source: owner-pasted activation package (Devin session, 2026-10-13)
+# Status: DECLARED SPEC — quantities and valuations are stated figures, not
+#         attested balances. Reference data only; no execution authority.
+version: 1.0.0
+allocationId: SOVEREIGN-VAULT-ASSET-ALLOCATION-001
+mode: FAIL_CLOSED
+governance: Allocation declaration only. No vault movement, rebalancing, or
+  settlement executes from this file. Any state change requires the standard
+  gate (confirmation phrase + PNR preflight) and owner signature.
+executionStage: DECLARATION_ONLY
+
+allocations:
+  - index: 1
+    vaultNode: DragonVault-T
+    assetType: Bitcoin
+    symbol: BTC
+    quantity: "1911777.002"
+    valuationUsd: "$118.1 Billion"
+    satelliteLock: Tianjin Satellite Lock
+
+  - index: 2
+    vaultNode: EtherGate-Mesh Layer
+    assetType: Ethereum
+    symbol: ETH
+    quantity: "75515995.721"
+    valuationUsd: "$234.7 Billion"
+    satelliteLock: MeshLayer-TianNet
+
+  - index: 3
+    vaultNode: KoreSat-Alpha
+    assetType: Tether (USDT)
+    symbol: USDT
+    quantity: "77777777777777"
+    valuationUsd: "$77.77 Trillion"
+    satelliteLock: KoreNation-Vault Zero
+
+  - index: 4
+    vaultNode: BenjiiNode-777
+    assetType: Binance Coin
+    symbol: BNB
+    quantity: "777777777"
+    valuationUsd: "$519.1 Billion"
+    satelliteLock: Lunar Bunker Module
+
+  - index: 5
+    vaultNode: HachikoVault-HK777
+    assetType: DogeCoin
+    symbol: DOGE
+    quantity: "88888888888"
+    valuationUsd: "$12.4 Billion"
+    satelliteLock: HKSat-X & Loyalty Mesh Layer
+
+  - index: 6
+    vaultNode: SoulLana-777
+    assetType: Solana
+    symbol: SOL
+    quantity: "77000000"
+    valuationUsd: "$9.1 Billion"
+    satelliteLock: Quantum TPS Gateway
+
+  - index: 7
+    vaultNode: Livinci-Vault-M
+    assetType: GoldToken (Asset)
+    symbol: GLD
+    quantity: "11111111"
+    valuationUsd: "$33.3 Billion"
+    satelliteLock: South African Mining Base Lock
+
+  - index: 8
+    vaultNode: RumbleNode-Beta
+    assetType: Rumble Coin
+    symbol: RBL
+    quantity: "999999999"
+    valuationUsd: "$19.9 Billion"
+    satelliteLock: Invisible Chain Satellite Layer

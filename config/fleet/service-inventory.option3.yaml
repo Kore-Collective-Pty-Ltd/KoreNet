@@ -57,7 +57,7 @@ serviceDomains:
   - name: messaging-trading
     services: [koremessages, koretradex, tier-one-trading]
   - name: agent-os-foundation
-    services: [korenet-prime, gadget-portal]
+    services: [korenet-prime, omegaprime, kalef, gadget-portal]
   - name: compliance-observability
     services: [event-compliance-monitor]
 

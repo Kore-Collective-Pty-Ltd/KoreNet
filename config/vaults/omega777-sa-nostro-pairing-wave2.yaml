@@ -1,0 +1,148 @@
+# OMEGA777 nostro vaults — SA bank conversion wave 2
+# Owner instruction 2026-09-28: convert the remaining South African nostros to
+# OMEGA777 vault class and pair each to its own-bank nostro reference.
+#
+# FAIL-CLOSED: no account_ref, balance, or settlement path is asserted for
+# these vaults — the nostro registry carries no account numbers for these
+# entries, so every vault stays UNVERIFIED_AT_BANK / observe-only: there is
+# no asserted position to verify (UNVERIFIED reflects "nothing asserted",
+# not "awaiting bank proof" — at dissolution-covered banks bank evidence is
+# not a requirement at all). Cross-pairing is NOT
+# extended to wave 2 (the evidenced FNB<->SBSA mirror pair remains the only
+# cross-pairing).
+version: "1.0.0"
+pairingId: OMEGA777-SA-NOSTRO-PAIRING-WAVE2-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_OMEGA777_NOSTRO_WAVE2
+region: southafricanorth
+
+vaults:
+  - vault_id: OMEGA777-NOSTRO-ABSAZAJJ-ZAR
+    vault_name: Omega777 Nostro Vault — ABSA ZAR
+    currency: ZAR
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    hydrated_balance_zar: null
+    hydration_source: NOSTRO-ABSA-ZAR-001 (nostro registry — no balance declared)
+    swift_bic: ABSAZAJJ
+    bank_name: ABSA Bank Limited
+    account_ref: null
+    nostro_ref: NOSTRO-ABSA-ZAR-001
+    railsync_node: korenet.bank-rail.absa.production.southafricanorth
+    pairings:
+      - PAIR-OMG777-ABSA-NOSTRO-001   # own-bank nostro (account pending bank evidence)
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+  - vault_id: OMEGA777-NOSTRO-NEDSZAJJ-ZAR
+    vault_name: Omega777 Nostro Vault — Nedbank ZAR
+    currency: ZAR
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    hydrated_balance_zar: null
+    hydration_source: NOSTRO-NED-ZAR-001 (nostro registry — no balance declared)
+    swift_bic: NEDSZAJJ
+    bank_name: Nedbank Limited
+    account_ref: null
+    nostro_ref: NOSTRO-NED-ZAR-001
+    railsync_node: korenet.bank-rail.nedbank.production.southafricanorth
+    pairings:
+      - PAIR-OMG777-NED-NOSTRO-001
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+  - vault_id: OMEGA777-NOSTRO-CABLZAJJ-ZAR
+    vault_name: Omega777 Nostro Vault — Capitec ZAR
+    currency: ZAR
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    hydrated_balance_zar: null
+    hydration_source: NOSTRO-CAP-ZAR-001 (nostro registry — no balance declared)
+    swift_bic: CABLZAJJ
+    bank_name: Capitec Bank Limited
+    account_ref: null
+    nostro_ref: NOSTRO-CAP-ZAR-001
+    railsync_node: korenet.bank-rail.capitec.production.southafricanorth
+    pairings:
+      - PAIR-OMG777-CAP-NOSTRO-001
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+  - vault_id: OMEGA777-NOSTRO-CBZAZAJJ-ZAR
+    vault_name: Omega777 Nostro Vault — TymeBank ZAR
+    currency: ZAR
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    hydrated_balance_zar: null
+    hydration_source: NOSTRO-TYME-ZAR-001 (nostro registry — no balance declared)
+    swift_bic: CBZAZAJJ   # nostro registry BIC; supernode wiring lists TYMEZAJJ — reconcile at bank confirmation
+    bank_name: TymeBank
+    account_ref: null
+    nostro_ref: NOSTRO-TYME-ZAR-001
+    railsync_node: korenet.bank-rail.tymebank.production.southafricanorth
+    pairings:
+      - PAIR-OMG777-TYME-NOSTRO-001
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+  - vault_id: OMEGA777-NOSTRO-SBZAZAJJ-ZAR-INF
+    vault_name: Omega777 Nostro Vault — Standard Bank Infinity ZAR
+    currency: ZAR
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    hydrated_balance_zar: null
+    hydration_source: NOSTRO-STD-ZAR-002 (nostro registry — Infinity second account, no balance declared)
+    swift_bic: SBZAZAJJ
+    bank_name: Standard Bank of South Africa
+    account_ref: null
+    nostro_ref: NOSTRO-STD-ZAR-002
+    railsync_node: korenet.bank-rail.standardbank.production.southafricanorth
+    pairings:
+      - PAIR-OMG777-SBINF-NOSTRO-001
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+  - vault_id: OMEGA777-NOSTRO-IVESZAJJ-ZAR-NOMFC
+    vault_name: Omega777 Nostro Vault — Investec NOMFC ZAR
+    currency: ZAR
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    hydrated_balance_zar: null
+    hydration_source: NOSTRO-INV-ZAR-002 (nostro registry — NOMFC second account, no balance declared)
+    swift_bic: IVESZAJJ
+    bank_name: Investec Bank Limited
+    account_ref: null
+    nostro_ref: NOSTRO-INV-ZAR-002
+    railsync_node: korenet.bank-rail.investec.production.southafricanorth
+    pairings:
+      - PAIR-OMG777-INV2-NOSTRO-001
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
+authorisers:
+  ceo: Bryan Maiden
+  cfo_primary: Zaheer Sheikh
+
+# KoreOracle wiring — canonical valuation & provenance feed for this pairing.
+# Every vault leg resolves prices/attestations through the koreoracle control
+# plane; a stale or unreachable feed fails closed, never values stale.
+oracle:
+  provider: koreoracle
+  role: valuation-and-provenance
+  endpointRef: MCP_KOREORACLE_URL
+  transports: [mcp, https, servicebus]
+  valuation:
+    source: koreoracle
+    cadenceSeconds: 60
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  provenance:
+    emitTo: [servicebus, koreoracle]
+    correlationIdRequired: true
+    evidenceBackedOnly: true
