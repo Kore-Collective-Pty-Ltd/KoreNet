@@ -1,0 +1,47 @@
+{
+  "algorithms": [
+    "RS256"
+  ],
+  "auditTrail": [
+    {
+      "action": "created",
+      "actor": "BryanMaiden",
+      "at": "2026-10-27T09:47:33.054Z",
+      "fingerprint": "sha256:3238a9da0c4e58ef585dc0d007c3076872b8f0819a1f0b84fe4ac056451afc94"
+    },
+    {
+      "action": "enabled",
+      "actor": "BryanMaiden",
+      "at": "2026-10-27T11:06:42.715Z",
+      "fingerprint": "sha256:3238a9da0c4e58ef585dc0d007c3076872b8f0819a1f0b84fe4ac056451afc94"
+    }
+  ],
+  "authorityId": "bank-revogb21",
+  "classification": {
+    "environment": "production",
+    "scope": "uk",
+    "sensitivity": "high",
+    "tier": "service"
+  },
+  "createdAt": "2026-10-27T09:47:33.054Z",
+  "createdBy": "BryanMaiden",
+  "description": "REVOGB21 Revolut Ltd trust anchor. ENABLED per owner directive 2026-10-27 with KoreNet-held interim key \u2014 KoreNet-side signing for this lane, NOT bank-issued trust; replace with bank key on receipt. Onboarding: RB-ONBOARD-REVOGB21-001",
+  "enabled": true,
+  "fingerprint": "sha256:3238a9da0c4e58ef585dc0d007c3076872b8f0819a1f0b84fe4ac056451afc94",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAn4F4RikbeV+JzO9tqHQv\nuwGnV4C2H7VMKJr5VF1cu/l0Y9v+4yYKO2cUIzNnq5GN37ikRtvioiIIi6+msWl2\nbfayeIh3MFyg0WoyAPhCvRpB74LzKUu2sJbhnOl5caCk5XhgjNlo5AaS25DAPGXQ\nUqN2dVumkt15MiK+jYo80KcBH9aYCliC9kedori0Gm8LbqkJRc8YBRdJgAR2DTZj\nEoRIiiYeBPo1BJSpjOwR//aFojNBo4UefGs8Ce1ubOccHkz2HPjKyfB5DSfpP39X\nya+mkKZ2i7M3R0fY5pVVJGZJXJNVSI7hOZw5Vr0F6TQvSe5jlKvzgw2BjWE39io5\nZ//8uDLnn08vB7dCqsURsy99Ydyyldmsf3ePecp+Qp/5GMgQsNUS0A0/axZF0j6Z\n2l7gYTw1jUbLPxnCcRrUL96AFAxJ1RUmMbXhFZimUxHT1XlgPfuQRyBW0ZEOdOyU\nbLVZZMxOMwtgKidnzDI/041QYi8naQXoeUyMU6CTeOFZh2/DgbyJlaIktyujtlwm\ngJLEj/INXyGqYbsiT6rfk6pEvBcl7WRwyLmie2BgLWyEugCI5M8HpTp3ECOPKPGE\n05Ybdr+uZLA5osZp/MBzFvjoRrNO482bqk+2UFuCzN9xqN8NsDdYuVGA9SsQuA7c\nMELilkVGtqXsdsswFHw9tO8CAwEAAQ==\n-----END PUBLIC KEY-----\n",
+  "roles": [
+    "bank-rail-trust-anchor"
+  ],
+  "schemaVersion": 1,
+  "sourceChannels": [
+    "rails-provisioning",
+    "bank-issued-pending"
+  ],
+  "tags": [
+    "revogb21",
+    "revolut",
+    "gb",
+    "shadow"
+  ],
+  "updatedAt": "2026-10-27T11:06:42.715Z"
+}

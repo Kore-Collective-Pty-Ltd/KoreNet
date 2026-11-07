@@ -7,13 +7,12 @@ using Common.Fabric;
 using Common.Fabric.Auth;
 using Common.Fabric.Clients;
 using Common.Fabric.Logging;
-using FX.Module.Data;
+using Fabric.Data;
 using FX.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services
@@ -55,13 +54,8 @@ builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.Structure
 // Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out).
 builder.Services.AddCommonFabric(builder.Configuration);
 
-// FX persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
-var fxConnectionString = builder.Configuration.GetConnectionString("FXDb")
-    ?? Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
-builder.Services.AddDbContext<FXDbContext>(options =>
-    options.UseKoreDb(fxConnectionString, builder.Configuration, sqlserver: sqlOptions =>
-        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx")));
+// FX persistence — all data access via the Fabric data layer (SQL Server).
+builder.Services.AddFabricData(builder.Configuration);
 
 // FX service routes its money-movement (conversion execution) through Fabric — module isolation.
 builder.Services.AddScoped<IFXService, FXService>();
@@ -100,18 +94,13 @@ var app = builder.Build();
 // Ensure the fx schema exists on startup (mirrors the GSSC/Escrow module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<FXDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await db.Database.MigrateAsync();
 }
 
 // Swagger enabled in all environments for API documentation
-// Fail-closed: swagger is off in Production unless KORENET_SWAGGER_ENABLED=true.
-if (!app.Environment.IsProduction()
-    || string.Equals(Environment.GetEnvironmentVariable("KORENET_SWAGGER_ENABLED"), "true", StringComparison.OrdinalIgnoreCase))
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
@@ -129,7 +118,7 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", async (FX.Module.Data.FXDbContext db) =>
+app.MapGet("/health/ready", async (Fabric.Data.Data.FabricDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
     return dbOk

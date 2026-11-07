@@ -30,7 +30,7 @@ traversal (thought graphs) and shortest-path finding via recursive CTEs.
 
 | Env | Default | Purpose |
 |---|---|---|
-| `KG_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` / `SQL_CONNECTION_STRING` | — | Connection (else Workload Identity via `SQL_SERVER`/`SQL_DATABASE`) |
+| `KG_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection (else Workload Identity) |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out |
 | `KG_EVENT_TOPIC` | — | Optional topic for graph events |
 | `KG_SCHEMA` | `knowledge_graph` | Storage schema |
@@ -39,7 +39,7 @@ traversal (thought graphs) and shortest-path finding via recursive CTEs.
 ## Provisioning & run
 
 ```sh
-sqlcmd -S "$SQL_SERVER" -d "$SQL_DATABASE" -G -i sql/schema.sql
+psql "$KG_PG_CONNECTION_STRING" -f sql/schema.sql
 npm install && npm run build
 MCP_HTTP_ENABLED=true node dist/index.js
 ```

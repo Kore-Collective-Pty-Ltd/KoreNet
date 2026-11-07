@@ -303,7 +303,7 @@ metadata:
   namespace: one
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=one;Username=one;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=one;Username=one;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

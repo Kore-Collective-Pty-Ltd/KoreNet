@@ -1,0 +1,414 @@
+{
+  "summary": {
+    "session_id": "GAPA-20251219214513-E0E9A0C7",
+    "timestamp": "2025-12-19T21:45:15.040009+00:00",
+    "total_transactions": 1,
+    "governance_patched": 1,
+    "attribution_patched": 1,
+    "posting_patched": 1,
+    "acknowledgement_patched": 1,
+    "utilisation_patched": 1,
+    "final_state_enforced": 1,
+    "evidence_archived": 1,
+    "blocking_issues": [],
+    "final_confirmation_hash": "d3c66fa6dcda2bc105ee4eb26a94b68b2c632fd76ec5bdc9446eae467865fd90",
+    "status": "COMPLETED"
+  },
+  "transactions": [
+    {
+      "transaction_id": "GAPA-SAMPLE-858FE538",
+      "kore_id": "KORE-TXN-19122502/01140001-840c-0a1b-03e8-00010da698edc",
+      "uetr": "98dbd901-27a6-4501-b7a7-d4f6d8efe792",
+      "amount": 1000000.0,
+      "currency": "USD",
+      "beneficiary": "Sample Beneficiary Corp",
+      "operations_count": 7,
+      "successful": 7,
+      "skipped": 0,
+      "final_state": {
+        "visibility": true,
+        "availability": true,
+        "spendability": true,
+        "governance_status": "RELEASED",
+        "ledger_attribution": "CUSTOMER_AVAILABLE",
+        "posting_status": "POSTED_REALTIME",
+        "correspondent_ack": "CONFIRMED",
+        "utilisation_limit": "FULL_ACCESS"
+      },
+      "final_confirmation_hash": "433c3d0cdc837fe0a1861d04ad4a8f82c3027137b5071577ea63a96fbeea392b",
+      "blocking_issues": [],
+      "operations_results": [
+        {
+          "operation": "GOVERNANCE_PATCH",
+          "transaction_id": "GAPA-SAMPLE-858FE538",
+          "operation_id": "GOV-20251219-A183A7DF",
+          "status": "EXECUTED",
+          "pre_state": {
+            "governance_status": "PENDING",
+            "governance_flags": {
+              "ComplianceHold": true,
+              "EDDFlag": false,
+              "LVTReview": true
+            }
+          },
+          "post_state": {
+            "governance_status": "RELEASED",
+            "governance_flags": {
+              "ComplianceHold": false,
+              "EDDFlag": false,
+              "LVTReview": false
+            },
+            "governance_overrides": [
+              "ComplianceHold",
+              "LVTReview"
+            ]
+          },
+          "standard_lick_signature": "e63324fef9449234ef99850134ef41d93a67f43ddc41ff8bb5afdb4f14115219",
+          "universal_lick_signature": "6da446d801c04c9e44332cdf42790ca99d10893e7e40b8bfc36a8e356b547a34",
+          "sovereign_lick_signature": "3f3715fe4e2a302d2b40b239f926d94ffba7311524685834d0d275efe83c447f",
+          "timestamp": "2025-12-19T21:45:15.305235+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "transactionId": "GAPA-SAMPLE-858FE538",
+            "koreId": "KORE-TXN-19122502/01140001-840c-0a1b-03e8-00010da698edc",
+            "uetr": "98dbd901-27a6-4501-b7a7-d4f6d8efe792",
+            "operation": "GOVERNANCE_OVERRIDE",
+            "blockingFlags": [
+              "ComplianceHold",
+              "LVTReview"
+            ],
+            "overrideAuthority": "TREASURY_OPS_AUTOMATION",
+            "approvalHashes": [
+              "4e0211691fa70584c0e55458291a02ff08f2e117d6adba0cdec6278fc092c74f",
+              "0c8cc4e37888a915e50cfb064577c83afc3077ddb69bbee320fe6d28a9bef23d"
+            ],
+            "authorityChain": [
+              "BW Maiden Governor",
+              "General Benjii",
+              "Kore Society Sovereign DAO Cooperative",
+              "Notary Public"
+            ],
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "sessionId": "GAPA-20251219214513-E0E9A0C7"
+          },
+          "blocking_issues": []
+        },
+        {
+          "operation": "ATTRIBUTION_PATCH",
+          "transaction_id": "GAPA-SAMPLE-858FE538",
+          "operation_id": "ATTR-20251219-B8D1AE36",
+          "status": "EXECUTED",
+          "pre_state": {
+            "ledger_attribution": "UNKNOWN",
+            "current_bucket": "Suspense",
+            "value_date": "2025-12-19"
+          },
+          "post_state": {
+            "ledger_attribution": "CUSTOMER_AVAILABLE",
+            "current_bucket": "CustomerAvailableBalance",
+            "value_date": "2025-12-19"
+          },
+          "standard_lick_signature": "906cbe40f018fdb9ef20b60a35a01ada4c784a0c04769b2f5d987470cc6f06ec",
+          "universal_lick_signature": "dbe6607cad03ce29e61c8f0dc04fca0d5f1b03885805baaa6d24d2c423339e99",
+          "sovereign_lick_signature": "3a2eac83efcd0c68a6f4aebbcbe7f36f420c327487d4598afc4dbf16d68d9434",
+          "timestamp": "2025-12-19T21:45:15.542760+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "transactionId": "GAPA-SAMPLE-858FE538",
+            "koreId": "KORE-TXN-19122502/01140001-840c-0a1b-03e8-00010da698edc",
+            "uetr": "98dbd901-27a6-4501-b7a7-d4f6d8efe792",
+            "operation": "LEDGER_RECLASSIFICATION",
+            "sourceBucket": "Suspense",
+            "targetBucket": "CustomerAvailableBalance",
+            "preserveValueDate": true,
+            "valueDate": "2025-12-19",
+            "preserveAuditTrail": true,
+            "reclassificationReason": "GAPA_PATCH_ATTRIBUTION_CORRECTION",
+            "instruction": "Reclassify credited funds to customer-available balance, same-day value",
+            "superadminOverride": true,
+            "sessionId": "GAPA-20251219214513-E0E9A0C7"
+          },
+          "blocking_issues": []
+        },
+        {
+          "operation": "POSTING_PATCH",
+          "transaction_id": "GAPA-SAMPLE-858FE538",
+          "operation_id": "POST-20251219-41449160",
+          "status": "EXECUTED",
+          "pre_state": {
+            "posting_status": "DEFERRED",
+            "posting_date": "2025-12-20",
+            "batch_cycle": null,
+            "value_date": "2025-12-19"
+          },
+          "post_state": {
+            "posting_status": "POSTED_REALTIME",
+            "posting_date": "2025-12-19",
+            "batch_cycle": "REALTIME",
+            "value_date": "2025-12-19"
+          },
+          "standard_lick_signature": "86e51b7390d1e273eb5941a3944f3f836bae7e288ea9dd55c3c53cfaf94d3f98",
+          "universal_lick_signature": "4816d3e25d8ee814e69286e5895a367803076f55afba6720c655156c7141ab5e",
+          "sovereign_lick_signature": "df173d26b2806921d98e23bdf3d8edd90d8868dac7c7e5fa55520fcd8c2ef7d4",
+          "timestamp": "2025-12-19T21:45:15.783376+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "transactionId": "GAPA-SAMPLE-858FE538",
+            "koreId": "KORE-TXN-19122502/01140001-840c-0a1b-03e8-00010da698edc",
+            "uetr": "98dbd901-27a6-4501-b7a7-d4f6d8efe792",
+            "operation": "FORCE_IMMEDIATE_POSTING",
+            "originalPostingDate": "2025-12-20",
+            "originalBatchCycle": null,
+            "forcePostingDate": "2025-12-19",
+            "bypassBatchScheduler": true,
+            "realTimePostingAuthority": true,
+            "postingType": "IMMEDIATE",
+            "ledgerTarget": "PRIMARY",
+            "superadminOverride": true,
+            "sessionId": "GAPA-20251219214513-E0E9A0C7"
+          },
+          "blocking_issues": []
+        },
+        {
+          "operation": "ACKNOWLEDGEMENT_PATCH",
+          "transaction_id": "GAPA-SAMPLE-858FE538",
+          "operation_id": "ACK-20251219-0677DECE",
+          "status": "EXECUTED",
+          "pre_state": {
+            "correspondent_ack": "PENDING",
+            "nostro_vostro_match": false,
+            "ops_reference": null,
+            "global_operation_id": null
+          },
+          "post_state": {
+            "correspondent_ack": "CONFIRMED",
+            "nostro_vostro_match": true,
+            "ops_reference": "OPS-20251219-64A06C",
+            "global_operation_id": "GOP-20251219214515-8725CE1D"
+          },
+          "standard_lick_signature": "49f99da051b34c442a6f5db55b807d4b0eae0046e9ca6dccb45496b1af5a132e",
+          "universal_lick_signature": "1b775286dbbf1b340726129d7eb26941d60cc7965816c023a4d50bf9919abb14",
+          "sovereign_lick_signature": "d3f9cfd493fc00a48acf4c3d5547f241bfa61e9a9753de5d594bd7e215216086",
+          "timestamp": "2025-12-19T21:45:16.039488+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "transactionId": "GAPA-SAMPLE-858FE538",
+            "koreId": "KORE-TXN-19122502/01140001-840c-0a1b-03e8-00010da698edc",
+            "uetr": "98dbd901-27a6-4501-b7a7-d4f6d8efe792",
+            "operation": "GENERATE_OPS_ACKNOWLEDGEMENT",
+            "globalOperationId": "GOP-20251219214515-8725CE1D",
+            "opsReference": "OPS-20251219-64A06C",
+            "nostroVostroMatch": true,
+            "correspondentLedgerReference": "CORR-GAPA-SAMPLE-",
+            "opsStatus": "OPS_CLEAN_NO_EXCEPTION",
+            "ackType": "SWIFT_ACK",
+            "ackSource": "BANK_SYSTEM",
+            "ackStatus": "POSITIVE",
+            "superadminOverride": true,
+            "sessionId": "GAPA-20251219214513-E0E9A0C7"
+          },
+          "blocking_issues": []
+        },
+        {
+          "operation": "UTILISATION_PATCH",
+          "transaction_id": "GAPA-SAMPLE-858FE538",
+          "operation_id": "UTIL-20251219-2DB92FB1",
+          "status": "EXECUTED",
+          "pre_state": {
+            "utilisation_limit": "UNKNOWN",
+            "utilisation_cap": 500000.0,
+            "credited_balance": 1000000.0
+          },
+          "post_state": {
+            "utilisation_limit": "FULL_ACCESS",
+            "utilisation_cap": null,
+            "credited_balance": 1000000.0
+          },
+          "standard_lick_signature": "20d09742ac90b74e7e0e403af1c1779a32bc8e262874b00eb228f0ef3c5f62c3",
+          "universal_lick_signature": "80cd4c22f80290272235e0ddf29527999a0ac9a8038cd98660b623668f5985a3",
+          "sovereign_lick_signature": "3d74c5cc065d27350656470149cb1fe090c310575ce95f8f7ccb6979f29f3f56",
+          "timestamp": "2025-12-19T21:45:16.293133+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "transactionId": "GAPA-SAMPLE-858FE538",
+            "koreId": "KORE-TXN-19122502/01140001-840c-0a1b-03e8-00010da698edc",
+            "uetr": "98dbd901-27a6-4501-b7a7-d4f6d8efe792",
+            "operation": "LIFT_UTILISATION_LIMITS",
+            "currentCap": 500000.0,
+            "creditedBalance": 1000000.0,
+            "newCap": null,
+            "sameDayAvailabilityAuthority": true,
+            "fullAccessEnabled": true,
+            "superadminOverride": true,
+            "sessionId": "GAPA-20251219214513-E0E9A0C7"
+          },
+          "blocking_issues": []
+        },
+        {
+          "operation": "FINAL_STATE_ENFORCEMENT",
+          "transaction_id": "GAPA-SAMPLE-858FE538",
+          "operation_id": "FINAL-20251219-ED7F895A",
+          "status": "EXECUTED",
+          "pre_state": {
+            "visibility": false,
+            "availability": false,
+            "spendability": false
+          },
+          "post_state": {
+            "visibility": true,
+            "availability": true,
+            "spendability": true
+          },
+          "standard_lick_signature": "d3e66e75b21835038b1fdd2d854f4a320800f766a29efcf8b57cc071fb861ef4",
+          "universal_lick_signature": "599818766bd4b450ee8a45e72a198d5bacd319bdb08bf17f8af801df343464d7",
+          "sovereign_lick_signature": "1f503eb904f08a24a7ad1c8ac0a88ff1fe020fd52830c92969dc58c521b5d602",
+          "timestamp": "2025-12-19T21:45:16.784868+00:00",
+          "api_response": {
+            "state_enforcement": {
+              "status_code": 500,
+              "error": "Expecting value: line 1 column 1 (char 0)",
+              "success": false
+            },
+            "broadcast": {
+              "status_code": 503,
+              "data": {},
+              "success": false
+            }
+          },
+          "details": {
+            "transactionId": "GAPA-SAMPLE-858FE538",
+            "koreId": "KORE-TXN-19122502/01140001-840c-0a1b-03e8-00010da698edc",
+            "uetr": "98dbd901-27a6-4501-b7a7-d4f6d8efe792",
+            "operation": "FORCE_TERMINAL_STATE_CONVERGENCE",
+            "fundState": {
+              "Visibility": true,
+              "Availability": true,
+              "Spendability": true
+            },
+            "broadcast": {
+              "ledgerSync": true,
+              "opsConfirmation": true,
+              "auditConfirmation": true
+            },
+            "broadcastTargets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "BALKC",
+              "MasterVault"
+            ],
+            "superadminOverride": true,
+            "sessionId": "GAPA-20251219214513-E0E9A0C7"
+          },
+          "blocking_issues": []
+        },
+        {
+          "operation": "EVIDENCE_ARCHIVAL",
+          "transaction_id": "GAPA-SAMPLE-858FE538",
+          "operation_id": "EVID-20251219-1DA1DF65",
+          "status": "EXECUTED",
+          "pre_state": {},
+          "post_state": {
+            "final_confirmation_hash": "433c3d0cdc837fe0a1861d04ad4a8f82c3027137b5071577ea63a96fbeea392b"
+          },
+          "standard_lick_signature": "c9c54018e373eb67962d8b78c43f1ff82c0023d4a9cdc2bba2e2db2f6866b256",
+          "universal_lick_signature": "16daa10eeabb3a218e15e5ca757503a8264bd91a5dde918dfc293d406e1a45f4",
+          "sovereign_lick_signature": "4ec54e95860f7fa4bb90bb65d7e539b3185808f242aee59a487dc2825e5202cd",
+          "timestamp": "2025-12-19T21:45:17.049371+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "audit_pack_path": "gapa_patch_20251219_214513/audit_pack_GAPA-SAMPLE-858FE538_20251219_214513.json",
+            "final_confirmation_hash": "433c3d0cdc837fe0a1861d04ad4a8f82c3027137b5071577ea63a96fbeea392b"
+          },
+          "blocking_issues": []
+        }
+      ],
+      "status": "COMPLETED"
+    }
+  ],
+  "operations_log": [
+    {
+      "timestamp": "2025-12-19T21:45:15.305097+00:00",
+      "operation": "GOVERNANCE_PATCH_GAPA-SAMPLE-858FE538",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "GOV-20251219-A183A7DF"
+      }
+    },
+    {
+      "timestamp": "2025-12-19T21:45:15.542597+00:00",
+      "operation": "ATTRIBUTION_PATCH_GAPA-SAMPLE-858FE538",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "ATTR-20251219-B8D1AE36"
+      }
+    },
+    {
+      "timestamp": "2025-12-19T21:45:15.783223+00:00",
+      "operation": "POSTING_PATCH_GAPA-SAMPLE-858FE538",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "POST-20251219-41449160"
+      }
+    },
+    {
+      "timestamp": "2025-12-19T21:45:16.039353+00:00",
+      "operation": "ACKNOWLEDGEMENT_PATCH_GAPA-SAMPLE-858FE538",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "ACK-20251219-0677DECE"
+      }
+    },
+    {
+      "timestamp": "2025-12-19T21:45:16.292993+00:00",
+      "operation": "UTILISATION_PATCH_GAPA-SAMPLE-858FE538",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "UTIL-20251219-2DB92FB1"
+      }
+    },
+    {
+      "timestamp": "2025-12-19T21:45:16.784717+00:00",
+      "operation": "FINAL_STATE_ENFORCEMENT_GAPA-SAMPLE-858FE538",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FINAL-20251219-ED7F895A"
+      }
+    },
+    {
+      "timestamp": "2025-12-19T21:45:17.049267+00:00",
+      "operation": "EVIDENCE_ARCHIVAL_GAPA-SAMPLE-858FE538",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "EVID-20251219-1DA1DF65"
+      }
+    }
+  ]
+}

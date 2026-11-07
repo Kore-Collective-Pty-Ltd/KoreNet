@@ -26,7 +26,7 @@ public class SAPaymentVisibilityDbContext : DbContext
         {
             entity.ToTable("visibility_entries");
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).UseIdentityColumn();
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
 
             entity.Property(e => e.KoreId).IsRequired().HasMaxLength(64);
             entity.Property(e => e.Uetr).IsRequired().HasMaxLength(36);
@@ -80,7 +80,7 @@ public class SAPaymentVisibilityDbContext : DbContext
         {
             entity.ToTable("state_transitions");
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).UseIdentityColumn();
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
 
             entity.Property(e => e.KoreId).IsRequired().HasMaxLength(64);
             entity.Property(e => e.FromState).IsRequired().HasMaxLength(30)
@@ -89,7 +89,7 @@ public class SAPaymentVisibilityDbContext : DbContext
                 .HasConversion<string>();
             entity.Property(e => e.Trigger).IsRequired().HasMaxLength(128);
             entity.Property(e => e.MetadataJson).IsRequired()
-                .HasColumnType("nvarchar(max)");
+                .HasColumnType("jsonb");
             entity.Property(e => e.AuditHash).IsRequired().HasMaxLength(128);
             entity.Property(e => e.PreviousAuditHash).IsRequired().HasMaxLength(128);
             entity.Property(e => e.TransitionedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
@@ -103,12 +103,12 @@ public class SAPaymentVisibilityDbContext : DbContext
         {
             entity.ToTable("audit_records");
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).UseIdentityColumn();
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
 
             entity.Property(e => e.KoreId).IsRequired().HasMaxLength(64);
             entity.Property(e => e.EventType).IsRequired().HasMaxLength(64);
             entity.Property(e => e.EventDataJson).IsRequired()
-                .HasColumnType("nvarchar(max)");
+                .HasColumnType("jsonb");
             entity.Property(e => e.Hash).IsRequired().HasMaxLength(128);
             entity.Property(e => e.PreviousHash).IsRequired().HasMaxLength(128);
             entity.Property(e => e.BlobUri).HasMaxLength(512);
@@ -124,7 +124,7 @@ public class SAPaymentVisibilityDbContext : DbContext
         {
             entity.ToTable("samos_reconciliations");
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).UseIdentityColumn();
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
 
             entity.Property(e => e.KoreId).IsRequired().HasMaxLength(64);
             entity.Property(e => e.SamosReference).IsRequired().HasMaxLength(64);
@@ -144,7 +144,7 @@ public class SAPaymentVisibilityDbContext : DbContext
         {
             entity.ToTable("suspense_detections");
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).UseIdentityColumn();
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
 
             entity.Property(e => e.KoreId).IsRequired().HasMaxLength(64);
             entity.Property(e => e.SuspenseAccountId).IsRequired().HasMaxLength(64);

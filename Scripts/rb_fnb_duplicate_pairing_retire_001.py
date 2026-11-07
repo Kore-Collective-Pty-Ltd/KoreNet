@@ -10,13 +10,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-FNB-DUPLICATE-PAIRING-RETIRE-001"
 ACCOUNT_NUMBER = "62890547123"
@@ -30,22 +24,31 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def connect_db(raw: str):
-    if "=" not in raw:
-        fail("SQL connection string is not in ADO/ODBC key=value form")
-    return _sql_connect(raw)
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
 
 
-# T-SQL has no regexp_replace; strip the separators banks commonly embed in
-# account numbers so digit-equivalent values still match.
-_DIGIT_STRIP = (
-    "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE("
-    "COALESCE({col}, ''), ' ', ''), '-', ''), '/', ''), '.', ''), '(', ''), ')', '')"
-)
-
-
-def _digits_only(col: str) -> str:
-    return _DIGIT_STRIP.format(col=col)
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def main() -> None:
@@ -72,19 +75,19 @@ def main() -> None:
         if parameters.get(key) != expected_value:
             fail(f"{key} must equal the fixed approved value")
 
-    raw_connection = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     now = datetime.now(timezone.utc)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    with connect_db(raw_connection) as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute('SELECT TOP (0) * FROM dbo."BankAccountPairings" WITH (TABLOCKX, HOLDLOCK)')
+            cursor.execute('LOCK TABLE public."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE')
             cursor.execute(
-                'SELECT "Id", "VaultId", "IsActive" FROM dbo."BankAccountPairings" '
-                'WHERE ' + _digits_only('"AccountNumber"') + ' = ? '
+                'SELECT "Id", "VaultId", "IsActive" FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
                 'ORDER BY "Id"',
                 (ACCOUNT_NUMBER,),
             )
@@ -100,16 +103,16 @@ def main() -> None:
                 fail("both rows must be active before one is retired")
 
             cursor.execute(
-                'UPDATE dbo."BankAccountPairings" SET "IsActive" = 0, "LastModified" = ? '
-                'WHERE "Id" = ?',
+                'UPDATE public."BankAccountPairings" SET "IsActive" = false, "LastModified" = %s '
+                'WHERE "Id" = %s',
                 (now.replace(tzinfo=None), RETIRE_PAIRING_ID),
             )
             if cursor.rowcount != 1:
                 fail(f"expected to retire exactly 1 row, updated {cursor.rowcount}")
 
             cursor.execute(
-                'SELECT "Id", "IsActive" FROM dbo."BankAccountPairings" WHERE "Id" IN (?, ?) ORDER BY "Id"',
-                (KEEP_PAIRING_ID, RETIRE_PAIRING_ID),
+                'SELECT "Id", "IsActive" FROM public."BankAccountPairings" WHERE "Id" = ANY(%s) ORDER BY "Id"',
+                ([KEEP_PAIRING_ID, RETIRE_PAIRING_ID],),
             )
             state = dict(cursor.fetchall())
             if state.get(KEEP_PAIRING_ID) is not True:
@@ -118,9 +121,9 @@ def main() -> None:
                 fail("duplicate pairing was not retired")
 
             cursor.execute(
-                'SELECT count(*) FROM dbo."BankAccountPairings" '
-                'WHERE ' + _digits_only('"AccountNumber"') + ' = ? '
-                'AND "IsActive" = 1',
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
+                'AND "IsActive" = true',
                 (ACCOUNT_NUMBER,),
             )
             remaining = cursor.fetchone()[0]

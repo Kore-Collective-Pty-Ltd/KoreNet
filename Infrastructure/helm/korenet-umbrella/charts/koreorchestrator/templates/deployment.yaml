@@ -61,8 +61,6 @@ spec:
           timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
           failureThreshold: {{ .Values.healthCheck.failureThreshold }}
         {{- end }}
-        {{- $envNames := dict }}
-        {{- range .Values.env }}{{- $_ := set $envNames .name true }}{{- end }}
         env:
         {{- range .Values.env }}
         - name: {{ .name }}
@@ -130,20 +128,16 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: jwt-secret
-        {{- if not (hasKey $envNames "DATABASE_CONNECTION_STRING") }}
         - name: DATABASE_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
-        {{- end }}
-        {{- if not (hasKey $envNames "ConnectionStrings__FabricDb") }}
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
-        {{- end }}
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
@@ -159,16 +153,16 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: SERVICEBUS_CONNECTION_STRING
-        - name: ConnectionStrings__KoreNetDb
+        - name: ConnectionStrings__PostgresConnection
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: sql-connection-string
-        - name: KORENET_SQL_CONNECTION_STRING
+              key: postgres-connection-string
+        - name: POSTGRES_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: sql-connection-string
+              key: postgres-connection-string
         envFrom:
         {{- range .Values.envFrom }}
         - secretRef:

@@ -1,7 +1,7 @@
 {
   "name": "mcp-treasury-ops-server",
   "version": "1.0.0",
-  "description": "KoreNet Treasury Operations MCP server (korenet-treasury-ops-mcp) — governed payroll funding-path validation, vault reconciliation and formal-verification status transitions for the Royal/Corporate Treasury (Eternal Dragon Kingdom). Reads via sql-mcp only; writes via fabric-proxy-mcp only; no money movement.",
+  "description": "KoreNet Treasury Operations MCP server (korenet-treasury-ops-mcp) — governed payroll funding-path validation, vault reconciliation and formal-verification status transitions for the Royal/Corporate Treasury (Eternal Dragon Kingdom). Reads via postgres-mcp only; writes via fabric-proxy-mcp only; no money movement.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

@@ -114,3 +114,15 @@ The portal is designed to integrate with KoreNet shared libraries when available
 - `KoreNet.Auth` - Authentication provider integration
 
 Currently, the portal uses in-memory services (`InMemoryVisibilityService`, etc.) that can be replaced with real implementations backed by Fabric.Data gRPC services.
+
+## `appsettings.json` keys
+
+`appsettings.json` is strict JSON (no `//` comments), so repository scanners can parse it.
+
+| Key | Meaning |
+|---|---|
+| `Omega:SqlServer`, `Omega:SqlDatabase` | MSSQL persistence via Workload Identity (primary path) |
+| `Omega:SqlConnectionString` | SAS fallback for environments without managed identity |
+| `Omega:HealthProbes` | Config-driven endpoint health evidence: catalogueId -> health URL |
+| `Omega:RepoRoot` | Repo root for the discovery feed (verifies DiscoveredImplementations on disk) |
+| `Entra:TenantId`, `Entra:Audience` | When both are set, JWT bearer + RequireAuthorization activate on writes |

@@ -4,7 +4,7 @@ import collections
 import glob
 import os
 
-ALLOWED = {"auto", "claude-fable-5-1", "claude-opus-5-5", "gpt-6.1-sol", "gpt-6-astra", "model-router"}
+ALLOWED = {"auto", "claude-fable-5-1", "claude-opus-5-5", "gpt-6-astra", "model-router"}
 TARGET = "auto"
 
 before = collections.Counter()

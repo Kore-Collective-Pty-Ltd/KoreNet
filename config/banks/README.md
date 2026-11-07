@@ -142,11 +142,6 @@ helm upgrade --install korenet ./korenet-umbrella \
 | Nedbank | NEDBANK | NEDSZAJJ | ZAR |
 | Standard Bank | STANDARD_BANK | SBZAZAJJ | ZAR |
 
-### Eswatini (CBE / FSRA Regulated)
-| Bank | Code | SWIFT | Currency | Status |
-|------|------|-------|----------|--------|
-| SBS Bank Eswatini | SBS_SZ | SBSWSZMB | SZL | Onboarding |
-
 ### International
 | Bank | Code | SWIFT | Currency | Regulator |
 |------|------|-------|----------|-----------|

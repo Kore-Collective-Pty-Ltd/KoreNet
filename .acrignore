@@ -17,9 +17,3 @@ frontend
 AdminPortal
 deploy/korenet-api/.acr-context
 deploy/korenet-api/.patch-context
-
-# Staged ACR build contexts + build scratch — recursive copies of the repo
-.acr
-.acr/**
-.build-*
-.buildctx-*/

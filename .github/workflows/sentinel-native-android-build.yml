@@ -18,33 +18,31 @@ env:
   ANDROID_API_LEVEL: '34'
   BUILD_TOOLS_VERSION: '34.0.0'
 
-# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
-# run of this workflow on the same ref. Started runs are never cancelled, and
-# dispatch/schedule runs get a unique group so requested runs are never dropped.
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   build-android:
     runs-on: ubuntu-latest
-
+    
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-
+      with:
+        sparse-checkout: |
+          /*
+          !/global_sovereign_binder_output/
+        sparse-checkout-cone-mode: false
+      
     - name: Setup Java
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
         java-version: ${{ env.JAVA_VERSION }}
-
+        
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
-
+      
     - name: Accept Android SDK licenses
       run: yes | sdkmanager --licenses || true
-
+        
     - name: Cache Gradle packages
       uses: actions/cache@v4
       with:
@@ -54,7 +52,7 @@ jobs:
         key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
         restore-keys: |
           ${{ runner.os }}-gradle-
-
+          
     - name: Generate keystore for signing
       run: |
         mkdir -p ~/.android
@@ -73,13 +71,13 @@ jobs:
           KEY_ALIAS="sentinel"
           KEY_PASS="sentinel123"
         fi
-
+        
         # Create signing config in gradle.properties
         echo "RELEASE_STORE_FILE=${KEYSTORE_PATH}" >> Sentinel/Mobile/gradle.properties
         echo "RELEASE_STORE_PASSWORD=${KEYSTORE_PASS}" >> Sentinel/Mobile/gradle.properties
         echo "RELEASE_KEY_ALIAS=${KEY_ALIAS}" >> Sentinel/Mobile/gradle.properties
         echo "RELEASE_KEY_PASSWORD=${KEY_PASS}" >> Sentinel/Mobile/gradle.properties
-
+        
     - name: Update build.gradle with signing config
       run: |
         cd Sentinel/Mobile/app
@@ -88,13 +86,13 @@ jobs:
           sed -i '/buildTypes {/i\    signingConfigs {\n        release {\n            storeFile file(project.property("RELEASE_STORE_FILE"))\n            storePassword project.property("RELEASE_STORE_PASSWORD")\n            keyAlias project.property("RELEASE_KEY_ALIAS")\n            keyPassword project.property("RELEASE_KEY_PASSWORD")\n        }\n    }\n' build.gradle
           sed -i 's/signingConfig signingConfigs.debug/signingConfig signingConfigs.release/' build.gradle
         fi
-
+        
     - name: Build Release APK
       run: |
         cd Sentinel/Mobile
         chmod +x gradlew
         ./gradlew assembleRelease --stacktrace
-
+        
     - name: Find and rename APK
       run: |
         cd Sentinel/Mobile
@@ -111,7 +109,7 @@ jobs:
           echo "❌ APK not found"
           exit 1
         fi
-
+        
     - name: Verify APK signature
       run: |
         cd Sentinel/Mobile
@@ -125,14 +123,14 @@ jobs:
           echo "❌ APK file not found"
           exit 1
         fi
-
+        
     - name: Upload signed APK
       uses: actions/upload-artifact@v4
       with:
         name: sentinel-native-android-apk
         path: Sentinel/Mobile/${{ env.APK_PATH }}
         retention-days: 90
-
+        
     - name: Create release notes
       run: |
         echo "# Sentinel Native Android APK Build" > release-notes.md
@@ -153,20 +151,20 @@ jobs:
         echo "- Payment processing" >> release-notes.md
         echo "- Card management" >> release-notes.md
         echo "- Blockchain operations" >> release-notes.md
-
+        
     - name: Upload release notes
       uses: actions/upload-artifact@v4
       with:
         name: sentinel-native-release-notes
         path: release-notes.md
         retention-days: 90
-
+        
     - name: Notify build success
       if: success()
       run: |
         echo "✅ Sentinel Native Android APK build completed successfully"
         echo "📱 Signed APK: ${{ env.APK_NAME }}"
-
+        
     - name: Notify build failure
       if: failure()
       run: |

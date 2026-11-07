@@ -13,22 +13,6 @@ metadata:
     app: korenet-infrastructure-fastapi
     azure.workload.identity/use: "true"
 ---
-# Workload-identity SA mapped to korenet-fastapi-uami (client
-# 5db5cd27-8b50-47f1-a4d8-50865a0d6016) via federated credential
-# fc-korenet-infra-fastapi-wi-korenet. This identity holds the KoreNetProd
-# SQL grants; the legacy SA above federates to the node identity
-# (akskoreneet-agentpool) which carries CONNECT only.
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: korenet-infra-fastapi-wi
-  namespace: korenet
-  annotations:
-    azure.workload.identity/client-id: 5db5cd27-8b50-47f1-a4d8-50865a0d6016
-  labels:
-    app: korenet-infrastructure-fastapi
-    azure.workload.identity/use: "true"
----
 apiVersion: v1
 kind: Service
 metadata:
@@ -57,12 +41,10 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# FastAPI upstream is ACTIVE: it serves the generic /api/v1 ingress fan-out
-# (including /api/v1/dr-readiness/* and /api/v1/intel/snapshots) and the YARP
-# catch-all for unmatched /api/* routes. Scaling to 0 removes the intel
-# snapshot API and the dr-readiness-snapshot CronJob's publish target.
+# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
+# Re-enable by setting replicas: 2 and gateway.fastapi_upstream_enabled: true.
 spec:
-  replicas: 2
+  replicas: 0
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -79,13 +61,10 @@ spec:
         app.kubernetes.io/part-of: korenet-api
         azure.workload.identity/use: "true"
     spec:
-      serviceAccountName: korenet-infra-fastapi-wi
+      serviceAccountName: korenet-infrastructure-fastapi
       containers:
       - name: korenet-infrastructure-fastapi
-        # Pinned to the lazyhyd-20261016 digest — carries the UETR-search fix,
-        # intel_snapshot_router, and once-per-process schema init with
-        # transient 08S01 retry (earlier images crash-looped on mid-init drops).
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:8af8d1fd37617e010ff7558ab1e1837129cf7e067af588b676f849d166831d6a
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7@sha256:683c5c23caf40fd51d7749c9220c8d47fa3d2222c9b2a785cadb665e60e3a587
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -128,17 +107,11 @@ spec:
           value: "korenet.cloud"
         - name: JWT__Audience
           value: "api.korenet.cloud"
-        - name: KORENET_SQL_CONNECTION_STRING
+        - name: KORENET_PG_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: sql-connection-string
-        - name: KORENET_SQL_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: KORENET_SQL_CONNECTION_STRING
-              optional: true
+              key: KORENET_PG_CONNECTION_STRING
         - name: KORENET_REDIS_URL
           valueFrom:
             secretKeyRef:
@@ -201,53 +174,8 @@ spec:
               optional: true
         - name: CITIBANK_MTLS_REQUIRED
           value: "1"
-        - name: KORENET_BANK_API_URL
-          value: "http://korenet-api.korenet.svc.cluster.local:8080"
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
-        # Sovereign control-plane posture (config/fleet/omega777-godmode-eternal-stack.yaml)
-        - name: KORENET_SOVEREIGN_AUTHORITY
-          value: "ASSERTED"
-        - name: KORENET_GODMODE_TOGGLE
-          value: "ON"
-        - name: KORENET_UV_TIER
-          value: "VERIFIED"
-        - name: SOVEREIGN_STACK_MODE
-          value: "ETERNAL_GODMODE"
-        - name: OMEGA777_ENABLED
-          value: "true"
-        - name: PNR_PREFLIGHT_URL
-          value: "https://pnr.korenet.cloud"
-        - name: KORENET_MTLS_CLIENT_FINGERPRINT
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: KORENET_MTLS_CLIENT_FINGERPRINT
-              optional: true
-        - name: KORENET_MTLS_ALLOWED_FINGERPRINTS
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: KORENET_MTLS_ALLOWED_FINGERPRINTS
-              optional: true
-        - name: KORENET_JWT_SUPERADMIN_SUBJECT
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: KORENET_JWT_SUPERADMIN_SUBJECT
-              optional: true
-        - name: KORENET_JWT_SUPERADMIN_ALLOWLIST
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: KORENET_JWT_SUPERADMIN_ALLOWLIST
-              optional: true
-        - name: KORENET_QUANTUM_HANDSHAKE_NONCE
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: KORENET_QUANTUM_HANDSHAKE_NONCE
-              optional: true
         resources:
           requests:
             memory: "512Mi"
@@ -277,9 +205,7 @@ spec:
             port: 8000
           initialDelaySeconds: 10
           periodSeconds: 10
-          # App init (rail-connector fail-gates + ~9k route imports) takes
-          # ~15-20 min; 36x10s killed pods mid-boot. 120x10s = 20 min budget.
-          failureThreshold: 120
+          failureThreshold: 36
           timeoutSeconds: 10
         securityContext:
           runAsNonRoot: true

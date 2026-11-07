@@ -46,6 +46,22 @@ def item(domain, name, path, **kw):
 
 
 def write_catalog(folder, filename, items, note=None):
+    # Container-file collision guard: several registered items can share one
+    # specPath (e.g. embedded entries in config/pipeline-project-one-install.json),
+    # and item() keys the id on path alone — leaving distinct items with the same
+    # LibraryItemId and no way to address them. Re-key only groups whose identity
+    # differs; intentional registry+spec dual entries keep their shared id.
+    _by_id = {}
+    for _it in items:
+        _by_id.setdefault(_it["LibraryItemId"], []).append(_it)
+    for _iid, _group in _by_id.items():
+        if len(_group) > 1 and len(
+            {(g.get("Name"), g.get("Type"), g.get("Repository")) for g in _group}
+        ) > 1:
+            for _g in _group:
+                _g["LibraryItemId"] = lid(
+                    _g["Type"], f"{_g.get('Path') or ''}#{_g['Name']}"
+                )
     os.makedirs(os.path.join(LIB, folder), exist_ok=True)
     doc = {"generated": NOW, "itemCount": len(items), "note": note, "items": items}
     p = os.path.join(LIB, folder, filename)
@@ -123,6 +139,7 @@ for p in rb_premium:
             Tags=["premium-dir"],
         )
     )
+
 write_catalog(
     "01_RUNBOOKS",
     "runbook-library.json",

@@ -101,11 +101,3 @@ spec:
   finalState:
     runbookStatus: REGISTERED_READY_FOR_SHADOW
     armed: false
-
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true
-  movesMoney: false

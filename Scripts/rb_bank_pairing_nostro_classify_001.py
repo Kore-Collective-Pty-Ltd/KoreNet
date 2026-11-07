@@ -16,13 +16,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-BANK-PAIRING-NOSTRO-CLASSIFY-001"
 REQUESTED_ACTION = "CLASSIFY_UNTYPED_NOSTRO_BANK_PAIRINGS"
@@ -34,15 +28,36 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def connect_db(raw: str):
-    if "=" not in raw:
-        fail("SQL connection string is not in ADO/ODBC key=value form")
-    return _sql_connect(raw)
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
+
+
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 UNTYPED_NOSTRO = (
-    'NULLIF(LTRIM(RTRIM(COALESCE("CollateralAccountType", \'\'))), \'\') IS NULL '
-    'AND "IsNostroAccount" = 1'
+    'NULLIF(TRIM(COALESCE("CollateralAccountType", \'\')), \'\') IS NULL '
+    'AND "IsNostroAccount"'
 )
 
 
@@ -64,21 +79,21 @@ def main() -> None:
     if not isinstance(expected_count, int) or expected_count < 1:
         fail("expectedRowCount must be a positive integer")
 
-    raw_connection = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
 
-    with connect_db(raw_connection) as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
             cursor.execute(
-                'SELECT TOP (0) * FROM dbo."BankAccountPairings" WITH (TABLOCKX, HOLDLOCK)'
+                'LOCK TABLE public."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE'
             )
             cursor.execute(
-                f'SELECT count(*) FROM dbo."BankAccountPairings" WHERE {UNTYPED_NOSTRO}'
+                f'SELECT count(*) FROM public."BankAccountPairings" WHERE {UNTYPED_NOSTRO}'
             )
             actual = cursor.fetchone()[0]
             if actual != expected_count:
@@ -88,15 +103,15 @@ def main() -> None:
                 )
 
             cursor.execute(
-                'SELECT count(*) FROM dbo."BankAccountPairings" '
-                "WHERE NULLIF(LTRIM(RTRIM(COALESCE(\"CollateralAccountType\", ''))), '') IS NOT NULL"
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                "WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NOT NULL"
             )
             typed_before = cursor.fetchone()[0]
 
             if parameters.get("execute") is not True:
                 cursor.execute(
-                    f'SELECT count(*) FROM dbo."BankAccountPairings" '
-                    f"WHERE NULLIF(LTRIM(RTRIM(COALESCE(\"CollateralAccountType\", ''))), '') IS NULL"
+                    f'SELECT count(*) FROM public."BankAccountPairings" '
+                    f"WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NULL"
                 )
                 untyped_total = cursor.fetchone()[0]
                 connection.rollback()
@@ -116,8 +131,8 @@ def main() -> None:
                 return
 
             cursor.execute(
-                f'UPDATE dbo."BankAccountPairings" '
-                f'SET "CollateralAccountType" = ?, "LastModified" = ? '
+                f'UPDATE public."BankAccountPairings" '
+                f'SET "CollateralAccountType" = %s, "LastModified" = %s '
                 f"WHERE {UNTYPED_NOSTRO}",
                 (TARGET_TYPE, now),
             )
@@ -126,31 +141,31 @@ def main() -> None:
                 fail(f"update affected {updated} rows, expected {expected_count}")
 
             cursor.execute(
-                f'SELECT count(*) FROM dbo."BankAccountPairings" WHERE {UNTYPED_NOSTRO}'
+                f'SELECT count(*) FROM public."BankAccountPairings" WHERE {UNTYPED_NOSTRO}'
             )
             if cursor.fetchone()[0] != 0:
                 fail("eligible rows remain untyped after the update")
 
             # A pairing that already carried a type must not have been rewritten.
             cursor.execute(
-                'SELECT count(*) FROM dbo."BankAccountPairings" '
-                "WHERE NULLIF(LTRIM(RTRIM(COALESCE(\"CollateralAccountType\", ''))), '') IS NOT NULL"
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                "WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NOT NULL"
             )
             typed_after = cursor.fetchone()[0]
             if typed_after != typed_before + expected_count:
                 fail("typed-row count moved by more than the eligible set")
 
             cursor.execute(
-                'SELECT count(*) FROM dbo."BankAccountPairings" '
-                'WHERE "CollateralAccountType" = ? AND "IsNostroAccount" = 0',
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                'WHERE "CollateralAccountType" = %s AND NOT "IsNostroAccount"',
                 (TARGET_TYPE,),
             )
             if cursor.fetchone()[0] != 0:
                 fail("a non-nostro pairing carries the nostro type; aborting")
 
             cursor.execute(
-                'SELECT count(*) FROM dbo."BankAccountPairings" '
-                "WHERE NULLIF(LTRIM(RTRIM(COALESCE(\"CollateralAccountType\", ''))), '') IS NULL"
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                "WHERE NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NULL"
             )
             remaining = cursor.fetchone()[0]
         connection.commit()

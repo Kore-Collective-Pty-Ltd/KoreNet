@@ -29,3 +29,4 @@ az postgres flexible-server update \
 echo ""
 echo "Attempting to connect with new password..."
 PGPASSWORD="$NEW_PASSWORD" psql -h korenetprog.postgres.database.azure.com -U bryanadmin -d korenet_fabric -c "SELECT 1" 2>&1 || echo "Connection failed"
+

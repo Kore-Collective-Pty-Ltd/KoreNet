@@ -1,7 +1,6 @@
 import { once } from 'events';
 import { createWriteStream, mkdirSync } from 'fs';
-import sql from 'mssql';
-import type { IResult } from 'mssql';
+import { Client, QueryResultRow } from 'pg';
 
 export interface ExportOptions {
   account_id?: string;
@@ -54,33 +53,31 @@ export function buildQuery(view: GraphView, filter: FilterKind, opts: ExportOpti
   if (!ALLOWED_VIEWS.has(view)) throw new Error(`Unsupported LedgerGraph view: ${view}`);
   const values: string[] = [];
   const predicates: string[] = [];
-  const jv = (key: string) => `JSON_VALUE(props, '$.${key}')`;
 
   if (opts.account_id) {
     values.push(opts.account_id);
-    if (filter === 'account') predicates.push(`natural_key = @p${values.length}`);
+    if (filter === 'account') predicates.push(`natural_key = $${values.length}`);
     if (filter === 'transaction') {
       predicates.push(
         `natural_key IN (` +
-          `SELECT JSON_VALUE(props, '$.transaction_id') FROM korenet_graph.v_nodes_posting ` +
-          `WHERE ${jv('account_id')} = @p${values.length} AND ${jv('transaction_id')} IS NOT NULL` +
+          `SELECT props->>'transaction_id' FROM korenet_graph.v_nodes_posting ` +
+          `WHERE props->>'account_id' = $${values.length} AND props->>'transaction_id' IS NOT NULL` +
         `)`,
       );
     }
-    if (filter === 'posting') predicates.push(`${jv('account_id')} = @p${values.length}`);
-    if (filter === 'edge') predicates.push(`${jv('account_id')} = @p${values.length}`);
+    if (filter === 'posting') predicates.push(`props->>'account_id' = $${values.length}`);
+    if (filter === 'edge') predicates.push(`props->>'account_id' = $${values.length}`);
   }
 
   if (opts.from_ts && opts.to_ts) {
     values.push(opts.from_ts, opts.to_ts);
-    const occurredAt = `TRY_CONVERT(datetime2, ${jv('occurred_at')}, 127)`;
     const timestampPredicate =
-      `${occurredAt} >= TRY_CONVERT(datetime2, @p${values.length - 1}, 127) ` +
-      `AND ${occurredAt} < TRY_CONVERT(datetime2, @p${values.length}, 127)`;
+      `(props->>'occurred_at')::timestamptz >= $${values.length - 1}::timestamptz ` +
+      `AND (props->>'occurred_at')::timestamptz < $${values.length}::timestamptz`;
     if (filter === 'account') {
       predicates.push(
         `natural_key IN (` +
-          `SELECT ${jv('account_id')} FROM korenet_graph.v_nodes_posting WHERE ${timestampPredicate}` +
+          `SELECT props->>'account_id' FROM korenet_graph.v_nodes_posting WHERE ${timestampPredicate}` +
         `)`,
       );
     } else {
@@ -94,7 +91,7 @@ export function buildQuery(view: GraphView, filter: FilterKind, opts: ExportOpti
   };
 }
 
-async function writeJsonLines(path: string, rows: Array<Record<string, unknown>>): Promise<void> {
+async function writeJsonLines(path: string, rows: QueryResultRow[]): Promise<void> {
   const stream = createWriteStream(path, { encoding: 'utf8' });
   for (const row of rows) {
     if (!stream.write(`${JSON.stringify(row)}\n`)) await once(stream, 'drain');
@@ -106,26 +103,22 @@ async function writeJsonLines(path: string, rows: Array<Record<string, unknown>>
 export async function exportLedgerGraph(opts: ExportOptions): Promise<void> {
   validateOptions(opts);
   mkdirSync(opts.outDir, { recursive: true });
-  const connectionString = process.env.KORENET_SQL_CONNECTION_STRING ?? process.env.SQL_CONNECTION_STRING;
-  if (!connectionString) throw new Error('KORENET_SQL_CONNECTION_STRING is required');
-  const pool = await sql.connect(connectionString);
-  const tx = new sql.Transaction(pool);
+  const client = new Client();
+  await client.connect();
 
   try {
-    await tx.begin(sql.ISOLATION_LEVEL.SNAPSHOT);
+    await client.query('BEGIN READ ONLY');
     for (const { view, file, filter } of [...NODE_VIEWS, ...EDGE_VIEWS]) {
       const query = buildQuery(view, filter, opts);
-      const request = new sql.Request(tx);
-      query.values.forEach((v, i) => request.input(`p${i + 1}`, sql.NVarChar, v));
-      const result: IResult<Record<string, unknown>> = await request.query(query.text);
-      await writeJsonLines(`${opts.outDir}/${file}`, result.recordset ?? []);
+      const result = await client.query(query);
+      await writeJsonLines(`${opts.outDir}/${file}`, result.rows);
     }
-    await tx.commit();
+    await client.query('COMMIT');
   } catch (error) {
-    await tx.rollback();
+    await client.query('ROLLBACK');
     throw error;
   } finally {
-    await pool.close();
+    await client.end();
   }
 }
 

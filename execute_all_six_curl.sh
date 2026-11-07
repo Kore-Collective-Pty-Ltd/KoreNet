@@ -37,13 +37,13 @@ generate_lick_sig() {
     local timestamp=$(date +%s)
     local nonce=$(uuidgen | tr -d '-' | tr '[:upper:]' '[:lower:]')
     local signer_id="bryan-maiden"
-
+    
     # Canonical format: payload|timestamp|nonce|signerId
     local canonical="${payload}|${timestamp}|${nonce}|${signer_id}"
-
+    
     # HMAC-SHA256 signature
     local signature=$(echo -n "$canonical" | openssl dgst -sha256 -hmac "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885" -binary | base64)
-
+    
     echo "${signature}|${timestamp}|${nonce}"
 }
 
@@ -62,23 +62,23 @@ FAIL_COUNT=0
 
 for transfer in "${TRANSFERS[@]}"; do
     IFS='|' read -r name amount currency uetr beneficiary swift <<< "$transfer"
-
+    
     echo "================================================================================"
     echo "🚀 $name: $amount $currency to $beneficiary"
     echo "   UETR: $uetr"
     echo "   SWIFT: $swift"
     echo "================================================================================"
-
+    
     # Build JSON payload
     PAYLOAD=$(cat <<JSON
 {"fromVaultId":"INF-01-SOV","toVaultId":"${name^^}_VAULT","amount":${amount},"currency":"${currency}","uetr":"${uetr}","settlementMode":"T+0","escrowEnabled":true,"blockchainAnchoring":true}
 JSON
 )
-
+    
     # Generate LICK signature
     LICK_DATA=$(generate_lick_sig "$PAYLOAD")
     IFS='|' read -r LICK_SIG TIMESTAMP NONCE <<< "$LICK_DATA"
-
+    
     # Execute via kubectl exec curl
     echo "  → Executing transfer via toolbox pod..."
     RESPONSE=$(kubectl exec -n korenet korenet-toolbox -- curl -s -w "\nHTTP_CODE:%{http_code}" \
@@ -93,15 +93,15 @@ JSON
         -H "idempotency-key: ${uetr}" \
         -d "$PAYLOAD" \
         http://korenet-api.korenet.svc.cluster.local/api/transfer/vault-to-vault 2>&1)
-
+    
     HTTP_CODE=$(echo "$RESPONSE" | grep "HTTP_CODE:" | cut -d: -f2)
     BODY=$(echo "$RESPONSE" | grep -v "HTTP_CODE:")
-
+    
     echo "  ← Status: $HTTP_CODE"
     if [ ! -z "$BODY" ]; then
         echo "  ← Response: ${BODY:0:400}"
     fi
-
+    
     if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "201" ]; then
         echo "  ✅ SUCCESS - Transfer executed!"
         ((SUCCESS_COUNT++))
@@ -109,7 +109,7 @@ JSON
         echo "  ⚠️  FAILED - Status $HTTP_CODE"
         ((FAIL_COUNT++))
     fi
-
+    
     echo ""
     sleep 1
 done
@@ -130,3 +130,4 @@ if [ $SUCCESS_COUNT -eq ${#TRANSFERS[@]} ]; then
     echo "   USD: \$365,000,000.00"
     echo "   GBP: £5,000,000,000.00"
 fi
+

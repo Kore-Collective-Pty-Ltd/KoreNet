@@ -432,18 +432,11 @@ def validate(
         ),
     }
     _require(
-        all(
-            (observed_inventory.get("counts") or {}).get(key) == value
-            for key, value in expected_counts.items()
-        ),
+        observed_inventory.get("counts") == expected_counts,
         "observed inventory counts drift",
     )
     _require(
-        all(
-            (software.get("counts") or {}).get(key) == value
-            for key, value in expected_counts.items()
-        ),
-        "OmegaFinal software counts drift",
+        software.get("counts") == expected_counts, "OmegaFinal software counts drift"
     )
     _require(
         all(

@@ -38,7 +38,7 @@ public sealed class AuditRecord
 
 /// <summary>
 /// Central audit sink. Every governed action is appended here. Swap the implementation to
-/// persist to Azure SQL / Cosmos / Elastic without touching call sites.
+/// persist to Postgres / Cosmos / Elastic without touching call sites.
 /// </summary>
 public interface IAuditSink
 {

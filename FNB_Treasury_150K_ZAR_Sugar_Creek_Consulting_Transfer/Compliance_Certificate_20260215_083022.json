@@ -1,0 +1,28 @@
+{
+  "certificate_number": "CC-20260215-BCBB9842",
+  "issue_date": "2026-02-15T08:30:22.123413+00:00",
+  "kore_id": "KORE-TXN-15022608/A13A0AAA",
+  "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+  "amount": {
+    "currency": "ZAR",
+    "value": 150000.0
+  },
+  "compliance_checks": {
+    "kyc_verification": "PASSED",
+    "aml_screening": "CLEARED",
+    "sanctions_check_ofac": "PASSED",
+    "sanctions_check_eu": "PASSED",
+    "sanctions_check_un": "PASSED",
+    "pep_screening": "CLEARED",
+    "adverse_media": "CLEARED",
+    "sarb_compliance": "COMPLIANT",
+    "fica_compliance": "COMPLIANT",
+    "fatf_compliance": "COMPLIANT",
+    "source_of_funds": "VERIFIED"
+  },
+  "risk_rating": "LOW",
+  "risk_assessment": "DOMESTIC",
+  "jurisdiction": "South Africa",
+  "primary_pid": "PID-P-438F8F52304D",
+  "secondary_pid": "PID-S-4E9CEC506E8E"
+}

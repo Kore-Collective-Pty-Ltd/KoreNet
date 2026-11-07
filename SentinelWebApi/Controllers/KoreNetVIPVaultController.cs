@@ -138,7 +138,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             if (!request.VipEmail.EndsWith("@korenet.vip"))
             {
                 return BadRequest(new { error = "Invalid VIP email format. Must end with @korenet.vip" });
@@ -162,8 +162,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "Callable vault created successfully with automatic bond issuance"
             };
 
-            await _auditLogService.LogAsync("VIP_VAULT_CREATED", 
-                $"VIP callable vault {callableVault.Id} created for {request.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("VIP_VAULT_CREATED",
+                $"VIP callable vault {callableVault.Id} created for {request.VipEmail} by {userId}",
                 userId);
 
             return Ok(response);
@@ -225,8 +225,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             vaults.Add(new { vault = eddyVault, managementUrl = eddyUrl });
             vaults.Add(new { vault = jesseVault, managementUrl = jesseUrl });
 
-            await _auditLogService.LogAsync("PREDEFINED_VIP_VAULTS_CREATED", 
-                $"Created 3 predefined VIP callable vaults by {userId}", 
+            await _auditLogService.LogAsync("PREDEFINED_VIP_VAULTS_CREATED",
+                $"Created 3 predefined VIP callable vaults by {userId}",
                 userId);
 
             return Ok(new
@@ -326,15 +326,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Uumu Kahina Sovereign Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip" }
             };
-            
+
             var uumuVault = await _callableVaultService.CreateCallableVaultAsync(uumuRequest);
 
-            await _auditLogService.LogAsync("UUMU_VAULT_CREATED", 
-                $"Uumu Kahina sovereign vault {uumuVault.Id} created for {uumuRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("UUMU_VAULT_CREATED",
+                $"Uumu Kahina sovereign vault {uumuVault.Id} created for {uumuRequest.VipEmail} by {userId}",
                 userId);
 
-            return Ok(new { 
-                success = true, 
+            return Ok(new {
+                success = true,
                 vault = uumuVault,
                 message = "Uumu Kahina sovereign vault created successfully"
             });
@@ -360,7 +360,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var callableRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "first.abu.dhabi@korenet.vip",
@@ -368,7 +368,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "First Abu-Dhabi Bank Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var reserveRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "first.abu.dhabi.reserve@korenet.vip",
@@ -376,35 +376,35 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "First Abu-Dhabi Bank Reserve Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip" }
             };
-            
+
             var callableVault = await _callableVaultService.CreateCallableVaultAsync(callableRequest);
             var reserveVault = await _callableVaultService.CreateCallableVaultAsync(reserveRequest);
-            
+
             var callableKoreId = await _koreIDValidation.GenerateKoreIDAsync();
             var reserveKoreId = await _koreIDValidation.GenerateKoreIDAsync();
-            
+
             var callableUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(callableVault.Id.ToString(), callableRequest.VipEmail);
             var reserveUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(reserveVault.Id.ToString(), reserveRequest.VipEmail);
 
-            await _auditLogService.LogAsync("FIRST_ABU_DHABI_VAULTS_CREATED", 
-                $"First Abu-Dhabi Bank vaults created: Callable {callableVault.Id} (50B AED), Reserve {reserveVault.Id} (5B AED) by {userId}", 
+            await _auditLogService.LogAsync("FIRST_ABU_DHABI_VAULTS_CREATED",
+                $"First Abu-Dhabi Bank vaults created: Callable {callableVault.Id} (50B AED), Reserve {reserveVault.Id} (5B AED) by {userId}",
                 userId);
 
             return Ok(new
             {
                 success = true,
                 message = "First Abu-Dhabi Bank vaults created successfully",
-                callable_vault = new { 
-                    vault = callableVault, 
+                callable_vault = new {
+                    vault = callableVault,
                     kore_id = callableKoreId,
                     amount = "50B AED",
-                    managementUrl = callableUrl 
+                    managementUrl = callableUrl
                 },
-                reserve_vault = new { 
-                    vault = reserveVault, 
+                reserve_vault = new {
+                    vault = reserveVault,
                     kore_id = reserveKoreId,
                     amount = "5B AED",
-                    managementUrl = reserveUrl 
+                    managementUrl = reserveUrl
                 }
             });
         }
@@ -429,7 +429,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var callableRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "bank.abc.kenya@korenet.vip",
@@ -437,7 +437,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Bank ABC Kenya Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var reserveRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "bank.abc.kenya.reserve@korenet.vip",
@@ -445,35 +445,35 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Bank ABC Kenya Reserve Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip" }
             };
-            
+
             var callableVault = await _callableVaultService.CreateCallableVaultAsync(callableRequest);
             var reserveVault = await _callableVaultService.CreateCallableVaultAsync(reserveRequest);
-            
+
             var callableKoreId = await _koreIDValidation.GenerateKoreIDAsync();
             var reserveKoreId = await _koreIDValidation.GenerateKoreIDAsync();
-            
+
             var callableUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(callableVault.Id.ToString(), callableRequest.VipEmail);
             var reserveUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(reserveVault.Id.ToString(), reserveRequest.VipEmail);
 
-            await _auditLogService.LogAsync("BANK_ABC_KENYA_VAULTS_CREATED", 
-                $"Bank ABC Kenya vaults created: Callable {callableVault.Id} (50B USD), Reserve {reserveVault.Id} (5B USD) by {userId}", 
+            await _auditLogService.LogAsync("BANK_ABC_KENYA_VAULTS_CREATED",
+                $"Bank ABC Kenya vaults created: Callable {callableVault.Id} (50B USD), Reserve {reserveVault.Id} (5B USD) by {userId}",
                 userId);
 
             return Ok(new
             {
                 success = true,
                 message = "Bank ABC Kenya vaults created successfully",
-                callable_vault = new { 
-                    vault = callableVault, 
+                callable_vault = new {
+                    vault = callableVault,
                     kore_id = callableKoreId,
                     amount = "50B USD",
-                    managementUrl = callableUrl 
+                    managementUrl = callableUrl
                 },
-                reserve_vault = new { 
-                    vault = reserveVault, 
+                reserve_vault = new {
+                    vault = reserveVault,
                     kore_id = reserveKoreId,
                     amount = "5B USD",
-                    managementUrl = reserveUrl 
+                    managementUrl = reserveUrl
                 }
             });
         }
@@ -498,7 +498,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var callableRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "equity.drc@korenet.vip",
@@ -506,7 +506,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Equity DRC Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var reserveRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "equity.drc.reserve@korenet.vip",
@@ -514,35 +514,35 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Equity DRC Reserve Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip" }
             };
-            
+
             var callableVault = await _callableVaultService.CreateCallableVaultAsync(callableRequest);
             var reserveVault = await _callableVaultService.CreateCallableVaultAsync(reserveRequest);
-            
+
             var callableKoreId = await _koreIDValidation.GenerateKoreIDAsync();
             var reserveKoreId = await _koreIDValidation.GenerateKoreIDAsync();
-            
+
             var callableUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(callableVault.Id.ToString(), callableRequest.VipEmail);
             var reserveUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(reserveVault.Id.ToString(), reserveRequest.VipEmail);
 
-            await _auditLogService.LogAsync("EQUITY_DRC_VAULTS_CREATED", 
-                $"Equity DRC vaults created: Callable {callableVault.Id} (50B USD), Reserve {reserveVault.Id} (5B USD) by {userId}", 
+            await _auditLogService.LogAsync("EQUITY_DRC_VAULTS_CREATED",
+                $"Equity DRC vaults created: Callable {callableVault.Id} (50B USD), Reserve {reserveVault.Id} (5B USD) by {userId}",
                 userId);
 
             return Ok(new
             {
                 success = true,
                 message = "Equity DRC vaults created successfully",
-                callable_vault = new { 
-                    vault = callableVault, 
+                callable_vault = new {
+                    vault = callableVault,
                     kore_id = callableKoreId,
                     amount = "50B USD",
-                    managementUrl = callableUrl 
+                    managementUrl = callableUrl
                 },
-                reserve_vault = new { 
-                    vault = reserveVault, 
+                reserve_vault = new {
+                    vault = reserveVault,
                     kore_id = reserveKoreId,
                     amount = "5B USD",
-                    managementUrl = reserveUrl 
+                    managementUrl = reserveUrl
                 }
             });
         }
@@ -567,7 +567,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var callableRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "china.banking.manila@korenet.vip",
@@ -575,7 +575,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "China Banking Corporation Manila Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var reserveRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "china.banking.manila.reserve@korenet.vip",
@@ -583,35 +583,35 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "China Banking Corporation Manila Reserve Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip" }
             };
-            
+
             var callableVault = await _callableVaultService.CreateCallableVaultAsync(callableRequest);
             var reserveVault = await _callableVaultService.CreateCallableVaultAsync(reserveRequest);
-            
+
             var callableKoreId = await _koreIDValidation.GenerateKoreIDAsync();
             var reserveKoreId = await _koreIDValidation.GenerateKoreIDAsync();
-            
+
             var callableUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(callableVault.Id.ToString(), callableRequest.VipEmail);
             var reserveUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(reserveVault.Id.ToString(), reserveRequest.VipEmail);
 
-            await _auditLogService.LogAsync("CHINA_BANKING_MANILA_VAULTS_CREATED", 
-                $"China Banking Manila vaults created: Callable {callableVault.Id} (50B USD), Reserve {reserveVault.Id} (5B USD) by {userId}", 
+            await _auditLogService.LogAsync("CHINA_BANKING_MANILA_VAULTS_CREATED",
+                $"China Banking Manila vaults created: Callable {callableVault.Id} (50B USD), Reserve {reserveVault.Id} (5B USD) by {userId}",
                 userId);
 
             return Ok(new
             {
                 success = true,
                 message = "China Banking Corporation Manila vaults created successfully",
-                callable_vault = new { 
-                    vault = callableVault, 
+                callable_vault = new {
+                    vault = callableVault,
                     kore_id = callableKoreId,
                     amount = "50B USD",
-                    managementUrl = callableUrl 
+                    managementUrl = callableUrl
                 },
-                reserve_vault = new { 
-                    vault = reserveVault, 
+                reserve_vault = new {
+                    vault = reserveVault,
                     kore_id = reserveKoreId,
                     amount = "5B USD",
-                    managementUrl = reserveUrl 
+                    managementUrl = reserveUrl
                 }
             });
         }
@@ -636,7 +636,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var vaultRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "komercni.bank@korenet.vip",
@@ -644,13 +644,13 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Komercni Bank a.s. Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var vault = await _callableVaultService.CreateCallableVaultAsync(vaultRequest);
             var koreId = await _koreIDValidation.GenerateKoreIDAsync();
             var managementUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(vault.Id.ToString(), vaultRequest.VipEmail);
 
-            await _auditLogService.LogAsync("KOMERCNI_BANK_VAULT_CREATED", 
-                $"Komercni Bank vault created: {vault.Id} (1B EUR) by {userId}", 
+            await _auditLogService.LogAsync("KOMERCNI_BANK_VAULT_CREATED",
+                $"Komercni Bank vault created: {vault.Id} (1B EUR) by {userId}",
                 userId);
 
             return Ok(new
@@ -686,8 +686,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var userId = User.Identity?.Name ?? "unknown";
             var updatedVaults = new List<object>();
 
-            await _auditLogService.LogAsync("VAULT_ID_UPDATE_INITIATED", 
-                $"VaultId to KoreID update process initiated by {userId}", 
+            await _auditLogService.LogAsync("VAULT_ID_UPDATE_INITIATED",
+                $"VaultId to KoreID update process initiated by {userId}",
                 userId);
 
             return Ok(new
@@ -748,10 +748,10 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     {
         try
         {
-            var userId = User.Identity?.Name ?? "unknown";            
+            var userId = User.Identity?.Name ?? "unknown";
             var vaultId = Guid.NewGuid();
             var vaultName = $"Capitec-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
-            
+
             var vault = new CallableVault
             {
                 Id = vaultId,
@@ -774,13 +774,13 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 WalletAddress = "470010-250655-CAPITEC-SOVEREIGN"
             };
 
-            await _auditLogService.LogAsync("CAPITEC_SOVEREIGN_VAULT_CREATED", 
-                $"Capitec sovereign vault created: {vaultId} with 100B ZAR initial balance by {userId}", 
+            await _auditLogService.LogAsync("CAPITEC_SOVEREIGN_VAULT_CREATED",
+                $"Capitec sovereign vault created: {vaultId} with 100B ZAR initial balance by {userId}",
                 userId);
 
             var uumuVault = new { Id = vaultId, Name = vaultName, Status = "ACTIVE" };
             var uumuUrl = $"https://korenet.api/vault/{vaultId}/manage";
-            
+
             return Ok(new
             {
                 vault = uumuVault,
@@ -826,7 +826,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var juliusRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "julius@korenet.vip",
@@ -834,16 +834,16 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Julius Divinagracia 10B Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var juliusVault = await _callableVaultService.CreateCallableVaultAsync(juliusRequest);
             var juliusUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(juliusVault.Id.ToString(), juliusRequest.VipEmail);
 
-            await _auditLogService.LogAsync("JULIUS_VAULT_CREATED", 
-                $"Julius Divinagracia 10B vault {juliusVault.Id} created for {juliusRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("JULIUS_VAULT_CREATED",
+                $"Julius Divinagracia 10B vault {juliusVault.Id} created for {juliusRequest.VipEmail} by {userId}",
                 userId);
 
-            return Ok(new { 
-                success = true, 
+            return Ok(new {
+                success = true,
                 vault = juliusVault,
                 managementUrl = juliusUrl,
                 message = "Julius Divinagracia 10B callable vault created successfully"
@@ -893,25 +893,25 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 15_000_000m;
-            
+
             var vaultBalance = 50_000_000_000m;
-            
+
             if (vaultBalance < amount)
             {
                 return BadRequest(new { error = "Insufficient vault balance for transfer" });
             }
-            
+
             var mt103Trace = await GenerateCapitecZARTransferMT103(transferId, amount, request.KoreID);
-            
+
             var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("CAPITEC_ZAR_TRANSFER", 
-                $"15M ZAR transferred from Capitec sovereign vault to BW Maiden account 1560706447 by {userId}", 
+
+            await _auditLogService.LogAsync("CAPITEC_ZAR_TRANSFER",
+                $"15M ZAR transferred from Capitec sovereign vault to BW Maiden account 1560706447 by {userId}",
                 userId);
 
             var juliusVault = new { Id = transferId, Name = "Julius-Divinagracia-Vault", Status = "ACTIVE" };
             var juliusUrl = $"https://korenet.api/vault/{transferId}/manage";
-            
+
             return Ok(new
             {
                 vault = juliusVault,
@@ -957,7 +957,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var petrusRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "petrus@korenet.vip",
@@ -965,12 +965,12 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Petrus Prinsloo 10B Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var petrusVault = await _callableVaultService.CreateCallableVaultAsync(petrusRequest);
             var petrusUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(petrusVault.Id.ToString(), petrusRequest.VipEmail);
 
-            await _auditLogService.LogAsync("PETRUS_VAULT_CREATED", 
-                $"Petrus Prinsloo 10B vault {petrusVault.Id} created for {petrusRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("PETRUS_VAULT_CREATED",
+                $"Petrus Prinsloo 10B vault {petrusVault.Id} created for {petrusRequest.VipEmail} by {userId}",
                 userId);
 
             return Ok(new
@@ -1008,12 +1008,12 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
 
             var amount = 15_000_000m;
             var targetAccount = "1560706447";
-            
+
             var koreId = await _koreIDValidation.GenerateKoreIDAsync();
             var mt103Trace = await GenerateCapitecZARTransferMT103(transactionId, amount, koreId);
 
-            await _auditLogService.LogAsync("CAPITEC_PAYMENT_TRACE", 
-                $"Capitec payment trace generated for transaction {transactionId} - 15M ZAR to BW Maiden", 
+            await _auditLogService.LogAsync("CAPITEC_PAYMENT_TRACE",
+                $"Capitec payment trace generated for transaction {transactionId} - 15M ZAR to BW Maiden",
                 User.Identity?.Name ?? "unknown");
 
             return Ok(new
@@ -1054,7 +1054,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var mannyRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "manny@korenet.vip",
@@ -1062,16 +1062,16 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Manny 5B Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip" }
             };
-            
+
             var mannyVault = await _callableVaultService.CreateCallableVaultAsync(mannyRequest);
             var mannyUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(mannyVault.Id.ToString(), mannyRequest.VipEmail);
 
-            await _auditLogService.LogAsync("MANNY_VAULT_CREATED", 
-                $"Manny 5B vault {mannyVault.Id} created for {mannyRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("MANNY_VAULT_CREATED",
+                $"Manny 5B vault {mannyVault.Id} created for {mannyRequest.VipEmail} by {userId}",
                 userId);
 
-            return Ok(new { 
-                success = true, 
+            return Ok(new {
+                success = true,
                 vault = mannyVault,
                 managementUrl = mannyUrl,
                 message = "Manny 5B callable vault created successfully"
@@ -1099,7 +1099,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var mannyRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "manny@korenet.vip",
@@ -1107,12 +1107,12 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Manny Potes 10B Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var mannyVault = await _callableVaultService.CreateCallableVaultAsync(mannyRequest);
             var mannyUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(mannyVault.Id.ToString(), mannyRequest.VipEmail);
 
-            await _auditLogService.LogAsync("MANNY_VAULT_CREATED", 
-                $"Manny Potes 10B vault {mannyVault.Id} created for {mannyRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("MANNY_VAULT_CREATED",
+                $"Manny Potes 10B vault {mannyVault.Id} created for {mannyRequest.VipEmail} by {userId}",
                 userId);
 
             var vaults = new List<object>();
@@ -1123,7 +1123,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var fnbVault = await CreateSovereignVault("FNB", "FIRNZAJJ", "ZAR", 25_000_000_000m, "250655", "First National Bank of Southern Africa Limited");
             vaults.Add(fnbVault);
 
-            var tymeBankVault = await CreateSovereignVault("TymeBank", "TYMEZAJJ", "ZAR", 25_000_000_000m, "678910", "TymeBank Limited");
+            var tymeBankVault = await CreateSovereignVault("TymeBank", "CBZAZAJJ", "ZAR", 25_000_000_000m, "678910", "TymeBank Limited");
             vaults.Add(tymeBankVault);
 
             var axxessVault = await CreateSovereignVault("Axxess Bank", "AXXEZAJJ", "ZAR", 25_000_000_000m, "123456", "Axxess Bank Limited");
@@ -1138,8 +1138,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var nedbankVault = await CreateSovereignVault("Nedbank", "NEDSZAJJ", "ZAR", 5_000_000_000m, "198765", "Nedbank Limited");
             vaults.Add(nedbankVault);
 
-            await _auditLogService.LogAsync("SA_SOVEREIGN_VAULTS_CREATED", 
-                $"Created 7 South African sovereign vaults totaling 155B ZAR by {userId}", 
+            await _auditLogService.LogAsync("SA_SOVEREIGN_VAULTS_CREATED",
+                $"Created 7 South African sovereign vaults totaling 155B ZAR by {userId}",
                 userId);
 
             return Ok(new
@@ -1177,9 +1177,9 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             _logger.LogInformation("Generating vault ledger for vault: {VaultId}", request.VaultId);
-            
+
             var ledger = await _callableVaultService.GenerateVaultLedgerAsync(request.Amount, request.Description ?? "Vault ledger generation");
-            
+
             return Ok(new
             {
                 success = true,
@@ -1209,17 +1209,17 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var defaultAmount = 100_000_000m; // 100M default for sovereign vault
             var defaultPurpose = "Togo Ecobank Sovereign Vault Creation";
-            
+
             var ledger = await _callableVaultService.GenerateVaultLedgerAsync(defaultAmount, defaultPurpose);
-            
-            await _auditLogService.LogAsync("VAULT_LEDGER_GENERATED", 
-                $"Vault ledger {ledger.LedgerId} generated for amount {defaultAmount:C} by {userId}", 
+
+            await _auditLogService.LogAsync("VAULT_LEDGER_GENERATED",
+                $"Vault ledger {ledger.LedgerId} generated for amount {defaultAmount:C} by {userId}",
                 userId);
 
-            _logger.LogInformation("Generated vault ledger {LedgerId} for amount {Amount}", 
+            _logger.LogInformation("Generated vault ledger {LedgerId} for amount {Amount}",
                 ledger.LedgerId, defaultAmount);
 
             return Ok(new
@@ -1253,8 +1253,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var userId = User.Identity?.Name ?? "unknown";
             var ecobankVault = await CreateSovereignVault("Togo Ecobank", "ECOCTGTG", "EUR", 10_000_000_000m, "TG001", "Ecobank Togo");
 
-            await _auditLogService.LogAsync("TOGO_ECOBANK_VAULT_CREATED", 
-                $"Created Togo Ecobank sovereign vault with 10B EUR by {userId}", 
+            await _auditLogService.LogAsync("TOGO_ECOBANK_VAULT_CREATED",
+                $"Created Togo Ecobank sovereign vault with 10B EUR by {userId}",
                 userId);
 
             return Ok(new
@@ -1289,13 +1289,13 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
-            await _auditLogService.LogAsync("BARCLAYS_TRANSFER", 
-                $"Vault transfer to Barclays initiated by {userId}", 
+
+            await _auditLogService.LogAsync("BARCLAYS_TRANSFER",
+                $"Vault transfer to Barclays initiated by {userId}",
                 userId);
 
-            return Ok(new { 
-                success = true, 
+            return Ok(new {
+                success = true,
                 message = "Transfer to Barclays account initiated successfully"
             });
         }
@@ -1321,7 +1321,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             if (userId != "bryan@korenet.vip" && userId != "bryan-maiden")
             {
                 return Unauthorized(new { error = "Sovereign transfers must be executed by Bryan" });
@@ -1365,8 +1365,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 createdAt = DateTime.UtcNow
             };
 
-            await _auditLogService.LogAsync("SOVEREIGN_TRANSFER_INITIATED", 
-                $"Sovereign transfer {transferId} initiated by {userId} - awaiting Sentinel legal/compliance approval", 
+            await _auditLogService.LogAsync("SOVEREIGN_TRANSFER_INITIATED",
+                $"Sovereign transfer {transferId} initiated by {userId} - awaiting Sentinel legal/compliance approval",
                 userId);
 
             return Ok(new
@@ -1404,7 +1404,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var authResult = await _sovereignAuth.AuthorizeSovereignTransferAsync(
                 userId,
                 request.VaultId.ToString(),
@@ -1415,16 +1415,16 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             if (!authResult.IsAuthorized)
             {
                 _logger.LogWarning("Sovereign transfer denied for user {UserId}: {Reason}", userId, authResult.DenialReason);
-                return Unauthorized(new { 
+                return Unauthorized(new {
                     error = "Sovereign transfer authorization denied",
                     reason = authResult.DenialReason
                 });
             }
 
             var transferId = $"SOVEREIGN-{DateTime.UtcNow:yyyyMMdd}-{authResult.AuthorizationId}";
-            
+
             var mt103Trace = await GenerateForcedTransferMT103(transferId, request.Amount, request.TargetAccount);
-            
+
             await _sovereignAuth.RecordSovereignTransferAsync(
                 transferId,
                 userId,
@@ -1433,11 +1433,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 request.TargetAccount,
                 authResult.AuthorizationMethod);
 
-            await _auditLogService.LogAsync("SOVEREIGN_VAULT_BARCLAYS_TRANSFER", 
-                $"Authorized sovereign transfer of {request.Amount:C} from vault {request.VaultId} to Barclays account {request.TargetAccount} executed by {userId} - Authorization: {authResult.AuthorizationId}", 
+            await _auditLogService.LogAsync("SOVEREIGN_VAULT_BARCLAYS_TRANSFER",
+                $"Authorized sovereign transfer of {request.Amount:C} from vault {request.VaultId} to Barclays account {request.TargetAccount} executed by {userId} - Authorization: {authResult.AuthorizationId}",
                 userId);
 
-            _logger.LogInformation("Sovereign vault to Barclays transfer executed: {TransferId} for amount {Amount} with authorization {AuthId}", 
+            _logger.LogInformation("Sovereign vault to Barclays transfer executed: {TransferId} for amount {Amount} with authorization {AuthId}",
                 transferId, request.Amount, authResult.AuthorizationId);
 
             return Ok(new
@@ -1463,7 +1463,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         var vaultId = Guid.NewGuid();
         var vaultName = $"{bankName}-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
         var koreId = await _koreIDValidation.GenerateKoreIDAsync();
-        
+
         var vault = new CallableVault
         {
             Id = vaultId,
@@ -1544,23 +1544,23 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 5000m;
-            
+
             var vaultBalance = 50_000_000_000m;
-            
+
             if (vaultBalance < amount)
             {
                 return BadRequest(new { error = "Insufficient vault balance for transfer" });
             }
-            
+
             var mt103Trace = await GenerateCapitecZARTransferMT103(transferId, amount, request.KoreID);
             var transactionSlip = await GenerateTransactionSlip(transferId, amount, "BW Maiden", "1560706447");
             var paymentTrace = await GeneratePaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateFullLedger(transferId, amount, userId);
-            
+
             var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("CAPITEC_BW_MAIDEN_PAYMENT", 
-                $"5000 ZAR transferred from Capitec sovereign vault to BW Maiden account 1560706447 by {userId}", 
+
+            await _auditLogService.LogAsync("CAPITEC_BW_MAIDEN_PAYMENT",
+                $"5000 ZAR transferred from Capitec sovereign vault to BW Maiden account 1560706447 by {userId}",
                 userId);
 
 
@@ -1618,8 +1618,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
 
             var mt103Trace = await GenerateForcedTransferMT103(transactionId, amount, targetAccount);
 
-            await _auditLogService.LogAsync("MT103_TRACE_GENERATED", 
-                $"MT103 trace generated for transaction {transactionId}", 
+            await _auditLogService.LogAsync("MT103_TRACE_GENERATED",
+                $"MT103 trace generated for transaction {transactionId}",
                 User.Identity?.Name ?? "unknown");
 
             return Ok(new
@@ -1655,15 +1655,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
@@ -1681,11 +1681,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = await GenerateHSBCFasterPaymentMT103(transferId, request.Amount);
-            
-            await _auditLogService.LogAsync("FORCED_HSBC_FASTER_PAYMENT", 
-                $"FORCED Faster Payment of {request.Amount:C} from vault {request.VaultId} to HSBC UK (Blue Partners) executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_HSBC_FASTER_PAYMENT",
+                $"FORCED Faster Payment of {request.Amount:C} from vault {request.VaultId} to HSBC UK (Blue Partners) executed by {userId}",
                 userId);
 
             return Ok(new
@@ -1720,7 +1720,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateFullLedger(string transactionId, decimal amount, string userId)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -1734,7 +1734,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             userId = userId
         });
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -1750,7 +1750,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             bankCode = "470010",
             branchCode = "250655"
         });
-        
+
         return new
         {
             ledgerSummary = new
@@ -1809,23 +1809,23 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 10_000_000m;
-            
+
             var vaultBalance = 500_000_000m;
-            
+
             if (vaultBalance < amount)
             {
                 return BadRequest(new { error = "Insufficient vault balance for transfer" });
             }
-            
+
             var mt103Trace = await GenerateBarclaysGBPTransferMT103(transferId, amount, request.KoreID);
             var transactionSlip = await GenerateGBPTransactionSlip(transferId, amount, "GeorgeOpoku Sasraku", "15426934");
             var paymentTrace = await GenerateGBPPaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateGBPFullLedger(transferId, amount, userId);
-            
+
             var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("BARCLAYS_GBP_PAYMENT", 
-                $"10M GBP transferred from Hamilton Reserve to GeorgeOpoku Sasraku account 15426934 by {userId}", 
+
+            await _auditLogService.LogAsync("BARCLAYS_GBP_PAYMENT",
+                $"10M GBP transferred from Hamilton Reserve to GeorgeOpoku Sasraku account 15426934 by {userId}",
 
                 userId);
 
@@ -1889,11 +1889,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = await GenerateHSBCIBANTransferMT103(transferId, request.Amount);
-            
-            await _auditLogService.LogAsync("FORCED_HSBC_IBAN_TRANSFER", 
-                $"FORCED IBAN transfer of {request.Amount:C} from vault {request.VaultId} to HSBC UK (Blue Partners) executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_HSBC_IBAN_TRANSFER",
+                $"FORCED IBAN transfer of {request.Amount:C} from vault {request.VaultId} to HSBC UK (Blue Partners) executed by {userId}",
                 userId);
 
             return Ok(new
@@ -1948,23 +1948,23 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 1_000_000m;
-            
+
             var vaultBalance = 500_000_000m;
-            
+
             if (vaultBalance < amount)
             {
                 return BadRequest(new { error = "Insufficient vault balance for transfer" });
             }
-            
+
             var mt103Trace = await GenerateEURTransferMT103(transferId, amount, request.KoreID);
             var transactionSlip = await GenerateEURTransactionSlip(transferId, amount, "Attached Bank", request.IBAN ?? string.Empty);
             var paymentTrace = await GenerateEURPaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateEURFullLedger(transferId, amount, userId);
-            
+
             var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("SEPA_EUR_PAYMENT", 
-                $"1M EUR transferred via SEPA to IBAN {request.IBAN} by {userId}", 
+
+            await _auditLogService.LogAsync("SEPA_EUR_PAYMENT",
+                $"1M EUR transferred via SEPA to IBAN {request.IBAN} by {userId}",
                 userId);
 
             return Ok(new
@@ -2024,11 +2024,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = await GenerateHSBCSEPATransferMT103(transferId, request.Amount);
-            
-            await _auditLogService.LogAsync("FORCED_HSBC_SEPA_TRANSFER", 
-                $"FORCED SEPA transfer of {request.Amount:C} from vault {request.VaultId} to HSBC UK (Blue Partners) executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_HSBC_SEPA_TRANSFER",
+                $"FORCED SEPA transfer of {request.Amount:C} from vault {request.VaultId} to HSBC UK (Blue Partners) executed by {userId}",
                 userId);
 
             return Ok(new
@@ -2083,23 +2083,23 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 50000m;
-            
+
             var vaultBalance = 100_000_000m;
-            
+
             if (vaultBalance < amount)
             {
                 return BadRequest(new { error = "Insufficient vault balance for transfer" });
             }
-            
+
             var mt103Trace = await GenerateBPERTransferMT103(transferId, amount, request.KoreID);
             var transactionSlip = await GenerateBPERTransactionSlip(transferId, amount, "Rivea Stefano", "BPER-ACCOUNT");
             var paymentTrace = await GenerateBPERPaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateBPERFullLedger(transferId, amount, userId);
-            
+
             var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("BPER_PAYMENT_RESEND", 
-                $"50000 EUR resent to BPER Bank for Rivea Stefano by {userId}", 
+
+            await _auditLogService.LogAsync("BPER_PAYMENT_RESEND",
+                $"50000 EUR resent to BPER Bank for Rivea Stefano by {userId}",
                 userId);
 
             return Ok(new
@@ -2172,7 +2172,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var bilalRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "bilal@korenet.vip",
@@ -2180,12 +2180,12 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Muhammad Bilal 10B Callable Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var bilalVault = await _callableVaultService.CreateCallableVaultAsync(bilalRequest);
             var bilalUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(bilalVault.Id.ToString(), bilalRequest.VipEmail);
 
-            await _auditLogService.LogAsync("BILAL_VAULT_CREATED", 
-                $"Muhammad Bilal 10B vault {bilalVault.Id} created for {bilalRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("BILAL_VAULT_CREATED",
+                $"Muhammad Bilal 10B vault {bilalVault.Id} created for {bilalRequest.VipEmail} by {userId}",
                 userId);
 
             return Ok(new
@@ -2217,7 +2217,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var barclaysAccount = new BarclaysAccountDetails
             {
                 AccountName = "Muhammad Bilal",
@@ -2238,9 +2238,9 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
-            await _auditLogService.LogAsync("BILAL_BARCLAYS_PAIRING", 
-                $"Bilal vault {request.VaultId} paired with Barclays UK account {barclaysAccount.AccountNumber} (Sort: {barclaysAccount.SortCode}) by {userId}", 
+
+            await _auditLogService.LogAsync("BILAL_BARCLAYS_PAIRING",
+                $"Bilal vault {request.VaultId} paired with Barclays UK account {barclaysAccount.AccountNumber} (Sort: {barclaysAccount.SortCode}) by {userId}",
                 userId);
 
             return Ok(new
@@ -2275,7 +2275,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var chaseAccount = new ChaseAccountDetails
             {
                 AccountName = "KORENET VAULT OPERATIONS",
@@ -2297,9 +2297,9 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
-            await _auditLogService.LogAsync("CHASE_VAULT_PAIRING", 
-                $"Chase vault {request.VaultId} paired with JPMorgan Chase account {chaseAccount.AccountNumber} (SWIFT: {chaseAccount.SwiftCode}) by {userId}", 
+
+            await _auditLogService.LogAsync("CHASE_VAULT_PAIRING",
+                $"Chase vault {request.VaultId} paired with JPMorgan Chase account {chaseAccount.AccountNumber} (SWIFT: {chaseAccount.SwiftCode}) by {userId}",
                 userId);
 
             return Ok(new
@@ -2344,11 +2344,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = await GenerateBilalTransferMT103(transferId, 15000m, "02852723", "231486");
-            
-            await _auditLogService.LogAsync("FORCED_BILAL_15K_TRANSFER", 
-                $"FORCED transfer of £15,000 from Bilal vault {request.VaultId} to Barclays UK account 02852723 executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_BILAL_15K_TRANSFER",
+                $"FORCED transfer of £15,000 from Bilal vault {request.VaultId} to Barclays UK account 02852723 executed by {userId}",
                 userId);
 
             return Ok(new
@@ -2408,23 +2408,23 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 8_500_000m;
-            
+
             var vaultBalance = 50_000_000_000m;
-            
+
             if (vaultBalance < amount)
             {
                 return BadRequest(new { error = "Insufficient vault balance for transfer" });
             }
-            
+
             var mt103Trace = await GenerateCapitecZARTransferMT103(transferId, amount, request.KoreID);
             var transactionSlip = await GenerateTransactionSlip(transferId, amount, "Williams Hunt", "WILLIAMS-HUNT-ACCOUNT");
             var paymentTrace = await GeneratePaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateFullLedger(transferId, amount, userId);
-            
+
             var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("WILLIAMS_HUNT_PAYMENT_RESEND", 
-                $"8.5M ZAR resent to Williams Hunt by {userId}", 
+
+            await _auditLogService.LogAsync("WILLIAMS_HUNT_PAYMENT_RESEND",
+                $"8.5M ZAR resent to Williams Hunt by {userId}",
                 userId);
 
             return Ok(new
@@ -2485,11 +2485,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = await GenerateBilalTransferMT103(transferId, 100000m, "02852723", "231486");
-            
-            await _auditLogService.LogAsync("FORCED_BILAL_100K_TRANSFER", 
-                $"FORCED transfer of £100,000 from Bilal vault {request.VaultId} to Barclays UK account 02852723 executed by {userId} - REFERENCE: KORE COLLECTIVE", 
+
+            await _auditLogService.LogAsync("FORCED_BILAL_100K_TRANSFER",
+                $"FORCED transfer of £100,000 from Bilal vault {request.VaultId} to Barclays UK account 02852723 executed by {userId} - REFERENCE: KORE COLLECTIVE",
                 userId);
 
             return Ok(new
@@ -2549,23 +2549,23 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 10_000_000m;
-            
+
             var vaultBalance = 1_000_000_000m;
-            
+
             if (vaultBalance < amount)
             {
                 return BadRequest(new { error = "Insufficient vault balance for transfer" });
             }
-            
+
             var mt103Trace = await GenerateABNAMROTransferMT103(transferId, amount, request.KoreID);
             var transactionSlip = await GenerateABNAMROTransactionSlip(transferId, amount, "E Swart Maintenance", "NL12ABNA0555670082");
             var paymentTrace = await GenerateABNAMROPaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateABNAMROFullLedger(transferId, amount, userId);
-            
+
             var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("E_SWART_MAINTENANCE_PAYMENT", 
-                $"10M EUR transferred to E Swart Maintenance from ABN AMRO vault by {userId}", 
+
+            await _auditLogService.LogAsync("E_SWART_MAINTENANCE_PAYMENT",
+                $"10M EUR transferred to E Swart Maintenance from ABN AMRO vault by {userId}",
                 userId);
 
             return Ok(new
@@ -2624,11 +2624,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
 
             var amount = 10_000_000m; // Second 10M payment
             var targetAccount = "0041104000471"; // Multi Truck Barclays Mozambique account
-            
+
             var mt103Trace = await GenerateMozambiqueTraceMT103(transactionId, amount, targetAccount);
 
-            await _auditLogService.LogAsync("MOZAMBIQUE_PAYMENT_TRACE", 
-                $"Mozambique payment trace generated for transaction {transactionId} - 10M to Barclays Mozambique", 
+            await _auditLogService.LogAsync("MOZAMBIQUE_PAYMENT_TRACE",
+                $"Mozambique payment trace generated for transaction {transactionId} - 10M to Barclays Mozambique",
                 User.Identity?.Name ?? "unknown");
 
             return Ok(new
@@ -2670,15 +2670,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
@@ -2696,14 +2696,14 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 100000m; // 100,000 ZAR
             var capitecAccount = "1560706447";
-            
+
             var mt103Trace = await GenerateCapitecZARTransferMT103(transferId, amount, capitecAccount);
-            
-            await _auditLogService.LogAsync("FORCED_CAPITEC_ZAR_PAYMENT", 
-                $"FORCED urgent ZAR payment of R{amount:N0} to Capitec account {capitecAccount} executed by {userId} - SOVEREIGN OPERATIONAL QUANTUM FUNDS", 
+
+            await _auditLogService.LogAsync("FORCED_CAPITEC_ZAR_PAYMENT",
+                $"FORCED urgent ZAR payment of R{amount:N0} to Capitec account {capitecAccount} executed by {userId} - SOVEREIGN OPERATIONAL QUANTUM FUNDS",
                 userId);
 
             return Ok(new
@@ -2758,15 +2758,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 100000m; // 100,000 ZAR
             var nedbankAccount = "1317594924";
             var beneficiaryName = "UGOLOGO";
-            
+
             var mt103Trace = await GenerateNedbankZARTransferMT103(transferId, amount, nedbankAccount, beneficiaryName);
-            
-            await _auditLogService.LogAsync("FORCED_NEDBANK_ZAR_PAYMENT", 
-                $"FORCED urgent ZAR payment of R{amount:N0} to Nedbank account {nedbankAccount} for {beneficiaryName} executed by {userId} - THEMBA VAULT OPERATIONAL FUNDS", 
+
+            await _auditLogService.LogAsync("FORCED_NEDBANK_ZAR_PAYMENT",
+                $"FORCED urgent ZAR payment of R{amount:N0} to Nedbank account {nedbankAccount} for {beneficiaryName} executed by {userId} - THEMBA VAULT OPERATIONAL FUNDS",
                 userId);
 
             return Ok(new
@@ -2830,25 +2830,25 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
             }
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var koreId = await _koreIDValidation.GenerateKoreIDAsync();
             _logger.LogInformation("Mapped vault ID {VaultId} to KoreID {KoreId}", request.VaultId, koreId);
-            
-            
+
+
             var _idBytes = new byte[16];
             RandomNumberGenerator.Fill(_idBytes);
             var transferId = $"TXF-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
@@ -2862,9 +2862,9 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = request.Amount;
             var targetAccount = request.AccountId;
-            
+
             var mt103Trace = await GenerateCapitecZARTransferMT103(transferId, amount, targetAccount);
-            
+
             var multisigApproval = new MultisigApproval
             {
                 TransactionId = Guid.Empty,
@@ -2873,11 +2873,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 TransactionType = "VAULT_CAPITEC_PAYMENT",
                 Amount = amount
             };
-            
-            await _auditLogService.LogAsync("VAULT_CAPITEC_PAYMENT", 
-                $"Vault payment of {amount} {request.Currency} from vault {request.VaultId} to Capitec account {targetAccount} executed by {userId} with KoreID {koreId}", 
+
+            await _auditLogService.LogAsync("VAULT_CAPITEC_PAYMENT",
+                $"Vault payment of {amount} {request.Currency} from vault {request.VaultId} to Capitec account {targetAccount} executed by {userId} with KoreID {koreId}",
                 userId);
-            
+
             return Ok(new
             {
                 success = true,
@@ -2931,11 +2931,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = RequireBankIssuedDocument("ForceHsbcIbanPayment");
 
             await _auditLogService.LogAsync("FORCED_HSBC_IBAN_PAYMENT",
-                $"FORCED IBAN payment of {request.Amount} {request.Currency} from vault {request.VaultId} to HSBC UK executed by {userId}", 
+                $"FORCED IBAN payment of {request.Amount} {request.Currency} from vault {request.VaultId} to HSBC UK executed by {userId}",
                 userId);
 
             return Ok(new
@@ -2987,11 +2987,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = RequireBankIssuedDocument("ForceHsbcSepaPayment");
 
             await _auditLogService.LogAsync("FORCED_HSBC_SEPA_PAYMENT",
-                $"FORCED SEPA payment of {request.Amount} {request.Currency} from vault {request.VaultId} to HSBC UK executed by {userId}", 
+                $"FORCED SEPA payment of {request.Amount} {request.Currency} from vault {request.VaultId} to HSBC UK executed by {userId}",
                 userId);
 
             return Ok(new
@@ -3046,11 +3046,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = await GenerateMozambiqueTraceMT103(transactionId, amount, "0041104000471");
 
-            await _auditLogService.LogAsync("MOZAMBIQUE_PAYMENT_TRACE", 
-                $"Mozambique payment trace for {amount} {currency} executed by {userId}", 
+            await _auditLogService.LogAsync("MOZAMBIQUE_PAYMENT_TRACE",
+                $"Mozambique payment trace for {amount} {currency} executed by {userId}",
                 userId);
 
             return Ok(new
@@ -3102,15 +3102,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 20000000m; // $20,000,000 USD
             var accountNumber = "3592277895";
             var beneficiaryName = "Bruce Markowitz DBA-Law Offices Of Bruce Markowitz";
-            
+
             var mt103Trace = await GenerateWellsFargoUSDTransferMT103(transferId, amount, accountNumber, beneficiaryName);
-            
-            await _auditLogService.LogAsync("FORCED_WELLS_FARGO_USD_PAYMENT", 
-                $"FORCED urgent USD payment of ${amount:N0} to Wells Fargo IOLTA account {accountNumber} for {beneficiaryName} executed by {userId} - WELLS FARGO VAULT OPERATIONAL FUNDS", 
+
+            await _auditLogService.LogAsync("FORCED_WELLS_FARGO_USD_PAYMENT",
+                $"FORCED urgent USD payment of ${amount:N0} to Wells Fargo IOLTA account {accountNumber} for {beneficiaryName} executed by {userId} - WELLS FARGO VAULT OPERATIONAL FUNDS",
                 userId);
 
             return Ok(new
@@ -3176,11 +3176,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 777777m; // 777,777 EUR
-            
+
             var mt103Trace = await GenerateLukeSEPATransferMT103(transferId, amount);
-            
-            await _auditLogService.LogAsync("FORCED_LUKE_SEPA_PAYMENT", 
-                $"FORCED SEPA payment of €{amount:N0} from KCSA to Luke Ly executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_LUKE_SEPA_PAYMENT",
+                $"FORCED SEPA payment of €{amount:N0} from KCSA to Luke Ly executed by {userId}",
                 userId);
 
             return Ok(new
@@ -3235,11 +3235,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 7777777.77m; // 7,777,777.77 EUR
-            
+
             var mt103Trace = await GenerateLukeIBANTransferMT103(transferId, amount);
-            
-            await _auditLogService.LogAsync("FORCED_LUKE_IBAN_PAYMENT", 
-                $"FORCED IBAN payment of €{amount:N0} from KCSA to Luke Ly executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_LUKE_IBAN_PAYMENT",
+                $"FORCED IBAN payment of €{amount:N0} from KCSA to Luke Ly executed by {userId}",
                 userId);
 
             var response = new
@@ -3296,11 +3296,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 7777777.77m;
-            
+
             var mt103Trace = await GenerateLukeUSDTransferMT103(transferId, amount);
-            
-            await _auditLogService.LogAsync("FORCED_LUKE_USD_PAYMENT", 
-                $"FORCED USD payment of ${amount:N2} from Wise vault to Luke Ly executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_LUKE_USD_PAYMENT",
+                $"FORCED USD payment of ${amount:N2} from Wise vault to Luke Ly executed by {userId}",
                 userId);
 
             var response = new
@@ -3391,7 +3391,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateGBPFullLedger(string transactionId, decimal amount, string userId)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3405,7 +3405,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             userId = userId
         });
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3419,7 +3419,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             swiftCode = "BARCGB22"
         });
-        
+
         return new
         {
             ledgerSummary = new
@@ -3444,7 +3444,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateEURFullLedger(string transactionId, decimal amount, string userId)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3458,7 +3458,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             userId = userId
         });
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3472,7 +3472,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             iban = "8033128801"
         });
-        
+
         return new
         {
             ledgerSummary = new
@@ -3521,7 +3521,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateBPERFullLedger(string transactionId, decimal amount, string userId)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3535,7 +3535,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             userId = userId
         });
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3549,7 +3549,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             beneficiary = "Rivea Stefano"
         });
-        
+
         return new
         {
             ledgerSummary = new
@@ -3574,7 +3574,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateABNAMROFullLedger(string transactionId, decimal amount, string userId)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3588,7 +3588,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             userId = userId
         });
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -3602,7 +3602,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             reference = transactionId,
             iban = "NL71ABNA0136213278"
         });
-        
+
         return new
         {
             ledgerSummary = new
@@ -3662,14 +3662,14 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var amount = 1_000_000m;
             var vaultBalance = 25_000_000_000m;
-            
+
             var mt103Trace = await GenerateKoreNowStandardBankMT103(transactionId, amount, request.KoreID, request.BeneficiaryName, request.BeneficiaryAccount);
             var transactionSlip = await GenerateKoreNowStandardBankTransactionSlip(transactionId, amount, request.BeneficiaryName, request.BeneficiaryAccount, request.BranchCode);
             var paymentTrace = await GenerateKoreNowStandardBankPaymentTrace(transactionId, amount);
             var fullLedger = await GenerateKoreNowStandardBankFullLedger(transactionId, amount, userId, vaultBalance, request.BeneficiaryName, request.BeneficiaryAccount);
-            
-            await _auditLogService.LogAsync("KORENOW_STANDARD_BANK_PAYMENT", 
-                $"KoreNow Standard Bank payment of R{amount:F2} to {request.BeneficiaryName} executed by {userId}", 
+
+            await _auditLogService.LogAsync("KORENOW_STANDARD_BANK_PAYMENT",
+                $"KoreNow Standard Bank payment of R{amount:F2} to {request.BeneficiaryName} executed by {userId}",
                 userId);
 
             return Ok(new
@@ -3742,18 +3742,18 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             var vaultBalance = 25_000_000_000m; // 25B ZAR Standard Bank sovereign vault
-            
+
             var mt103Trace = await GenerateStandardBankMT103(ledgerId, request.Amount ?? 0, request.KoreID);
             var transactionSlip = await GenerateStandardBankTransactionSlip(ledgerId, request.Amount ?? 0, request.BeneficiaryName ?? "Standard Bank Operations");
             var paymentTrace = await GenerateStandardBankPaymentTrace(ledgerId, request.Amount ?? 0);
             var fullLedger = await GenerateStandardBankFullLedger(ledgerId, request.Amount ?? 0, userId, vaultBalance);
-            
-            await _auditLogService.LogAsync("STANDARD_BANK_LEDGER_GENERATION", 
-                $"Standard Bank vault ledger generated for verification by {userId}", 
+
+            await _auditLogService.LogAsync("STANDARD_BANK_LEDGER_GENERATION",
+                $"Standard Bank vault ledger generated for verification by {userId}",
 
                 userId);
 
-            return Ok(new { 
+            return Ok(new {
                 ledgerId = ledgerId,
                 vaultName = "Standard Bank Sovereign Vault",
                 vaultBalance = vaultBalance,
@@ -3805,11 +3805,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var mt103Trace = await GenerateHamilton150MTraceMT103(transactionId, amount);
 
-            await _auditLogService.LogAsync("HAMILTON_150M_TRACE", 
-                $"Hamilton 150M EUR payment trace generated by {userId}", 
+            await _auditLogService.LogAsync("HAMILTON_150M_TRACE",
+                $"Hamilton 150M EUR payment trace generated by {userId}",
                 userId);
 
             return Ok(new {
@@ -3859,19 +3859,19 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var userId = User.Identity?.Name ?? "unknown";
             var ledgerId = "STANLIB-LEDGER-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
             var vaultBalance = 10_000_000_000m; // 10B ZAR Stanlib vault
-            
+
             if (request.RequiredSigners == null || request.RequiredSigners.Length < 2)
             {
                 return BadRequest(new { error = "Stanlib vault operations require minimum 2 authorized signers" });
             }
-            
+
             var mt103Trace = await GenerateStanlibMT103(ledgerId, request.Amount ?? 0, request.KoreID);
             var transactionSlip = await GenerateStanlibTransactionSlip(ledgerId, request.Amount ?? 0, request.BeneficiaryName ?? "Stanlib Operations");
             var paymentTrace = await GenerateStanlibPaymentTrace(ledgerId, request.Amount ?? 0);
             var fullLedger = await GenerateStanlibFullLedger(ledgerId, request.Amount ?? 0, userId, vaultBalance, request.RequiredSigners);
-            
-            await _auditLogService.LogAsync("STANLIB_LEDGER_GENERATION", 
-                $"Stanlib vault ledger generated with multi-sig validation by {userId}", 
+
+            await _auditLogService.LogAsync("STANLIB_LEDGER_GENERATION",
+                $"Stanlib vault ledger generated with multi-sig validation by {userId}",
                 userId);
 
             return Ok(new
@@ -3936,7 +3936,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             if (request.Amount != 48_000_000m)
             {
                 return BadRequest(new { error = "Transfer amount must be exactly 48M USD" });
@@ -3967,14 +3967,14 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             };
 
             var transferId = Guid.Empty;            var mt103Reference = $"UGANDA-SWIFT-{DateTime.UtcNow:yyyyMMdd}-{transferId:N}";
-            
+
             var mt103Message = GenerateUgandaMT103Message(transferId, request.Amount, ugandaBankDetails, mt103Reference);
-            
-            await _auditLogService.LogAsync("VAULT_UGANDA_SWIFT_TRANSFER", 
-                $"FORCED SWIFT transfer of {request.Amount:C} to Uganda (Remit Global) initiated by {userId} - MT103: {mt103Reference}", 
+
+            await _auditLogService.LogAsync("VAULT_UGANDA_SWIFT_TRANSFER",
+                $"FORCED SWIFT transfer of {request.Amount:C} to Uganda (Remit Global) initiated by {userId} - MT103: {mt103Reference}",
                 userId);
 
-            _logger.LogInformation("Uganda SWIFT transfer forced through: {TransferId} for amount {Amount} - MT103: {MT103Ref}", 
+            _logger.LogInformation("Uganda SWIFT transfer forced through: {TransferId} for amount {Amount} - MT103: {MT103Ref}",
                 transferId, request.Amount, mt103Reference);
 
             return Ok(new
@@ -4021,7 +4021,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var userId = User.Identity?.Name ?? "unknown";
             var vaultId = Guid.NewGuid();
             var vaultName = $"Emirates-NBD-EUR-Vault-{DateTime.UtcNow:yyyyMMdd}";
-            
+
             var vault = new CallableVault
             {
                 Id = vaultId,
@@ -4044,8 +4044,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 WalletAddress = "AE37 0260 0005 1538 4894 903"
             };
 
-            await _auditLogService.LogAsync("EMIRATES_NBD_VAULT_CREATED", 
-                $"Emirates NBD EUR vault created: {vaultId} with 100M EUR initial balance by {userId}", 
+            await _auditLogService.LogAsync("EMIRATES_NBD_VAULT_CREATED",
+                $"Emirates NBD EUR vault created: {vaultId} with 100M EUR initial balance by {userId}",
                 userId);
 
             return Ok(new
@@ -4111,7 +4111,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateStandardBankFullLedger(string ledgerId, decimal amount, string userId, decimal vaultBalance)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -4126,7 +4126,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             userId = userId,
             swiftCode = "SBZAZAJJ"
         });
-        
+
         if (amount > 0)
         {
             ledgerEntries.Add(new
@@ -4142,7 +4142,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 reference = ledgerId,
                 userId = userId
             });
-            
+
             ledgerEntries.Add(new
             {
                 entryId = Guid.Empty,
@@ -4157,7 +4157,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 swiftCode = "SBZAZAJJ"
             });
         }
-        
+
         return new
         {
             ledgerSummary = new
@@ -4213,7 +4213,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateKoreNowStandardBankFullLedger(string transactionId, decimal amount, string userId, decimal vaultBalance, string beneficiaryName, string beneficiaryAccount)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -4228,7 +4228,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             userId = userId,
             swiftCode = "SBZAZAJJ"
         });
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -4244,7 +4244,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             swiftCode = "SBZAZAJJ",
             branchCode = "012345"
         });
-        
+
         return new
         {
             ledgerSummary = new
@@ -4274,7 +4274,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateStanlibFullLedger(string ledgerId, decimal amount, string userId, decimal vaultBalance, string[] requiredSigners)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -4290,7 +4290,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             multiSigRequired = true,
             authorizedSigners = requiredSigners
         });
-        
+
         if (amount > 0)
         {
             ledgerEntries.Add(new
@@ -4307,7 +4307,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 userId = userId,
                 multiSigValidated = true
             });
-            
+
             ledgerEntries.Add(new
             {
                 entryId = Guid.Empty,
@@ -4322,7 +4322,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 multiSigApproved = true
             });
         }
-        
+
         return new
         {
             ledgerSummary = new
@@ -4389,14 +4389,14 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var userId = User.Identity?.Name ?? "unknown";
             var ledgerId = "CAPITEC-LEDGER-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
             var vaultBalance = 50_000_000_000m; // 50B ZAR Capitec sovereign vault
-            
+
             var mt103Trace = await GenerateCapitecMT103(ledgerId, request.Amount ?? 0, request.KoreID);
             var transactionSlip = await GenerateCapitecTransactionSlip(ledgerId, request.Amount ?? 0, request.BeneficiaryName ?? "Capitec Operations");
             var paymentTrace = await GenerateCapitecPaymentTrace(ledgerId, request.Amount ?? 0);
             var fullLedger = await GenerateCapitecFullLedger(ledgerId, request.Amount ?? 0, userId, vaultBalance);
-            
-            await _auditLogService.LogAsync("CAPITEC_LEDGER_GENERATION", 
-                $"Capitec vault ledger generated for verification by {userId}", 
+
+            await _auditLogService.LogAsync("CAPITEC_LEDGER_GENERATION",
+                $"Capitec vault ledger generated for verification by {userId}",
                 userId);
 
             return Ok(new
@@ -4444,63 +4444,63 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var userId = User.Identity?.Name ?? "unknown";
             var transferId = "EMIRATES-TRANSFER-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
             var vaultId = request.VaultId != Guid.Empty ? request.VaultId.ToString() : "EMIRATES-NBD-EUR-VAULT";
-            
+
             var balanceResult = await _fabricVaultClient.GetVaultBalanceAsync(vaultId);
-            
+
             if (!balanceResult.Success)
             {
                 _logger.LogError("Failed to retrieve vault balance for {VaultId}: {Error}", vaultId, balanceResult.Error);
-                return StatusCode(503, new { 
-                    error = "Vault balance retrieval failed", 
+                return StatusCode(503, new {
+                    error = "Vault balance retrieval failed",
                     message = balanceResult.Error,
                     vaultId = vaultId,
                     transferId = transferId
                 });
             }
-            
+
             var vaultBalance = balanceResult.Balance;
             var currency = !string.IsNullOrEmpty(balanceResult.Currency) ? balanceResult.Currency : request.Currency;
             var amount = request.Amount > 0 ? request.Amount : vaultBalance;
-            
+
             // Validate sufficient balance
             if (vaultBalance < amount)
             {
-                _logger.LogWarning("Insufficient vault balance for transfer. Vault: {VaultId}, Balance: {Balance}, Requested: {Amount}", 
+                _logger.LogWarning("Insufficient vault balance for transfer. Vault: {VaultId}, Balance: {Balance}, Requested: {Amount}",
                     vaultId, vaultBalance, amount);
-                return BadRequest(new { 
-                    error = "Insufficient vault balance", 
+                return BadRequest(new {
+                    error = "Insufficient vault balance",
                     vaultId = vaultId,
                     currentBalance = vaultBalance,
                     requestedAmount = amount,
                     currency = currency
                 });
             }
-            
+
             var updateResult = await _fabricVaultClient.UpdateVaultBalanceAsync(vaultId, -amount);
-            
+
             if (!updateResult.Success)
             {
                 _logger.LogError("Failed to update vault balance for {VaultId}: {Error}", vaultId, updateResult.Error);
-                return StatusCode(503, new { 
-                    error = "Vault balance update failed", 
+                return StatusCode(503, new {
+                    error = "Vault balance update failed",
                     message = updateResult.Error,
                     vaultId = vaultId,
                     transferId = transferId
                 });
             }
-            
+
             var remainingBalance = vaultBalance - amount;
-            
+
             // Generate MT103 trace for the transfer
             var mt103Trace = await GenerateEmiratesNBDEURTransferMT103(transferId, amount);
-            
+
             var destination = !string.IsNullOrEmpty(request.TargetAccount) ? request.TargetAccount : "VMC Trading Limited";
-            
-            await _auditLogService.LogAsync("EMIRATES_VAULT_TRANSFER", 
-                $"{amount} {currency} transferred from Emirates NBD vault to {destination} by {userId}", 
+
+            await _auditLogService.LogAsync("EMIRATES_VAULT_TRANSFER",
+                $"{amount} {currency} transferred from Emirates NBD vault to {destination} by {userId}",
                 userId);
 
-            _logger.LogInformation("Emirates vault transfer completed. TransferId: {TransferId}, Amount: {Amount} {Currency}, RemainingBalance: {RemainingBalance}", 
+            _logger.LogInformation("Emirates vault transfer completed. TransferId: {TransferId}, Amount: {Amount} {Currency}, RemainingBalance: {RemainingBalance}",
                 transferId, amount, currency, remainingBalance);
 
             return Ok(new
@@ -4556,19 +4556,19 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var userId = User.Identity?.Name ?? "unknown";
             var ledgerId = "FNB-LEDGER-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
             var vaultBalance = 25_000_000_000m; // 25B ZAR FNB sovereign vault
-            
+
             if (request.RequiredSigners == null || request.RequiredSigners.Length < 2)
             {
                 return BadRequest(new { error = "FNB vault operations require minimum 2 authorized signers" });
             }
-            
+
             var mt103Trace = await GenerateFNBMT103(ledgerId, request.Amount ?? 0, request.KoreID);
             var transactionSlip = await GenerateFNBTransactionSlip(ledgerId, request.Amount ?? 0, request.BeneficiaryName ?? "FNB Operations");
             var paymentTrace = await GenerateFNBPaymentTrace(ledgerId, request.Amount ?? 0);
             var fullLedger = await GenerateFNBFullLedger(ledgerId, request.Amount ?? 0, userId, vaultBalance, request.RequiredSigners);
-            
-            await _auditLogService.LogAsync("FNB_LEDGER_GENERATION", 
-                $"FNB vault ledger generated with multi-sig validation by {userId}", 
+
+            await _auditLogService.LogAsync("FNB_LEDGER_GENERATION",
+                $"FNB vault ledger generated with multi-sig validation by {userId}",
                 userId);
 
             return Ok(new
@@ -4618,11 +4618,11 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var amount = 100_000_000m;
             var targetAccount = "051 538 4894 903";
             var targetIBAN = "AE37 0260 0005 1538 4894 903";
-            
+
             var mt103Trace = await GenerateEmiratesNBDEURTransferMT103(transactionId, amount);
 
-            await _auditLogService.LogAsync("NBD_PAYMENT_TRACE", 
-                $"NBD payment trace generated for transaction {transactionId} - 100M EUR to VMC Trading Limited", 
+            await _auditLogService.LogAsync("NBD_PAYMENT_TRACE",
+                $"NBD payment trace generated for transaction {transactionId} - 100M EUR to VMC Trading Limited",
                 User.Identity?.Name ?? "unknown");
 
             return Ok(new
@@ -4696,7 +4696,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateCapitecFullLedger(string ledgerId, decimal amount, string userId, decimal vaultBalance)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -4712,7 +4712,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             bankCode = "470010",
             branchCode = "250655"
         });
-        
+
         if (amount > 0)
         {
             ledgerEntries.Add(new
@@ -4728,7 +4728,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 reference = ledgerId,
                 userId = userId
             });
-            
+
             ledgerEntries.Add(new
             {
                 entryId = Guid.Empty,
@@ -4743,7 +4743,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 bankCode = "470010"
             });
         }
-        
+
         return new
         {
             ledgerSummary = new
@@ -4781,7 +4781,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
     private async Task<object> GenerateFNBFullLedger(string ledgerId, decimal amount, string userId, decimal vaultBalance, string[] requiredSigners)
     {
         var ledgerEntries = new List<object>();
-        
+
         ledgerEntries.Add(new
         {
             entryId = Guid.Empty,
@@ -4798,7 +4798,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             authorizedSigners = requiredSigners,
             swiftCode = "FIRNZAJJ"
         });
-        
+
         if (amount > 0)
         {
             ledgerEntries.Add(new
@@ -4815,7 +4815,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 userId = userId,
                 multiSigValidated = true
             });
-            
+
             ledgerEntries.Add(new
             {
                 entryId = Guid.Empty,
@@ -4830,7 +4830,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 multiSigApproved = true
             });
         }
-        
+
         return new
         {
             ledgerSummary = new
@@ -4885,7 +4885,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var wiseRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "wise@korenet.vip",
@@ -4893,7 +4893,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Wise Belgium VIP Callable Vault - 5B USD",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var wiseVault = await _callableVaultService.CreateCallableVaultAsync(wiseRequest);
             var managementUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(wiseVault.Id.ToString(), wiseRequest.VipEmail);
 
@@ -4919,8 +4919,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "Wise Belgium VIP callable vault created successfully with 5B USD and automatic bond issuance"
             };
 
-            await _auditLogService.LogAsync("WISE_VIP_VAULT_CREATED", 
-                $"Wise Belgium VIP callable vault {wiseVault.Id} created with 5B USD for {wiseRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("WISE_VIP_VAULT_CREATED",
+                $"Wise Belgium VIP callable vault {wiseVault.Id} created with 5B USD for {wiseRequest.VipEmail} by {userId}",
                 userId);
 
             return Ok(response);
@@ -4946,7 +4946,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            
+
             var nedbankRequest = new VIPVaultCreationRequest
             {
                 VipEmail = "themba@korenet.vip",
@@ -4954,7 +4954,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 VaultName = "Themba Vault",
                 AuthorizedSigners = new List<string> { "bryan@korenet.vip", "general.benjii@korenet.vip", "lara@korenet.vip", "luke@korenet.vip" }
             };
-            
+
             var nedbankVault = await _callableVaultService.CreateCallableVaultAsync(nedbankRequest);
             var managementUrl = await _callableVaultService.GenerateVaultManagementUrlAsync(nedbankVault.Id.ToString(), nedbankRequest.VipEmail);
 
@@ -4980,8 +4980,8 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "Themba Vault (Nedbank) VIP callable vault created successfully with 5B ZAR and automatic bond issuance"
             };
 
-            await _auditLogService.LogAsync("NEDBANK_VIP_VAULT_CREATED", 
-                $"Nedbank VIP callable vault 'Themba Vault' {nedbankVault.Id} created with 5B ZAR for {nedbankRequest.VipEmail} by {userId}", 
+            await _auditLogService.LogAsync("NEDBANK_VIP_VAULT_CREATED",
+                $"Nedbank VIP callable vault 'Themba Vault' {nedbankVault.Id} created with 5B ZAR for {nedbankRequest.VipEmail} by {userId}",
                 userId);
 
             return Ok(response);
@@ -5009,17 +5009,17 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         {
             var userId = User.Identity?.Name ?? "unknown";
             var transferId = $"STRAIGHT_hamilton_vault_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-            
+
             var amount = 150000000m; // 150M EUR
             var accountNumber = "8033128801";
             var beneficiaryName = "DENZIL THOMAS";
             var swiftCode = "NIBTKNNE";
             var bankName = "HAMILTON RESERVE SOVEREIGN OFFICE";
-            
+
             _logger.LogInformation($"Processing Hamilton EUR payment: {amount} EUR to {beneficiaryName}");
-            
+
             var mt103Message = GenerateHamiltonMT103Message(transferId, amount, accountNumber, beneficiaryName, swiftCode);
-            
+
             var response = new
             {
                 success = true,
@@ -5039,7 +5039,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "Hamilton Reserve straight bank transfer completed with acknowledgment request",
                 executedAt = DateTime.UtcNow
             };
-            
+
             _logger.LogInformation($"Hamilton EUR payment completed: {transferId}");
             return Ok(response);
         }
@@ -5082,19 +5082,19 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 250000m; // $250,000 USD
             var accountNumber = "138135116634";
             var beneficiaryName = "Bank of America Account Holder";
             var swiftCode = "BOFAUS3N";
             var abaRouting = "026009593";
-            
+
             _logger.LogInformation($"Processing Bank of America USD payment: {amount} USD to {beneficiaryName}");
-            
+
             var mt103Message = GenerateBankOfAmericaMT103Message(transferId, amount, accountNumber, beneficiaryName, swiftCode, abaRouting);
-            
-            await _auditLogService.LogAsync("FORCED_BANK_OF_AMERICA_USD_PAYMENT", 
-                $"FORCED urgent USD payment of ${amount:N0} to Bank of America account {accountNumber} executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_BANK_OF_AMERICA_USD_PAYMENT",
+                $"FORCED urgent USD payment of ${amount:N0} to Bank of America account {accountNumber} executed by {userId}",
                 userId);
 
             var response = new
@@ -5116,7 +5116,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "FORCED urgent USD payment to Bank of America completed",
                 executedAt = DateTime.UtcNow
             };
-            
+
             _logger.LogInformation($"Bank of America USD payment completed: {transferId}");
             return Ok(response);
         }
@@ -5159,18 +5159,18 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 100000m; // £100,000 GBP
             var accountNumber = "02852723";
             var sortCode = "231486";
             var beneficiaryName = "Muhammad Bilal";
-            
+
             _logger.LogInformation($"Processing Barclays GBP payment: {amount} GBP to {beneficiaryName}");
-            
+
             var mt103Message = GenerateBarclaysMT103Message(transferId, amount, accountNumber, beneficiaryName, sortCode);
-            
-            await _auditLogService.LogAsync("FORCED_BARCLAYS_GBP_PAYMENT", 
-                $"FORCED urgent GBP payment of £{amount:N0} to Barclays account {accountNumber} for {beneficiaryName} executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_BARCLAYS_GBP_PAYMENT",
+                $"FORCED urgent GBP payment of £{amount:N0} to Barclays account {accountNumber} for {beneficiaryName} executed by {userId}",
                 userId);
 
             var response = new
@@ -5191,7 +5191,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "FORCED urgent GBP payment to Barclays completed",
                 executedAt = DateTime.UtcNow
             };
-            
+
             _logger.LogInformation($"Barclays GBP payment completed: {transferId}");
             return Ok(response);
         }
@@ -5234,17 +5234,17 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = request.Amount > 0 ? request.Amount : 6546356.99m;
             var accountNumber = request.TargetAccount ?? "63012810487";
             var beneficiaryName = "Williams Hunt";
-            
+
             _logger.LogInformation($"Processing FNB ZAR payment: {amount} ZAR to {beneficiaryName}");
-            
+
             var mt103Message = GenerateFNBZARMT103Message(transferId, amount, accountNumber, beneficiaryName);
-            
-            await _auditLogService.LogAsync("FORCED_FNB_ZAR_PAYMENT", 
-                $"FORCED urgent ZAR payment of R{amount:N2} to FNB account {accountNumber} for {beneficiaryName} executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_FNB_ZAR_PAYMENT",
+                $"FORCED urgent ZAR payment of R{amount:N2} to FNB account {accountNumber} for {beneficiaryName} executed by {userId}",
                 userId);
 
             var response = new
@@ -5265,7 +5265,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "FORCED urgent ZAR payment to FNB completed",
                 executedAt = DateTime.UtcNow
             };
-            
+
             _logger.LogInformation($"FNB ZAR payment completed: {transferId}");
             return Ok(response);
         }
@@ -5308,18 +5308,18 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 777777.77m; // €777,777.77 EUR
             var iban = "BE14 9670 5665 0083";
             var beneficiaryName = "Luke Ly";
             var swiftCode = "TRWIBEB1XXX";
-            
+
             _logger.LogInformation($"Processing Wise EUR payment: {amount} EUR to {beneficiaryName}");
-            
+
             var mt103Message = GenerateWiseEURMT103Message(transferId, amount, iban, beneficiaryName, swiftCode);
-            
-            await _auditLogService.LogAsync("FORCED_WISE_EUR_PAYMENT", 
-                $"FORCED urgent EUR payment of €{amount:N2} to Wise IBAN {iban} for {beneficiaryName} executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_WISE_EUR_PAYMENT",
+                $"FORCED urgent EUR payment of €{amount:N2} to Wise IBAN {iban} for {beneficiaryName} executed by {userId}",
                 userId);
 
             var response = new
@@ -5341,7 +5341,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "FORCED urgent EUR payment to Luke Ly via Wise completed",
                 executedAt = DateTime.UtcNow
             };
-            
+
             _logger.LogInformation($"Wise EUR payment completed: {transferId}");
             return Ok(response);
         }
@@ -5384,13 +5384,13 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             _logger.LogInformation("Generating Themba vault ledger for bank verification");
-            
+
             var ledger = await _callableVaultService.GenerateVaultLedgerAsync(5000000000m, "Themba Vault Bank Verification Ledger");
-            
-            await _auditLogService.LogAsync("THEMBA_VAULT_LEDGER_GENERATED", 
-                $"Themba vault ledger generated for bank verification by {userId}", 
+
+            await _auditLogService.LogAsync("THEMBA_VAULT_LEDGER_GENERATED",
+                $"Themba vault ledger generated for bank verification by {userId}",
                 userId);
 
             var response = new
@@ -5409,7 +5409,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 message = "Themba vault ledger generated for bank verification",
                 generatedAt = DateTime.UtcNow
             };
-            
+
             _logger.LogInformation($"Themba vault ledger generated: {ledgerId}");
             return Ok(response);
         }
@@ -5436,15 +5436,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
@@ -5462,17 +5462,17 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 110000m; // 110,000 ZAR
             var accountNumber = "2318292198";
             var beneficiaryName = "Mfundo Nela";
-            
+
             _logger.LogInformation($"Processing Capitec payment to Mfundo Nela: {amount} ZAR");
-            
+
             var mt103Message = await GenerateCapitecZARTransferMT103(transferId, amount, accountNumber);
-            
-            await _auditLogService.LogAsync("FORCED_CAPITEC_MFUNDO_PAYMENT", 
-                $"FORCED urgent ZAR payment of R{amount:N0} to Capitec account {accountNumber} for {beneficiaryName} executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_CAPITEC_MFUNDO_PAYMENT",
+                $"FORCED urgent ZAR payment of R{amount:N0} to Capitec account {accountNumber} for {beneficiaryName} executed by {userId}",
                 userId);
 
             var response = new
@@ -5495,7 +5495,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 Field52 = field52Value,
                 Field50 = field50Value
             };
-            
+
             _logger.LogInformation($"Capitec payment to Mfundo Nela completed: {transferId}");
             return Ok(response);
         }
@@ -5522,15 +5522,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
@@ -5548,17 +5548,17 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 50000m; // Default amount for T Mokoena
             var accountNumber = "1561907985";
             var beneficiaryName = "T Mokoena";
-            
+
             _logger.LogInformation($"Processing Capitec payment to T Mokoena: {amount} ZAR");
-            
+
             var mt103Message = await GenerateCapitecZARTransferMT103(transferId, amount, accountNumber);
-            
-            await _auditLogService.LogAsync("FORCED_CAPITEC_TMOKOENA_PAYMENT", 
-                $"FORCED urgent ZAR payment of R{amount:N0} to Capitec account {accountNumber} for {beneficiaryName} executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_CAPITEC_TMOKOENA_PAYMENT",
+                $"FORCED urgent ZAR payment of R{amount:N0} to Capitec account {accountNumber} for {beneficiaryName} executed by {userId}",
                 userId);
 
             var response = new
@@ -5581,7 +5581,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 Field52 = field52Value,
                 Field50 = field50Value
             };
-            
+
             _logger.LogInformation($"Capitec payment to T Mokoena completed: {transferId}");
             return Ok(response);
         }
@@ -5608,15 +5608,15 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
@@ -5634,18 +5634,18 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
             var transactionId = $"TXN-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            
+
             var amount = 500000m; // Default amount for Lukhalomso Investments
             var accountNumber = "1317356128";
             var beneficiaryName = "Lukhalomso Investments (PTY) Ltd";
             var branchCode = "198765";
-            
+
             _logger.LogInformation($"Processing Nedbank payment to Lukhalomso Investments: {amount} ZAR");
-            
+
             var mt103Message = await GenerateNedbankZARTransferMT103(transferId, amount, accountNumber, beneficiaryName);
-            
-            await _auditLogService.LogAsync("FORCED_NEDBANK_LUKHALOMSO_PAYMENT", 
-                $"FORCED urgent ZAR payment of R{amount:N0} to Nedbank account {accountNumber} for {beneficiaryName} executed by {userId}", 
+
+            await _auditLogService.LogAsync("FORCED_NEDBANK_LUKHALOMSO_PAYMENT",
+                $"FORCED urgent ZAR payment of R{amount:N0} to Nedbank account {accountNumber} for {beneficiaryName} executed by {userId}",
                 userId);
 
             var response = new
@@ -5669,7 +5669,7 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 Field52 = field52Value,
                 Field50 = field50Value
             };
-            
+
             _logger.LogInformation($"Nedbank payment to Lukhalomso Investments completed: {transferId}");
             return Ok(response);
         }

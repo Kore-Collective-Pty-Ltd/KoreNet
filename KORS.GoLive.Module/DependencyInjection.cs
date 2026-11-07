@@ -1,6 +1,5 @@
 using Common.Fabric.Services.Sentinel;
 using CoreBanking.Connectors.Module;
-using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module.Services;
 using MessagingRail.Adapters.Module;
 using Microsoft.Extensions.Configuration;
@@ -86,7 +85,6 @@ public static class DependencyInjection
         services.AddScoped<IGoLiveServiceBusIntegrationService, GoLiveServiceBusIntegrationService>();
         services.AddScoped<IGoLiveGraphApiIntegrationService, GoLiveGraphApiIntegrationService>();
         services.AddScoped<IGoLiveCrossValidationService, GoLiveCrossValidationService>();
-        services.AddSingleton<IGoLiveExecutionRegistry, GoLiveExecutionRegistry>();
 
         // Global BIC bank deployment + entity merge + orchestration
         services.AddHttpClient<GlobalBankDeploymentService>()
@@ -108,10 +106,6 @@ public static class DependencyInjection
         services.AddHttpClient<KORSUetrSearchService>()
             .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<KoreNet.Messaging.Abstractions.IKORSUetrSearchService>(sp => sp.GetRequiredService<KORSUetrSearchService>());
-
-        // KoreOrchestrator UETR Search — remote client so the optional
-        // IKoreOrchestratorUetrSearchService cross-search dependency resolves standalone.
-        services.AddKoreOrchestratorUetrSearchClient(configuration);
 
         return services;
     }

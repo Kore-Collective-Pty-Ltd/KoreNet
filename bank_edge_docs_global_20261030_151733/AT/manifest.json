@@ -1,0 +1,84 @@
+{
+  "country": "AT",
+  "total_in_index": 251,
+  "generated": 15,
+  "banks": {
+    "BKCHATWW": {
+      "bank_name": "Bank Of China (Central And Eastern Europe) Limited Vienna Branch",
+      "swift": "BKCHATWW",
+      "accounts": 3
+    },
+    "WUIBATWW": {
+      "bank_name": "Western Union International Bank Gmbh",
+      "swift": "WUIBATWW",
+      "accounts": 3
+    },
+    "GEINATW1": {
+      "bank_name": "3 Banken- Generali Investment- Gesellschaft M.B.H.",
+      "swift": "GEINATW1",
+      "accounts": 3
+    },
+    "WOHAAT21": {
+      "bank_name": "3-Banken Wohnbaubank Ag",
+      "swift": "WOHAAT21",
+      "accounts": 3
+    },
+    "FACGAT21": {
+      "bank_name": "A.B.S. Factoring Ag",
+      "swift": "FACGAT21",
+      "accounts": 3
+    },
+    "THLGATWW": {
+      "bank_name": "A1 Towers Holding Gmbh",
+      "swift": "THLGATWW",
+      "accounts": 3
+    },
+    "JMIGATW1": {
+      "bank_name": "Aab Investment Gmbh",
+      "swift": "JMIGATW1",
+      "accounts": 3
+    },
+    "ABADATW1": {
+      "bank_name": "Abbag - Abbaumanagementgesellschaft Des Bundes",
+      "swift": "ABADATW1",
+      "accounts": 3
+    },
+    "HSEEAT2K": {
+      "bank_name": "Addiko Bank Ag",
+      "swift": "HSEEAT2K",
+      "accounts": 3
+    },
+    "AGRXATWW": {
+      "bank_name": "Agrana Beteiligungs Aktiengesellschaft",
+      "swift": "AGRXATWW",
+      "accounts": 3
+    },
+    "AATAATW1": {
+      "bank_name": "Airplus Air Travel Card Vertriebsgesellschaft M.B.H.",
+      "swift": "AATAATW1",
+      "accounts": 3
+    },
+    "ALDIAT22": {
+      "bank_name": "Aldi Sued Cash Management Gmbh",
+      "swift": "ALDIAT22",
+      "accounts": 3
+    },
+    "ALIKATW2": {
+      "bank_name": "Allianz Invest Kapitalanlagegesellschaft Mbh",
+      "swift": "ALIKATW2",
+      "accounts": 3
+    },
+    "ALPEAT22": {
+      "bank_name": "Alpen Privatbank Ag",
+      "swift": "ALPEAT22",
+      "accounts": 3
+    },
+    "ALGAAT21": {
+      "bank_name": "Alpenlandische Garantie- Gesellschaft M.B.H.",
+      "swift": "ALGAAT21",
+      "accounts": 3
+    }
+  },
+  "zip": "AT_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 135
+}

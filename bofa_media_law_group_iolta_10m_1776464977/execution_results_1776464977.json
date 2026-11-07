@@ -1,0 +1,482 @@
+{
+  "session_id": "1776464977",
+  "timestamp": "2026-04-17T22:29:37.788554+00:00",
+  "transfer_details": {
+    "amount": 10000000.0,
+    "currency": "USD",
+    "trn": "WIRE-20260417-5CBA",
+    "uetr": "C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67",
+    "kore_id": "KORE-TXN-52AE3A96-0687",
+    "confirmation_number": "OWD20260417222937E0B950",
+    "transfer_type": "TREASURY_TRANSFER_INTERNAL"
+  },
+  "source": {
+    "name": "Bank of America Treasury Account - Kore Collective Pty Ltd",
+    "vault_id": "BOFA-KORECOLLECTIVE-TREASURY-001",
+    "vault_type": "Treasury Corporate Institutional",
+    "bank": "Bank of America, N.A.",
+    "bank_full_name": "Bank of America, N.A. - Treasury Services Division",
+    "swift": "BOFAUS3NXXX",
+    "routing": "026009593",
+    "aba": "026009593",
+    "account": "4881349780280985",
+    "account_display": "CHECKING ....0985",
+    "account_type": "Treasury Corporate Institutional",
+    "address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+    "country": "US",
+    "entity_name": "KORE COLLECTIVE PTY LTD",
+    "entity_registration": "2020/118214/07",
+    "available_balance": 25000000.0,
+    "directors": [
+      "Bryan Wayne Maiden",
+      "Francis Hendrika van Heerden"
+    ],
+    "custodians": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ],
+    "nostro_account": "BOFA-NOSTRO-USD-001"
+  },
+  "beneficiary": {
+    "name": "MEDIA LAW GROUP IOLTA",
+    "account": "334072819650",
+    "bank": "Bank of America, N.A.",
+    "bank_short": "Bank of America",
+    "swift": "BOFAUS3NXXX",
+    "routing": "026009593",
+    "aba": "026009593",
+    "account_type": "IOLTA Trust Account",
+    "address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+    "country": "US",
+    "full_address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+    "settlement_type": "omnifinal-mx t+0",
+    "transfer_type": "INTERNAL_TREASURY"
+  },
+  "release_codes": {
+    "certificateHash": "a2184c9dcd3bce57610353f8a06db34f",
+    "settlementTransactionId": "KESF-20260417-bad0fbe6101d",
+    "releaseId": "REL-20260417222937-ED09BD6B",
+    "complianceCertificateNumber": "CC-20260417-83e4531a6492",
+    "primaryPID": "PID-P-0A799D24AB6C",
+    "secondaryPID": "PID-S-023809D07C86",
+    "verificationHash": "d846d6327b2e2fc59a194dd4d848225cb4a92893cd30230c48174b47bc9e6b80",
+    "escrowContractAddress": "0xdc0ae77b13ae4c2abd48fb22e144ddb5",
+    "blockchainAnchorHash": "1066ca6b51462407549e2cd8f60f5b72bcc31aac5897f41118ee369d59474609",
+    "swiftConfirmationNumber": "OWD20260417222937E0B950",
+    "treasuryAuthCode": "BOFA-AUTH-7F6E1D5A",
+    "gpiTrackerId": "GPI-C96DB83BE6A4464D",
+    "nostroReconciliationId": "NOSTRO-20260417222937-55369B70",
+    "releaseAnchorHash": "a8174dbec286d4c9831c4d76896136c4850373f552e81317c77af82ce5b9072f",
+    "mxMessageId": "MX-DCD845D0634C",
+    "commonAccountMergeId": "MERGE-59C494F3"
+  },
+  "steps": {
+    "ssi": {
+      "ssi_id": "SSI-20260417-C65E47D5",
+      "source_ssi": {
+        "bank_name": "Bank of America, N.A.",
+        "swift_code": "BOFAUS3NXXX",
+        "account_number": "4881349780280985",
+        "aba_routing": "026009593",
+        "account_holder": "KORE COLLECTIVE PTY LTD",
+        "account_type": "Treasury Corporate Institutional",
+        "currency": "USD",
+        "nostro_account": "BOFA-NOSTRO-USD-001"
+      },
+      "beneficiary_ssi": {
+        "bank_name": "Bank of America, N.A.",
+        "swift_code": "BOFAUS3NXXX",
+        "account_number": "334072819650",
+        "routing_number": "026009593",
+        "account_holder": "MEDIA LAW GROUP IOLTA",
+        "account_type": "IOLTA Trust Account",
+        "country": "US",
+        "currency": "USD"
+      },
+      "settlement_method": "INTERNAL_BOOK_TRANSFER",
+      "settlement_type": "T+0 (omnifinal-mx)",
+      "domestic_transfer": true,
+      "requested_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "validation": {
+      "kyc_clearance": "APPROVED",
+      "aml_screening": "PASSED",
+      "sanctions_check": "CLEARED",
+      "source_of_funds": "VERIFIED - Bank of America Treasury Account - Kore Collective Pty Ltd",
+      "treasury_balance": "CONFIRMED - $25,000,000.00",
+      "authorization": "AUTO-APPROVED - Treasury Operation",
+      "beneficiary_verification": "VERIFIED - MEDIA LAW GROUP IOLTA",
+      "account_validation": "CONFIRMED - IOLTA TRUST ACCOUNT",
+      "domestic_transfer_check": "APPROVED - Internal BofA Transfer",
+      "compliance_level": "ENHANCED_DOMESTIC",
+      "risk_classification": "INTERNATIONAL",
+      "iolta_compliance": "VERIFIED - Trust Account Rules Compliant",
+      "validation_timestamp": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "escrow": {
+      "escrow_id": "ESC-20260417-08C6656B",
+      "contract_address": "0xdc0ae77b13ae4c2abd48fb22e144ddb5",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "source_vault": "BOFA-KORECOLLECTIVE-TREASURY-001",
+      "beneficiary": "MEDIA LAW GROUP IOLTA",
+      "beneficiary_account": "334072819650",
+      "beneficiary_bank": "Bank of America, N.A.",
+      "settlement_type": "T+0",
+      "escrow_status": "FUNDS_LOCKED",
+      "release_conditions": [
+        "INTERNAL_BOOK_TRANSFER_CONFIRMED",
+        "COMPLIANCE_CLEARANCE",
+        "IOLTA_TRUST_VERIFICATION"
+      ],
+      "created_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "reservation": {
+      "reservation_id": "RES-20260417222937-5A0FA392",
+      "source_vault": "BOFA-KORECOLLECTIVE-TREASURY-001",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "available_before": 25000000.0,
+      "reserved_amount": 10000000.0,
+      "available_after": 15000000.0,
+      "reservation_status": "CONFIRMED",
+      "reserved_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "swift_instruction": {
+      "message_type": "MT103",
+      "trn": "WIRE-20260417-5CBA",
+      "uetr": "C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67",
+      "kore_id": "KORE-TXN-52AE3A96-0687",
+      "sender_bic": "BOFAUS3NXXX",
+      "receiver_bic": "BOFAUS3NXXX",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "value_date": "20260417",
+      "ordering_customer": {
+        "name": "KORE COLLECTIVE PTY LTD",
+        "account": "4881349780280985",
+        "address": "100 North Tryon Street, Charlotte, NC 28255, United States"
+      },
+      "beneficiary_customer": {
+        "name": "MEDIA LAW GROUP IOLTA",
+        "account": "334072819650",
+        "address": "100 North Tryon Street, Charlotte, NC 28255, United States"
+      },
+      "remittance_info": "TREASURY TRANSFER/KORE-TXN-52AE3A96-0687/OMNIFINAL-MX T+0",
+      "charge_bearer": "OUR",
+      "internal_transfer": true,
+      "composed_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "lick_authentication": {
+      "lick_variants_applied": 18,
+      "uv_variants_applied": 7,
+      "signatures": [
+        {
+          "variant": "any",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "Uy0taTUz3lGwCacTyxg4/iYaIeXSTnn6NM2uwwtZxMg=",
+          "nonce": "9ab9f158cdf7406a830c23dcda405b73",
+          "signer_id": "korenet-any-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "P3xj4oTjPSJIgj9xiMERaP/cq6FALXuGuHrtcMULlD8=",
+          "nonce": "e78baa24687c4ddf80aa364db757d380",
+          "signer_id": "korenet-uv-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "+dI9VSYatF20FqbZ/FnbxardBUAAxjpy4x2Ro69oQd0=",
+          "nonce": "dd4175fc799d4e24aece6251483d793d",
+          "signer_id": "korenet-omni-view-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "cl5I4ZcZQJ8TPxuJKcN0IS6UDBvQc9Z674Txtdy0PZw=",
+          "nonce": "6619ee261ea64b8f9f7e5d9eb4bb96f3",
+          "signer_id": "korenet-omega-celestial-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-prime-infinity+++",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "Ssy7XFhGIxW14vlLoVVkrkIjoB7L21vfR3oy2J8d5Ow=",
+          "nonce": "77bfe50cfd364420bfb0e91faea2ec84",
+          "signer_id": "korenet-omega-ultra-prime-infinity+++-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial-sovereign-quantum",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "Y2ErbSMaC+h00S4v2yVz8kkFliXeFbqIkXZpe2ekEjE=",
+          "nonce": "f3e7c676dfde4875b1ce66a8062293fd",
+          "signer_id": "korenet-omega-celestial-sovereign-quantum-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "primeval-grandmaster",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "7v+hY1SYU8eZFXF1yA/raDREz5G5e7VF5YEt6XV3adE=",
+          "nonce": "374c500164c2446282bdb8b9e10293ce",
+          "signer_id": "korenet-primeval-grandmaster-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "genesis",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "p1NwI91Lmr5e9bYOX7jRWJ/I9P32F885nw7yT5wC1M4=",
+          "nonce": "96f5a6c41f2c4bf7acc1c28bb9345a89",
+          "signer_id": "korenet-genesis-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "celestial-sovereign-quantum",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "oHYbOCzgqvtLvEsYUoAw2+8kK9rLJSnO2wBCioqDbUs=",
+          "nonce": "ad802e37b56a48d69b88e3ffe294b174",
+          "signer_id": "korenet-celestial-sovereign-quantum-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "totality-imax-global-audit-korenation-koreiso",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "7XPyEDZ1LXTiTftFGcZuwgQWX4896iSLxTSU+a26ZN4=",
+          "nonce": "c913c870385c4af591573075cfbcff40",
+          "signer_id": "korenet-totality-imax-global-audit-korenation-koreiso-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "sovereign",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "ig6TODF88ki4SHwZmpWNNJ+wrFfO+We14AMdX+61Dhk=",
+          "nonce": "7f1e7d4610254dc49544efd0c59a28e3",
+          "signer_id": "korenet-sovereign-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-sovereign-universal",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "cW3Q2h3J6J84WS99b/9GaO7PA9O3HFs0APOnFl7A3UM=",
+          "nonce": "d721fb3cfdeb41f8b04625ec37fca947",
+          "signer_id": "korenet-omega-ultra-sovereign-universal-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "transcendental",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "LQJbvoADNAqIvAMxW0G0F1P1fiP/QMtG82+e+xiQijo=",
+          "nonce": "30a0318b0e8f4e73a0eb2a5f23672c31",
+          "signer_id": "korenet-transcendental-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "passport",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "+MkQjj6V7Z6yVW6kg5bQblJOTdEEeQcbb6gCo0xwEko=",
+          "nonce": "cd0a635af249484cb089d4b5fe9f1ce1",
+          "signer_id": "korenet-passport-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "symbolic",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "4wa8dmtOTORRPkIL4u+Tc4PfX+eECpnSiHwSHPUOU4E=",
+          "nonce": "7a377a44cf9343c389521627c7782fd1",
+          "signer_id": "korenet-symbolic-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "world",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "stfR7tPRJLfY8Zdmo+lc4Qq/uyn3Z6XDA5AC4FXTZsM=",
+          "nonce": "be3d088d7a36459fba1ff323c5209d3d",
+          "signer_id": "korenet-world-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "expert",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "1JunApps5fZGpZ//DnQ2+FPgTdURAXkNDsFNCl30Ss0=",
+          "nonce": "9c8c37dddc5c490394a42f2f42e4e5fb",
+          "signer_id": "korenet-expert-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        },
+        {
+          "variant": "military",
+          "classic": "56c6005206f7869daebe6aa9ffa5257ade7ce0e834b85e2caccb9d2a252ef592",
+          "universal": "MaUkLqSECwupLcMbuk7VeZHubkBqs/N2KDNG5xo/OlM=",
+          "nonce": "f04c41293410425b8e0766c77ceb7fc4",
+          "signer_id": "korenet-military-treasury-transfer",
+          "timestamp": 1776464977800,
+          "validated": true
+        }
+      ],
+      "all_variants_validated": true,
+      "authentication_timestamp": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "dispatch": {
+      "dispatch_id": "DISP-20260417222937-32541CE1",
+      "message_type": "MT103",
+      "trn": "WIRE-20260417-5CBA",
+      "uetr": "C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67",
+      "sender_bic": "BOFAUS3NXXX",
+      "receiver_bic": "BOFAUS3NXXX",
+      "amount": 10000000.0,
+      "currency": "USD",
+      "dispatch_status": "SENT",
+      "internal_book_transfer": true,
+      "swift_network_status": "INTERNAL_ROUTING_COMPLETED",
+      "dispatched_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "confirmation": {
+      "confirmation_number": "OWD20260417222937E0B950",
+      "uetr": "C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67",
+      "trn": "WIRE-20260417-5CBA",
+      "swift_ack_status": "ACK_RECEIVED",
+      "beneficiary_bank_status": "CREDITED",
+      "internal_credit_time": "2026-04-17T22:29:37.788554+00:00",
+      "monitoring_status": "COMPLETED",
+      "confirmed_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "orchestrator": {
+      "workflow_id": "ORCH-20260417222937-05CB71EB",
+      "orchestrator_version": "v3.0",
+      "phases_completed": [
+        "INITIATION",
+        "VALIDATION",
+        "ESCROW_LOCK",
+        "SWIFT_DISPATCH",
+        "CONFIRMATION_MONITORING",
+        "LEDGER_POSTING"
+      ],
+      "kore_router_status": "ROUTED",
+      "escrow_status": "FUNDS_RELEASED",
+      "ull_broadcast_status": "COMPLETED",
+      "master_vault_sync": "SYNCHRONIZED",
+      "workflow_status": "COMPLETED",
+      "completed_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-20260417222937-CA5DBB07",
+      "targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "CBDC-INTEGRATIONS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator"
+      ],
+      "targets_reached": 16,
+      "apo_status": "SPENDABLE",
+      "ledger_state": "SETTLED",
+      "broadcast_status": "COMPLETED",
+      "broadcasted_at": "2026-04-17T22:29:37.788554+00:00"
+    },
+    "post_transfer_completion": {
+      "completion_id": "COMP-20260417222937-B7BE22E6",
+      "settlement_type": "T+0",
+      "settlement_status": "OMNIFINAL-MX",
+      "release_anchor": {
+        "anchor_id": "ANCHOR-20260417-B5432550",
+        "anchor_hash": "a8174dbec286d4c9831c4d76896136c4850373f552e81317c77af82ce5b9072f",
+        "blockchain_network": "KoreChain",
+        "block_number": 1776464977,
+        "anchor_status": "CONFIRMED",
+        "anchored_at": "2026-04-17T22:29:37.788554+00:00"
+      },
+      "fund_release": {
+        "release_id": "REL-20260417222937-ED09BD6B",
+        "vault_id": "BOFA-KORECOLLECTIVE-TREASURY-001",
+        "amount_released": 10000000.0,
+        "currency": "USD",
+        "release_status": "COMPLETED"
+      },
+      "vault_pairing_dissolution": {
+        "dissolution_id": "DISS-086BF1C8",
+        "pairings_dissolved": 1,
+        "preserved_accounts": [],
+        "dissolution_status": "COMPLETED"
+      },
+      "master_vault_sync": {
+        "sync_id": "SYNC-7AF533C8",
+        "master_vault": "MasterVault-BOFA-001",
+        "sync_status": "SYNCHRONIZED",
+        "sync_timestamp": "2026-04-17T22:29:37.788554+00:00"
+      },
+      "ull_final_broadcast": {
+        "broadcast_id": "ULL-FINAL-4DDF7147",
+        "targets": [
+          "ULL-GLOBAL-NETWORK",
+          "VALIDATOR-NETWORK",
+          "COMPLIANCE-MONITORING",
+          "REGULATORY-AUTHORITIES",
+          "BANKING-PARTNERS",
+          "CBDC-INTEGRATIONS",
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC",
+          "MasterVault",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator"
+        ],
+        "apo_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "final_state": "SPENDABLE",
+        "broadcast_status": "COMPLETED"
+      },
+      "pairing_reinstatement": {
+        "reinstatement_id": "REINST-2F4925FB",
+        "pairings_reinstated": 1,
+        "reinstatement_status": "COMPLETED"
+      },
+      "completion_status": "COMPLETED",
+      "completed_at": "2026-04-17T22:29:37.788554+00:00"
+    }
+  },
+  "mt103": "{1:F01BOFAUS3NAXXX0000000000}\n{2:O1032229260417BOFAUS3NXXXX00000000000000000000N}\n{3:{108:C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67}}\n{4:\n:20:WIRE-20260417-5CBA\n:23B:CRED\n:32A:260625USD10,000,000.00\n:33B:USD10,000,000.00\n:50K:/4881349780280985\nKORE COLLECTIVE PTY LTD\n100 North Tryon Street, Charlotte, NC 28255, United States\n:52A:BOFAUS3NXXX\n:53A:/NOSTRO\nBOFAUS3NXXX\n:57A:BOFAUS3NXXX\n:59:/334072819650\nMEDIA LAW GROUP IOLTA\n100 North Tryon Street, Charlotte, NC 28255, United States\n:70:/RFB/TREASURY TRANSFER\n/KORE-TXN-52AE3A96-0687\n/OMNIFINAL-MX T+0\n:71A:OUR\n:72:/ACC/KORE-TXN-52AE3A96-0687\n/ACK/REQUEST ACKNOWLEDGMENT\n:86:/KORE/WIRE-20260417-5CBA/VAL/260625/CHGS/OUR/RMT//RFB/TREASURY TRANSFER\n-}",
+  "mt199": "{1:F01BOFAUS3NAXXX0000000000}\n{2:O1992229260417BOFAUS3NXXXX00000000000000000000N}\n{3:{108:C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67}}\n{4:\n:20:WIRE-20260417-5CBA\n:21:KORE-TXN-52AE3A96-0687\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67\nTRANSFER REFERENCE: WIRE-20260417-5CBA\nKOREID: KORE-TXN-52AE3A96-0687\nAMOUNT: USD 10,000,000.00\nSOURCE: Bank of America, N.A. (BOFAUS3NXXX)\nBENEFICIARY: MEDIA LAW GROUP IOLTA\nACCOUNT: 334072819650\nBANK: Bank of America, N.A. (BOFAUS3NXXX)\nSETTLEMENT: T+0 SAME-DAY VALUE\nINTERNAL BOOK TRANSFER - SAME BANK\nPLEASE CONFIRM RECEIPT AND CREDIT APPLICATION\n/ACK/REQUEST ACKNOWLEDGMENT\n-}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>KORE-TXN-52AE3A96-0687</MsgId>\n      <CreDtTm>2026-04-17T22:29:37.788554+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>WIRE-20260417-5CBA</InstrId>\n        <EndToEndId>KORE-TXN-52AE3A96-0687</EndToEndId>\n        <UETR>C27B64CC92AD4EFE980C2B7BDE0EDCFD5E67</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"USD\">10000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <Dbtr>\n        <Nm>KORE COLLECTIVE PTY LTD</Nm>\n      </Dbtr>\n      <DbtrAcct>\n        <Id><Othr><Id>4881349780280985</Id></Othr></Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId><BICFI>BOFAUS3NXXX</BICFI></FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId><BICFI>BOFAUS3NXXX</BICFI></FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>MEDIA LAW GROUP IOLTA</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id><Othr><Id>334072819650</Id></Othr></Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>KORENET TREASURY TRANSFER - WIRE-20260417-5CBA - KoreID: KORE-TXN-52AE3A96-0687</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "swift_message_paths": {
+    "mt103_path": "/home/ubuntu/repos/KoreNet/bofa_media_law_group_iolta_10m_1776464977/MT103_WIRE-20260417-5CBA_1776464977.fin",
+    "mt199_path": "/home/ubuntu/repos/KoreNet/bofa_media_law_group_iolta_10m_1776464977/MT199_WIRE-20260417-5CBA_1776464977.fin",
+    "pacs008_path": "/home/ubuntu/repos/KoreNet/bofa_media_law_group_iolta_10m_1776464977/PACS008_WIRE-20260417-5CBA_1776464977.xml"
+  },
+  "pay_pack_v777_path": "/home/ubuntu/repos/KoreNet/bofa_media_law_group_iolta_10m_1776464977/PAY_PACK_V777_BOFA_MEDIA_LAW_GROUP_IOLTA_10M_1776464977.pdf"
+}

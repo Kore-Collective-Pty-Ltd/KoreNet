@@ -206,7 +206,7 @@ TREASURY_VAULTS = {
         "vault_id": "tymebank-commercial-treasury",
         "vault_name": "TymeBank Commercial Treasury Vault",
         "bank": "TymeBank Limited",
-        "swift_code": "TYMEZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "vault_type": "COMMERCIAL_TREASURY",
         "jurisdiction": "South Africa",
