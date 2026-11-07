@@ -117,7 +117,8 @@ namespace KoreCard.Module.Services
                 if (loadTransaction.TransactionType != "LOAD")
                     throw new InvalidOperationException($"Transaction {loadId} is not a LOAD transaction");
 
-                if (loadTransaction.TransactionStatus == "APPROVED" && loadTransaction.SettlementStatus == "SETTLED")
+                if (loadTransaction.TransactionStatus == "APPROVED" &&
+                    (loadTransaction.SettlementStatus == "SETTLED" || loadTransaction.SettlementStatus == "INTERNAL_SETTLED"))
                 {
                     return new CardLoadResult
                     {
@@ -138,7 +139,9 @@ namespace KoreCard.Module.Services
                     throw new KeyNotFoundException($"Card {loadTransaction.CardId} not found");
 
                 loadTransaction.TransactionStatus = "APPROVED";
-                loadTransaction.SettlementStatus = "SETTLED";
+                // Vault-to-card loads settle on the internal ledger only; external
+                // settlement requires bank/network evidence and stays PENDING.
+                loadTransaction.SettlementStatus = "INTERNAL_SETTLED";
                 loadTransaction.SettledAt = DateTime.UtcNow;
                 loadTransaction.AuditTrail += $"\nLoad executed and settled at {DateTime.UtcNow}";
 
@@ -167,7 +170,7 @@ namespace KoreCard.Module.Services
                     VaultId = loadTransaction.VaultId,
                     Amount = (decimal)loadTransaction.Amount,
                     Currency = loadTransaction.Currency,
-                    Status = "SETTLED",
+                    Status = "INTERNAL_SETTLED",
                     CreatedAt = loadTransaction.CreatedAt,
                     SettledAt = loadTransaction.SettledAt,
                     NewBalance = (decimal?)cardRecord.Balance
@@ -185,7 +188,8 @@ namespace KoreCard.Module.Services
         {
             var query = _dbContext.CardTransactions
                 .Where(t => t.TransactionType == "LOAD")
-                .Where(t => t.TransactionStatus != "APPROVED" || t.SettlementStatus != "SETTLED");
+                .Where(t => t.TransactionStatus != "APPROVED" ||
+                            (t.SettlementStatus != "SETTLED" && t.SettlementStatus != "INTERNAL_SETTLED"));
 
             if (!string.IsNullOrEmpty(cardId))
                 query = query.Where(t => t.CardId == cardId);

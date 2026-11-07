@@ -88,6 +88,13 @@ namespace Fabric.Data.Services
             return "Unknown";
         }
 
+        private static bool IsTerminalNetworkSettlement(string? status) =>
+            !string.IsNullOrWhiteSpace(status) &&
+            (status.Equals("SETTLED", StringComparison.OrdinalIgnoreCase) ||
+             status.Equals("CAPTURED", StringComparison.OrdinalIgnoreCase) ||
+             status.Equals("COMPLETED", StringComparison.OrdinalIgnoreCase) ||
+             status.Equals("SETTLEMENT_COMPLETED", StringComparison.OrdinalIgnoreCase));
+
         public override async Task<PairCardWithVaultResponse> PairCardWithVault(PairCardWithVaultRequest request, ServerCallContext context)
         {
             try
@@ -384,8 +391,15 @@ namespace Fabric.Data.Services
                             networkStatus = networkResponse.Status;
 
                             transaction.TransactionStatus = "COMPLETED";
-                            transaction.SettlementStatus = "SETTLED";
-                            transaction.SettledAt = DateTime.UtcNow;
+                            // A card-network authorization approves the push-funds
+                            // instruction; it is not settlement. Settled requires a
+                            // terminal settlement status reported by the network.
+                            var networkSettled = IsTerminalNetworkSettlement(networkResponse.Status);
+                            transaction.SettlementStatus = networkSettled ? "SETTLED" : "AUTHORIZED";
+                            if (networkSettled)
+                            {
+                                transaction.SettledAt = DateTime.UtcNow;
+                            }
                             transaction.AuditTrail += $"\n{DateTime.UtcNow:O}: Card network push funds successful - {cardNetwork} {networkResponse.NetworkTransactionId}";
 
                             if (cardRecord != null)
