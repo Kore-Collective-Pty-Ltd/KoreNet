@@ -146,3 +146,92 @@ Three further commits, all `dotnet build` verified at 0 errors.
 - `korenet_infrastructure/migrations/uv_sync_ledger_default_pending.py` must be run against production SQL Server to fix existing default constraints.
 - Active ACK retrieval engine (query banks/network for missing confirmations, retry/escalation) — not yet implemented; the durable store is the foundation it needs.
 - External dependencies unchanged: no SWIFT egress, no bank-core channels, no real bank confirmations for Barclays/Mashreq/Modhumoti.
+
+## REMEDIATION ADDENDUM — 2026-11-07 (Devin session 4)
+
+Two commits, verified by targeted `dotnet build` (0 errors) and the Python
+suite (17/17 pass).
+
+### Commit d3235e271e — fabricated-finality and credential-fallback sweep
+
+- Removed the last embedded production connection-string fallbacks:
+  all 58 `*UetrSearchService.cs` module copies carried
+  `?? "Host=korenetprog.postgres...Username=bryanadmin..."` (or the SQL
+  Server equivalent). Absent configuration now fails closed.
+- `CardOperationsGrpcService.LoadCardWithSettlement`: card loads claimed
+  `SETTLED`/`SettledAt` at record creation before any card-network call,
+  and reported `Success=true` even when the network push failed. Now
+  starts PENDING/INITIATED, SETTLED only on a successful network
+  response, and `Success` reflects the real outcome.
+- `MorrisonHandler.LoadTymeCardAsync` wrote card loads as
+  `SETTLED`/`APPROVED` with AML/sanctions/KYC hardcoded `true` and no
+  provider call — now `INITIATED`/`PENDING` with checks `false`.
+  `MorrisonController` had `[Authorize]` at class level but
+  `[AllowAnonymous]` on the card mutation/data endpoints; those
+  overrides removed (health/test stay public).
+- `ForcedCreditService` recorded internal ULL settlements as `SETTLED`;
+  now `INTERNAL_SETTLED` with `SettledAt=null`.
+- `KipResyncOrchestrator` audit entries claimed `settlementStatus=SETTLED`
+  on an internal node-desk check alone; now `INTERNAL_SETTLED` +
+  `bankEvidenceEstablished=false`.
+- `app.py` Investec/COV202 endpoints served fabricated `SETTLED` EUR
+  29B payment screens, "bank-issued" ZIP documents and PayPack PDFs
+  **anonymously**. All 11 endpoints now require bearer auth; every
+  payload, payment record and generated document is marked
+  `SIMULATED`/`SIMULATED_SETTLED`/`SIMULATED_DEMO_NOT_BANK_EVIDENCE`.
+- `bank_onboarding_compat_router`: the open-banking payment-status
+  endpoint returned unconditional `SETTLED` for any paymentId — now 404
+  `PAYMENT_NOT_FOUND`; payment initiation returns `RECEIVED` +
+  `bankDispatched=false` instead of `ACCEPTED`; treasury linking no
+  longer claims `ACTIVE`/`SPENDABLE`.
+- `uetr_search.py`: the settlement-transaction lookup filtered to
+  settled-ish statuses only, so pending records were invisible to UETR
+  search (duplicate-creation risk); filter removed — the true stored
+  status is returned. Missing `apoState` now defaults `UNKNOWN`, not
+  `POSTED`.
+- `wells_fargo_connector.get_payment_status`: missing provider status
+  defaulted to SETTLED and unknown statuses mapped to SETTLED; both now
+  fail closed to PROCESSING. A failed status poll no longer promotes a
+  cached DISPATCHED payment to SETTLED.
+- `sa_rail_connector`: `RJCT_COMPLETED` (a rejection-family code) was
+  in the settled-status set — moved to failed.
+- `bofa_connector` / `us_gl_journal`: SETTLED now requires a
+  bank-issued posting/confirmation reference from the treasury API;
+  without one the response is ACKNOWLEDGED. Synthetic (non-production)
+  book postings now report DISPATCHED/`SYNTHETICAL_ACCEPTED` instead of
+  SETTLED/ACSC, matching the `international_connector` convention.
+
+### Commit a990e623b4 — build repairs for the FabricDbContext consolidation
+
+The in-flight shared-DbContext refactor left the tree non-compiling.
+Completed it: non-generic `DbContextOptions` ctor on `FabricDbContext`,
+shim contexts pass options through, `new` on intentionally shadowed
+DbSets, missing `Fabric.Data.Data.Models` usings, FX entity renames
+(`FXQuoteEntity`/`FXHedgeEntity`), `KoreIdType` alias, `SqlTransaction`
+cast — plus the last embedded Postgres host/user defaults in
+`KoreNetPostgresExtensions` (both copies) and the PaymentFinality
+design-time factory.
+
+### Verified evidence-gated (no change needed)
+
+- `CitiFedwireConnector.WaitForSettlementAsync` and
+  `TreasuryCryptoPurchaseOrchestrator` SETTLED path: settlement only
+  after bank API polling returns SETTLED/COMPLETED; direct-access
+  fabrication path already removed.
+- `MovementReconciliationWorker` → `TreasuryTransferService.
+  MarkSettledAsync`: only invoked when the WellsFargo/PayShap provider
+  status API reports SETTLED/COMPLETED — provider-originated evidence.
+- UV-pipeline "SETTLED" terminal state is the internal visibility ladder
+  (INVISIBLE→…→SETTLED), distinct from bank settlement finality.
+
+### Still open (unchanged external/ops dependencies)
+
+- Run `uv_sync_ledger_default_pending.py` on production SQL Server.
+- Inject `ConnectionStrings__FabricSqlDb` into the PCF deployment and
+  `AckRetrieval:PcfEvidenceUrl` for the retrieval worker.
+- Authorized cancel of one Modhumoti duplicate leg; real bank
+  confirmations (Barclays BUKBGB22, Mashreq BOMLAEAD, Modhumoti
+  MODHBDDH acct 101-11200000003); SWIFT egress.
+- Infra YAML/docker-compose still embed the production PG host and
+  `bryanadmin` username (password via env). Deployment-config domain —
+  flagged for owner review rather than silently rewritten.
