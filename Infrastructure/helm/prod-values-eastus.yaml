@@ -50,7 +50,7 @@ korerouter:
 smartcontract:
   enabled: true
 
-:
+atomicswap:
   enabled: true
 
 koreledger:
