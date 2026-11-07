@@ -218,8 +218,10 @@ namespace EmiratesIslamicBank.Module.Services
         {
             if (string.IsNullOrEmpty(_webhookSecretKey))
             {
-                _logger.LogWarning("EIB Webhook: Secret key not configured, skipping signature validation");
-                return true; // Allow in development, should be strict in production
+                // Fail closed: an unsigned/unverifiable webhook must never be
+                // treated as bank-originated settlement evidence.
+                _logger.LogError("EIB Webhook: Secret key not configured - rejecting webhook (fail closed)");
+                return false;
             }
 
             try

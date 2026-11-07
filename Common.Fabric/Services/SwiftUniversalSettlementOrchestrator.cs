@@ -1386,7 +1386,10 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var client = _httpClientFactory.CreateClient();
         var ullEndpoint = "https://api.korenet.cloud";
         
-        var payload = new { koreId, settlementId, timestamp = DateTime.UtcNow, status = "SETTLED" };
+        // Broadcast execution state, not finality: settlementResult.Success means
+        // the rail transaction executed and broadcast targets were notified — it is
+        // not bank/network settlement evidence. Finality is asserted elsewhere.
+        var payload = new { koreId, settlementId, timestamp = DateTime.UtcNow, status = "SETTLEMENT_EXECUTED" };
         var response = await client.PostAsJsonAsync($"{ullEndpoint}/api/v1/ull/broadcast", payload, ct);
         
         if (response.IsSuccessStatusCode)

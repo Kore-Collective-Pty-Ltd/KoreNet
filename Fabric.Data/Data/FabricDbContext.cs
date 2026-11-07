@@ -184,6 +184,19 @@ namespace Fabric.Data.Data
         public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
         public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
 
+        // IFICH durable state stores (replaces in-memory ConcurrentDictionary state)
+        public DbSet<IfichStateEntryEntity> IfichStateEntries { get; set; }
+        public DbSet<IfichStateIndexEntity> IfichStateIndexes { get; set; }
+        public DbSet<IfichSequenceEntity> IfichSequences { get; set; }
+
+        // KMA durable stores (addresses, balances, linked accounts, activity, vaults, pulls)
+        public DbSet<KmaAddressEntity> KmaAddresses { get; set; }
+        public DbSet<KmaUserBalanceEntity> KmaUserBalances { get; set; }
+        public DbSet<KmaLinkedAccountEntity> KmaLinkedAccounts { get; set; }
+        public DbSet<KmaRecentActivityEntity> KmaRecentActivities { get; set; }
+        public DbSet<KmaHoldingVaultEntity> KmaHoldingVaults { get; set; }
+        public DbSet<KmaPullAggregateEntity> KmaPullAggregates { get; set; }
+
         // Omega Prompt - Foundational Invariants Layer (FIL) entities (Version 7.7.7)
         // Phase 1: Transcendental Compilation - Make invalid states impossible
         // Phase 2: Inevitability Wiring - Make convergence unavoidable

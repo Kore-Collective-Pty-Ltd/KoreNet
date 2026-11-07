@@ -586,6 +586,13 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Initiating Fedwire transfer for {CorrelationId}", correlationId);
 
+        // Fail closed: this service has no Fedwire gateway client — it generates
+        // IMAD/OMAD values locally. Any downstream SETTLED transition would be a
+        // fabricated claim, so refuse until a real gateway integration exists.
+        _logger.LogError("Fedwire gateway integration not implemented - refusing fabricated Fedwire instruction for {CorrelationId}", correlationId);
+        return new FedwireResult(false, null, null,
+            "Fedwire gateway integration not implemented. Real bank connectivity required before this workflow can execute.");
+
         var fedwireId = $"FW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         var imad = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
