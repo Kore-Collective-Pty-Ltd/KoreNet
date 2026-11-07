@@ -7,11 +7,14 @@ audience, tenant, expiry) and the request is forwarded to the sovereign MCP
 endpoint with the gateway credential attached server-side. The gateway token
 never leaves the cluster.
 """
-import os, time, json, urllib.request
+import os, time, json, urllib.request, logging
 import jwt
 from jwt import PyJWKClient
 from fastapi import FastAPI, Request, Response
 import httpx
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("mcp-entra-edge")
 
 TENANT_ID = os.environ["ENTRA_TENANT_ID"]
 CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]          # app registration (client) id
@@ -89,6 +92,13 @@ async def mcp_proxy(request: Request):
         if claims.get("tid") != TENANT_ID:
             raise jwt.InvalidTokenError("wrong tenant")
     except Exception as exc:
+        try:
+            unverified = jwt.decode(token, options={"verify_signature": False})
+            log.warning("token rejected: %s | iss=%s aud=%s tid=%s azp=%s",
+                        exc, unverified.get("iss"), unverified.get("aud"),
+                        unverified.get("tid"), unverified.get("azp"))
+        except Exception:
+            log.warning("token rejected: %s", exc)
         return Response(json.dumps({"error": "invalid token", "detail": str(exc)[:120]}),
                         status_code=401, media_type="application/json")
 
@@ -101,5 +111,6 @@ async def mcp_proxy(request: Request):
     async with httpx.AsyncClient(timeout=60.0) as client:
         upstream = await client.request(
             request.method, UPSTREAM, content=body, headers=headers)
+    log.info("proxied %s /mcp -> upstream %s", request.method, upstream.status_code)
     return Response(content=upstream.content, status_code=upstream.status_code,
                     media_type=upstream.headers.get("content-type", "application/json"))
