@@ -5,6 +5,7 @@ metadata:
   name: unify-commandcenter
   namespace: default
   annotations:
+    korenet.cloud/pending-deployment: "true"
     nginx.ingress.kubernetes.io/affinity: cookie
     nginx.ingress.kubernetes.io/affinity-mode: persistent
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
