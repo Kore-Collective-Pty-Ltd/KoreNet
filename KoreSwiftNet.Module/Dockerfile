@@ -12,6 +12,9 @@ COPY ["KoreSwiftNet.Module/KoreSwiftNet.Module.csproj", "KoreSwiftNet.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+COPY ["KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj", "KoreNet.Sentinel.Contracts/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 
 # Restore dependencies
 RUN dotnet restore "KoreSwiftNet.Module/KoreSwiftNet.Module.csproj"
