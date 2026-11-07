@@ -14,13 +14,11 @@ RUN dotnet restore "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj"
 COPY . .
 WORKDIR "/src/BlockchainMonitor.Module"
 RUN dotnet build "BlockchainMonitor.Module.csproj" -c Release -o /app/build
-
-FROM build AS publish
 RUN dotnet publish "BlockchainMonitor.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ORCHESTRATION_LEVEL=Military
