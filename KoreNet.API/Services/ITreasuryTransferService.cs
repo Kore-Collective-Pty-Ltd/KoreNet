@@ -63,5 +63,25 @@ namespace KoreNet.API.Services
         /// confirmed provider failure during reconciliation.
         /// </summary>
         Task<TreasuryTransfer> MarkSettlementFailedAsync(string transferId, string reason, CancellationToken ct = default);
+
+        // ── Two-ACK settlement evidence contract ─────────────────────────────────
+
+        /// <summary>
+        /// ACK_POSTING_ACCEPTED — early authority evidence: the bank agent node
+        /// (RTN) accepted the posting instruction. Anchored independently in
+        /// fabric.kore_id_anchors; non-terminal — permits escrow release, does
+        /// NOT assert beneficiary credit.
+        /// </summary>
+        Task RecordPostingAcceptanceAsync(string transferId, string? koreId, string? uetr,
+            string? nodeId, string? acceptanceReference, string? upstreamDigest,
+            string? bankId = null, CancellationToken ct = default);
+
+        /// <summary>
+        /// ACK_BENEFICIARY_CREDITED — final bank evidence (MT910 / camt.054 /
+        /// core-ledger response): beneficiary credit proven. Anchored
+        /// independently; distinct from posting acceptance.
+        /// </summary>
+        Task RecordBeneficiaryCreditAsync(string transferId, string? koreId, string? uetr,
+            string? bankReference, string? upstreamDigest, CancellationToken ct = default);
     }
 }

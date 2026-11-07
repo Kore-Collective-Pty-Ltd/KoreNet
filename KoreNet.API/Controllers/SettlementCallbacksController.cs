@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,8 +9,10 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Hubs;
 using KoreNet.API.Services;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
+using PaymentFinality.Module.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -66,6 +69,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [RequireWebhookSignature]
         [HttpPost("logicapps")]
         [Authorize(AuthenticationSchemes = "Bearer")]
         public async Task<IActionResult> LogicAppsCallback([FromBody] LogicAppsCallbackRequest request)
@@ -561,5 +565,27 @@ namespace KoreNet.API.Controllers
         public string ErrorMessage { get; set; }
         public object SwiftResponse { get; set; }
         public string Timestamp { get; set; }
+    }
+
+    /// <summary>Typed evidence envelope posted by a Rail Termination Node (bank-agent).</summary>
+    public sealed class RtnEvidenceCallbackRequest
+    {
+        public string RtnClass { get; set; } = string.Empty;
+        public string? ClassificationBasis { get; set; }
+        public string? BankId { get; set; }
+        public string? BankCode { get; set; }
+        public string? BankSlug { get; set; }
+        public string? NodeId { get; set; }
+        public string? InstructionId { get; set; }
+        public string? EndToEndId { get; set; }
+        public string? Uetr { get; set; }
+        public string? KoreId { get; set; }
+        public string? ProviderReference { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? ObservedAt { get; set; }
+        public string? UpstreamDigest { get; set; }
+        public string? CorrelationId { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 }
