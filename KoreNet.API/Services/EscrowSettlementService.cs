@@ -9,9 +9,11 @@ using global::Common.Fabric.Services;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Compliance;
 using KoreNet.API.Models;
-using KoreNet.API.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using KoreNet.API.Utilities;
 using Microsoft.EntityFrameworkCore;
+using KoreIdType = global::Common.Fabric.Services.KoreIdType;
 
 namespace KoreNet.API.Services
 {
@@ -41,7 +43,7 @@ namespace KoreNet.API.Services
         private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
-        private readonly KoreNetDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public EscrowSettlementService(
@@ -58,7 +60,7 @@ namespace KoreNet.API.Services
             IAtomicSettlementService atomicSettlementService,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
-            KoreNetDbContext dbContext,
+            FabricDbContext dbContext,
             IHttpContextAccessor httpContextAccessor)
         {
             _logger = logger;
