@@ -50,8 +50,8 @@ korerouter:
 smartcontract:
   enabled: true
 
-# [yaml-repair] orphan section header (name unrecoverable)
-# enabled: true
+:
+  enabled: true
 
 koreledger:
   enabled: true

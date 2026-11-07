@@ -15,7 +15,7 @@ public interface IProductionOperationalGuard
 {
     Task<IActionResult> HealthAsync(string serviceName, CancellationToken cancellationToken = default);
     Task<IActionResult> ReadinessAsync(string serviceName, CancellationToken cancellationToken = default);
-    IActionResult Metrics(string serviceName);
+    Task<IActionResult> MetricsAsync(string serviceName, CancellationToken cancellationToken = default);
     Task<IActionResult> GfoExecuteAsync(string serviceName, object? request, CancellationToken cancellationToken = default);
     Task<IActionResult> CrossIntegrationSyncAsync(string serviceName, object? request, CancellationToken cancellationToken = default);
     Task<IActionResult> OrchestratorExecuteAsync(string serviceName, object? request, CancellationToken cancellationToken = default);
@@ -119,17 +119,10 @@ public sealed class ProductionOperationalGuard : IProductionOperationalGuard
             : new ObjectResult(payload) { StatusCode = 503 };
     }
 
-    public IActionResult Metrics(string serviceName)
+    public async Task<IActionResult> MetricsAsync(string serviceName, CancellationToken cancellationToken = default)
     {
-        return new OkObjectResult(new
-        {
-            service = serviceName,
-            version = "7.7.7",
-            uptime = Environment.TickCount64 / 1000,
-            requests = 0,
-            errors = 0,
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        var probe = _serviceProvider.GetService<ILiveDependencyHealthService>();
+        return await KoreNet.API.Helpers.LiveHealthResponses.ResolveMetricsAsync(probe, serviceName, cancellationToken);
     }
 
     public Task<IActionResult> GfoExecuteAsync(string serviceName, object? request, CancellationToken cancellationToken = default)
