@@ -127,12 +127,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("stripehook/ready")]
         public IActionResult Ready()
         {
-            return Ok(new
-            {
-                status = "ready",
-                service = "stripehook",
-                timestamp = DateTime.UtcNow
-            });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this, "stripehook");
         }
         /// <summary>
         /// Test Webhook.
