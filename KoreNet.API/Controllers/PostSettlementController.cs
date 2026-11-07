@@ -14,6 +14,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using KoreNet.Common.Enums;
 using global::Common.Fabric.Services;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
 {
@@ -27,13 +29,15 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly string _lickEndpoint;
+        private readonly FabricDbContext _dbContext;
 
         public PostSettlementController(
             ILogger<PostSettlementController> logger,
             IConfiguration configuration,
             IHttpClientFactory httpClientFactory,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            FabricDbContext dbContext)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -41,6 +45,7 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _httpClientFactory = httpClientFactory;
             _lickEndpoint = configuration["Lick:Endpoint"] ?? "https://lick.korenet.cloud";
+            _dbContext = dbContext;
         }
         /// <summary>
         /// Ingest Bank Ack.
@@ -83,6 +88,8 @@ namespace KoreNet.API.Controllers
                     stateChanged = classificationResult.StateChanged,
                     newState = classificationResult.NewState,
                     paymentFrozen = classificationResult.ShouldFreeze,
+                    persisted = false,
+                    simulated = true,
                     ingestedAt = now
                 });
             }
@@ -134,6 +141,8 @@ namespace KoreNet.API.Controllers
                     stateChanged = classificationResult.StateChanged,
                     newState = classificationResult.NewState,
                     paymentFrozen = classificationResult.ShouldFreeze,
+                    persisted = false,
+                    simulated = true,
                     ingestedAt = now
                 });
             }
@@ -185,6 +194,8 @@ namespace KoreNet.API.Controllers
                     newVisibilityState = visibilityState,
                     triggerArmed = triggerArmed,
                     triggerId = triggerId?.ToString(),
+                    persisted = false,
+                    simulated = true,
                     ingestedAt = now
                 });
             }
@@ -471,34 +482,39 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Invalid UETR format. Must be 32 or 36 characters." });
                 }
 
-                Guid? uetrGuid = null;
-                if (Guid.TryParse(uetr, out var parsed))
+                var transaction = await _dbContext.SettlementTransactions
+                    .Where(t => t.Uetr == uetr || t.Uetr == uetrNormalized)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (transaction == null)
                 {
-                    uetrGuid = parsed;
+                    return Ok(new
+                    {
+                        success = true,
+                        found = false,
+                        uetr = uetr,
+                        searchedAt = DateTime.UtcNow.ToString("O"),
+                        message = "No payment record found for the given UETR"
+                    });
                 }
 
+                // Report recorded state only — SETTLED requires bank/network
+                // evidence recorded on the transaction (SettledAt), never assumed.
+                var isSettled = transaction.SettledAt.HasValue;
                 return Ok(new
                 {
                     success = true,
                     found = true,
-                    uetr = uetr,
-                    uetrNormalized = uetrNormalized,
+                    uetr = transaction.Uetr,
                     paymentStatus = new
                     {
-                        currentState = "SETTLED",
-                        visibilityState = "VISIBLE",
+                        currentState = transaction.Status,
+                        visibilityState = transaction.GlPosted ? "POSTED" : "PENDING",
                         customerVisible = true,
-                        fundsAvailable = true,
-                        rail = "SWIFT",
-                        settlementStatus = "CONFIRMED",
-                        latestAckStatus = "ACK_RECEIVED"
-                    },
-                    receiverVisibility = new
-                    {
-                        permanentlyAvailable = true,
-                        searchableByUetr = true,
-                        visibleToReceiverBank = true,
-                        receiverCanVerify = true
+                        fundsAvailable = isSettled,
+                        settlementStatus = isSettled ? "SETTLED" : transaction.Status,
+                        settledAt = transaction.SettledAt?.ToString("O")
                     },
                     searchedAt = DateTime.UtcNow.ToString("O")
                 });
