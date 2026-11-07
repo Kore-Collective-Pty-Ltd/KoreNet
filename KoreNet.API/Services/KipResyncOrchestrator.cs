@@ -391,7 +391,8 @@ namespace KoreNet.API.Services
                 koreId,
                 uetr,
                 nodeDeskStatus = nodeDeskStatus.Status.ToString(),
-                settlementStatus = "SETTLED",
+                settlementStatus = "INTERNAL_SETTLED",
+                bankEvidenceEstablished = false,
                 amount = request.Amount,
                 currency = request.Currency,
                 timestamp = DateTime.UtcNow
