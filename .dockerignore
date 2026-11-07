@@ -20,6 +20,7 @@ welcome-packs
 Documentation
 **/*.txt
 !config/**/*.txt
+!**/requirements*.txt
 # Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
 !services/shared/
 !services/shared/**
