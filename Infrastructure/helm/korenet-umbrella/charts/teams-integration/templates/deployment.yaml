@@ -44,21 +44,12 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
-            {{- $envNames := list -}}
-            {{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
-            {{- range .Values.extraEnv }}{{ $envNames = append $envNames .name }}{{- end }}
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
-            - name: Teams__ApprovalBridge__TenantId
-              value: {{ required "approvalBridge.tenantId is required" .Values.approvalBridge.tenantId | quote }}
-            - name: Teams__ApprovalBridge__Audience
-              value: {{ required "approvalBridge.audience is required" .Values.approvalBridge.audience | quote }}
-            - name: Teams__ApprovalBridge__Scope
-              value: {{ required "approvalBridge.scope is required" .Values.approvalBridge.scope | quote }}
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
@@ -97,13 +88,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
-            {{- if not (has "Azure__Storage__ConnectionString" $envNames) }}
-            - name: Azure__Storage__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: Azure__Storage__ConnectionString
-            {{- end }}
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -123,16 +107,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

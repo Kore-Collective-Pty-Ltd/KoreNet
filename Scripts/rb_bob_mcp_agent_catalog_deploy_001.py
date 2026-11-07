@@ -24,17 +24,17 @@ EXPECTED_PACKAGES = (
     {
         "slug": "hardkore-team",
         "externalId": "84e5a88f-f0a9-418a-91a9-0a989221f761",
-        "sha256": "9b90447dd1b58c82c0ceafc2c311beb49c54dd63309773a50abb8e136fdc87ba",
+        "sha256": "b67e582ba724589070db28ee0c614b3ab749fb287ca925a943a85763b938f28c",
     },
     {
         "slug": "copilot-prime",
         "externalId": "6479bf13-bfc5-4524-ac92-229400f56156",
-        "sha256": "073288790c7ea2697c4dbf130430df0fb4a58800aca172933d2d10f13cdc684c",
+        "sha256": "5166f1725a503b527f12adc2ba585c652cd6701a5538151cbe2db403a5509b3f",
     },
     {
         "slug": "benjii-prime",
-        "externalId": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
-        "sha256": "71dccec66055357667a27bc76f4abab592dd6414f8cce15b2c17b48ba9f18047",
+        "externalId": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
+        "sha256": "0467de196fd13d20c65f555c9a3d9c49fd26823e96886d3019e07e5fa94c6508",
     },
 )
 

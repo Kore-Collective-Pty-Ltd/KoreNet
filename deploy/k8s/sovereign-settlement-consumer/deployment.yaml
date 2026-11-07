@@ -56,7 +56,7 @@ spec:
         - name: sovereign-settlement-consumer
           # Reuses the FastAPI infra image (ships korenet_infrastructure + azure-servicebus).
           # Pin to the tag carrying the consumer (>= main commit that merged it).
-          image: "korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:d01b2017e461@sha256:4259c1b232f101847c671ab9e18d1dea1219d5889b022530c5403c3fb97ac645"
+          image: "korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7@sha256:683c5c23caf40fd51d7749c9220c8d47fa3d2222c9b2a785cadb665e60e3a587"
           imagePullPolicy: Always
           command:
             ["python", "-m", "korenet_infrastructure.sovereign_crypto_core.settlement_event_consumer"]

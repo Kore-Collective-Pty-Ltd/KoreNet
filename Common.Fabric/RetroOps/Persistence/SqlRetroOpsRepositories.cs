@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Data.Common;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.RetroOps.Guards;
 using Common.Fabric.RetroOps.Models;
 using Common.Fabric.RetroOps.Watchdog;
-using KoreNet.Common.Persistence;
+using Microsoft.Data.SqlClient;
 
 namespace Common.Fabric.RetroOps.Persistence;
 
@@ -16,6 +15,7 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
     private readonly string _connectionString;
     private readonly SemaphoreSlim _initializationGate = new(1, 1);
     private bool _initialized;
+
     public SqlOpsRunRepository(string connectionString)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
@@ -36,37 +36,37 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
                 return;
             }
 
-            var sql = """
-                IF OBJECT_ID(N'dbo.retro_ops_run_records', 'U') IS NULL
+            const string sql = """
+                IF OBJECT_ID(N'dbo.retro_ops_run_records', N'U') IS NULL
                 CREATE TABLE dbo.retro_ops_run_records (
-                    run_id nvarchar(450) PRIMARY KEY,
-                    config_hash nvarchar(max) NOT NULL,
-                    operator_id nvarchar(max) NOT NULL,
-                    approver_id nvarchar(max) NULL,
-                    created_at datetime2 NOT NULL,
-                    armed_at datetime2 NULL,
-                    executed_at datetime2 NULL,
-                    completed_at datetime2 NULL,
-                    status nvarchar(450) NOT NULL,
-                    environment nvarchar(max) NOT NULL,
-                    config_json nvarchar(max) NOT NULL,
-                    updated_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+                    run_id NVARCHAR(450) NOT NULL PRIMARY KEY,
+                    config_hash NVARCHAR(MAX) NOT NULL,
+                    operator_id NVARCHAR(MAX) NOT NULL,
+                    approver_id NVARCHAR(MAX) NULL,
+                    created_at DATETIMEOFFSET NOT NULL,
+                    armed_at DATETIMEOFFSET NULL,
+                    executed_at DATETIMEOFFSET NULL,
+                    completed_at DATETIMEOFFSET NULL,
+                    status NVARCHAR(MAX) NOT NULL,
+                    environment NVARCHAR(MAX) NOT NULL,
+                    config_json NVARCHAR(MAX) NOT NULL,
+                    updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
                 );
 
-                IF OBJECT_ID(N'dbo.retro_ops_run_approvals', 'U') IS NULL
+                IF OBJECT_ID(N'dbo.retro_ops_run_approvals', N'U') IS NULL
                 CREATE TABLE dbo.retro_ops_run_approvals (
-                    run_id nvarchar(450) PRIMARY KEY,
-                    config_hash nvarchar(max) NOT NULL,
-                    approver_id nvarchar(max) NOT NULL,
-                    approved_at datetime2 NOT NULL,
-                    approval_type nvarchar(max) NOT NULL,
-                    updated_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+                    run_id NVARCHAR(450) NOT NULL PRIMARY KEY,
+                    config_hash NVARCHAR(MAX) NOT NULL,
+                    approver_id NVARCHAR(MAX) NOT NULL,
+                    approved_at DATETIMEOFFSET NOT NULL,
+                    approval_type NVARCHAR(MAX) NOT NULL,
+                    updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
                 );
                 """;
 
-            await using var connection = KoreDb.CreateResolved(_connectionString);
+            await using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync(cancellationToken);
-            await using var command = connection.Command(sql);
+            await using var command = new SqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync(cancellationToken);
             _initialized = true;
         }
@@ -80,10 +80,9 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        var sql = """
+        const string sql = """
             MERGE dbo.retro_ops_run_records AS t
-            USING (SELECT @run_id AS run_id) AS s
-            ON t.run_id = s.run_id
+            USING (SELECT @run_id AS run_id) AS s ON t.run_id = s.run_id
             WHEN MATCHED THEN UPDATE SET
                 config_hash = @config_hash, operator_id = @operator_id, approver_id = @approver_id,
                 created_at = @created_at, armed_at = @armed_at, executed_at = @executed_at,
@@ -92,14 +91,14 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
             WHEN NOT MATCHED THEN INSERT (
                 run_id, config_hash, operator_id, approver_id, created_at, armed_at,
                 executed_at, completed_at, status, environment, config_json, updated_at)
-                VALUES (
+            VALUES (
                 @run_id, @config_hash, @operator_id, @approver_id, @created_at, @armed_at,
                 @executed_at, @completed_at, @status, @environment, @config_json, SYSUTCDATETIME());
             """;
 
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = connection.Command(sql);
+        await using var command = new SqlCommand(sql, connection);
         AddRunRecordParameters(command, record);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
@@ -108,17 +107,17 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        var sql = """
+        const string sql = """
             SELECT TOP 1 run_id, config_hash, operator_id, approver_id, created_at, armed_at,
                    executed_at, completed_at, status, environment, config_json
-            FROM dbo.retro_ops_run_records
+            FROM retro_ops_run_records
             WHERE run_id = @run_id
             """;
 
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = connection.Command(sql);
-        command.AddParam("run_id", runId);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("run_id", runId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         return await reader.ReadAsync(cancellationToken)
@@ -143,10 +142,9 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        var sql = """
+        const string sql = """
             MERGE dbo.retro_ops_run_approvals AS t
-            USING (SELECT @run_id AS run_id) AS s
-            ON t.run_id = s.run_id
+            USING (SELECT @run_id AS run_id) AS s ON t.run_id = s.run_id
             WHEN MATCHED THEN UPDATE SET
                 config_hash = @config_hash, approver_id = @approver_id,
                 approved_at = @approved_at, approval_type = @approval_type,
@@ -155,14 +153,14 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
                 VALUES (@run_id, @config_hash, @approver_id, @approved_at, @approval_type, SYSUTCDATETIME());
             """;
 
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = connection.Command(sql);
-        command.AddParam("run_id", approval.RunId);
-        command.AddParam("config_hash", approval.ConfigHash);
-        command.AddParam("approver_id", approval.ApproverId);
-        command.AddParam("approved_at", approval.ApprovedAt);
-        command.AddParam("approval_type", approval.ApprovalType);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("run_id", approval.RunId);
+        command.Parameters.AddWithValue("config_hash", approval.ConfigHash);
+        command.Parameters.AddWithValue("approver_id", approval.ApproverId);
+        command.Parameters.AddWithValue("approved_at", approval.ApprovedAt);
+        command.Parameters.AddWithValue("approval_type", approval.ApprovalType);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -170,16 +168,16 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        var sql = """
+        const string sql = """
             SELECT TOP 1 run_id, config_hash, approver_id, approved_at, approval_type
-            FROM dbo.retro_ops_run_approvals
+            FROM retro_ops_run_approvals
             WHERE run_id = @run_id
             """;
 
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = connection.Command(sql);
-        command.AddParam("run_id", runId);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("run_id", runId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         return await reader.ReadAsync(cancellationToken)
@@ -194,19 +192,19 @@ public sealed class SqlOpsRunRepository : IOpsRunRepository
             : null;
     }
 
-    private static void AddRunRecordParameters(DbCommand command, OpsRunRecord record)
+    private static void AddRunRecordParameters(SqlCommand command, OpsRunRecord record)
     {
-        command.AddParam("run_id", record.RunId);
-        command.AddParam("config_hash", record.ConfigHash);
-        command.AddParam("operator_id", record.OperatorId);
-        command.AddParam("approver_id", (object?)record.ApproverId ?? DBNull.Value);
-        command.AddParam("created_at", record.CreatedAt);
-        command.AddParam("armed_at", (object?)record.ArmedAt ?? DBNull.Value);
-        command.AddParam("executed_at", (object?)record.ExecutedAt ?? DBNull.Value);
-        command.AddParam("completed_at", (object?)record.CompletedAt ?? DBNull.Value);
-        command.AddParam("status", record.Status);
-        command.AddParam("environment", record.Environment);
-        command.AddParam("config_json", record.ConfigJson);
+        command.Parameters.AddWithValue("run_id", record.RunId);
+        command.Parameters.AddWithValue("config_hash", record.ConfigHash);
+        command.Parameters.AddWithValue("operator_id", record.OperatorId);
+        command.Parameters.AddWithValue("approver_id", (object?)record.ApproverId ?? DBNull.Value);
+        command.Parameters.AddWithValue("created_at", record.CreatedAt);
+        command.Parameters.AddWithValue("armed_at", (object?)record.ArmedAt ?? DBNull.Value);
+        command.Parameters.AddWithValue("executed_at", (object?)record.ExecutedAt ?? DBNull.Value);
+        command.Parameters.AddWithValue("completed_at", (object?)record.CompletedAt ?? DBNull.Value);
+        command.Parameters.AddWithValue("status", record.Status);
+        command.Parameters.AddWithValue("environment", record.Environment);
+        command.Parameters.AddWithValue("config_json", record.ConfigJson);
     }
 }
 
@@ -216,6 +214,7 @@ public sealed class SqlTransactionRepository : ITransactionRepository
     private readonly SemaphoreSlim _initializationGate = new(1, 1);
     private bool _initialized;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     public SqlTransactionRepository(string connectionString)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
@@ -236,37 +235,35 @@ public sealed class SqlTransactionRepository : ITransactionRepository
                 return;
             }
 
-            var sql = """
-                IF OBJECT_ID(N'dbo.retro_ops_transactions', 'U') IS NULL
+            const string sql = """
+                IF OBJECT_ID(N'dbo.retro_ops_transactions', N'U') IS NULL
                 CREATE TABLE dbo.retro_ops_transactions (
-                    tx_id nvarchar(450) PRIMARY KEY,
-                    uetr nvarchar(max) NULL,
-                    original_release_ts datetime2 NULL,
-                    amount decimal(18, 2) NULL,
-                    currency nvarchar(max) NULL,
-                    status nvarchar(450) NOT NULL,
-                    visibility_status nvarchar(450) NOT NULL,
-                    vault_id nvarchar(max) NULL,
-                    beneficiary_account nvarchar(max) NULL,
-                    beneficiary_name nvarchar(max) NULL,
-                    originator_account nvarchar(max) NULL,
-                    originator_name nvarchar(max) NULL,
-                    swift_code nvarchar(max) NULL,
-                    metadata_json nvarchar(max) NOT NULL DEFAULT '{}',
-                    updated_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+                    tx_id NVARCHAR(450) NOT NULL PRIMARY KEY,
+                    uetr NVARCHAR(MAX) NULL,
+                    original_release_ts DATETIMEOFFSET NULL,
+                    amount DECIMAL(18, 2) NULL,
+                    currency NVARCHAR(MAX) NULL,
+                    status NVARCHAR(MAX) NOT NULL,
+                    visibility_status NVARCHAR(MAX) NOT NULL,
+                    vault_id NVARCHAR(MAX) NULL,
+                    beneficiary_account NVARCHAR(MAX) NULL,
+                    beneficiary_name NVARCHAR(MAX) NULL,
+                    originator_account NVARCHAR(MAX) NULL,
+                    originator_name NVARCHAR(MAX) NULL,
+                    swift_code NVARCHAR(MAX) NULL,
+                    metadata_json NVARCHAR(MAX) NOT NULL DEFAULT '{}',
+                    updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
                 );
 
-                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_retro_ops_transactions_updated_at' AND object_id = OBJECT_ID('dbo.retro_ops_transactions'))
-                CREATE INDEX ix_retro_ops_transactions_updated_at
-                    ON dbo.retro_ops_transactions (updated_at);
-                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_retro_ops_transactions_status' AND object_id = OBJECT_ID('dbo.retro_ops_transactions'))
-                CREATE INDEX ix_retro_ops_transactions_status
-                    ON dbo.retro_ops_transactions (status, visibility_status);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_retro_ops_transactions_updated_at')
+                    CREATE INDEX ix_retro_ops_transactions_updated_at ON dbo.retro_ops_transactions (updated_at);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_retro_ops_transactions_status')
+                    CREATE INDEX ix_retro_ops_transactions_status ON dbo.retro_ops_transactions (status, visibility_status);
                 """;
 
-            await using var connection = KoreDb.CreateResolved(_connectionString);
+            await using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync(cancellationToken);
-            await using var command = connection.Command(sql);
+            await using var command = new SqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync(cancellationToken);
             _initialized = true;
         }
@@ -280,11 +277,11 @@ public sealed class SqlTransactionRepository : ITransactionRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        var sql = """
+        const string sql = """
             SELECT tx_id, uetr, original_release_ts, amount, currency, status, visibility_status,
                    vault_id, beneficiary_account, beneficiary_name, originator_account,
                    originator_name, swift_code, metadata_json
-            FROM dbo.retro_ops_transactions
+            FROM retro_ops_transactions
             WHERE updated_at <= @older_than
               AND status NOT IN ('completed', 'reconciled', 'settled')
               AND visibility_status NOT IN ('reconciled', 'visible')
@@ -293,10 +290,10 @@ public sealed class SqlTransactionRepository : ITransactionRepository
 
         var results = new List<RetroOpsTransaction>();
 
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = connection.Command(sql);
-        command.AddParam("older_than", olderThan);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("older_than", olderThan);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         while (await reader.ReadAsync(cancellationToken))
@@ -311,18 +308,18 @@ public sealed class SqlTransactionRepository : ITransactionRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        var sql = """
+        const string sql = """
             SELECT TOP 1 tx_id, uetr, original_release_ts, amount, currency, status, visibility_status,
                    vault_id, beneficiary_account, beneficiary_name, originator_account,
                    originator_name, swift_code, metadata_json
-            FROM dbo.retro_ops_transactions
+            FROM retro_ops_transactions
             WHERE tx_id = @tx_id
             """;
 
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = connection.Command(sql);
-        command.AddParam("tx_id", txId);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("tx_id", txId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         return await reader.ReadAsync(cancellationToken) ? MapTransaction(reader) : null;
@@ -332,27 +329,25 @@ public sealed class SqlTransactionRepository : ITransactionRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        var sql = """
+        const string sql = """
             MERGE dbo.retro_ops_transactions AS t
-            USING (SELECT @tx_id AS tx_id) AS s
-            ON t.tx_id = s.tx_id
+            USING (SELECT @tx_id AS tx_id) AS s ON t.tx_id = s.tx_id
             WHEN MATCHED THEN UPDATE SET
-                status = @status, visibility_status = @visibility_status,
-                updated_at = SYSUTCDATETIME()
+                status = @status, visibility_status = @visibility_status, updated_at = SYSUTCDATETIME()
             WHEN NOT MATCHED THEN INSERT (tx_id, status, visibility_status, updated_at)
                 VALUES (@tx_id, @status, @visibility_status, SYSUTCDATETIME());
             """;
 
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = connection.Command(sql);
-        command.AddParam("tx_id", txId);
-        command.AddParam("status", status);
-        command.AddParam("visibility_status", visibilityStatus);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.AddWithValue("tx_id", txId);
+        command.Parameters.AddWithValue("status", status);
+        command.Parameters.AddWithValue("visibility_status", visibilityStatus);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private static RetroOpsTransaction MapTransaction(DbDataReader reader)
+    private static RetroOpsTransaction MapTransaction(SqlDataReader reader)
     {
         var metadataJson = reader.IsDBNull(13) ? null : reader.GetString(13);
         var metadata = string.IsNullOrWhiteSpace(metadataJson)

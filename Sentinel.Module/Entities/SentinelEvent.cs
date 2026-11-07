@@ -94,11 +94,11 @@ public class SentinelEvent
     public string EventHash { get; set; } = string.Empty;
 
     /// <summary>Additional event data as JSON</summary>
-    [Column("event_data_json", TypeName = "nvarchar(max)")]
+    [Column("event_data_json", TypeName = "jsonb")]
     public string? EventDataJson { get; set; }
 
     /// <summary>Additional metadata as JSON</summary>
-    [Column("metadata_json", TypeName = "nvarchar(max)")]
+    [Column("metadata_json", TypeName = "jsonb")]
     public string? MetadataJson { get; set; }
 
     /// <summary>Record creation timestamp</summary>

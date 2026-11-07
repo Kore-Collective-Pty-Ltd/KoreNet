@@ -1,0 +1,231 @@
+{
+  "generatedBy": "provision_foundry_agents.py",
+  "projectEndpoint": "https://korehubservices.services.ai.azure.com/api/projects/korehubservices-project",
+  "model": "gpt-5.4-pro",
+  "agents": {
+    "00946523-fd8d-4c29-a05c-1159fdc57b9c": {
+      "name": "korenet-morrison",
+      "version": "1"
+    },
+    "03901b0d-dd4e-46d5-bacd-8d825323f448": {
+      "name": "korenet-captain-balto",
+      "version": "1"
+    },
+    "09f910fc-1190-45da-854f-573fd9894c8d": {
+      "name": "korenet-the-dominatrix",
+      "version": "1"
+    },
+    "15d501a1-c147-40b5-b071-a9b8fb22d198": {
+      "name": "korenet-eternal-dragon-kingdom",
+      "version": "1"
+    },
+    "1a5f94df-60e2-4bff-83b5-0da9afba2dc7": {
+      "name": "korenet-frontliners",
+      "version": "1"
+    },
+    "22db0c7d-6204-4c83-b06f-c972cc12dbf2": {
+      "name": "korenet-korenet-fleet",
+      "version": "1"
+    },
+    "24168ede-0dcd-4775-8864-6aaecef9ddea": {
+      "name": "korenet-the-scribe",
+      "version": "1"
+    },
+    "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d": {
+      "name": "korenet-lord-vader",
+      "version": "1"
+    },
+    "28e6001e-86d6-4967-9a04-fc99e29802dd": {
+      "name": "korenet-omegafinal-librarian",
+      "version": "1"
+    },
+    "2a711324-b907-4c32-a794-05716a312528": {
+      "name": "korenet-korehq",
+      "version": "1"
+    },
+    "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e": {
+      "name": "korenet-king-kong",
+      "version": "1"
+    },
+    "4d21fe5a-6067-4915-b4f3-e51970bb85a5": {
+      "name": "korenet-bryan-fury",
+      "version": "1"
+    },
+    "4f057869-1c5c-4186-b116-658c6576bf17": {
+      "name": "korenet-hummingbird",
+      "version": "1"
+    },
+    "5b263293-e22b-42ae-8fa0-64e29c765b1c": {
+      "name": "korenet-anna",
+      "version": "1"
+    },
+    "5b8ec159-1e06-438a-92e2-66209e22f83e": {
+      "name": "korenet-emperor-satoshi",
+      "version": "1"
+    },
+    "5c77bc28-0d3a-451f-8f62-b771eb3cf717": {
+      "name": "korenet-koredoctor",
+      "version": "1"
+    },
+    "6072b632-58b7-4a49-8db1-ea1bbb3fbc89": {
+      "name": "korenet-liquidity-oracle-agent",
+      "version": "1"
+    },
+    "6479bf13-bfc5-4524-ac92-229400f56156": {
+      "name": "korenet-copilot-prime",
+      "version": "1"
+    },
+    "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d": {
+      "name": "korenet-livinci-codex",
+      "version": "1"
+    },
+    "704753f4-7b1c-42ab-a8e3-0b3740d2b3ed": {
+      "name": "korenet-chain-index-agent",
+      "version": "1"
+    },
+    "7432b262-e0b0-4e5e-9116-f932e20dbb62": {
+      "name": "korenet-bunny",
+      "version": "1"
+    },
+    "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309": {
+      "name": "korenet-the-oracle",
+      "version": "1"
+    },
+    "7ed257a1-7f6d-4c1d-a0c4-860a188c6331": {
+      "name": "korenet-topology-agent",
+      "version": "1"
+    },
+    "7fe6e5bd-446a-489b-ad75-c446ddbdba99": {
+      "name": "korenet-captain-benton",
+      "version": "1"
+    },
+    "838c2000-0daf-43db-a934-62a84806f0ab": {
+      "name": "korenet-autonomous-operator",
+      "version": "1"
+    },
+    "84e5a88f-f0a9-418a-91a9-0a989221f761": {
+      "name": "korenet-hardkore-team",
+      "version": "1"
+    },
+    "84e75303-7f8d-4f02-8f2d-09617fb86ac5": {
+      "name": "korenet-sentinel",
+      "version": "1"
+    },
+    "86d9c3a6-504a-4d79-8bbb-ddbaf379df07": {
+      "name": "korenet-the-commander",
+      "version": "1"
+    },
+    "8c8a3bd1-bb93-45a6-a495-380783e62b49": {
+      "name": "korenet-bob-the-builder",
+      "version": "1"
+    },
+    "8d24ea6f-a117-424c-88e9-1cbf04b67cd3": {
+      "name": "korenet-benjii-prime",
+      "version": "1"
+    },
+    "8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb": {
+      "name": "korenet-omegafinal-training-director",
+      "version": "1"
+    },
+    "90719879-0221-4dfa-a94e-77c815b60b17": {
+      "name": "korenet-mass",
+      "version": "1"
+    },
+    "9b804ef8-2310-428c-b105-bd9e58205019": {
+      "name": "korenet-tokoloshe",
+      "version": "1"
+    },
+    "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8": {
+      "name": "korenet-the-jurist",
+      "version": "1"
+    },
+    "9f15c904-0b62-4a46-94c6-02f7bf7b84a0": {
+      "name": "korenet-lex",
+      "version": "1"
+    },
+    "9f3699f2-262e-4e90-a088-b36a4b5d6ef5": {
+      "name": "korenet-liquidity-agent",
+      "version": "1"
+    },
+    "a28298cd-d4b9-49c9-bd09-e59e71a875db": {
+      "name": "korenet-invisible-force",
+      "version": "1"
+    },
+    "a7e588d4-93ad-4268-8c69-deb7d8df8ce5": {
+      "name": "korenet-hydration-agent",
+      "version": "1"
+    },
+    "af10987e-78cf-4094-a98e-f7d05aa85bf5": {
+      "name": "korenet-settlement-reconciliation-agent",
+      "version": "1"
+    },
+    "b3b69f02-e2e9-4f2a-b713-198e915bdbda": {
+      "name": "korenet-omegafinal-certification-authority",
+      "version": "1"
+    },
+    "bc9df930-089b-42ac-8eff-587c4005fcc9": {
+      "name": "korenet-koremesh",
+      "version": "1"
+    },
+    "cef5ab42-f3da-429e-b6d4-593c69a9946b": {
+      "name": "korenet-inspector-gadget",
+      "version": "1"
+    },
+    "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc": {
+      "name": "korenet-hachiko",
+      "version": "1"
+    },
+    "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd": {
+      "name": "korenet-ananzi",
+      "version": "1"
+    },
+    "d7ca2d9d-134c-4c6a-813d-9f0678caeb97": {
+      "name": "korenet-kore-ops-01",
+      "version": "1"
+    },
+    "d8abfd49-8e59-4786-9dc5-326e63a60a85": {
+      "name": "korenet-the-tart",
+      "version": "1"
+    },
+    "da6cb234-2328-4d83-9a63-c2ac82417cb3": {
+      "name": "korenet-orchestrator",
+      "version": "1"
+    },
+    "dc26128c-8652-449b-8ae0-c8a96da59f10": {
+      "name": "korenet-krypto",
+      "version": "1"
+    },
+    "dd0f2b56-ac6f-4de5-9980-ff3be2ffbb1e": {
+      "name": "korenet-corridor-agent",
+      "version": "1"
+    },
+    "e411b173-d423-4f55-a4b4-84e46c5bd18f": {
+      "name": "korenet-invisible-hand",
+      "version": "1"
+    },
+    "ec240c51-f030-4c33-8691-55d7a9dffb0b": {
+      "name": "korenet-graph-agent",
+      "version": "1"
+    },
+    "ed9e6eda-e675-4a43-aedb-88c094d2c25b": {
+      "name": "korenet-quantum-satellite-mesh",
+      "version": "1"
+    },
+    "f57bb68d-3c80-47d4-8bf8-67f41acdb7fa": {
+      "name": "korenet-sovereign-cloud",
+      "version": "1"
+    },
+    "f974d3d5-87d9-451f-aba8-a8f32d641619": {
+      "name": "korenet-sniff-sniff",
+      "version": "1"
+    },
+    "fde76c51-a003-4ab3-8396-f5b6f2a78c68": {
+      "name": "korenet-livinci",
+      "version": "1"
+    },
+    "ff90c742-8d2b-42bf-930a-c07b18136ffd": {
+      "name": "korenet-admiral-togo",
+      "version": "1"
+    }
+  }
+}

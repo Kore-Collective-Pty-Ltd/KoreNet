@@ -336,7 +336,7 @@ public class TeamsServiceBusOptions
     /// <summary>
     /// Queue name for case updates
     /// </summary>
-    public string CaseUpdatesQueue { get; set; } = "teams-cases";
+    public string CaseUpdatesQueue { get; set; } = "teams-case-updates";
 
     /// <summary>
     /// Alias for CaseUpdatesQueue

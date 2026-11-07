@@ -1,4 +1,4 @@
-using EternalDragon.Module.Models;
+using Fabric.Data.Data.Models;
 using EternalDragon.Module.Services;
 using Microsoft.AspNetCore.Mvc;
 

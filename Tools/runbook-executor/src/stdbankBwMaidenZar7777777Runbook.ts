@@ -10,10 +10,7 @@
 // envelope) must supply the real values, and this code fails closed if any
 // are missing or malformed. It never fabricates evidence.
 
-import {
-  DEFAULT_API_JWT_SIGNING_KEY_FILE,
-  resolveApiServiceToken,
-} from './apiServiceAuth';
+import fs from 'node:fs';
 
 export const STDBANK_BW_MAIDEN_R7_7M_RUNBOOK_ID = 'RB-STDBANK-BW-MAIDEN-ZAR7777777-001';
 export const STDBANK_BW_MAIDEN_SOURCE_VAULT_ID = 'STANDBANK_ZAR_CORRIDOR';
@@ -28,7 +25,7 @@ export type StdbankBwMaidenConfig = {
   apiToken?: string;
   allowedHosts: string[];
   timeoutMs: number;
-  jwtSigningKeyFile: string;
+  jwtSecretFile: string;
 };
 
 export type StdbankBwMaidenRequest = (
@@ -91,16 +88,18 @@ export function loadStdbankBwMaidenConfig(): StdbankBwMaidenConfig {
       || 'korenet-api.default.svc.cluster.local')
       .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean),
     timeoutMs,
-    jwtSigningKeyFile: process.env['STDBANK_BW_MAIDEN_JWT_SIGNING_KEY_FILE']?.trim()
-      || process.env['STDBANK_BW_MAIDEN_JWT_SECRET_FILE']?.trim()
-      || DEFAULT_API_JWT_SIGNING_KEY_FILE,
+    jwtSecretFile: process.env['STDBANK_BW_MAIDEN_JWT_SECRET_FILE']?.trim()
+      || '/mnt/runbook-executor-kv/KORENET_API_JWT_SECRET',
   };
 }
 
 function resolveApiToken(config: StdbankBwMaidenConfig): string {
-  return resolveApiServiceToken(
-    config.apiToken, config.jwtSigningKeyFile, 'Standard Bank recorder API signing key',
-  );
+  if (config.apiToken?.trim()) return config.apiToken.trim();
+  try {
+    return fs.readFileSync(config.jwtSecretFile, 'utf8').trim();
+  } catch (error) {
+    throw new Error(`Standard Bank recorder API token is unavailable: ${String(error)}`);
+  }
 }
 
 function validateBaseUrl(config: StdbankBwMaidenConfig): URL {

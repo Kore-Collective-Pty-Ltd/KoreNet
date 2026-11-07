@@ -34,4 +34,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Krpt\**\*.cs" />
+  </ItemGroup>
 </Project>

@@ -159,11 +159,20 @@ namespace KoreNet.API.Controllers
                     return StatusCode(503, result);
                 }
 
+                // Past this point the account identifiers are real: either the
+                // OpenBanking lookup resolved them or the caller supplied them.
+                var callerSuppliedDetails = !openBankingSuccess;
+
                 result.Steps.Add(new InitializationStep
                 {
                     StepName = "OpenBanking Account Retrieval",
-                    Success = openBankingSuccess,
-                    Details = openBankingSuccess ? $"Retrieved: {accountNumber}" : "Using caller-supplied account details",
+                    // Caller-supplied account details are a supported path: the
+                    // step is a non-failure in that case, but the OpenBanking leg
+                    // outcome is preserved in Details / OpenBankingStatus.
+                    Success = openBankingSuccess || callerSuppliedDetails,
+                    Details = openBankingSuccess
+                        ? $"Retrieved: {accountNumber}"
+                        : "Using caller-supplied account details (OpenBanking lookup did not resolve)",
                     Timestamp = DateTime.UtcNow
                 });
 
@@ -334,11 +343,25 @@ namespace KoreNet.API.Controllers
                 }
 
                 result.CompletedAt = DateTime.UtcNow;
-                result.Success = result.Steps.FindAll(s => !s.StepName.Contains("OpenBanking")).TrueForAll(s => s.Success);
+                // Success now includes EVERY step — no *OpenBanking* exemption.
+                // A failed optional leg still surfaces via OpenBankingStatus and
+                // PartialSuccess instead of being silently discounted.
+                result.Success = result.Steps.TrueForAll(s => s.Success);
+                result.OpenBankingStatus = openBankingSuccess
+                    ? "Succeeded"
+                    : callerSuppliedDetails ? "SkippedCallerSupplied" : "Failed";
+                result.PartialSuccess = result.Steps.Exists(s => s.Success) && !result.Success;
                 result.AccountNumber = accountNumber;
                 result.IBAN = iban;
                 result.SortCode = sortCode;
                 result.SyncStatus = openBankingSuccess ? "Synced" : "Pending";
+
+                if (!openBankingSuccess)
+                {
+                    _logger.LogWarning(
+                        "[PAIR-AND-INIT] OpenBanking leg did not resolve for vault {VaultId} — OpenBankingStatus={Status}, SyncStatus=Pending",
+                        request.VaultId, result.OpenBankingStatus);
+                }
 
                 _logger.LogInformation("[PAIR-AND-INIT] Comprehensive initialization completed for vault {VaultId}: {Success}", 
                     request.VaultId, result.Success);
@@ -351,6 +374,26 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
+        /// <summary>
+        /// Record bank-side acceptance for an existing pairing. This is the
+        /// external-trust transition: it must be called only when real
+        /// bank-confirmation evidence exists (bank acknowledgement, signed
+        /// acceptance, credential-bound exchange reference). Flips
+        /// BankAccepted from false to true on the persisted record.
+        /// </summary>
+        [HttpPost("{pairingId}/bank-acceptance")]
+        public async Task<IActionResult> RecordBankAcceptance(string pairingId, [FromBody] BankAcceptanceRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request?.Evidence))
+                return BadRequest(new { error = "evidence is required — BankAccepted cannot be asserted without a bank-side confirmation reference" });
+
+            var ok = await _bankRegistrationHandler.RecordBankAcceptanceAsync(pairingId, request.Evidence.Trim());
+            if (!ok)
+                return NotFound(new { error = $"no pairing found for id {pairingId}" });
+
+            return Ok(new { pairingId, bankAccepted = true });
+        }
+
         /// <summary>
         /// Health.
         /// </summary>
@@ -383,7 +426,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "VaultPairingInitialization", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "VaultPairingInitialization");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -519,6 +562,10 @@ namespace KoreNet.API.Controllers
         public string IBAN { get; set; } = string.Empty;
         public string SortCode { get; set; } = string.Empty;
         public string SyncStatus { get; set; } = string.Empty;
+        /// <summary>Succeeded | SkippedCallerSupplied | Failed — the OpenBanking leg outcome is never hidden from the overall result.</summary>
+        public string OpenBankingStatus { get; set; } = string.Empty;
+        /// <summary>True when some steps succeeded but the overall result is not a success.</summary>
+        public bool PartialSuccess { get; set; }
         public DateTime StartedAt { get; set; }
         public DateTime CompletedAt { get; set; }
         public List<InitializationStep> Steps { get; set; } = new();
@@ -531,5 +578,11 @@ namespace KoreNet.API.Controllers
         public bool Success { get; set; }
         public string Details { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
+    }
+
+    public class BankAcceptanceRequest
+    {
+        /// <summary>Bank-side confirmation reference: acknowledgement id, signed acceptance, or credential-bound exchange identifier.</summary>
+        public string Evidence { get; set; } = string.Empty;
     }
 }

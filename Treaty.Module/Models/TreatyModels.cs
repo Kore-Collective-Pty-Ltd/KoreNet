@@ -12,7 +12,7 @@ public sealed record TreatyRecord
     [Required] public string TreatyText { get; init; } = string.Empty;
     public string Status { get; init; } = "DRAFT"; // DRAFT, ACTIVE, SUSPENDED, TERMINATED
     public string AuditHash { get; init; } = string.Empty;
-    public string SqlRef { get; init; } = string.Empty;
+    public string PostgresRef { get; init; } = string.Empty;
     public string ChainRef { get; init; } = string.Empty;
     public string CorrelationId { get; init; } = string.Empty;
     public DateTimeOffset EffectiveDate { get; init; }

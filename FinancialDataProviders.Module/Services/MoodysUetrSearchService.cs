@@ -3,9 +3,8 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using System.Net.Http.Json;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 
 namespace FinancialDataProviders.Module.Services;
 
@@ -52,8 +51,9 @@ public class MoodysUetrSearchService : IMoodysUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure SQL)
-        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
+        // Query transaction store via Fabric (Azure PostgreSQL)
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -63,17 +63,17 @@ public class MoodysUetrSearchService : IMoodysUetrSearchService
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = new NpgsqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
                                 FROM transactions
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1", null, "korenet_persistence");
-            cmd.AddParam("uetr", uetr);
+                                LIMIT 1";
+            cmd.Parameters.AddWithValue("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -176,15 +176,16 @@ public class MoodysUetrSearchService : IMoodysUetrSearchService
 
     public async Task<MoodysUetrSearchResult> SearchByKoreIdAsync(string koreId, CancellationToken cancellationToken = default)
     {
-        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = new NpgsqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId ORDER BY kore_id OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, "korenet_persistence");
-            cmd.AddParam("koreId", koreId);
+            cmd.CommandText = @"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1";
+            cmd.Parameters.AddWithValue("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
                 return await SearchByUetrAsync(uetr, cancellationToken);

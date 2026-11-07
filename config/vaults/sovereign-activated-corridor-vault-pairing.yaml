@@ -17,6 +17,7 @@ configRefs:
   morganStanley: config/vaults/morgan-stanley-treasury-vault-pairing.yaml
   investec: config/vaults/investec-vault-pairing.yaml
   wiseRevolut: config/vaults/wise-revolut-vault-pairing.yaml
+  revolutLeadbankGii: config/vaults/revolut-leadbank-gii-pairing.yaml
   citibankNy: config/vaults/citibank-ny-vault-pairing.yaml
   citibankNyMultiCurrency: config/vaults/citibank-ny-multi-currency-corridors.yaml
   bryanMaidenTreasury: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
@@ -1085,21 +1086,3 @@ authorisers:
   ceo: Bryan Maiden
   cfo_primary: Zaheer Sheikh
   four_signatory_quorum: Vector Zulu 4-signatory
-
-# KoreOracle wiring — canonical valuation & provenance feed for this pairing.
-# Every vault leg resolves prices/attestations through the koreoracle control
-# plane; a stale or unreachable feed fails closed, never values stale.
-oracle:
-  provider: koreoracle
-  role: valuation-and-provenance
-  endpointRef: MCP_KOREORACLE_URL
-  transports: [mcp, https, servicebus]
-  valuation:
-    source: koreoracle
-    cadenceSeconds: 60
-    stalenessThresholdSeconds: 300
-    failClosedOnStale: true
-  provenance:
-    emitTo: [servicebus, koreoracle]
-    correlationIdRequired: true
-    evidenceBackedOnly: true

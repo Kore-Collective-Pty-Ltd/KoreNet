@@ -22,7 +22,7 @@ IMAGE = "korenetsacr.azurecr.io/dex-dashboard@sha256:428eeecac2db1b475c9287527f4
 APP_ID = "806affba-91cf-427b-b5bd-2442e24b4961"
 NAMESPACE = "default"
 PREFIX = "nginx.ingress.kubernetes.io/"
-MACHINE_AUTH = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
+MACHINE_AUTH = "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
 SESSION_AUTH = "http://dex-dashboard.default.svc.cluster.local:80/auth/ingress"
 HOSTS = {
     "cryptohost.korenet.cloud": ("korenet-cryptohost", "korenet-cryptohost"),
