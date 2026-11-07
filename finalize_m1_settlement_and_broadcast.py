@@ -566,6 +566,9 @@ def persist_korenet_broadcast_sql(korenet_payload, broadcast_results):
             str(uuid.uuid4()),
             f"{SQL_KNET_BROADCAST_ID}-LEDGER",
             MAHKOTA_VAULT_ID,
+            SQL_LEDGER_CENTS,
+            AMOUNT,
+            CURRENCY,
             f"KoreNet broadcast {SQL_KNET_BROADCAST_ID}: "
             f"{len(successes)}/{len(broadcast_results)} systems succeeded",
             SQL_KNET_BROADCAST_ID,
