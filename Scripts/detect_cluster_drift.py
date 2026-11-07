@@ -79,6 +79,8 @@ def compare_ingresses(desired: dict, live: dict[tuple[str, str], dict]) -> list[
             continue
         ref = f"{namespace}/{name}"
         want = (doc.get("metadata") or {}).get("annotations") or {}
+        if want.get("korenet.cloud/pending-deployment") == "true":
+            continue
         actual = live.get((namespace, name))
         if actual is None:
             findings.append({"resource": ref, "issue": "MISSING_IN_CLUSTER", "detail": ""})
