@@ -46,7 +46,7 @@ spec:
               app: payment-confirmation-fabric
       containers:
         - name: payment-confirmation-fabric
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.0@sha256:b589c4742c5310f9f083f517c1c792ce5b4fa16c39947a6bec1bdf3d3e7af3ae
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.1-evidence-d3df817dd0@sha256:334d4269571acb59158f05e3c34a55cc15a4e3ba1eff5e6b8853de760c72df58
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -62,6 +62,13 @@ spec:
               value: "Production"
             - name: ASPNETCORE_HTTP_PORTS
               value: "8080"
+            - name: PCF_EVIDENCE_STORE
+              value: "sql"
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
           resources:
             requests:
               cpu: "100m"
