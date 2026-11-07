@@ -122,18 +122,34 @@ def generate_superadmin_jwt():
     return token
 
 
-def get_lick_signature(payload_str, timestamp):
-    """Generate LICK HMAC signature for authentication"""
+def _lick_key_bytes():
+    """Decode the LICK HMAC key the same way the API does (base64 first, else UTF-8)."""
+    import base64
+
     if not LICK_HMAC_KEY:
+        return None
+    try:
+        return base64.b64decode(LICK_HMAC_KEY, validate=True)
+    except Exception:
+        return LICK_HMAC_KEY.encode("utf-8")
+
+
+def canonical_body(payload):
+    """Canonical JSON matching the API's LickHmac.Canonicalize output:
+    compact separators, original key order (keys are already camelCase)."""
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+
+
+def get_lick_signature(canonical_payload, timestamp):
+    """Generate LICK HMAC signature matching LickHmac.ComputeHexHmac:
+    HMAC-SHA256 over `canonical + "\\n" + timestamp`, hex lowercase."""
+    key_bytes = _lick_key_bytes()
+    if key_bytes is None:
         logger.error("LICK_HMAC_KEY not set — refusing to sign with an unknown key")
         return None
     try:
-        message = f"{timestamp}:{payload_str}"
-        signature = hmac.new(
-            LICK_HMAC_KEY.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
-        ).hexdigest()
-
-        return signature
+        data = f"{canonical_payload}\n{timestamp}".encode("utf-8")
+        return hmac.new(key_bytes, data, hashlib.sha256).hexdigest()
     except Exception as e:
         logger.error(f"Failed to generate LICK signature: {str(e)}")
         return None
@@ -528,6 +544,7 @@ def lock_in_settlement(jwt_token):
 
     lock_payload = {
         "operation": "settlement_lock",
+        "settlementId": SQL_SETTLEMENT_ID,
         "ledgerId": LEDGER_ID,
         "transactionId": TRANSACTION_ID,
         "vaultId": MAHKOTA_VAULT_ID,
@@ -542,9 +559,9 @@ def lock_in_settlement(jwt_token):
         "superadminOverride": True,
     }
 
-    payload_str = json.dumps(lock_payload, sort_keys=True, separators=(",", ":"))
+    body_str = canonical_body(lock_payload)
     timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(payload_str, timestamp)
+    lick_sig = get_lick_signature(body_str, timestamp)
     if lick_sig:
         headers["x-lick-sig"] = lick_sig
 
@@ -560,7 +577,7 @@ def lock_in_settlement(jwt_token):
     try:
         response = session.post(
             f"{SETTLEMENT_URL}/lock",
-            json=lock_payload,
+            data=body_str.encode("utf-8"),
             headers=headers,
             timeout=120,
             verify=True,
@@ -602,6 +619,7 @@ def finalize_m1_classification(jwt_token, lock_data):
 
     classification_payload = {
         "operation": "fund_classification",
+        "settlementId": SQL_SETTLEMENT_ID,
         "vaultId": MAHKOTA_VAULT_ID,
         "amount": AMOUNT,
         "currency": CURRENCY,
@@ -620,11 +638,9 @@ def finalize_m1_classification(jwt_token, lock_data):
         "superadminOverride": True,
     }
 
-    payload_str = json.dumps(
-        classification_payload, sort_keys=True, separators=(",", ":")
-    )
+    body_str = canonical_body(classification_payload)
     timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(payload_str, timestamp)
+    lick_sig = get_lick_signature(body_str, timestamp)
     if lick_sig:
         headers["x-lick-sig"] = lick_sig
 
@@ -639,7 +655,7 @@ def finalize_m1_classification(jwt_token, lock_data):
     try:
         response = session.post(
             f"{VAULT_URL}/{MAHKOTA_VAULT_ID}/classify",
-            json=classification_payload,
+            data=body_str.encode("utf-8"),
             headers=headers,
             timeout=120,
             verify=True,
@@ -680,6 +696,8 @@ def broadcast_to_ull(jwt_token, lock_data, classification_data):
 
     ull_payload = {
         "operation": "settlement_broadcast",
+        "koreId": SQL_SETTLEMENT_ID,
+        "settlementId": SQL_SETTLEMENT_ID,
         "ledgerId": LEDGER_ID,
         "transactionId": TRANSACTION_ID,
         "vaultId": MAHKOTA_VAULT_ID,
@@ -692,13 +710,14 @@ def broadcast_to_ull(jwt_token, lock_data, classification_data):
         "authorizedSigners": AUTHORIZED_SIGNERS,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "broadcastTargets": ["ULL_SMART_CONTRACT", "BLOCKCHAIN_ANCHOR"],
+        "broadcastSystems": ["ULL_SMART_CONTRACT", "BLOCKCHAIN_ANCHOR"],
         "productionMode": True,
         "superadminOverride": True,
     }
 
-    payload_str = json.dumps(ull_payload, sort_keys=True, separators=(",", ":"))
+    body_str = canonical_body(ull_payload)
     timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(payload_str, timestamp)
+    lick_sig = get_lick_signature(body_str, timestamp)
     if lick_sig:
         headers["x-lick-sig"] = lick_sig
 
@@ -712,7 +731,7 @@ def broadcast_to_ull(jwt_token, lock_data, classification_data):
     try:
         response = session.post(
             f"{ULL_URL}/broadcast",
-            json=ull_payload,
+            data=body_str.encode("utf-8"),
             headers=headers,
             timeout=120,
             verify=True,
@@ -773,6 +792,8 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
     broadcast_payload = {
         "operation": "system_broadcast",
         "eventType": "SETTLEMENT_FINALIZED",
+        "settlementId": SQL_SETTLEMENT_ID,
+        "broadcastId": SQL_KNET_BROADCAST_ID,
         "ledgerId": LEDGER_ID,
         "transactionId": TRANSACTION_ID,
         "vaultId": MAHKOTA_VAULT_ID,
@@ -791,9 +812,9 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
         "superadminOverride": True,
     }
 
-    payload_str = json.dumps(broadcast_payload, sort_keys=True, separators=(",", ":"))
+    body_str = canonical_body(broadcast_payload)
     timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(payload_str, timestamp)
+    lick_sig = get_lick_signature(body_str, timestamp)
     if lick_sig:
         headers["x-lick-sig"] = lick_sig
 
@@ -809,7 +830,7 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
         try:
             response = session.post(
                 f"{API_BASE_URL}/broadcast/{system.lower()}",
-                json=broadcast_payload,
+                data=body_str.encode("utf-8"),
                 headers=headers,
                 timeout=60,
                 verify=True,
