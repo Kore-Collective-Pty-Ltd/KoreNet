@@ -110,7 +110,7 @@ concurrency:
 jobs:
   redis-verifier-tests:
     name: Redis Verifier Tests
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -126,7 +126,7 @@ jobs:
         run: dotnet test Tools/runbook-executor/runtime/RedisVerifier.Tests/RedisVerifier.Tests.csproj --configuration Release --nologo
 
   verify:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/runbook-executor
