@@ -93,14 +93,18 @@ namespace Common.Fabric.DLT
                 var switchReference = GenerateSwitchReference();
                 var processedAt = DateTimeOffset.UtcNow;
 
+                // This client performs no SASWITCH network call — it validates
+                // locally and records the instruction. It cannot evidence bank
+                // settlement, so it must never report SETTLED regardless of the
+                // EnableRealTimeSettlement option.
                 var result = new SASWITCHTransactionResult
                 {
                     TransactionId = request.TransactionId,
                     SwitchReference = switchReference,
-                    Status = _options.EnableRealTimeSettlement ? "SETTLED" : "PENDING",
-                    StatusCode = _options.EnableRealTimeSettlement ? "T0_SETTLED" : "PENDING_SETTLEMENT",
+                    Status = "SUBMITTED",
+                    StatusCode = "LOCAL_ONLY_NO_RAIL_EVIDENCE",
                     ProcessedAt = processedAt,
-                    SettledAt = _options.EnableRealTimeSettlement ? processedAt : null,
+                    SettledAt = null,
                     SettlementRail = "SASWITCH",
                     Success = true,
                     AcknowledgmentCode = GenerateAcknowledgmentCode(),
@@ -110,7 +114,9 @@ namespace Common.Fabric.DLT
                         ["destParticipantId"] = destBank.SASWITCHParticipantId,
                         ["settlementMode"] = _options.SettlementMode,
                         ["koreId"] = request.KoreId,
-                        ["uetr"] = request.Uetr
+                        ["uetr"] = request.Uetr,
+                        ["simulated"] = "true",
+                        ["evidence"] = "local validation only — no SASWITCH endpoint call; settlement unconfirmed"
                     }
                 };
 
