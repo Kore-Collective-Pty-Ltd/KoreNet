@@ -108,9 +108,18 @@ async def mcp_proxy(request: Request):
         "Content-Type": request.headers.get("content-type", "application/json"),
         "Accept": request.headers.get("accept", "application/json, text/event-stream"),
     }
+    for h in ("mcp-session-id", "mcp-protocol-version"):
+        v = request.headers.get(h)
+        if v:
+            headers[h] = v
     async with httpx.AsyncClient(timeout=60.0) as client:
         upstream = await client.request(
             request.method, UPSTREAM, content=body, headers=headers)
     log.info("proxied %s /mcp -> upstream %s", request.method, upstream.status_code)
+    resp_headers = {"content-type": upstream.headers.get("content-type", "application/json")}
+    for h in ("mcp-session-id",):
+        v = upstream.headers.get(h)
+        if v:
+            resp_headers[h] = v
     return Response(content=upstream.content, status_code=upstream.status_code,
-                    media_type=upstream.headers.get("content-type", "application/json"))
+                    headers=resp_headers)
