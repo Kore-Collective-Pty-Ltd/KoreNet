@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
-using Common.Fabric.Security;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.SignalR;
