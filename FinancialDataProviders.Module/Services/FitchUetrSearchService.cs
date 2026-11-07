@@ -52,8 +52,7 @@ public class FitchUetrSearchService : IFitchUetrSearchService
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
         // Query transaction store via Fabric (Azure PostgreSQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -176,8 +175,7 @@ public class FitchUetrSearchService : IFitchUetrSearchService
 
     public async Task<FitchUetrSearchResult> SearchByKoreIdAsync(string koreId, CancellationToken cancellationToken = default)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
 
         try
         {
