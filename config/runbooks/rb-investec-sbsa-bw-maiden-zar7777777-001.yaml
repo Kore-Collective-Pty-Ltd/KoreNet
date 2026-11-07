@@ -1,0 +1,161 @@
+# Runbook — Standard Bank treasury 421058796 -> Standard Bank BW Maiden 10277185279
+# Owner instruction 2026-10-05: repeat of the 2026-10-02 payment (UETR
+# 1819cd40-a549-476f-80c3-d62dbfe42683, internal UETR-202610020924160518,
+# escrow ESC-202610020924160517).
+# 2026-10-07 owner directive: source switched from the Investec nostro to the
+# Standard Bank sovereign treasury account.
+
+runbookId: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001
+version: "1.0.0"
+status: ACTIVE
+title: Standard Bank Treasury 421058796 to Standard Bank BW Maiden ZAR 7,777,777.77 via book transfer
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  sourceVaultId: STANDBANK_ZAR_CORRIDOR
+  sourcePairingId: PAIR-OMG777-SB-NOSTRO-001
+  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
+  sourceNostroAccount: "421058796"
+  sourceBankBic: SBZAZAJJ
+  beneficiaryId: BEN-SBZA-10277185279
+  beneficiaryName: Bryan Wayne Maiden
+  beneficiaryKoreId: MAIDEN-BRYAN
+  beneficiaryBic: SBZAZAJJ
+  beneficiaryBank: Standard Bank of South Africa Limited
+  beneficiaryBranchCode: "051001"
+  beneficiaryAccountSuffix: "5279"
+  amount: "7777777.77"
+  currency: ZAR
+  reference: KORE COLLECTIVE DIRECTOR PAYMENT
+  purposeCode: SALA
+
+parties:
+  destination:
+    beneficiaryId: BEN-SBZA-10277185279
+    accountName: "Bryan Wayne Maiden"
+    accountNumber: "10277185279"
+    accountType: "Signature Account"
+    bank: Standard Bank of South Africa Limited
+    bic: SBZAZAJJ
+    branchCode: "051001"
+    configRef: config/accounts/beneficiaries/standard-bank-10277185279-bw-maiden.yaml
+
+repeatOf:
+  priorUetr: 1819cd40-a549-476f-80c3-d62dbfe42683
+  priorInternalRef: UETR-202610020924160518
+  priorEscrowId: ESC-202610020924160517
+  priorSettlementPack: Settlement-Packs-7777m (2026-10-02)
+
+# Configured limits only; not evidence that cleared funds exist.
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+
+rail:
+  # 2026-10-10: source switched to SBSA treasury makes this leg intra-bank;
+  # a book transfer settles inside Standard Bank without touching SAMOS.
+  selected: INTRA_BANK_BOOK_TRANSFER
+  # PayShap is a low-value rail and cannot carry this amount.
+  excluded:
+    - PAYSHAP
+    - SAMOS_RTGS
+
+settlementStack:
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # Rail Termination Node — built into the destination bank agent; terminates
+    # the leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    railTerminationNode: bank-standard-bank-southafricanorth
+    edgeNode: edge-standard-bank-southafricanorth
+    namespace: bank-sbzazajj
+    gateway: standardbank.edge.korenet.cloud
+    emits: pacs002_mt910_credit_evidence
+    healthRequiredBeforeDispatch: true
+  mesh:
+    # KoreMesh — service discovery + inter-corridor routing plane between the
+    # bank agents; RTN evidence is relayed over the mesh back to the
+    # settlement-reconciliation agent.
+    plane: koremesh
+    discovery: fleet-service-registry
+    relay: korenet.bank-rail.standardbank.production.southafricanorth
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+ackWorkflow:
+  # Two-stage acknowledgement. PRE_ACK: the instruction is recorded and
+  # placed for dispatch; the bank has not acknowledged it. ACKNOWLEDGED:
+  # the bank returned an acknowledgement status. Ack is read from the bank
+  # response only — it is never assumed or minted locally.
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+implementation:
+  # KoreNet transmits nothing; the sealed-register handler records the
+  # instruction and an authorised human places the intra-bank transfer at
+  # Standard Bank. Evidence is recorded back through the pacs.002 surface.
+  executionPath: python-script-sealed-register-disbursement
+  operatorPlacementEndpoint: http://korenet-api.default.svc.cluster.local:8080/api/v1/standardbank/iso20022/initiate
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/standardbank/iso20022/inbound/pacs002
+  requiredEvidence:
+    - Standard Bank debit advice or statement line on treasury account 421058796
+    - Standard Bank credit advice or statement line on account 10277185279
+    - Bank reference or UETR issued by Standard Bank for the instruction
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - beneficiary account, BIC and bank match the approval-bound request
+  - destination bank agent RTN (bank-standard-bank-southafricanorth) reports healthy
+  - bank returns a stable reference or UETR
+  - credit is confirmed by beneficiary-bank evidence before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: Standard Bank receipt with stable reference
+  debitStatusRequires: Standard Bank treasury statement line or debit advice
+  creditStatusRequires: Standard Bank credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

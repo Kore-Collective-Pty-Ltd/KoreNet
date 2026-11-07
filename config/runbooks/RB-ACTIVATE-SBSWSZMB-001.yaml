@@ -1,0 +1,252 @@
+runbookId: RB-ACTIVATE-SBSWSZMB-001
+version: "1.0.0"
+status: PENDING_IMPLEMENTATION
+title: Activate empty bank-sbswszmb namespace - deploy SBS Bank Eswatini agents and registry rows
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ACTIVATE-SBSWSZMB-001"
+
+# The bank-sbswszmb namespace exists on aks-korenet-banks-southafricanorth but
+# is EMPTY: the edge namespace was created and the agents were never deployed
+# (drift report remediation item 4; RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001
+# targeted this namespace but no workloads landed). This runbook populates it:
+# bank-agent node + edge mTLS gateway in SHADOW MODE, plus the governed
+# rails-provisioning registry insert. It does NOT move money, does NOT submit
+# bank instructions, and does NOT flip production_enabled.
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  shadowModeOnly: true
+  idempotent: true
+  additiveOnly: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  failClosed: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunFirstRequired: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankAgentImageRequired: true
+  passwordAuthenticationAllowed: false
+  productionEnabledFlipForbidden: true
+  exactSingleBankMappingRequired: true
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+  productionEnabledInvariant: >-
+    railsync.bank_agent_node.production_enabled remains 0 fleet-wide until
+    per-bank shadow verification plus owner approval; arm != launch.
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  oidcIssuer: https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/
+  bank:
+    slug: sbswszmb
+    bic: SBSWSZMB
+    bankCode: SBS_SZ
+    legalName: "SBS Bank Eswatini (formerly Swaziland Building Society)"
+    profile: config/banks/sbs-eswatini.yaml
+    baseCurrency: SZL
+  namespaces:
+    - bank-sbswszmb # pre-existing EMPTY edge namespace; populate, do not recreate
+  workloads:
+    - name: bank-sbswszmb
+      kind: Deployment
+      service: bank-sbswszmb
+      image: korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8080
+      role: rail-termination-node
+      envIdentity:
+        KORENET_BANK_SLUG: sbswszmb
+        KORENET_BANK_KEY: SBS
+        KORENET_BANK_BIC: SBSWSZMB
+        KORENET_EDGE_REGION: southafricanorth
+        BANK_SERVICE_BUS_TOPIC: rail-events
+        BANK_SERVICE_BUS_SUBSCRIPTION: sbswszmb-ledger-sync
+    - name: edge-sbswszmb
+      kind: Deployment
+      service: edge-sbswszmb
+      image: korenetsacr.azurecr.io/korenet-edge-gateway:1.1.1-cff79de095
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8443
+      role: mtls-gateway
+  canonicalServices:
+    - edge-sbs-eswatini-southafricanorth
+    - bank-sbs-eswatini-southafricanorth
+  gatewayHosts:
+    - sbs.edge.korenet.cloud
+
+prerequisites:
+  namespace:
+    - "verify namespace bank-sbswszmb exists and is empty before any apply; abort if unexpected workloads are present (namespace must not be clobbered)"
+  workloadIdentity:
+    - "SBS-scoped Workload Identity, Azure SQL Entra principal (bank_sbswszmb / r_bank_sbswszmb) already provisioned per RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001 and RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001 executionPreconditions"
+    - "least-privilege RBAC scoped to namespace bank-sbswszmb only"
+  secrets:
+    - "korenet-secrets CSI SecretProviderClass hydrating bank-sbswszmb-signing-key"
+    - "edge-gateway-secrets keys iciWebhookSecret and serviceBusConnection available to the bank-agent workload"
+    - "korenet-sql-connection keys ConnectionStrings__FabricSqlDb and KORENET_SQL_CONNECTION_STRING available to the bank-agent workload"
+    - "SBS-scoped API token Secret for the read-only bank surface (keys: api-token)"
+    - "SBS-scoped TLS certificate Secret (keys: tls.crt, tls.key) and client-CA Secret (keys: ca.crt) for the edge mTLS gateway"
+  dataPlane:
+    - "Service Bus subscription sbswszmb-ledger-sync on topic rail-events"
+  bankSide:
+    - "CBE/FSRA licence reference is DEFERRED under KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001 - shadow-mode rollout proceeds with bank.sarbLicense=UNVERIFIED-DEFERRED; non-shadow promotion remains blocked until a verified reference is supplied"
+    - "bank-confirmed endpoints, credentials and allowlist returned under KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001 - PENDING; endpoint_host stays NULL until supplied"
+    - "dedicated production egress IPv4 for sbs.edge.korenet.cloud allocated and verified before production; shared UAT egress requires explicit approval"
+
+registryProvisioning:
+  channel: rails-provisioning
+  directSqlForbidden: true
+  table: railsync.bank_agent_node
+  environment: production
+  region: southafricanorth
+  rows:
+    - node_id: edge.sbswszmb.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+    - node_id: bankface.sbswszmb.production.southafricanorth
+      node_side: BANK_FACING
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+      endpoint_host: null
+    - node_id: korenet.bank-rail.sbswszmb.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+  nodeDefaults:
+    bank_id: SBS
+    bank_name: "SBS Bank Eswatini (formerly Swaziland Building Society)"
+    bank_swift: SBSWSZMB
+    tenant_id: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    cluster: aks-korenet-banks-southafricanorth
+    namespace: bank-sbswszmb
+    capabilities:
+      - OBSERVE_TRANSACTION
+      - RETRIEVE_STATEMENT
+      - RETRIEVE_BALANCE
+      - ACKNOWLEDGE_EVENT
+      - RECONCILE
+    schema_versions:
+      - "1.0.0"
+    credential_reference: null
+    certificate_reference: null
+  vaultBinding:
+    deferred: true
+    reason: "No SBS vault binding yet; when bound, never grant REQUEST_POSTING/REQUEST_SETTLEMENT (least privilege per register_fnb_agent_nodes.py)."
+
+requiredParameters:
+  - image
+  - edgeGatewayImage
+  - serviceBusNamespaceFqdn
+  - dnsZoneResourceId
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ACTIVATE_SBSWSZMB_SHADOW
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_activate_sbswszmb_001.py # pending implementation; do not execute until authored and reviewed
+  helmChart: Infrastructure/edge-nodes/helm/korenet-edge
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  relatedRunbooks:
+    - RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001
+    - RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001
+  manifestConventions:
+    - deploy/k8s/efg-agent-node.yaml
+    - Scripts/bank_agent_node_rollout.py
+  readinessEvidence:
+    - namespace bank-sbswszmb confirmed empty pre-apply, populated post-apply
+    - bank-sbswszmb and edge-sbswszmb desired and Ready replicas
+    - EndpointSlice ready addresses for both services
+    - bank-agent /health and /readyz green via service proxy
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+    - rails-provisioning rows present with enabled=true and production_enabled=false
+
+verification:
+  - namespaceEmptyPreconditionConfirmed
+  - manifestSha256Binding
+  - immutableImageDigestBinding
+  - serverSideDryRun
+  - namespaceAndNameScopeBinding
+  - rolloutCompletesWithinTimeout
+  - podRunningWithZeroRestarts
+  - livenessHealthyInCluster
+  - readinessReportsShadowOrDegradedWithUnmetRequirements
+  - registryRowsInsertedViaRailsProvisioningOnly
+  - registryProductionEnabledAllFalse
+  - noIngressCreated
+  - noDirectSqlWrite
+  - exactRollbackOnFailure
+
+forbiddenMutations:
+  - ingress
+  - dnsOutsideDeclaredARecord
+  - credentialValues
+  - vault
+  - paymentRail
+  - financialState
+  - productionEnabled
+  - requestPostingPermission
+  - requestSettlementPermission
+  - directSqlWrite
+
+outOfScope:
+  - moneyMovement
+  - bankInstructionSubmission
+  - productionEnablement
+  - vaultCreationOrBinding
+  - certificateIssuanceValues
+  - corridorActivation
+  - observerSchemaBootstrap # already covered by RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001
+
+blockers:
+  - id: BANK-CREDENTIALS-PENDING
+    impact: >-
+      No bank-confirmed endpoints, credentials or allowlist for SBS. Node
+      reports AWAITING_BANK_ISSUED_CREDENTIALS / degraded; endpoint_host and
+      credential references stay NULL.
+  - id: SARB-LICENCE-DEFERRED
+    impact: >-
+      bindings.sbs_eswatini.sarbLicenseReference is omitted pending bank
+      confirmation (KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001); non-shadow
+      promotion blocked until a verified reference is supplied.
+  - id: SCRIPT-NOT-IMPLEMENTED
+    impact: >-
+      Scripts/rb_activate_sbswszmb_001.py is not yet authored; runbook status
+      is PENDING_IMPLEMENTATION and must not be executed until the executor
+      exists and passes dry-run review.
