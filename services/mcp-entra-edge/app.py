@@ -34,6 +34,37 @@ def health():
     return {"ok": True, "upstream": UPSTREAM.split("/")[2]}
 
 
+@app.get("/.well-known/oauth-protected-resource")
+def protected_resource():
+    return {
+        "resource": "https://mcp-sovereign-entra.korenet.cloud/mcp",
+        "authorization_servers": [ISSUER],
+        "scopes_supported": [
+            "openid", "profile", "email", "offline_access",
+            f"api://{CLIENT_ID}/user_impersonation",
+        ],
+        "bearer_methods_supported": ["header"],
+    }
+
+
+@app.get("/.well-known/oauth-authorization-server")
+def auth_server():
+    return {
+        "issuer": ISSUER,
+        "authorization_endpoint": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
+        "token_endpoint": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+        "jwks_uri": JWKS_URL,
+        "response_types_supported": ["code"],
+        "grant_types_supported": ["authorization_code", "refresh_token"],
+        "code_challenge_methods_supported": ["S256"],
+        "token_endpoint_auth_methods_supported": ["none", "client_secret_post"],
+        "scopes_supported": [
+            "openid", "profile", "email", "offline_access",
+            f"api://{CLIENT_ID}/user_impersonation",
+        ],
+    }
+
+
 @app.api_route("/mcp", methods=["GET", "POST", "DELETE"])
 async def mcp_proxy(request: Request):
     auth = request.headers.get("authorization", "")
