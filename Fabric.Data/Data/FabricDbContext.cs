@@ -496,6 +496,13 @@ namespace Fabric.Data.Data
             var textArrayColumnType = "nvarchar(max)";
             var textColumnType = "nvarchar(max)";
             model.HasDefaultSchema("fabric");
+            // Escrow tables are shared Fabric persistence. Their maps deliberately target
+            // the existing escrow schema; repository defaults must not relocate them to fabric.
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.EscrowEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.ConditionEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.SignatureEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.DisputeEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.AnchorEntityConfiguration());
 
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });

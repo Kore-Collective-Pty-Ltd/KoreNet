@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data.Models;
 
 namespace BlockchainMonitor.Module.Data;
 

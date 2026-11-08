@@ -325,9 +325,23 @@ def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
 
     assert RUNBOOK.RUNBOOK_ID in index
     assert SCRIPT.name in index
-    assert SCRIPT.name in dockerfile
-    assert "generated/main.json" in dockerfile
-    assert "generated/main.prod.parameters.json" in dockerfile
+    # The executor now stages its verified runtime payload through a curated
+    # manifest, not hundreds of direct Dockerfile COPY layers. Ensure the
+    # exact runbook and APIM assets remain in that manifest and the runtime.
+    manifest = (
+        REPO / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
+    assert f"Scripts/{SCRIPT.name}|Scripts/{SCRIPT.name}" in manifest
+    assert (
+        "Infrastructure/apim/korenet-api-gateway/generated/main.json"
+        "|Infrastructure/apim/korenet-api-gateway/generated/main.json"
+    ) in manifest
+    assert (
+        "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
+        "|Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
+    ) in manifest
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
     assert (
         "!Infrastructure/apim/korenet-api-gateway/generated/main.json" in dockerignore
     )
