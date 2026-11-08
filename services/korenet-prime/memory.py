@@ -44,7 +44,7 @@ class _Unavailable:
     """Fail-closed backend for required durable scopes lacking SQL authority."""
 
     def put(self, *args, **kwargs):
-        raise RuntimeError("Durable memory backend is unavailable")
+        raise RuntimeError("durable memory backend is unavailable")
 
     def get(self, *args, **kwargs):
         raise RuntimeError("Durable memory backend is unavailable")
