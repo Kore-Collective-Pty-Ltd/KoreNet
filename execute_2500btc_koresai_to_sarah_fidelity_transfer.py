@@ -335,11 +335,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
         if response.status_code in [200, 201]:
             result = response.json()
             transfer_id = result.get("transferId") or result.get("transactionId")
-            blockchain_txid = (
-                result.get("blockchainTxId")
-                or result.get("transactionHash")
-                or result.get("txid")
-            )
+            blockchain_txid = result.get("blockchainTxId") or result.get("txid")
 
             logger.info("✅ 2500 BTC TRANSFER EXECUTED SUCCESSFULLY!")
             logger.info(f"   Transfer ID: {transfer_id}")

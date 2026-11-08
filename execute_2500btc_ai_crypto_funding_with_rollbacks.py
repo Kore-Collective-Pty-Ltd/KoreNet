@@ -420,11 +420,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str, wallet_id
                 or result.get("transactionId")
                 or client_transfer_ref
             )
-            blockchain_txid = (
-                result.get("blockchainTxId")
-                or result.get("transactionHash")
-                or result.get("txid")
-            )
+            blockchain_txid = result.get("blockchainTxId") or result.get("txid")
             if not blockchain_txid:
                 logger.warning(
                     "API response carried no blockchain txid - leaving it unset "
