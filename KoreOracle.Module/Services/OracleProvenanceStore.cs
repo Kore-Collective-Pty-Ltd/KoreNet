@@ -28,7 +28,7 @@ public sealed class SqlOracleProvenanceStore(IConfiguration configuration) : IOr
         await using var connection = KoreDb.CreateResolved(connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = KoreDb.Sql("SELECT epoch_id, state, anchored_at_utc, anchor_json FROM genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100", null, null);
+        command.CommandText = KoreDb.Sql("SELECT epoch_id, state, anchored_at_utc, anchor_json FROM ledger.genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100", null, null);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
