@@ -562,6 +562,25 @@ COPY Scripts/rb_abnamro_swift_initiate_001.py ./Scripts/rb_abnamro_swift_initiat
 # sovereign-liquidity-production-deploy-v1 handler + its phase scripts and the
 # KoreChain deployment manifests it wires the address registry from.
 COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py
+# Tenant-onboard and diagnostic rollout handlers — gated, digest-bound, dry-run
+# by default; all confirmation/approval/PNR gates unchanged.
+COPY Scripts/rb_tyganpay_tenant_onboard_001.py ./Scripts/rb_tyganpay_tenant_onboard_001.py
+COPY deploy/k8s/tyganpay-tenant.yaml ./deploy/k8s/tyganpay-tenant.yaml
+COPY Scripts/rb_ttouch_tenant_onboard_001.py ./Scripts/rb_ttouch_tenant_onboard_001.py
+COPY deploy/k8s/ttouch-tenant.yaml ./deploy/k8s/ttouch-tenant.yaml
+COPY Scripts/rb_chat_gateway_rollout_001.py ./Scripts/rb_chat_gateway_rollout_001.py
+COPY Scripts/rb_gadget_portal_rollout_001.py ./Scripts/rb_gadget_portal_rollout_001.py
+COPY Scripts/rb_gadget_audit_backends_repair_001.py ./Scripts/rb_gadget_audit_backends_repair_001.py
+COPY Scripts/rb_investec_pb_diagnostic_rollout_001.py ./Scripts/rb_investec_pb_diagnostic_rollout_001.py
+COPY config/runbooks/RB-CHAT-GATEWAY-ROLLOUT-001.yaml ./config/runbooks/RB-CHAT-GATEWAY-ROLLOUT-001.yaml
+COPY config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml
+COPY config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml ./config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml
+COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml ./config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml
+COPY config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml ./config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml
+COPY config/runbooks/RB-TYGANPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGANPAY-TENANT-ONBOARD-001.yaml
+COPY config/runbooks/RB-TTOUCH-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TTOUCH-TENANT-ONBOARD-001.yaml
+COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+COPY config/releases/investec-pb-diagnostic.v1.json ./config/releases/investec-pb-diagnostic.v1.json
 COPY docs/treasury/sovereign-liquidity/scripts/ ./docs/treasury/sovereign-liquidity/scripts/
 COPY Infrastructure/helm/korenet-umbrella/ ./Infrastructure/helm/korenet-umbrella/
 COPY KoreNet.Blockchain/deployments/korechain-production-20260611.json ./KoreNet.Blockchain/deployments/korechain-production-20260611.json
