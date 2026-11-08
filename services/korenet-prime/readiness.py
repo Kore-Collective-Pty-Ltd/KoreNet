@@ -4,7 +4,7 @@ import os
 import threading
 import time
 from datetime import datetime, timezone
-from typing import Dict
+from typing import Callable, Dict, Optional
 
 import db
 
@@ -53,9 +53,16 @@ def recover_required_sql(memory, registry) -> None:
 
 
 def check_dependencies(
-    memory, registry, trust_ephemeral: bool, publisher, cid: str
+    memory,
+    registry,
+    trust_ephemeral: bool,
+    publisher,
+    cid: str,
+    on_durable_registry: Optional[Callable[[str], None]] = None,
 ) -> Dict[str, bool]:
     recover_required_sql(memory, registry)
+    if on_durable_registry is not None and registry.backend() == "SqlServerBackend":
+        on_durable_registry(cid)
     backends = memory.backends()
     checks = {
         "durableMemory": all(
