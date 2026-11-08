@@ -1,0 +1,12 @@
+{
+  "externalReference": "KORE-CYRUS-USD-9500000-20261102-01",
+  "instructionType": "FIAT_CREDIT",
+  "currency": "USD",
+  "declaredAmount": "9500000.00",
+  "beneficiary": {
+    "accountNumber": "GAB-LGR-CYRUS-USD-201516062407"
+  },
+  "sender": {
+    "institutionId": "KORE-COLLECTIVE-PTY-LTD"
+  }
+}
