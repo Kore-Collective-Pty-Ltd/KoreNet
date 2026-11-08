@@ -45,11 +45,13 @@ namespace KoreNet.API.Services
                     IssuedAt = issuedAt,
                     ExpiresAt = expiresAt,
                     Underwriter = "Lloyd's of London",
-                    Status = "active",
-                    ComplianceEndorsement = "✅ APPROVED",
-                    ContactName = "James Whitmore",
-                    ContactEmail = "claims@lloyds.com",
-                    ContactPhone = "+44 20 7327 1000",
+                    // Draft record only - no Lloyd's submission has occurred, so the
+                    // policy is NOT active and endorsement is pending.
+                    Status = "draft_pending_underwriting",
+                    ComplianceEndorsement = "PENDING",
+                    ContactName = "To be assigned by underwriter",
+                    ContactEmail = "pending@korenet.cloud",
+                    ContactPhone = "pending",
                     Currency = currency
                 };
 
@@ -65,7 +67,7 @@ namespace KoreNet.API.Services
                     payoutMultiplier
                 });
 
-                _logger.LogInformation("Lloyd's insurance policy {PolicyId} created for bond {BondId} with {Coverage}% coverage ({CoverageAmount} {Currency})", 
+                _logger.LogInformation("Lloyd's insurance policy {PolicyId} created for bond {BondId} with {Coverage}% coverage ({CoverageAmount} {Currency})",
                     policyId, bondId, coveragePercentage, coverageAmount, currency);
 
                 return policy;
@@ -128,7 +130,7 @@ namespace KoreNet.API.Services
 ## CLAIMS PROCESS
 
 **Claim Notification:** Within 30 days of covered event
-**Documentation Required:** 
+**Documentation Required:**
 - Proof of loss or damage
 - Independent assayer report (where applicable)
 - Legal documentation of default or breach
@@ -239,19 +241,19 @@ United Kingdom
 
 ## SPECIAL PROVISIONS
 
-**Kore Society Guarantee:** Joint and several liability with Lloyd's
-**Digital Recording:** Policy recorded on Binance Institutional Asset Registry
-**Immutable Proof:** Blockchain-based policy verification
+**Kore Society Guarantee:** Proposed joint and several liability structure - subject to underwriting
+**Digital Recording:** Registry recording pending - not yet executed
+**Immutable Proof:** Blockchain-based policy verification pending - not yet anchored
 **Quantum Security:** Post-quantum cryptographic protection
 
 ---
 
 **POLICY ENDORSEMENTS**
 
-✅ **Lloyd's Compliance Seal:** APPROVED
-✅ **Syndicate Authorization:** VERIFIED
-✅ **Regulatory Approval:** CONFIRMED
-✅ **Digital Certification:** ACTIVE
+⏳ **Lloyd's Compliance Seal:** PENDING - not submitted for underwriting
+⏳ **Syndicate Authorization:** PENDING
+⏳ **Regulatory Approval:** PENDING
+⏳ **Digital Certification:** PENDING
 
 **Policy Authority:** Lloyd's of London Syndicate {policy.SyndicateNumber}
 **Compliance Officer:** [To be assigned]
@@ -285,12 +287,12 @@ United Kingdom
         {
             try
             {
-                await _auditTrail.LogAsync("lloyds_coverage_validation", new { policyId, claimAmount });
-                
-                _logger.LogInformation("Coverage validation completed for policy {PolicyId}, claim amount {ClaimAmount}", 
-                    policyId, claimAmount);
-                
-                return true;
+                // No underwriter integration exists to confirm coverage - fail closed.
+                await _auditTrail.LogAsync("lloyds_coverage_validation_unavailable", new { policyId, claimAmount });
+
+                _logger.LogWarning("Coverage cannot be validated for policy {PolicyId} - no underwriter integration configured", policyId);
+
+                return false;
             }
             catch (Exception ex)
             {
@@ -304,8 +306,9 @@ United Kingdom
             var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                
-                await _auditTrail.LogAsync("lloyds_claim_processed", new
+                // Internal claim reference only - no external underwriter submission
+                // has occurred and no settlement is implied by this identifier.
+                await _auditTrail.LogAsync("lloyds_claim_recorded_pending_submission", new
                 {
                     claimId,
                     policyId,
@@ -313,8 +316,8 @@ United Kingdom
                     claimReason
                 });
 
-                _logger.LogInformation("Claim {ClaimId} processed for policy {PolicyId}", claimId, policyId);
-                
+                _logger.LogInformation("Claim {ClaimId} recorded for policy {PolicyId} - external submission pending", claimId, policyId);
+
                 return claimId;
             }
             catch (Exception ex)
