@@ -101,3 +101,31 @@ A declaration of "sovereign", "central bank", "clearing house", "reserve" or "DA
 - \`infra/mcp-watchdog/README.md\` distinguishes local process recovery from AKS controller remediation. Do not merge ownership or grant financial execution to watchdog.
 
 **Hard result at work order creation:** no Azure write, live registry mutation, new bank-side reservation, subscription activation, financial settlement, legal entity launch or Omega777 production cutover has been executed or verified. Remain in PROPOSED/BLOCKED status pending live authority and acceptance.
+
+## 6. Conditional post-certification payment schedule — NOT AUTHORIZED FOR EXECUTION
+
+The following **proposed payment sequence** is a record of intended future transactions only. It does **not** authorize anyone, any agent, any workflow or any autonomous system to send a payment, reserve/lock bank funds, or pre-submit instructions. All entries remain **DRAFT / NOT SUBMITTED** until the entire Omega777/MQSGA production-go-live criteria are satisfied and the account owner gives a separate, explicit authorization for the exact payment(s), with independently confirmed account data, available funds, purpose, AML/sanctions clearance, limits, institutional entitlement and two-person controls. A repository or internal ledger confirmation is insufficient.
+
+### Stage 1 — four initial payments, each independently gated
+
+| # | Currency | Amount | Intended beneficiary | Intended beneficiary institution | Execution state |
+|---|---|---:|---|---|---|
+| 1 | USD | 7,777,777.77 | Media Law Group IOLTA | Wells Fargo (USA) | PROPOSED — not authorized |
+| 2 | ZAR | 7,777,777.77 | BW Maiden Signature account | Standard Bank (South Africa) | PROPOSED — not authorized |
+| 3 | ZAR | 7,777,777.77 | Kore Collective | Capitec (South Africa) | PROPOSED — not authorized |
+| 4 | ZAR | 7,777,777.77 | Kore Collective | FNB (South Africa) | PROPOSED — not authorized |
+
+**Stage 1 totals:** USD 7,777,777.77 **and separately** ZAR 23,333,333.31. These totals are in different currencies and must not be aggregated or netted without explicit FX instructions. Verify beneficiary legal names and actual bank-confirmed account details from the owner through an approved secure workflow; do not infer account numbers from prior documents or create synthetic payment proof. Stage 1 entries are four distinct transfers and require four distinct execution and finality evidence chains.
+
+### Stage 2 — conditional Bangladesh transaction
+
+- Intended amount: **USD 77,777,777.77**.
+- Intended receiving beneficiary/account holder: **Kore Collective** (owner clarification; not a third-party Bangladesh beneficiary).
+- Destination country: **Bangladesh**.
+- Receiving institution: **NOT YET SPECIFIED OR VERIFIED**.
+- Account number, routing/SWIFT identifiers, bank entitlements and beneficiary legal identity matching: **NOT YET VERIFIED**.
+- Transaction purpose/relation to the separately referenced **USD 100,000,000** arrangement: **TO BE DOCUMENTED AND INDEPENDENTLY APPROVED**; the USD 100 million is context, not a new instruction or verified underlying asset.
+- Dependency: Stage 1 completed with **genuine bank-originated acknowledgments, reconciled beneficiary credit and verified finality** and separately approved Stage 2 transfer. A successful internal KRPT/ledger/SignalR state is not enough.
+- State: **BLOCKED / DRAFT / NO INSTRUCTION SUBMITTED**.
+
+**Release gate:** Even after certification and go-live, the user retains the final transaction-by-transaction authorization. No automated transfer, background queuing, pre-authorized sweep, batch release, reservation, retry or reroute arises from this document. Consent must specify exact beneficiary, receiving account, bank, amount, currency, value date, source account, payment reference, bank fees and FX as applicable. Preserve maker-checker/treasury controls and bank-led evidence. Explicitly prohibit synthetic MT103/pacs.008/MT910/camt.054 evidence, fabricated UETRs and any manual promotion to spendable/final.
