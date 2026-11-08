@@ -1,79 +1,65 @@
 #Requires -Version 7.0
-<#
-  Proof: query the live tenant Teams/M365 Copilot org catalog via Microsoft Graph
-  and cross-check every fleet agent (derived from source manifests) is published.
-#>
+<# Verify exact production fleet identities and source versions in the org catalog. #>
 [CmdletBinding()]
 param(
-    [string]$ManifestRoot = 'MSTeamsNotification.Module/TeamsAgentManifests'
+    [string]$ManifestRoot = 'MSTeamsNotification.Module/TeamsAgentManifests',
+    [string]$RegistryPath = 'MSTeamsNotification.Module/fleet-registry.json',
+    [string]$TenantId = 'c44685be-fd01-4433-a3b6-c46d3e11b82c',
+    [string]$CatalogSnapshot
 )
 $ErrorActionPreference = 'Stop'
-Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
-
-$ctx = Get-MgContext -ErrorAction SilentlyContinue
-if (-not $ctx) {
-    Write-Host 'No cached Graph context; signing in (device code)...' -ForegroundColor Yellow
-    Connect-MgGraph -Scopes 'AppCatalog.Read.All' -UseDeviceAuthentication -NoWelcome -ErrorAction Stop
+$registry = Get-Content $RegistryPath -Raw -Encoding utf8 | ConvertFrom-Json
+if (-not $registry.agents -or $registry.agentCount -ne @($registry.agents).Count) {
+    throw 'Production registry count is missing or inconsistent.'
 }
-Write-Host "Graph account: $((Get-MgContext).Account)  Tenant: $((Get-MgContext).TenantId)" -ForegroundColor Cyan
-
-# Expected display names from source manifests (name.short)
-$expected = @{}
-Get-ChildItem $ManifestRoot -Directory | Where-Object { $_.Name -ne 'production_zips' } | ForEach-Object {
-    $mf = Join-Path $_.FullName 'manifest.json'
-    if (Test-Path $mf) {
-        try {
-            $j = Get-Content $mf -Raw | ConvertFrom-Json
-            $short = $j.name.short
-            if ($short) { $expected[$short] = $_.Name }
-        } catch {}
+$expected = @()
+foreach ($agent in $registry.agents) {
+    if ($agent.folder -notmatch '^[a-z0-9][a-z0-9-]*$') { throw 'Invalid production agent slug.' }
+    $manifest = Get-Content (Join-Path $ManifestRoot "$($agent.folder)/manifest.json") -Raw -Encoding utf8 | ConvertFrom-Json
+    if (-not $manifest.id -or $manifest.id -ne $agent.botId -or -not $manifest.version) {
+        throw 'Source manifest identity or version does not match the registry.'
     }
+    $null = [version]$manifest.version
+    $expected += [pscustomobject]@{ Slug = $agent.folder; ExternalId = ([string]$manifest.id).ToLowerInvariant(); Version = [string]$manifest.version }
 }
-Write-Host "Expected agents (from manifests): $($expected.Count)"
-
-# Pull org-distributed catalog apps with their app definitions (no $top allowed)
+if (@($expected.ExternalId | Sort-Object -Unique).Count -ne $expected.Count) {
+    throw 'Duplicate production agent identity.'
+}
 $apps = @()
-$uri = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?`$filter=distributionMethod eq 'organization'&`$expand=appDefinitions"
-while ($uri) {
-    $resp = Invoke-MgGraphRequest -Method GET -Uri $uri -OutputType PSObject
-    $apps += $resp.value
-    $uri = $resp.'@odata.nextLink'
-}
-Write-Host "Org-catalog apps returned by Graph: $($apps.Count)"
-
-# Map displayName -> newest published definition
-$catalog = @{}
-foreach ($a in $apps) {
-    foreach ($d in @($a.appDefinitions)) {
-        $name = $d.displayName
-        if (-not $name) { continue }
-        $entry = [pscustomobject]@{ Version = $d.version; State = $d.publishingState; TeamsAppId = $a.id }
-        if (-not $catalog.ContainsKey($name)) { $catalog[$name] = @() }
-        $catalog[$name] += $entry
-    }
-}
-
-$ok = 0; $missing = @()
-Write-Host "`n=== PROOF: per-agent catalog state ===" -ForegroundColor White
-foreach ($name in ($expected.Keys | Sort-Object)) {
-    if ($catalog.ContainsKey($name)) {
-        $defs = $catalog[$name]
-        $pub = $defs | Where-Object { $_.State -eq 'published' } | Sort-Object Version -Descending | Select-Object -First 1
-        if ($pub) {
-            $ok++
-            "  [PUBLISHED] {0,-26} v{1}  teamsAppId={2}" -f $name, $pub.Version, $pub.TeamsAppId
-        } else {
-            $latest = $defs | Select-Object -First 1
-            "  [NOT-PUBLISHED] {0,-22} state={1} v{2}" -f $name, $latest.State, $latest.Version
-            $missing += $name
+if ($CatalogSnapshot) {
+    $snapshot = Get-Content $CatalogSnapshot -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($snapshot.tenantId -ne $TenantId -or $null -eq $snapshot.apps) { throw 'Snapshot tenant or catalog records invalid.' }
+    $apps = @($snapshot.apps)
+    $mode = 'SUPPLIED_SNAPSHOT_NOT_LIVE_PROOF'
+} else {
+    Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
+    $context = Get-MgContext
+    if (-not $context -or $context.TenantId -ne $TenantId) { throw 'An authenticated Graph session for the expected tenant is required.' }
+    $uri = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?`$filter=distributionMethod eq 'organization'&`$expand=appDefinitions"
+    while ($uri) {
+        $page = Invoke-MgGraphRequest -Method GET -Uri $uri -OutputType PSObject
+        if ($null -eq $page.value) { throw 'Incomplete Graph catalog response.' }
+        $apps += @($page.value)
+        $uri = $page.'@odata.nextLink'
+        if ($uri -and -not $uri.StartsWith('https://graph.microsoft.com/v1.0/appCatalogs/teamsApps', [StringComparison]::Ordinal)) {
+            throw 'Catalog pagination escaped the Graph catalog endpoint.'
         }
-    } else {
-        "  [ABSENT] $name"
-        $missing += $name
     }
+    $mode = 'LIVE_GRAPH_CATALOG_READ'
 }
-
-Write-Host "`n=== SUMMARY ===" -ForegroundColor White
-Write-Host "Published in tenant org catalog: $ok / $($expected.Count)"
-if ($missing.Count -gt 0) { Write-Host "Not published / absent: $($missing -join ', ')" -ForegroundColor Yellow }
-else { Write-Host "ALL expected fleet agents are published org-wide. PROVEN." -ForegroundColor Green }
+$results = @()
+foreach ($agent in $expected) {
+    $matches = @($apps | Where-Object { $_.externalId -eq $agent.ExternalId })
+    $status = 'ABSENT'
+    if ($matches.Count -gt 1) { $status = 'AMBIGUOUS_IDENTITY' }
+    elseif ($matches.Count -eq 1) {
+        $app = $matches[0]
+        $published = @($app.appDefinitions | Where-Object { $_.version -ceq $agent.Version -and $_.publishingState -ceq 'published' })
+        $status = if ($app.id -and $app.distributionMethod -ceq 'organization' -and $published.Count -gt 0) { 'MATCHED' } else { 'VERSION_OR_PUBLICATION_MISMATCH' }
+    }
+    $results += [pscustomobject]@{ Slug = $agent.Slug; ExternalId = $agent.ExternalId; ExpectedVersion = $agent.Version; Status = $status }
+}
+$matched = @($results | Where-Object Status -eq 'MATCHED').Count
+[pscustomobject]@{ Mode = $mode; TenantId = $TenantId; ExpectedAgents = $expected.Count; MatchedVersions = $matched;
+    InstallationVerified = $false; FoundryVerified = $false; Results = $results } | ConvertTo-Json -Depth 6
+if ($matched -ne $expected.Count) { exit 1 }
