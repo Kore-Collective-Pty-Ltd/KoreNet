@@ -11,6 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY api/fastapi/ .
 COPY korenet_infrastructure/ korenet_infrastructure/
 COPY config/runbooks/rb-autonomous-operator-access-v1.yaml config/runbooks/rb-autonomous-operator-access-v1.yaml
+COPY governance/bank-root/ governance/bank-root/
+COPY config/governance/ config/governance/
 
 # Expose port
 EXPOSE 8080
