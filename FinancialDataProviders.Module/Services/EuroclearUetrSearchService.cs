@@ -53,7 +53,7 @@ public class EuroclearUetrSearchService : IEuroclearUetrSearchService
 
         // Query transaction store via Fabric (Azure PostgreSQL)
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -177,7 +177,7 @@ public class EuroclearUetrSearchService : IEuroclearUetrSearchService
     public async Task<EuroclearUetrSearchResult> SearchByKoreIdAsync(string koreId, CancellationToken cancellationToken = default)
     {
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
 
         try
         {

@@ -9,7 +9,7 @@ public class DesignTimeSentinelDbContextFactory : IDesignTimeDbContextFactory<Se
     {
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_CORE_DB_CONNECTION")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_sentinel;Username=bryanadmin;Password=REPLACE_ME;SSL Mode=Require;Trust Server Certificate=true";
+            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
         optionsBuilder.UseNpgsql(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
     }
