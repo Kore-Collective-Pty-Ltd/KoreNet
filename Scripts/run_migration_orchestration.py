@@ -213,8 +213,10 @@ def phase_verify() -> Dict[str, Any]:
         conn.set_session(readonly=True, autocommit=False)
         with conn.cursor() as cur:
             cur.execute(
-                'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
-                (migration_ids,),
+                'SELECT MigrationId FROM __EFMigrationsHistory '
+                'WHERE MigrationId IN (SELECT LTRIM(RTRIM([value])) '
+                "FROM STRING_SPLIT(?, ','))",
+                (','.join(migration_ids),),
             )
             applied = {row[0] for row in cur.fetchall()}
             for migration_id in migration_ids:
