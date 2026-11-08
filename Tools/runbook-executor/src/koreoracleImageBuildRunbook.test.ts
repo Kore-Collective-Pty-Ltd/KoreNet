@@ -17,7 +17,7 @@ test('KoreOracle image build contract is build-only and source-bound', () => {
   expect(spec).toContain('sourceMustEqualMainHead: true');
   expect(spec).toContain('deployment remains exclusively under RB-KOREORACLE-REPAIR-001');
   expect(workflow).toContain('test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"');
-  expect(workflow).toContain('--file KoreOracle.Module/Dockerfile .');
+  expect(workflow).toContain('--file KoreOracle.Module/Dockerfile "${BACKEND_CONTEXT}"');
   expect(workflow).toContain('--file Dockerfile Tools/mcp-koreoracle-server');
   expect(workflow).toContain('dotnet test tests/KoreOracle.Module.Tests/KoreOracle.Module.Tests.csproj');
   expect(workflow).toContain('--vulnerable --include-transitive --format json');

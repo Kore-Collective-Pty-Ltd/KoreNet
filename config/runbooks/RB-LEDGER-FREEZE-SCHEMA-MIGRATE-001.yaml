@@ -72,11 +72,11 @@ evidenceIssuerDesignation:
 target:
   subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
   resourceGroup: korenetprod
-  server: korenetprog
-  host: korenetprog.postgres.database.azure.com
-  port: 5432
-  database: korenet_fabric
-  provider: PostgreSQL
+  server: korenet-sql-san-prod
+  host: korenet-sql-san-prod.database.windows.net
+  port: 1433
+  database: KoreNetProd
+  provider: AzureSQL
 artifact:
   path: Tools/runbook-executor/ledger-freeze.sql
   sourceCommitRequired: true
@@ -103,13 +103,13 @@ parametersSchema:
   required: [host, database, migrationPath, migrationSha256, sourceCommit, expectedSchemaSha256, recoveryEvidenceSha256, azureAcceptanceEvidenceSha256, roleReviewEvidenceSha256, quiescenceEvidenceSha256, correlationId, idempotencyKey, execute]
   properties:
     host:
-      const: korenetprog.postgres.database.azure.com
+      const: korenet-sql-san-prod.database.windows.net
     database:
-      const: korenet_fabric
+      const: KoreNetProd
     migrationPath:
       const: Tools/runbook-executor/ledger-freeze.sql
     migrationSha256:
-      const: a11740817b765d6300665b17ee43858503c26e7a914558b4e1a9ceab58e38b19
+      const: 4963191ae5ffc96732031273f267080154fd9ba365dcc9a2254fa0fde32746fb
     sourceCommit:
       type: string
       pattern: '^[a-f0-9]{40}$'
