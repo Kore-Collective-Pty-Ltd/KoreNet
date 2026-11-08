@@ -43,6 +43,7 @@ ERROR_TOPICS: Dict[str, str] = {
     "infrastructure": "korenet-infrastructure-errors",
     "vault": "korenet-vault-errors",
     "auth": "korenet-vault-errors",
+    "validation": "korenet-validation-errors",
 }
 DEFAULT_ERROR_TOPIC = "korenet-infrastructure-errors"
 
