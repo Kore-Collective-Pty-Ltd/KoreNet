@@ -12,7 +12,7 @@ terraform {
     resource_group_name  = "korenet-terraform-state"
     storage_account_name = "korenettfstate"
     container_name       = "edge-nodes"
-    key                  = "sa-bank-observers-postgres.tfstate"
+    key                  = "sa-bank-observers-mssql.tfstate"
     use_azuread_auth     = true
   }
 }
@@ -101,6 +101,20 @@ locals {
       bank_server_identity_name = "id-bank-bidvest-server"
       role_name                 = "edge-bidvest-observer"
     }
+    sbs_eswatini = {
+      namespace                 = "bank-sbswszmb"
+      database_name             = "edge_ledger_sbs_eswatini"
+      identity_name             = "id-edge-sbs-eswatini-observer"
+      bank_server_identity_name = "id-bank-sbs-eswatini-server"
+      role_name                 = "edge-sbs-eswatini-observer"
+    }
+    cbe_eswatini = {
+      namespace                 = "bank-swazszmb"
+      database_name             = "edge_ledger_cbe_eswatini"
+      identity_name             = "id-edge-cbe-eswatini-observer"
+      bank_server_identity_name = "id-bank-cbe-eswatini-server"
+      role_name                 = "edge-cbe-eswatini-observer"
+    }
   }
 
   aks_vnet_id                  = var.aks_vnet_id
@@ -113,7 +127,7 @@ locals {
 
   tags = merge(var.tags, {
     Component  = "SA-Bank-Edge-Observers"
-    DataStore  = "Azure-PostgreSQL"
+    DataStore  = "Azure-SQL"
     ShadowMode = "true"
   })
 }
@@ -166,7 +180,7 @@ resource "azurerm_role_assignment" "executor_cluster_user" {
 resource "azurerm_role_definition" "executor_namespace_rollout" {
   name        = uuidv5("url", "https://korenet.cloud/roles/sa-bank-edge-observer-rollout")
   scope       = data.azurerm_resource_group.sa_banks.id
-  description = "Namespace-scoped rollout access for SA bank edge observers; excludes Kubernetes Secrets and RBAC mutation."
+  description = "Namespace-scoped rollout access for SA bank edge observers; read-only Secrets for prereq verification, no RBAC mutation."
 
   permissions {
     actions = [
@@ -187,6 +201,7 @@ resource "azurerm_role_definition" "executor_namespace_rollout" {
       "Microsoft.ContainerService/managedClusters/networking.k8s.io/networkpolicies/*",
       "Microsoft.ContainerService/managedClusters/pods/read",
       "Microsoft.ContainerService/managedClusters/policy/poddisruptionbudgets/*",
+      "Microsoft.ContainerService/managedClusters/secrets/read",
       "Microsoft.ContainerService/managedClusters/serviceaccounts/*",
       "Microsoft.ContainerService/managedClusters/services/*",
     ]
@@ -199,6 +214,20 @@ resource "azurerm_role_assignment" "executor_namespace_rollout" {
   for_each = local.banks
 
   scope              = "${data.azurerm_kubernetes_cluster.sa_banks.id}/namespaces/${each.value.namespace}"
+  role_definition_id = azurerm_role_definition.executor_namespace_rollout.role_definition_resource_id
+  principal_id       = var.runbook_executor_principal_id
+  principal_type     = "ServicePrincipal"
+}
+
+# The rollout script's server-side dry-run applies to the kubeconfig context
+# namespace, which inside the executor pod resolves to the pod serviceaccount
+# namespace ("korenet-copilot"); grant the same rollout scope on both that
+# namespace and default so the gate can run. Server-side dry-run persists
+# nothing.
+resource "azurerm_role_assignment" "executor_default_namespace_rollout" {
+  for_each = toset(["default", "korenet-copilot"])
+
+  scope              = "${data.azurerm_kubernetes_cluster.sa_banks.id}/namespaces/${each.value}"
   role_definition_id = azurerm_role_definition.executor_namespace_rollout.role_definition_resource_id
   principal_id       = var.runbook_executor_principal_id
   principal_type     = "ServicePrincipal"
@@ -252,195 +281,151 @@ resource "azurerm_role_assignment" "executor_acr_quick_build" {
   principal_type     = "ServicePrincipal"
 }
 
-resource "azurerm_virtual_network" "postgres" {
-  name                = "vnet-korenet-edge-postgres-sa"
+resource "azurerm_virtual_network" "sql" {
+  name                = "vnet-korenet-edge-mssql-sa"
   location            = data.azurerm_resource_group.sa_banks.location
   resource_group_name = data.azurerm_resource_group.sa_banks.name
-  address_space       = [var.postgres_vnet_cidr]
+  address_space       = [var.sql_vnet_cidr]
   tags                = local.tags
 }
 
-resource "azurerm_subnet" "postgres" {
-  name                 = "snet-postgres-flexible-server"
-  resource_group_name  = azurerm_virtual_network.postgres.resource_group_name
-  virtual_network_name = azurerm_virtual_network.postgres.name
-  address_prefixes     = [var.postgres_subnet_cidr]
+resource "azurerm_subnet" "sql" {
+  name                 = "snet-mssql-private-endpoint"
+  resource_group_name  = azurerm_virtual_network.sql.resource_group_name
+  virtual_network_name = azurerm_virtual_network.sql.name
+  address_prefixes     = [var.sql_subnet_cidr]
 
-  delegation {
-    name = "postgres-flexible-server"
-
-    service_delegation {
-      name    = "Microsoft.DBforPostgreSQL/flexibleServers"
-      actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"]
-    }
-  }
+  private_endpoint_network_policies = "Enabled"
 }
 
-resource "azurerm_virtual_network_peering" "postgres_to_aks" {
-  name                         = "peer-postgres-to-sa-bank-aks"
-  resource_group_name          = azurerm_virtual_network.postgres.resource_group_name
-  virtual_network_name         = azurerm_virtual_network.postgres.name
+resource "azurerm_virtual_network_peering" "sql_to_aks" {
+  name                         = "peer-mssql-to-sa-bank-aks"
+  resource_group_name          = azurerm_virtual_network.sql.resource_group_name
+  virtual_network_name         = azurerm_virtual_network.sql.name
   remote_virtual_network_id    = local.aks_vnet_id
   allow_virtual_network_access = true
 }
 
-resource "azurerm_virtual_network_peering" "aks_to_postgres" {
-  name                         = "peer-sa-bank-aks-to-postgres"
+resource "azurerm_virtual_network_peering" "aks_to_sql" {
+  name                         = "peer-sa-bank-aks-to-mssql"
   resource_group_name          = local.aks_vnet_resource_group
   virtual_network_name         = local.aks_vnet_name
-  remote_virtual_network_id    = azurerm_virtual_network.postgres.id
+  remote_virtual_network_id    = azurerm_virtual_network.sql.id
   allow_virtual_network_access = true
 }
 
-resource "azurerm_virtual_network_peering" "postgres_to_executor" {
-  name                         = "peer-postgres-to-runbook-executor"
-  resource_group_name          = azurerm_virtual_network.postgres.resource_group_name
-  virtual_network_name         = azurerm_virtual_network.postgres.name
+resource "azurerm_virtual_network_peering" "sql_to_executor" {
+  name                         = "peer-mssql-to-runbook-executor"
+  resource_group_name          = azurerm_virtual_network.sql.resource_group_name
+  virtual_network_name         = azurerm_virtual_network.sql.name
   remote_virtual_network_id    = local.executor_vnet_id
   allow_virtual_network_access = true
 }
 
-resource "azurerm_virtual_network_peering" "executor_to_postgres" {
-  name                         = "peer-runbook-executor-to-postgres"
+resource "azurerm_virtual_network_peering" "executor_to_sql" {
+  name                         = "peer-runbook-executor-to-mssql"
   resource_group_name          = local.executor_vnet_resource_group
   virtual_network_name         = local.executor_vnet_name
-  remote_virtual_network_id    = azurerm_virtual_network.postgres.id
+  remote_virtual_network_id    = azurerm_virtual_network.sql.id
   allow_virtual_network_access = true
 }
 
-resource "azurerm_private_dns_zone" "postgres" {
-  name                = var.postgres_private_dns_zone_name
+resource "azurerm_private_dns_zone" "sql" {
+  name                = var.sql_private_dns_zone_name
   resource_group_name = data.azurerm_resource_group.sa_banks.name
   tags                = local.tags
 }
 
-resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
-  name                 = "postgres-zone-to-postgres-vnet"
-  private_dns_zone_id  = azurerm_private_dns_zone.postgres.id
-  virtual_network_id   = azurerm_virtual_network.postgres.id
+resource "azurerm_private_dns_zone_virtual_network_link" "sql" {
+  name                 = "mssql-zone-to-mssql-vnet"
+  private_dns_zone_id  = azurerm_private_dns_zone.sql.id
+  virtual_network_id   = azurerm_virtual_network.sql.id
   registration_enabled = false
   tags                 = local.tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "aks" {
-  name                 = "postgres-zone-to-sa-bank-aks-vnet"
-  private_dns_zone_id  = azurerm_private_dns_zone.postgres.id
+  name                 = "mssql-zone-to-sa-bank-aks-vnet"
+  private_dns_zone_id  = azurerm_private_dns_zone.sql.id
   virtual_network_id   = local.aks_vnet_id
   registration_enabled = false
   tags                 = local.tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "executor" {
-  name                 = "postgres-zone-to-runbook-executor-vnet"
-  private_dns_zone_id  = azurerm_private_dns_zone.postgres.id
+  name                 = "mssql-zone-to-runbook-executor-vnet"
+  private_dns_zone_id  = azurerm_private_dns_zone.sql.id
   virtual_network_id   = local.executor_vnet_id
   registration_enabled = false
   tags                 = local.tags
 }
 
-resource "azurerm_postgresql_flexible_server" "observer" {
-  name                          = var.postgres_server_name
+resource "azurerm_mssql_server" "observer" {
+  name                          = var.sql_server_name
   resource_group_name           = data.azurerm_resource_group.sa_banks.name
   location                      = data.azurerm_resource_group.sa_banks.location
-  version                       = var.postgres_version
-  delegated_subnet_id           = azurerm_subnet.postgres.id
-  private_dns_zone_id           = azurerm_private_dns_zone.postgres.id
+  version                       = "12.0"
   public_network_access_enabled = false
-  sku_name                      = var.postgres_sku_name
-  storage_mb                    = var.postgres_storage_mb
-  storage_tier                  = var.postgres_storage_tier
-  auto_grow_enabled             = true
-  backup_retention_days         = 35
-  geo_redundant_backup_enabled  = var.geo_redundant_backup_enabled
+  minimum_tls_version           = "1.2"
 
-  authentication {
-    active_directory_auth_enabled = true
-    password_auth_enabled         = false
-    tenant_id                     = var.tenant_id
-  }
-
-  dynamic "high_availability" {
-    for_each = var.high_availability_mode == null ? [] : [var.high_availability_mode]
-    content {
-      mode = high_availability.value
-    }
-  }
-
-  maintenance_window {
-    day_of_week  = 0
-    start_hour   = 2
-    start_minute = 0
-  }
-
-  lifecycle {
-    ignore_changes = [
-      zone,
-      high_availability[0].standby_availability_zone,
-    ]
+  azuread_administrator {
+    login_username              = var.sql_admin_principal_name
+    object_id                   = var.sql_admin_object_id
+    tenant_id                   = var.tenant_id
+    azuread_authentication_only = true
   }
 
   tags = local.tags
 
   depends_on = [
-    azurerm_private_dns_zone_virtual_network_link.postgres,
+    azurerm_private_dns_zone_virtual_network_link.sql,
     azurerm_private_dns_zone_virtual_network_link.aks,
     azurerm_private_dns_zone_virtual_network_link.executor,
-    azurerm_virtual_network_peering.postgres_to_aks,
-    azurerm_virtual_network_peering.aks_to_postgres,
-    azurerm_virtual_network_peering.postgres_to_executor,
-    azurerm_virtual_network_peering.executor_to_postgres,
+    azurerm_virtual_network_peering.sql_to_aks,
+    azurerm_virtual_network_peering.aks_to_sql,
+    azurerm_virtual_network_peering.sql_to_executor,
+    azurerm_virtual_network_peering.executor_to_sql,
   ]
 }
 
-resource "azurerm_postgresql_flexible_server_active_directory_administrator" "operator" {
-  server_name         = azurerm_postgresql_flexible_server.observer.name
-  resource_group_name = azurerm_postgresql_flexible_server.observer.resource_group_name
-  tenant_id           = var.tenant_id
-  object_id           = var.postgres_admin_object_id
-  principal_name      = var.postgres_admin_principal_name
-  principal_type      = var.postgres_admin_principal_type
+resource "azurerm_private_endpoint" "sql" {
+  name                = "pep-${var.sql_server_name}"
+  location            = data.azurerm_resource_group.sa_banks.location
+  resource_group_name = data.azurerm_resource_group.sa_banks.name
+  subnet_id           = azurerm_subnet.sql.id
+
+  private_service_connection {
+    name                           = "psc-${var.sql_server_name}"
+    private_connection_resource_id = azurerm_mssql_server.observer.id
+    subresource_names              = ["sqlServer"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "pdzg-mssql"
+    private_dns_zone_ids = [azurerm_private_dns_zone.sql.id]
+  }
+
+  tags = local.tags
 }
 
-resource "azurerm_postgresql_flexible_server_database" "observer" {
+resource "azurerm_mssql_database" "observer" {
   for_each = local.banks
 
-  name      = each.value.database_name
-  server_id = azurerm_postgresql_flexible_server.observer.id
-  charset   = "UTF8"
-  collation = "en_US.utf8"
+  name        = each.value.database_name
+  server_id   = azurerm_mssql_server.observer.id
+  sku_name    = var.sql_database_sku_name
+  collation   = var.sql_database_collation
+  max_size_gb = var.sql_database_max_size_gb
+
+  tags = local.tags
 }
 
-resource "azurerm_postgresql_flexible_server_configuration" "azure_extensions" {
-  name      = "azure.extensions"
-  server_id = azurerm_postgresql_flexible_server.observer.id
-  value     = "pgaudit"
-}
-
-resource "azurerm_postgresql_flexible_server_configuration" "pgaudit_log" {
-  name      = "pgaudit.log"
-  server_id = azurerm_postgresql_flexible_server.observer.id
-  value     = "ddl,write"
-
-  depends_on = [azurerm_postgresql_flexible_server_configuration.azure_extensions]
-}
-
-resource "azurerm_postgresql_flexible_server_configuration" "log_connections" {
-  name      = "log_connections"
-  server_id = azurerm_postgresql_flexible_server.observer.id
-  value     = "on"
-}
-
-resource "azurerm_postgresql_flexible_server_configuration" "log_disconnections" {
-  name      = "log_disconnections"
-  server_id = azurerm_postgresql_flexible_server.observer.id
-  value     = "on"
-}
-
-resource "azurerm_monitor_diagnostic_setting" "postgres" {
+resource "azurerm_monitor_diagnostic_setting" "sql" {
   count = var.log_analytics_workspace_id == null ? 0 : 1
 
-  name                       = "diag-sa-bank-observer-postgres"
-  target_resource_id         = azurerm_postgresql_flexible_server.observer.id
+  name                       = "diag-sa-bank-observer-mssql"
+  target_resource_id         = "${azurerm_mssql_server.observer.id}/databases/master"
   log_analytics_workspace_id = var.log_analytics_workspace_id
 
   enabled_log {
