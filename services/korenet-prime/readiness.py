@@ -41,7 +41,7 @@ def check_dependencies(
             failure("database", error)
     if all(value for name, value in checks.items() if name != "audit"):
         try:
-            checks["audit"] = publisher.check_servicebus(cid)
+            checks["audit"] = publisher.servicebus_ready(cid)
         except Exception as error:
             failure("audit", error)
     return checks
