@@ -1,19 +1,19 @@
 # KoreNet.Topology
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00384 |
+| Module ID | KORE-MOD-00787 |
 | Kind | module |
 | Category | platform |
 | Family | KoreNet |
 | Path | `KoreNet.Topology` |
-| Files / size | 9 / 79930 B |
+| Files / size | 9 / 79192 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
-| Dependencies | korenet.common, korenet.governance |
+| Dependencies | korenet.governance |
 | Academy families | core-platform |
 | OmegaFinal mechanism | k8s workload (observed) |
 | Completion | 100.0% |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.Topology`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00384` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00787` for the full
 evidence map backing every truth state above.
