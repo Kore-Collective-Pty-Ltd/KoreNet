@@ -2,20 +2,21 @@ using System.Text.Json;
 using KoreNet.Governance.Contracts;
 using KoreNet.Governance.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Governance.Audit;
 
 /// <summary>
-/// PostgreSQL-backed governance audit record persistence.
+/// Azure SQL-backed governance audit record persistence.
 /// Uses Dapper for direct SQL operations against Azure Database for PostgreSQL.
 /// </summary>
-public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersistence
+public sealed class SqlGovernanceAuditPersistence : IGovernanceAuditPersistence
 {
     private readonly string _connectionString;
-    private readonly ILogger<PostgresGovernanceAuditPersistence> _logger;
+    private readonly ILogger<SqlGovernanceAuditPersistence> _logger;
 
-    public PostgresGovernanceAuditPersistence(string connectionString, ILogger<PostgresGovernanceAuditPersistence> logger)
+    public SqlGovernanceAuditPersistence(string connectionString, ILogger<SqlGovernanceAuditPersistence> logger)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -32,45 +33,45 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
                 evaluation_duration_ms, currency, amount, is_revalidation,
                 actor_user_id, actor_service_id, evaluated_by,
                 evaluated_at_utc, created_at_utc
-            ) VALUES (
+            )
+            SELECT
                 @EvaluationId, @TransactionId, @CorrelationId, @OperationType,
                 @Decision, @Allowed, @ReasonCode, @Severity,
-                @BankingLayerResultsJson::jsonb, @OmegaLayerResultsJson::jsonb, @ConditionsJson::jsonb,
-                @TransactionContextJson::jsonb, @PayloadHash, @MerkleRoot,
+                @BankingLayerResultsJson, @OmegaLayerResultsJson, @ConditionsJson,
+                @TransactionContextJson, @PayloadHash, @MerkleRoot,
                 @EvaluationDurationMs, @Currency, @Amount, @IsRevalidation,
                 @ActorUserId, @ActorServiceId, @EvaluatedBy,
                 @EvaluatedAtUtc, @CreatedAtUtc
-            )
-            ON CONFLICT (evaluation_id) DO NOTHING
+            WHERE NOT EXISTS (SELECT 1 FROM governance_audit_records WHERE evaluation_id = @EvaluationId)
             """;
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(cancellationToken);
 
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("@EvaluationId", record.EvaluationId);
-        cmd.Parameters.AddWithValue("@TransactionId", record.TransactionId);
-        cmd.Parameters.AddWithValue("@CorrelationId", record.CorrelationId);
-        cmd.Parameters.AddWithValue("@OperationType", record.OperationType);
-        cmd.Parameters.AddWithValue("@Decision", (int)record.Decision);
-        cmd.Parameters.AddWithValue("@Allowed", record.Allowed);
-        cmd.Parameters.AddWithValue("@ReasonCode", record.ReasonCode);
-        cmd.Parameters.AddWithValue("@Severity", (int)record.Severity);
-        cmd.Parameters.AddWithValue("@BankingLayerResultsJson", record.BankingLayerResultsJson);
-        cmd.Parameters.AddWithValue("@OmegaLayerResultsJson", record.OmegaLayerResultsJson);
-        cmd.Parameters.AddWithValue("@ConditionsJson", record.ConditionsJson);
-        cmd.Parameters.AddWithValue("@TransactionContextJson", record.TransactionContextJson);
-        cmd.Parameters.AddWithValue("@PayloadHash", record.PayloadHash);
-        cmd.Parameters.AddWithValue("@MerkleRoot", (object?)record.MerkleRoot ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@EvaluationDurationMs", record.EvaluationDurationMs);
-        cmd.Parameters.AddWithValue("@Currency", record.Currency);
-        cmd.Parameters.AddWithValue("@Amount", record.Amount);
-        cmd.Parameters.AddWithValue("@IsRevalidation", record.IsRevalidation);
-        cmd.Parameters.AddWithValue("@ActorUserId", (object?)record.ActorUserId ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@ActorServiceId", (object?)record.ActorServiceId ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("@EvaluatedBy", record.EvaluatedBy);
-        cmd.Parameters.AddWithValue("@EvaluatedAtUtc", record.EvaluatedAtUtc);
-        cmd.Parameters.AddWithValue("@CreatedAtUtc", record.CreatedAtUtc);
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("@EvaluationId", record.EvaluationId);
+        cmd.AddParam("@TransactionId", record.TransactionId);
+        cmd.AddParam("@CorrelationId", record.CorrelationId);
+        cmd.AddParam("@OperationType", record.OperationType);
+        cmd.AddParam("@Decision", (int)record.Decision);
+        cmd.AddParam("@Allowed", record.Allowed);
+        cmd.AddParam("@ReasonCode", record.ReasonCode);
+        cmd.AddParam("@Severity", (int)record.Severity);
+        cmd.AddParam("@BankingLayerResultsJson", record.BankingLayerResultsJson);
+        cmd.AddParam("@OmegaLayerResultsJson", record.OmegaLayerResultsJson);
+        cmd.AddParam("@ConditionsJson", record.ConditionsJson);
+        cmd.AddParam("@TransactionContextJson", record.TransactionContextJson);
+        cmd.AddParam("@PayloadHash", record.PayloadHash);
+        cmd.AddParam("@MerkleRoot", (object?)record.MerkleRoot ?? DBNull.Value);
+        cmd.AddParam("@EvaluationDurationMs", record.EvaluationDurationMs);
+        cmd.AddParam("@Currency", record.Currency);
+        cmd.AddParam("@Amount", record.Amount);
+        cmd.AddParam("@IsRevalidation", record.IsRevalidation);
+        cmd.AddParam("@ActorUserId", (object?)record.ActorUserId ?? DBNull.Value);
+        cmd.AddParam("@ActorServiceId", (object?)record.ActorServiceId ?? DBNull.Value);
+        cmd.AddParam("@EvaluatedBy", record.EvaluatedBy);
+        cmd.AddParam("@EvaluatedAtUtc", record.EvaluatedAtUtc);
+        cmd.AddParam("@CreatedAtUtc", record.CreatedAtUtc);
 
         await cmd.ExecuteNonQueryAsync(cancellationToken);
 
@@ -86,11 +87,15 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
             ORDER BY evaluated_at_utc DESC
             """;
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(cancellationToken);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", cancellationToken))
+        {
+            return Array.Empty<GovernanceAuditRecord>();
+        }
 
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("@TransactionId", transactionId);
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("@TransactionId", transactionId);
 
         return await ReadRecordsAsync(cmd, cancellationToken);
     }
@@ -99,11 +104,15 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
     {
         const string sql = "SELECT * FROM governance_audit_records WHERE evaluation_id = @EvaluationId";
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(cancellationToken);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", cancellationToken))
+        {
+            return null;
+        }
 
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("@EvaluationId", evaluationId);
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("@EvaluationId", evaluationId);
 
         var records = await ReadRecordsAsync(cmd, cancellationToken);
         return records.FirstOrDefault();
@@ -117,16 +126,20 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
             LIMIT @Count
             """;
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(cancellationToken);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", cancellationToken))
+        {
+            return Array.Empty<GovernanceAuditRecord>();
+        }
 
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("@Count", count);
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("@Count", count);
 
         return await ReadRecordsAsync(cmd, cancellationToken);
     }
 
-    private static async Task<List<GovernanceAuditRecord>> ReadRecordsAsync(NpgsqlCommand cmd, CancellationToken ct)
+    private static async Task<List<GovernanceAuditRecord>> ReadRecordsAsync(DbCommand cmd, CancellationToken ct)
     {
         var records = new List<GovernanceAuditRecord>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
