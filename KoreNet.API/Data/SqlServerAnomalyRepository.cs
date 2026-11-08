@@ -1,21 +1,26 @@
+using System;
+using System.Collections.Generic;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using KoreNet.Sentinel.Models;
+using KoreNet.Sentinel.Services;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
-namespace KoreNet.Sentinel.Services;
+namespace KoreNet.API.Data;
 
 /// <summary>
-/// PRODUCTION: PostgreSQL-backed anomaly repository.
-/// Stores all detected anomalies and related sentinel state in the korenet_fabric database.
-/// No in-memory fallback. Fails fast if the database is unreachable.
+/// Azure SQL twin of <c>KoreNet.Sentinel.Services.SqlAnomalyRepository</c>.
+/// Same sentinel_* schema; T-SQL dialect: OUTPUT INSERTED.id instead of
+/// RETURNING, TOP (1) instead of LIMIT 1. No in-memory fallback — same
+/// fail-fast posture as the retired Postgres implementation.
 /// </summary>
-public sealed class PostgresAnomalyRepository : IAnomalyRepository
+public sealed class SqlServerAnomalyRepository : IAnomalyRepository
 {
     private readonly string _connectionString;
-    private readonly ILogger<PostgresAnomalyRepository> _logger;
+    private readonly ILogger<SqlServerAnomalyRepository> _logger;
 
-    public PostgresAnomalyRepository(string connectionString, ILogger<PostgresAnomalyRepository> logger)
+    public SqlServerAnomalyRepository(string connectionString, ILogger<SqlServerAnomalyRepository> logger)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _logger = logger;
@@ -23,12 +28,12 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task InsertAnomalyAsync(DetectedAnomaly anomaly, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = @"INSERT INTO sentinel_anomalies (anomaly_id, epoch_id, vault_id, anomaly_type, severity, status, description, detected_at, evidence_json)
-            VALUES (@anomalyId, @epochId, @vaultId, @type, @severity, @status, @description, @detectedAt, @evidence)
-            RETURNING id";
+            OUTPUT INSERTED.id
+            VALUES (@anomalyId, @epochId, @vaultId, @type, @severity, @status, @description, @detectedAt, @evidence)";
         cmd.Parameters.AddWithValue("anomalyId", anomaly.AnomalyId);
         cmd.Parameters.AddWithValue("epochId", (object?)anomaly.EpochId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("vaultId", (object?)anomaly.VaultId ?? DBNull.Value);
@@ -44,7 +49,7 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task UpdateAnomalyAsync(DetectedAnomaly anomaly, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = @"UPDATE sentinel_anomalies SET status = @status, evidence_json = @evidence WHERE anomaly_id = @anomalyId";
@@ -56,7 +61,7 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task<DetectedAnomaly?> GetAnomalyByIdAsync(string anomalyId, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT evidence_json FROM sentinel_anomalies WHERE anomaly_id = @anomalyId";
@@ -67,7 +72,7 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task<List<DetectedAnomaly>> GetActiveAnomaliesAsync(string? epochId = null, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = epochId != null
@@ -87,7 +92,7 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task<List<PendingTransaction>> GetPendingTransactionsForVaultAsync(string vaultId, string epochId, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT evidence_json FROM sentinel_pending_transactions WHERE vault_id = @vaultId AND epoch_id = @epochId";
@@ -106,7 +111,7 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task<TransactionState?> GetTransactionStateAsync(string transactionId, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT state_json FROM sentinel_transaction_states WHERE transaction_id = @txId";
@@ -117,7 +122,7 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task<LockState?> GetLockStateAsync(string transactionId, string vaultId, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT state_json FROM sentinel_lock_states WHERE transaction_id = @txId AND vault_id = @vaultId";
@@ -129,10 +134,10 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
 
     public async Task<BalanceState?> GetBalanceStateAsync(string vaultId, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT state_json FROM sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC LIMIT 1";
+        cmd.CommandText = "SELECT TOP (1) state_json FROM sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC";
         cmd.Parameters.AddWithValue("vaultId", vaultId);
         var json = await cmd.ExecuteScalarAsync(ct) as string;
         return json != null ? JsonSerializer.Deserialize<BalanceState>(json) : null;
