@@ -1,14 +1,61 @@
 """Production readiness checks, separate from process liveness."""
 
+import os
+import threading
+import time
 from datetime import datetime, timezone
 from typing import Dict
 
 import db
 
+_recovery_lock = threading.Lock()
+_last_recovery_attempt = float("-inf")
+
+
+def _recovery_interval() -> float:
+    try:
+        return max(
+            0.0, float(os.getenv("KORENET_PRIME_SQL_RECOVERY_INTERVAL_SECONDS", "5"))
+        )
+    except ValueError:
+        return 5.0
+
+
+def recover_required_sql(memory, registry) -> None:
+    """Bounded, synchronized retry of required SQL backends after a startup outage."""
+    global _last_recovery_attempt
+    pending = [
+        component
+        for component, durable in (
+            (
+                memory,
+                all(memory.backends().get(s) == "SqlBackend" for s in ("agent", "org")),
+            ),
+            (registry, registry.backend() == "SqlServerBackend"),
+        )
+        if not durable and callable(getattr(component, "restore_required_sql", None))
+    ]
+    if not pending or not _recovery_lock.acquire(blocking=False):
+        return
+    try:
+        now = time.monotonic()
+        if now - _last_recovery_attempt < _recovery_interval():
+            return
+        _last_recovery_attempt = now
+        for component in pending:
+            try:
+                component.restore_required_sql()
+            except Exception:
+                # restore_required_sql reports its own redacted failure events.
+                continue
+    finally:
+        _recovery_lock.release()
+
 
 def check_dependencies(
     memory, registry, trust_ephemeral: bool, publisher, cid: str
 ) -> Dict[str, bool]:
+    recover_required_sql(memory, registry)
     backends = memory.backends()
     checks = {
         "durableMemory": all(
