@@ -43,7 +43,7 @@ COPY payload-context/ /context/
 COPY Tools/runbook-executor/runtime-payload-manifest.txt /payload-manifest.txt
 COPY Scripts/rb_globalpipelines_image_build_001.py /payload/Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py /payload/Scripts/rb_globalpipelines_rollout_001.py
-RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then mkdir -p "/payload/$(dirname \"$dst\")" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.txt
+RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.txt
 
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
