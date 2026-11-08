@@ -6,7 +6,6 @@ on:
     paths:
       - 'tests/GenesisLedgerEvidence.Tests/**'
       - 'src/modules/KoreNet.GenesisFinalization/**'
-      - 'src/KoreNet.Persistence.Postgres/**'
       - 'Directory.Build.*'
       - 'Directory.Packages.props'
       - 'global.json'
