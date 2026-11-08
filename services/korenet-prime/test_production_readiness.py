@@ -382,3 +382,40 @@ def test_sql_recovery_attempts_are_rate_limited(monkeypatch):
         readiness.check_dependencies(fabric, directory, False, publisher, "cid")
     assert pool.call_count == attempts + 2  # one attempt each for memory and registry
     assert directory.backend() == "Unavailable"
+
+
+def test_registry_recovery_reseeds_fleet_before_readiness(monkeypatch):
+    readiness, pool, fabric, directory, publisher = _sql_down_then_up(monkeypatch)
+    seed = Mock()
+    readiness.check_dependencies(fabric, directory, False, publisher, "cid", seed)
+    seed.assert_not_called()
+    pool.side_effect = None
+    pool.return_value = Mock()
+    checks = readiness.check_dependencies(
+        fabric, directory, False, publisher, "cid", seed
+    )
+    assert all(checks.values())
+    seed.assert_called_once_with("cid")
+
+
+def test_pending_fleet_seed_runs_once_and_respects_disabled_seed(monkeypatch):
+    seeder = Mock(return_value=3)
+    monkeypatch.setattr(api, "seed_fleet", seeder)
+    monkeypatch.setattr(api, "_fleet_seed_pending", True)
+    api._seed_fleet_if_pending("cid")
+    api._seed_fleet_if_pending("cid")
+    seeder.assert_called_once()
+    monkeypatch.setattr(api, "_fleet_seed_pending", False)
+    api._seed_fleet_if_pending("cid")
+    seeder.assert_called_once()
+
+
+def test_failed_fleet_seed_stays_pending_for_retry(monkeypatch):
+    seeder = Mock(side_effect=RuntimeError("private"))
+    monkeypatch.setattr(api, "seed_fleet", seeder)
+    monkeypatch.setattr(api, "_fleet_seed_pending", True)
+    api._seed_fleet_if_pending("cid")
+    assert api._fleet_seed_pending is True
+    seeder.side_effect = None
+    api._seed_fleet_if_pending("cid")
+    assert api._fleet_seed_pending is False
