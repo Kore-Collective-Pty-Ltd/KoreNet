@@ -1363,6 +1363,21 @@ VAULTS = [
 ]
 
 
+def _require_open_transaction(cur):
+    """Abort seeding once SQL Server has rolled back the seeding transaction.
+
+    A caught per-row error such as a deadlock victim (1205) rolls back the
+    whole transaction, dropping earlier rows and the autonomy latch lock;
+    continuing would commit later rows without the latch.
+    """
+    cur.execute("SELECT XACT_STATE()")
+    if cur.fetchone()[0] != 1:
+        raise RuntimeError(
+            "FAIL-CLOSED: vault seeding transaction was rolled back; "
+            "aborting without the autonomy latch held"
+        )
+
+
 def seed_vaults():
     """Seed all vaults into both Vaults and vaults tables."""
     seen_ids = {v["id"] for v in VAULTS}
@@ -1441,6 +1456,7 @@ def seed_vaults():
             inserted_ef += 1
         except Exception as e:
             logger.warning("EF table skip %s: %s", v["id"], e)
+            _require_open_transaction(cur)
 
         # ── Python table (korenet.vaults) ─────────────────────────────────
         try:
@@ -1483,6 +1499,7 @@ def seed_vaults():
             inserted_py += 1
         except Exception as e:
             logger.warning("PY table skip %s: %s", v["id"], e)
+            _require_open_transaction(cur)
 
         # ── Declared-balance row (fabric.VaultBalances) — opt-in per vault ───
         # Only vaults flagged seedVaultBalanceRow get a declared-balance row;
@@ -1513,6 +1530,7 @@ def seed_vaults():
                 inserted_bal += 1
             except Exception as e:
                 logger.warning("VaultBalances skip %s: %s", v["id"], e)
+                _require_open_transaction(cur)
 
     conn.commit()
     cur.close()
