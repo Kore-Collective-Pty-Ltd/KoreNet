@@ -207,6 +207,15 @@ public sealed class KrptDispatcher
                 "Trigger is not in the canonical catalog.");
         }
 
+        // The catalog's explicit disabled state overrides handler presence, grants and
+        // approval gates. No future registration can accidentally arm an unverified bank hold.
+        if (!spec.Enabled)
+        {
+            return KrptDispatchResult.Refuse(
+                spec.Id, correlationId, KrptRefusalReason.NotAuthorized,
+                "TRIGGER_DISABLED_BY_CATALOG");
+        }
+
         if (spec.IsGated)
         {
             // Signature first: an unsigned approval should never reach the tier rules, or a
