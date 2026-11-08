@@ -5413,10 +5413,11 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'python-script',
     requiredParams: ['sourceSha', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds', 'imageScope'],
     movesMoney: false,
     setsCustomerVisible: false,
     risk: 'HIGH',
-    note: 'DRY-RUN by default. Builds exactly seven KoreBank payroll release repositories and verifies a correlation-bound immutable digest receipt. It cannot deploy any image.',
+    note: 'DRY-RUN by default. Defaults to seven payroll repositories; explicit intent-bound imageScope=banking builds only korebank-portal. Verifies the exact scope and correlation-bound immutable digest receipt. Cannot deploy any image.',
   },
   {
     runbookId: MISSING_IMAGE_REMEDIATION_RUNBOOK_ID,
