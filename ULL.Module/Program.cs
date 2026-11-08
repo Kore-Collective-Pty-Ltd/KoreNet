@@ -148,6 +148,8 @@ app.MapGet("/api/v1/ull/uetr/{uetr}", async (
     CancellationToken ct) => Results.Ok(await search.SearchByUetrAsync(uetr, ct)))
     .RequireAuthorization();
 
+// ULL does not synchronise any ledger here: the request is audited and accepted
+// only. Callers must not read this reply as a completed sync or as finality.
 app.MapPost("/api/v1/ledger/sync", async (
     HttpContext context,
     [FromServices] IAuditTrail? auditTrail) =>
@@ -157,21 +159,26 @@ app.MapPost("/api/v1/ledger/sync", async (
     var ledgerId = root.TryGetProperty("ledgerId", out var lid) ? lid.GetString() : "LEDGER-SETTLEMENTS";
     var correlationId = root.TryGetProperty("correlationId", out var cid)
         ? cid.GetString()
-        : context.Request.Headers["x-correlation-id"].FirstOrDefault()
-          ?? $"ULL-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}";
-    if (auditTrail != null)
+        : context.Request.Headers["x-correlation-id"].FirstOrDefault();
+    if (string.IsNullOrWhiteSpace(correlationId))
     {
-        await auditTrail.LogAsync("ULL.LedgerSync", new { ledgerId, correlationId, timestamp = DateTime.UtcNow });
+        return Results.BadRequest(new { error = "CORRELATION_ID_REQUIRED" });
     }
-    return Results.Ok(new
+    if (auditTrail is null)
     {
-        success = true,
+        return Results.Problem("Audit trail unavailable", statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    await auditTrail.LogAsync("ULL.LedgerSync.Accepted", new { ledgerId, correlationId, timestamp = DateTime.UtcNow });
+    return Results.Accepted(value: new
+    {
+        accepted = true,
+        synced = false,
         ledgerId,
         correlationId,
-        status = "SYNCED",
+        status = "ACCEPTED_NOT_SYNCED",
         timestamp = DateTime.UtcNow
     });
-});
+}).RequireAuthorization();
 app.MapGet("/health/omniversal", () => Results.Ok(new {
     status = "omniversal",
     module = "ULL",
