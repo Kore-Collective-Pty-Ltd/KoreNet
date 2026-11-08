@@ -50,6 +50,20 @@ spec:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
+            - name: Teams__ApprovalBridge__TenantId
+              value: {{ required "approvalBridge.tenantId is required" .Values.approvalBridge.tenantId | quote }}
+            - name: Teams__ApprovalBridge__Audience
+              value: {{ required "approvalBridge.audience is required" .Values.approvalBridge.audience | quote }}
+            - name: Teams__ApprovalBridge__Scope
+              value: {{ required "approvalBridge.scope is required" .Values.approvalBridge.scope | quote }}
+            {{- with .Values.approvalBridge.apexDecisionEndpoint }}
+            - name: Teams__ApprovalBridge__ApexDecisionEndpoint
+              value: {{ . | quote }}
+            {{- end }}
+            {{- range $objectId, $group := .Values.approvalBridge.groupObjectIds }}
+            - name: {{ printf "Teams__ApprovalBridge__GroupObjectIds__%s" $objectId | quote }}
+              value: {{ $group | quote }}
+            {{- end }}
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
