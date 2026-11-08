@@ -124,7 +124,7 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "CreateReAnchorBankAccountPairingsProcedure": "writes rows (2 DML)",
     "CreateReAnchorLedgerTransactionsProcedure": "writes rows (10 DML) - ledger re-anchoring",
     "CreateSettlementTransactionsTable": "STALE - indexes bank_id; live table has bank_swift and no bank_id",
-    "20261031_AddM365UniversalApprovalSchema.mssql": "SQL Server (T-SQL) twin of the Postgres migration; applied through the sqlserver path, not this psycopg2 runner",
+    "20261031_AddM365UniversalApprovalSchema.mssql": "SQL Server (T-SQL) twin of the Postgres migration; applied through the sqlserver path, not this runner",
 }
 
 
