@@ -49,7 +49,7 @@ test('release is source-registered disabled by default and its artifacts are pac
     .toEqual(Object.keys(teamsR1ReviewReleaseSchema.shape).sort());
   const docker = fs.readFileSync(path.join(root, 'Tools/runbook-executor/Dockerfile'), 'utf8');
   const staging = fs.readFileSync(path.join(root, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
-  for (const artifact of [`config/runbooks/${id}.yaml`, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql']) {
+  for (const artifact of [`config/runbooks/${id}.yaml`, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql']) {
     expect(docker).toContain(`COPY ${artifact}`);
     expect(staging).toContain(`Copy-RepoPath "${artifact}"`);
     expect(fs.existsSync(path.join(root, artifact))).toBe(true);
@@ -261,8 +261,8 @@ sqlServerTest('real SQL Server migration and index definitions pass; wrong same-
   await setup.connect();
   try {
     const root = path.resolve(__dirname, '../../..');
-    await setup.query(fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql'), 'utf8'));
-    const migration = fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql'), 'utf8');
+    await setup.query(fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql'), 'utf8'));
+    const migration = fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql'), 'utf8');
     const context = fixture();
     context.parameters.execute = true;
     context.parameters.migrationSha256 = sha(migration);

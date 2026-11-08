@@ -68,7 +68,7 @@ const defaults: TeamsReleaseDependencies = {
     catch { throw new Error('Teams release Kubernetes operation failed; output withheld'); }
   },
   readArtifact: kind => readFile(kind === 'backup' ? '/mnt/teams-review-release/backup.json'
-    : path.join(process.env['REPO_ROOT'] ?? '/app', 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql'), 'utf8'),
+    : path.join(process.env['REPO_ROOT'] ?? '/app', 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql'), 'utf8'),
   database: (role, expectedHost) => {
     const raw = process.env[role === 'migration' ? 'TEAMS_RELEASE_MIGRATION_DATABASE_URL' : 'TEAMS_RELEASE_APPLICATION_DATABASE_URL'];
     if (!raw) throw new Error('Teams release database credential projection is missing');
