@@ -22,9 +22,10 @@ from pydantic import BaseModel, Field
 _ROUTER_DIR = Path(__file__).resolve().parent          # api/fastapi
 # Repo checkout: api/fastapi -> repo root is parents[1]. Container image:
 # this file lands at /app/, so governance/ + config/ live directly under _ROUTER_DIR.
+_REPO_CANDIDATE = _ROUTER_DIR.parents[1] if len(_ROUTER_DIR.parents) > 1 else _ROUTER_DIR
 _REPO_ROOT = (
-    _ROUTER_DIR.parents[1]
-    if (_ROUTER_DIR.parents[1] / "governance" / "bank-root").is_dir()
+    _REPO_CANDIDATE
+    if (_REPO_CANDIDATE / "governance" / "bank-root").is_dir()
     else _ROUTER_DIR
 )
 _RACIMPL_PATH = _REPO_ROOT / "governance" / "bank-root" / "bank_root_raci.py"
