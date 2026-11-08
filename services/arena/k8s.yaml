@@ -49,7 +49,7 @@ spec:
           env:
             # Read-only upstream surfaces Arena aggregates.
             - name: ARENA_PCF_BASE_URL
-              value: "http://payment-confirmation-fabric.default.svc.cluster.local"
+              value: "http://payment-confirmation-fabric.default.svc.cluster.local:8080"
             - name: ARENA_BRIDGE_BASE_URL
               value: "http://continental-bridge.default.svc.cluster.local:8080"
             # Fleet identity — auth enforced; verification key from Key Vault CSI.
