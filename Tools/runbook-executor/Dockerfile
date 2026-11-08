@@ -72,6 +72,8 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY EdgeNode.Service/packages.lock.json ./EdgeNode.Service/packages.lock.json
 # COPY FX.Module/k8s.yaml ./FX.Module/k8s.yaml
 # COPY Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql ./Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql
+# COPY Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql ./Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql
+# COPY Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql ./Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql
 # COPY Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql ./fabric-amount-migration.sql
 # COPY GBCC.PerBankAutomation.Module/k8s.yaml ./GBCC.PerBankAutomation.Module/k8s.yaml
 # COPY Infrastructure/apim/korenet-api-gateway/generated/main.json ./Infrastructure/apim/korenet-api-gateway/generated/main.json

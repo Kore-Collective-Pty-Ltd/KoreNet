@@ -23,6 +23,8 @@ EdgeNode.Service/appsettings.json|EdgeNode.Service/appsettings.json
 EdgeNode.Service/packages.lock.json|EdgeNode.Service/packages.lock.json
 FX.Module/k8s.yaml|FX.Module/k8s.yaml
 Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql|Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql
+Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql|Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql
+Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql|Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql
 Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql|fabric-amount-migration.sql
 GBCC.PerBankAutomation.Module/k8s.yaml|GBCC.PerBankAutomation.Module/k8s.yaml
 Infrastructure/apim/korenet-api-gateway/generated/main.json|Infrastructure/apim/korenet-api-gateway/generated/main.json
