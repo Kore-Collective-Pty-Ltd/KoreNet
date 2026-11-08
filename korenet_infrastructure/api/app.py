@@ -2740,6 +2740,12 @@ def create_app(
 
     app.include_router(bank_dashboard_router)
 
+    # Bank Root RACI — governance enforcement surface (read/evaluate only,
+    # fail-closed). Lives in api/fastapi; same sys.path dir as bank dashboard.
+    from bank_root_raci_endpoints import router as bank_root_raci_router
+
+    app.include_router(bank_root_raci_router)
+
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
