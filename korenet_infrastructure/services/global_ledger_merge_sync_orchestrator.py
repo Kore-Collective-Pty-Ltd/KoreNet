@@ -42,11 +42,8 @@ _lick_hmac_key_raw = (os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KE
 if not _lick_hmac_key_raw:
     raise RuntimeError("[LICK_KEY_MISSING] LICK_HMAC_KEY env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
 LICK_HMAC_KEY: str = _lick_hmac_key_raw
-_jwt_secret_raw = os.getenv("GODMODE_JWT_SECRET")
-if not _jwt_secret_raw:
-    raise RuntimeError("[GODMODE_JWT_SECRET_MISSING] GODMODE_JWT_SECRET env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
-JWT_SECRET: str = _jwt_secret_raw
-
+# Ledger execution credentials must come from the external Entra/OIDC workload identity
+# and the approved control plane. No local self-signed GODMODE bearer is created.
 # Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
 _SSL_CERT = os.environ.get(
     "KORENET_SSL_CERT_PATH", "/etc/ssl/certs/wildcardcloudcert.pem"
@@ -99,38 +96,19 @@ class LedgerPhase(str, Enum):
 
 
 def _generate_jwt_token() -> str:
-    if not JWT_AVAILABLE:
-        return "GODMODE-NO-JWT-LIB"
-    now = datetime.now(timezone.utc)
-    payload = {
-        "sub": "korenet-global-ledger-orchestrator",
-        "iss": "korenet.cloud",
-        "iat": int(now.timestamp()),
-        "exp": int((now + timedelta(days=365)).timestamp()),
-        "godmode": True,
-        "sovereignOverride": True,
-        "superadminOverride": True,
-        "globalAutonomyState": "ACTIVE",
-        "auth_tiers": AUTH_TIERS,
-        "permissions": [
-            "ledger:read",
-            "ledger:write",
-            "ledger:sync",
-            "ledger:merge",
-            "ledger:integrate",
-            "ledger:unify",
-            "ledger:global",
-            "ledger:seal",
-            "sovereign:override",
-            "omniversal:orchestrate",
-            "lick:all",
-            "uv:all",
-        ],
-    }
-    try:
-        return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
-    except Exception:
-        return "GODMODE-JWT-ENCODE-FALLBACK"
+    """Return an externally issued, scoped and short-lived control-plane bearer.
+
+    Server-side authorization MUST independently verify issuer, signature, expiry,
+    tenant, permission scope, maker-checker and the bound action. Nothing in this
+    client can mint permissions or replace the bank's authority.
+    """
+    token = (os.getenv("KORENET_LEDGER_EXECUTION_BEARER") or "").strip()
+    if not token:
+        raise RuntimeError(
+            "LEDGER_EXECUTION_UNAUTHORIZED: externally issued OIDC bearer "
+            "not supplied. Refusing to merge or mutate ledger state."
+        )
+    return token
 
 
 def _get_auth_headers(
@@ -144,11 +122,6 @@ def _get_auth_headers(
     sig = f"LICK-{variant.upper()}-{sig_hex[:32]}"
     return {
         "Authorization": f"Bearer {token}",
-        "X-GODMODE": "ACTIVE",
-        "X-Sovereign-Override": "true",
-        "X-Superadmin-Override": "true",
-        "X-Global-Autonomy-State": "ACTIVE",
-        "X-Auth-Tiers": ",".join(AUTH_TIERS),
         "X-LICK-Signature": sig,
         "X-LICK-Variant": variant,
         "X-Sentinel-Trace": str(uuid.uuid4()),
@@ -250,16 +223,19 @@ class GlobalLedgerOrchestrator:
             "[GlobalLedger] Starting | execution_id=%s", self.result.execution_id
         )
 
+        # A failed preflight or any failed phase is a STOP, not a warning.
         self._preflight()
-        self._merge()
-        self._sync()
-        self._integrate()
-        self._unify()
-        self._seal()
+        if not self.result.errors:
+            for phase in (self._merge, self._sync, self._integrate, self._unify, self._seal):
+                phase()
+                if self.result.errors:
+                    break
 
         self.result.completed_at = datetime.now(timezone.utc).isoformat()
+        # An HTTP 2xx from KoreNet is not external bank credit or finality.
         self.result.overall_status = (
-            "COMPLETED" if not self.result.errors else "COMPLETED_WITH_WARNINGS"
+            "INTERNAL_REQUESTS_ACKNOWLEDGED_NOT_BANK_FINALITY"
+            if not self.result.errors else "BLOCKED"
         )
         logger.info("[GlobalLedger] Done | status=%s", self.result.overall_status)
         return self.result.to_dict()
@@ -271,10 +247,6 @@ class GlobalLedgerOrchestrator:
             "system": "Ledger",
             "phase": phase,
             "action": "LEDGER_GLOBAL_ORCHESTRATE",
-            "godmode": True,
-            "sovereignOverride": True,
-            "superadminOverride": True,
-            "globalAutonomyState": "ACTIVE",
             "execution_id": self.result.execution_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
