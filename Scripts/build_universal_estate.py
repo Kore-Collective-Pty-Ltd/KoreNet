@@ -2921,7 +2921,8 @@ audit = {
     },
     "note": "No unit may mark itself COMPLETE on metadata alone. States "
     "above reflect evidence found on disk or in the live-observed "
-    "K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: "
+    f"K8s inventory snapshot ({((observed or {}).get('capturedAtUtc') or 'unknown')[:10]}). "
+    "PRODUCTION_VERIFIED count: "
     "0 by policy — requires external verification pass.",
 }
 

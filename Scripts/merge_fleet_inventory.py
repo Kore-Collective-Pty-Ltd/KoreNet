@@ -90,10 +90,8 @@ def main() -> int:
             "images": len(images),
             "ingresses": len(ingresses),
             "cloudNodes": len(nodes),
-            "nodes": len(nodes),  # legacy key kept for older consumers
-            "namespaces": len({w.get("namespace") for w in workloads}),
-            "contextsObserved": len(hashes),
-            "contextsUnreachable": len(unreachable),
+            "namespaces": len(
+                {row.get("namespace") for row in workloads + ingresses}),
         },
         "clusterEvidenceHashes": hashes,
         "fleetSummarySha256": _sha256(summary),
