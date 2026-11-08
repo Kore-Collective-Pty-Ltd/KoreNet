@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
 
@@ -6,6 +8,8 @@ namespace SentinelWebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
+[TypeFilter(typeof(MassObserverOnlyFilter))]
 public class MASSController : ControllerBase
 {
     private readonly MASSOrchestrationService _massService;
@@ -515,5 +519,34 @@ public class MASSController : ControllerBase
             _logger.LogError(ex, "Error executing sovereign upgrade");
             return StatusCode(500, new { error = "Failed to execute sovereign upgrade" });
         }
+    }
+}
+
+
+/// <summary>
+/// MASS is a fleet observer, not a transaction/agent execution authority. No
+/// HTTP write action is allowed until a distinct Prime-owned, policy-approved
+/// command service is implemented. GET observations remain authenticated.
+/// </summary>
+public sealed class MassObserverOnlyFilter : IAsyncActionFilter
+{
+    public async Task OnActionExecutionAsync(
+        ActionExecutingContext context, ActionExecutionDelegate next)
+    {
+        var method = context.HttpContext.Request.Method;
+        if (!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method))
+        {
+            context.Result = new ObjectResult(new
+            {
+                success = false,
+                code = "MASS_OBSERVER_ONLY",
+                message = "MASS cannot execute or authorize state changes. Use Benjii Prime's governed approval workflow."
+            })
+            {
+                StatusCode = StatusCodes.Status403Forbidden
+            };
+            return;
+        }
+        await next();
     }
 }
