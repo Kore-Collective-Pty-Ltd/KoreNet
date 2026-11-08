@@ -6,6 +6,7 @@ built image. Registration proved nothing. This asserts both halves.
 
     python Scripts/check_runbook_handlers_present.py
 """
+
 from __future__ import annotations
 
 import re
@@ -78,10 +79,14 @@ def main() -> int:
         print(f"ERROR: {DOCKERFILE.relative_to(ROOT)} not found")
         return 1
 
-    handlers = sorted(referenced_handlers(INDEX.read_text(encoding="utf-8", errors="replace")))
+    handlers = sorted(
+        referenced_handlers(INDEX.read_text(encoding="utf-8", errors="replace"))
+    )
     sources = copied_sources(DOCKERFILE.read_text(encoding="utf-8", errors="replace"))
     if PAYLOAD_MANIFEST.exists():
-        for line in PAYLOAD_MANIFEST.read_text(encoding="utf-8", errors="replace").splitlines():
+        for line in PAYLOAD_MANIFEST.read_text(
+            encoding="utf-8", errors="replace"
+        ).splitlines():
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
@@ -90,15 +95,19 @@ def main() -> int:
                 sources.append(dst)
 
     missing_repo = [h for h in handlers if not (ROOT / h).exists()]
-    not_in_image = {h for h in handlers if (ROOT / h).exists() and not covered_by_image(h, sources)}
+    not_in_image = {
+        h for h in handlers if (ROOT / h).exists() and not covered_by_image(h, sources)
+    }
 
     new_offenders = sorted(not_in_image - KNOWN_NOT_IN_IMAGE)
     resolved = sorted(KNOWN_NOT_IN_IMAGE - not_in_image)
 
     print(f"executable runbook handlers referenced : {len(handlers)}")
     print(f"  absent from the repository           : {len(missing_repo)}")
-    print(f"  not copied into the image            : {len(not_in_image)} "
-          f"({len(KNOWN_NOT_IN_IMAGE)} known, {len(new_offenders)} new)")
+    print(
+        f"  not copied into the image            : {len(not_in_image)} "
+        f"({len(KNOWN_NOT_IN_IMAGE)} known, {len(new_offenders)} new)"
+    )
 
     for h in missing_repo:
         print(f"\n  ABSENT FROM REPO   {h}")
@@ -120,7 +129,9 @@ def main() -> int:
         return 1
 
     if not_in_image:
-        print(f"\nNo new offenders. {len(not_in_image)} known entries still await a decision:")
+        print(
+            f"\nNo new offenders. {len(not_in_image)} known entries still await a decision:"
+        )
         for h in sorted(not_in_image):
             print(f"      {h}")
         return 0
