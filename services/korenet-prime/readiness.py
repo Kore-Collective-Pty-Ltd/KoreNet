@@ -36,7 +36,7 @@ def check_dependencies(
 
     if checks["durableMemory"] and checks["durableRegistry"]:
         try:
-            checks["database"] = db.check_connection()
+            checks["database"] = db.readiness()
         except Exception as error:
             failure("database", error)
     if all(value for name, value in checks.items() if name != "audit"):
