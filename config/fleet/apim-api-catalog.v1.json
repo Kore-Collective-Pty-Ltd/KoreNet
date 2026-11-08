@@ -1525,7 +1525,7 @@
   ],
   "coverage": {
     "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-    "publicServiceCount": 55,
+    "publicServiceCount": 53,
     "apiCount": 59,
     "requiredClasses": [
       "unified",
