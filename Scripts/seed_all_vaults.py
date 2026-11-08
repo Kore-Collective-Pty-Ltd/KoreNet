@@ -1377,7 +1377,9 @@ def seed_vaults():
         len(rtn_corridors),
     )
 
-    conn = korenet_mssql.connect(autocommit=True)
+    # One transaction: the latch row lock taken by require_autonomy is held
+    # until the final commit, so a HALT cannot interleave with the seeding.
+    conn = korenet_mssql.connect(autocommit=False)
     cur = conn.cursor()
     require_autonomy(cur, "bank_vault_seeding", dialect="mssql")
 
@@ -1512,6 +1514,7 @@ def seed_vaults():
             except Exception as e:
                 logger.warning("VaultBalances skip %s: %s", v["id"], e)
 
+    conn.commit()
     cur.close()
     conn.close()
 
