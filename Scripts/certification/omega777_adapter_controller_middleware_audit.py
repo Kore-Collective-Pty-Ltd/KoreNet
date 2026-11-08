@@ -173,6 +173,78 @@ def assess(root: Path) -> dict:
     ]:
         check("EXTERNAL:" + name, "production-certification", None, [], note)
 
+    # Broad SOURCE inventory supplements (but does not replace) the targeted
+    # fail-closed checks above. A file can exist without being compiled,
+    # reachable, authenticated or operational; review discoveries manually.
+    inventory = {"controllers": [], "adapters": [], "middleware": []}
+    projects = {
+        "KoreNet.API": load("KoreNet.API/KoreNet.API.csproj"),
+        "Sentinel/API": load("Sentinel/API/Sentinel.API.csproj"),
+    }
+    for project_root in (
+        "KoreNet.API/Controllers", "Sentinel/API/Controllers",
+        "Escrow.Module/Controllers", "BankOnboarding.Module/Controllers",
+        "SniffSniff.Module/Controllers", "Hummingbird.Module/Controllers",
+    ):
+        base = root / project_root
+        if not base.is_dir():
+            continue
+        for candidate in sorted(base.rglob("*Controller.cs")):
+            relative = candidate.relative_to(root).as_posix()
+            source = load(relative)
+            project = "KoreNet.API" if relative.startswith("KoreNet.API/") else (
+                "Sentinel/API" if relative.startswith("Sentinel/API/") else None
+            )
+            # Exact removal only. Wildcard exclusions, conventions and linked
+            # compile items require authoritative MSBuild inventory.
+            rel_to_project = relative.removeprefix(project + "/") if project else relative
+            explicitly_excluded = bool(project and (
+                f'Compile Remove="{rel_to_project}"' in projects.get(project, "")
+                or f'Compile Remove="{rel_to_project.replace("/", chr(92))}"' in projects.get(project, "")
+            ))
+            inventory["controllers"].append({
+                "path": relative,
+                "api_controller_attribute": "[ApiController]" in source,
+                "route_attribute": "[Route(" in source,
+                "authorize_attribute_present": "[Authorize" in source,
+                "allow_anonymous_present": "[AllowAnonymous" in source,
+                "explicitly_excluded_by_exact_csproj_rule": explicitly_excluded,
+                "runtime_endpoint_verified": False,
+            })
+
+    for project_root in (
+        "KoreNet.API/Services", "KoreNet.API/Adapters",
+        "Common.Fabric", "Fabric.Data",
+        "BankOnboarding.Module", "Escrow.Module",
+    ):
+        base = root / project_root
+        if not base.is_dir():
+            continue
+        for candidate in sorted(base.rglob("*Adapter.cs")):
+            relative = candidate.relative_to(root).as_posix()
+            source = load(relative)
+            inventory["adapters"].append({
+                "path": relative,
+                "declares_adapter_class": "class " in source and "Adapter" in source,
+                "registered_in_main_api_source": candidate.stem in api,
+                "external_institution_acceptance_verified": False,
+            })
+
+    for project_root in (
+        "KoreNet.API/Middleware", "KoreNet.API/Infrastructure",
+        "Common.Fabric/Security", "Sentinel/API/Middleware",
+    ):
+        base = root / project_root
+        if not base.is_dir():
+            continue
+        for candidate in sorted(base.rglob("*Middleware.cs")):
+            relative = candidate.relative_to(root).as_posix()
+            inventory["middleware"].append({
+                "path": relative,
+                "registered_in_main_api_source": candidate.stem in api,
+                "ordering_and_runtime_injection_verified": False,
+            })
+
     counts = {state: sum(f["state"] == state for f in findings)
               for state in ("PASS", "FAIL", "UNVERIFIED")}
     return {
@@ -182,7 +254,8 @@ def assess(root: Path) -> dict:
         "production_deployed": None, "certified": False,
         "disposition": "BLOCKED" if counts["FAIL"] or counts["UNVERIFIED"]
         else "ELIGIBLE_FOR_INDEPENDENT_REVIEW",
-        "summary": counts, "findings": findings
+        "summary": counts, "inventory_counts": {key: len(items) for key, items in inventory.items()},
+        "source_inventory": inventory, "findings": findings
     }
 
 
