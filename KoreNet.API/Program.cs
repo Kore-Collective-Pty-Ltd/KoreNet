@@ -3261,6 +3261,9 @@ app.Use(async (context, next) =>
 
 app.UseHttpsRedirection();
 
+// Audit correlation, latency and browser safety must run on every API request.
+app.UseMiddleware<KoreNet.API.Middleware.CorrelationIdMiddleware>();
+app.UseMiddleware<KoreNet.API.Middleware.RequestTimingMiddleware>();
 app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 
 // Zero-trust gate for static HTML files.
