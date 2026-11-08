@@ -1,6 +1,7 @@
+using Fabric.Data;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Grpc;
 using Sentinel.Module.Services;
 using Sentinel.Module.Services.Parsers;
@@ -56,18 +57,10 @@ builder.Services.AddApplicationInsightsTelemetry();
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
-// Add DbContext - Always use Azure PostgreSQL
-var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
-    ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or POSTGRES_CONNECTION_STRING.");
-
-builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsqlOptions =>
-    {
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
-        npgsqlOptions.EnableRetryOnFailure(3);
-    }));
+// Sentinel persistence — all data access via the shared Fabric data layer
+// (SQL Server, schema "sentinel"). Fail-closed: AddFabricData throws
+// [DB-CONNECTION] when no FabricDb connection string resolves.
+builder.Services.AddFabricData(builder.Configuration);
 
 // Register services
 builder.Services.AddScoped<IEvidenceIngestionService, EvidenceIngestionService>();
@@ -101,7 +94,7 @@ builder.Services.AddAuthorization();
 
 // Add health checks
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<SentinelDbContext>("database");
+    .AddDbContextCheck<FabricDbContext>("database");
 
 var app = builder.Build();
 
@@ -127,7 +120,7 @@ app.MapHealthChecks("/health");
 if (builder.Configuration.GetValue<bool>("ApplyMigrationsOnStartup", false))
 {
     using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<SentinelDbContext>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
     await dbContext.Database.MigrateAsync();
 }
 

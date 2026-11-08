@@ -11,7 +11,7 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Utilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace KoreNet.API.Services
 {
@@ -429,10 +429,11 @@ namespace KoreNet.API.Services
         protected virtual async Task SeedVaultBalanceIfAbsentAsync(string vaultId, CancellationToken ct)
         {
             var rowsAffected = await _context.Database.ExecuteSqlInterpolatedAsync(
-                $@"INSERT INTO ""VaultBalances"" (""VaultId"", ""Currency"", ""AvailableBalance"", ""ReservedBalance"", ""UpdatedAt"")
-                   SELECT ""Id"", ""Currency"", GREATEST(CAST(""Balance"" AS numeric(18,2)), 0), 0, NOW()
-                   FROM ""Vaults"" WHERE ""Id"" = {vaultId}
-                   ON CONFLICT (""VaultId"") DO NOTHING",
+                $@"INSERT INTO [VaultBalances] ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
+                   SELECT v.[Id], v.[Currency], CASE WHEN CAST(v.[Balance] AS decimal(18,2)) > 0 THEN CAST(v.[Balance] AS decimal(18,2)) ELSE 0 END, 0, SYSUTCDATETIME()
+                   FROM [Vaults] v
+                   WHERE v.[Id] = {vaultId}
+                     AND NOT EXISTS (SELECT 1 FROM [VaultBalances] vb WHERE vb.[VaultId] = {vaultId})",
                 ct);
 
             if (rowsAffected == 0)
@@ -466,7 +467,7 @@ namespace KoreNet.API.Services
             string vaultId, CancellationToken ct)
         {
             return (await _context.VaultBalances
-                .FromSqlRaw(@"SELECT * FROM ""VaultBalances"" WHERE ""VaultId"" = {0} FOR UPDATE",
+                .FromSqlRaw(@"SELECT * FROM [VaultBalances] WITH (UPDLOCK, HOLDLOCK) WHERE [VaultId] = {0}",
                     vaultId)
                 .ToListAsync(ct))
                 .FirstOrDefault();
@@ -481,7 +482,7 @@ namespace KoreNet.API.Services
             string reservationId, CancellationToken ct)
         {
             return (await _context.TreasuryReservations
-                .FromSqlRaw(@"SELECT * FROM ""TreasuryReservations"" WHERE ""ReservationId"" = {0} FOR UPDATE",
+                .FromSqlRaw(@"SELECT * FROM [TreasuryReservations] WITH (UPDLOCK, HOLDLOCK) WHERE [ReservationId] = {0}",
                     reservationId)
                 .ToListAsync(ct))
                 .FirstOrDefault();
@@ -553,7 +554,7 @@ namespace KoreNet.API.Services
         }
 
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is PostgresException pg && pg.SqlState == "23505";
+            => ex.InnerException is SqlException sql && (sql.Number == 2601 || sql.Number == 2627);
 
         // ── LEGACY-COMPAT OVERLOADS ───────────────────────────────────────────────
 
