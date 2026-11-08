@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/ncd-outbox-venv"
-          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pip install pytest psycopg2-binary
+          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pip install pytest psycopg2-binary pyodbc
       - name: Verify outbox against PostgreSQL
         shell: bash
         env:
