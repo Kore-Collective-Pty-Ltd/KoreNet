@@ -43,6 +43,20 @@ def _truthy(value: object) -> bool:
     return value is True or str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _durable_sql_configured() -> bool:
+    """Same resolver ScaffoldStore uses; resolver failure counts as unconfigured."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    try:
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            resolve_sql_connection_string,
+        )
+
+        return bool(resolve_sql_connection_string())
+    except Exception:  # noqa: BLE001 - fail closed
+        return False
+
+
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "")
@@ -85,11 +99,11 @@ def main() -> int:
                 "Development or volatile KoreID mode is forbidden for live issuance",
             )
             return 6
-        if not env.get("KORENET_SQL_CONNECTION_STRING"):
+        if not _durable_sql_configured():
             _emit(
                 "REJECTED",
                 correlation_id,
-                "KORENET_SQL_CONNECTION_STRING is required for durable issuance",
+                "A SQL connection string (KORENET_SQL_CONNECTION_STRING) is required for durable issuance",
             )
             return 7
         if not env.get("LICK_HMAC_KEY", "").strip():
