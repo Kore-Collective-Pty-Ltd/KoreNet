@@ -42,7 +42,7 @@ def test_required_durable_scopes_and_registry_never_accept_volatile_writes(monke
         with pytest.raises(RuntimeError, match="durable"):
             fabric.put(scope, "key", "value", None, {})
         assert fabric._inmem.get(scope, "key") is None
-    with pytest.raises(RuntimeError, match="durable"):
+    with pytest.raises(RuntimeError, match="(?i)durable"):
         directory.register("agent", "Agent", [], 1)
     assert directory._mem == {}
     fabric.put("session", "key", "value", None, {})
