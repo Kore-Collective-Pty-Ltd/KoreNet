@@ -36,7 +36,7 @@ describe('Vault reconciliation backfill registration', () => {
   it('packages the script, contract and a sealed manifest bound to this runbook', () => {
     expect(dockerfile).toContain('Scripts/rb_vault_recon_backfill_001.py');
     expect(dockerfile).toContain('config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml');
-    expect(dockerfile).toContain('COPY config/vaults/ ./config/vaults/');
+    expect(dockerfile).toMatch(/COPY config\/vaults\/\S+ \.\/config\/vaults\//);
     expect(manifest.runbookId).toBe('RB-VAULT-RECON-BACKFILL-001');
     expect(manifest.vaultsSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(manifest.vaults.length).toBeGreaterThan(0);
