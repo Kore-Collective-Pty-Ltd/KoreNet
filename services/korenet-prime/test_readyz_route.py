@@ -106,11 +106,11 @@ def test_audit_probe_requires_actual_broker_send(monkeypatch):
         eventfabric.EventPublisher, "_init_cloud_sinks", lambda self: None
     )
     publisher = eventfabric.EventPublisher("korenet-prime")
-    assert publisher.servicebus_ready("cid") is False
+    assert publisher.check_servicebus("cid") is False
     sink = types.SimpleNamespace(name="servicebus", publish=Mock())
     publisher._cloud_sinks = [sink]
-    assert publisher.servicebus_ready("cid") is True
+    assert publisher.check_servicebus("cid") is True
     sink.publish.assert_called_once()
     sink.publish.side_effect = RuntimeError("offline")
     with pytest.raises(RuntimeError):
-        publisher.servicebus_ready("cid")
+        publisher.check_servicebus("cid")
