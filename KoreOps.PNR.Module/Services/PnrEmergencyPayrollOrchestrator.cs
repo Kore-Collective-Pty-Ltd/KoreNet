@@ -466,7 +466,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         "ticket-created" =>
             $"?? EMERGENCY PAYROLL (PNR) - Ticket {release.TicketId} created + awaiting approval\n" +
             $"Batch: {release.BatchName} | Run: {release.PayrollRunDate:yyyy-MM-dd} | Employees: {release.EmployeeCount}\n" +
-            $"Totals: {FormatTotals(release.TotalAmountByCurrency)} | RosterHash: {release.PayrollRosterHash[..16]}�\n" +
+            $"Totals: {FormatTotals(release.TotalAmountByCurrency)} | RosterHash: {release.PayrollRosterHash[..16]}—\n" +
             $"Source: {release.SourceAccountLabel} (SSI: {release.SourceSsiRef}) | CRM: {release.CrmCaseId ?? "pending"}\n" +
             "Required approvals: Zaheer Sheikh CFO + Bryan Maiden CEO; process ACK: The Operator Ops",
         "approval-recorded" =>

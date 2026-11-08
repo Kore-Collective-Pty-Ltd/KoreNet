@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using KoreVault.CreditReconciliation.Infrastructure;
+using Fabric.Data;
+using Fabric.Data.Data;
 using KoreVault.CreditReconciliation.Services;
-using Npgsql;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,35 +29,14 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
-var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
-
-var connectionString = envConnectionString ?? builder.Configuration.GetConnectionString("DefaultConnection");
-
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException("Credit reconciliation database connection string is required.");
-}
-
-if (builder.Environment.IsProduction() &&
-    connectionString.Contains("Host=postgres", StringComparison.OrdinalIgnoreCase))
-{
-    throw new InvalidOperationException("Production credit reconciliation must not use the local postgres fallback connection string.");
-}
-
-// Force the resolved runtime database target back into configuration so every
-// consumer (DbContext, health checks, and hosted services) sees the same value.
-builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
-builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
-
-builder.Services.AddDbContext<CreditReconciliationDbContext>(options =>
-    options.UseNpgsql(connectionString));
+// Credit-reconciliation persistence — all data access via the shared Fabric
+// data layer (SQL Server). Connection string resolution (ConnectionStrings:FabricDb
+// / FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING) happens inside
+// AddFabricData and fails closed when unresolved.
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<CreditReconciliationDbContext>();
+    .AddDbContextCheck<FabricDbContext>();
 
 builder.Services.AddHttpClient<KoreIDIntegrationService>();
 
@@ -107,7 +86,7 @@ app.MapGrpcReflectionService();
 try
 {
     using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<CreditReconciliationDbContext>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
     await dbContext.Database.MigrateAsync();
     Log.Information("Database migration completed successfully");
 }
@@ -118,12 +97,6 @@ catch (Exception ex)
 
 Log.Information("KoreVault Credit Reconciliation System v2.0 starting...");
 Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
-var dbTarget = new NpgsqlConnectionStringBuilder(connectionString);
-Log.Information(
-    "Database target: Host={Host};Port={Port};Database={Database};Username={Username}",
-    dbTarget.Host,
-    dbTarget.Port,
-    dbTarget.Database,
-    dbTarget.Username);
+Log.Information("Database target: shared Fabric SQL Server store (schema korevault)");
 
 app.Run();

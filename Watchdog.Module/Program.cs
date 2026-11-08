@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Auth;
+using Fabric.Data;
 using Watchdog.Module;
 using Watchdog.Module.Data;
 using Watchdog.Module.Services;
@@ -49,29 +50,22 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 
-// Database configuration - uses Azure PostgreSQL for persistent metrics storage
-var connectionString = builder.Configuration.GetConnectionString("WatchdogDb") 
-    ?? builder.Configuration["Database:ConnectionString"]
-    ?? Environment.GetEnvironmentVariable("WATCHDOG_DB_CONNECTION_STRING");
+// Database configuration — shared FabricDb (SQL Server) for persistent metrics storage.
+// Resolves ConnectionStrings:FabricDb, then FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING / ConnectionStrings__FabricDb env vars.
+var connectionString = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration);
 
 if (!string.IsNullOrEmpty(connectionString))
 {
-    builder.Services.AddDbContext<WatchdogDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-        }));
-    
+    builder.Services.AddFabricData(builder.Configuration);
+
     // Use database-backed service for persistent metrics storage
     builder.Services.AddScoped<IMonitoringService, DbMonitoringService>();
-    Console.WriteLine("Using PostgreSQL database backend for Watchdog metrics storage");
+    Console.WriteLine("Using FabricDb (SQL Server) backend for Watchdog metrics storage");
 }
 else
 {
-    Console.WriteLine("Watchdog database connection string is not configured; starting degraded in-memory monitoring mode. Set ConnectionStrings:WatchdogDb, Database:ConnectionString, or WATCHDOG_DB_CONNECTION_STRING to enable persistence.");
+    Console.WriteLine("Watchdog database connection string is not configured; starting degraded in-memory monitoring mode. Set ConnectionStrings:FabricDb or FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING to enable persistence.");
     builder.Services.AddSingleton<IMonitoringService, MonitoringService>();
 }
 
@@ -103,19 +97,19 @@ if (!string.IsNullOrEmpty(connectionString))
     try
     {
         using var scope = app.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<WatchdogDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
         await dbContext.Database.MigrateAsync();
         Console.WriteLine("Watchdog database migrations applied successfully");
     }
     catch (Exception ex)
     {
         Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
-        
+
         // Fallback: try to create the database if migrations fail
         try
         {
             using var scope = app.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<WatchdogDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
             await dbContext.Database.EnsureCreatedAsync();
             Console.WriteLine("Watchdog database created successfully");
         }

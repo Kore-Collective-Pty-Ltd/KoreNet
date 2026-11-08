@@ -17,6 +17,19 @@ namespace Fabric.Data
         /// </summary>
         public static string? ResolveFabricDbConnectionString(IConfiguration cfg, string provider = "sqlserver")
         {
+            // SQL Server consumers must prefer the dedicated FabricSqlDb key so that
+            // ConnectionStrings:FabricDb can carry the managed-PostgreSQL string
+            // required by the Sentinel anomaly-repository production check.
+            if (provider == "sqlserver")
+            {
+                var fabricSqlCs = cfg.GetConnectionString("FabricSqlDb");
+                if (!string.IsNullOrWhiteSpace(fabricSqlCs)
+                    && !fabricSqlCs.StartsWith("${")
+                    && !fabricSqlCs.StartsWith("#{"))
+                {
+                    return fabricSqlCs;
+                }
+            }
             var fabricDbCs = cfg.GetConnectionString("FabricDb");
             if (string.IsNullOrWhiteSpace(fabricDbCs) || fabricDbCs.StartsWith("${") || fabricDbCs.StartsWith("#{"))
             {

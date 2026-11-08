@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -29,12 +29,12 @@ public interface IRegulatorBundleService
 
 public class RegulatorBundleService : IRegulatorBundleService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILogger<RegulatorBundleService> _logger;
 
     public RegulatorBundleService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILogger<RegulatorBundleService> logger)
     {
@@ -48,7 +48,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<RegulatorBundle> GenerateBundleAsync(Guid transactionId)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.LedgerFinalityTransactions
             .Include(t => t.StateTransitions.OrderBy(s => s.TransitionedAt))
             .Include(t => t.PostingAttestations)
             .Include(t => t.SpendabilityTests)
@@ -109,7 +109,7 @@ public class RegulatorBundleService : IRegulatorBundleService
         bundle.Status = RegulatorBundleStatus.READY;
         bundle.CompilationCompletedAt = DateTime.UtcNow;
 
-        _dbContext.RegulatorBundles.Add(bundle);
+        _dbContext.LedgerFinalityRegulatorBundles.Add(bundle);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -121,7 +121,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<RegulatorBundle> SubmitBundleAsync(Guid bundleId)
     {
-        var bundle = await _dbContext.RegulatorBundles.FindAsync(bundleId);
+        var bundle = await _dbContext.LedgerFinalityRegulatorBundles.FindAsync(bundleId);
         if (bundle == null)
         {
             throw new ArgumentException($"Bundle {bundleId} not found");
@@ -160,7 +160,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<RegulatorBundle?> GetBundleAsync(Guid bundleId)
     {
-        return await _dbContext.RegulatorBundles
+        return await _dbContext.LedgerFinalityRegulatorBundles
             .Include(b => b.Transaction)
             .Include(b => b.ViolationEvents)
             .FirstOrDefaultAsync(b => b.Id == bundleId);
@@ -168,7 +168,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<IEnumerable<RegulatorBundle>> GetPendingBundlesAsync()
     {
-        return await _dbContext.RegulatorBundles
+        return await _dbContext.LedgerFinalityRegulatorBundles
             .Where(b => b.Status == RegulatorBundleStatus.READY)
             .Include(b => b.Transaction)
             .ToListAsync();
@@ -176,7 +176,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<IEnumerable<RegulatorBundle>> GetBundlesForTransactionAsync(Guid transactionId)
     {
-        return await _dbContext.RegulatorBundles
+        return await _dbContext.LedgerFinalityRegulatorBundles
             .Where(b => b.TransactionId == transactionId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync();
@@ -406,7 +406,7 @@ Generated: {DateTime.UtcNow:O}
     private async Task<string> BuildPatternCorrelationAsync(LedgerFinalityTransaction transaction)
     {
         // Find patterns related to this bank
-        var patterns = await _dbContext.PatternTrackers
+        var patterns = await _dbContext.LedgerFinalityPatternTrackers
             .Where(p => p.BankCode == transaction.ReceiverBankCode || p.Corridor == transaction.Corridor)
             .ToListAsync();
 

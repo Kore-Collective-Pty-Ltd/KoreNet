@@ -1,19 +1,25 @@
+using System;
+using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
 namespace Sentinel.LedgerFinality.Data;
 
-public class DesignTimeLedgerFinalityDbContextFactory : IDesignTimeDbContextFactory<LedgerFinalityDbContext>
+/// <summary>
+/// Design-time factory — the Sentinel family now shares FabricDbContext
+/// (SQL Server). Used only by EF tooling.
+/// </summary>
+public class DesignTimeLedgerFinalityDbContextFactory : IDesignTimeDbContextFactory<FabricDbContext>
 {
-    public LedgerFinalityDbContext CreateDbContext(string[] args)
+    public FabricDbContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<LedgerFinalityDbContext>();
-        var connectionString = Environment.GetEnvironmentVariable("LEDGER_FINALITY_DB_CONNECTION")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
-        {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
-        });
-        return new LedgerFinalityDbContext(optionsBuilder.Options);
+        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+        var opts = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseSqlServer(cs)
+            .Options;
+        return new FabricDbContext(opts);
     }
 }

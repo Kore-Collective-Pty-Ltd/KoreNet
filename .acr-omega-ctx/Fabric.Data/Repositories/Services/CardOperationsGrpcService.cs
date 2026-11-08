@@ -313,14 +313,14 @@ namespace Fabric.Data.Services
                     Currency = request.Currency,
                     SettlementType = request.SettlementType,
                     SettlementId = settlementId,
-                    SettlementStatus = request.SettlementImmediate ? "SETTLED" : "PENDING",
+                    SettlementStatus = "PENDING",
                     Reference = request.Reference,
-                    TransactionStatus = request.DryRun ? "DRY_RUN" : "APPROVED",
+                    TransactionStatus = request.DryRun ? "DRY_RUN" : "INITIATED",
                     AmlCheckPassed = request.AmlCheck,
                     SanctionsCheckPassed = request.SanctionsCheck,
                     KycVerificationPassed = request.KycVerification,
                     CreatedAt = DateTime.UtcNow,
-                    SettledAt = request.SettlementImmediate ? DateTime.UtcNow : null,
+                    SettledAt = null,
                     AuditTrail = $"Card load: {request.Amount} {request.Currency} with {request.SettlementType} settlement"
                 };
 
@@ -385,6 +385,7 @@ namespace Fabric.Data.Services
 
                             transaction.TransactionStatus = "COMPLETED";
                             transaction.SettlementStatus = "SETTLED";
+                            transaction.SettledAt = DateTime.UtcNow;
                             transaction.AuditTrail += $"\n{DateTime.UtcNow:O}: Card network push funds successful - {cardNetwork} {networkResponse.NetworkTransactionId}";
 
                             if (cardRecord != null)
@@ -442,12 +443,12 @@ namespace Fabric.Data.Services
 
                 return new LoadCardWithSettlementResponse
                 {
-                    Success = true,
+                    Success = transaction.TransactionStatus is not ("FAILED" or "NETWORK_ERROR"),
                     TransactionId = transactionId,
                     SettlementId = settlementId,
                     AmountLoaded = request.Amount,
                     Currency = request.Currency,
-                    SettlementStatus = request.SettlementImmediate ? "SETTLED" : "PENDING",
+                    SettlementStatus = transaction.SettlementStatus,
                     BlockchainAnchorHash = blockchainAnchorHash
                 };
             }

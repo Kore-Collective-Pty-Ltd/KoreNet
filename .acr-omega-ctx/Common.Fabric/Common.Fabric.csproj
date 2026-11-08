@@ -40,6 +40,7 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
+        <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
         </ItemGroup>
   <ItemGroup>
     <!-- Genesis adapter is implemented on a separate branch; excluded here until it lands. -->
@@ -53,10 +54,10 @@
         <PackageReference Include="Grpc.Net.Client" Version="2.71.0" />
         <PackageReference Include="Grpc.Net.ClientFactory" Version="2.71.0" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
-    <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
+    <PackageReference Include="Grpc.Tools" Version="2.85.0" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" ProtoRoot="../Fabric.Data/Protos" />
+    
     <Protobuf Include="ALIE/alie-spec/proto/alie.v1.proto" GrpcServices="Both" />
     <!-- The PEP reads this at runtime; without it in the output the policy denies everything. -->
     <Content Include="ALIE/alie-spec/pep/opa/data.static.json">

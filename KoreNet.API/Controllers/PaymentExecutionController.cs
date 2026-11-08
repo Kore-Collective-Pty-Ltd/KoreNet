@@ -183,7 +183,7 @@ namespace KoreNet.API.Controllers
                 success = true,
                 paymentId = request.PaymentId,
                 settlementMethod = request.SettlementMethod ?? "RTGS",
-                status = string.IsNullOrWhiteSpace(status.Status) ? "SETTLED" : status.Status,
+                status = string.IsNullOrWhiteSpace(status.Status) ? "UNKNOWN" : status.Status,
                 metadata = request.Metadata,
                 service = "PaymentExecution",
                 timestamp = DateTime.UtcNow,

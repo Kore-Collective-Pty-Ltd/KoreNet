@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using KoreNet.Sovereign.Core.Data;
+using Fabric.Data;
+using Fabric.Data.Data;
 using KoreNet.Sovereign.Core.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
@@ -8,18 +9,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-builder.Services.AddDbContext<SovereignDbContext>(options =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("SovereignDb")
-        ?? Environment.GetEnvironmentVariable("SOVEREIGN_DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[PRODUCTION ENFORCEMENT] SovereignDb connection string is required. " +
-            "Set ConnectionStrings:SovereignDb or SOVEREIGN_DB_CONNECTION_STRING. No localhost fallback allowed.");
-    options.UseNpgsql(connectionString);
-});
+// Sovereign persistence — all data access via the shared Fabric data layer
+// (SQL Server, "sovereign" schema). Connection string resolution happens inside
+// AddFabricData (ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING) and fails closed when unresolved.
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<SovereignDbContext>("sovereign-db");
+    .AddDbContextCheck<FabricDbContext>("sovereign-db");
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
