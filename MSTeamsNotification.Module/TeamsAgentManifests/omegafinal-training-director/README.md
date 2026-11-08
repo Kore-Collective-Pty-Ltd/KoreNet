@@ -1,7 +1,7 @@
 ﻿# OMEGAFINAL Training Director  -  KoreNet Foundry Toolkit Agent Manifest
 
 **Version**: 90.0.0
-**Bot ID / App ID**: `3f2137cf-8ea1-4bb6-a18f-834e54ab2c99`
+**Bot ID / App ID**: `8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb`
 **Folder**: `omegafinal-training-director`
 **Generated from**: `infra/agent-registry/agents.yaml`
 
