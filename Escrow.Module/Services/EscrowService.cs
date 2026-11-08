@@ -80,66 +80,49 @@ public class EscrowService : IEscrowService
 
     public async Task<FundEscrowResult> FundEscrowAsync(FundEscrowRequest request, CancellationToken ct = default)
     {
-        var escrow = await _db.Escrows.FindAsync(new object?[] { request.EscrowId }, ct);
-        if (escrow is null)
-            return new FundEscrowResult(false, request.EscrowId, null, 0, 0, "NOT_FOUND", DateTime.UtcNow, "Escrow not found");
-        var newFunded = escrow.FundedAmount + request.Amount;
-        var txHash = "0x" + GenerateSecureId(64);
-        var status = newFunded >= escrow.Amount ? "FULLY_FUNDED" : "PARTIALLY_FUNDED";
-        escrow.FundedAmount = newFunded;
-        escrow.Status = status;
-        await _db.SaveChangesAsync(ct);
-        await _auditTrail.LogAsync("Escrow.Fund", new { request.EscrowId, request.Amount, newFunded });
-        return new FundEscrowResult(true, request.EscrowId, txHash, request.Amount, newFunded, status, DateTime.UtcNow, null);
+        // A caller's funding instruction is not evidence of a custodial or bank debit.
+        // This request model has no externally authenticated funding evidence reference;
+        // therefore mutating FundedAmount would create unbacked apparent liquidity.
+        await _auditTrail.LogAsync("Escrow.Fund.Refused", new
+        {
+            request.EscrowId,
+            status = "BANK_FUNDING_UNVERIFIED",
+            timestamp = DateTime.UtcNow
+        });
+        return new FundEscrowResult(false, request.EscrowId, null, 0m, 0m,
+            "BANK_FUNDING_UNVERIFIED", DateTime.UtcNow,
+            "Authenticated custodian/bank funding receipt and reconciliation are required; internal requests cannot fund escrow.");
     }
 
     public async Task<ReleaseEscrowResult> ReleaseEscrowAsync(ReleaseEscrowRequest request, CancellationToken ct = default)
     {
-        var escrow = await _db.Escrows.FindAsync(new object?[] { request.EscrowId }, ct);
-        if (escrow is null)
-            return new ReleaseEscrowResult(false, request.EscrowId, null, null, 0, "NOT_FOUND", DateTime.UtcNow, "Escrow not found");
-
-        var fundedAmount = escrow.FundedAmount;
-        var settlementId = GenerateId("SET");
-        var anchorHash = ComputeSha256Hash(escrow.EscrowId + escrow.PayeeId + fundedAmount + settlementId);
-
-        // Money movement is routed through the Fabric settlement layer (system of record).
-        // The module never credits another service directly — it isolates via IFabricClient.
-        // Fail-closed: if the ledger credit does not confirm, the escrow is NOT marked released.
-        var credit = await _fabricClient.CreditAccountAsync(
-            escrow.PayeeId, fundedAmount, escrow.Currency, settlementId, "ESCROW_RELEASE", request.ReleaserId, ct);
-        if (!credit.Success)
+        // Keep this fail closed until the release contract carries verified funding,
+        // checked signatures/conditions, independent approvals and a bank-authorized
+        // settlement grant. A Fabric ledger credit alone cannot certify external finality.
+        await _auditTrail.LogAsync("Escrow.Release.Refused", new
         {
-            _logger.LogError("Escrow release credit failed via Fabric for {EscrowId}: {Message}", escrow.EscrowId, credit.Message);
-            await _auditTrail.LogAsync("Escrow.Release.Failed", new { request.EscrowId, request.ReleaserId, settlementId, reason = credit.Message });
-            return new ReleaseEscrowResult(false, request.EscrowId, null, null, fundedAmount, escrow.Status, DateTime.UtcNow, $"Fabric settlement failed: {credit.Message}");
-        }
-
-        // Anchor the release for immutable audit (best-effort — the credit above is authoritative).
-        var anchor = await _fabricClient.AnchorToBlockchainAsync(
-            escrow.EscrowId, "KORECHAIN", anchorHash, "ESCROW_RELEASE", request.ReleaserId, ct);
-        var txHash = anchor.Success && !string.IsNullOrEmpty(anchor.TransactionHash)
-            ? anchor.TransactionHash
-            : credit.TransactionId;
-
-        escrow.Status = "RELEASED";
-        await _db.SaveChangesAsync(ct);
-        await _auditTrail.LogAsync("Escrow.Release", new { request.EscrowId, request.ReleaserId, settlementId, txHash, fabricTxId = credit.TransactionId, anchored = anchor.Success });
-        return new ReleaseEscrowResult(true, request.EscrowId, txHash, settlementId, fundedAmount, "RELEASED", DateTime.UtcNow, null);
+            request.EscrowId,
+            status = "BANK_RELEASE_AUTHORITY_UNVERIFIED",
+            timestamp = DateTime.UtcNow
+        });
+        return new ReleaseEscrowResult(false, request.EscrowId, null, null, 0m,
+            "BANK_RELEASE_AUTHORITY_UNVERIFIED", DateTime.UtcNow,
+            "Verified custodian funding, all conditions, approvals and settlement entitlement must precede any release.");
     }
 
     public async Task<RefundEscrowResult> RefundEscrowAsync(RefundEscrowRequest request, CancellationToken ct = default)
     {
-        var escrow = await _db.Escrows.FindAsync(new object?[] { request.EscrowId }, ct);
-        if (escrow is null)
-            return new RefundEscrowResult(false, request.EscrowId, 0, "", DateTime.UtcNow, "Escrow not found");
-        var txHash = "0x" + GenerateSecureId(64);
-        var refundedAmount = escrow.FundedAmount;
-        escrow.Status = "REFUNDED";
-        escrow.FundedAmount = 0;
-        await _db.SaveChangesAsync(ct);
-        await _auditTrail.LogAsync("Escrow.Refund", new { request.EscrowId, request.RefunderId, request.RefundReason });
-        return new RefundEscrowResult(true, request.EscrowId, refundedAmount, txHash, DateTime.UtcNow, null);
+        // No upstream refund is performed by this module. Never mark refunded or
+        // invent a transaction hash without an authenticated executed refund receipt.
+        await _auditTrail.LogAsync("Escrow.Refund.Refused", new
+        {
+            request.EscrowId,
+            status = "EXTERNAL_REFUND_UNVERIFIED",
+            timestamp = DateTime.UtcNow
+        });
+        return new RefundEscrowResult(false, request.EscrowId, 0m, string.Empty,
+            DateTime.UtcNow,
+            "External refund executor, bank confirmation and reconciliation are not configured.");
     }
 
     public async Task<CancelEscrowResult> CancelEscrowAsync(CancelEscrowRequest request, CancellationToken ct = default)
