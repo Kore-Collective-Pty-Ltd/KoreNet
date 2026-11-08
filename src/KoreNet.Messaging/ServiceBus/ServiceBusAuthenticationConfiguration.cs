@@ -41,6 +41,7 @@ public sealed record ServiceBusAuthenticationConfiguration(string? NamespaceFqdn
             configuration["MessageBus:ConnectionString"],
             configuration["SERVICEBUS_CONNECTION_STRING"],
             configuration["AZURE_SERVICEBUS_CONNECTION_STRING"],
+            configuration["SERVICE_BUS_CONNECTION_STRING"],
             Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus"),
             Environment.GetEnvironmentVariable("ServiceBus__ConnectionString"),
             Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING"),

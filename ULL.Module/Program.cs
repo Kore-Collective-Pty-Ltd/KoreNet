@@ -50,6 +50,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddScoped<IULLService, ULLService>();
 builder.Services.AddScoped<ULLGrpcService>();
 builder.Services.AddPaymentFinalityVectorClient(builder.Configuration);
+KoreNet.Messaging.Extensions.ServiceCollectionExtensions.AddKoreNetMessaging(builder.Services, builder.Configuration);
+builder.Services.AddScoped<KoreNet.Messaging.Abstractions.IULLUetrSearchService, ULLUetrSearchService>();
 
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
@@ -137,6 +139,14 @@ app.MapGet("/api/v1/ull/payments/{paymentId}/liquidity-eligibility", async (
         unavailable = lookup.Unavailable,
     });
 }).RequireAuthorization();
+
+// Read-only UETR search: resolves state from PCF and publishes the search
+// and result events to the EventBus. Requires an authenticated caller.
+app.MapGet("/api/v1/ull/uetr/{uetr}", async (
+    string uetr,
+    [FromServices] KoreNet.Messaging.Abstractions.IULLUetrSearchService search,
+    CancellationToken ct) => Results.Ok(await search.SearchByUetrAsync(uetr, ct)))
+    .RequireAuthorization();
 
 app.MapPost("/api/v1/ledger/sync", async (
     HttpContext context,
