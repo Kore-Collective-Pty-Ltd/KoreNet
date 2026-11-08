@@ -430,8 +430,16 @@ class ReadinessResponse(BaseModel):
 @app.middleware("http")
 async def production_dependency_gate(request: Request, call_next):
     """No API operations when durable production dependencies are unavailable."""
-    required = os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower() == "true"
-    if required and request.url.path not in {"/livez", "/health", "/readyz", "/openapi.json"}:
+    required = (
+        os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower()
+        == "true"
+    )
+    if required and request.url.path not in {
+        "/livez",
+        "/health",
+        "/readyz",
+        "/openapi.json",
+    }:
         cid = _cid(request.headers.get("X-Correlation-ID"))
         checks = _check_dependencies(cid)
         if not all(checks.values()):
@@ -485,7 +493,10 @@ def livez() -> Dict[str, Any]:
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
-    required = os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower() == "true"
+    required = (
+        os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower()
+        == "true"
+    )
     checks = _check_dependencies("health") if required else {}
     ready = all(checks.values()) if required else True
     return {
