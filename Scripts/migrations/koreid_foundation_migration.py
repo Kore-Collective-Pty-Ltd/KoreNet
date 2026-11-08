@@ -147,16 +147,16 @@ def migrate(
                   CASE WHEN OBJECT_ID(N'koreid.entanglements', 'U') IS NOT NULL THEN 1 ELSE 0 END,
                   CASE WHEN OBJECT_ID(N'koreid.entanglement_audit', 'U') IS NOT NULL THEN 1 ELSE 0 END,
                   CASE WHEN OBJECT_ID(N'koreid.entanglement_outbox', 'U') IS NOT NULL THEN 1 ELSE 0 END,
-                  (SELECT count(*) FROM sys.triggers t
+                  CASE WHEN (SELECT count(*) FROM sys.triggers t
                      JOIN sys.objects o ON t.parent_id = o.object_id
                      JOIN sys.schemas s ON o.schema_id = s.schema_id
                    WHERE s.name = 'koreid'
                      AND ((o.name = 'entanglements' AND t.name = 'koreid_entanglement_mutation_guard')
                           OR (o.name = 'entanglement_audit' AND t.name = 'koreid_entanglement_audit_guard'))
-                     AND t.is_disabled = 0 AND t.parent_class = 1) = 2
+                     AND t.is_disabled = 0 AND t.parent_class = 1) = 2 THEN 1 ELSE 0 END
                 """
             )
-            if tuple(cursor.fetchone()) != (1, 1, 1, True):
+            if tuple(cursor.fetchone()) != (1, 1, 1, 1):
                 raise ValueError("KoreID migration postconditions failed")
             cursor.execute(
                 """
