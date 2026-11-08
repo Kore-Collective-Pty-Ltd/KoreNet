@@ -73,6 +73,8 @@ Copy-RepoPath "config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-LEDGER-SYNC-WORKER-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml"
 Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"
+Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql"
+Copy-RepoPath "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql"
 Copy-RepoPath "Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql"
 Copy-RepoPath "config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
