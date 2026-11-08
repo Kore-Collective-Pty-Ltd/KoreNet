@@ -4,6 +4,7 @@ module.exports = {
   setupFiles: ['<rootDir>/jest.imageContents.js'],
   testEnvironment: 'node',
   testMatch: ['<rootDir>/src/**/*.test.ts'],
+  maxWorkers: '50%',
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
