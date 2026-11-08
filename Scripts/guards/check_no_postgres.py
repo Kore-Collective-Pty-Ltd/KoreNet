@@ -30,6 +30,7 @@ ALLOWED_PREFIXES = (
     "config/certification/evidence/",      # certification evidence + SBOMs
     "deliverables/",                       # generated deliverable packs
     "Receipts/",                           # signed receipts/evidence
+    "estate/",                             # generated estate catalog (lists file paths)
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
