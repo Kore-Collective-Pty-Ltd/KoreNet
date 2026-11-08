@@ -48,12 +48,16 @@ def main() -> int:
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "")
     phrase = os.environ.get("KORENET_CONFIRMATION_PHRASE", "")
     try:
-        parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}") or "{}")
+        parameters = json.loads(
+            os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}") or "{}"
+        )
     except json.JSONDecodeError as exc:
         _emit("FAILED", correlation_id, f"Invalid KORENET_RUNBOOK_PARAMETERS: {exc}")
         return 2
     if not isinstance(parameters, dict):
-        _emit("FAILED", correlation_id, "KORENET_RUNBOOK_PARAMETERS must be a JSON object")
+        _emit(
+            "FAILED", correlation_id, "KORENET_RUNBOOK_PARAMETERS must be a JSON object"
+        )
         return 2
     if runbook_id != RUNBOOK_ID:
         _emit("REJECTED", correlation_id, f"Runbook ID mismatch: {runbook_id!r}")
@@ -72,20 +76,36 @@ def main() -> int:
     if not env.get("LICK_HMAC_KEY", "").strip() and mounted_key:
         env["LICK_HMAC_KEY"] = env["KORE_LICK_HMAC_KEY"]
     if execute:
-        if _truthy(env.get("KORENET_DEV_VOLATILE")) or _truthy(env.get("KOREID_ALLOW_DEV_KEY")):
-            _emit("REJECTED", correlation_id, "Development or volatile KoreID mode is forbidden for live issuance")
+        if _truthy(env.get("KORENET_DEV_VOLATILE")) or _truthy(
+            env.get("KOREID_ALLOW_DEV_KEY")
+        ):
+            _emit(
+                "REJECTED",
+                correlation_id,
+                "Development or volatile KoreID mode is forbidden for live issuance",
+            )
             return 6
-        if not env.get("KORENET_PG_CONNECTION_STRING"):
-            _emit("REJECTED", correlation_id, "KORENET_PG_CONNECTION_STRING is required for durable issuance")
+        if not env.get("KORENET_SQL_CONNECTION_STRING"):
+            _emit(
+                "REJECTED",
+                correlation_id,
+                "KORENET_SQL_CONNECTION_STRING is required for durable issuance",
+            )
             return 7
         if not env.get("LICK_HMAC_KEY", "").strip():
-            _emit("REJECTED", correlation_id, "Production LICK signing configuration is required")
+            _emit(
+                "REJECTED",
+                correlation_id,
+                "Production LICK signing configuration is required",
+            )
             return 8
 
     command = [sys.executable, str(ISSUANCE_SCRIPT)]
     if not execute:
         command.append("--dry-run")
-        env.setdefault("KORENET_SCAFFOLD_DATA_DIR", "/tmp/korenet-koreid-dry-run/scaffold")
+        env.setdefault(
+            "KORENET_SCAFFOLD_DATA_DIR", "/tmp/korenet-koreid-dry-run/scaffold"
+        )
         env.setdefault("KORENET_EVIDENCE_DIR", "/tmp/korenet-koreid-dry-run/evidence")
     proc = subprocess.run(
         command,
@@ -114,7 +134,11 @@ def main() -> int:
     _emit(
         "COMPLETED" if proc.returncode == 0 else "FAILED",
         correlation_id,
-        "Workforce KoreID issuance completed" if execute else "Workforce KoreID dry-run completed",
+        (
+            "Workforce KoreID issuance completed"
+            if execute
+            else "Workforce KoreID dry-run completed"
+        ),
         mode="EXECUTE" if execute else "DRY_RUN",
         exitCode=proc.returncode,
         issuanceSummary=issuance_summary,

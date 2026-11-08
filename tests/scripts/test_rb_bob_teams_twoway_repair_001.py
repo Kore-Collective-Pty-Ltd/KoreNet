@@ -293,12 +293,18 @@ def test_executor_registration_docker_staging_and_runbook_config_are_bound() -> 
     dockerfile = (REPO / "Tools" / "runbook-executor" / "Dockerfile").read_text(
         encoding="utf-8"
     )
+    payload_manifest = (
+        REPO / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
     config = (REPO / "config" / "runbooks" / f"{RUNBOOK.RUNBOOK_ID}.yaml").read_text(
         encoding="utf-8"
     )
     assert RUNBOOK.RUNBOOK_ID in index
     assert SCRIPT.name in index
-    assert SCRIPT.name in dockerfile
+    # The image stages runtime scripts via the payload manifest, not per-file COPY.
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    script_path = f"Scripts/{SCRIPT.name}"
+    assert f"{script_path}|{script_path}" in payload_manifest.splitlines()
     assert RUNBOOK.EXPECTED_PHRASE in config
     assert RUNBOOK.DEPLOYMENT_NAME in config
     assert RUNBOOK.STALE_INGRESS_NAME in config
