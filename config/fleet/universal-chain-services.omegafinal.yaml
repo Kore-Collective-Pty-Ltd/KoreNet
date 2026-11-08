@@ -1,5 +1,13 @@
 schema: korenet.universal-chain-services/v1
 mode: FAIL_CLOSED
+# Status vocabulary (fail-closed):
+#   BUILT_AWAITING_ROLLOUT            artifact exists, not live
+#   IMPLEMENTED_AWAITING_VERIFICATION chart/adapter implemented + rendered, not live-verified
+#   ROLLED_OUT_AWAITING_VERIFICATION  observed live and healthy, not independently verified
+#   ADAPTER_REQUIRED_UNVERIFIED       declared adapter endpoint; adapter not built/tested
+#   BLOCKED_*                         hard blocker, evidence required
+# No status here asserts a Tier-1 gate is satisfied; see
+# config/blockchain/supersonic-validator-fleet.v1.yaml (activation: BLOCKED).
 services:
   - chain: bitcoin
     role: FULL_RPC_NODE
@@ -8,23 +16,33 @@ services:
     publicKeyBinding:
       kubernetesSecret: kbtcnode-federation
       fields: [KOREBTC_FEDERATION_PUBKEYS, KOREBTC_FEDERATION_THRESHOLD]
-    status: BUILT_AWAITING_ROLLOUT
+    status: ROLLED_OUT_AWAITING_VERIFICATION
     implementationPath: Infrastructure/docker/kbtcnode/Dockerfile
     serviceName: korenet-akskoreneet-bitcoin-node.korenet.svc.cluster.local
     sourceRevision: 3a25e5447a7fd759f19b7cf12b5c59c7c9c61c8c
     buildRunId: df5ry
-    imageReference: korenetsacr.azurecr.io/korebtc-node@sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9
+    imageReference: korenetsacr.azurecr.io/korebtc-node@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4
     receiptWorkflowRunId: 33329894546
     receiptArtifactId: 9737349764
-    blocker: The verified candidate has not been rolled out or runtime-checked against the preserved Bitcoin PVC; the live legacy image still calls usermod and CrashLoops.
+    evidence: Infrastructure/blockchain/bitcoin-rollout/rollout-evidence.yaml
+    blocker: null
+    note: >-
+      usermod/CrashLoop blocker resolved: live bitcoin-supersonic-0 runs the fixed
+      image (tag 77.7.7 resolves to the chart-pinned digest 2f660dd..., 13d uptime
+      observed 2026-10-13). Digest pin on the StatefulSet spec + PVC runtime-check
+      remain verification items, not blockers.
   - chain: ethereum
     role: EXECUTION_AND_CONSENSUS_NODE
     consensusSigning: false
     privateKeyRequired: false
-    status: BLOCKED_MISSING_NATIVE_CLIENT
-    implementationPath: null
-    serviceName: null
-    blocker: Existing ethereum-node chart runs korenet-api rather than an execution client plus consensus client.
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/ethereum-node
+    serviceName: ethereum-node.korenet.svc.cluster.local
+    note: >-
+      Chart runs real Geth (ethereum-geth:1.17.7, digest-pinned) with HTTP/WS/auth
+      RPC + metrics. Caveat: live ethereum-core pods were OOMKilled at a 6Gi limit
+      on 2026-10-13 (16-19 restarts); chart requests 6Gi / limits 12Gi — a governed
+      rollout of the updated limit is still required before verification.
   - chain: korechain
     role: NATIVE_AUTHORITY_NODE
     consensusSigning: true
@@ -37,47 +55,139 @@ services:
       kubernetesSecret: korechain-besu-keys
       objectNames: [KORECHAIN-SIGNER-KEY, KORECHAIN-DEPLOYER-KEY]
       workloadIdentityServiceAccount: korechain-besu
-    status: BLOCKED_GENESIS_BOOTSTRAP
+    status: IMPLEMENTED_AWAITING_VERIFICATION
     implementationPath: Infrastructure/helm/korenet-umbrella/charts/korechain-besu
     serviceName: korechain-besu.korenet.svc.cluster.local
-    blocker: The existing Key Vault signer/deployer binding is verified, but canonical genesis bootstrap and authority evidence are not complete.
+    evidence: Infrastructure/blockchain/korechain-genesis/bootstrap-evidence.yaml
+    blocker: null
+    note: >-
+      Genesis bootstrap evidence collected 2026-10-13: live korechain-mainnet runs
+      korechain-validator 3/3 for 18d on a real Clique genesis (3 genesis
+      authorities, 5 alloc accounts). Chart values/template converged to the live
+      genesis. Independent attestation + clique_getSigners check still required.
   - chain: binance_smart_chain
     role: FULL_RPC_NODE
     consensusSigning: false
     privateKeyRequired: false
-    status: BLOCKED_MISSING_NATIVE_CLIENT
-    implementationPath: null
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-bsc.yaml
     serviceName: null
-    blocker: No canonical native BSC client chart exists.
+    note: >-
+      Shared native-chain-node chart + BSC overlay (geth-based BSC client, snap
+      sync, 2TiB volume). Renders clean; image digest bound 2026-10-13 (imagetools-verified).
   - chain: polygon
     role: FULL_RPC_NODE
     consensusSigning: false
     privateKeyRequired: false
-    status: BLOCKED_MISSING_NATIVE_CLIENT
-    implementationPath: null
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-polygon.yaml
     serviceName: null
-    blocker: No canonical Bor and Heimdall client chart exists.
+    note: >-
+      Bor execution client + Heimdall consensus sidecar in one StatefulSet.
+      Renders clean; image digests bound 2026-10-13 (imagetools-verified).
   - chain: tron
     role: FULL_RPC_NODE
     consensusSigning: false
     privateKeyRequired: false
-    status: BLOCKED_MISSING_NATIVE_CLIENT
-    implementationPath: null
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-tron.yaml
     serviceName: null
-    blocker: No canonical native Tron client chart exists.
+    note: >-
+      java-tron FullNode via chart ConfigMap (main_net_config.conf). Renders clean; image
+      digest bound 2026-10-13 (imagetools-verified).
   - chain: avalanche
     role: FULL_RPC_NODE
     consensusSigning: false
     privateKeyRequired: false
-    status: BLOCKED_MISSING_NATIVE_CLIENT
-    implementationPath: null
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-avalanche.yaml
     serviceName: null
-    blocker: No canonical AvalancheGo client chart exists.
+    note: >-
+      avalanchego full node (non-validating; staking disabled). Renders clean;
+      image digest bound 2026-10-13.
   - chain: arbitrum_one
     role: FULL_RPC_NODE
     consensusSigning: false
     privateKeyRequired: false
-    status: BLOCKED_MISSING_NATIVE_CLIENT
-    implementationPath: null
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-arbitrum-nitro.yaml
     serviceName: null
-    blocker: No canonical Nitro node chart with an Ethereum L1 dependency exists.
+    note: >-
+      Nitro node with L1 dependency on the ethereum-node service (parent-chain
+      URL + beacon URL wired via overlay env). Renders clean; image digest not
+      yet pinned.
+  - chain: solana
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    privateKeyRequired: false
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-solana.yaml
+    serviceName: null
+    note: >-
+      agave-validator in RPC-only mode (no vote account, no identity signing).
+      Renders clean; image digest bound 2026-10-13.
+  - chain: cardano
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    privateKeyRequired: false
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-cardano.yaml
+    serviceName: null
+    note: >-
+      cardano-node relay/full node (no block-producer keys). Renders clean;
+      image digest bound 2026-10-13.
+  - chain: ripple
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    privateKeyRequired: false
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-ripple.yaml
+    serviceName: null
+    note: >-
+      rippled stock reporting node (no validator token). Renders clean; image
+      digest bound 2026-10-13.
+  - chain: polkadot
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    privateKeyRequired: false
+    status: IMPLEMENTED_AWAITING_VERIFICATION
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-polkadot.yaml
+    serviceName: null
+    note: >-
+      polkadot full node (no session keys, --validator absent). Renders clean;
+      image digest bound 2026-10-13.
+  - chain: quorum
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    privateKeyRequired: false
+    status: ADAPTER_REQUIRED_UNVERIFIED
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-quorum.yaml
+    serviceName: null
+    note: >-
+      Permissioned network: no public RPC. Overlay declares the adapter service
+      contract (quorum-adapter.universal-core-mesh); the adapter itself is NOT
+      built. Chain workloads remain inert until adapter + membership evidence
+      exists.
+  - chain: hyperledger_besu
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    privateKeyRequired: false
+    status: ADAPTER_REQUIRED_UNVERIFIED
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/native-chain-node
+    overlay: values-hyperledger-besu.yaml
+    serviceName: null
+    note: >-
+      Permissioned network: no public RPC. Overlay declares the adapter service
+      contract (besu-adapter.universal-core-mesh); the adapter itself is NOT
+      built. Chain workloads remain inert until adapter + membership evidence
+      exists.
