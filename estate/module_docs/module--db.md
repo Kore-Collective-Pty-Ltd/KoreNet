@@ -1,17 +1,17 @@
 # db
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00601 |
+| Module ID | KORE-MOD-01004 |
 | Kind | module |
 | Category | data |
 | Family | unclassified |
 | Path | `db` |
-| Files / size | 47 / 3416428 B |
+| Files / size | 51 / 3435682 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `db`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00601` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-01004` for the full
 evidence map backing every truth state above.

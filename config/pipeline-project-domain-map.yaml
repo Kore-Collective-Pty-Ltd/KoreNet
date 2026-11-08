@@ -9,7 +9,7 @@ preparedBy: Bob The Builder / M365 Copilot support record
 
 planningRecord:
   sourceFile: config/pipeline-project-m365.json
-  sha256: 311a51db1f329ffd7673ab9ffde0709e290555bf31770c694191c18287dbea25
+  sha256: 01bc500977e819cf2d779d0ea0ed662b9f1480a5b37313f8df3c33861441e862
   version: "2026-08-04"
   status: planning
   verificationState: NOT_VERIFIED
