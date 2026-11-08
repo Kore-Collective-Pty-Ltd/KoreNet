@@ -28,7 +28,7 @@ namespace MLG.AnomalyHunt.Module
                 {
                     // Enable legacy timestamp behavior for Npgsql to handle DateTime without UTC kind
                     AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-            
+
                     var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
