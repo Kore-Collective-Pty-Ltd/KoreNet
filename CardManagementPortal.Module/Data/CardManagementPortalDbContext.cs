@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data.Models;
 
 namespace CardManagementPortal.Module.Data;
 
@@ -13,7 +14,7 @@ public class CardManagementPortalDbContext : DbContext
 
     public DbSet<CardSettingsEntity> CardSettings { get; set; } = null!;
     public DbSet<NotificationPreferencesEntity> NotificationPreferences { get; set; } = null!;
-    public DbSet<DisputeEntity> Disputes { get; set; } = null!;
+    public DbSet<CardManagementPortalDisputeEntity> Disputes { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,7 +41,7 @@ public class CardManagementPortalDbContext : DbContext
             entity.Property(e => e.TransactionAlertThreshold).HasPrecision(38, 18);
         });
 
-        modelBuilder.Entity<DisputeEntity>(entity =>
+        modelBuilder.Entity<CardManagementPortalDisputeEntity>(entity =>
         {
             entity.ToTable("disputes");
             entity.HasKey(e => e.DisputeId);
