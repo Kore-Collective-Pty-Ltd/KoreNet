@@ -59,6 +59,16 @@ class CommandCentre:
         with self._lock:
             self._heartbeats[agent_id] = {"status": status, "ts": ts or _now()}
 
+    def seed_heartbeat(self, agent_id: str) -> bool:
+        """Record an 'unknown' marker only if the agent has never reported."""
+        if not agent_id:
+            raise CommandCentreError("agentId is required")
+        with self._lock:
+            if agent_id in self._heartbeats:
+                return False
+            self._heartbeats[agent_id] = {"status": "unknown", "ts": _now()}
+            return True
+
     def record_alert(self, alert_id: str, severity: str, source: str,
                      summary: str) -> None:
         if not alert_id:
