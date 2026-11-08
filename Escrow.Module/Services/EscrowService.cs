@@ -49,9 +49,12 @@ public class EscrowService : IEscrowService
     public async Task<CreateEscrowResult> CreateEscrowAsync(CreateEscrowRequest request, CancellationToken ct = default)
     {
         var escrowId = GenerateId("ESC");
-        var escrowAddress = "0x" + GenerateSecureId(40);
-        var txHash = "0x" + GenerateSecureId(64);
-        var anchorHash = ComputeSha256Hash(escrowId + escrowAddress + request.Amount);
+        // A newly journaled internal escrow is not a deployed contract, on-chain
+        // transaction, bank hold or immutable blockchain anchor. Do not invent any
+        // 0x-shaped identifiers until the authorized external executor returns them.
+        var escrowAddress = string.Empty;
+        var txHash = string.Empty;
+        var anchorHash = string.Empty;
         var escrow = new EscrowEntity
         {
             EscrowId = escrowId,
