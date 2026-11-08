@@ -28,6 +28,7 @@ import json
 import logging
 import os
 import sys
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -183,17 +184,49 @@ if _registry.backend() != "SqlServerBackend":
 # capability granted, no liveness asserted). Disable with
 # FLEET_SEED_ON_STARTUP=false. Live bus heartbeats supersede these markers once
 # event ingestion is wired.
-if os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false":
+_fleet_seed_pending = (
+    os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false"
+)
+_fleet_seed_lock = threading.Lock()
+
+
+def _seed_fleet_if_pending(cid: str = "startup") -> None:
+    """Seed once; retried after a durable registry recovers from a startup outage."""
+    global _fleet_seed_pending
+    if not _fleet_seed_pending or not _fleet_seed_lock.acquire(blocking=False):
+        return
     try:
-        _seeded = seed_fleet(_registry, _command_centre)
-        _emit("korenet_prime.fleet.seeded", "startup", {"agents": _seeded})
+        if not _fleet_seed_pending:
+            return
+        seeded = seed_fleet(_registry, _command_centre)
+        _fleet_seed_pending = False
+        _emit("korenet_prime.fleet.seeded", cid, {"agents": seeded})
     except Exception as exc:  # never block startup
         _emit(
             "korenet_prime.fleet.seed_failed",
-            "startup",
-            {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
+            cid,
+            {
+                "reasonType": type(exc).__name__,
+                "topic": "korenet-infrastructure-errors",
+            },
             severity="MEDIUM",
         )
+    finally:
+        _fleet_seed_lock.release()
+
+
+_seed_fleet_if_pending()
+
+
+def _check_dependencies(cid: str) -> Dict[str, bool]:
+    return check_dependencies(
+        _memory,
+        _registry,
+        _trust_ephemeral,
+        _publisher,
+        cid,
+        on_durable_registry=_seed_fleet_if_pending,
+    )
 
 
 # ---------------------------------------------------------------- models
@@ -397,10 +430,18 @@ class ReadinessResponse(BaseModel):
 @app.middleware("http")
 async def production_dependency_gate(request: Request, call_next):
     """No API operations when durable production dependencies are unavailable."""
-    required = os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower() == "true"
-    if required and request.url.path not in {"/livez", "/health", "/readyz", "/openapi.json"}:
+    required = (
+        os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower()
+        == "true"
+    )
+    if required and request.url.path not in {
+        "/livez",
+        "/health",
+        "/readyz",
+        "/openapi.json",
+    }:
         cid = _cid(request.headers.get("X-Correlation-ID"))
-        checks = check_dependencies(_memory, _registry, _trust_ephemeral, _publisher, cid)
+        checks = _check_dependencies(cid)
         if not all(checks.values()):
             return JSONResponse(
                 status_code=503,
@@ -423,7 +464,7 @@ async def production_dependency_gate(request: Request, call_next):
 )
 def readyz(x_correlation_id: Optional[str] = Header(default=None)):
     cid = _cid(x_correlation_id)
-    checks = check_dependencies(_memory, _registry, _trust_ephemeral, _publisher, cid)
+    checks = _check_dependencies(cid)
     ready = all(checks.values())
     if not ready:
         _emit(
@@ -452,12 +493,11 @@ def livez() -> Dict[str, Any]:
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
-    required = os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower() == "true"
-    checks = (
-        check_dependencies(_memory, _registry, _trust_ephemeral, _publisher, "health")
-        if required
-        else {}
+    required = (
+        os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower()
+        == "true"
     )
+    checks = _check_dependencies("health") if required else {}
     ready = all(checks.values()) if required else True
     return {
         "service": SERVICE,
