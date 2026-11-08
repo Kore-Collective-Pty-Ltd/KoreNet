@@ -36,24 +36,24 @@ def test_readyz_returns_503_not_404_with_volatile_backends():
 
 def test_readyz_returns_200_only_when_every_real_check_passes(monkeypatch):
     mem, registry, publisher = dependencies()
-    publisher.check_servicebus.return_value = True
+    publisher.servicebus_ready.return_value = True
     monkeypatch.setattr(app, "_memory", mem)
     monkeypatch.setattr(app, "_registry", registry)
     monkeypatch.setattr(app, "_publisher", publisher)
     monkeypatch.setattr(app, "_trust_ephemeral", False)
-    monkeypatch.setattr(db, "check_connection", Mock(return_value=True))
+    monkeypatch.setattr(db, "readiness", Mock(return_value=True))
     response = TestClient(app.app).get("/readyz")
     assert response.status_code == 200
     assert all(response.json()["checks"].values())
-    publisher.check_servicebus.assert_called_once()
+    publisher.servicebus_ready.assert_called_once()
 
 
 @pytest.mark.parametrize("failed", ["database", "audit", "trust", "memory", "registry"])
 def test_readiness_rejects_each_failed_dependency(monkeypatch, failed):
     mem, registry, publisher = dependencies()
-    publisher.check_servicebus.return_value = failed != "audit"
+    publisher.servicebus_ready.return_value = failed != "audit"
     check = Mock(return_value=failed != "database")
-    monkeypatch.setattr(db, "check_connection", check)
+    monkeypatch.setattr(db, "readiness", check)
     if failed == "memory":
         mem.backends = lambda: {"agent": "InMemoryBackend", "org": "InMemoryBackend"}
     if failed == "registry":
@@ -63,20 +63,20 @@ def test_readiness_rejects_each_failed_dependency(monkeypatch, failed):
     if failed in ("memory", "registry"):
         check.assert_not_called()
     if failed != "audit":
-        publisher.check_servicebus.assert_not_called()
+        publisher.servicebus_ready.assert_not_called()
 
 
 @pytest.mark.parametrize("component", ["database", "audit"])
 def test_dependency_exception_is_redacted_and_reported(monkeypatch, component):
     mem, registry, publisher = dependencies()
-    monkeypatch.setattr(db, "check_connection", Mock(return_value=True))
-    publisher.check_servicebus.return_value = True
+    monkeypatch.setattr(db, "readiness", Mock(return_value=True))
+    publisher.servicebus_ready.return_value = True
     if component == "database":
         monkeypatch.setattr(
-            db, "check_connection", Mock(side_effect=RuntimeError("SECRET"))
+            db, "readiness", Mock(side_effect=RuntimeError("SECRET"))
         )
     else:
-        publisher.check_servicebus.side_effect = RuntimeError("SECRET")
+        publisher.servicebus_ready.side_effect = RuntimeError("SECRET")
     assert (
         check_dependencies(mem, registry, False, publisher, "cid")[component] is False
     )

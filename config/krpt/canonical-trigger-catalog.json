@@ -1436,6 +1436,45 @@
         {
           "id": "KRPT.BANK.OFFBOARDED",
           "authorization": "HUMAN_APPROVAL"
+        },
+        {
+          "id": "KRPT.BANK.RESERVATION.CREATE",
+          "displayName": "Create Reservation",
+          "purpose": "Propose an institution-side reservation; a KoreNet vault or treasury reservation is not proof of a bank-side hold.",
+          "kind": "COMMAND",
+          "risk": "CRITICAL",
+          "authorization": "MAKER_CHECKER",
+          "mode": "APPROVAL_REQUIRED",
+          "boundary": "PROPOSED_ACTION",
+          "auditClassification": "FINANCIAL",
+          "dataClassification": "RESTRICTED",
+          "approvalPolicyKey": "bank.reservation.create",
+          "rbacRoles": ["treasury", "bank-operations"],
+          "featureFlag": "krpt.bank.reservation.create",
+          "enabled": false,
+          "productionStatus": "DECLARED_NOT_EXECUTABLE",
+          "handler": null,
+          "eventSource": null,
+          "eventSchema": null,
+          "inputContract": null,
+          "outputContract": null,
+          "requiredPermissions": ["bank.reservation.request", "treasury.reservation.propose"],
+          "requiredEvidence": [
+            "bank-authorized reservation mandate",
+            "bank-side authenticated channel and entitlement",
+            "verified account and funds-availability response",
+            "two independent approvals with scoped authorization",
+            "bank-issued reservation or hold acknowledgement",
+            "expiry and release contract"
+          ],
+          "dependencies": [
+            "KoreNet.API/Controllers/TreasuryReservationsController.cs",
+            "bank-specific accepted connector",
+            "Sentinel governed approval envelope",
+            "Azure SQL durable idempotency and reservation journal",
+            "Payment Confirmation Fabric external-evidence verification"
+          ],
+          "notes": "Declaration only. Fail closed until a bank-specific adapter, immutable bank-originated ACK validation, cross-replica idempotency, release/reconcile saga and production acceptance exist. Never manufacture or assume bank confirmation, spendability or settlement."
         }
       ]
     },

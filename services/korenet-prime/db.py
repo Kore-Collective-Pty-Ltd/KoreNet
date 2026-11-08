@@ -70,6 +70,23 @@ CREATE INDEX ix_korenet_prime_memory_expires
 )
 
 
+class SqlConnectionError(RuntimeError):
+    """Redacted SQL driver failure: expose only a validated SQLSTATE."""
+
+    def __init__(self, error: Exception) -> None:
+        arguments = getattr(error, "args", ())
+        candidate = arguments[0] if len(arguments) >= 2 else None
+        self.sqlstate = (
+            candidate
+            if isinstance(candidate, str)
+            and len(candidate) == 5
+            and candidate.isalnum()
+            and candidate.isascii()
+            else "UNAVAILABLE"
+        )
+        super().__init__(f"SQL connection unavailable (SQLSTATE={self.sqlstate})")
+
+
 class _Pool:
     """Minimal connection-pool surface (``pool.connection()``) over pyodbc.
 
@@ -87,11 +104,15 @@ class _Pool:
         try:
             conn = pyodbc.connect(self._dsn, autocommit=True, timeout=10)
         except pyodbc.Error as error:
-            raise RuntimeError(
-                f"SQL connection rejected ({type(error).__name__})"
-            ) from None
+            raise SqlConnectionError(error) from None
         try:
             expected = os.getenv("KORENET_SQL_EXPECTED_DATABASE", "").strip()
+            if (
+                not expected
+                and os.getenv("KORENET_MEMORY_REQUIRE_DURABLE", "false").strip().lower()
+                == "true"
+            ):
+                raise RuntimeError("An approved SQL database target is required")
             if expected and conn.execute("SELECT DB_NAME()").fetchone()[0] != expected:
                 raise RuntimeError(
                     "Configured SQL database does not match the approved target"

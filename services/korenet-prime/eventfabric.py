@@ -21,6 +21,7 @@ import logging
 import os
 import sys
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -108,14 +109,22 @@ class _ServiceBusSink:
         from azure.servicebus import ServiceBusClient
 
         self._topic = topic
-        client = ServiceBusClient(fqdn, DefaultAzureCredential())
-        self._sender = client.get_topic_sender(topic_name=topic, socket_timeout=5)
+        self._client = ServiceBusClient(fqdn, DefaultAzureCredential())
+        self._senders: Dict[str, Any] = {}
 
     def publish(self, envelope: Dict[str, Any], wrapper: Dict[str, Any]) -> None:
         from azure.servicebus import ServiceBusMessage
 
-        # Route errors to the doctrine topic when a category is present.
-        self._sender.send_messages(ServiceBusMessage(json.dumps(envelope)))
+        # Only an approved doctrine topic (or the configured default) may
+        # receive an event. Never allow a caller to pick an arbitrary topic.
+        requested = envelope.get("topic", self._topic)
+        allowed = set(_CATEGORY_TOPIC.values()) | {self._topic}
+        topic = requested if isinstance(requested, str) and requested in allowed else self._topic
+        if topic not in self._senders:
+            self._senders[topic] = self._client.get_topic_sender(
+                topic_name=topic, socket_timeout=5
+            )
+        self._senders[topic].send_messages(ServiceBusMessage(json.dumps(envelope)))
 
 
 class _EventHubSink:
@@ -180,6 +189,7 @@ class EventPublisher:
         self._lock = threading.Lock()
         self._stdout = _StdoutSink(self._log)
         self._cloud_sinks: List[Any] = []
+        self._last_servicebus_probe: float | None = None
         self._init_cloud_sinks()
 
     def _init_cloud_sinks(self) -> None:
@@ -214,7 +224,7 @@ class EventPublisher:
                             "korenet_event": {
                                 "eventType": "eventfabric.sink.unavailable",
                                 "sink": label,
-                                "reason": str(exc),
+                                "reason": type(exc).__name__,
                             },
                             "service": self._service,
                         }
@@ -225,6 +235,50 @@ class EventPublisher:
 
     def describe_sinks(self) -> List[str]:
         return [self._stdout.name] + [s.name for s in self._cloud_sinks]
+
+    def servicebus_ready(self, correlation_id: str) -> bool:
+        """Require a genuine broker send ACK, cached for at most 30 seconds.
+
+        A configured topic or stdout entry does not count as delivery.
+        Errors are redacted and never emit tokens or connection details.
+        """
+        with self._lock:
+            sink = next(
+                (candidate for candidate in self._cloud_sinks
+                 if candidate.name == "servicebus"),
+                None,
+            )
+            if sink is None:
+                self._last_servicebus_probe = None
+                return False
+            now = time.monotonic()
+            if (
+                self._last_servicebus_probe is not None
+                and 0 <= now - self._last_servicebus_probe < 30
+            ):
+                return True
+            envelope = build_envelope(
+                "korenet_prime.readiness.audit",
+                correlation_id,
+                self._service,
+                {"timestampUtc": datetime.now(timezone.utc).isoformat()},
+                causation_id=correlation_id,
+            )
+            try:
+                sink.publish(envelope, {
+                    "korenet_event": envelope,
+                    "service": self._service,
+                    "version": self._version,
+                })
+            except Exception as exc:
+                self._last_servicebus_probe = None
+                self._log.warning(
+                    "Service Bus readiness send not acknowledged (%s)",
+                    type(exc).__name__,
+                )
+                return False
+            self._last_servicebus_probe = now
+            return True
 
     def check_servicebus(self, correlation_id: str) -> bool:
         """A configured sink is insufficient: require a real send acknowledgement."""
@@ -287,7 +341,7 @@ class EventPublisher:
                                 "eventType": "eventfabric.publish.failed",
                                 "sink": sink.name,
                                 "correlationId": correlation_id,
-                                "reason": str(exc),
+                                "reason": type(exc).__name__,
                             },
                             "service": self._service,
                         }
