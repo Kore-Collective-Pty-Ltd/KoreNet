@@ -83,6 +83,17 @@ STRUCTURAL_BACKFILL = [
     "CreateStagedTransactionsTable",
     "CreateULLSnapshotsTable",
     "CreateVaultForcedCreditsTable",
+    "20261031_AddM365UniversalApprovalSchema",
+    "20261101000001_AddCrmSchema",
+    "20261101000002_AddQuestAttestationStore",
+    "20261101000003_AddKmaDurableStore",
+    "20261101000004_AddQgmIdentityRegistry",
+    "20261101000005_AddSovereignGovernance",
+    "20261101000006_AddTerritorialGovernance",
+    "20261101000007_AddTreasuryGrantStores",
+    "20261101000008_AddRecognitionStores",
+    "20261101000009_AddIfichStateStores",
+    "20261101000010_AddLiquidityRegistry",
 ]
 
 MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
@@ -113,6 +124,7 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "CreateReAnchorBankAccountPairingsProcedure": "writes rows (2 DML)",
     "CreateReAnchorLedgerTransactionsProcedure": "writes rows (10 DML) - ledger re-anchoring",
     "CreateSettlementTransactionsTable": "STALE - indexes bank_id; live table has bank_swift and no bank_id",
+    "20261031_AddM365UniversalApprovalSchema.mssql": "SQL Server (T-SQL) twin of the Postgres migration; applied through the sqlserver path, not this psycopg2 runner",
 }
 
 
