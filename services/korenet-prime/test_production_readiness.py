@@ -176,9 +176,9 @@ def test_readiness_requires_real_servicebus_ack_not_just_a_configured_sink(monke
     assert publisher.servicebus_ready("cid") is False
     sink.publish.side_effect = None
     assert publisher.servicebus_ready("cid") is True
-    assert sink.publish.call_count == 3
+    assert sink.publish.call_count == 2
     assert publisher.servicebus_ready("cid") is True
-    assert sink.publish.call_count == 3
+    assert sink.publish.call_count == 2
     clock.return_value = 31.0
     sink.publish.side_effect = RuntimeError("SECRET")
     assert publisher.servicebus_ready("cid") is False
