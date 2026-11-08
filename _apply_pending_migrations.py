@@ -28,13 +28,14 @@ Migrations applied (idempotent, dependency order):
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
-from _sql_env import connect, sql_connection_string  # noqa: E402
+from _sql_env import connect  # noqa: E402
 
 MIGRATIONS_DIR = REPO_ROOT / "Fabric.Data" / "Migrations"
 PRODUCT_VERSION = "10.0.3"
@@ -227,7 +228,11 @@ def _ids_in(ids) -> str:
 def main():
     assert_migration_coverage()
 
-    conn = connect(sql_connection_string("FABRIC_DB_CONN"), autocommit=False)
+    conn_str = os.environ.get("FABRIC_DB_CONN", "").strip()
+    if not conn_str:
+        print("ERROR: FABRIC_DB_CONN not set", file=sys.stderr)
+        sys.exit(1)
+    conn = connect(conn_str, autocommit=False)
     cur = conn.cursor()
 
     cur.execute(_ids_in(MIGRATION_IDS), (",".join(MIGRATION_IDS),))

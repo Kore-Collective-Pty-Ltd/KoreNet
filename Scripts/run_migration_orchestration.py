@@ -165,17 +165,23 @@ def _load_dotenv() -> None:
                     os.environ.setdefault(k.strip(), v.strip().strip('"'))
 
 
-def _connect():
-    from _sql_env import connect, sql_connection_string
+def _fabric_conn_str() -> str:
+    # Explicit FABRIC_DB_CONN only: no fallback to other SQL credentials.
+    raw = os.environ.get("FABRIC_DB_CONN", "").strip()
+    if not raw:
+        raise RuntimeError("FABRIC_DB_CONN not set")
+    return raw
 
-    return connect(sql_connection_string("FABRIC_DB_CONN"))
+
+def _connect():
+    from _sql_env import connect
+
+    return connect(_fabric_conn_str())
 
 
 def phase_preflight() -> Dict[str, Any]:
     try:
-        from _sql_env import sql_connection_string
-
-        sql_connection_string("FABRIC_DB_CONN")
+        _fabric_conn_str()
     except RuntimeError as exc:
         return {"ok": False, "error": str(exc)}
     conn = _connect()
