@@ -135,34 +135,39 @@ class MigrationRuntime:
         self.snapshot_directory = directory
         artifact = directory / "before.dump"
         descriptor = os.open(artifact, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        stream = os.fdopen(descriptor, "wb")
         # Export every koreid table inside the migration transaction's snapshot
         # isolation — a consistent point-in-time view equivalent to a pg_dump
         # taken against an exported snapshot.
-        with self.connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'koreid')"
-                " THEN 1 ELSE 0 END"
-            )
-            schema_exists = bool(cursor.fetchone()[0])
-            tables = {}
-            if schema_exists:
+        try:
+            with self.connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT t.name FROM sys.tables t"
-                    " JOIN sys.schemas s ON t.schema_id = s.schema_id"
-                    " WHERE s.name = N'koreid' ORDER BY t.name"
+                    "SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'koreid')"
+                    " THEN 1 ELSE 0 END"
                 )
-                for (table,) in cursor.fetchall():
-                    quoted = table.replace("]", "]]")
+                schema_exists = bool(cursor.fetchone()[0])
+                tables = {}
+                if schema_exists:
                     cursor.execute(
-                        f"SELECT * FROM koreid.[{quoted}] FOR JSON PATH, INCLUDE_NULL_VALUES"
+                        "SELECT t.name FROM sys.tables t"
+                        " JOIN sys.schemas s ON t.schema_id = s.schema_id"
+                        " WHERE s.name = N'koreid' ORDER BY t.name"
                     )
-                    tables[table] = json.loads(
-                        "".join(chunk[0] for chunk in cursor.fetchall()) or "[]"
-                    )
+                    for (table,) in cursor.fetchall():
+                        quoted = table.replace("]", "]]")
+                        cursor.execute(
+                            f"SELECT * FROM koreid.[{quoted}] FOR JSON PATH, INCLUDE_NULL_VALUES"
+                        )
+                        tables[table] = json.loads(
+                            "".join(chunk[0] for chunk in cursor.fetchall()) or "[]"
+                        )
+        except BaseException:
+            stream.close()
+            raise
         payload = json.dumps(
             {"schemaExisted": schema_exists, "tables": tables}, sort_keys=True
         ).encode("utf-8")
-        with os.fdopen(descriptor, "wb") as stream:
+        with stream:
             stream.write(payload)
         try:
             if artifact.stat().st_size == 0:
