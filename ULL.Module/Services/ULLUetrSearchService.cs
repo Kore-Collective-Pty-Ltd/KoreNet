@@ -28,6 +28,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
     private readonly IKoreNowUetrSearchService? _koreNowUetrSearch;
     private readonly IKoreOrchestratorUetrSearchService? _koreOrchestratorUetrSearch;
     private readonly IKorePayUetrSearchService? _korePayUetrSearch;
+    private const string UetrEventsTopic = "uetr-events";
     private readonly IPaymentFinalityVectorClient? _finality;
 
     public ULLUetrSearchService(
@@ -67,6 +68,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
         // Publish search event to EventBus (Azure Service Bus)
         var searchEvent = new UetrSearchEvent
         {
+            Topic = UetrEventsTopic,
             Uetr = uetr,
             SearchSource = "ULL",
             SearchStatus = "Initiated",
@@ -238,6 +240,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
         // Publish result event to EventBus
         var resultEvent = new UetrSearchResultEvent
         {
+            Topic = UetrEventsTopic,
             Uetr = uetr,
             ResultSource = "ULL",
             MatchCount = success ? 1 : 0,
