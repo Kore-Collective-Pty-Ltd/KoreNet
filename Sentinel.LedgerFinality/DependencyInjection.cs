@@ -1,7 +1,8 @@
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Models;
 using Sentinel.LedgerFinality.Services;
 using Sentinel.LedgerFinality.Workers;
@@ -29,24 +30,10 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register database context - Always use Azure PostgreSQL
-        var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("LedgerFinalityDb connection string is not configured.");
-
-        services.AddDbContext<LedgerFinalityDbContext>(options =>
-        {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
-            {
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
-            });
-        });
+        // Ledger-finality persistence — all data access via the shared Fabric
+        // data layer (SQL Server, schema "sentinel"). Fail-closed: AddFabricData
+        // throws [DB-CONNECTION] when no FabricDb connection string resolves.
+        services.AddFabricData(configuration);
 
         return services;
     }
@@ -107,7 +94,7 @@ public static class DependencyInjection
     public static async Task EnsureLedgerFinalityDatabaseAsync(this IServiceProvider serviceProvider)
     {
         using var scope = serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<LedgerFinalityDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         
         // Apply any pending migrations
         await dbContext.Database.MigrateAsync();

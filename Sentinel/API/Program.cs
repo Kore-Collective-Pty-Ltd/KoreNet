@@ -163,47 +163,51 @@ if (secretClient != null)
     {
         Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+            ?? builder.Configuration.GetConnectionString("FabricDb") ??
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
     catch (Azure.Identity.AuthenticationFailedException ex)
     {
         Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+            ?? builder.Configuration.GetConnectionString("FabricDb") ??
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
     catch (Exception ex)
     {
         Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+            ?? builder.Configuration.GetConnectionString("FabricDb") ??
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
 }
 else
 {
     Console.WriteLine("Key Vault not available. Using configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+    connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? builder.Configuration.GetConnectionString("FabricDb") ??
         throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required.");
-if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase))
-    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be SQL Server format. PostgreSQL is expected - Npgsql may fail at runtime.");
+    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
+if (connectionString.Contains("Host=", StringComparison.OrdinalIgnoreCase))
+    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be PostgreSQL format. SQL Server (FabricDb) is required - Npgsql is no longer supported.");
 
+// NOTE: SentinelDbContext is owned by Sentinel.Core — its model/entity migration is
+// handled by the Sentinel.Core migration owner. This call site only switches the
+// provider from PostgreSQL to SQL Server.
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseNpgsql(connectionString,
-        npgsqlOptions =>
+    options.UseSqlServer(connectionString,
+        sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+                errorNumbersToAdd: null);
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();

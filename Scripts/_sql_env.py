@@ -167,7 +167,7 @@ def to_pyodbc(connstr: str) -> str:
         database = "master"
 
     out = [
-        "DRIVER={ODBC Driver 18 for SQL Server}",
+        f"DRIVER={{{_pick_sql_driver()}}}",
         f"SERVER={server}",
         f"DATABASE={database}",
     ]
@@ -194,6 +194,68 @@ def to_pyodbc(connstr: str) -> str:
     out.append("Encrypt=yes")
     out.append("TrustServerCertificate=no")
     return ";".join(out)
+
+
+def _pick_sql_driver() -> str:
+    """Choose the best installed SQL Server ODBC driver.
+
+    Prefers Driver 18, falls back to Driver 17 (or any installed
+    'ODBC Driver NN for SQL Server', highest version first). Fails closed
+    when none is installed.
+    """
+    import pyodbc
+
+    installed = [
+        d for d in pyodbc.drivers()
+        if re.match(r"(?i)^ODBC Driver \d+ for SQL Server$", d)
+    ]
+    if not installed:
+        raise RuntimeError(
+            "FAIL-CLOSED: no 'ODBC Driver NN for SQL Server' installed "
+            f"(have: {pyodbc.drivers()!r})"
+        )
+    return sorted(installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True)[0]
+
+
+def _aad_access_token() -> str:
+    """Resolve an Azure AD access token for database.windows.net.
+
+    Order: KORENET_SQL_ACCESS_TOKEN env var, then `az account get-access-token`
+    on the CLI PATH. Returns "" when neither yields a token (fail-open — the
+    caller decides whether token auth is required).
+    """
+    token = _nonempty(os.environ.get("KORENET_SQL_ACCESS_TOKEN"))
+    if token:
+        return token
+    az = shutil.which("az")
+    if not az:
+        return ""
+    try:
+        import subprocess, json as _json
+
+        out = subprocess.run(
+            [az, "account", "get-access-token", "--resource",
+             "https://database.windows.net", "--query", "accessToken", "-o", "tsv"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if out.returncode == 0:
+            return _nonempty(out.stdout)
+    except Exception:
+        pass
+    return ""
+
+
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+
+
+def _token_attrs_before(token: str):
+    """Pack an AAD access token for pyodbc attrs_before
+    (SQL_COPT_SS_ACCESS_TOKEN), per MS docs."""
+    import struct
+
+    tok_bytes = token.encode("utf-16-le")
+    return {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+        f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes)}
 
 
 def _translate_dollar(sql: str, params):
@@ -484,7 +546,21 @@ def connect(
             odbc = re.sub(r"(?i)DATABASE=[^;]*", f"DATABASE={database}", odbc)
         else:
             odbc += f";DATABASE={database}"
-    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    # AAD token auth: when a token is resolvable and the string carries no
+    # SQL credentials, connect via SQL_COPT_SS_ACCESS_TOKEN instead. This is
+    # required for servers enforcing 'Azure Active Directory only' auth where
+    # 'Authentication=Active Directory Default' (a SqlClient concept) cannot
+    # be used by ODBC.
+    attrs_before = None
+    token = _aad_access_token()
+    if token and not re.search(r"(?i)(UID|PWD)=", odbc):
+        odbc = re.sub(r"(?i);?Authentication=[^;]*", "", odbc)
+        attrs_before = _token_attrs_before(token)
+        if "Encrypt=" not in odbc:
+            odbc += ";Encrypt=yes"
+    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit,
+                          attrs_before=attrs_before) if attrs_before else \
+        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
     try:
         conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
     except Exception:

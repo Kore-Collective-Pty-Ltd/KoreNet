@@ -1,23 +1,25 @@
 using System;
+using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace Sentinel.Escalation.Module.Data
-{
-    public class DesignTimeSentinelEscalationDbContextFactory : IDesignTimeDbContextFactory<SentinelDbContext>
-    {
-        public SentinelDbContext CreateDbContext(string[] args)
-        {
-            var cs = Environment.GetEnvironmentVariable("SENTINEL_ESCALATION_DB_CONNECTION")
-                     ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
+namespace Sentinel.Escalation.Module.Data;
 
-            if (string.IsNullOrWhiteSpace(cs))
-                cs = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
-            var opts = new DbContextOptionsBuilder<SentinelDbContext>()
-                .UseNpgsql(cs)
-                .Options;
-            return new SentinelDbContext(opts);
-        }
+/// <summary>
+/// Design-time factory — the Sentinel family now shares FabricDbContext
+/// (SQL Server). Used only by EF tooling.
+/// </summary>
+public class DesignTimeSentinelEscalationDbContextFactory : IDesignTimeDbContextFactory<FabricDbContext>
+{
+    public FabricDbContext CreateDbContext(string[] args)
+    {
+        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+        var opts = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseSqlServer(cs)
+            .Options;
+        return new FabricDbContext(opts);
     }
 }

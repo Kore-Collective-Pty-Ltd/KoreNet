@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace KoreNet.API.Controllers
 {
@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
     /// Customer-account visible layer settlements feed for portal.korenet.cloud.
     /// Serves SPENDABLE / FULLY_VISIBLE rows promoted via omega777 eternal visibility lift.
     ///
-    /// Source of truth is the live settlement ledger (PostgreSQL settlement_transactions).
+    /// Source of truth is the live settlement ledger (SQL Server settlement_transactions).
     /// The on-disk visibility registry is only used as a resilience fallback when the
     /// database is unreachable, and the response always reports which source was used so
     /// downstream consumers never mistake cached/registry data for live treasury truth.
@@ -52,7 +52,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    source = "postgres-live",
+                    source = "sqlserver-live",
                     live = true,
                     count = liveSettlements!.Count,
                     settlements = liveSettlements,
@@ -118,7 +118,7 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Reads the customer-visible settlement rows from the live PostgreSQL ledger.
+        /// Reads the customer-visible settlement rows from the live SQL Server ledger.
         /// Returns (false, null, reason) when the database is not configured or unreachable
         /// so the caller can fall back to the registry without surfacing a 500.
         /// </summary>
@@ -134,7 +134,7 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = new NpgsqlConnection(cs);
+                await using var conn = new SqlConnection(cs);
                 await conn.OpenAsync(ct);
 
                 // Customer-visible layer = settlements promoted to a spendable/visible state.

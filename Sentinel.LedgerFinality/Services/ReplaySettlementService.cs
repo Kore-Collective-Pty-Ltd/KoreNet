@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 
@@ -25,12 +25,12 @@ public interface IReplaySettlementService
 
 public class ReplaySettlementService : IReplaySettlementService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILogger<ReplaySettlementService> _logger;
 
     public ReplaySettlementService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILogger<ReplaySettlementService> logger)
     {
@@ -41,7 +41,7 @@ public class ReplaySettlementService : IReplaySettlementService
 
     public async Task<ReplaySettlementRecord> InitiateReplayAsync(Guid transactionId, ReplayRequest request)
     {
-        var transaction = await _dbContext.Transactions.FindAsync(transactionId);
+        var transaction = await _dbContext.LedgerFinalityTransactions.FindAsync(transactionId);
         if (transaction == null)
         {
             throw new ArgumentException($"Transaction {transactionId} not found");
@@ -69,7 +69,7 @@ public class ReplaySettlementService : IReplaySettlementService
         record.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{record.Id}|{record.ReplayReference}|{record.InitiatedAt:O}");
 
-        _dbContext.ReplaySettlementRecords.Add(record);
+        _dbContext.LedgerFinalityReplaySettlementRecords.Add(record);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -81,7 +81,7 @@ public class ReplaySettlementService : IReplaySettlementService
 
     public async Task<ReplaySettlementRecord> ExecuteReconciliationAsync(Guid replayId)
     {
-        var record = await _dbContext.ReplaySettlementRecords
+        var record = await _dbContext.LedgerFinalityReplaySettlementRecords
             .Include(r => r.Transaction)
             .FirstOrDefaultAsync(r => r.Id == replayId);
 
@@ -141,14 +141,14 @@ public class ReplaySettlementService : IReplaySettlementService
 
     public async Task<ReplaySettlementRecord?> GetReplayRecordAsync(Guid replayId)
     {
-        return await _dbContext.ReplaySettlementRecords
+        return await _dbContext.LedgerFinalityReplaySettlementRecords
             .Include(r => r.Transaction)
             .FirstOrDefaultAsync(r => r.Id == replayId);
     }
 
     public async Task<IEnumerable<ReplaySettlementRecord>> GetReplayHistoryAsync(Guid transactionId)
     {
-        return await _dbContext.ReplaySettlementRecords
+        return await _dbContext.LedgerFinalityReplaySettlementRecords
             .Where(r => r.TransactionId == transactionId)
             .OrderByDescending(r => r.InitiatedAt)
             .ToListAsync();
