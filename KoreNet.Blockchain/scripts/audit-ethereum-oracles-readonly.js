@@ -28,6 +28,7 @@ const oracleAbi = [
   "function paused() view returns (bool)",
   "function hasRole(bytes32,address) view returns (bool)",
   "function vaultCount() view returns (uint256)",
+  "function totalVaults() view returns (uint256)",
   "function lastReportAt() view returns (uint64)",
   "function reports(bytes32) view returns (string vaultId,string vaultType,uint256 koreChainValueUsd6,uint256 ethereumValueUsd6,bytes32 currencyContentsHash,bytes32 coinContentsHash,uint256 kusdM1Liquidity,uint256 m1BackingUsd6,uint256 totalValueUsd6,address custody,bytes32 evidenceHash,uint64 reportedAt,uint64 reportNonce)"
 ];
@@ -67,16 +68,26 @@ async function main() {
   if (oracleCode === "0x" || registryCode === "0x") return;
   const oracle = new ethers.Contract(manifest.oracle, oracleAbi, p);
   const registry = new ethers.Contract(registryAddress, registryAbi, p);
-  const [token, paused, count, last, reporterAllowed] = await Promise.all([
-    oracle.m1Token(), oracle.paused(), oracle.vaultCount(), oracle.lastReportAt(),
+  const [token, paused, vaultCount, totalVaults, last, reporterAllowed] = await Promise.allSettled([
+    oracle.m1Token(), oracle.paused(), oracle.vaultCount(), oracle.totalVaults(), oracle.lastReportAt(),
     oracle.hasRole(ethers.keccak256(ethers.toUtf8Bytes("ORACLE_REPORTER_ROLE")), manifest.reporter)
   ]);
-  check("m1-token-binding", token.toLowerCase() === manifest.m1Token.toLowerCase(), "token="+token);
-  check("oracle-unpaused", paused === false, "paused="+paused);
-  check("reporter-role", reporterAllowed === true, "reporter="+manifest.reporter+" hasRole="+reporterAllowed);
-  check("vault-reports-nonzero", count > 0n, "vaultCount="+count);
-  check("last-report-freshness", last > 0n && now-Number(last) >= 0 && now-Number(last) <= MAX_STALE_S,
-    "lastReportAt="+last+" ageS="+(now-Number(last)));
+  const read = (name, r, fn) => r.status === "fulfilled" ? fn(r.value) : check(name, false, errorText(r.reason));
+  read("m1-token-binding", token, v => check("m1-token-binding", v.toLowerCase() === manifest.m1Token.toLowerCase(), "token="+v));
+  read("oracle-unpaused", paused, v => check("oracle-unpaused", v === false, "paused="+v));
+  read("reporter-role", reporterAllowed, v => check("reporter-role", v === true, "reporter="+manifest.reporter+" hasRole="+v));
+  const counts = [["vaultCount", vaultCount], ["totalVaults", totalVaults]].filter(([, r]) => r.status === "fulfilled");
+  if (counts.length === 0) {
+    check("vault-reports-nonzero", false, "vaultCount: "+errorText(vaultCount.reason)+"; totalVaults: "+errorText(totalVaults.reason));
+  } else {
+    const [getter, r] = counts[0];
+    check("vault-reports-nonzero", r.value > 0n, getter+"="+r.value);
+    if (counts.length === 2) {
+      check("vault-count-consistent", vaultCount.value === totalVaults.value, "vaultCount="+vaultCount.value+" totalVaults="+totalVaults.value);
+    }
+  }
+  read("last-report-freshness", last, v => check("last-report-freshness", v > 0n && now-Number(v) >= 0 && now-Number(v) <= MAX_STALE_S,
+    "lastReportAt="+v+" ageS="+(now-Number(v))));
   for (const id of vaultIds) {
     try {
       const report = await oracle.reports(ethers.keccak256(ethers.toUtf8Bytes(id)));
