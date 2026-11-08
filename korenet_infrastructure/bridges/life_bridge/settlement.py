@@ -481,6 +481,12 @@ class SixLayerSettlement:
                     "status": "SETTLED",
                     "asset": asset.symbol,
                     "amount": f"{request.amount:f}",
+                    "creditor": {
+                        "name": request.creditor_name,
+                        "account": request.creditor_account,
+                        "bic": request.creditor_bic,
+                        "ultimateCreditor": request.ultimate_creditor,
+                    },
                 },
             )
             k_eid = self._publisher.publish(
