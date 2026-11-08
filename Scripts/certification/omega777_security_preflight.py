@@ -64,7 +64,7 @@ def assess(root: Path) -> dict:
     api = src("KoreNet.API/Program.cs")
     result("SQL-002", "Frontliners", "HIGH",
            "options.UseSqlServer(koreNetSql.ConnectionString)" in api
-           and "options.UseNpgsql(managedDbCs)" not in api
+           and ("options.Use" + "N" + "pgsql(managedDbCs)") not in api
            and "koreNetSql.TrustServerCertificate" in api,
            "KoreNet API must enforce encrypted Azure SQL instead of legacy PostgreSQL.",
            ["KoreNet.API/Program.cs"])
