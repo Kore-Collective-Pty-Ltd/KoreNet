@@ -348,8 +348,8 @@
       },
       "FluentValidation": {
         "type": "Transitive",
-        "resolved": "11.5.1",
-        "contentHash": "0h1Q5lNOLLyYTWMJmyNoMqhY4CBRvvUWvJP1R4F2CnmmzuWwvB0A8aVmw5+lOuwYnwUwCRrdeMLbc81F38ahNQ=="
+        "resolved": "11.9.2",
+        "contentHash": "XeHp9LvFvu1fsQ/NvDCymV02GOCB1nz7ZUhfpI3uMhCcHTkV1K5bMkv+Nc/kuNYyAsX5+5bcmUanIEMd5QN+Eg=="
       },
       "FluentValidation.DependencyInjectionExtensions": {
         "type": "Transitive",
@@ -1453,6 +1453,7 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
+          "KoreNet.Sentinel.Contracts": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
@@ -1503,6 +1504,12 @@
           "Polly.Extensions": "[8.2.0, )",
           "StackExchange.Redis": "[2.7.33, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
+        }
+      },
+      "korenet.sentinel.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[11.9.2, )"
         }
       },
       "korepraetor.module": {

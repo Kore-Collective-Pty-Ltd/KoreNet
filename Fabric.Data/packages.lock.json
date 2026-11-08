@@ -112,6 +112,11 @@
           "System.Memory.Data": "8.0.1"
         }
       },
+      "FluentValidation": {
+        "type": "Transitive",
+        "resolved": "11.9.2",
+        "contentHash": "XeHp9LvFvu1fsQ/NvDCymV02GOCB1nz7ZUhfpI3uMhCcHTkV1K5bMkv+Nc/kuNYyAsX5+5bcmUanIEMd5QN+Eg=="
+      },
       "Grpc.AspNetCore.Server": {
         "type": "Transitive",
         "resolved": "2.66.0",
@@ -461,6 +466,12 @@
         "type": "Transitive",
         "resolved": "9.0.4",
         "contentHash": "o94k2RKuAce3GeDMlUvIXlhVa1kWpJw95E6C9LwW0KlG0nj5+SgCiIxJ2Eroqb9sLtG1mEMbFttZIBZ13EJPvQ=="
+      },
+      "korenet.sentinel.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[11.9.2, )"
+        }
       },
       "railsync.contracts": {
         "type": "Project",

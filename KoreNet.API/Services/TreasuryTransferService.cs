@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace KoreNet.API.Services
 {
@@ -64,7 +64,7 @@ namespace KoreNet.API.Services
                 transfer.MovementStatus = "PENDING";
                 _context.TreasuryTransfers.Add(transfer);
                 try { await _context.SaveChangesAsync(); }
-                catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+                catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 2601 or 2627 })
                 {
                     _context.Entry(transfer).State = EntityState.Detached;
                     existing = await _context.TreasuryTransfers.AsNoTracking().SingleOrDefaultAsync(row => row.TransferId == transfer.TransferId);

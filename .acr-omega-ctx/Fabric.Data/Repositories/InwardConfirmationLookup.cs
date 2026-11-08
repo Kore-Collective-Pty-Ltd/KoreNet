@@ -22,6 +22,15 @@ namespace Fabric.Data.Repositories
             _context = context;
         }
 
+        /// <summary>
+        /// Credit-grade bank evidence only. Mirrors the classification in
+        /// RailsyncCanonicalPaymentController: a settlement/GL-post gate must not
+        /// be satisfied by a rejection (RJCT/RJCK/REJECTED) or by debit-only
+        /// evidence (MT900 / DEBIT_ADVICE). Credit-grade means an explicit
+        /// credit ack status (ACSC/CREDITED/SETTLED/COMPLETED) or a credit-source
+        /// message (PACS002/MT910/CREDIT_ADVICE/CAMT054/IMAD) that is not a
+        /// rejection.
+        /// </summary>
         public async Task<bool> HasConfirmationAsync(string? uetr, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(uetr))
@@ -29,7 +38,15 @@ namespace Fabric.Data.Repositories
 
             var matches = await _context.Database
                 .SqlQueryRaw<long>(
-                    @"SELECT count(*) AS ""Value"" FROM settlement.inward_confirmations WHERE uetr = {0}",
+                    @"SELECT count(*) AS ""Value"" FROM settlement.inward_confirmations
+                      WHERE uetr = {0}
+                        AND (
+                            UPPER(COALESCE(ack_status, '')) IN ('ACSC','CREDITED','SETTLED','COMPLETED')
+                            OR (
+                                UPPER(COALESCE(source, '')) IN ('PACS002','MT910','CREDIT_ADVICE','CAMT054','IMAD')
+                                AND UPPER(COALESCE(ack_status, '')) NOT IN ('RJCT','RJCK','REJECTED')
+                            )
+                        )",
                     uetr)
                 .SingleAsync(ct);
 

@@ -1,8 +1,9 @@
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sentinel.Inbound.Module.Config;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Services;
 using Sentinel.Inbound.Module.Services.LiveFire;
 using Sentinel.Inbound.Module.Services.ShadowMode;
@@ -21,26 +22,10 @@ public static class SentinelInboundServiceExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("SentinelDb")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? configuration["ConnectionString"]
-            ?? configuration["SqlConnectionString"];
-
-        if (!string.IsNullOrEmpty(connectionString))
-        {
-            if (connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel Inbound.");
-
-            services.AddDbContext<SentinelInboundDbContext>(options =>
-                options.UseNpgsql(connectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                }));
-        }
+        // Sentinel persistence — all data access via the shared Fabric data layer
+        // (SQL Server). Fail-closed: AddFabricData throws [DB-CONNECTION] when no
+        // FabricDb connection string resolves.
+        services.AddFabricData(configuration);
 
         services.AddSingleton<ISentinelConfigService, SentinelConfigService>();
 
@@ -82,7 +67,7 @@ public static class SentinelInboundServiceExtensions
         IConfiguration configuration,
         Action<DbContextOptionsBuilder> dbContextOptions)
     {
-        services.AddDbContext<SentinelInboundDbContext>(dbContextOptions);
+        services.AddDbContext<FabricDbContext>(dbContextOptions);
 
         services.AddSingleton<ISentinelConfigService, SentinelConfigService>();
 

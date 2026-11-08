@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
                            COUNT(*)     AS account_count,
                            MAX(last_activity_at) AS last_activity
                     FROM bank_accounts
-                    WHERE is_active = true
+                    WHERE is_active = 1
                           AND (@corridor IS NULL OR corridor = @corridor)
                     GROUP BY bank_name, corridor, currency
                     ORDER BY total_balance DESC
@@ -204,7 +204,7 @@ namespace KoreNet.API.Controllers
                            iban_masked, currency, balance, is_active, corridor, account_type,
                            last_activity_at
                     FROM bank_accounts
-                    WHERE is_active = true
+                    WHERE is_active = 1
                     ORDER BY bank_name, currency
                     """;
 
@@ -271,16 +271,17 @@ namespace KoreNet.API.Controllers
                 // Shape follows the overdraft system-of-record (migration v006), not the
                 // legacy overdraft_amount/corridor/overdue_days columns, which never existed.
                 var sql = """
-                    SELECT id, facility_ref, account_id, client_name, bank_name, currency,
+                    SELECT TOP 200 id, facility_ref, account_id, client_name, bank_name, currency,
                            limit_amount, drawn_amount,
                            (limit_amount - drawn_amount) AS available_amount,
                            interest_rate, risk_rating, status, expiry_date,
-                           GREATEST(0, (CURRENT_DATE - expiry_date))::int AS overdue_days,
+                           CASE WHEN DATEDIFF(day, expiry_date, CAST(SYSUTCDATETIME() AS date)) > 0
+                                THEN DATEDIFF(day, expiry_date, CAST(SYSUTCDATETIME() AS date))
+                                ELSE 0 END AS overdue_days,
                            created_at
                     FROM overdraft_facilities
                     WHERE lower(status) IN ('active','overdue')
                     ORDER BY drawn_amount DESC, limit_amount DESC
-                    LIMIT 200
                     """;
 
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
@@ -307,9 +308,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = BuildConnection();
 
-                var userCountSql   = "SELECT COUNT(*) FROM admin_users WHERE is_active = true";
+                var userCountSql   = "SELECT COUNT(*) FROM admin_users WHERE is_active = 1";
                 var pendingSql     = "SELECT COUNT(*) FROM admin_tasks WHERE status = 'pending'";
-                var configSql      = "SELECT key, value, updated_at FROM system_config ORDER BY updated_at DESC LIMIT 20";
+                var configSql      = "SELECT TOP 20 [key], [value], updated_at FROM system_config ORDER BY updated_at DESC";
 
                 var userCount  = await conn.ExecuteScalarAsync<long>(userCountSql);
                 var pendingCnt = await conn.ExecuteScalarAsync<long>(pendingSql);
@@ -344,12 +345,11 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = BuildConnection();
                 var sql = """
-                    SELECT instrument_code, issuer, currency, face_value, maturity_date,
+                    SELECT TOP 200 instrument_code, issuer, currency, face_value, maturity_date,
                            coupon_rate, status, balance, last_revalued_at
                     FROM ncd_instruments
                     WHERE status != 'matured'
                     ORDER BY maturity_date ASC
-                    LIMIT 200
                     """;
 
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
@@ -385,7 +385,7 @@ namespace KoreNet.API.Controllers
                     FROM crm_entities
                     WHERE (@segment IS NULL OR segment = @segment)
                     GROUP BY segment, status, country
-                    ORDER BY total_volume DESC NULLS LAST
+                    ORDER BY CASE WHEN total_volume IS NULL THEN 1 ELSE 0 END, total_volume DESC
                     """;
 
                 var rows = await conn.QueryAsync(sql, new { segment = (object?)segment ?? DBNull.Value }, commandTimeout: 30);
@@ -404,21 +404,23 @@ namespace KoreNet.API.Controllers
         // Helpers
         // -------------------------------------------------------------------------
 
-        private NpgsqlConnection BuildConnection()
+        private SqlConnection BuildConnection()
         {
             // Every endpoint here reads CRM-domain tables (bank_accounts, cards,
             // overdraft_facilities, ncd_instruments, crm_entities), which live in
-            // korenet_crm - not the korenet_fabric database the generic default resolves to.
+            // the CRM schema of the shared Fabric SQL Server database.
             var cs = _config["ConnectionStrings:Crm"]
-                ?? Environment.GetEnvironmentVariable("KORENET_CRM_PG_CONNECTION_STRING")
+                ?? _config.GetConnectionString("FabricDb")
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
                 ?? _config.GetConnectionString("Default")
-                ?? _config["ConnectionStrings:Default"]
-                ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+                ?? _config["ConnectionStrings:Default"];
 
             if (string.IsNullOrEmpty(cs))
-                throw new InvalidOperationException("PostgreSQL connection string not configured");
+                throw new InvalidOperationException("SQL Server connection string not configured");
 
-            return new NpgsqlConnection(cs);
+            return new SqlConnection(cs);
         }
 
         private static (DateTime from, DateTime to) ParseWindow(string? window) => window?.ToLowerInvariant() switch

@@ -31,7 +31,6 @@
     <PackageReference Include="Nethereum.Web3" Version="4.19.0" />
     <PackageReference Include="Nethereum.Contracts" Version="4.19.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3" />
     <PackageReference Include="Grpc.Net.Client" Version="2.76.0" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />

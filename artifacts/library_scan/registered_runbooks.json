@@ -10496,7 +10496,33 @@
       "registrationStatus": "REGISTERED",
       "implementationStatus": "READY",
       "note": "Registered 2026-10-24. Staged: 1-preflight (read-only), 2-remove-dormant-ingress, 3-repoint-canonical-host. Stage 4 helm adoption refuses with REQUIRES_HUMAN. dryRunByDefault; mutating stages require approvedExecution + passed preflight."
+    },
+    {
+      "runbookId": "RB-GAB-CYRUS-USD-9500000-001",
+      "title": "GAB ACEUDO H2H FIAT_CREDIT USD 9,500,000 Cyrus Technology via Universal Settlement",
+      "registered": true,
+      "disabledForExecution": false,
+      "eligibleOnlyAfterArming": true,
+      "executionIntentRequired": true,
+      "executable": true,
+      "verificationOnly": false,
+      "executionPath": "script",
+      "requiredParams": [],
+      "optionalParams": [
+        "execute",
+        "dryRun"
+      ],
+      "movesMoney": true,
+      "setsCustomerVisible": false,
+      "pnrPreflightRequired": true,
+      "approvalEnvelopeRequired": true,
+      "directExecutionSupported": false,
+      "risk": "CRITICAL",
+      "specPath": "config/runbooks/RB-GAB-CYRUS-USD-9500000-001.yaml",
+      "registrationStatus": "ACTIVE",
+      "implementationStatus": "READY",
+      "note": "Owner-directed USD 9.5M settlement to GAB beneficiary ledger ref GAB-LGR-CYRUS-USD-201516062407 (Cyrus Technology) via Universal Settlement ISO leg plus ACEUDO GFS1-signed FIAT_CREDIT instruction. Exact confirmation, RS256 approval envelope, PNR preflight and kill-switch clear mandatory. Instruction registration is not beneficiary credit; finality requires GAB settlement, reconciliation and independent evidence."
     }
   ],
-  "count": 417
+  "count": 421
 }

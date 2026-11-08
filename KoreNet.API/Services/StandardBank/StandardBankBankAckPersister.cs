@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace KoreNet.API.Services.StandardBank;
 
@@ -64,7 +64,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
         if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
         {
             cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
         }
 
@@ -93,7 +93,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync(ct);
 
             var paymentId = await ResolvePaymentIdAsync(conn, uetr, ct);
@@ -139,10 +139,10 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync(ct);
             const string sql = "SELECT uetr FROM settlement.payment WHERE kore_id = @koreId AND uetr IS NOT NULL";
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("koreId", koreGuid);
             var uetrs = new List<Guid>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -166,19 +166,19 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
     }
 
     private static async Task<Guid?> ResolvePaymentIdAsync(
-        NpgsqlConnection conn,
+        SqlConnection conn,
         Guid uetr,
         CancellationToken ct)
     {
         const string sql = "SELECT id FROM settlement.payment WHERE uetr = @uetr LIMIT 1";
-        await using var cmd = new NpgsqlCommand(sql, conn);
+        await using var cmd = new SqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("uetr", uetr);
         var result = await cmd.ExecuteScalarAsync(ct);
         return result is Guid id ? id : null;
     }
 
     private static async Task<BankAckPersistOutcome> InsertAckAsync(
-        NpgsqlConnection conn,
+        SqlConnection conn,
         Guid paymentId,
         StandardBankIso20022InboundAckRequest ack,
         CancellationToken ct)
@@ -210,7 +210,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
             """;
 
         var now = DateTime.UtcNow;
-        await using var cmd = new NpgsqlCommand(sql, conn);
+        await using var cmd = new SqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("id", Guid.NewGuid());
         cmd.Parameters.AddWithValue("paymentId", paymentId);
         cmd.Parameters.AddWithValue("bankRole", "DEBTOR_AGENT");

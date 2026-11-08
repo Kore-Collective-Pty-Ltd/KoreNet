@@ -1,4 +1,5 @@
 using Azure.Storage.Blobs;
+using Fabric.Data;
 using FluentValidation;
 using KoreNet.Sentinel.Contracts.DTOs;
 using KoreNet.Sentinel.Contracts.Validation;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Sentinel.Escalation.Module.Config;
 using Sentinel.Escalation.Module.Dashboard;
-using Sentinel.Escalation.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Escalation.Module.KRPT;
 using Sentinel.Escalation.Module.Services;
 using Sentinel.Escalation.Module.StateMachine;
@@ -36,22 +37,10 @@ public static class SentinelEscalationModule
         var configBundle = configLoader.LoadAndValidate();
         services.AddSingleton(configBundle);
 
-        // Register DbContext - Always use Azure PostgreSQL
-        var connectionString = configuration.GetConnectionString("SentinelDb")
-            ?? configuration.GetConnectionString("FabricDb")
-            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_sentinel;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
-
-        if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel escalation.");
-
-        services.AddDbContext<SentinelDbContext>(options =>
-        {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
-            {
-                npgsqlOptions.EnableRetryOnFailure(3);
-                npgsqlOptions.CommandTimeout(30);
-            });
-        });
+        // Sentinel persistence — all data access via the shared Fabric data layer (SQL Server).
+        // Fail-closed: AddFabricData throws [DB-CONNECTION] when no FabricDb
+        // connection string resolves.
+        services.AddFabricData(configuration);
 
         // Register state machine
         services.AddSingleton<SentinelStateMachine>();
@@ -102,8 +91,8 @@ public static class SentinelEscalationModule
     public static async Task ApplySentinelMigrationsAsync(this IServiceProvider services)
     {
         using var scope = services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<SentinelDbContext>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<SentinelDbContext>>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<FabricDbContext>>();
 
         try
         {
@@ -124,8 +113,8 @@ public static class SentinelEscalationModule
     public static async Task EnsureSentinelDatabaseAsync(this IServiceProvider services)
     {
         using var scope = services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<SentinelDbContext>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<SentinelDbContext>>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<FabricDbContext>>();
 
         try
         {
