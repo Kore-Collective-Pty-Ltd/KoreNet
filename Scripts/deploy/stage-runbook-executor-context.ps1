@@ -653,4 +653,23 @@ Copy-RepoPath "config/runbooks/rb-abnamro-swift-initiate-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-deployment-patch.yaml"
 
+# Tenant-onboard and diagnostic rollout handlers + specs + tenant manifests
+Copy-RepoPath "Scripts/rb_tyganpay_tenant_onboard_001.py"
+Copy-RepoPath "deploy/k8s/tyganpay-tenant.yaml"
+Copy-RepoPath "config/runbooks/RB-TYGANPAY-TENANT-ONBOARD-001.yaml"
+Copy-RepoPath "Scripts/rb_ttouch_tenant_onboard_001.py"
+Copy-RepoPath "deploy/k8s/ttouch-tenant.yaml"
+Copy-RepoPath "config/runbooks/RB-TTOUCH-TENANT-ONBOARD-001.yaml"
+Copy-RepoPath "Scripts/rb_chat_gateway_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-CHAT-GATEWAY-ROLLOUT-001.yaml"
+Copy-RepoPath "Scripts/rb_gadget_portal_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml"
+Copy-RepoPath "Scripts/rb_gadget_audit_backends_repair_001.py"
+Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml"
+Copy-RepoPath "Scripts/rb_gadget_audit_read_prerequisites_001.py"
+Copy-RepoPath "Scripts/rb_investec_pb_diagnostic_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml"
+Copy-RepoPath "config/releases/investec-pb-diagnostic.v1.json"
+
 Write-Output $StageRoot

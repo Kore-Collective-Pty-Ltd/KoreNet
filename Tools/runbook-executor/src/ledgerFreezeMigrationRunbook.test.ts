@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { Pool } from './sqlFacade';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
@@ -12,7 +12,7 @@ import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions,
   type LedgerFreezeRuntimeDependencies } from './ledgerFreezeMigrationRunbook';
 import { LEDGER_FREEZE_MIGRATION_ID, LEDGER_FREEZE_MIGRATION_SHA256, LedgerFreezeSchemaMigration, ledgerFreezeMigrationSchema } from './ledgerFreezeSchemaMigration';
 
-jest.mock('pg', () => ({ Pool: jest.fn() }));
+jest.mock('./sqlFacade', () => ({ ...jest.requireActual('./sqlFacade'), Pool: jest.fn() }));
 jest.mock('./pnrPreflight', () => ({ ...jest.requireActual('./pnrPreflight'),
   checkPnrPreflight: jest.fn().mockResolvedValue({ allowed: true, state: 'Armed', killSwitchArmed: false }) }));
 jest.mock('./ledgerFreezeSchemaMigration', () => ({ ...jest.requireActual('./ledgerFreezeSchemaMigration'),
@@ -20,7 +20,7 @@ jest.mock('./ledgerFreezeSchemaMigration', () => ({ ...jest.requireActual('./led
 
 function setup() {
   const correlationId = 'eaa74197-c4ce-4a8c-b911-65d46a48aa4a';
-  const request = { host: 'korenetprog.postgres.database.azure.com', database: 'korenet_fabric',
+  const request = { host: 'korenet-sql-san-prod.database.windows.net', database: 'KoreNetProd',
     migrationPath: 'Tools/runbook-executor/ledger-freeze.sql', migrationSha256: LEDGER_FREEZE_MIGRATION_SHA256,
     sourceCommit: 'a'.repeat(40), expectedSchemaSha256: 'a'.repeat(64), recoveryEvidenceSha256: 'b'.repeat(64),
     azureAcceptanceEvidenceSha256: 'c'.repeat(64), roleReviewEvidenceSha256: 'd'.repeat(64),
@@ -29,7 +29,7 @@ function setup() {
     report: { correlationId, name: 'test-report' } };
   const dependencies: LedgerFreezeRuntimeDependencies = {
     env: { EXECUTOR_TENANT_ID: '08b57d65-dd75-4482-876b-0fd35cf51cba',
-      EXECUTOR_PG_CONNECTION_STRING: 'postgresql://test-user@korenetprog.postgres.database.azure.com/korenet_fabric',
+      EXECUTOR_SQL_CONNECTION_STRING: 'Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Encrypt=True;TrustServerCertificate=False',
       PNR_PREFLIGHT_URL: 'https://pnr.test.invalid',
       LEDGER_FREEZE_MIGRATION_EVIDENCE_REFERENCES: JSON.stringify({
         RECOVERY: reference, AZURE_ACCEPTANCE: reference, ROLE_REVIEW: reference, QUIESCENCE: reference }) },
@@ -91,8 +91,8 @@ describe('governed recovery wiring', () => {
       const tenantId = context.dependencies.env.EXECUTOR_TENANT_ID!;
       const eventId = 'bc6f580c-649c-4eb4-a5c1-cdb417fe4fba';
       const query = jest.fn(async (sql: string, _values?: unknown[]) => {
-        if (sql.includes('current_database')) return { rows: [{ database: context.request.database, server: 'korenetprog', tls: true }] };
-        if (sql.includes('SELECT event.*')) return { rows: [{ event_id: eventId, tenant_id: outcome === 'wrong-tenant' ? context.correlationId : tenantId,
+        if (sql.includes('DB_NAME()')) return { rows: [{ database: context.request.database, server: 'korenet-sql-san-prod', tls: true }] };
+        if (sql.includes('FROM ledger_freeze.outbox ')) return { rows: [{ event_id: eventId, tenant_id: outcome === 'wrong-tenant' ? context.correlationId : tenantId,
           correlation_id: context.correlationId, causation_id: context.correlationId, event_type: 'ledger.freeze.schema.migrated',
           timestamp_utc: new Date(), payload: { migrationSha256: context.request.migrationSha256,
             afterSchemaSha256: 'a'.repeat(64), parametersSha256: hashApprovalParameters(context.request) } }] };
@@ -132,8 +132,8 @@ test('constructs real persisted evidence, fixed TLS pool and passes the original
   const context = setup();
   await expect(executeLedgerFreezeMigrationRunbook(context.request, context.correlationId, context.phrase,
     context.envelope, context.dependencies)).resolves.toMatchObject({ status: 'APPLIED' });
-  expect(Pool).toHaveBeenCalledWith(expect.objectContaining({ host: context.request.host,
-    database: context.request.database, ssl: { rejectUnauthorized: true } }));
+  expect(Pool).toHaveBeenCalledWith(expect.objectContaining({ server: context.request.host,
+    database: context.request.database, options: expect.objectContaining({ encrypt: true }) }));
   expect(LedgerFreezeSchemaMigration).toHaveBeenCalledWith(context.pool, expect.objectContaining({
     tenantId: context.dependencies.env.EXECUTOR_TENANT_ID, nonceStore: context.dependencies.nonceStore,
     receiptSigner: context.dependencies.receiptSigner,
@@ -150,7 +150,7 @@ test.each(['references', 'issuer', 'tenant', 'connection', 'correlation', 'envel
     if (defect === 'references') delete context.dependencies.env.LEDGER_FREEZE_MIGRATION_EVIDENCE_REFERENCES;
     if (defect === 'issuer') context.dependencies.env.LEDGER_FREEZE_MIGRATION_EVIDENCE_REFERENCES = '{}';
     if (defect === 'tenant') delete context.dependencies.env.EXECUTOR_TENANT_ID;
-    if (defect === 'connection') context.dependencies.env.EXECUTOR_PG_CONNECTION_STRING = 'postgresql://test@localhost/wrong';
+    if (defect === 'connection') context.dependencies.env.EXECUTOR_SQL_CONNECTION_STRING = 'Server=tcp:localhost,1433;Database=wrong;Encrypt=True;TrustServerCertificate=False';
     if (defect === 'correlation') context.request.correlationId = '778e1288-9806-421c-913f-539e2169ff22';
     if (defect === 'envelope-runbook') context.envelope.runbookId = 'RB-OTHER';
     await expect(executeLedgerFreezeMigrationRunbook(context.request, context.correlationId, context.phrase,
@@ -188,8 +188,8 @@ test('real signature verification consumes once under locks and replay never rea
   expect(outer.allowed).toBe(true);
   expect(consume).not.toHaveBeenCalled();
   const query = jest.fn(async (sql: string) => {
-    if (sql.includes('current_database')) return { rows: [{ database: context.request.database, server: 'korenetprog', tls: true }] };
-    if (sql.includes('to_regclass')) return { rows: [{ schema_name: null, receipt_table: null }] };
+    if (sql.includes('DB_NAME()')) return { rows: [{ database: context.request.database, server: 'korenet-sql-san-prod', tls: true }] };
+    if (sql.includes('OBJECT_ID')) return { rows: [{ schema_name: null, receipt_table: null }] };
     return { rows: [] };
   });
   const release = jest.fn();
@@ -206,8 +206,8 @@ test('real signature verification consumes once under locks and replay never rea
     await expect(executeLedgerFreezeMigrationRunbook(context.request, context.correlationId, context.phrase,
       envelope, context.dependencies)).resolves.toMatchObject({ status: 'APPLIED' });
     expect(consume).toHaveBeenCalledTimes(1);
-    const lockIndex = query.mock.calls.findIndex(([sql]) => sql.startsWith('LOCK TABLE'));
-    const ddlIndex = query.mock.calls.findIndex(([sql]) => sql.includes('CREATE SCHEMA ledger_freeze;'));
+    const lockIndex = query.mock.calls.findIndex(([sql]) => sql.includes('sp_getapplock'));
+    const ddlIndex = query.mock.calls.findIndex(([sql]) => sql.includes('CREATE SCHEMA ledger_freeze'));
     expect(query.mock.invocationCallOrder[lockIndex]).toBeLessThan(consume.mock.invocationCallOrder[0]!);
     expect(consume.mock.invocationCallOrder[0]).toBeLessThan(query.mock.invocationCallOrder[ddlIndex]!);
     expect(prerequisites).toHaveBeenCalledTimes(2);
@@ -223,7 +223,8 @@ test('real signature verification consumes once under locks and replay never rea
 
 test('index validates without consumption and dispatches after gates but before generic authorization', () => {
   const source = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
-  expect(source).toContain('ledgerFreezeOuterApprovalOptions(runbookId),');
+  expect(source).toContain('?? ledgerFreezeOuterApprovalOptions(runbookId)');
+  expect(ledgerFreezeOuterApprovalOptions(LEDGER_FREEZE_MIGRATION_ID)).toEqual({ consumeNonce: false });
   const dispatch = source.indexOf('await executeLedgerFreezeMigrationRunbook(');
   expect(dispatch).toBeGreaterThan(source.indexOf('if (registration?.disabledForExecution)'));
   const genericAuthorization = source.indexOf('Runbook execution AUTHORIZED:');
