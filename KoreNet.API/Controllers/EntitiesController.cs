@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using Dapper;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Generic entity REST API for fabric-data queries.
-    /// Provides GET/POST/PUT operations on fabric-data PostgreSQL tables.
+    /// Provides GET/POST/PUT operations on fabric-data SQL Server tables.
     /// Used by NostroReconSettlementOrchestrator and other services.
     /// </summary>
     [ApiController]
@@ -39,8 +39,8 @@ namespace KoreNet.API.Controllers
             ["settlement_position"] = "settlement_positions",
             ["settlement_transaction"] = "settlement_transactions",
             ["payment"] = "settlement_transactions",
-            ["transaction"] = "\"Transactions\"",
-            ["vault"] = "\"Vaults\"",
+            ["transaction"] = "[Transactions]",
+            ["vault"] = "[Vaults]",
             ["card_transaction"] = "card_transactions",
             ["mirror_nostro_sync"] = "mirror_nostro_sync",
         };
@@ -56,11 +56,11 @@ namespace KoreNet.API.Controllers
             ["nostro_audit_log"] = "id",
             ["settlement_batch"] = "id",
             ["settlement_entry"] = "id",
-            ["settlement_position"] = "\"Id\"",
+            ["settlement_position"] = "[Id]",
             ["settlement_transaction"] = "id",
             ["payment"] = "payment_id",
-            ["transaction"] = "\"Id\"",
-            ["vault"] = "\"Id\"",
+            ["transaction"] = "[Id]",
+            ["vault"] = "[Id]",
             ["card_transaction"] = "id",
             ["mirror_nostro_sync"] = "id",
         };
@@ -69,8 +69,10 @@ namespace KoreNet.API.Controllers
         {
             _logger = logger;
             _connectionString = configuration.GetConnectionString("FabricDb")
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("No database connection string configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING.");
+                ?? throw new InvalidOperationException("No database connection string configured. Set ConnectionStrings:FabricDb or FABRIC_DB_CONNECTION_STRING.");
         }
         /// <summary>
         /// Query entities by type with optional filtering.
@@ -113,7 +115,7 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = new SqlConnection(_connectionString);
                 await conn.OpenAsync();
 
                 var conditions = new List<string>();
@@ -156,7 +158,7 @@ namespace KoreNet.API.Controllers
                     ? "WHERE " + string.Join(" AND ", conditions)
                     : "";
 
-                var sql = $"SELECT * FROM {tableName} {whereClause} ORDER BY {orderBy} DESC LIMIT @limit";
+                var sql = $"SELECT TOP (@limit) * FROM {tableName} {whereClause} ORDER BY {orderBy} DESC";
 
                 var results = (await conn.QueryAsync(sql, parameters)).ToList();
 
@@ -186,11 +188,11 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = new SqlConnection(_connectionString);
                 await conn.OpenAsync();
 
-                var sql = $"SELECT * FROM {tableName} WHERE {pkColumn} = @id LIMIT 1";
-                var coercedId = CoerceParameterValue(pkColumn.Trim('"'), entityId);
+                var sql = $"SELECT TOP 1 * FROM {tableName} WHERE {pkColumn} = @id";
+                var coercedId = CoerceParameterValue(pkColumn.Trim('[', ']', '"'), entityId);
                 var result = await conn.QueryFirstOrDefaultAsync(sql, new { id = coercedId });
 
                 if (result == null)
@@ -230,18 +232,41 @@ namespace KoreNet.API.Controllers
                 if (invalidKeys.Count > 0)
                     return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
 
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = new SqlConnection(_connectionString);
                 await conn.OpenAsync();
 
-                var columns = string.Join(", ", data.Keys.Select(k => $"\"{k}\""));
+                var columns = string.Join(", ", data.Keys.Select(k => $"[{k}]"));
                 var paramNames = string.Join(", ", data.Keys.Select(k => $"@{k}"));
-                var sql = $"INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) ON CONFLICT DO NOTHING";
+
+                // PostgreSQL ON CONFLICT DO NOTHING → guard on the known PK when it is
+                // present in the payload; otherwise let a unique violation (2601/2627)
+                // surface as a no-op below.
+                string sql;
+                if (EntityPkMap.TryGetValue(entityType, out var pkColumn)
+                    && data.Keys.Any(k => string.Equals(k, pkColumn.Trim('[', ']', '"'), StringComparison.OrdinalIgnoreCase)))
+                {
+                    var pkKey = data.Keys.First(k => string.Equals(k, pkColumn.Trim('[', ']', '"'), StringComparison.OrdinalIgnoreCase));
+                    sql = $"INSERT INTO {tableName} ({columns}) SELECT {paramNames} " +
+                          $"WHERE NOT EXISTS (SELECT 1 FROM {tableName} WHERE {pkColumn} = @{pkKey})";
+                }
+                else
+                {
+                    sql = $"INSERT INTO {tableName} ({columns}) VALUES ({paramNames})";
+                }
 
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)
                     parameters.Add(kv.Key, CoerceParameterValue(kv.Key, kv.Value));
 
-                await conn.ExecuteAsync(sql, parameters);
+                try
+                {
+                    await conn.ExecuteAsync(sql, parameters);
+                }
+                catch (SqlException sqlEx) when (sqlEx.Number is 2601 or 2627)
+                {
+                    // Unique-key violation = row already exists (ON CONFLICT DO NOTHING).
+                    _logger.LogInformation("Create entity {EntityType} skipped — duplicate key", entityType);
+                }
 
                 _logger.LogInformation("Created entity {EntityType}", entityType);
                 return Ok(new { success = true, entity_type = entityType });
@@ -276,16 +301,16 @@ namespace KoreNet.API.Controllers
                 if (invalidKeys.Count > 0)
                     return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
 
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = new SqlConnection(_connectionString);
                 await conn.OpenAsync();
 
-                var setClauses = string.Join(", ", data.Keys.Select(k => $"\"{k}\" = @{k}"));
+                var setClauses = string.Join(", ", data.Keys.Select(k => $"[{k}] = @{k}"));
                 var sql = $"UPDATE {tableName} SET {setClauses} WHERE {pkColumn} = @_pk_id";
 
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)
                     parameters.Add(kv.Key, CoerceParameterValue(kv.Key, kv.Value));
-                parameters.Add("_pk_id", CoerceParameterValue(pkColumn.Trim('"'), entityId));
+                parameters.Add("_pk_id", CoerceParameterValue(pkColumn.Trim('[', ']', '"'), entityId));
 
                 var rows = await conn.ExecuteAsync(sql, parameters);
 
@@ -299,9 +324,9 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Coerce a parameter value to the appropriate CLR type so Npgsql maps it
-        /// to the correct PostgreSQL type (e.g. Guid for uuid columns, decimal for
-        /// numeric columns, DateTime for timestamp columns).  Falls back to the
+        /// Coerce a parameter value to the appropriate CLR type so SqlClient maps it
+        /// to the correct SQL Server type (e.g. Guid for uniqueidentifier columns, decimal for
+        /// decimal columns, DateTime for datetime columns).  Falls back to the
         /// string representation for anything unrecognised.
         /// </summary>
         private static object? CoerceParameterValue(string columnName, object? value)
@@ -310,9 +335,9 @@ namespace KoreNet.API.Controllers
             var str = value.ToString();
             if (str == null) return null;
 
-            // UUID columns — only the primary key "id" column is uuid type.
+            // uniqueidentifier columns — only the primary key "id" column is that type.
             // Other *_id columns (payment_id, customer_id, vault_id, etc.) are varchar
-            // and must NOT be coerced to Guid, or Npgsql will send uuid to a varchar column.
+            // and must NOT be coerced to Guid, or SqlClient will send uniqueidentifier to a varchar column.
             if (columnName.Equals("id", StringComparison.OrdinalIgnoreCase))
             {
                 if (Guid.TryParse(str, out var guid))

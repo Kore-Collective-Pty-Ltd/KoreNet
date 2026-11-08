@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Sentinel.LedgerFinality;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
@@ -32,7 +32,7 @@ else
 }
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<LedgerFinalityDbContext>("database");
+    .AddDbContextCheck<FabricDbContext>("database");
 
 if (recoveryStartup)
 {

@@ -10,7 +10,7 @@ using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using Sentinel.LedgerFinality.Enums;
 
 namespace KoreNet.API.Controllers
@@ -25,22 +25,21 @@ namespace KoreNet.API.Controllers
             ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? Guid.NewGuid().ToString();
 
-        private NpgsqlConnection OpenFabricConnection()
+        private SqlConnection OpenFabricConnection()
         {
-            var cs = _configuration.GetConnectionString("Default")
-                     ?? _configuration["ConnectionStrings:Default"]
-                     ?? _configuration.GetConnectionString("FabricDb")
+            var cs = _configuration.GetConnectionString("FabricDb")
                      ?? _configuration["ConnectionStrings:FabricDb"]
-                     ?? _configuration.GetConnectionString("PostgresConnection")
-                     ?? _configuration["ConnectionStrings:PostgresConnection"]
-                     ?? Environment.GetEnvironmentVariable("DATABASE_URL")
-                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+                     ?? _configuration.GetConnectionString("Default")
+                     ?? _configuration["ConnectionStrings:Default"]
                      ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
 
             if (string.IsNullOrWhiteSpace(cs))
-                throw new InvalidOperationException("PostgreSQL connection string not configured");
+                throw new InvalidOperationException("SQL Server connection string not configured");
 
-            return new NpgsqlConnection(cs);
+            return new SqlConnection(cs);
         }
 
         private static string NormalizeBankingEmail(string? email) =>
@@ -238,7 +237,7 @@ namespace KoreNet.API.Controllers
                     FROM (
                         SELECT id,
                                role AS card_type,
-                               CASE WHEN is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
+                               CASE WHEN is_reconciled = 1 THEN 'active' ELSE 'pending' END AS card_status,
                                currency,
                                account_name AS holder_name,
                                account_number AS masked_number,
@@ -247,7 +246,7 @@ namespace KoreNet.API.Controllers
                                pending_balance AS credit_limit,
                                vault_id,
                                linked_at,
-                               NULL::text AS expiry,
+                               CAST(NULL AS nvarchar(50)) AS expiry,
                                'linked_bank_accounts' AS source
                         FROM linked_bank_accounts
                                                 WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
@@ -255,34 +254,35 @@ namespace KoreNet.API.Controllers
 
                         UNION ALL
 
-                        SELECT cr."Id" AS id,
-                               CASE WHEN cr."IsVirtual" THEN 'virtual_card'
-                                    ELSE lower(COALESCE(cr."CardType", 'card')) END AS card_type,
-                               CASE WHEN lower(COALESCE(cr."Status", '')) IN ('active', 'activated')
-                                         OR lower(COALESCE(cr."CardBrand", '')) LIKE '%koreone%'
+                        SELECT cr.[Id] AS id,
+                               CASE WHEN cr.[IsVirtual] = 1 THEN 'virtual_card'
+                                    ELSE lower(COALESCE(cr.[CardType], 'card')) END AS card_type,
+                               CASE WHEN lower(COALESCE(cr.[Status], '')) IN ('active', 'activated')
+                                         OR lower(COALESCE(cr.[CardBrand], '')) LIKE '%koreone%'
                                     THEN 'active'
-                                    ELSE lower(COALESCE(cr."Status", 'pending')) END AS card_status,
-                               cr."Currency" AS currency,
-                               cr."CardholderName" AS holder_name,
-                               ('**** **** **** ' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
-                               cr."CardBrand" AS network,
-                               COALESCE(cr."MonthlyLimit", 0)::numeric AS available_credit,
-                               COALESCE(cr."DailyLimit", 0)::numeric AS credit_limit,
-                               cr."VaultId" AS vault_id,
-                               COALESCE(cr."ActivatedAt", cr."CreatedAt") AS linked_at,
-                               CASE WHEN cr."ExpiryMonth" IS NOT NULL AND cr."ExpiryYear" IS NOT NULL
-                                    THEN lpad(cr."ExpiryMonth"::text, 2, '0') || '/' || right(cr."ExpiryYear"::text, 2)
+                                    ELSE lower(COALESCE(cr.[Status], 'pending')) END AS card_status,
+                               cr.[Currency] AS currency,
+                               cr.[CardholderName] AS holder_name,
+                               ('**** **** **** ' + COALESCE(cr.[LastFourDigits], '0000')) AS masked_number,
+                               cr.[CardBrand] AS network,
+                               COALESCE(cr.[MonthlyLimit], 0) AS available_credit,
+                               COALESCE(cr.[DailyLimit], 0) AS credit_limit,
+                               cr.[VaultId] AS vault_id,
+                               COALESCE(cr.[ActivatedAt], cr.[CreatedAt]) AS linked_at,
+                               CASE WHEN cr.[ExpiryMonth] IS NOT NULL AND cr.[ExpiryYear] IS NOT NULL
+                                    THEN RIGHT('0' + CAST(cr.[ExpiryMonth] AS nvarchar(2)), 2) + '/' + RIGHT(CAST(cr.[ExpiryYear] AS nvarchar(4)), 2)
                                     ELSE NULL END AS expiry,
                                'CardRecords' AS source
-                        FROM "CardRecords" cr
+                        FROM [CardRecords] cr
                         WHERE @email <> ''
-                                                    AND lower(COALESCE(cr."CardholderEmail", '')) = @email
+                                                    AND lower(COALESCE(cr.[CardholderEmail], '')) = @email
                     ) cards
                     ORDER BY
                         CASE WHEN lower(network) LIKE '%koreone%' THEN 0
                              WHEN card_type = 'virtual_card' THEN 1
                              ELSE 2 END,
-                        linked_at DESC NULLS LAST
+                        CASE WHEN linked_at IS NULL THEN 1 ELSE 0 END,
+                        linked_at DESC
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
@@ -562,10 +562,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT from_currency, to_currency, rate, updated_at
+                    SELECT TOP (@take) from_currency, to_currency, rate, updated_at
                     FROM fx_rates
-                    ORDER BY updated_at DESC NULLS LAST
-                    LIMIT @take
+                    ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 15)).AsList();
@@ -581,7 +580,7 @@ namespace KoreNet.API.Controllers
                     source = rows.Count > 0 ? "FabricDb" : "empty"
                 });
             }
-            catch (PostgresException ex) when (ex.SqlState is "42P01")
+            catch (SqlException ex) when (ex.Number == 208) // invalid object name — table missing
             {
                 _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
                 return Ok(new
@@ -639,10 +638,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT rate FROM fx_rates
+                    SELECT TOP 1 rate FROM fx_rates
                     WHERE upper(from_currency) = @fromC AND upper(to_currency) = @toC
-                    ORDER BY updated_at DESC NULLS LAST
-                    LIMIT 1
+                    ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC
                     """;
 
                 var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(sql, new { fromC, toC }, commandTimeout: 15);
@@ -862,10 +860,9 @@ namespace KoreNet.API.Controllers
 
             await using var conn = OpenFabricConnection();
             const string sql = """
-                SELECT rate FROM fx_rates
+                SELECT TOP 1 rate FROM fx_rates
                 WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
-                ORDER BY updated_at DESC NULLS LAST
-                LIMIT 1
+                ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC
                 """;
             var command = new CommandDefinition(
                 sql,

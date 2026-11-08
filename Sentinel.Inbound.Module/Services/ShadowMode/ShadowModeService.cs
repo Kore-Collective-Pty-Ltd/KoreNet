@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 
 namespace Sentinel.Inbound.Module.Services.ShadowMode;
@@ -33,14 +33,14 @@ public interface IShadowModeService
 public class ShadowModeService : IShadowModeService
 {
     private readonly ILogger<ShadowModeService> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IShadowModeEvidenceLogger _evidenceLogger;
     private ShadowModeConfig _config;
     private readonly object _lock = new();
 
     public ShadowModeService(
         ILogger<ShadowModeService> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         IShadowModeEvidenceLogger evidenceLogger)
     {
         _logger = logger;
@@ -339,7 +339,7 @@ public class ShadowModeService : IShadowModeService
                 UpdatedAtUtc = DateTime.UtcNow
             };
 
-            var existing = await _dbContext.ShadowModeStates.FindAsync(new object[] { 1L }, ct);
+            var existing = await _dbContext.SentinelShadowModeStates.FindAsync(new object[] { 1L }, ct);
             if (existing != null)
             {
                 existing.ConfigJson = entity.ConfigJson;
@@ -347,7 +347,7 @@ public class ShadowModeService : IShadowModeService
             }
             else
             {
-                _dbContext.ShadowModeStates.Add(entity);
+                _dbContext.SentinelShadowModeStates.Add(entity);
             }
 
             await _dbContext.SaveChangesAsync(ct);
