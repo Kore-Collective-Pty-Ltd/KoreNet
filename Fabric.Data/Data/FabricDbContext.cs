@@ -3638,6 +3638,13 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.OccurredAt);
             });
 
+            // Migrated module domains contribute their entity configuration via
+            // IEntityTypeConfiguration<T> classes under Data/Configuration — one
+            // file set per module, discovered automatically so the shared context
+            // file is never edited for a fold-in. Must run before the SQL Server
+            // post-pass below so those entities' store types are rewritten too.
+            model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
+
             // Post-pass: entities also pin PostgreSQL store types via
             // [Column(TypeName=...)] attributes and fluent calls outside this
             // method. Rewrite any that remain to SqlServer equivalents.
