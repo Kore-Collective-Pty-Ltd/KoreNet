@@ -14,6 +14,7 @@ RBAC = (
 APPSET = ROOT / "deploy" / "korenet-prod" / "gitops" / "argocd-appset-multicluster.yaml"
 EXECUTOR = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 BOOTSTRAP = ROOT / ".github" / "workflows" / "runbook-executor-bootstrap-rollout.yml"
 
 SPEC = importlib.util.spec_from_file_location("argo_release", SCRIPT)
@@ -127,12 +128,19 @@ def test_release_rbac_is_namespaced_and_service_account_scoped():
 def test_executor_packages_registers_and_bootstraps_release_runbook():
     executor = EXECUTOR.read_text(encoding="utf-8")
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    payload = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
     bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
 
     assert runbook.RUNBOOK_ID in executor
     assert "rb_argo_appset_multicluster_release_001.py" in executor
-    assert "rb_argo_appset_multicluster_release_001.py" in dockerfile
-    assert "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml" in dockerfile
+    # The executor image stages runbook assets through the payload manifest.
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for asset in (
+        "Scripts/rb_argo_appset_multicluster_release_001.py",
+        "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml",
+    ):
+        assert f"{asset}|{asset}" in payload
     assert "rbac-argo-appset-release.yaml" in bootstrap
     assert (
         "patch applicationsets.argoproj.io/korenet-umbrella-multicluster" in bootstrap

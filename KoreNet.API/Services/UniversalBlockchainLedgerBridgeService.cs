@@ -130,6 +130,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
     private readonly IConfiguration _configuration;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<UniversalBlockchainLedgerBridgeService> _logger;
+    private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
 
     public UniversalBlockchainLedgerBridgeService(
         FabricDbContext db,
@@ -141,7 +142,8 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IHttpContextAccessor httpContextAccessor,
-        ILogger<UniversalBlockchainLedgerBridgeService> logger)
+        ILogger<UniversalBlockchainLedgerBridgeService> logger,
+        global::Common.Fabric.Services.IKoreIdService koreIdService)
     {
         _db = db;
         _koreChain = koreChain;
@@ -153,6 +155,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         _configuration = configuration;
         _httpContextAccessor = httpContextAccessor;
         _logger = logger;
+        _koreIdService = koreIdService;
     }
 
     public async Task<UniversalLedgerBridgeHealthResult> CheckHealthAsync(CancellationToken ct = default)
@@ -461,7 +464,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         {
             await _koreChain.BroadcastAsync(
                 anchor.KoreId!,
-                request.Uetr ?? $"KORE-INT-UETR-{anchor.EntryId}",
+                request.Uetr ?? _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{anchor.EntryId}"),
                 request.CorrelationId ?? anchor.EntryId!,
                 anchor.TxId!,
                 ct);
@@ -699,7 +702,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
 
         if (shadow != null)
         {
-            var uetr = request.Uetr ?? $"KORE-INT-UETR-{shadow.EntryId}";
+            var uetr = request.Uetr ?? _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{shadow.EntryId}");
             var canonical = $"{shadow.EntryId}|{shadow.KoreId}|{shadow.VaultId}|{CanonicalAmount(shadow.Amount)}|{shadow.Currency}|{shadow.EntryHash}|{shadow.CreatedAt:O}";
             var (storedAnchor, storedLedger) = await GetStoredAnchorsFromSettlementAsync(request, shadow.KoreId, ct);
             return ResolvedLedgerSource.Ok(
