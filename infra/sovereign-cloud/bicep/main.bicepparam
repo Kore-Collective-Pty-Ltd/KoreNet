@@ -9,6 +9,7 @@ param allowedLocations = [
   'southafricanorth'
   'southafricawest'
 ]
+param sqlServerName = 'korenet-sql-san-prod'
 param acrReplicaLocations = [
   'southafricawest'
 ]
