@@ -80,4 +80,12 @@ def register_routers(app) -> None:
         logger.error("FAIL-GATE: Bank Dashboard endpoints unavailable: %s", exc)
         raise
 
+    try:
+        bank_root_raci_router = _import_router("bank_root_raci_endpoints")
+        app.include_router(bank_root_raci_router)
+        logger.info("Bank Root RACI governance endpoints loaded")
+    except Exception as exc:
+        logger.error("FAIL-GATE: Bank Root RACI endpoints unavailable: %s", exc)
+        raise
+
     logger.info("Legacy stub routers permanently disabled (production-only mode)")
