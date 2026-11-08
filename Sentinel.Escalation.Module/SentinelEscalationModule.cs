@@ -63,7 +63,7 @@ public static class SentinelEscalationModule
         // Register storage service
         var storageConnectionString = configuration.GetConnectionString("AzureBlob")
             ?? configuration["Azure:Storage:ConnectionString"];
-        
+
         if (string.IsNullOrEmpty(storageConnectionString))
             throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] Azure:Storage:ConnectionString is required. In-memory artifact storage is not permitted in production.");
 
