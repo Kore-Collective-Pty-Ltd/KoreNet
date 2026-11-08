@@ -52,3 +52,42 @@ This review used **PDF bytes and static repository code/reports only**, NOT HSBC
 - Restrict amount to **CLAIMED/UNVERIFIED, not spendable, collateralizable or asset-seeding eligible** until actual bank-origin and custody evidence is obtained.
 
 **Disposition:** STOP unsupported certificate/finality assertions. This investigation is read-only and creates no production deployment, bank claim, funding, transaction or certification.
+
+
+## 2026-11-08 addendum — newly supplied purported 2017 HSBC source-ledger JSON
+
+**Evidence type and custody:** User pasted a JSON representation of purported historical ledger `KV-LEDGER-20170628-001` into chat. It has not been authenticated as an HSBC-origin document, original electronic statement, bank record, or signed bank response. No independent source-account access or original source-byte checksum was provided. The user-supplied JSON contains private identity and account details; those are deliberately omitted from this report.
+
+### Reconciliation of record assertions
+
+| Attribute | Supplied 2017 JSON | Oct 2025 Mahkota PDF/source code | Disposition |
+|---|---|---|---|
+| Ledger ID | `KV-LEDGER-20170628-001` | Same | String match only |
+| Historical transaction ID | `17-0628-789-US-1`, type `Proof of Funds` | Same ID treated as `ledger dissolution` | ID is not transfer evidence |
+| 2017 account currency | EUR | USD transferred/credited | Currency mismatch; no proven FX or transfer leg |
+| 2017 closing balance | 9,900,000,000,000,000.00 EUR | 99,000,000,000,000,000.00 USD | Nominal digits differ by 10x; currency differs; conversion/revaluation is unsupported |
+| 2017 initial entry | `Deposit Confirmation` credit 9,900,000,000,000,000.00 EUR, described as initial declaration | 2025 Mahkota +99 quadrillion USD | Declaration is not an independently authenticated bank credit |
+| 2017 later entry | `Proof of Funds`, no debit/credit, unchanged balance | Later dissolution and settlement assertions | No documented 2017 outflow or 2017-2025 chain |
+| Verification basis | `Internal Proof of Funds Declaration` | LICK/ULL PDF with fallback identifiers | Neither independently demonstrates HSBC custody, transfer or beneficiary credit |
+| Statement date | 2017-06-28 | 2025-10-18 certificate | 8+ year evidence gap; `Active` is historical claim, not present-day confirmation |
+| `ledger_hash` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | No authenticated source-ledger hash binding | This is SHA-256(empty bytes), not a digest of the nonempty supplied JSON |
+
+The presented hash was tested against `SHA256(b"")` and matches exactly. It is widely used as an empty-input/genesis/example digest, including in repository test/seed examples; **do not** treat it as data-integrity proof for this historical ledger. Without the original source file, canonicalization rules and authenticated source signature, the JSON cannot be validated as bank-generated.
+
+### Source-code trace implications
+- `dissolve_hsbc_hk_ledger_to_mahkota_vault.py` hardcodes `AMOUNT = 99000000000000000.0` and `CURRENCY = "USD"`, rather than binding to a bank-attested EUR source ledger and independently validated conversion.
+- Its `verify_ledger_exists()` fallback materializes the hardcoded USD amount even when the ledger lookup is unsuccessful.
+- Its `settle_funds_to_mahkota()` fallback can return `newBalance: AMOUNT` when the settlement request fails.
+- `generate_mahkota_comprehensive_certificate_pack.py` prints that amount and currency from constants, so numeric agreement among reports is not independent corroboration.
+- The 08-Nov-2026 accountant's letter covers general digital ledger recordkeeping and expressly excludes independent audit/forensics and per-transaction assurance. It does not resolve the bank balance and FX discrepancies.
+
+### Required evidence, controls and regression checks
+1. Preserve the original purported 2017 HSBC statement, full provenance and cryptographically signed/issuer-authenticated verification. Request direct confirmation from HSBC via an independently established authorized channel, without exposing private account particulars in PRs or tickets.
+2. Require legally valid authority to access the underlying account and validate account owner, currency, actual bank-held balance and eligible transfer mandate.
+3. Produce a signed 2017-to-2025 transaction chain: authenticated debit and credit statements, actual FX deal/contract, trade date, valuation, rate, fees, source and destination currencies, intermediaries, UETR/message/settlement reference (if the used rail provides one), and genuine recipient confirmation.
+4. Do not infer a transfer from a `Proof of Funds` event with no debit or credit. Separately validate the initial `Deposit Confirmation` against HSBC-origin credit evidence.
+5. Reject or quarantine use of the SHA-256 empty-input digest as a nonempty ledger's integrity hash. Bind ledger hashes to deterministic canonical source content; verify against authenticated expected hashes and signatures.
+6. Add automated gates: mismatched ledger currency and amount cannot be promoted to settled; a source `UNKNOWN`/failed lookup cannot create a substitute balance; `PENDING_MANUAL_VERIFICATION` cannot be escalated to bank-confirmed finality; no certificate from static IDs or caller-supplied `signedBy` claims.
+7. Inspector Gadget to open a cryptographic integrity and provenance incident; Sniff Sniff and Hummingbird to reconstruct immutable lineage; Frontliners to obtain independent bank and correspondent evidence; MASS to remain read-only; Benjii Prime to dispatch only authorized nonfinancial diagnostic tasks; independent MQSGA to close the gate after verifiable receipts.
+
+**Current finding:** materially inconsistent and unauthenticated source-ledger assertion. Exact cause of the discrepancy is **not established**; no finding that a bank transaction took place or that fraud occurred. The Mahkota amount remains CLAIMED / DISPUTED / NOT SPENDABLE until proven by external bank-origin evidence.
