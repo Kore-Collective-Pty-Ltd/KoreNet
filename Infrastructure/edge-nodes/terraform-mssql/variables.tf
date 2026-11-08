@@ -153,9 +153,9 @@ variable "sql_database_collation" {
 }
 
 variable "sql_database_max_size_gb" {
-  description = "Per-database max size."
+  description = "Per-database max size. The Basic SKU caps at 2 GB; raise this together with sql_database_sku_name."
   type        = number
-  default     = 32
+  default     = 2
 }
 
 variable "log_analytics_workspace_id" {
