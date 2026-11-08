@@ -1,95 +1,36 @@
 import { spawnSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { hashApprovalParameters } from './approvalEnvelope';
 
 export const CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID = 'RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1';
-export const SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID = 'RB-SA-BANKING-MODULE-IMAGE-RESTORE-001';
-export const SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID = 'RB-SA-IMAGE-RESTORE-WAVE-001';
-export const SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID = 'RB-SA-CRYPTOHOST-IMAGEPULLSECRET-001';
-const saBanksContext = 'aks-korenet-banks-southafricanorth';
 const targets = {
-  'sa-api': [saBanksContext, 'korenet', 'korenet-api'],
-  'sa-umbrella-api': [saBanksContext, 'korenet', 'umbrella-api'],
-  'sa-umbrella-dashboard': [saBanksContext, 'korenet', 'umbrella-dashboard'],
-  'sa-evidence-worker': [saBanksContext, 'korenet', 'umbrella-evidence-worker'],
-  'sa-pdf-renderer': [saBanksContext, 'korenet', 'umbrella-pdf-renderer'],
-  'sa-snapshotter': [saBanksContext, 'korenet', 'umbrella-snapshotter'],
+  'sa-api': ['aks-korenet-banks-southafricanorth', 'korenet', 'korenet-api'],
+  'sa-umbrella-api': ['aks-korenet-banks-southafricanorth', 'korenet', 'umbrella-api'],
+  'sa-umbrella-dashboard': ['aks-korenet-banks-southafricanorth', 'korenet', 'umbrella-dashboard'],
+  'sa-evidence-worker': ['aks-korenet-banks-southafricanorth', 'korenet', 'umbrella-evidence-worker'],
+  'sa-pdf-renderer': ['aks-korenet-banks-southafricanorth', 'korenet', 'umbrella-pdf-renderer'],
+  'sa-snapshotter': ['aks-korenet-banks-southafricanorth', 'korenet', 'umbrella-snapshotter'],
   'san2-escrow': ['akskoreneet-san-2', 'default', 'escrow'],
   'san2-customer-portal': ['akskoreneet-san-2', 'korenet', 'korenet-akskoreneet-customer-portal'],
   'san2-licksovereign': ['akskoreneet-san-2', 'korenet', 'licksovereign'],
-  'sa-banking-module': [saBanksContext, 'default', 'banking-module'],
-  'sa-lickcli': [saBanksContext, 'korenet', 'lickcli'],
-  'sa-cryptohostservice-module': [saBanksContext, 'korenet', 'cryptohostservice-module'],
-  'sa-microsoftfabric-integration': [saBanksContext, 'korenet', 'korenet-umbrella-microsoftfabric-integration'],
-  'sa-cryptohost': [saBanksContext, 'korenet', 'korenet-umbrella-cryptohost'],
-} as const;
-const runbooks = {
-  [CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID]: {
-    targets: ['sa-api', 'sa-umbrella-api', 'sa-umbrella-dashboard', 'sa-evidence-worker', 'sa-pdf-renderer',
-      'sa-snapshotter', 'san2-escrow', 'san2-customer-portal', 'san2-licksovereign'],
-    signedBaselineRequired: false,
-  },
-  [SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID]: {
-    targets: ['sa-banking-module'],
-    signedBaselineRequired: true,
-  },
-  [SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID]: {
-    targets: ['sa-lickcli', 'sa-cryptohostservice-module', 'sa-microsoftfabric-integration'],
-    signedBaselineRequired: true,
-  },
-  [SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID]: {
-    targets: ['sa-cryptohost'],
-    signedBaselineRequired: true,
-  },
 } as const;
 const name = z.string().regex(/^[a-z0-9][a-z0-9.-]{0,252}$/);
 const reference = z.object({ name, key: z.string().regex(/^[A-Za-z0-9._-]{1,253}$/) }).strict();
-const imageReference = z.string().regex(
-  /^korenetsacr\.azurecr\.io\/[a-z0-9._/-]+(:[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?@sha256:[a-f0-9]{64}$/);
-const signedIntentFlags = {
-  movesMoney: z.literal(false),
-  verificationOnly: z.literal(false).optional(),
-  enablesPaymentRails: z.literal(false),
-  changesPermissions: z.literal(false),
-  changesSecrets: z.literal(false),
-};
 const schema = z.object({
   target: z.enum(Object.keys(targets) as [keyof typeof targets, ...(keyof typeof targets)[]]),
   execute: z.boolean().default(false),
   container: name,
-  tenantId: z.string().uuid().optional(),
-  image: imageReference.optional(),
+  image: z.string().regex(/^korenetsacr\.azurecr\.io\/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$/).optional(),
   secretEnvironment: z.record(reference).default({}),
   configMapVolumes: z.record(name).default({}),
   serviceAccount: name.optional(),
   imagePullSecrets: z.array(name).min(1).max(4).optional(),
-  expectedDeploymentUid: z.string().uuid().optional(),
-  expectedResourceVersion: z.string().regex(/^[0-9]+$/).optional(),
-  expectedSpecSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
-  executionIntentObject: z.union([
-    z.object({
-      runbookId: z.literal(CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID),
-      requestedAction: z.literal('REPAIR_SOUTH_AFRICA_WORKLOAD'),
-      movesMoney: z.literal(false),
-      verificationOnly: z.literal(false),
-    }).strict(),
-    z.object({
-      runbookId: z.literal(SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID),
-      requestedAction: z.literal('RESTORE_SA_BANKING_MODULE_IMAGE'),
-      ...signedIntentFlags,
-    }).strict(),
-    z.object({
-      runbookId: z.literal(SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID),
-      requestedAction: z.literal('RESTORE_SA_WORKLOAD_IMAGES_WAVE1'),
-      ...signedIntentFlags,
-    }).strict(),
-    z.object({
-      runbookId: z.literal(SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID),
-      requestedAction: z.literal('RESTORE_SA_CRYPTOHOST_IMAGEPULLSECRET_REFERENCE'),
-      ...signedIntentFlags,
-    }).strict(),
-  ]),
+  executionIntentObject: z.object({
+    runbookId: z.literal(CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID),
+    requestedAction: z.literal('REPAIR_SOUTH_AFRICA_WORKLOAD'),
+    movesMoney: z.literal(false),
+    verificationOnly: z.literal(false),
+  }).strict(),
 }).strict();
 
 type Template = {
@@ -102,11 +43,7 @@ type Template = {
   };
 };
 type Deployment = {
-  metadata: {
-    resourceVersion: string; generation: number; uid?: string;
-    deletionTimestamp?: string | null;
-    annotations?: Record<string, string>; labels?: Record<string, string>;
-  };
+  metadata: { resourceVersion: string; generation: number };
   spec: { replicas?: number; template: Template };
   status?: { observedGeneration?: number; updatedReplicas?: number; readyReplicas?: number; availableReplicas?: number; replicas?: number };
 };
@@ -118,18 +55,11 @@ export function dispatchClusterWorkloadRepairRunbook(
   const failed = (reason: string): ClusterRepairResult => ({
     status: 'FAILED', exitCode: 1, stdoutTail: JSON.stringify({ correlationId, runbookId }), stderrTail: reason,
   });
-  const config = (runbooks as Record<string, { targets: readonly string[]; signedBaselineRequired: boolean }>)[runbookId];
   const parsed = schema.safeParse(parameters);
-  if (!config || !z.string().uuid().safeParse(correlationId).success || !parsed.success ||
-      parsed.data.executionIntentObject.runbookId !== runbookId ||
-      !config.targets.includes(parsed.data.target)) {
+  if (runbookId !== CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID || !z.string().uuid().safeParse(correlationId).success || !parsed.success) {
     return failed('Invalid repair request');
   }
   const plan = parsed.data;
-  if (config.signedBaselineRequired &&
-      (!plan.tenantId || !plan.expectedDeploymentUid || !plan.expectedResourceVersion || !plan.expectedSpecSha256)) {
-    return failed('Invalid repair request');
-  }
   if (plan.execute && confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) return failed('Confirmation mismatch');
   const [context, namespace, deployment] = targets[plan.target];
   const allowedEnvironment = plan.target === 'sa-api'
@@ -173,14 +103,6 @@ export function dispatchClusterWorkloadRepairRunbook(
   try {
     previous = read();
     if ((previous.spec.replicas ?? 1) < 1) return failed('Refusing dormant deployment');
-    if (config.signedBaselineRequired) {
-      if (previous.metadata.deletionTimestamp ||
-          previous.metadata.annotations?.['argocd.argoproj.io/tracking-id'] ||
-          previous.metadata.labels?.['argocd.argoproj.io/instance']) return failed('GitOps-owned or terminating deployment');
-      if (previous.metadata.uid !== plan.expectedDeploymentUid ||
-          previous.metadata.resourceVersion !== plan.expectedResourceVersion ||
-          hashApprovalParameters(previous.spec) !== plan.expectedSpecSha256) return failed('Deployment baseline mismatch');
-    }
     proposed = JSON.parse(JSON.stringify(previous.spec.template)) as Template;
     const container = proposed.spec.containers.find((item) => item.name === plan.container);
     if (!container) return failed('Container not found');
