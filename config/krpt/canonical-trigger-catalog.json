@@ -1439,6 +1439,7 @@
         },
         {
           "id": "KRPT.BANK.RESERVATION.CREATE",
+          "displayName": "Create Reservation",
           "purpose": "Propose an institution-side reservation; a KoreNet vault or treasury reservation is not proof of a bank-side hold.",
           "kind": "COMMAND",
           "risk": "CRITICAL",
