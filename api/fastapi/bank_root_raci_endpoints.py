@@ -81,7 +81,7 @@ def _get_rac():
     return _rac
 
 
-router = APIRouter(prefix="/api/bank-root-raci", tags=["Bank Root RACI"])
+router = APIRouter(prefix="/api/v1/bank-root-raci", tags=["Bank Root RACI"])
 
 
 class GateEvaluateRequest(BaseModel):
