@@ -57,7 +57,7 @@ public class KCSASasginService : IKCSASasginService
         var integration = await _dbContext.KCSASasginIntegrations
             .FirstOrDefaultAsync();
         
-        if (integration == null || integration.AvailableBalance < amount)
+        if (amount <= 0 || integration == null || integration.AvailableBalance < amount)
             return false;
         
         integration.AvailableBalance -= amount;
