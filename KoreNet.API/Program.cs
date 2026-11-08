@@ -692,37 +692,34 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 // FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
+// Certification P0: this API context must use Azure SQL; no legacy PostgreSQL fallback.
 var koreNetDbCs = GetFirstReal(
     builder.Configuration.GetConnectionString("KoreNetDb"),
     builder.Configuration.GetConnectionString("FabricDb"),
-    builder.Configuration["PostgreSQL:ConnectionString"],
+    builder.Configuration["SqlServer:ConnectionString"],
+    Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
-    Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
-    Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
     Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] No PostgreSQL connection string found. " +
-        "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
-        "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
-        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
-        "Set one of these to a valid Npgsql connection string: " +
-        "Host=<server>.postgres.database.azure.com;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
+        "[DB-CONNECTION] Missing Azure SQL connection string. Configure " +
+        "ConnectionStrings:KoreNetDb or ConnectionStrings:FabricDb through the governed " +
+        "SQL/Entra credential path; no PostgreSQL fallback is permitted.");
 }
-
-var managedDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(koreNetDbCs);
-if (managedDbCs is null)
+// Reject malformed or insecure SQL connections before service startup. Do not
+// silently disable TLS verification for Azure SQL.
+var koreNetSql = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(koreNetDbCs);
+if (koreNetSql.TrustServerCertificate ||
+    koreNetSql.Encrypt == Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Optional)
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] PostgreSQL must use Azure Database for PostgreSQL (managed). " +
-        "In-cluster Postgres hosts (postgresql-service, postgresql.korenet, .svc.cluster.local:5432) are forbidden.");
+        "[DB-CONNECTION] SQL Server TLS encryption and certificate validation are mandatory.");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseNpgsql(managedDbCs));
+    options.UseSqlServer(koreNetSql.ConnectionString));
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
