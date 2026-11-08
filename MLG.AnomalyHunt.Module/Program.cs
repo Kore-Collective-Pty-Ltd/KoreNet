@@ -97,7 +97,7 @@ namespace MLG.AnomalyHunt.Module
 
                         var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
                             ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                            ?? "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_mlg_anomaly;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+                            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
 
                         // Append password from environment variable if not already in connection string
                         var dbPassword = Environment.GetEnvironmentVariable("MLG_DATABASE_PASSWORD")
