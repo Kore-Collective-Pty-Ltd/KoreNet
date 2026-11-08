@@ -5,6 +5,7 @@ module.exports = {
   testEnvironment: 'node',
   testMatch: ['<rootDir>/src/**/*.test.ts'],
   maxWorkers: '50%',
+  workerIdleMemoryLimit: '2GB',
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
