@@ -3,9 +3,21 @@
 -- Description: MSSQL twin of 20260914_TeamsApprovalDurability.sql.
 -- Adds card nonces, uniqueness guarantees and the approval outbox required by
 -- the Teams R1 review release runbook. Idempotent: every object is guarded.
--- Executed as a single batch inside an explicit transaction by the runbook.
+-- Executed as a single batch; the explicit transaction is wrapped in TRY/CATCH
+-- so a mid-batch failure always rolls back (the facade cannot see this
+-- transaction and its ROLLBACK sentinel would not reach it).
+
+-- Required for indexes on the PERSISTED computed columns below.
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET ARITHABORT ON;
+SET NUMERIC_ROUNDABORT OFF;
 
 BEGIN TRANSACTION;
+BEGIN TRY
 
 IF NOT EXISTS (SELECT 1 FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id
                WHERE s.name = 'teams' AND t.name = 'teams_card_nonce')
@@ -23,7 +35,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_teams_case_correlation
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_teams_approval_action_hash' AND object_id = OBJECT_ID('teams.teams_approval'))
     CREATE UNIQUE INDEX UX_teams_approval_action_hash ON teams.teams_approval (action_hash);
 
--- Normalized actor columns for case-insensitive uniqueness (T-SSQL has no
+-- Normalized actor columns for case-insensitive uniqueness (T-SQL has no
 -- expression indexes; PERSISTED computed columns carry LOWER() instead).
 IF COL_LENGTH('teams.teams_approval_decision', 'actor_aad_id_norm') IS NULL
     ALTER TABLE teams.teams_approval_decision ADD actor_aad_id_norm AS LOWER(actor_aad_id) PERSISTED;
@@ -50,10 +62,14 @@ CREATE TABLE teams.teams_approval_outbox (
     last_error NVARCHAR(256) NULL
 );
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_teams_approval_outbox_pending' AND object_id = OBJECT_ID('teams.teams_approval_outbox'))
-    CREATE INDEX IX_teams_approval_outbox_pending ON teams.teams_approval_outbox(next_attempt_at)
-    WHERE NOT bus_delivered OR NOT teams_delivered;
+    CREATE INDEX IX_teams_approval_outbox_pending ON teams.teams_approval_outbox(next_attempt_at);
 
 IF COL_LENGTH('teams.teams_approval_outbox', 'is_error') IS NULL
     ALTER TABLE teams.teams_approval_outbox ADD is_error BIT NOT NULL CONSTRAINT DF_outbox_is_error DEFAULT 0;
 
 COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH
