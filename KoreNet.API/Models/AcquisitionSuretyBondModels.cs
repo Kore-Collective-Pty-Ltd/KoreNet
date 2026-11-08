@@ -82,6 +82,7 @@ namespace KoreNet.API.Models
         public string PlatformUrl { get; set; } = string.Empty;
         public string ApiEndpoint { get; set; } = string.Empty;
         public string AccessToken { get; set; } = string.Empty;
+        public string ProvisioningStatus { get; set; } = "pending_credential_issuance";
         public List<string> EnabledFeatures { get; set; } = new List<string>();
         public DateTime AccessGrantedAt { get; set; }
         public DateTime AccessExpiresAt { get; set; }
@@ -209,7 +210,7 @@ namespace KoreNet.API.Models
         public string AttorneyEmail { get; set; } = string.Empty;
         public string AttorneyFirm { get; set; } = string.Empty;
         public string Side { get; set; } = string.Empty; // "buyer" or "seller"
-        public string LickPublicKey { get; set; } = string.Empty;
+        public string LickKeyId { get; set; } = string.Empty;
         public bool CanSubmitClaims { get; set; } = true;
         public bool CanViewBondStatus { get; set; } = true;
         public DateTime AccessGrantedAt { get; set; }
@@ -276,7 +277,7 @@ namespace KoreNet.API.Models
         public List<FeeDistribution> Distributions { get; set; } = new List<FeeDistribution>();
         public decimal TotalBondAmount { get; set; }
         public string Currency { get; set; } = "USD";
-        
+
         public static BondFeeStructure CreateDefault(decimal bondAmount)
         {
             var structure = new BondFeeStructure
@@ -327,7 +328,7 @@ namespace KoreNet.API.Models
                     }
                 }
             };
-            
+
             return structure;
         }
     }

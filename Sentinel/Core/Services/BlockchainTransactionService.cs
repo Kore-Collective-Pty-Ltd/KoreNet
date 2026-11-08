@@ -1,421 +1,710 @@
+using Azure.Security.KeyVault.Secrets;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.Core.Models;
-using System.Security.Cryptography;
-using System.Text;
+using Nethereum.RPC.Eth.DTOs;
+using Nethereum.Signer;
+using Nethereum.Util;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
 using Nethereum.Contracts.Standards.ERC20.ContractDefinition;
-using Nethereum.Hex.HexTypes;
-using Nethereum.RPC.Eth.DTOs;
-using System.Numerics;
+using Sentinel.Core.Models;
 using System.Net.Http.Json;
-using Nethereum.Contracts;
+using System.Numerics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Sentinel.Core.Services;
 
 public class BlockchainTransactionService : IBlockchainTransactionService
 {
-    private readonly ILogger<BlockchainTransactionService> _logger;
-    private readonly string _blockchainMode;
+    public const string SimulatedPrefix = "TEST-";
 
-    public BlockchainTransactionService(ILogger<BlockchainTransactionService> logger)
+    private readonly ILogger<BlockchainTransactionService> _logger;
+    private readonly IConfiguration _configuration;
+    private readonly SecretClient? _secretClient;
+    private readonly string _mode;
+
+    public BlockchainTransactionService(
+        ILogger<BlockchainTransactionService> logger,
+        IConfiguration configuration,
+        SecretClient? secretClient = null)
     {
         _logger = logger;
-        _blockchainMode = Environment.GetEnvironmentVariable("BLOCKCHAIN_MODE") ?? "PRODUCTION";
+        _configuration = configuration;
+        _secretClient = secretClient;
+
+        // Explicit mode, default simulation. The legacy BLOCKCHAIN_MODE env var is
+        // honoured as an override: "PRODUCTION" maps to live, anything else to
+        // simulation. A deployment must opt in to live execution.
+        var mode = configuration["Blockchain:Mode"];
+        if (string.IsNullOrWhiteSpace(mode))
+        {
+            var legacy = Environment.GetEnvironmentVariable("BLOCKCHAIN_MODE");
+            mode = string.Equals(legacy, "PRODUCTION", StringComparison.OrdinalIgnoreCase) ? "live" : null;
+        }
+
+        _mode = string.Equals(mode, "live", StringComparison.OrdinalIgnoreCase) ? "live" : "simulation";
+    }
+
+    private bool IsLive => _mode == "live";
+
+    // Canonical mainnet token contracts. These are public constants, not secrets;
+    // they may be overridden per network via Blockchain:Networks:{net}:Tokens:{sym}:Contract.
+    private static readonly (string Contract, int Decimals)[] EthereumTokens =
+    [
+        ("0xdAC17F958D2ee523a2206206994597C13D831ec7", 6), // USDT
+        ("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6), // USDC
+    ];
+
+    public async Task<BlockchainTransferOutcome> TransferAsync(
+        string currency, decimal amount, string toAddress, CancellationToken cancellationToken = default)
+    {
+        var normalized = (currency ?? string.Empty).Trim().ToUpperInvariant();
+        if (amount <= 0)
+        {
+            throw new InvalidOperationException($"Amount must be positive for {normalized} transfer.");
+        }
+
+        if (!IsLive)
+        {
+            return SimulatedResult(normalized, amount, toAddress);
+        }
+
+        ValidateDestination(normalized, toAddress);
+
+        return normalized switch
+        {
+            "USDT" or "USDC" => await ExecuteErc20Async("Ethereum", toAddress, amount, normalized, cancellationToken),
+            "ETH" => await ExecuteEvmNativeAsync("Ethereum", toAddress, amount, cancellationToken),
+            "BNB" => await ExecuteEvmNativeAsync("Bsc", toAddress, amount, cancellationToken),
+            "TRC20" or "TRX-USDT" => await ExecuteTronUsdtAsync(toAddress, amount, cancellationToken),
+            _ => throw new NotSupportedException($"Currency '{normalized}' is not supported for live blockchain transactions")
+        };
     }
 
     public async Task<string> GenerateTransactionHashAsync(string currency, decimal amount, string toAddress)
     {
-        var mode = _blockchainMode.ToUpper();
-        
-        _logger.LogInformation("Generating transaction hash in {Mode} mode for {Currency} {Amount} to {Address}", 
-            mode, currency, amount, toAddress);
-
-        return mode switch
-        {
-            "PRODUCTION" => await ExecuteRealBlockchainTransactionAsync(currency, amount, toAddress),
-            "TESTNET" => await ExecuteTestnetTransactionAsync(currency, amount, toAddress),
-            _ => throw new InvalidOperationException($"Invalid BLOCKCHAIN_MODE: {mode}. Valid values: PRODUCTION, TESTNET. Simulation mode is NOT allowed in production.")
-        };
+        var result = await TransferAsync(currency, amount, toAddress);
+        return result.TransactionHash;
     }
 
+    /// <summary>
+    /// Historical entry point kept for interface compatibility. In simulation mode it returns a
+    /// TEST- prefixed simulated hash rather than touching a chain.
+    /// </summary>
     public async Task<string> ExecuteRealBlockchainTransactionAsync(string currency, decimal amount, string toAddress)
     {
-        _logger.LogInformation("Executing REAL blockchain transaction: {Currency} {Amount} to {Address}", 
-            currency, amount, toAddress);
-
-
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var realHash = currency.ToUpper() switch
+        if (!IsLive)
         {
-            "TRC20" => await ExecuteTronTransactionAsync(toAddress, amount),
-            "USDT" => await ExecuteEthereumTransactionAsync(toAddress, amount, "USDT"),
-            "USDC" => await ExecuteEthereumTransactionAsync(toAddress, amount, "USDC"),
-            "BNB" => await ExecuteBscTransactionAsync(toAddress, amount),
-            _ => await ExecuteGenericTransactionAsync(currency, toAddress, amount)
-        };
-
-        _logger.LogInformation("REAL blockchain transaction completed: {Hash}", realHash);
-        return realHash;
-    }
-
-    public async Task<string> ExecuteTestnetTransactionAsync(string currency, decimal amount, string toAddress)
-    {
-        _logger.LogInformation("Executing TESTNET transaction: {Currency} {Amount} to {Address}", 
-            currency, amount, toAddress);
-
-
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var testnetHash = $"TESTNET-0x{GenerateSecureHash($"TESTNET-{currency}-{amount}-{toAddress}-{timestamp}")}";
-
-        _logger.LogInformation("TESTNET transaction completed: {Hash}", testnetHash);
-        return testnetHash;
-    }
-
-    
-    // No simulated or mock transactions are allowed in production mode
-
-    private async Task<string> ExecuteTronTransactionAsync(string toAddress, decimal amount)
-    {
-        var tronRpcEndpoint = Environment.GetEnvironmentVariable("TRON_RPC_ENDPOINT") ?? "https://api.trongrid.io";
-        var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY");
-        var privateKey = Environment.GetEnvironmentVariable("TRON_PRIVATE_KEY");
-
-        if (string.IsNullOrEmpty(privateKey))
-        {
-            _logger.LogError("TRON_PRIVATE_KEY must be configured for real TRC20 transactions");
-            throw new InvalidOperationException("Real TRC20 integration requires TRON_PRIVATE_KEY environment variable"); // Production: operation guard
+            throw new InvalidOperationException(
+                "Live blockchain execution requested while Blockchain:Mode=simulation. " +
+                "Set Blockchain:Mode=live (or BLOCKCHAIN_MODE=PRODUCTION) with configured RPC endpoints and Key Vault secrets.");
         }
 
-        _logger.LogInformation("Executing REAL TRC20 transaction to {Address} for {Amount} via {RpcEndpoint}", 
-            toAddress, amount, tronRpcEndpoint);
+        var result = await TransferAsync(currency, amount, toAddress);
+        return result.TransactionHash;
+    }
 
+    public Task<string> ExecuteTestnetTransactionAsync(string currency, decimal amount, string toAddress)
+    {
+        var result = SimulatedResult((currency ?? string.Empty).Trim().ToUpperInvariant(), amount, toAddress);
+        return Task.FromResult($"TESTNET-{result.TransactionHash}");
+    }
+
+    private BlockchainTransferOutcome SimulatedResult(string currency, decimal amount, string toAddress)
+    {
+        var material = $"sim|{currency}|{amount}|{toAddress}|{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}|{Guid.NewGuid():N}";
+        var hash = $"{SimulatedPrefix}{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(material))).ToLowerInvariant()}";
+
+        _logger.LogInformation("SIMULATED {Currency} transfer of {Amount} to {Address}: {Hash} (Blockchain:Mode={Mode})",
+            currency, amount, toAddress, hash, _mode);
+
+        return new BlockchainTransferOutcome
+        {
+            TransactionHash = hash,
+            Status = "simulated",
+            IsSimulated = true,
+            Currency = currency,
+            Amount = amount,
+            ToAddress = toAddress,
+            Network = "none",
+            BlockNumber = 0
+        };
+    }
+
+    private static void ValidateDestination(string currency, string toAddress)
+    {
+        var valid = currency switch
+        {
+            "BTC" => toAddress.StartsWith("bc1", StringComparison.OrdinalIgnoreCase)
+                     || toAddress.StartsWith('1') || toAddress.StartsWith('3'),
+            "TRC20" or "TRX" or "TRX-USDT" => toAddress.StartsWith('T') && toAddress.Length == 34,
+            _ => IsEvmAddress(toAddress) // USDT, USDC, ETH, BNB default to EVM networks here
+        };
+
+        if (string.IsNullOrWhiteSpace(toAddress) || !valid)
+        {
+            throw new InvalidOperationException(
+                $"Destination address is not valid for currency '{currency}'. Live transfers fail closed on incompatible destinations.");
+        }
+    }
+
+    private static bool IsEvmAddress(string address)
+    {
+        if (string.IsNullOrEmpty(address) || !address.StartsWith("0x") || address.Length != 42) return false;
+        foreach (var c in address.AsSpan(2))
+            if (!char.IsAsciiHexDigit(c)) return false;
+        return true;
+    }
+
+    private IConfigurationSection NetworkConfig(string network) =>
+        _configuration.GetSection($"Blockchain:Networks:{network}");
+
+    private (string RpcUrl, string SecretName, BigInteger ChainId) RequireEvmNetwork(string network)
+    {
+        var section = NetworkConfig(network);
+        var rpcUrl = section["RpcUrl"];
+        var secretName = section["KeyVaultSecret"];
+        var chainIdText = section["ChainId"];
+
+        if (string.IsNullOrWhiteSpace(rpcUrl) || rpcUrl.Contains("${") ||
+            string.IsNullOrWhiteSpace(secretName) || secretName.Contains("${") ||
+            string.IsNullOrWhiteSpace(chainIdText) || !BigInteger.TryParse(chainIdText, out var chainId))
+        {
+            throw new InvalidOperationException(
+                $"Blockchain:Networks:{network} is not configured (RpcUrl/KeyVaultSecret/ChainId). Live transfers fail closed when configuration is missing.");
+        }
+
+        return (rpcUrl, secretName, chainId);
+    }
+
+    private async Task<byte[]> LoadPrivateKeyBytesAsync(string secretName, CancellationToken ct)
+    {
+        if (_secretClient is null)
+        {
+            throw new InvalidOperationException(
+                "Key Vault SecretClient is not registered. Live signing requires Key Vault access; key material is never read from the environment.");
+        }
+
+        var response = await _secretClient.GetSecretAsync(secretName, cancellationToken: ct);
+        var hex = response.Value.Value.Trim();
+        if (hex.StartsWith("0x")) hex = hex[2..];
+        if (hex.Length != 64)
+        {
+            throw new InvalidOperationException($"Key Vault secret '{secretName}' does not contain a 32-byte hex private key.");
+        }
+
+        return Convert.FromHexString(hex);
+    }
+
+    private async Task<BlockchainTransferOutcome> ExecuteErc20Async(
+        string network, string toAddress, decimal amount, string token, CancellationToken ct)
+    {
+        var (rpcUrl, secretName, chainId) = RequireEvmNetwork(network);
+
+        var tokenSection = NetworkConfig(network).GetSection($"Tokens:{token}");
+        var contract = tokenSection["Contract"];
+        var decimalsText = tokenSection["Decimals"];
+        int decimals;
+
+        if (string.IsNullOrWhiteSpace(contract) || contract.Contains("${") ||
+            string.IsNullOrWhiteSpace(decimalsText) || !int.TryParse(decimalsText, out decimals))
+        {
+            var canonical = EthereumTokens.FirstOrDefault(t => t.Contract.Length > 0 && token == (t.Contract == EthereumTokens[0].Contract ? "USDT" : "USDC"));
+            if (canonical.Contract is null)
+            {
+                throw new InvalidOperationException($"No contract configured for token {token} on {network}. Failing closed.");
+            }
+
+            contract = canonical.Contract;
+            decimals = canonical.Decimals;
+        }
+
+        if (!IsEvmAddress(contract))
+        {
+            throw new InvalidOperationException($"Configured contract for {token} on {network} is not a valid EVM address.");
+        }
+
+        var keyBytes = await LoadPrivateKeyBytesAsync(secretName, ct);
         try
         {
-            using var httpClient = new HttpClient();
-            httpClient.BaseAddress = new Uri(tronRpcEndpoint);
-            if (!string.IsNullOrEmpty(tronApiKey))
+            var account = new Account(Convert.ToHexString(keyBytes), chainId);
+            var web3 = new Web3(account, rpcUrl);
+
+            var tokenAmount = new BigInteger(amount * (decimal)Math.Pow(10, decimals));
+            var handler = web3.Eth.GetContractTransactionHandler<TransferFunction>();
+            var transfer = new TransferFunction { To = toAddress, Value = tokenAmount };
+
+            _logger.LogInformation("LIVE {Token} transfer on {Network}: {Amount} to {To} via contract {Contract}",
+                token, network, amount, toAddress, contract);
+
+            var receipt = await handler.SendRequestAndWaitForReceiptAsync(contract, transfer);
+            if (receipt.Status.Value != 1)
             {
-                httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", tronApiKey);
+                throw new InvalidOperationException($"Transaction reverted on-chain: {receipt.TransactionHash}");
             }
 
-            // USDT TRC20 contract address on TRON mainnet
-            var usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
-            
-            // Convert amount to sun (USDT has 6 decimals on TRON)
-            var amountInSun = (long)(amount * 1_000_000);
-            
-            // Build TRC20 transfer transaction via TronGrid API
-            var transferPayload = new
+            var finalized = await IsFinalizedAsync(web3, receipt.BlockNumber.Value, ct);
+            _logger.LogInformation("LIVE {Token} transfer {Hash} in block {Block}, finalized={Finalized}",
+                token, receipt.TransactionHash, receipt.BlockNumber.Value, finalized);
+
+            return new BlockchainTransferOutcome
             {
-                owner_address = GetTronAddressFromPrivateKey(privateKey),
-                contract_address = usdtContractAddress,
+                TransactionHash = receipt.TransactionHash,
+                Status = finalized ? "finalized" : "confirmed",
+                IsSimulated = false,
+                Currency = token,
+                Amount = amount,
+                ToAddress = toAddress,
+                Network = network,
+                BlockNumber = (long)receipt.BlockNumber.Value
+            };
+        }
+        finally
+        {
+            Array.Clear(keyBytes, 0, keyBytes.Length);
+        }
+    }
+
+    private async Task<BlockchainTransferOutcome> ExecuteEvmNativeAsync(
+        string network, string toAddress, decimal amount, CancellationToken ct)
+    {
+        var (rpcUrl, secretName, chainId) = RequireEvmNetwork(network);
+        var keyBytes = await LoadPrivateKeyBytesAsync(secretName, ct);
+        try
+        {
+            var account = new Account(Convert.ToHexString(keyBytes), chainId);
+            var web3 = new Web3(account, rpcUrl);
+
+            _logger.LogInformation("LIVE native transfer on {Network}: {Amount} to {To}", network, amount, toAddress);
+
+            var receipt = await web3.Eth.GetEtherTransferService()
+                .TransferEtherAndWaitForReceiptAsync(toAddress, amount);
+
+            if (receipt.Status.Value != 1)
+            {
+                throw new InvalidOperationException($"Transaction reverted on-chain: {receipt.TransactionHash}");
+            }
+
+            var finalized = await IsFinalizedAsync(web3, receipt.BlockNumber.Value, ct);
+
+            return new BlockchainTransferOutcome
+            {
+                TransactionHash = receipt.TransactionHash,
+                Status = finalized ? "finalized" : "confirmed",
+                IsSimulated = false,
+                Currency = network == "Bsc" ? "BNB" : "ETH",
+                Amount = amount,
+                ToAddress = toAddress,
+                Network = network,
+                BlockNumber = (long)receipt.BlockNumber.Value
+            };
+        }
+        finally
+        {
+            Array.Clear(keyBytes, 0, keyBytes.Length);
+        }
+    }
+
+    private async Task<bool> IsFinalizedAsync(Web3 web3, BigInteger blockNumber, CancellationToken ct)
+    {
+        try
+        {
+            var block = await web3.Client.SendRequestAsync<Newtonsoft.Json.Linq.JObject>(
+                new Nethereum.JsonRpc.Client.RpcRequest(0, "eth_getBlockByNumber", "finalized", false));
+            var numberHex = block?["number"]?.ToString();
+            if (string.IsNullOrEmpty(numberHex))
+            {
+                return false;
+            }
+
+            var finalizedNumber = new Nethereum.Hex.HexTypes.HexBigInteger(numberHex).Value;
+            return finalizedNumber >= blockNumber;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not query finalized block; treating transaction as unfinalized");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Polls the finalized block tag and compares it against the block containing the transaction.
+    /// Returns false when the chain cannot be queried or the tx predates finality.
+    /// </summary>
+    public async Task<bool> VerifyFinalityAsync(string transactionHash, CancellationToken cancellationToken = default)
+    {
+        if (transactionHash.StartsWith(SimulatedPrefix, StringComparison.Ordinal) ||
+            transactionHash.StartsWith("TESTNET-", StringComparison.Ordinal))
+        {
+            return false; // simulated hashes have no chain finality
+        }
+
+        var (rpcUrl, _, chainId) = RequireEvmNetwork("Ethereum");
+        var web3 = new Web3(rpcUrl);
+        var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(transactionHash);
+        if (receipt?.BlockNumber?.Value is null || receipt.Status.Value != 1)
+        {
+            return false;
+        }
+
+        return await IsFinalizedAsync(web3, receipt.BlockNumber.Value, cancellationToken);
+    }
+
+    private async Task<BlockchainTransferOutcome> ExecuteTronUsdtAsync(string toAddress, decimal amount, CancellationToken ct)
+    {
+        var section = NetworkConfig("Tron");
+        var rpcUrl = section["RpcUrl"];
+        var secretName = section["KeyVaultSecret"];
+        var apiKey = section["ApiKey"];
+        var contract = section.GetSection("Tokens:TRC20")["Contract"] ?? "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"; // USDT-TRC20 mainnet
+
+        if (string.IsNullOrWhiteSpace(rpcUrl)) rpcUrl = "https://api.trongrid.io";
+        if (rpcUrl.Contains("${") || string.IsNullOrWhiteSpace(secretName) || secretName.Contains("${"))
+        {
+            throw new InvalidOperationException(
+                "Blockchain:Networks:Tron is not configured (RpcUrl/KeyVaultSecret). Live transfers fail closed when configuration is missing.");
+        }
+
+        var keyBytes = await LoadPrivateKeyBytesAsync(secretName, ct);
+        try
+        {
+            var key = new EthECKey(keyBytes, true);
+            var ownerAddress = section["OwnerAddress"];
+            if (string.IsNullOrWhiteSpace(ownerAddress) || ownerAddress.Contains("${"))
+            {
+                ownerAddress = DeriveTronAddress(key);
+            }
+
+            var toHex21 = TronBase58ToHex(toAddress); // "41" + 20 bytes
+            var amountSun = (long)(amount * 1_000_000m); // USDT-TRC20 has 6 decimals
+            var parameter = Pad32(toHex21) + amountSun.ToString("x").PadLeft(64, '0');
+
+            using var http = new HttpClient { BaseAddress = new Uri(rpcUrl) };
+            if (!string.IsNullOrWhiteSpace(apiKey) && !apiKey.Contains("${"))
+            {
+                http.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", apiKey);
+            }
+
+            var trigger = await http.PostAsJsonAsync("/wallet/triggersmartcontract", new
+            {
+                owner_address = ownerAddress,
+                contract_address = contract,
                 function_selector = "transfer(address,uint256)",
-                parameter = EncodeTrc20TransferParameters(toAddress, amountInSun),
-                fee_limit = 100_000_000, // 100 TRX fee limit
+                parameter,
+                fee_limit = 100_000_000L,
                 call_value = 0,
                 visible = true
-            };
-
-            var triggerResponse = await httpClient.PostAsJsonAsync("/wallet/triggersmartcontract", transferPayload);
-            var triggerResult = await triggerResponse.Content.ReadFromJsonAsync<TronTriggerResponse>();
-
-            if (triggerResult?.Transaction == null)
+            }, ct);
+            var triggerResult = await trigger.Content.ReadFromJsonAsync<TronTriggerResponse>(ct);
+            if (triggerResult?.Transaction?.TxID is null || triggerResult.Transaction.RawDataHex is null)
             {
-                _logger.LogError("Failed to create TRON transaction: {Error}", triggerResult?.Result?.Message ?? "Unknown error");
-                throw new InvalidOperationException($"Failed to create TRON transaction: {triggerResult?.Result?.Message ?? "Unknown error"}");
+                var msg = triggerResult?.Result?.Message ?? "no transaction returned";
+                throw new InvalidOperationException($"TRON trigger failed: {msg}");
             }
 
-            // Sign the transaction
-            var signedTransaction = SignTronTransaction(triggerResult.Transaction, privateKey);
+            // TRON signs the txID (SHA-256 of raw_data) with secp256k1, r||s||v where v = recId + 27.
+            var digest = Convert.FromHexString(triggerResult.Transaction.TxID);
+            var signature = key.SignAndCalculateV(digest);
+            var signatureHex = Convert.ToHexString(
+                signature.R.Concat(signature.S).Concat(signature.V).ToArray()).ToLowerInvariant();
 
-            // Broadcast the signed transaction
-            var broadcastResponse = await httpClient.PostAsJsonAsync("/wallet/broadcasttransaction", signedTransaction);
-            var broadcastResult = await broadcastResponse.Content.ReadFromJsonAsync<TronBroadcastResponse>();
-
+            var broadcast = await http.PostAsJsonAsync("/wallet/broadcasttransaction", new TronSignedTransaction
+            {
+                TxID = triggerResult.Transaction.TxID,
+                RawDataHex = triggerResult.Transaction.RawDataHex,
+                Signature = new[] { signatureHex }
+            }, ct);
+            var broadcastResult = await broadcast.Content.ReadFromJsonAsync<TronBroadcastResponse>(ct);
             if (broadcastResult?.Result != true)
             {
-                _logger.LogError("Failed to broadcast TRON transaction: {Error}", broadcastResult?.Message ?? "Unknown error");
-                throw new InvalidOperationException($"Failed to broadcast TRON transaction: {broadcastResult?.Message ?? "Unknown error"}");
+                throw new InvalidOperationException($"TRON broadcast failed: {broadcastResult?.Message ?? "unknown error"}");
             }
 
-            var txId = broadcastResult.Txid ?? signedTransaction.TxID;
-            _logger.LogInformation("REAL TRC20 transaction SUCCESS: {TxId} for {Amount} USDT to {Address}", txId, amount, toAddress);
-            _logger.LogInformation("Verify transaction on Tronscan: https://tronscan.org/#/transaction/{TxId}", txId);
+            var txId = broadcastResult.Txid ?? triggerResult.Transaction.TxID;
+            _logger.LogInformation("LIVE TRC20 transfer {TxId}: {Amount} USDT to {Address}", txId, amount, toAddress);
 
-            return txId;
+            return new BlockchainTransferOutcome
+            {
+                TransactionHash = txId,
+                Status = "confirmed",
+                IsSimulated = false,
+                Currency = "TRC20",
+                Amount = amount,
+                ToAddress = toAddress,
+                Network = "Tron",
+                BlockNumber = 0
+            };
         }
-        catch (Exception ex) when (ex is not InvalidOperationException)
+        finally
         {
-            _logger.LogError(ex, "REAL TRC20 blockchain transaction failed");
-            throw new InvalidOperationException($"Real TRC20 blockchain transaction failed: {ex.Message}", ex);
+            Array.Clear(keyBytes, 0, keyBytes.Length);
         }
     }
 
-    private string GetTronAddressFromPrivateKey(string privateKey)
+    private static string Pad32(string hexNoPrefix) => hexNoPrefix.PadLeft(64, '0');
+
+    private static byte[] DoubleSha256(byte[] data) =>
+        SHA256.HashData(SHA256.HashData(data));
+
+    private static string DeriveTronAddress(EthECKey key)
     {
-        // Derive TRON address from private key (simplified - production should use proper crypto library)
-        // For now, expect the address to be provided via environment variable as fallback
-        var tronAddress = Environment.GetEnvironmentVariable("TRON_ADDRESS");
-        if (!string.IsNullOrEmpty(tronAddress))
+        var ethHex = key.GetPublicAddress(); // "0x" + 40 hex
+        return TronHexToBase58("41" + ethHex[2..]);
+    }
+
+    private const string Base58Alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+    private static byte[] Base58Decode(string input)
+    {
+        var value = BigInteger.Zero;
+        foreach (var c in input)
         {
-            return tronAddress;
+            var idx = Base58Alphabet.IndexOf(c);
+            if (idx < 0) throw new FormatException($"Invalid base58 character '{c}'");
+            value = value * 58 + idx;
         }
-        
-        _logger.LogWarning("TRON_ADDRESS not set, attempting to derive from private key");
-        // In production, use proper ECDSA key derivation
-        throw new InvalidOperationException("TRON_ADDRESS environment variable must be set for TRC20 transactions"); // Production: operation guard
+
+        var bytes = value.ToByteArray(isUnsigned: true, isBigEndian: true);
+        var leading = input.TakeWhile(c => c == '1').Count();
+        return Enumerable.Repeat((byte)0, leading).Concat(bytes).ToArray();
     }
 
-    private string EncodeTrc20TransferParameters(string toAddress, long amount)
+    private static string Base58Encode(byte[] data)
     {
-        // Encode transfer(address,uint256) parameters for TRC20
-        // Address is 32 bytes (padded), amount is 32 bytes
-        var addressHex = toAddress.StartsWith("T") ? ConvertTronAddressToHex(toAddress) : toAddress;
-        var addressPadded = addressHex.PadLeft(64, '0');
-        var amountHex = amount.ToString("x").PadLeft(64, '0');
-        return addressPadded + amountHex;
-    }
-
-    private string ConvertTronAddressToHex(string tronAddress)
-    {
-        // Convert base58 TRON address to hex (simplified)
-        // In production, use proper base58 decoding
-        return tronAddress.Replace("T", "41");
-    }
-
-    private TronSignedTransaction SignTronTransaction(TronTransaction transaction, string privateKey)
-    {
-        _logger.LogInformation("Signing TRON transaction {TxId} with ECDSA", transaction.TxID);
-        var rawDataBytes = Convert.FromHexString(transaction.RawDataHex ?? "");
-        var txHash = SHA256.HashData(rawDataBytes);
-        var keyBytes = Convert.FromHexString(privateKey);
-        using var ecdsa = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
-        ecdsa.ImportECPrivateKey(keyBytes, out _);
-        var signature = ecdsa.SignHash(txHash);
-        return new TronSignedTransaction
+        var value = new BigInteger(data, isUnsigned: true, isBigEndian: true);
+        var sb = new StringBuilder();
+        while (value > 0)
         {
-            TxID = transaction.TxID,
-            RawData = transaction.RawData,
-            RawDataHex = transaction.RawDataHex,
-            Signature = new[] { Convert.ToHexString(signature).ToLowerInvariant() }
-        };
+            value = BigInteger.DivRem(value, 58, out var rem);
+            sb.Insert(0, Base58Alphabet[(int)rem]);
+        }
+
+        foreach (var b in data)
+        {
+            if (b != 0) break;
+            sb.Insert(0, '1');
+        }
+
+        return sb.ToString();
     }
 
-    // TRON API response models
+    /// <summary>Decodes a base58check TRON address (T…) into the 21-byte "41"-prefixed hex form.</summary>
+    private static string TronBase58ToHex(string base58Address)
+    {
+        var full = Base58Decode(base58Address);
+        if (full.Length != 25 || full[0] != 0x41)
+        {
+            throw new InvalidOperationException("Destination is not a valid base58check TRON address.");
+        }
+
+        var payload = full[..21];
+        var checksum = DoubleSha256(payload);
+        if (!checksum.AsSpan(0, 4).SequenceEqual(full.AsSpan(21)))
+        {
+            throw new InvalidOperationException("TRON address checksum mismatch; refusing transfer.");
+        }
+
+        return Convert.ToHexString(payload);
+    }
+
+    private static string TronHexToBase58(string hex41Prefixed)
+    {
+        var payload = Convert.FromHexString(hex41Prefixed);
+        var checksum = DoubleSha256(payload);
+        return Base58Encode(payload.Concat(checksum.Take(4)).ToArray());
+    }
+
     private class TronTriggerResponse
     {
-        public TronResult? Result { get; set; }
-        public TronTransaction? Transaction { get; set; }
+        [JsonPropertyName("result")] public TronResult? Result { get; set; }
+        [JsonPropertyName("transaction")] public TronTransaction? Transaction { get; set; }
     }
 
     private class TronResult
     {
-        public bool Result { get; set; }
-        public string? Message { get; set; }
+        [JsonPropertyName("result")] public bool Result { get; set; }
+        [JsonPropertyName("message")] public string? Message { get; set; }
     }
 
     private class TronTransaction
     {
-        public string? TxID { get; set; }
-        public object? RawData { get; set; }
-        public string? RawDataHex { get; set; }
+        [JsonPropertyName("txID")] public string? TxID { get; set; }
+        [JsonPropertyName("raw_data")] public object? RawData { get; set; }
+        [JsonPropertyName("raw_data_hex")] public string? RawDataHex { get; set; }
     }
 
     private class TronSignedTransaction
     {
-        public string? TxID { get; set; }
-        public object? RawData { get; set; }
-        public string? RawDataHex { get; set; }
-        public string[]? Signature { get; set; }
+        [JsonPropertyName("txID")] public string? TxID { get; set; }
+        [JsonPropertyName("raw_data")] public object? RawData { get; set; }
+        [JsonPropertyName("raw_data_hex")] public string? RawDataHex { get; set; }
+        [JsonPropertyName("signature")] public string[]? Signature { get; set; }
     }
 
     private class TronBroadcastResponse
     {
-        public bool Result { get; set; }
-        public string? Txid { get; set; }
-        public string? Message { get; set; }
-    }
-
-    private async Task<string> ExecuteEthereumTransactionAsync(string toAddress, decimal amount, string token)
-    {
-        var ethRpcEndpoint = Environment.GetEnvironmentVariable("ETHEREUM_RPC_ENDPOINT");
-        var privateKey = Environment.GetEnvironmentVariable("ETHEREUM_PRIVATE_KEY");
-
-        if (string.IsNullOrEmpty(ethRpcEndpoint) || string.IsNullOrEmpty(privateKey))
-        {
-            _logger.LogError("ETHEREUM_RPC_ENDPOINT and ETHEREUM_PRIVATE_KEY must be configured for real blockchain transactions");
-            throw new InvalidOperationException("Real blockchain integration requires ETHEREUM_RPC_ENDPOINT and ETHEREUM_PRIVATE_KEY environment variables"); // Production: operation guard
-        }
-
-        if (ethRpcEndpoint.Contains("YOUR-PROJECT-ID"))
-        {
-            _logger.LogError("Invalid RPC endpoint - placeholder detected. Configure real Infura/Alchemy endpoint");
-            throw new InvalidOperationException("Real RPC endpoint required - placeholder detected"); // Production: operation guard
-        }
-
-        try
-        {
-            _logger.LogInformation("Executing REAL {Token} ERC20 transaction to {Address} for {Amount} via {RpcEndpoint}", 
-                token, toAddress, amount, ethRpcEndpoint.Substring(0, Math.Min(50, ethRpcEndpoint.Length)));
-            
-            var account = new Account(privateKey);
-            var web3 = new Web3(account, ethRpcEndpoint);
-            
-            var blockNumber = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
-            _logger.LogInformation("Connected to Ethereum network, current block: {BlockNumber}", blockNumber.Value);
-            
-            var contractAddress = token.ToUpper() switch
-            {
-                "USDT" => "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-                "USDC" => "0xA0b86a33E6417c8f2c8B758628E6C8f8f8f8f8f8",
-                _ => throw new ArgumentException($"Unsupported token: {token}")
-            };
-            
-            var balance = await web3.Eth.GetBalance.SendRequestAsync(account.Address);
-            _logger.LogInformation("Account {Address} ETH balance: {Balance} ETH", 
-                account.Address, Web3.Convert.FromWei(balance.Value));
-            
-            if (balance.Value == 0)
-            {
-                throw new InvalidOperationException($"Account {account.Address} has no ETH for gas fees");
-            }
-            
-            var tokenDecimals = token.ToUpper() == "USDT" ? 6 : 18;
-            var tokenAmount = new BigInteger(amount * (decimal)Math.Pow(10, tokenDecimals));
-            
-            _logger.LogInformation("Converting {Amount} {Token} to {TokenAmount} units ({Decimals} decimals)", 
-                amount, token, tokenAmount, tokenDecimals);
-            
-            var transferHandler = web3.Eth.GetContractTransactionHandler<TransferFunction>();
-            var transfer = new TransferFunction()
-            {
-                To = toAddress,
-                Value = tokenAmount
-            };
-            
-            var gasEstimate = await transferHandler.EstimateGasAsync(contractAddress, transfer);
-            _logger.LogInformation("Estimated gas for {Token} transfer: {Gas}", token, gasEstimate.Value);
-            
-            _logger.LogInformation("Sending {Token} ERC20 transfer transaction...", token);
-            var transactionReceipt = await transferHandler.SendRequestAndWaitForReceiptAsync(contractAddress, transfer);
-            
-            if (transactionReceipt.Status.Value == 1)
-            {
-                _logger.LogInformation("✅ REAL {Token} transaction SUCCESS: {Hash} in block {BlockNumber} with {GasUsed} gas used", 
-                    token, transactionReceipt.TransactionHash, transactionReceipt.BlockNumber.Value, transactionReceipt.GasUsed.Value);
-                
-                _logger.LogInformation("🔍 Verify transaction on Etherscan: https://etherscan.io/tx/{Hash}", transactionReceipt.TransactionHash);
-                
-                return transactionReceipt.TransactionHash;
-            }
-            else
-            {
-                _logger.LogError("❌ Transaction failed with status: {Status}", transactionReceipt.Status.Value);
-                throw new InvalidOperationException($"Transaction failed with status: {transactionReceipt.Status.Value}");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "❌ REAL {Token} blockchain transaction failed", token);
-            throw new InvalidOperationException($"Real blockchain transaction failed: {ex.Message}", ex);
-        }
-    }
-
-    private async Task<string> ExecuteBscTransactionAsync(string toAddress, decimal amount)
-    {
-        var bscRpcEndpoint = Environment.GetEnvironmentVariable("BSC_RPC_ENDPOINT");
-        var privateKey = Environment.GetEnvironmentVariable("BSC_PRIVATE_KEY");
-
-        if (string.IsNullOrEmpty(bscRpcEndpoint) || string.IsNullOrEmpty(privateKey))
-        {
-            _logger.LogError("BSC_RPC_ENDPOINT and BSC_PRIVATE_KEY must be configured for real BNB transactions");
-            throw new InvalidOperationException("Real BSC integration requires BSC_RPC_ENDPOINT and BSC_PRIVATE_KEY environment variables"); // Production: operation guard
-        }
-
-        try
-        {
-            _logger.LogInformation("Executing REAL BNB transaction to {Address} for {Amount} via {RpcEndpoint}", 
-                toAddress, amount, bscRpcEndpoint);
-            
-            var account = new Account(privateKey);
-            var web3 = new Web3(account, bscRpcEndpoint);
-            
-            var blockNumber = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
-            _logger.LogInformation("Connected to BSC network, current block: {BlockNumber}", blockNumber.Value);
-            
-            var balance = await web3.Eth.GetBalance.SendRequestAsync(account.Address);
-            _logger.LogInformation("Account {Address} BNB balance: {Balance} BNB", 
-                account.Address, Web3.Convert.FromWei(balance.Value));
-            
-            if (balance.Value == 0)
-            {
-                throw new InvalidOperationException($"Account {account.Address} has no BNB for gas fees");
-            }
-            
-            var weiAmount = Web3.Convert.ToWei(amount);
-            
-            var transactionInput = new TransactionInput()
-            {
-                To = toAddress,
-                Value = new HexBigInteger(weiAmount),
-                From = account.Address
-            };
-            
-            var gasEstimate = await web3.Eth.TransactionManager.EstimateGasAsync(transactionInput);
-            _logger.LogInformation("Estimated gas for BNB transfer: {Gas}", gasEstimate.Value);
-            
-            var transactionHash = await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount);
-            
-            _logger.LogInformation("✅ REAL BNB transaction SUCCESS: {Hash}", transactionHash.TransactionHash);
-            _logger.LogInformation("🔍 Verify transaction on BSCScan: https://bscscan.com/tx/{Hash}", transactionHash.TransactionHash);
-            
-            return transactionHash.TransactionHash;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "❌ REAL BNB blockchain transaction failed");
-            throw new InvalidOperationException($"Real BNB blockchain transaction failed: {ex.Message}", ex);
-        }
-    }
-
-    private async Task<string> ExecuteGenericTransactionAsync(string currency, string toAddress, decimal amount)
-    {
-        _logger.LogError("Generic currency {Currency} not supported for real blockchain transactions", currency);
-        throw new NotSupportedException($"Currency {currency} is not supported for blockchain transactions");
-    }
-
-    private string GenerateSecureHash(string input)
-    {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexString(hash).ToLowerInvariant();
+        [JsonPropertyName("result")] public bool Result { get; set; }
+        [JsonPropertyName("txid")] public string? Txid { get; set; }
+        [JsonPropertyName("message")] public string? Message { get; set; }
     }
 
     public async Task<BlockchainTransactionStatus> GetTransactionStatusAsync(string transactionHash)
     {
+        if (transactionHash.StartsWith(SimulatedPrefix, StringComparison.Ordinal) ||
+            transactionHash.StartsWith("TESTNET-", StringComparison.Ordinal))
+        {
+            return new BlockchainTransactionStatus
+            {
+                TransactionHash = transactionHash,
+                Status = "simulated",
+                BlockNumber = 0,
+                Confirmations = 0,
+                IsSimulated = true,
+                NetworkFee = 0,
+                Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+        }
 
-        var isTestnet = transactionHash.StartsWith("TESTNET-");
-        var status = isTestnet ? "testnet_confirmed" : "confirmed";
+        if (transactionHash.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            return await GetEvmStatusAsync(transactionHash);
+        }
 
-        _logger.LogWarning("Service integration pending; returning default.");
-        return new BlockchainTransactionStatus { TransactionHash = transactionHash, Status = status };
+        // 64-char hex without 0x is a TRON tx id
+        if (transactionHash.Length == 64 && transactionHash.All(char.IsAsciiHexDigit))
+        {
+            return await GetTronStatusAsync(transactionHash);
+        }
+
+        return new BlockchainTransactionStatus
+        {
+            TransactionHash = transactionHash,
+            Status = "unverifiable",
+            IsSimulated = false,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+        };
+    }
+
+    private async Task<BlockchainTransactionStatus> GetEvmStatusAsync(string transactionHash)
+    {
+        try
+        {
+            var (rpcUrl, _, _) = RequireEvmNetwork("Ethereum");
+            var web3 = new Web3(rpcUrl);
+            var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(transactionHash);
+
+            if (receipt is null)
+            {
+                return new BlockchainTransactionStatus
+                {
+                    TransactionHash = transactionHash,
+                    Status = "pending",
+                    Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+            }
+
+            var latest = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
+            var confirmations = receipt.BlockNumber?.Value is null
+                ? 0
+                : (int)BigInteger.Max(BigInteger.Zero, latest.Value - receipt.BlockNumber.Value + 1);
+            var finalized = receipt.BlockNumber?.Value is not null &&
+                            await IsFinalizedAsync(web3, receipt.BlockNumber.Value, CancellationToken.None);
+
+            return new BlockchainTransactionStatus
+            {
+                TransactionHash = transactionHash,
+                Status = receipt.Status.Value == 1 ? (finalized ? "finalized" : "confirmed") : "failed",
+                BlockNumber = (long)(receipt.BlockNumber?.Value ?? 0),
+                Confirmations = confirmations,
+                IsSimulated = false,
+                Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "EVM status lookup failed for {Hash}", transactionHash);
+            return new BlockchainTransactionStatus
+            {
+                TransactionHash = transactionHash,
+                Status = "unverifiable",
+                IsSimulated = false,
+                Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+        }
+    }
+
+    private async Task<BlockchainTransactionStatus> GetTronStatusAsync(string txId)
+    {
+        try
+        {
+            var section = NetworkConfig("Tron");
+            var rpcUrl = section["RpcUrl"];
+            if (string.IsNullOrWhiteSpace(rpcUrl) || rpcUrl.Contains("${")) rpcUrl = "https://api.trongrid.io";
+            var apiKey = section["ApiKey"];
+
+            using var http = new HttpClient { BaseAddress = new Uri(rpcUrl) };
+            if (!string.IsNullOrWhiteSpace(apiKey) && !apiKey.Contains("${"))
+            {
+                http.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", apiKey);
+            }
+
+            var response = await http.PostAsJsonAsync("/walletsolidity/gettransactioninfobyid", new { value = txId });
+            var info = await response.Content.ReadFromJsonAsync<TronTxInfo>();
+            if (info is null || info.BlockNumber == 0)
+            {
+                return new BlockchainTransactionStatus
+                {
+                    TransactionHash = txId,
+                    Status = "pending",
+                    Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+            }
+
+            return new BlockchainTransactionStatus
+            {
+                TransactionHash = txId,
+                Status = "confirmed",
+                BlockNumber = info.BlockNumber,
+                IsSimulated = false,
+                Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "TRON status lookup failed for {TxId}", txId);
+            return new BlockchainTransactionStatus
+            {
+                TransactionHash = txId,
+                Status = "unverifiable",
+                IsSimulated = false,
+                Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+        }
+    }
+
+    private class TronTxInfo
+    {
+        [JsonPropertyName("blockNumber")] public long BlockNumber { get; set; }
     }
 
     public async Task<string> DeliverCoinsViaValidators(string transferId, decimal amount, string currency, string targetAddress)
     {
         try
         {
-            _logger.LogInformation("Delivering {Amount} {Currency} via blockchain validators for transfer {TransferId}", 
+            _logger.LogInformation("Delivering {Amount} {Currency} via blockchain validators for transfer {TransferId}",
                 amount, currency, transferId);
 
-            var validatorResult = await ProcessValidatorTransaction(transferId, amount, currency, targetAddress);
+            var result = await ProcessValidatorTransaction(transferId, amount, currency, targetAddress);
 
-            if (!string.IsNullOrEmpty(validatorResult))
+            if (!string.IsNullOrEmpty(result))
             {
-                await ResendTransactionAcrossNetworks(validatorResult, currency);
+                await ResendTransactionAcrossNetworks(result, currency);
             }
 
-            return validatorResult;
+            return result;
         }
         catch (Exception ex)
         {
@@ -426,27 +715,20 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     private async Task<string> ProcessValidatorTransaction(string transferId, decimal amount, string currency, string targetAddress)
     {
-        
-        _logger.LogInformation("Processing REAL validator transaction for {TransferId}: {Amount} {Currency} to {Address}", 
+        _logger.LogInformation("Processing validator transaction for {TransferId}: {Amount} {Currency} to {Address}",
             transferId, amount, currency, targetAddress);
-        
-        // Route to appropriate blockchain based on currency
-        var transactionHash = currency.ToUpper() switch
-        {
-            "USDT" or "USDC" => await ExecuteEthereumTransactionAsync(targetAddress, amount, currency),
-            "BNB" => await ExecuteBscTransactionAsync(targetAddress, amount),
-            "TRC20" => await ExecuteTronTransactionAsync(targetAddress, amount),
-            _ => throw new NotSupportedException($"Unsupported currency: {currency}")
-        };
-        
-        _logger.LogInformation("REAL validator transaction completed: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);
-        return transactionHash;
+
+        var result = await TransferAsync(currency, amount, targetAddress);
+
+        _logger.LogInformation("Validator transaction completed: {Hash} ({Status}) for {Amount} {Currency}",
+            result.TransactionHash, result.Status, amount, currency);
+        return result.TransactionHash;
     }
 
     private async Task ResendTransactionAcrossNetworks(string transactionHash, string currency)
     {
         var networks = new[] { "ethereum", "tron", "polygon", "bsc", "avalanche", "arbitrum" };
-        
+
         foreach (var network in networks)
         {
             try
@@ -458,5 +740,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
                 _logger.LogWarning(ex, "Failed to resend transaction {Hash} on {Network}", transactionHash, network);
             }
         }
+
+        await Task.CompletedTask;
     }
 }
