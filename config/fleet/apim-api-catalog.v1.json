@@ -1416,6 +1416,33 @@
       ]
     },
     {
+      "id": "service-quest-dashboard",
+      "displayName": "KoreNet quest-dashboard API",
+      "path": "ecosystem/quest-dashboard",
+      "backendUrl": "https://quest.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "quest-dashboard",
+      "aliases": [
+        "quest-dash"
+      ]
+    },
+    {
+      "id": "service-signing",
+      "displayName": "KoreNet signing API",
+      "path": "ecosystem/signing",
+      "backendUrl": "https://signing.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "signing",
+      "aliases": [
+        "signing-portal",
+        "sovereign-signing-portal"
+      ]
+    },
+    {
       "id": "service-smartcontracts",
       "displayName": "KoreNet smartcontracts API",
       "path": "ecosystem/smartcontracts",
@@ -1498,8 +1525,8 @@
   ],
   "coverage": {
     "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-    "publicServiceCount": 51,
-    "apiCount": 57,
+    "publicServiceCount": 53,
+    "apiCount": 59,
     "requiredClasses": [
       "unified",
       "fastapi",
