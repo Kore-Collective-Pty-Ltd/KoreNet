@@ -96,15 +96,9 @@ EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 # Full registry of all EF Core projects — each has an IDesignTimeDbContextFactory.
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
-    {"id": "efcore-aliedbcontext",                 "rel_path": "ALIE.Module/ALIE.Module.csproj",                                                                                                   "context": "AlieDbContext"},
-    {"id": "efcore-block07dbcontext",              "rel_path": "Block07.Module/Block07.Module.csproj",                                                                                             "context": "Block07DbContext"},
     {"id": "efcore-blockchainmonitordbcontext",    "rel_path": "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj",                                                                         "context": "BlockchainMonitorDbContext"},
-    {"id": "efcore-cardmanagementportaldbcontext", "rel_path": "CardManagementPortal.Module/CardManagementPortal.Module.csproj",                                                                   "context": "CardManagementPortalDbContext"},
     {"id": "efcore-escrowdbcontext",               "rel_path": "Escrow.Module/Escrow.Module.csproj",                                                                                               "context": "EscrowDbContext"},
-    {"id": "efcore-eternalgatewaydbcontext",       "rel_path": "EternalGateway.Module/EternalGateway.Module.csproj",                                                                               "context": "EternalGatewayDbContext"},
-    {"id": "efcore-fxdbcontext",                   "rel_path": "FX.Module/FX.Module.csproj",                                                                                                       "context": "FXDbContext"},
     {"id": "efcore-fabricdbcontext",              "rel_path": "Fabric.Data/Fabric.Data.csproj",                                                                                                    "context": "FabricDbContext"},
-    {"id": "efcore-gsscdbcontext",                 "rel_path": "GSSC.Module/GSSC.Module.csproj",                                                                                                   "context": "GSSCDbContext"},
     {"id": "efcore-cardorchestratordbcontext",     "rel_path": "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",                                                                   "context": "CardOrchestratorDbContext"},
     {"id": "efcore-korenetdbcontext",              "rel_path": "KoreNet.API/KoreNet.API.csproj",                                                                                                   "context": "KoreNetDbContext"},
     {"id": "efcore-accountsorchestratordbcontext", "rel_path": "KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj",                                                   "context": "AccountsOrchestratorDbContext"},
