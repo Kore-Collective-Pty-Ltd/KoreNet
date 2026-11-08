@@ -320,7 +320,7 @@ env:
         name: korenet-secrets
         key: storage-connection-string
   - name: PaymentConfirmationFabric__BaseUrl
-    value: http://payment-confirmation-fabric.default.svc.cluster.local
+    value: http://payment-confirmation-fabric.default.svc.cluster.local:8080
 metrics:
   enabled: true
   port: 9090
