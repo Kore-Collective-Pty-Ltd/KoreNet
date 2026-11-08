@@ -471,7 +471,7 @@ describe('Genesis executor registration', () => {
   test('ships the registered specification with the executor runtime', () => {
     const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
     expect(dockerfile).toContain('COPY config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml');
-    expect(dockerfile).toContain('COPY --from=runtime-payload');
+    expect(dockerfile).toContain('COPY --from=payload-assembler /payload/ ./');
   });
   test('registers only the fixed Genesis image rollout behind the shared gate', () => {
     const start = source.indexOf('runbookId: MCP_GENESIS_ROLLOUT_RUNBOOK_ID,');
