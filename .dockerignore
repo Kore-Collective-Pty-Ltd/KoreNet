@@ -418,3 +418,4 @@ Sentinel/Mobile/
 
 # fastapi image build needs its requirements.txt (globally excluded by **/*.txt)
 !api/fastapi/requirements.txt
+!korenet_infrastructure/api/requirements.txt
