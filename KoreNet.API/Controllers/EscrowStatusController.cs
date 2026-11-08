@@ -3,7 +3,7 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using KoreNet.API.Data;
+using Fabric.Data.Data;
 using KoreNet.API.Utilities;
 
 namespace KoreNet.API.Controllers
@@ -17,11 +17,11 @@ namespace KoreNet.API.Controllers
     public class EscrowStatusController : ControllerBase
     {
         private readonly ILogger<EscrowStatusController> _logger;
-        private readonly KoreNetDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
 
         public EscrowStatusController(
             ILogger<EscrowStatusController> logger,
-            KoreNetDbContext dbContext)
+            FabricDbContext dbContext)
         {
             _logger = logger;
             _dbContext = dbContext;

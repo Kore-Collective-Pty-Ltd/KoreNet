@@ -26,6 +26,14 @@ namespace Fabric.Data.Data
     public partial class FabricDbContext : DbContext
     {
         public FabricDbContext(DbContextOptions<FabricDbContext> opts) : base(opts) { }
+
+        /// <summary>
+        /// Non-generic options ctor for derived compatibility shims (e.g. module
+        /// DbContexts folded into this shared model). EF only enforces the
+        /// context-type check on <see cref="DbContextOptions{TContext}"/>; the
+        /// non-generic path lets a derived shim reuse its own registered options.
+        /// </summary>
+        public FabricDbContext(DbContextOptions opts) : base(opts) { }
         public DbSet<VaultRecord> Vaults { get; set; }
         public DbSet<IdentityRecord> Identities { get; set; }
         public DbSet<ValueRecord> Values { get; set; }
@@ -420,9 +428,14 @@ namespace Fabric.Data.Data
         public DbSet<SignatureEntity> Signatures { get; set; }
         public DbSet<DisputeEntity> Disputes { get; set; }
         public DbSet<AnchorEntity> Anchors { get; set; }
+        public DbSet<LiquiditySourceRegistryEntity> LiquiditySourceRegistries { get; set; }
+        public DbSet<QgmKoreIdEntity> QgmKoreIds { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {
+            model.Entity<LiquiditySourceRegistryEntity>()
+                .HasKey(e => new { e.Source, e.LookupKey });
+
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
 

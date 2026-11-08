@@ -193,10 +193,12 @@ if (secretClient != null)
 
 string connectionString;
 
-// Prefer explicit PostgreSQL connection string from environment
+// Prefer explicit connection string from environment (SQL Server / shared FabricDb)
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
 
 if (!string.IsNullOrWhiteSpace(envConnectionString))
 {
@@ -217,22 +219,27 @@ else
     {
         connectionString = builder.Configuration.GetConnectionString("SentinelDb")
             ?? builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("[DB-CONNECTION] No PostgreSQL connection string available.");
+            ?? builder.Configuration.GetConnectionString("FabricDb")
+            ?? throw new InvalidOperationException("[DB-CONNECTION] No SQL Server connection string available.");
     }
 }
 
-if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required. SQL Server is not supported.");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
+if (connectionString.Contains("Host=", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("[DB-CONNECTION] Connection string appears to be PostgreSQL format. SQL Server (FabricDb) is required — Npgsql is no longer supported.");
 
+// NOTE: SentinelDbContext is owned by Sentinel.Core — its model/entity migration is
+// handled by the Sentinel.Core migration owner. This call site only switches the
+// provider from PostgreSQL to SQL Server.
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseNpgsql(connectionString,
-        npgsqlOptions =>
+    options.UseSqlServer(connectionString,
+        sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+                errorNumbersToAdd: null);
         }));
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();

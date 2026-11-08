@@ -1,7 +1,8 @@
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using KoreNet.Sentinel.Worker.Data;
+using Fabric.Data.Data;
 using KoreNet.Sentinel.Worker.Services;
 using KoreNet.Sentinel.Worker.Workers;
 
@@ -43,21 +44,10 @@ public static class VisibilityWatchdogServiceExtensions
         services.Configure<KorsEscalationOptions>(configuration.GetSection("Escalation:Kors"));
         services.Configure<GbccEscalationOptions>(configuration.GetSection("Escalation:Gbcc"));
 
-        // Add DbContext
-        var connectionString = configuration.GetConnectionString("SentinelDb") 
-            ?? configuration["SentinelDb:ConnectionString"];
-        
-        if (!string.IsNullOrEmpty(connectionString))
-        {
-            services.AddDbContext<SentinelDbContext>(options =>
-                options.UseNpgsql(connectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 3,
-                        maxRetryDelay: TimeSpan.FromSeconds(10),
-                        errorCodesToAdd: null);
-                }));
-        }
+        // Visibility Watchdog persistence — all data access via the shared Fabric
+        // data layer (SQL Server, schema "sentinel"). Fail-closed: AddFabricData
+        // throws [DB-CONNECTION] when no FabricDb connection string resolves.
+        services.AddFabricData(configuration);
 
         // Add HttpClient for escalation services
         services.AddHttpClient<ITeamsEscalationService, TeamsEscalationService>();

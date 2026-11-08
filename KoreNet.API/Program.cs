@@ -694,15 +694,11 @@ if (string.IsNullOrWhiteSpace(koreNetDbCs))
         "Host=<server>.postgres.database.azure.com;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
 }
 
-var managedDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(koreNetDbCs);
-if (managedDbCs is null)
-{
-    throw new InvalidOperationException(
-        "[DB-CONNECTION] PostgreSQL must use Azure Database for PostgreSQL (managed). " +
-        "In-cluster Postgres hosts (postgresql-service, postgresql.korenet, .svc.cluster.local:5432) are forbidden.");
-}
-builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseNpgsql(managedDbCs));
+// KoreNet.API's own EF persistence now rides the shared FabricDbContext
+// (registered above via AddFabricData → SQL Server, schema "korenet").
+// The private KoreNetDbContext/UseNpgsql registration was removed during the
+// Npgsql→SQL Server migration; koreNetDbCs is still resolved for the
+// KoreNet.Governance Postgres providers below (owned by those assemblies).
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
@@ -1039,10 +1035,9 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSaAuditSink>(services =>
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptSaRegistration.AddKrptSaTriggers(builder.Services);
 
-var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
-    builder.Configuration.GetConnectionString("FabricDb"));
+var dbCs = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration);
 if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddNpgSql(dbCs);
+    hc.AddSqlServer(dbCs);
 
 var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
     ?? builder.Configuration["Redis:ConnectionString"]

@@ -8,7 +8,14 @@ namespace Fabric.Data
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
+        /// <summary>
+        /// Resolves the FabricDb connection string from configuration with the
+        /// same precedence as <see cref="AddFabricData"/>: ConnectionStrings:FabricDb,
+        /// then FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING /
+        /// ConnectionStrings__FabricDb environment variables. Returns null when
+        /// unresolved so callers can fail closed with their own error.
+        /// </summary>
+        public static string? ResolveFabricDbConnectionString(IConfiguration cfg, string provider = "sqlserver")
         {
             var fabricDbCs = cfg.GetConnectionString("FabricDb");
             if (string.IsNullOrWhiteSpace(fabricDbCs) || fabricDbCs.StartsWith("${") || fabricDbCs.StartsWith("#{"))
@@ -17,6 +24,12 @@ namespace Fabric.Data
                     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
             }
+            return fabricDbCs;
+        }
+
+        public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
+        {
+            var fabricDbCs = ResolveFabricDbConnectionString(cfg);
 
             services.AddDbContext<FabricDbContext>(o =>
                 o.UseSqlServer(fabricDbCs ?? throw new InvalidOperationException(

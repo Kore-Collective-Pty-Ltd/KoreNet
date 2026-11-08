@@ -14,7 +14,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using Sentinel.Inbound.Module.Config;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -53,13 +53,13 @@ public class EvidencePackResult
 public class EvidencePackGenerator : IEvidencePackGenerator
 {
     private readonly ILogger<EvidencePackGenerator> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ISentinelConfigService _configService;
     private readonly IHttpClientFactory? _httpClientFactory;
 
     public EvidencePackGenerator(
         ILogger<EvidencePackGenerator> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         ISentinelConfigService configService,
         IHttpClientFactory? httpClientFactory = null)
     {
@@ -121,9 +121,9 @@ public class EvidencePackGenerator : IEvidencePackGenerator
                 CollectedBy = "SYSTEM"
             };
 
-            _dbContext.Evidence.Add(evidence);
+            _dbContext.SentinelInboundEvidence.Add(evidence);
 
-            var incident = await _dbContext.Incidents.FindAsync(incidentId);
+            var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
             if (incident != null)
             {
                 incident.EvidenceChainHeadHash = jsonHash;
@@ -168,7 +168,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
 
     public async Task<EvidencePack> BuildEvidencePackAsync(long incidentId)
     {
-        var incident = await _dbContext.Incidents
+        var incident = await _dbContext.SentinelInboundIncidents
             .Include(i => i.Transitions)
             .Include(i => i.Evidence)
             .Include(i => i.Narratives)
@@ -180,11 +180,11 @@ public class EvidencePackGenerator : IEvidencePackGenerator
             throw new InvalidOperationException($"Incident {incidentId} not found");
         }
 
-        var ledgerInferences = await _dbContext.LedgerInferences
+        var ledgerInferences = await _dbContext.SentinelBankLedgerInferences
             .Where(li => li.IncidentId == incidentId)
             .ToListAsync();
 
-        var narrativeChanges = await _dbContext.NarrativeChanges
+        var narrativeChanges = await _dbContext.SentinelNarrativeChanges
             .Where(nc => nc.IncidentId == incidentId)
             .ToListAsync();
 
@@ -213,7 +213,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
 
     private async Task<byte[]> GenerateEvidencePackPdfBytesAsync(EvidencePack pack)
     {
-        var incident = await _dbContext.Incidents.FindAsync(pack.IncidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(pack.IncidentId);
         if (incident == null)
         {
             throw new InvalidOperationException($"Incident {pack.IncidentId} not found");
@@ -622,7 +622,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
 
     private int GetNextChainPosition(long incidentId)
     {
-        var maxPosition = _dbContext.Evidence
+        var maxPosition = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .Max(e => (int?)e.ChainPosition) ?? 0;
 
