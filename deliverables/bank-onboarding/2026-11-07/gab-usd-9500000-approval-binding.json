@@ -1,0 +1,15 @@
+{
+  "payloadFingerprint": "sha256:86c8ad9f8c93b2419667e6986e63faae6b32cee8745fcfdf08cbc2e8de4e84c3",
+  "idempotencyKey": "KORE_CYRUS_USD_9500000_20261102_01",
+  "externalReference": "KORE-CYRUS-USD-9500000-20261102-01",
+  "runbookId": "RB-ACEUDO-GAB-FIAT-CREDIT-001",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-ACEUDO-GAB-FIAT-CREDIT-001",
+  "payloadFile": "gab-usd-9500000-fiat-credit-payload.json",
+  "status": "PENDING_APPROVAL_AND_API_CREDENTIAL",
+  "notes": [
+    "GAB/Capitec confirmed activation of GAB-LGR-CYRUS-USD-201516062407 (owner, 2026-11-07).",
+    "Endpoint probe 2026-11-07: REACHABLE_AUTH_ENFORCED.",
+    "Missing: ACEUDO-GAB-H2H-API-CREDENTIAL (GAB-issued GFS credential) - request from GAB if not already held.",
+    "Execution requires ACEUDO_GAB_H2H_ENABLED=1, all four ACEUDO_GAB_H2H_* env vars, and a GabSubmissionAuthorization JSON bound to the payloadFingerprint (maker != checker, PNR armed, kill-switch clear)."
+  ]
+}

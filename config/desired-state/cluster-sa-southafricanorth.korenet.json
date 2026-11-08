@@ -2,8 +2,8 @@
  "ManifestId": "dsm-region-sa-southafricanorth-korenet-v1",
  "Scope": "Region",
  "ScopeKey": "aks-korenet-banks-southafricanorth/korenet",
- "Version": 2,
- "IssuedAtUtc": "2026-11-07T10:30:00Z",
+ "Version": 3,
+ "IssuedAtUtc": "2026-11-07T12:40:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-07",
@@ -718,7 +718,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 3,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -809,7 +809,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 9,
+   "MaxReplicas": 10,
    "Required": false,
    "Metadata": {},
    "Baseline": {
@@ -2436,7 +2436,7 @@
    "Kind": "Deployment",
    "Namespace": "korenet",
    "MinReplicas": 1,
-   "MaxReplicas": 8,
+   "MaxReplicas": 10,
    "Required": true,
    "Metadata": {},
    "Baseline": {
