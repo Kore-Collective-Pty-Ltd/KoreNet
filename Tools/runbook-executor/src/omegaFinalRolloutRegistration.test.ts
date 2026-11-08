@@ -13,7 +13,7 @@ describe('OmegaFinal rollout registration', () => {
   test('packages the Bob contract and authenticated readiness client', () => {
     const dockerfile = fs.readFileSync(path.join(__dirname, '..', 'Dockerfile'), 'utf8');
     expect(dockerfile).toMatch(/install -y --no-install-recommends[^\n]*\bcurl\b/);
-    expect(dockerfile).toMatch(/^COPY config\/runbooks\/[^\n]*config\/runbooks\/RB-MCP-BOB-ROLLOUT-001\.yaml[^\n]*\.\/config\/runbooks\//m);
+    expect(dockerfile).toContain('COPY config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml');
     expect(fs.existsSync(path.join(__dirname, '..', '..', '..', 'config', 'runbooks', 'RB-MCP-BOB-ROLLOUT-001.yaml'))).toBe(true);
   });
 
