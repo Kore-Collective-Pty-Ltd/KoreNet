@@ -56,6 +56,11 @@ spec:
     spec:
       restartPolicy: Always
 
+      # Runbook dispatches block the event loop for up to 30 minutes
+      # (MAX_RUNBOOK_EXECUTION_MS). On pod deletion the executor drains the
+      # in-flight dispatch before exiting, so the grace window must cover it.
+      terminationGracePeriodSeconds: 1900
+
       serviceAccountName: mcp-runbook-executor-sa
 
       securityContext:
@@ -134,12 +139,13 @@ spec:
               value: "https://koreconfigsa.table.core.windows.net"
             - name: KORENET_APPROVAL_NONCE_TABLE_NAME
               value: "RunbookApprovalNonces"
-            # Durable KoreID issuance must never fall back to volatile storage.
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: EXECUTOR_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: mcp-postgres-db
-                  key: POSTGRES_CONNECTION_STRING
+                  name: runbook-executor-sql
+                  key: EXECUTOR_SQL_CONNECTION_STRING
+            - name: EXECUTOR_SQL_DATABASE
+              value: KoreNetProd
             # Versioned KV receipt key URI — OPTIONAL here (only used on execute).
             - name: KORENET_APPROVAL_RECEIPT_KEY_ID
               valueFrom:
@@ -236,6 +242,9 @@ spec:
               mountPath: /tmp
             - name: sovereign-evidence
               mountPath: /var/lib/runbook-executor/evidence
+            - name: runbook-executor-sql-kv
+              mountPath: /mnt/runbook-executor-sql
+              readOnly: true
             # NOTE: the canonical CSI governance mount is intentionally OMITTED
             # here — a CSI mount crashes the pod if any referenced KV object is
             # missing, which is exactly the pre-Phase-0 state. Full secret sync is
@@ -247,6 +256,12 @@ spec:
         - name: sovereign-evidence
           persistentVolumeClaim:
             claimName: runbook-executor-evidence
+        - name: runbook-executor-sql-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-sql
 
       topologySpreadConstraints:
         - maxSkew: 1

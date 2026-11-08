@@ -1,17 +1,17 @@
 import { createHash } from 'node:crypto';
 import { buildTeamsRestoreEvidence, BackupEvidenceDependencies, REQUIRED_TABLES } from './teamsReviewBackupEvidence';
 
-const sourceHost = 'korenetprog.postgres.database.azure.com';
-const restoredHost = 'korenetprog-restore-check.postgres.database.azure.com';
+const sourceHost = 'korenet-sql-san-prod.database.windows.net';
+const restoredHost = 'korenet-sql-restore-check.database.windows.net';
 const sourceSha = 'c'.repeat(40);
 
 function fixture(overrides: { database?: string; missingTable?: string } = {}) {
   const statements: string[] = [];
   const query = jest.fn(async (sql: string, values?: unknown[]) => {
     statements.push(sql);
-    if (sql.includes('current_database()')) return { rows: [{ database: overrides.database ?? 'korenet_fabric', remote: true }] };
-    if (sql.includes('to_regclass')) return { rows: [{ present: (values?.[0] as string) !== overrides.missingTable }] };
-    if (sql.includes('count(*)')) return { rows: [{ rows: 7 }] };
+    if (sql.includes('DB_NAME()')) return { rows: [{ database: overrides.database ?? 'KoreNetProd', remote: 1 }] };
+    if (sql.includes('OBJECT_ID')) return { rows: [{ present: (values?.[0] as string) !== overrides.missingTable ? 1 : 0 }] };
+    if (sql.includes('COUNT(*)')) return { rows: [{ rows: 7 }] };
     return { rows: [] };
   });
   const dependencies: BackupEvidenceDependencies = {
@@ -27,7 +27,7 @@ test('verified restore produces evidence matching the release schema and its che
   const context = fixture();
   const result = await buildTeamsRestoreEvidence(request, context.dependencies);
 
-  expect(result.evidence).toEqual({ database: 'korenet_fabric', host: sourceHost, restoreVerified: true,
+  expect(result.evidence).toEqual({ database: 'KoreNetProd', host: sourceHost, restoreVerified: true,
     verifiedAtUtc: '2026-09-15T08:00:00.000Z', sourceSha, evidenceId: 'restore-check-20260915' });
   expect(result.sha256).toBe(createHash('sha256').update(result.serialized, 'utf8').digest('hex'));
   expect(result.tableCounts).toEqual(Object.fromEntries(REQUIRED_TABLES.map(table => [table, 7])));
@@ -44,7 +44,7 @@ test.each([
 });
 
 test.each([
-  ['the restored database is not korenet_fabric', { database: 'postgres' }],
+  ['the restored database is not KoreNetProd', { database: 'master' }],
   ['a required Teams table is absent', { missingTable: 'teams.teams_audit_log' }],
 ])('refuses evidence when %s', async (_label, overrides) => {
   await expect(buildTeamsRestoreEvidence(request, fixture(overrides).dependencies)).rejects.toThrow();
