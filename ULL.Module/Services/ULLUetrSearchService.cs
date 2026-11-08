@@ -1,4 +1,5 @@
 using Common.Fabric.Audit;
+using Common.Fabric.Finality;
 using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
@@ -10,7 +11,7 @@ namespace ULL.Module.Services;
 
 /// <summary>
 /// PRODUCTION ULL UETR Search Service
-/// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+/// Wired to EventBus (Azure Service Bus), Graph API, PCF Payment Finality Vector, and cross-service integration
 /// No stubs, no simulations, no fallbacks
 /// </summary>
 public class ULLUetrSearchService : IULLUetrSearchService
@@ -27,6 +28,8 @@ public class ULLUetrSearchService : IULLUetrSearchService
     private readonly IKoreNowUetrSearchService? _koreNowUetrSearch;
     private readonly IKoreOrchestratorUetrSearchService? _koreOrchestratorUetrSearch;
     private readonly IKorePayUetrSearchService? _korePayUetrSearch;
+    private const string UetrEventsTopic = "uetr-events";
+    private readonly IPaymentFinalityVectorClient? _finality;
 
     public ULLUetrSearchService(
         ILogger<ULLUetrSearchService> logger,
@@ -40,7 +43,8 @@ public class ULLUetrSearchService : IULLUetrSearchService
         IKoreRouterUetrSearchService? koreRouterUetrSearch = null,
         IKoreNowUetrSearchService? koreNowUetrSearch = null,
         IKoreOrchestratorUetrSearchService? koreOrchestratorUetrSearch = null,
-        IKorePayUetrSearchService? korePayUetrSearch = null)
+        IKorePayUetrSearchService? korePayUetrSearch = null,
+        IPaymentFinalityVectorClient? finality = null)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -54,6 +58,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
         _koreNowUetrSearch = koreNowUetrSearch;
         _koreOrchestratorUetrSearch = koreOrchestratorUetrSearch;
         _korePayUetrSearch = korePayUetrSearch;
+        _finality = finality;
     }
 
     public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
@@ -63,6 +68,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
         // Publish search event to EventBus (Azure Service Bus)
         var searchEvent = new UetrSearchEvent
         {
+            Topic = UetrEventsTopic,
             Uetr = uetr,
             SearchSource = "ULL",
             SearchStatus = "Initiated",
@@ -73,46 +79,32 @@ public class ULLUetrSearchService : IULLUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
-
+        // Transaction state comes from PCF's Payment Finality Vector (evidence-backed,
+        // MSSQL). koreId/finality are reported as PCF states them; nothing is inferred.
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
         decimal? amount = null;
         var additionalData = new Dictionary<string, object>();
 
-        try
+        if (_finality is null)
         {
-            await using var conn = new NpgsqlConnection(connectionString);
-            await conn.OpenAsync(cancellationToken);
-            await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
-                                       beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                                FROM transactions
-                                WHERE uetr = @uetr
-                                  AND core_status IN ('POSTED','SETTLED')
-                                  AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1";
-            cmd.Parameters.AddWithValue("uetr", uetr);
-            await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
-            {
-                koreId = reader.IsDBNull(0) ? null : reader.GetString(0);
-                coreStatus = reader.IsDBNull(1) ? null : reader.GetString(1);
-                koreStatus = reader.IsDBNull(2) ? null : reader.GetString(2);
-                amount = reader.IsDBNull(3) ? null : reader.GetDecimal(3);
-                currency = reader.IsDBNull(4) ? null : reader.GetString(4);
-                beneficiaryName = reader.IsDBNull(5) ? null : reader.GetString(5);
-                beneficiaryAccount = reader.IsDBNull(6) ? null : reader.GetString(6);
-                senderBic = reader.IsDBNull(7) ? null : reader.GetString(7);
-                beneficiaryBic = reader.IsDBNull(8) ? null : reader.GetString(8);
-            }
+            additionalData["transactionStoreError"] = "PAYMENT_FINALITY_CLIENT_NOT_CONFIGURED";
         }
-        catch (Exception ex)
+        else
         {
-            _logger.LogError(ex, "ULL SearchByUetr: transaction store query failed for UETR {Uetr}", uetr);
-            additionalData["transactionStoreError"] = ex.Message;
+            var lookup = await _finality.GetAsync(uetr, cancellationToken);
+            if (lookup.Vector is { } vector)
+            {
+                koreId = vector.PaymentId;
+                coreStatus = vector.FinalityState;
+                koreStatus = vector.ConvergenceState;
+                additionalData["finalityVectorId"] = vector.VectorId;
+                additionalData["final"] = vector.Final;
+            }
+            else
+            {
+                additionalData["transactionStoreError"] = lookup.Unavailable ?? "PCF_UNAVAILABLE";
+            }
         }
 
         // Query Graph API (KORS.GoLive correlation graph)
@@ -248,6 +240,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
         // Publish result event to EventBus
         var resultEvent = new UetrSearchResultEvent
         {
+            Topic = UetrEventsTopic,
             Uetr = uetr,
             ResultSource = "ULL",
             MatchCount = success ? 1 : 0,
