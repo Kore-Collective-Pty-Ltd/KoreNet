@@ -68,7 +68,8 @@ public sealed record UniversalLedgerBridgeAnchorResult(
     string? TxId,
     string? Network,
     string? EntryId,
-    string? KoreId);
+    string? KoreId,
+    string? Uetr = null);
 
 public sealed record UniversalLedgerBridgeSyncResult(
     bool Success,
@@ -307,7 +308,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
             });
 
             return new UniversalLedgerBridgeAnchorResult(
-                true, null, null, anchor.AnchorHash, anchor.TxId, anchor.Network, resolved.EntryId, resolved.KoreId);
+                true, null, null, anchor.AnchorHash, anchor.TxId, anchor.Network, resolved.EntryId, resolved.KoreId, resolved.Uetr);
         }
         catch (Exception ex)
         {
@@ -464,7 +465,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         {
             await _koreChain.BroadcastAsync(
                 anchor.KoreId!,
-                request.Uetr ?? _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{anchor.EntryId}"),
+                request.Uetr ?? anchor.Uetr ?? _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{anchor.EntryId}"),
                 request.CorrelationId ?? anchor.EntryId!,
                 anchor.TxId!,
                 ct);
