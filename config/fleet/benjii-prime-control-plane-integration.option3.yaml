@@ -208,7 +208,8 @@ dataAndExecution:
 fleet:
   discovery:
     service: queryFleet
-    expectedAgents: 53
+    # Source-registry entry count only; not proof of enrolled or running agents.
+    expectedAgents: 56
     requirements:
       - verify_agent_visibility
       - verify_persona_assignment
