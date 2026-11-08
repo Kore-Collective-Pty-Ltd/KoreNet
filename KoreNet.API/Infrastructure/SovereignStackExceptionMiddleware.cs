@@ -75,8 +75,9 @@ public sealed class SovereignStackExceptionMiddleware
                 failGate = "SOVEREIGN_STACK_UNHANDLED",
                 error = "Operation could not be verified or completed.",
                 correlationId = context.TraceIdentifier,
-                stateChanged = false,
-                externallyConfirmed = false,
+                stateChange = "UNKNOWN_RECONCILIATION_REQUIRED",
+                externalConfirmationVerified = false,
+                reconciliationRequired = true,
                 timestamp = DateTimeOffset.UtcNow.ToString("O")
             }));
         }
