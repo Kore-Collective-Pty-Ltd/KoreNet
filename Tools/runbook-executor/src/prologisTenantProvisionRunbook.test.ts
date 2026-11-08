@@ -42,7 +42,7 @@ describe('Prologis tenant provisioning runbook registration', () => {
     expect(script).toContain('OPERATOR_EMAIL = "shaun@korenet.cloud"');
     expect(script).toContain('KORENET_TENANT_PROVISIONING_SIGNING_KEY_FILE');
     expect(script).toContain('JWT_TTL_SECONDS = 5 * 60');
-    expect(secretProviderClass).toContain('objectName: jwt-secret-key');
+    expect(secretProviderClass).toContain('objectName: RUNBOOK-EXECUTOR-API-JWT-SIGNING-KEY');
     expect(secretProviderClass).toContain('objectAlias: KORENET_TENANT_PROVISIONING_SIGNING_KEY');
     expect(script).not.toContain('KORENET_TENANT_PROVISIONING_TOKEN');
   });
