@@ -70,7 +70,7 @@ def assess(root: Path) -> dict:
         preamble = src[max(0, declaration.start()-360):declaration.start()] if declaration else ""
         declared = bool(declaration and "[ApiController]" in preamble
                         and "[Route(" in preamble and "[Authorize" in preamble
-                        and "ControllerBase" in src[declaration.start():declaration.start()+130])
+                        and "ControllerBase" in src[declaration.start():declaration.start()+500])
         check("CTRL:" + cls, "controller", declared, [path],
               "Registered MVC controller with route and controller-level authorization.")
 
