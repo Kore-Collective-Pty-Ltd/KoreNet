@@ -9,7 +9,7 @@ namespace KoreNet.API.Data
         public KoreNetDbContext(DbContextOptions<KoreNetDbContext> options) : base(options)
         {
         }
-        
+
         public DbSet<EscrowSettlementEntity> EscrowSettlements { get; set; } = null!;
         public DbSet<TransactionErrorLog> TransactionErrorLogs { get; set; } = null!;
         public DbSet<BankConsent> BankConsents { get; set; } = null!;
@@ -20,11 +20,34 @@ namespace KoreNet.API.Data
         public DbSet<BankDeploymentEntity> BankDeployments { get; set; } = null!;
         public DbSet<GlobalDeploymentRunEntity> GlobalDeploymentRuns { get; set; } = null!;
         public DbSet<OpenBankingPayment> OpenBankingPayments { get; set; } = null!;
-        
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            
+
+            // The Azure SQL estate ports PostgreSQL public.<name> tables into the
+            // fabric schema; unqualified entities must resolve there under the
+            // SqlServer provider (dbo would miss them).
+            modelBuilder.HasDefaultSchema("fabric");
+            {
+
+                foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+                foreach (var property in entityType.GetProperties())
+                {
+                    var columnType = property.GetColumnType();
+                    var mapped = columnType switch
+                    {
+                        "jsonb" or "text" or "text[]" => "nvarchar(max)",
+                        "uuid" => "uniqueidentifier",
+                        "timestamptz" or "timestamp with time zone" or "timestamp without time zone" => "datetime2",
+                        "bytea" => "varbinary(max)",
+                        _ => columnType
+                    };
+                    if (!string.Equals(mapped, columnType, System.StringComparison.Ordinal))
+                        property.SetColumnType(mapped);
+                }
+            }
+
             modelBuilder.Entity<EscrowSettlementEntity>(entity =>
             {
                 entity.HasKey(e => e.EscrowId);
@@ -33,7 +56,7 @@ namespace KoreNet.API.Data
                 entity.HasIndex(e => e.InitiatedAt);
                 entity.HasIndex(e => e.FinalStatus);
             });
-            
+
             modelBuilder.Entity<TransactionErrorLog>(entity =>
             {
                 entity.HasKey(e => e.Id);
@@ -103,6 +126,22 @@ namespace KoreNet.API.Data
                 entity.HasIndex(e => e.SettlementStatus);
                 entity.HasIndex(e => e.CreatedAt);
             });
+
+            {
+                // SQL Server rejects cascade/set-null referential actions that
+                // produce cycles or multiple cascade paths. Client* behaviours
+                // preserve the EF-level semantics while the database enforces
+                // plain referential integrity.
+                foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetDeclaredForeignKeys()))
+                {
+                    fk.DeleteBehavior = fk.DeleteBehavior switch
+                    {
+                        DeleteBehavior.Cascade => DeleteBehavior.ClientCascade,
+                        DeleteBehavior.SetNull => DeleteBehavior.ClientSetNull,
+                        _ => fk.DeleteBehavior
+                    };
+                }
+            }
         }
     }
 }
