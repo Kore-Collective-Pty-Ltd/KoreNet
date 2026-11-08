@@ -1,6 +1,7 @@
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Services.Settlement;
 
@@ -18,22 +19,24 @@ public sealed class SettlementRailEligibilityService(FabricDbContext db) : ISett
         CancellationToken ct)
     {
         var corridors = EligibleCorridors(currency, beneficiaryBic);
-        await using var connection = new NpgsqlConnection(
+        await using var connection = KoreDb.CreateResolved(
             db.Database.GetConnectionString()
             ?? throw new InvalidOperationException("Fabric database connection is not configured"));
         await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand("""
-            SELECT EXISTS (
+        var corridorParams = string.Join(", ", corridors.Select((_, i) => $"@corridor{i}"));
+        await using var command = connection.Command(KoreDb.Sql($"""
+            SELECT CASE WHEN EXISTS (
                 SELECT 1
                 FROM canonical_payment_rail_sync_state
                 WHERE (lower(rail_id) = lower(@rail_id) OR lower(rail_name) = lower(@rail_id))
                   AND (status IS NULL OR lower(status) = 'active')
-                  AND lower(corridor) = ANY(@corridors)
-            );
-            """, connection);
-        command.Parameters.AddWithValue("rail_id", railId);
-        command.Parameters.AddWithValue("corridors", corridors);
-        return await command.ExecuteScalarAsync(ct) is true;
+                  AND lower(corridor) IN ({corridorParams})
+            ) THEN 1 ELSE 0 END;
+            """, null, null));
+        command.AddParam("rail_id", railId);
+        for (var i = 0; i < corridors.Length; i++)
+            command.AddParam($"corridor{i}", corridors[i]);
+        return Convert.ToInt32(await command.ExecuteScalarAsync(ct)) == 1;
     }
 
     private static string[] EligibleCorridors(string currency, string? beneficiaryBic)
@@ -70,29 +73,29 @@ public sealed class ForcedSettlementExecutionGuard(FabricDbContext db) : IForced
         string correlationId,
         CancellationToken ct)
     {
-        await using var connection = new NpgsqlConnection(
+        await using var connection = KoreDb.CreateResolved(
             db.Database.GetConnectionString()
             ?? throw new InvalidOperationException("Fabric database connection is not configured"));
         await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand("""
+        await using var command = connection.Command(KoreDb.Sql("""
             UPDATE koreid_control.forced_settlement_attempts
             SET status = 'EXECUTING'
+            OUTPUT INSERTED.attempt_id
             WHERE idempotency_key = @idempotency_key
               AND correlation_id = @correlation_id
-              AND status = 'STARTED'
-            RETURNING attempt_id;
-            """, connection);
-        command.Parameters.AddWithValue("idempotency_key", idempotencyKey);
-        command.Parameters.AddWithValue("correlation_id", correlationId);
+              AND status = 'STARTED';
+            """, null, null));
+        command.AddParam("idempotency_key", idempotencyKey);
+        command.AddParam("correlation_id", correlationId);
         if (await command.ExecuteScalarAsync(ct) is not null)
             return ForcedSettlementClaimStatus.Claimed;
 
-        await using var statusCommand = new NpgsqlCommand("""
+        await using var statusCommand = connection.Command(KoreDb.Sql("""
             SELECT status
             FROM koreid_control.forced_settlement_attempts
             WHERE idempotency_key = @idempotency_key;
-            """, connection);
-        statusCommand.Parameters.AddWithValue("idempotency_key", idempotencyKey);
+            """, null, null));
+        statusCommand.AddParam("idempotency_key", idempotencyKey);
         return await statusCommand.ExecuteScalarAsync(ct) is null
             ? ForcedSettlementClaimStatus.AttemptNotFound
             : ForcedSettlementClaimStatus.AlreadyClaimed;

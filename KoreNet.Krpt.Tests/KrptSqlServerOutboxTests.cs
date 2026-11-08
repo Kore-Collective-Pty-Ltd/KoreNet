@@ -1,14 +1,14 @@
 using KoreNet.API.Messaging;
-using KoreNet.Persistence.Postgres.Abstractions;
-using KoreNet.Persistence.Postgres.Krpt;
+using KoreNet.Persistence.SqlServer.Abstractions;
+using KoreNet.Persistence.SqlServer.Krpt;
 using KoreReconcile.Core.Validation;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace KoreNet.Krpt.Tests;
 
-[Collection(KrptPostgresCollection.Name)]
-public sealed class KrptPostgresOutboxTests(KrptPostgresFixture fixture)
+[Collection(KrptSqlServerCollection.Name)]
+public sealed class KrptSqlServerOutboxTests(KrptSqlServerFixture fixture)
 {
     [Fact]
     public async Task FailedDeliveryIsRetriedAfterAdapterRecreationWithoutDuplicateEnqueue()
@@ -19,7 +19,7 @@ public sealed class KrptPostgresOutboxTests(KrptPostgresFixture fixture)
         await using (var source = fixture.CreateDataSource())
         {
             var failing = new KrptUetrOutboxAuditSink(tenantId,
-                new PostgresKrptAuditOutbox(source, NullLogger<PostgresKrptAuditOutbox>.Instance), new Delivery(true));
+                new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), new Delivery(true));
             await failing.PublishAsync(audit, default);
             await failing.PublishAsync(audit, default);
             await Assert.ThrowsAsync<InvalidOperationException>(() => failing.DeliverNextAsync(3));
@@ -27,7 +27,7 @@ public sealed class KrptPostgresOutboxTests(KrptPostgresFixture fixture)
         await using var reopened = fixture.CreateDataSource();
         var delivery = new Delivery(false);
         var recovered = new KrptUetrOutboxAuditSink(tenantId,
-            new PostgresKrptAuditOutbox(reopened, NullLogger<PostgresKrptAuditOutbox>.Instance), delivery);
+            new SqlServerKrptAuditOutbox(reopened, NullLogger<SqlServerKrptAuditOutbox>.Instance), delivery);
         Assert.True(await recovered.DeliverNextAsync(3));
         Assert.Equal(audit, Assert.Single(delivery.Audits));
         Assert.False(await recovered.DeliverNextAsync(3));
@@ -121,8 +121,8 @@ public sealed class KrptPostgresOutboxTests(KrptPostgresFixture fixture)
             await Assert.ThrowsAsync<InvalidOperationException>(() => outbox.DeliverNextAsync(message.TenantId,
                 (_, _) => throw new IOException("Private transport detail must not be persisted."), 2));
         Assert.False(await outbox.DeliverNextAsync(message.TenantId, (_, _) => Task.CompletedTask, 2));
-        await using var query = source.CreateCommand("SELECT status, retry_count, error_message, failed_at FROM outbox_messages WHERE id = $1");
-        query.Parameters.AddWithValue(id);
+        await using var query = source.CreateCommand("SELECT status, retry_count, error_message, failed_at FROM payments_sa.outbox_messages WHERE id = @id");
+        query.Parameters.Add(new Microsoft.Data.SqlClient.SqlParameter("@id", id));
         await using var reader = await query.ExecuteReaderAsync();
         Assert.True(await reader.ReadAsync());
         Assert.Equal("failed", reader.GetString(0));
@@ -182,12 +182,12 @@ public sealed class KrptPostgresOutboxTests(KrptPostgresFixture fixture)
         await Assert.ThrowsAsync<ArgumentException>(() => outbox.DeliverNextAsync(Guid.Empty, (_, _) => Task.CompletedTask, 3));
     }
 
-    private static PostgresKrptAuditOutbox Outbox(Npgsql.NpgsqlDataSource source) =>
-        new(source, NullLogger<PostgresKrptAuditOutbox>.Instance);
+    private static SqlServerKrptAuditOutbox Outbox(System.Data.Common.DbDataSource source) =>
+        new(source, NullLogger<SqlServerKrptAuditOutbox>.Instance);
 
     private static OutboxMessage Message() => new()
     {
-        TenantId = Guid.NewGuid(), EventType = PostgresKrptAuditOutbox.DeliveryEventType,
+        TenantId = Guid.NewGuid(), EventType = SqlServerKrptAuditOutbox.DeliveryEventType,
         CorrelationId = Guid.NewGuid().ToString(), Topic = "krpt-uetr-audit",
         IdempotencyKey = Guid.NewGuid().ToString(), Payload = "{\"eventType\":\"krpt.uetr.failed\"}",
     };
