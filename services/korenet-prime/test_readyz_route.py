@@ -53,7 +53,7 @@ def test_readiness_rejects_each_failed_dependency(monkeypatch, failed):
     mem, registry, publisher = dependencies()
     publisher.servicebus_ready.return_value = failed != "audit"
     check = Mock(return_value=failed != "database")
-    monkeypatch.setattr(db, "check_connection", check)
+    monkeypatch.setattr(db, "readiness", check)
     if failed == "memory":
         mem.backends = lambda: {"agent": "InMemoryBackend", "org": "InMemoryBackend"}
     if failed == "registry":
