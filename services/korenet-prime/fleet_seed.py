@@ -47,11 +47,11 @@ def seed_fleet(registry, command_centre) -> int:
 
     Seeded entries are explicitly NOT 'healthy': a synthetic seed must not
     assert liveness. Live bus/HTTP heartbeats supersede the marker once real
-    signals arrive. Idempotent (registry upserts; heartbeats overwrite).
+    signals arrive. Idempotent (registry upserts; existing heartbeats are kept).
     Returns the number seeded."""
     count = 0
     for agent_id, display_name, tier, capabilities in FLEET_ROSTER:
         registry.register(agent_id, display_name, capabilities, tier)
-        command_centre.record_heartbeat(agent_id, "unknown")
+        command_centre.seed_heartbeat(agent_id)
         count += 1
     return count
