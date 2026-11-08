@@ -62,7 +62,7 @@ def test_mutating_hooks_are_isolated_from_test_checkout():
     test_steps = workflow["jobs"]["test"]["steps"]
     assert not any("pre-commit run" in step.get("run", "") for step in test_steps)
     lint = workflow["jobs"]["format-hooks"]
-    assert lint["runs-on"] == ["self-hosted", "linux", "x64"]
+    assert lint["runs-on"] == "ubuntu-latest"
     assert lint["steps"][0]["uses"] == "actions/checkout@v4"
     assert lint["steps"][0]["with"]["fetch-depth"] == 0
     hook = next(
@@ -76,3 +76,4 @@ def test_mutating_hooks_are_isolated_from_test_checkout():
     ):
         step = next(step for step in test_steps if step.get("name") == name)
         assert expected in step["run"]
+
