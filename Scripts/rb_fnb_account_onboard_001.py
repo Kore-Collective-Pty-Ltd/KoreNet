@@ -60,6 +60,21 @@ VAULT_TYPE = 2
 MULTISIG_THRESHOLD = 3
 CUSTODIAN = "KoreNet Custody"
 COMPLIANCE_LEVEL = "PENDING_VERIFICATION"
+TABLE_WRITE_LOCK = "(TABLOCK, UPDLOCK, HOLDLOCK)"
+ACCOUNT_SEPARATORS = (" ", "-", ".", "/", "\t")
+
+
+def _account_digits_sql(column: str) -> str:
+    """Strip common account-number separators in T-SQL so formatted stored
+    values match the digits-only number produced by validate()."""
+    expression = f"COALESCE({column}, '')"
+    for separator in ACCOUNT_SEPARATORS:
+        expression = f"REPLACE({expression}, '{separator}', '')"
+    return expression
+
+
+PAIRING_ACCOUNT_DIGITS = _account_digits_sql('"AccountNumber"')
+LINK_ACCOUNT_DIGITS = _account_digits_sql("account_number")
 
 
 def fail(message: str) -> None:
@@ -304,13 +319,18 @@ def main() -> None:
             if _lk is None or int(_lk[0]) < 0:
                 fail("could not acquire onboarding applock")
 
-            cursor.execute('SELECT 1 FROM dbo."Vaults" WHERE "Id" = ?', (vault_id,))
+            # Table-level update locks held to commit block concurrent writers that
+            # do not take the applock, as the previous table lock did.
+            cursor.execute(
+                f'SELECT 1 FROM dbo."Vaults" WITH {TABLE_WRITE_LOCK} WHERE "Id" = ?',
+                (vault_id,),
+            )
             if cursor.fetchone():
                 fail("vault already exists; this runbook only creates new vaults")
 
             cursor.execute(
-                'SELECT "Id" FROM dbo."BankAccountPairings" '
-                'WHERE "AccountNumber" = ?',
+                f'SELECT "Id" FROM dbo."BankAccountPairings" WITH {TABLE_WRITE_LOCK} '
+                f"WHERE {PAIRING_ACCOUNT_DIGITS} = ?",
                 (account_number,),
             )
             if cursor.fetchone():
@@ -319,7 +339,8 @@ def main() -> None:
                 )
 
             cursor.execute(
-                "SELECT id FROM dbo.linked_bank_accounts " "WHERE account_number = ?",
+                f"SELECT id FROM dbo.linked_bank_accounts WITH {TABLE_WRITE_LOCK} "
+                f"WHERE {LINK_ACCOUNT_DIGITS} = ?",
                 (account_number,),
             )
             if cursor.fetchone():
