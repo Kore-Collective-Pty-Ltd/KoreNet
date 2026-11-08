@@ -313,7 +313,9 @@ class MigrationOrchestrator:
         start = time.time()
         conn = None
         try:
-            conn = connect(conn_string)
+            # A string without a database would otherwise open the connector
+            # default (KoreNetProd) instead of the database the guard checked.
+            conn = connect(conn_string, database=expected_physical_database(target))
             conn.autocommit = False
             cur = conn.cursor()
             try:
