@@ -10,6 +10,11 @@ serviceAccount:
   create: false
   annotations: {}
   name: korenet-deploy
+workloadIdentity:
+  enabled: true
+  # Must equal the azure.workload.identity/client-id annotated on the
+  # korenet-deploy ServiceAccount (same identity as korenet-api).
+  clientId: f0970959-e173-4e07-b8df-b48e2bf21460  # gitleaks:allow (public client ID, not a secret)
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
