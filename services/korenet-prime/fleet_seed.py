@@ -21,7 +21,12 @@ from typing import List, Tuple
 FLEET_ROSTER: List[Tuple[str, str, int, List[str]]] = [
     ("sovereign-cloud", "Sovereign Cloud", 2, ["apex", "engineering", "ops", "azure"]),
     ("copilot-prime", "KoreNet Prime", 2, ["apex", "engineering", "testing"]),
-    ("benjii-prime", "Benjii Prime", 2, ["orchestration", "koreid", "quest", "quantum"]),
+    (
+        "benjii-prime",
+        "Benjii Prime",
+        2,
+        ["orchestration", "koreid", "quest", "quantum"],
+    ),
     ("the-commander", "The Commander", 2, ["tactical", "orchestration"]),
     ("admiral-togo", "Admiral Togo", 2, ["routing", "multi-rail-settlement"]),
     ("sentinel", "Sentinel", 1, ["security", "threat-detection", "blockchain"]),
@@ -29,7 +34,12 @@ FLEET_ROSTER: List[Tuple[str, str, int, List[str]]] = [
     ("mass", "MASS", 1, ["surveillance", "analytics-correlation"]),
     ("inspector-gadget", "Inspector Gadget", 1, ["audit", "compliance", "evidence"]),
     ("the-scribe", "The Scribe", 1, ["audit-trail", "evidence-packs"]),
-    ("korenet-fleet-intel", "KoreNet Fleet Intel", 1, ["sitrep", "settlement-observability"]),
+    (
+        "korenet-fleet-intel",
+        "KoreNet Fleet Intel",
+        1,
+        ["sitrep", "settlement-observability"],
+    ),
     ("the-oracle", "The Oracle", 1, ["predictive-analytics", "risk-forecasting"]),
     ("the-dominatrix", "The Dominatrix", 1, ["compliance", "pci-dss", "gdpr"]),
     ("lex", "Lex", 1, ["legal", "forensics"]),
@@ -47,11 +57,11 @@ def seed_fleet(registry, command_centre) -> int:
 
     Seeded entries are explicitly NOT 'healthy': a synthetic seed must not
     assert liveness. Live bus/HTTP heartbeats supersede the marker once real
-    signals arrive. Idempotent (registry upserts; heartbeats overwrite).
+    signals arrive. Idempotent (registry upserts; existing heartbeats are kept).
     Returns the number seeded."""
     count = 0
     for agent_id, display_name, tier, capabilities in FLEET_ROSTER:
         registry.register(agent_id, display_name, capabilities, tier)
-        command_centre.record_heartbeat(agent_id, "unknown")
+        command_centre.seed_heartbeat(agent_id)
         count += 1
     return count
