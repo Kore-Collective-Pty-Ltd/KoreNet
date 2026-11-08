@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 
 # Known handlers that resolve in the repo but are not copied into the image, so the
 # runbook is registered and unrunnable. Verified against the running image.
@@ -79,6 +80,14 @@ def main() -> int:
 
     handlers = sorted(referenced_handlers(INDEX.read_text(encoding="utf-8", errors="replace")))
     sources = copied_sources(DOCKERFILE.read_text(encoding="utf-8", errors="replace"))
+    if PAYLOAD_MANIFEST.exists():
+        for line in PAYLOAD_MANIFEST.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            dst = line.split("|")[-1].strip().replace("\\", "/")
+            if dst:
+                sources.append(dst)
 
     missing_repo = [h for h in handlers if not (ROOT / h).exists()]
     not_in_image = {h for h in handlers if (ROOT / h).exists() and not covered_by_image(h, sources)}
