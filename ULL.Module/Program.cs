@@ -157,9 +157,12 @@ app.MapPost("/api/v1/ledger/sync", async (
     using var doc = await JsonDocument.ParseAsync(context.Request.Body);
     var root = doc.RootElement;
     var ledgerId = root.TryGetProperty("ledgerId", out var lid) ? lid.GetString() : "LEDGER-SETTLEMENTS";
-    var correlationId = root.TryGetProperty("correlationId", out var cid)
+    var bodyCorrelationId = root.TryGetProperty("correlationId", out var cid) && cid.ValueKind == JsonValueKind.String
         ? cid.GetString()
-        : context.Request.Headers["x-correlation-id"].FirstOrDefault();
+        : null;
+    var correlationId = string.IsNullOrWhiteSpace(bodyCorrelationId)
+        ? context.Request.Headers["x-correlation-id"].FirstOrDefault()
+        : bodyCorrelationId;
     if (string.IsNullOrWhiteSpace(correlationId))
     {
         return Results.BadRequest(new { error = "CORRELATION_ID_REQUIRED" });
