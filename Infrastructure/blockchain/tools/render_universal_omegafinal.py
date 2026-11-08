@@ -560,6 +560,9 @@ def main() -> int:
         report["tieredFleet"] = tiered_report
         if tiered_report["status"] == "BLOCKED":
             report["status"] = "BLOCKED"
+        (args.output_dir.resolve() / "render-report.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
     print(json.dumps(report, indent=2))
     return 2 if report["status"] == "BLOCKED" else 0
 
