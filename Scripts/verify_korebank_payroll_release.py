@@ -188,6 +188,13 @@ def _validate_source_binding(path: Path, reference: str) -> None:
 
 
 EXECUTOR_PAYLOAD_MANIFEST = "Tools/runbook-executor/runtime-payload-manifest.txt"
+EXECUTOR_PAYLOAD_STAGER = "Scripts/deploy/stage_runbook_executor_context.py"
+EXECUTOR_PAYLOAD_ASSEMBLY_MARKERS = (
+    "COPY payload-context/ /context/",
+    f"COPY {EXECUTOR_PAYLOAD_MANIFEST} /payload-manifest.txt",
+    "done < /payload-manifest.txt",
+    "COPY --from=payload-assembler /payload/ ./",
+)
 
 
 def _executor_packaged_payload(repo_root: Path, dockerfile: str) -> set[str]:
@@ -197,9 +204,12 @@ def _executor_packaged_payload(repo_root: Path, dockerfile: str) -> set[str]:
     layer; an entry only counts when it lands at the same repo-relative path
     and the assembled payload is copied into the runtime image.
     """
-    if (
-        f"COPY {EXECUTOR_PAYLOAD_MANIFEST}" not in dockerfile
-        or "COPY --from=payload-assembler /payload/ ./" not in dockerfile
+    if not all(marker in dockerfile for marker in EXECUTOR_PAYLOAD_ASSEMBLY_MARKERS):
+        return set()
+    stager = repo_root / EXECUTOR_PAYLOAD_STAGER
+    if not stager.is_file() or not all(
+        marker in stager.read_text(encoding="utf-8")
+        for marker in ("def stage_payload_context", EXECUTOR_PAYLOAD_MANIFEST)
     ):
         return set()
     manifest = repo_root / EXECUTOR_PAYLOAD_MANIFEST
