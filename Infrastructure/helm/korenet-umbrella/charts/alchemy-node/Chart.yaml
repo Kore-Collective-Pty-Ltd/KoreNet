@@ -1,0 +1,7 @@
+apiVersion: v2
+name: alchemy-node
+description: Alchemy Node - fail-closed Ethereum JSON-RPC provider gateway
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: blockchain

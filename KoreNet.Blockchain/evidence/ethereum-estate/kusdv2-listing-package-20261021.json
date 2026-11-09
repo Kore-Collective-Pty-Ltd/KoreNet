@@ -1,0 +1,106 @@
+{
+  "packageId": "KUSDV2-LISTING-20261021-001",
+  "generatedAt": "2026-10-22T04:02:38Z",
+  "status": "PREPARED_NOT_SUBMITTED",
+  "token": {
+    "name": "KoreStable V2",
+    "symbol": "KUSDv2",
+    "decimals": 6,
+    "type": "ERC-20",
+    "contractAddress": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+    "chain": "Ethereum",
+    "chainId": 1,
+    "sourceVerified": {
+      "sourcify": "match",
+      "sourcifyUrl": "https://repo.sourcify.dev/1/0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+      "etherscan": "VERIFIED - https://etherscan.io/address/0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1#code (42/42 estate contracts verified 2026-10-22; evidence in etherscan-verification.json)"
+    }
+  },
+  "project": {
+    "name": "KoreNet",
+    "entity": "Kore Collective (Pty) Ltd",
+    "website": "https://korenet.cloud",
+    "explorer": "https://explorer.korenet.cloud",
+    "github": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet",
+    "license": "SARB/PA/BL/2026/043394F77434",
+    "oneLiner": "KUSDv2 is the M1 settlement stablecoin of the KoreNet sovereign payment and settlement network.",
+    "description": "KUSDv2 (KoreStable V2) is the M1-circulating settlement token of the KoreNet platform: a 6-layer payment processing and settlement system with escrow smart-contract integration, issued under South African Reserve Bank license SARB/PA/BL/2026/043394F77434. KUSDv2 is issued against M0 sovereign reserves through the KoreNet MonetaryLayerV2 contract; genesis monetary structure fixes M0 at 27Q base units and M1 issuance at 5Q, of which 2Q is timelocked under an on-chain KoreTimelock controller. The token is a 6-decimal ERC-20 with AccessControl-gated issuance and a burn-to-M0 retirement cycle, deployed on Ethereum mainnet and mirrored on KoreChain (chainId 7777)."
+  },
+  "links": {
+    "website": "https://korenet.cloud",
+    "blockExplorer": "https://etherscan.io/token/0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+    "nativeExplorer": "https://explorer.korenet.cloud",
+    "github": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet",
+    "whitepaper": "https://whitepapers.korenet.cloud/Module_Whitepapers/15_Monetary_Layer_Final_Whitepaper.pdf",
+    "whitepapersIndex": "https://whitepapers.korenet.cloud/",
+    "twitter": "",
+    "telegram": "",
+    "discord": "",
+    "contactEmail": ""
+  },
+  "logo": {
+    "asset": ".acr/acq-ctx/assets/branding/derivatives/korenation-royal-crest-256.png",
+    "hostedUrl": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-256.png",
+    "hostedUrl512": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-512.png",
+    "hostedUrl128": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-128.png",
+    "hostedUrl64": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-64.png",
+    "spec": {
+      "coingecko": "200x200 or 250x250 PNG",
+      "coinmarketcap": "200x200 PNG",
+      "etherscan": "28x28 to 128x128 PNG/JPG/GIF"
+    }
+  },
+  "supply": {
+    "totalSupply": "5000001070250.007 (queryable; ~5.00000107Q base units)",
+    "circulatingNote": "M1 circulating per MonetaryLayerV2 ledger: 5,000,001,070,250,000,000,000 base units; 2Q of issuance is timelocked at 0x618beba1bC37Aa5e05e2bc04Ba10f8FfaAaBE17f (mainnet KoreTimelock).",
+    "maxSupply": "M0 cap 27,000,000,000,000,000,000,000 base units (27Q), enforced by MonetaryLayerV2"
+  },
+  "markets": {
+    "korechain": {
+      "dex": "PrivateKoreLiquidityPair",
+      "pair": "0xB05088a35f8e9620c204ee51ff2FF4A0b26A6Ea2",
+      "reserves": "50,250,000 KUSDv2 / 50,250,000 KSOVv2",
+      "note": "Internal KoreChain pair; not visible to Ethereum aggregators"
+    },
+    "ethereum": {
+      "dex": "Uniswap V3 (KUSDv2/USDT 0.05%)",
+      "pool": "0x4219457e99118B632D3aF5Eb6e45cEA77dF379b9",
+      "position": "NFT #1387303 - one-sided 50,000,000 KUSDv2 offer above spot; in-range liquidity() = 0",
+      "caveat": "Aggregators will display $0 TVL / no depth until counterparty USDT volume enters the pool. Do NOT quote this as active liquidity."
+    }
+  },
+  "submissions": {
+    "coingecko": {
+      "form": "https://www.coingecko.com/en/coins/new",
+      "requires": [
+        "project account",
+        "hosted logo URL",
+        "whitepaper URL",
+        "official socials",
+        "active public market (see markets.ethereum caveat)"
+      ],
+      "readiness": "BLOCKED on hosted logo + socials + tradeable market"
+    },
+    "coinmarketcap": {
+      "form": "https://coinmarketcap.com/request/",
+      "requires": [
+        "CMC account",
+        "hosted logo URL",
+        "project description",
+        "social links",
+        "public market data"
+      ],
+      "readiness": "BLOCKED on hosted logo + socials + tradeable market"
+    },
+    "etherscanTokenUpdate": {
+      "path": "Etherscan account -> Token Update (requires verified contract on Etherscan + account login)",
+      "requires": [
+        "Etherscan account",
+        "contract verified on Etherscan",
+        "hosted logo URL",
+        "project description + links"
+      ],
+      "readiness": "BLOCKED on Etherscan account/key + hosted logo"
+    }
+  }
+}

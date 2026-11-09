@@ -65,7 +65,7 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { controller = "GbccAuthorityController", uptime_seconds = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this);
     /// <summary>
     /// Get Bank Sla.
     /// </summary>

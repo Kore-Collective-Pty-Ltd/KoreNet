@@ -114,6 +114,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.100'
@@ -127,6 +132,11 @@ jobs:
         working-directory: Tools/runbook-executor
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v4
         with:
@@ -180,6 +190,8 @@ jobs:
         run: npx tsc --noEmit -p tsconfig.json
 
       - name: Test
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: npm test
 
       - name: Test Investec runbook

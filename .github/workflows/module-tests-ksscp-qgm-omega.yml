@@ -1,0 +1,49 @@
+name: Module Tests — KSSCP / QGM / Omega StateMachine
+
+# Exercises the three per-csproj test projects that are intentionally not in a
+# solution: KoreNet.Ksscp.Tests, KoreNet.Qgm.Tests and
+# Omega.MasterStateMachine.Tests. Follows the same convention as
+# sentinel-module-tests.yml / fail-closed-tests.yml - this workflow is what
+# makes these projects reachable (and therefore what
+# validate_test_projects.py counts as coverage).
+
+on:
+  pull_request:
+    paths:
+      - 'src/KoreNet.Ksscp/**'
+      - 'src/KoreNet.Ksscp.Tests/**'
+      - 'src/KoreNet.Qgm/**'
+      - 'src/KoreNet.Qgm.Tests/**'
+      - 'tests/Omega.MasterStateMachine.Tests/**'
+      # Omega.MasterStateMachine.Tests links its test file out of
+      # Common.Fabric.Tests and references Common.Fabric.
+      - 'Common.Fabric/**'
+      - 'Common.Fabric.Tests/SettlementTruth/**'
+      - '.github/workflows/module-tests-ksscp-qgm-omega.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  module-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - src/KoreNet.Ksscp.Tests/KoreNet.Ksscp.Tests.csproj
+          - src/KoreNet.Qgm.Tests/KoreNet.Qgm.Tests.csproj
+          - tests/Omega.MasterStateMachine.Tests/Omega.MasterStateMachine.Tests.csproj
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: dotnet test ${{ matrix.project }}
+        run: dotnet test "${{ matrix.project }}" -c Release

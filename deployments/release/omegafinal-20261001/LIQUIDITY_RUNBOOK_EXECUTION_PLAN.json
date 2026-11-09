@@ -1,0 +1,48 @@
+{
+ "generatedAt": "2026-10-01",
+ "verdict": "READY_AWAITING_AUTHORISED_EXTERNAL_EXECUTION",
+ "runbooks": [
+  {
+   "runbookId": "RB-FNB-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603",
+   "bank": "FNB",
+   "rail": "H2H",
+   "amount": 6060000000.0,
+   "currency": "ZAR",
+   "transfers": 15,
+   "valueDate": "2026-06-03 (STALE - ~4mo past)",
+   "registryState": "REGISTERED_NO_EXECUTOR",
+   "specEvidence": "deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/",
+   "executionBlocking": [
+    "no executor dispatcher bound in runbook-executor",
+    "value date stale",
+    "no approval envelope in scope",
+    "full beneficiary account numbers held outside repo (hash-locked)",
+    "FNB H2H channel live-submission capability unverified from this session"
+   ]
+  },
+  {
+   "runbookId": "RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603",
+   "bank": "Standard Bank",
+   "rail": "H2H",
+   "amount": 6060000000.0,
+   "currency": "ZAR",
+   "transfers": 15,
+   "valueDate": "2026-06-03 (STALE)",
+   "registryState": "REGISTERED_NO_EXECUTOR",
+   "specEvidence": "deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/",
+   "executionBlocking": [
+    "no executor dispatcher bound",
+    "value date stale",
+    "approval envelope required",
+    "beneficiary account material external",
+    "Standard Bank H2H live-submission unverified"
+   ]
+  }
+ ],
+ "safeStepsPerformed": [
+  "registry interrogation",
+  "plan+registration evidence read",
+  "preflight dependency classification"
+ ],
+ "notPerformed": "No money movement attempted. Runbooks require bound executor + RS256 approval envelope + exact confirmation phrase + PNR preflight; none present."
+}

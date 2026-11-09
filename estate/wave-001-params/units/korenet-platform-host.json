@@ -1,0 +1,14 @@
+{
+  "name": "KoreNet.Platform.Host",
+  "kind": "module",
+  "registerPath": "KoreNet.Platform.Host",
+  "manifestPath": "deploy/k8s/korenet-platform.yaml",
+  "hasK8s": true,
+  "manifestSha256": "424ca6a322d512e6f8df6b18ce0c5cf90ea026de3cfa04c5a2bbc5fba12eb106",
+  "imageRef": [
+    "korenetsacr.azurecr.io/platform/korenet-platform:77.7.7@sha256:8647abfb285bd2134b35e22c0887c73e741cf67f294800ecaa269f550d79c251"
+  ],
+  "imageDigest": "sha256:8647abfb285bd2134b35e22c0887c73e741cf67f294800ecaa269f550d79c251",
+  "verdict": "WAVE-READY",
+  "notes": "Multi-doc ServiceAccount+Deployment+Service+Ingress, Deployment korenet-platform in ns korenet-copilot, image digest-pinned; opt-in sibling SecretProviderClass at deploy/k8s/korenet-platform/secretproviderclass.yaml not hashed (explicitly opt-in)."
+}

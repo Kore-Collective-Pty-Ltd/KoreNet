@@ -77,10 +77,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-workiq-teams.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -145,10 +141,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-workiq-copilot.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -174,7 +166,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-workiq-sharepoint
-          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint:77.7.7@sha256:86d293ebdff2bcfb7631fc9db9eb74ab068749a1b85fbb28c0f105606e72de1b"
+          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint@sha256:604d1d44dde7865502fbab84b5e3797a3294770dce6032b7c4252bfb6587c557"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-common-config } }]
@@ -213,10 +205,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-workiq-sharepoint.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -281,10 +269,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-workiq-onedrive.korenet.cloud], secretName: wildcardcloudcert-fullchain }]

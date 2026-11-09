@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Fail CI if new PostgreSQL references are introduced outside the allowlist.
+
+Enforces the owner directive "no PostgreSQL — migrate all to SQL" (epic #7978).
+Sanctioned exception: Blockscout PG. Frozen evidence and retired archives
+cannot be edited and are allowlisted by path.
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+# Path prefixes where PG references are permitted (frozen evidence, archives,
+# sanctioned exception, and the fail-closed throws that must name the provider
+# to reject it).
+ALLOWED_PREFIXES = (
+    "deployments/sovereign_evidence/",
+    "artifacts/",
+    "docs/retired/",
+    "retired/",
+    "Scripts/retired/",
+    ".tmp-work/",
+    ".acr/",
+    ".acr-uetr-ctx/",
+    ".tmp-ctx/",
+    ".tmp-m365-crm-ctx/",
+    ".tmp-sa-rail/",
+    ".tmp-uo-build/",
+    ".cutover-tmp/",
+    ".stubs/",
+    "korenet-fresh/",
+    "_verify_main/",
+    "KoreNet.Common/Persistence/KoreDb.cs",
+    "src/KoreNet.Ksscp/Persistence/RegistryFactories.cs",
+    "db/azure-sql/",  # migration DDL evidence comments
+    "Scripts/guards/",  # this file + the baseline itself
+    "_publish/",  # build/publish output
+    "config/certification/evidence/",  # certification evidence + SBOMs
+    "deliverables/",  # generated deliverable packs
+    "Receipts/",  # signed receipts/evidence
+    "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
+)
+
+# Files/dirs that legitimately reference the sanctioned Blockscout PG.
+ALLOWED_CONTENT_MARKERS = ("blockscout", "Blockscout", "BLOCKSCOUT")
+
+PATTERNS = [
+    (re.compile(r"Npgsql"), "Npgsql/.NET PG driver"),
+    (re.compile(r"EntityFrameworkCore\.PostgreSQL"), "EF Core PG provider"),
+    (re.compile(r"\bpsycopg2?\b"), "psycopg Python driver"),
+    (re.compile(r"\basyncpg\b"), "asyncpg Python driver"),
+    (re.compile(r'"pg"\s*:'), "pg npm dependency"),
+    (re.compile(r"postgres\.database\.azure\.com"), "Azure PG hostname"),
+    (re.compile(r"\bUseNpgsql\b"), "UseNpgsql call"),
+    (re.compile(r"\bPGHOST\b|\bPGPASSWORD\b|\bPGDATABASE\b"), "PG_* env var"),
+    (re.compile(r"\bPOSTGRES_(HOST|PORT|DB|USER|PASSWORD)\b"), "POSTGRES_ env var"),
+    (re.compile(r"Host=[^;\s]*postgres", re.I), "PG connstring host"),
+    (re.compile(r"port[=: ]+5432\b|Port=5432|:5432"), "port 5432"),
+    (re.compile(r"korenet-postgresql"), "in-cluster PG service"),
+    (re.compile(r"postgres\.internal"), "postgres.internal host"),
+]
+
+
+def allowed(path: str, line: str) -> bool:
+    p = path.replace("\\", "/")
+    if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
+        return True
+    if any(m in line for m in ALLOWED_CONTENT_MARKERS):
+        return True
+    return False
+
+
+def main() -> int:
+    files = subprocess.run(
+        ["git", "ls-files"], capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+    violations = []
+    for f in files:
+        lp = f.lower()
+        if not lp.endswith(
+            (
+                ".cs",
+                ".csproj",
+                ".sln",
+                ".py",
+                ".txt",
+                ".json",
+                ".yaml",
+                ".yml",
+                ".ps1",
+                ".sh",
+                ".ts",
+                ".tsx",
+                ".js",
+                ".sql",
+                ".toml",
+                ".cfg",
+                ".env.example",
+            )
+        ):
+            continue
+        try:
+            for n, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
+                if len(line) > 4000:
+                    continue
+                for pat, desc in PATTERNS:
+                    if pat.search(line) and not allowed(f, line):
+                        violations.append(f"{f}:{n}: [{desc}] {line.strip()[:140]}")
+        except OSError:
+            continue
+    baseline_path = Path("Scripts/guards/pg_baseline.txt")
+    baseline = set()
+    if baseline_path.exists():
+        baseline = {
+            ln.strip()
+            for ln in baseline_path.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.startswith("#")
+        }
+    new_violations = []
+    current = set()
+    for v in violations:
+        key = v.split("] ", 1)[0] + "]"
+        current.add(key)
+        if key not in baseline:
+            new_violations.append(v)
+    resolved = baseline - current
+    if new_violations:
+        print(
+            f"FAIL: {len(new_violations)} NEW PostgreSQL reference(s) outside allowlist:"
+        )
+        print("\n".join(new_violations[:80]))
+        if len(new_violations) > 80:
+            print(f"... and {len(new_violations) - 80} more")
+        print("\nEpic #7978: Azure SQL (KoreNetProd) is the only persistence target.")
+        return 1
+    print(f"PASS: {len(violations)} known PG refs in baseline, 0 new.")
+    if resolved:
+        print(
+            f"NOTE: {len(resolved)} baseline entries resolved — regenerate baseline to shrink it."
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

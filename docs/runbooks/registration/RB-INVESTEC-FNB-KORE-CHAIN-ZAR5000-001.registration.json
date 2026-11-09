@@ -1,0 +1,86 @@
+{
+  "schema": "korenet.runbook.source-registration/v1",
+  "runbookId": "RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001",
+  "title": "Investec Nostro 50023258486 to FNB Kore Chain Pty Ltd ZAR 5,000.00 via SAMOS T+0",
+  "registrationStatus": "SOURCE_REGISTERED_NOT_LIVE_DEPLOYED",
+  "registeredAtUtc": "2026-10-25T14:25:06.9331709Z",
+  "sourceDocument": {
+    "fileName": "rb-investec-fnb-kore-chain-zar5000-001.yaml",
+    "sha256": "fe71661e33f82da750de2ac1daf652c428aade20c0b2fef868251785c7f61003",
+    "sizeBytes": 7804,
+    "lastModifiedUtc": "2026-10-25T21:24:48.5978554Z",
+    "documentCorrelationId": "2d46faac-33fc-40b8-a854-8f293b8f65e3",
+    "sourceLocation": "config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml"
+  },
+  "ownerInstruction": {
+    "instructionUtc": "2026-10-25",
+    "instruction": "pay R5000 to korechain at fnb ... t+0 via samos ... emergency accomodation; send it from investec nostro then into samos; use the nostro key via korenet api with omega777",
+    "derivedFrom": "RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001"
+  },
+  "scope": {
+    "amount": "5000.00",
+    "currency": "ZAR",
+    "sourceVaultId": "OMEGA777-NOSTRO-IVESZAJJ-ZAR",
+    "sourcePairingId": "PAIR-OMG777-INVNOSTRO-58486",
+    "sourceNostroAccount": "50023258486",
+    "sourceBankBic": "IVESZAJJ",
+    "beneficiaryId": "BEN-FNB-63193784006",
+    "beneficiaryName": "Kore Chain (Pty) Ltd",
+    "beneficiaryAccount": "63193784006",
+    "beneficiaryBic": "FIRNZAJJ",
+    "beneficiaryBank": "First National Bank",
+    "rail": "SAMOS_RTGS",
+    "requestedValueDate": "T0",
+    "reference": "EMERGENCY ACCOMMODATION",
+    "purposeCode": "INTC"
+  },
+  "implementation": {
+    "spec": "config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml",
+    "executionPath": "python-script-sealed-register-disbursement",
+    "scriptPath": "Scripts/rb_investec_fnb_kore_chain_zar5000_001.py",
+    "executorRegistry": "Tools/runbook-executor/src/index.ts",
+    "dispatchSurface": {
+      "surface": "korenet-api-nostro-transfer",
+      "endpoint": "/api/transfer/nostro-transfer",
+      "apiBase": "https://api.korenet.cloud",
+      "signatureScheme": "LICK-HMAC-SHA256",
+      "keyRef": "keyvault:KORE_LICK_HMAC_KEY",
+      "requiredScopes": [
+        "nostro:execute",
+        "nostro:approve"
+      ],
+      "idempotencyHeader": "X-Idempotency-Key"
+    },
+    "evidenceChannel": "/api/v1/investec/iso20022/inbound/pacs002",
+    "handlerRegisteredInExecutor": true,
+    "conventionTest": "Tools/runbook-executor/src/investecNostroDisbursementRegistration.test.ts",
+    "verificationOnly": false,
+    "implementationRequestedByOwner": true
+  },
+  "governanceBoundary": {
+    "movesMoney": true,
+    "submitsBankInstructions": true,
+    "mutatesBalances": true,
+    "humanAuthorityPreserved": true,
+    "approvalModel": "SIGNED_ENVELOPE",
+    "trustedAuthorityRequired": true,
+    "dualApprovalRequired": true,
+    "nonceReplayProtectionRequired": true,
+    "confirmationPhraseStillRequired": true,
+    "confirmationPhraseReceived": "2026-10-25 (owner, in-session)",
+    "pnrPreflightStillRequired": true,
+    "killSwitchClearRequired": true,
+    "auditEventRequired": true,
+    "approvalEnvelopeStillRequired": true,
+    "agentMayNotSign": true,
+    "eligibleOnlyAfterArming": true
+  },
+  "quorumRequest": "docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001.json",
+  "parametersSha256": "f4af15fb818610ed8fe5d5f7fb92448f68382fb6e23b04551e853fa1651bc414",
+  "correlationId": "2d46faac-33fc-40b8-a854-8f293b8f65e3",
+  "liveDeploymentVerified": false,
+  "liveRegistryQueryVerified": false,
+  "immutableAuditEventVerified": false,
+  "deploymentNote": "Source registration + executor registry entry + handler implementation are committed in-repo. Live deployment goes through the gated image build and rollout pipeline for the runbook-executor service; deployment of the tooling does not itself authorize or dispatch any payment.",
+  "nextGovernedStep": "Two distinct trusted authorities sign RS256 approval envelopes bound to runbookId + correlationId + parametersSha256 (see quorum request); roll out the runbook-executor image and confirm the runbook appears in runbooks_listRegistered armed; confirm PNR preflight (state == Armed, killSwitchArmed == false); then runbooks_execute with confirmation phrase CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001. Credit is recognised only on FIRNZAJJ pacs.002/MT910 evidence."
+}

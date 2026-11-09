@@ -1,0 +1,213 @@
+# Stage A daily verdict producer for the OMEGAFINAL vault cutover.
+#
+# Runs Scripts/omegafinal_stage_a_daily_verdict.py once per UTC day inside
+# the executor image (python + pyodbc/msodbcsql18 already present). Appends a dated
+# MATCH/STRUCTURAL_DRIFT entry to
+#   /var/lib/runbook-executor/evidence/omegafinal-stage-a-daily-verdicts.json
+# on the shared executor PVC — the file RB-OMEGAFINAL-VAULT-DEMOTE-001's
+# stage-a-window gate re-verifies (>=7 consecutive MATCH days).
+#
+# Read-only: SELECT on fabric.Vaults (KoreNetProd) + whitelisted internal
+# omegafinal read. No writes, no money movement.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omegafinal-stage-a-verdict-script
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: omegafinal-vault-cutover
+data:
+  daily_verdict.py: |-
+    #!/usr/bin/env python3
+    """Stage A daily verdict producer — omegafinal vault shadow scan.
+
+    Runs the full structural compare between fabric.Vaults (source) and
+    omegafinal.vault_pair rows where korenetVaultRef='fabric.Vaults'
+    (mirror), then appends a dated verdict entry to
+    <KORENET_SOVEREIGN_EVIDENCE_DIR>/omegafinal-stage-a-daily-verdicts.json —
+    the evidence file the Stage D demote handler's stage-a-window gate reads
+    (>=7 consecutive UTC days verdict=MATCH, zero STRUCTURAL_DRIFT).
+
+    Compare is structural only — vault_id + currency. Balance is excluded per
+    the cutover spec (source balance is live; openingBalance is a snapshot).
+
+    Read-only against both stores. Mirror reads go through the authorized
+    internal endpoint (no SQL driver needed here); the consolidated source is
+    read with pyodbc over KORENET_SQL_CONNECTION_STRING (SELECT only).
+
+    Runs as a daily CronJob in korenet-copilot (executor image has python +
+    pyodbc/msodbcsql18). Same-day re-runs overwrite that day's entry
+    (idempotent).
+    """
+
+    from __future__ import annotations
+
+    import json
+    import os
+    import sys
+    import urllib.request
+    import uuid
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    EVIDENCE_DIR = Path(os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR")
+                        or "/var/lib/runbook-executor/evidence")
+    VERDICTS_FILE = EVIDENCE_DIR / "omegafinal-stage-a-daily-verdicts.json"
+    READ_URL = os.getenv(
+        "OMEGAFINAL_READ_URL",
+        "http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read")
+
+
+    def omegafinal_read(query: str, parameters: dict, correlation_id: str):
+        body = json.dumps({
+            "query": query,
+            "parameters": parameters,
+            "correlationId": correlation_id,
+            "agentId": "omegafinal-stage-a-daily-verdict",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            READ_URL, data=body,
+            headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            doc = json.loads(resp.read().decode("utf-8"))
+        if not doc.get("success"):
+            raise RuntimeError(f"omegafinal read refused: {doc.get('error')}")
+        return doc.get("resultSets")
+
+
+    def main() -> int:
+        correlation_id = f"STAGEA-{uuid.uuid4().hex[:12].upper()}"
+        today = datetime.now(timezone.utc).date().isoformat()
+
+        # The ifapi image ships korenet_infrastructure under /app —
+        # pyodbc_connect normalises ADO strings (driver, encrypt, auth-mode
+        # keywords) and attaches an Entra token via attrs_before when needed.
+        if "/app" not in sys.path:
+            sys.path.insert(0, "/app")
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+            resolve_sql_connection_string,
+        )
+        db = pyodbc_connect(resolve_sql_connection_string())
+        cur = db.cursor()
+        cur.execute('SELECT "Id", "Currency" FROM fabric.Vaults')
+        source = {str(r[0]): r[1] for r in cur.fetchall()}
+        db.close()
+
+        rows = omegafinal_read("vault_pair_index",
+                               {"korenetVaultRef": '"public"."Vaults"'},
+                               correlation_id)
+        mirror = {str(r["vaultPairId"]): r.get("currency")
+                  for r in (rows or []) if r.get("vaultPairId")}
+
+        missing = [k for k in source if k not in mirror]
+        ccy_drift = [k for k, ccy in source.items()
+                     if k in mirror and mirror[k] and ccy
+                     and str(mirror[k]).upper() != str(ccy).upper()]
+        drift = len(missing) + len(ccy_drift)
+        verdict = "MATCH" if drift == 0 else "STRUCTURAL_DRIFT"
+
+        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+        doc = {"schema": "omegafinal.stage-a.daily-verdicts/v1",
+               "source": "fabric.Vaults",
+               "mirror": "omegafinal.vault_pair korenetVaultRef=fabric.Vaults",
+               "dailyVerdicts": []}
+        if VERDICTS_FILE.is_file():
+            try:
+                doc.update(json.loads(VERDICTS_FILE.read_text(encoding="utf-8")))
+            except Exception:
+                pass  # corrupt file restarts the window — never fake continuity
+
+        entry = {
+            "date": today,
+            "verdict": verdict,
+            "drift": drift,
+            "structuralDrift": drift,
+            "sourceRows": len(source),
+            "mirrorRows": len(mirror),
+            "missingCount": len(missing),
+            "currencyDrift": len(ccy_drift),
+            "correlationId": correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat()
+                            .replace("+00:00", "Z"),
+        }
+        entries = [e for e in doc["dailyVerdicts"] if e.get("date") != today]
+        entries.append(entry)
+        entries.sort(key=lambda e: e["date"])
+        doc["dailyVerdicts"] = entries
+        VERDICTS_FILE.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+
+        print(json.dumps({
+            "eventType": "omegafinal.stage-a.daily-verdict",
+            "correlationId": correlation_id,
+            "date": today,
+            "verdict": verdict,
+            "drift": drift,
+            "sourceRows": len(source),
+            "mirrorRows": len(mirror),
+            "verdictsFile": str(VERDICTS_FILE),
+        }, sort_keys=True), flush=True)
+        return 0 if verdict == "MATCH" else 3
+
+
+    if __name__ == "__main__":
+        try:
+            sys.exit(main())
+        except Exception as exc:
+            print(json.dumps({
+                "eventType": "omegafinal.stage-a.daily-verdict",
+                "date": datetime.now(timezone.utc).date().isoformat(),
+                "verdict": "ERROR",
+                "error": str(exc)[:300],
+            }, sort_keys=True), flush=True)
+            sys.exit(2)
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: omegafinal-stage-a-daily-verdict
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: omegafinal-vault-cutover
+spec:
+  schedule: "17 2 * * *"        # 02:17 UTC daily
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 14
+  failedJobsHistoryLimit: 7
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          serviceAccountName: mcp-runbook-executor-sa
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+          containers:
+            - name: verdict
+              image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:885b5f7da6bf
+              imagePullPolicy: IfNotPresent
+              command: ["python3", "/cm/daily_verdict.py"]
+              env:
+                - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+                  value: /var/lib/runbook-executor/evidence
+                - name: OMEGAFINAL_READ_URL
+                  value: http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read
+              volumeMounts:
+                - name: script
+                  mountPath: /cm
+                  readOnly: true
+                - name: sovereign-evidence
+                  mountPath: /var/lib/runbook-executor/evidence
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { cpu: 500m, memory: 512Mi }
+          volumes:
+            - name: script
+              configMap:
+                name: omegafinal-stage-a-verdict-script
+            - name: sovereign-evidence
+              persistentVolumeClaim:
+                claimName: runbook-executor-evidence

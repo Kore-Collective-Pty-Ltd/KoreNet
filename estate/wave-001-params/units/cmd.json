@@ -1,0 +1,12 @@
+{
+  "name": "cmd",
+  "kind": "module",
+  "registerPath": "cmd",
+  "manifestPath": "manifests/modules/koredoctor-module",
+  "hasK8s": true,
+  "manifestSha256": "f22e28ac2c43e6397d10a3bfebd21cc0469b9e01cf6a77a7e6a85cca36802e35",
+  "imageRef": ["korenetsacr.azurecr.io/korenet/koredoctor-service:7.7.7"],
+  "imageDigest": "sha256:7d5997f2c5d63e80dc6ba11c536c38aeb69c349c0516743e4f5a51a92a2c6be6",
+  "verdict": "WAVE-READY",
+  "notes": "cmd/ contains only the koredoctor Go binary (cmd/koredoctor); deployment+service+ingress under manifests/modules/koredoctor-module name Deployment 'koredoctor'. Manifest repo path korenet/koredoctor-service is not in ACR but identical tag 7.7.7 resolves under repo 'koredoctor' (digest recorded)."
+}

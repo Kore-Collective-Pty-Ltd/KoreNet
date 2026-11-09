@@ -1,0 +1,90 @@
+{
+  "schema": "korenet.pcf-sql-cutover-preflight/v1",
+  "correlationId": "b964387a-ebc1-4efe-bef7-e53cc46fd54b",
+  "date": "2026-10-22",
+  "status": "OWNER_INPUTS_RECEIVED_PUBLICATION_CANDIDATE_VERIFIED_LIVE_CUTOVER_PENDING",
+  "publicationReceipt": "Receipts/health/20261022-pcf-handler-publication-5cc191d8.json",
+  "resolvedTenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "requestedOutcome": "Deploy PCF and activate durable Azure SQL operational state",
+  "productionModified": false,
+  "financialStateModified": false,
+  "liveDeployment": {
+    "context": "akskoreneet",
+    "namespace": "default",
+    "name": "payment-confirmation-fabric",
+    "generation": 38,
+    "observedGeneration": 38,
+    "desired": 2,
+    "updated": 2,
+    "ready": 2,
+    "image": "korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:e39344d1ab4ac64cf2fa2e8ad87afad98f2dbec856784f39798eb8ae3926b82d",
+    "serviceAccount": "pcf-sa",
+    "stateEnvironmentBindingsObserved": false,
+    "dedicatedStateWriterSecretKeyObserved": false,
+    "ledgerWriterRepurposed": false
+  },
+  "candidate": {
+    "image": "korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:4c219d667d9c13d93cf94ba63662f79135157097e826b5f94ed45d3af3e81876",
+    "runtimeStateRequirement": "Dedicated operational SQL writer and explicit operational tenant; startup fails closed without either",
+    "blindImageReplacementAllowed": false,
+    "deployed": false
+  },
+  "sqlTarget": {
+    "server": "korenet-sql-san-prod.database.windows.net",
+    "database": "KoreNetProd",
+    "metadataReadOnly": true,
+    "metadataVisibility": "FULL",
+    "schemaPresent": false,
+    "observedStateTables": [],
+    "requiredStateTables": ["pcf.StateRecords", "pcf.StateHistory"],
+    "migration": "services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql",
+    "migrationSha256": "b70798e3c0464674f1534d68284fc8dd06e402020145fefa447a77094b77ca09",
+    "migrationApplied": false
+  },
+  "runbookCatalog": {
+    "registeredEntries": 316,
+    "registeredPcfMatches": 0,
+    "knownGlobalPipelineHandlerPositiveControl": true,
+    "schemaPreparationRunbook": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+    "schemaPreparationStatus": "PROPOSED_NOT_REGISTERED",
+    "registrationApprovalReceived": true,
+    "executionAttempted": false,
+    "catalogSource": "C:/Users/BryanMaiden/AppData/Roaming/Code - Insiders/User/workspaceStorage/11f4539fa511b06ae57434c0346efe17/GitHub.copilot-chat/chat-session-resources/33f43852-586a-448d-ba93-4b9765b3ebdc/call_xjRkCLZuuyBjfhOlCuhjyCZr__vscode-1792607481812/content.json"
+  },
+  "requiredOperatorInputs": [
+    {
+      "name": "PCF operational tenant identifier",
+      "status": "OWNER_SUPPLIED_CURRENT_ORGANIZATION_CANONICAL_ID_VERIFIED",
+      "mustNotInferFrom": "Azure, Entra, Graph or infrastructure tenant identifiers"
+    },
+    {
+      "name": "Approved dedicated operational SQL writer identity/reference",
+      "status": "NAMED_ENTRA_USER_RESOLVED_NONINTERACTIVE_RUNTIME_WRITER_NOT_ESTABLISHED",
+      "credentialsRequested": false,
+      "ledgerCredentialReuseAllowed": false
+    },
+    {
+      "name": "Explicit approval to publish/register the proposed fixed-target PCF schema handler",
+      "status": "EXPLICIT_OWNER_APPROVAL_RECEIVED",
+      "ownerAbsenceTreatedAsApproval": false
+    }
+  ],
+  "cutoverSequence": [
+    "Publish the reviewed fixed-target schema handler and activate only its approved registration",
+    "Prepare a schemaSha256-bound request; obtain exact confirmation, fresh signed approval and passing PNR before execution",
+    "Verify database identity, exact schema, tenant/version/operation uniqueness and required writer permissions",
+    "Bind the supplied actual operational tenant and dedicated writer through approved configuration references without exposing credentials",
+    "Capture and reconcile existing replica-local PCF cases and operational state before any replacement; do not assume replicas agree",
+    "Prepare the immutable PCF rollout with current baseline, state-parity evidence, health gates and rollback plan",
+    "Execute only after the separate PCF rollout approval gates pass",
+    "Verify cross-replica persistence and restart recovery before declaring the SQL authority cutover complete"
+  ],
+  "preservedBoundaries": [
+    "No direct Key Vault secret reads or credential output",
+    "No direct SQL DDL, grants, data import, financial-state mutation or Kubernetes patch",
+    "No inferred tenant, invented writer, weakened startup requirement or test-mode fallback",
+    "No reuse of GlobalPipeline confirmations or consumed approvals",
+    "No payment, settlement or bank instruction execution"
+  ],
+  "conclusion": "The verified candidate cannot be safely activated until the missing identities, schema path and approvals are supplied; existing PCF replicas remain running"
+}

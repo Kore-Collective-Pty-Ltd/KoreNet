@@ -1,0 +1,33 @@
+# KoreNet — Golden Age System ingress (mTLS-enforced, internal fleet consumers).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: golden-age-system
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # Sovereign PKI issuer — public ACME HTTP-01 cannot complete on this host
+    # because auth-tls-verify-client rejects the challenge path. mTLS-mandatory
+    # surfaces are issued by the internal CA (precedent: mcp-korevaults-mtls).
+    cert-manager.io/cluster-issuer: "korenet-mtls-ca-g3"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - gas.korenet.cloud
+      secretName: gas-korenet-tls
+  rules:
+    - host: gas.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: golden-age-system
+                port:
+                  number: 80

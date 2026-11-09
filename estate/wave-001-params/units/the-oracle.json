@@ -1,0 +1,12 @@
+{
+  "name": "the-oracle",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/the-oracle.agent.md",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "No dedicated k8s manifest; nearest-named koreoracle chart is a distinct blockchain oracle module (own image/service), and the agent only exists as a botAgents slug in the shared teams-integration deployment plus Teams declarative manifests."
+}

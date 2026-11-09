@@ -1,0 +1,66 @@
+---
+name: OMEGAFINAL Library Control
+on:
+  schedule:
+    - cron: '0 * * * *'   # hourly: drift + gap detection
+    - cron: '0 6 * * 1'   # weekly Mon 06:00: full reconciliation (same engine; it converges)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  control-loop:
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Rebuild library catalogs
+        run: |
+          python Scripts/omegafinal_library_scan.py
+          python Scripts/omegafinal_library_build.py
+          python Scripts/omegafinal_library_index.py
+
+      - name: Refresh prompt registry
+        run: python Scripts/omegafinal_prompt_registry.py
+
+      - name: Run control plane (graph, drift, gaps, cert invalidation, scorecards)
+        run: python Scripts/omegafinal_library_control.py
+
+      - name: Policy tests
+        run: python config/library/policies/run_tests.py
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Typecheck library MCP server
+        working-directory: Tools/kore-library-mcp-server
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+
+      - name: Upload control-plane artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: omegafinal-library-control
+          path: |
+            OMEGAFINAL-LIBRARY/control/
+            artifacts/library_outbox/
+          retention-days: 30

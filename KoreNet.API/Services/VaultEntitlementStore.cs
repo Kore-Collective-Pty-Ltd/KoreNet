@@ -1,4 +1,5 @@
-using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Services;
 
@@ -22,11 +23,14 @@ public interface IVaultEntitlementStore
 }
 
 /// <summary>
-/// PostgreSQL-backed entitlements. Reads are parameterized and read-only; infrastructure
+/// Azure SQL-backed entitlements. Reads are parameterized and read-only; infrastructure
 /// failures propagate rather than being reported as a clean denial.
 /// </summary>
-public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
+public sealed class SqlVaultEntitlementStore : IVaultEntitlementStore
 {
+    // The consolidated estate migrated public.* in korenet_fabric to fabric.* in KoreNetProd.
+    private const string SourceDb = "korenet_fabric";
+
     private const string Sql = """
         SELECT 1
         FROM treasury_vault_entitlements
@@ -34,7 +38,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
           AND principal_id = @principal
           AND vault_id = @vault
           AND currency = @currency
-          AND is_active
+          AND is_active = true
           AND max_amount >= @amount
           AND (expires_at_utc IS NULL OR expires_at_utc > now())
         LIMIT 1
@@ -47,15 +51,15 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
           AND vault_id = @vault
           AND beneficiary_account = @beneficiary
           AND currency = @currency
-          AND is_active
+          AND is_active = true
           AND (expires_at_utc IS NULL OR expires_at_utc > now())
         LIMIT 1
         """;
 
     private readonly string _connectionString;
-    private readonly ILogger<PostgresVaultEntitlementStore> _logger;
+    private readonly ILogger<SqlVaultEntitlementStore> _logger;
 
-    public PostgresVaultEntitlementStore(string connectionString, ILogger<PostgresVaultEntitlementStore> logger)
+    public SqlVaultEntitlementStore(string connectionString, ILogger<SqlVaultEntitlementStore> logger)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -69,18 +73,26 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
             || string.IsNullOrWhiteSpace(vaultId) || string.IsNullOrWhiteSpace(currency) || amount <= 0)
             return false;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", connection, transaction))
-            await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+        if (!await KoreDb.RelationExistsAsync(
+                connection, isSqlServer ? "fabric" : "public", "treasury_vault_entitlements",
+                cancellationToken, transaction))
+            return false;
+        if (!isSqlServer)
+        {
+            await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
+                await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        }
 
-        await using var command = new NpgsqlCommand(Sql, connection, transaction);
-        command.Parameters.AddWithValue("tenant", tenantId);
-        command.Parameters.AddWithValue("principal", principalId);
-        command.Parameters.AddWithValue("vault", vaultId);
-        command.Parameters.AddWithValue("currency", currency);
-        command.Parameters.AddWithValue("amount", amount);
+        await using var command = connection.Command(KoreDb.Sql(Sql, null, SourceDb), transaction);
+        command.AddParam("tenant", tenantId);
+        command.AddParam("principal", principalId);
+        command.AddParam("vault", vaultId);
+        command.AddParam("currency", currency);
+        command.AddParam("amount", amount);
 
         var entitled = await command.ExecuteScalarAsync(cancellationToken) != null;
         await transaction.RollbackAsync(cancellationToken);
@@ -100,17 +112,25 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
             || string.IsNullOrWhiteSpace(beneficiaryAccount) || string.IsNullOrWhiteSpace(currency))
             return false;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", connection, transaction))
-            await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+        if (!await KoreDb.RelationExistsAsync(
+                connection, isSqlServer ? "fabric" : "public", "treasury_vault_beneficiaries",
+                cancellationToken, transaction))
+            return false;
+        if (!isSqlServer)
+        {
+            await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
+                await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        }
 
-        await using var command = new NpgsqlCommand(BeneficiarySql, connection, transaction);
-        command.Parameters.AddWithValue("tenant", tenantId);
-        command.Parameters.AddWithValue("vault", vaultId);
-        command.Parameters.AddWithValue("beneficiary", beneficiaryAccount);
-        command.Parameters.AddWithValue("currency", currency);
+        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, SourceDb), transaction);
+        command.AddParam("tenant", tenantId);
+        command.AddParam("vault", vaultId);
+        command.AddParam("beneficiary", beneficiaryAccount);
+        command.AddParam("currency", currency);
 
         var allowed = await command.ExecuteScalarAsync(cancellationToken) != null;
         await transaction.RollbackAsync(cancellationToken);

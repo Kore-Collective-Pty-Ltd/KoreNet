@@ -1,0 +1,455 @@
+{
+ "schema": "korenet.academy-certification-graph/v1",
+ "generated": "2026-10-08T18:53:52.230387+00:00",
+ "counts": {
+  "nodes": 37,
+  "edges": 36,
+  "relTypes": {
+   "requires": 29,
+   "requires_any": 7
+  }
+ },
+ "nodes": [
+  {
+   "certificationId": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L1",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "associate",
+   "levelNum": 1,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L2",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "engineer",
+   "levelNum": 2,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L3",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "practitioner",
+   "levelNum": 3,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L5",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "architect",
+   "levelNum": 5,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L6",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COREPLATFORM-L1",
+   "family": "core-platform",
+   "level": "associate",
+   "levelNum": 1,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COREPLATFORM-L2",
+   "family": "core-platform",
+   "level": "engineer",
+   "levelNum": 2,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COREPLATFORM-L3",
+   "family": "core-platform",
+   "level": "practitioner",
+   "levelNum": 3,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COREPLATFORM-L5",
+   "family": "core-platform",
+   "level": "architect",
+   "levelNum": 5,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-COREPLATFORM-L6",
+   "family": "core-platform",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-CUSTODYTREASURY-L1",
+   "family": "custody-treasury",
+   "level": "associate",
+   "levelNum": 1,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-CUSTODYTREASURY-L2",
+   "family": "custody-treasury",
+   "level": "engineer",
+   "levelNum": 2,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-CUSTODYTREASURY-L3",
+   "family": "custody-treasury",
+   "level": "practitioner",
+   "levelNum": 3,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-CUSTODYTREASURY-L5",
+   "family": "custody-treasury",
+   "level": "architect",
+   "levelNum": 5,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-CUSTODYTREASURY-L6",
+   "family": "custody-treasury",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-IDENTITYSIGNINGACCESS-L1",
+   "family": "identity-signing-access",
+   "level": "associate",
+   "levelNum": 1,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-IDENTITYSIGNINGACCESS-L2",
+   "family": "identity-signing-access",
+   "level": "engineer",
+   "levelNum": 2,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-IDENTITYSIGNINGACCESS-L3",
+   "family": "identity-signing-access",
+   "level": "practitioner",
+   "levelNum": 3,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-IDENTITYSIGNINGACCESS-L5",
+   "family": "identity-signing-access",
+   "level": "architect",
+   "levelNum": 5,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-IDENTITYSIGNINGACCESS-L6",
+   "family": "identity-signing-access",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-LEDGERCHAINBRIDGE-L1",
+   "family": "ledger-chain-bridge",
+   "level": "associate",
+   "levelNum": 1,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-LEDGERCHAINBRIDGE-L2",
+   "family": "ledger-chain-bridge",
+   "level": "engineer",
+   "levelNum": 2,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-LEDGERCHAINBRIDGE-L3",
+   "family": "ledger-chain-bridge",
+   "level": "practitioner",
+   "levelNum": 3,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-LEDGERCHAINBRIDGE-L5",
+   "family": "ledger-chain-bridge",
+   "level": "architect",
+   "levelNum": 5,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-LEDGERCHAINBRIDGE-L6",
+   "family": "ledger-chain-bridge",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-OBSERVABILITYOPERATIONS-L1",
+   "family": "observability-operations",
+   "level": "associate",
+   "levelNum": 1,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-OBSERVABILITYOPERATIONS-L2",
+   "family": "observability-operations",
+   "level": "engineer",
+   "levelNum": 2,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-OBSERVABILITYOPERATIONS-L3",
+   "family": "observability-operations",
+   "level": "practitioner",
+   "levelNum": 3,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-OBSERVABILITYOPERATIONS-L5",
+   "family": "observability-operations",
+   "level": "architect",
+   "levelNum": 5,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-OBSERVABILITYOPERATIONS-L6",
+   "family": "observability-operations",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-SETTLEMENTCARDRAILS-L1",
+   "family": "settlement-card-rails",
+   "level": "associate",
+   "levelNum": 1,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-SETTLEMENTCARDRAILS-L2",
+   "family": "settlement-card-rails",
+   "level": "engineer",
+   "levelNum": 2,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-SETTLEMENTCARDRAILS-L3",
+   "family": "settlement-card-rails",
+   "level": "practitioner",
+   "levelNum": 3,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-SETTLEMENTCARDRAILS-L5",
+   "family": "settlement-card-rails",
+   "level": "architect",
+   "levelNum": 5,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-SETTLEMENTCARDRAILS-L6",
+   "family": "settlement-card-rails",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "capstone": false
+  },
+  {
+   "certificationId": "KCERT-MASTER-ARCHITECT",
+   "family": "korenet",
+   "level": "master-architect",
+   "levelNum": 6,
+   "capstone": true
+  },
+  {
+   "certificationId": "KCERT-MASTER-QSG-ARCHITECT",
+   "family": "korenet",
+   "level": "quantum-sovereign-global",
+   "levelNum": 7,
+   "capstone": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L1",
+   "to": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L2",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L2",
+   "to": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L3",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L3",
+   "to": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L5",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L5",
+   "to": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L6",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COREPLATFORM-L1",
+   "to": "KCERT-COREPLATFORM-L2",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COREPLATFORM-L2",
+   "to": "KCERT-COREPLATFORM-L3",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COREPLATFORM-L3",
+   "to": "KCERT-COREPLATFORM-L5",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COREPLATFORM-L5",
+   "to": "KCERT-COREPLATFORM-L6",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-CUSTODYTREASURY-L1",
+   "to": "KCERT-CUSTODYTREASURY-L2",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-CUSTODYTREASURY-L2",
+   "to": "KCERT-CUSTODYTREASURY-L3",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-CUSTODYTREASURY-L3",
+   "to": "KCERT-CUSTODYTREASURY-L5",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-CUSTODYTREASURY-L5",
+   "to": "KCERT-CUSTODYTREASURY-L6",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-IDENTITYSIGNINGACCESS-L1",
+   "to": "KCERT-IDENTITYSIGNINGACCESS-L2",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-IDENTITYSIGNINGACCESS-L2",
+   "to": "KCERT-IDENTITYSIGNINGACCESS-L3",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-IDENTITYSIGNINGACCESS-L3",
+   "to": "KCERT-IDENTITYSIGNINGACCESS-L5",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-IDENTITYSIGNINGACCESS-L5",
+   "to": "KCERT-IDENTITYSIGNINGACCESS-L6",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-LEDGERCHAINBRIDGE-L1",
+   "to": "KCERT-LEDGERCHAINBRIDGE-L2",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-LEDGERCHAINBRIDGE-L2",
+   "to": "KCERT-LEDGERCHAINBRIDGE-L3",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-LEDGERCHAINBRIDGE-L3",
+   "to": "KCERT-LEDGERCHAINBRIDGE-L5",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-LEDGERCHAINBRIDGE-L5",
+   "to": "KCERT-LEDGERCHAINBRIDGE-L6",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-OBSERVABILITYOPERATIONS-L1",
+   "to": "KCERT-OBSERVABILITYOPERATIONS-L2",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-OBSERVABILITYOPERATIONS-L2",
+   "to": "KCERT-OBSERVABILITYOPERATIONS-L3",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-OBSERVABILITYOPERATIONS-L3",
+   "to": "KCERT-OBSERVABILITYOPERATIONS-L5",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-OBSERVABILITYOPERATIONS-L5",
+   "to": "KCERT-OBSERVABILITYOPERATIONS-L6",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-SETTLEMENTCARDRAILS-L1",
+   "to": "KCERT-SETTLEMENTCARDRAILS-L2",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-SETTLEMENTCARDRAILS-L2",
+   "to": "KCERT-SETTLEMENTCARDRAILS-L3",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-SETTLEMENTCARDRAILS-L3",
+   "to": "KCERT-SETTLEMENTCARDRAILS-L5",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-SETTLEMENTCARDRAILS-L5",
+   "to": "KCERT-SETTLEMENTCARDRAILS-L6",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-MASTER-ARCHITECT",
+   "to": "KCERT-MASTER-QSG-ARCHITECT",
+   "rel": "requires"
+  },
+  {
+   "from": "KCERT-COMPLIANCEENFORCEMENTSOVEREIGNTY-L5",
+   "to": "KCERT-MASTER-ARCHITECT",
+   "rel": "requires_any"
+  },
+  {
+   "from": "KCERT-COREPLATFORM-L5",
+   "to": "KCERT-MASTER-ARCHITECT",
+   "rel": "requires_any"
+  },
+  {
+   "from": "KCERT-CUSTODYTREASURY-L5",
+   "to": "KCERT-MASTER-ARCHITECT",
+   "rel": "requires_any"
+  },
+  {
+   "from": "KCERT-IDENTITYSIGNINGACCESS-L5",
+   "to": "KCERT-MASTER-ARCHITECT",
+   "rel": "requires_any"
+  },
+  {
+   "from": "KCERT-LEDGERCHAINBRIDGE-L5",
+   "to": "KCERT-MASTER-ARCHITECT",
+   "rel": "requires_any"
+  },
+  {
+   "from": "KCERT-OBSERVABILITYOPERATIONS-L5",
+   "to": "KCERT-MASTER-ARCHITECT",
+   "rel": "requires_any"
+  },
+  {
+   "from": "KCERT-SETTLEMENTCARDRAILS-L5",
+   "to": "KCERT-MASTER-ARCHITECT",
+   "rel": "requires_any"
+  }
+ ]
+}

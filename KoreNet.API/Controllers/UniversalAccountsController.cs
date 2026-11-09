@@ -1496,13 +1496,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/universal-accounts/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new
-        {
-            service = "UniversalAccounts",
-            uptime = Environment.TickCount64 / 1000,
-            lickVariants = LickVariants.Length,
-            uvModes = UvModes.Length
-        });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "UniversalAccounts");
 
         #endregion
         /// <summary>

@@ -1,0 +1,12 @@
+{
+  "name": "migrations-sql",
+  "kind": "module",
+  "registerPath": "migrations-sql",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "SQL migration bundle only (21 .sql files) plus generated stub Dockerfile (CMD python main.py, file absent); no k8s Job/Deployment; charts/migrations-sql absent — migration-runner chart deploys korenet-api image, unrelated."
+}

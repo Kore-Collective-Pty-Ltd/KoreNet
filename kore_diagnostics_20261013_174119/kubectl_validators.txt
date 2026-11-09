@@ -1,0 +1,46 @@
+=== kubectl validator pods ===
+----- namespace: korenet-validators -----
+arbitrum-validator-5bcd9bd54d-lwnx8               1/1   Running   0     3d12h   10.224.18.28    aks-bytescache-38197709-vmss00002m   <none>   <none>
+arbitrum-validator-5bcd9bd54d-nrgr2               1/1   Running   0     3d12h   10.224.2.36     aks-bytescache-38197709-vmss000022   <none>   <none>
+arbitrumone-validator-8554b8d496-k8rh2            1/1   Running   0     3d12h   10.224.11.165   aks-bytescache-38197709-vmss000028   <none>   <none>
+arbitrumone-validator-8554b8d496-vs4mk            1/1   Running   0     3d12h   10.224.10.15    aks-univpool-28046834-vmss00000f     <none>   <none>
+avalanche-validator-74d5545b96-n78bl              1/1   Running   0     3d12h   10.224.10.186   aks-newpool-56181919-vmss00003c      <none>   <none>
+avalanche-validator-74d5545b96-w8zrx              1/1   Running   0     3d12h   10.224.29.250   aks-newpoolv2-10506895-vmss000007    <none>   <none>
+bitcoin-validator-644fcdd778-k5t8z                1/1   Running   0     3d12h   10.224.12.116   aks-bytescache-38197709-vmss00002v   <none>   <none>
+bitcoin-validator-644fcdd778-l2n2p                1/1   Running   0     3d12h   10.224.19.156   aks-bytescache-38197709-vmss00002q   <none>   <none>
+bsc-validator-dd785d547-gw59b                     1/1   Running   0     3d12h   10.224.33.14    aks-btcsonic-98759531-vmss000000     <none>   <none>
+bsc-validator-dd785d547-shtzf                     1/1   Running   0     3d12h   10.224.4.7      aks-bytescache-38197709-vmss00001e   <none>   <none>
+ethereum-validator-6bd64674c4-qv8mn               1/1   Running   0     3d12h   10.224.12.170   aks-newpool-56181919-vmss000018      <none>   <none>
+ethereum-validator-6bd64674c4-zxvgb               1/1   Running   0     3d12h   10.224.29.74    aks-bytescache-38197709-vmss00003m   <none>   <none>
+korechain-validator-694cfc6c4f-dfk25              1/1   Running   0     3d12h   10.224.30.132   aks-univpool-28046834-vmss000040     <none>   <none>
+korechain-validator-694cfc6c4f-v79wp              1/1   Running   0     3d12h   10.224.4.54     aks-bytescache-38197709-vmss00001e   <none>   <none>
+polygon-validator-6874cff8f7-28wzr                1/1   Running   0     3d12h   10.224.4.37     aks-bytescache-38197709-vmss00001h   <none>   <none>
+polygon-validator-6874cff8f7-4ccxn                1/1   Running   0     3d12h   10.224.0.35     aks-scalepool1-91949816-vmss00000v   <none>   <none>
+polygonpos-validator-89b78db66-2xd22              1/1   Running   0     3d12h   10.224.28.169   aks-univpool2-32808432-vmss00000r    <none>   <none>
+polygonpos-validator-89b78db66-lsqqk              1/1   Running   0     3d12h   10.224.3.19     aks-bytescache-38197709-vmss00001x   <none>   <none>
+tron-validator-7b78f4c59f-cb2fm                   1/1   Running   0     3d12h   10.224.0.33     aks-scalepool1-91949816-vmss00000v   <none>   <none>
+tron-validator-7b78f4c59f-t69m7                   1/1   Running   0     3d12h   10.224.8.193    aks-scalepool1-91949816-vmss00000z   <none>   <none>
+----- namespace: korechain-mainnet -----
+korechain-validator-0   1/1   Running     0     17d   10.224.27.183   aks-ddspool1-23782375-vmss000001     <none>   <none>
+korechain-validator-1   1/1   Running     0     17d   10.224.2.64     aks-dsv2pool-12614211-vmss000016     <none>   <none>
+korechain-validator-2   1/1   Running     0     17d   10.224.1.196    aks-nodepool5-93187639-vmss00000m    <none>   <none>
+----- namespace: bitcoin-core -----
+bitcoin-core-0                         1/1   Running   0     173d    10.224.13.149   aks-bitcoincore-20928887-vmss000002   <none>   <none>
+korechain-validator-664d769875-ppzfb   1/1   Running   0     3d12h   10.224.12.111   aks-bytescache-38197709-vmss00002v    <none>   <none>
+----- namespace: bitcoin-supersonic -----
+bitcoin-supersonic-0                   1/1   Running   0     13d     10.224.38.151   aks-btccore8-32049801-vmss000000     <none>   <none>
+korechain-validator-8556dd56d7-w4m86   1/1   Running   0     3d12h   10.224.4.130    aks-bytescache-38197709-vmss00001f   <none>   <none>
+----- namespace: ethereum-core -----
+ethereum-core-2-5d6d459b9f-d65lp          1/1   Running   16 (14h ago)     6d8h   10.224.11.113   aks-bytescache-38197709-vmss00002b    <none>   <none>
+ethereum-core-2-beacon-574c854cf8-2sv2d   1/1   Running   0                6d8h   10.224.32.228   aks-btcsuper-40815964-vmss000000      <none>   <none>
+ethereum-core-558596fc58-4m8q6            1/1   Running   19 (4h16m ago)   6d8h   10.224.33.106   aks-btcsonic-98759531-vmss000000      <none>   <none>
+ethereum-core-beacon-7f749d9c64-cdxff     1/1   Running   0                6d8h   10.224.13.144   aks-bitcoincore-20928887-vmss000002   <none>   <none>
+----- namespace: korenet-bridges -----
+bitcoin-bsc-bridge-677d48f7f-gkpgc           1/1   Running   0     3d12h   10.224.32.233   aks-btcsuper-40815964-vmss000000     <none>   <none>
+bitcoin-bsc-bridge-677d48f7f-lwfwq           1/1   Running   0     3d12h   10.224.13.216   aks-bytescache-38197709-vmss00002l   <none>   <none>
+bitcoin-ethereum-bridge-645c695948-hrt9q     1/1   Running   0     3d12h   10.224.8.208    aks-scalepool1-91949816-vmss000014   <none>   <none>
+bitcoin-ethereum-bridge-645c695948-zn9j9     1/1   Running   0     3d12h   10.224.3.146    aks-bytescache-38197709-vmss00001u   <none>   <none>
+bitcoin-tron-bridge-6868478dc6-r8pjp         1/1   Running   0     3d12h   10.224.28.172   aks-univpool2-32808432-vmss00000r    <none>   <none>
+bitcoin-tron-bridge-6868478dc6-sjsk7         1/1   Running   0     3d12h   10.224.15.157   aks-newpoolv2-10506895-vmss00000i    <none>   <none>
+korechain-validator-57f79b9655-kg6mp         1/1   Running   0     3d12h   10.224.17.0     aks-bytescache-38197709-vmss000021   <none>   <none>
+korechain-validator-57f79b9655-rgkcc         1/1   Running   0     3d12h   10.224.20.144   aks-newpool-56181919-vmss000038      <none>   <none>

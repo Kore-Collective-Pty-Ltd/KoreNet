@@ -1,0 +1,21 @@
+{
+    "apiVersion": "v1",
+    "data": {
+        "bitcoin.conf": "# Bitcoin Core Configuration - Supersonic Sync Mode\n# Network\nmainnet=1\nlisten=1\nmaxconnections=500\n\n# RPC\nserver=1\nrpcbind=0.0.0.0\nrpcallowip=0.0.0.0/0\nrpcport=8332\nrpcuser=korenet\nrpcpassword=korenet_secure_rpc_password_change_in_production\n\n# Performance - Supersonic Mode\ndbcache=65536\nmaxmempool=32768\npar=32\nmaxorphantx=10000\nmaxsigcachesize=512\n\n# Pruning disabled for archival node\nprune=0\ntxindex=1\n\n# Network optimization\nmaxuploadtarget=0\nblocksonly=0\n\n# Logging\ndebug=0\nprinttoconsole=1\n\n# ZMQ for real-time notifications\nzmqpubrawblock=tcp://0.0.0.0:28332\nzmqpubrawtx=tcp://0.0.0.0:28333\nzmqpubhashtx=tcp://0.0.0.0:28334\nzmqpubhashblock=tcp://0.0.0.0:28335\n",
+        "config.yaml": "mode: PRODUCTION\nblockchain: bitcoin\nvalidator:\n  enabled: true\n  config_path: /etc/validator/bitcoin.conf\n"
+    },
+    "kind": "ConfigMap",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"bitcoin.conf\":\"# Bitcoin Core Configuration - Supersonic Sync Mode\\n# Network\\nmainnet=1\\nlisten=1\\nmaxconnections=500\\n\\n# RPC\\nserver=1\\nrpcbind=0.0.0.0\\nrpcallowip=0.0.0.0/0\\nrpcport=8332\\nrpcuser=korenet\\nrpcpassword=korenet_secure_rpc_password_change_in_production\\n\\n# Performance - Supersonic Mode\\ndbcache=65536\\nmaxmempool=32768\\npar=32\\nmaxorphantx=10000\\nmaxsigcachesize=512\\n\\n# Pruning disabled for archival node\\nprune=0\\ntxindex=1\\n\\n# Network optimization\\nmaxuploadtarget=0\\nblocksonly=0\\n\\n# Logging\\ndebug=0\\nprinttoconsole=1\\n\\n# ZMQ for real-time notifications\\nzmqpubrawblock=tcp://0.0.0.0:28332\\nzmqpubrawtx=tcp://0.0.0.0:28333\\nzmqpubhashtx=tcp://0.0.0.0:28334\\nzmqpubhashblock=tcp://0.0.0.0:28335\\n\",\"config.yaml\":\"mode: PRODUCTION\\nblockchain: bitcoin\\nvalidator:\\n  enabled: true\\n  config_path: /etc/validator/bitcoin.conf\\n\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/managed-by\":\"Helm\"},\"name\":\"korechain-validators-config\",\"namespace\":\"korenet\"}}\n"
+        },
+        "creationTimestamp": "2026-06-22T04:36:11Z",
+        "labels": {
+            "app.kubernetes.io/managed-by": "Helm"
+        },
+        "name": "korechain-validators-config",
+        "namespace": "korenet",
+        "resourceVersion": "16709548",
+        "uid": "5109ec1e-db50-4608-bdfa-8d0e96d1c738"
+    }
+}

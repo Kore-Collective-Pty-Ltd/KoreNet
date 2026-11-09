@@ -1,0 +1,12 @@
+{
+  "name": "NodeManagement.Module",
+  "kind": "module",
+  "registerPath": "NodeManagement.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/node-management",
+  "hasK8s": true,
+  "manifestSha256": "d802c29b3ce5d6a8cac4fb0cd3eaf5776f2af3d608df62addfa4b761ddcefdc0",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No k8s.yaml in module dir; helm umbrella chart 'node-management' deploys shared monolith image korenet-api:77.7.7 (digest resolved); deployment name templated via fullname helper."
+}

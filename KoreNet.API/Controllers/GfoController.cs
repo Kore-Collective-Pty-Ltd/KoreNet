@@ -51,7 +51,7 @@ public class GfoController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { controller = "GfoController", operations = 21, lick_variants = 35, uv_modes = 20 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this);
     /// <summary>
     /// List Operations.
     /// </summary>

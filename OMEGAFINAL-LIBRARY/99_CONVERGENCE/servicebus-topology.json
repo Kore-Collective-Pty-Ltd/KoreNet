@@ -1,0 +1,1523 @@
+{
+ "korenet-prod-sbus": {
+  "queues": [],
+  "topics": [],
+  "subscriptions": {}
+ },
+ "korenet-bond-servicebus": {
+  "queues": [
+   "claim-alerts",
+   "expiry-alerts",
+   "misuse-alerts",
+   "pdf-generation"
+  ],
+  "topics": [
+   "korenet-agent-events",
+   "korenet-attestation-events",
+   "korenet-audit-events",
+   "korenet-block07-events",
+   "korenet-bridge-events",
+   "korenet-chain-events",
+   "korenet-compliance-errors",
+   "korenet-compliance-events",
+   "korenet-control-plane-events",
+   "korenet-fleet-events",
+   "korenet-gbcc-events",
+   "korenet-github-events",
+   "korenet-graph-events",
+   "korenet-infrastructure-errors",
+   "korenet-kors-events",
+   "korenet-lick-events",
+   "korenet-mcp-events",
+   "korenet-monetary-events",
+   "korenet-oracle-events",
+   "korenet-payment-errors",
+   "korenet-payment-events",
+   "korenet-pnr-events",
+   "korenet-settlement-errors",
+   "korenet-settlement-events",
+   "korenet-sovereign-events",
+   "korenet-teams-events",
+   "korenet-universal-events",
+   "korenet-validator-events",
+   "korenet-vault-errors",
+   "quest-campaign-events",
+   "quest-decision-log",
+   "sentinel-events",
+   "treasury-events"
+  ],
+  "subscriptions": {
+   "korenet-agent-events": [
+    "agent-fleet-router",
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-graph-agents",
+    "mcp-korenet"
+   ],
+   "korenet-attestation-events": [
+    "attestation-archiver",
+    "audit-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle"
+   ],
+   "korenet-audit-events": [
+    "audit-archiver",
+    "compliance-consumer",
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-korenet",
+    "mcp-runbook-executor"
+   ],
+   "korenet-block07-events": [
+    "audit-consumer",
+    "block07-archiver",
+    "control-plane",
+    "mcp-graph-block07",
+    "mcp-korenet",
+    "mcp-koreoracle"
+   ],
+   "korenet-bridge-events": [
+    "bridge-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration",
+    "oracle-relay"
+   ],
+   "korenet-chain-events": [
+    "chain-consumer",
+    "control-plane",
+    "mcp-graph-chain",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration"
+   ],
+   "korenet-compliance-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "mcp-korenet",
+    "ops-integration"
+   ],
+   "korenet-compliance-events": [
+    "audit-consumer",
+    "compliance-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "mcp-payments",
+    "mcp-runbook-executor",
+    "mcp-settlement"
+   ],
+   "korenet-control-plane-events": [
+    "audit-consumer",
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "mcp-runbook-executor",
+    "ops-integration"
+   ],
+   "korenet-fleet-events": [
+    "control-plane",
+    "fleet-heartbeat-consumer",
+    "mcp-control-plane",
+    "mcp-graph-fleet",
+    "mcp-korenet",
+    "mcp-koreoracle"
+   ],
+   "korenet-gbcc-events": [
+    "control-plane",
+    "gbcc-consumer",
+    "mcp-graph-gbcc",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration"
+   ],
+   "korenet-github-events": [
+    "ci-cd-consumer",
+    "control-plane",
+    "mcp-github",
+    "mcp-korenet",
+    "ops-integration"
+   ],
+   "korenet-graph-events": [
+    "control-plane",
+    "mcp-eventbus",
+    "mcp-graph-inbound",
+    "mcp-korenet",
+    "ops-integration",
+    "sentinel-integration"
+   ],
+   "korenet-infrastructure-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "logicapp-alert-router",
+    "mcp-korenet",
+    "ops-integration"
+   ],
+   "korenet-kors-events": [
+    "compliance-consumer",
+    "control-plane",
+    "kors-consumer",
+    "mcp-korenet"
+   ],
+   "korenet-lick-events": [
+    "audit-consumer",
+    "control-plane",
+    "lick-consumer",
+    "mcp-korenet"
+   ],
+   "korenet-mcp-events": [
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration"
+   ],
+   "korenet-monetary-events": [
+    "audit-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "mcp-settlement",
+    "monetary-consumer"
+   ],
+   "korenet-oracle-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "mcp-settlement",
+    "ops-integration",
+    "oracle-consumer"
+   ],
+   "korenet-payment-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "mcp-korenet",
+    "ops-integration",
+    "pnr-error-consumer"
+   ],
+   "korenet-payment-events": [
+    "compliance-consumer",
+    "control-plane",
+    "mcp-atomic-settlement",
+    "mcp-graph-payments",
+    "mcp-korenet",
+    "mcp-payments",
+    "mcp-settlement",
+    "ops-integration"
+   ],
+   "korenet-pnr-events": [
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-graph-pnr",
+    "mcp-korenet",
+    "ops-integration",
+    "pnr-gate-consumer"
+   ],
+   "korenet-settlement-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "mcp-korenet",
+    "ops-integration",
+    "pnr-error-consumer"
+   ],
+   "korenet-settlement-events": [
+    "compliance-consumer",
+    "control-plane",
+    "mcp-atomic-settlement",
+    "mcp-escrow-smart-contracts",
+    "mcp-korenet",
+    "mcp-payments",
+    "mcp-settlement",
+    "mcp-ull",
+    "ops-integration"
+   ],
+   "korenet-sovereign-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "mcp-ull",
+    "ops-integration",
+    "sovereign-consumer"
+   ],
+   "korenet-teams-events": [
+    "control-plane",
+    "mcp-eventbus",
+    "mcp-graph-outbound",
+    "teams-dispatcher"
+   ],
+   "korenet-universal-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-settlement",
+    "mcp-ull",
+    "ops-integration",
+    "universal-consumer"
+   ],
+   "korenet-validator-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration",
+    "validator-consumer"
+   ],
+   "korenet-vault-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "mcp-korenet",
+    "ops-integration"
+   ],
+   "quest-campaign-events": [
+    "control-plane",
+    "mcp-korenet",
+    "ops-integration",
+    "quest-consumer"
+   ],
+   "quest-decision-log": [
+    "audit-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "quest-archiver"
+   ],
+   "sentinel-events": [
+    "approval-orchestrator",
+    "control-plane",
+    "freeze-control",
+    "gbcc-integration",
+    "korenet-fleet-heartbeat-consumer",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-graph-sentinel",
+    "mcp-korenet",
+    "ops-integration",
+    "reconciliation-router"
+   ],
+   "treasury-events": []
+  }
+ },
+ "korenet-servicebus": {
+  "queues": [
+   "audit",
+   "dlq",
+   "fx.queue.za",
+   "gbcc-decision-events",
+   "gbcc-emergency-events",
+   "gbcc-regulator-dispatch-events",
+   "gbcc-sentinel-commands",
+   "gbcc-withdrawal-events",
+   "gbcc.escalation.created",
+   "gbcc.toeb.restarted",
+   "korenet.authority-lock.issued",
+   "korenet.bank.events",
+   "korenet.compliance.events",
+   "korenet.events",
+   "korenet.golive-notice.issued",
+   "korenet.ledger-convergence.issued",
+   "korenet.legacy-authority.revoked",
+   "korenet.sentinel-enforcement.issued",
+   "korenet.settlement.events",
+   "korenet.single-source-of-truth.promoted",
+   "korenet.vault.events",
+   "krpt-omniview-visibility",
+   "lick-recovery",
+   "notifications",
+   "pdf-generation",
+   "pdf-jobs",
+   "pnr.acknowledged",
+   "pnr.approval.approved",
+   "pnr.approval.rejected",
+   "pnr.approval.requested",
+   "pnr.assigned",
+   "pnr.audit.complete",
+   "pnr.classified",
+   "pnr.executed",
+   "pnr.go_live.armed",
+   "pnr.go_live.revoked",
+   "pnr.ingested",
+   "pnr.kill.armed",
+   "pnr.kill.revoked",
+   "pnr.not.ready",
+   "pnr.policy.violation",
+   "pnr.ready",
+   "pnr.sla.breached",
+   "pnr.sla.warning",
+   "pnr.ticket.created",
+   "pnr.verified",
+   "sarb-supernode-inbox",
+   "security.events",
+   "settlements",
+   "teams-cases",
+   "transactions",
+   "treasury.ops.contact.registered",
+   "treasury.ops.outreach.initiated",
+   "vault.operations"
+  ],
+  "topics": [
+   "account-events",
+   "agent-fleet-events",
+   "approval-events",
+   "arming-transitions",
+   "artifact-generated",
+   "audit-events",
+   "bank-escalation-events",
+   "bank-escalations",
+   "bank.signals",
+   "bank.transaction.visible",
+   "bot-events",
+   "broadcast-events",
+   "chain.tx.indexed",
+   "compliance-events",
+   "compliance-hold-events",
+   "connector-events",
+   "control-plane-events",
+   "corporate-vault-events",
+   "corridor-events",
+   "corridor-updates",
+   "corridor.scored",
+   "enforcement-events",
+   "error-events",
+   "escalation-events",
+   "fcmo-events",
+   "forensic-events",
+   "gbcc-events",
+   "gbcc-ops-events",
+   "gbcc-sentinel-escalations",
+   "gfo-events",
+   "global-infinity-mesh-events",
+   "global-mesh-events",
+   "golive.corridor",
+   "golive.monitoring",
+   "golive.report",
+   "golive.section.complete",
+   "golive.section.start",
+   "golive.security",
+   "governance-events",
+   "grpc-events",
+   "infinity-vortex-events",
+   "institution-bpm-events",
+   "institution.sarb.inbound",
+   "institution.sarb.outbound",
+   "integration-partners",
+   "korenet-accreditation-events",
+   "korenet-agent-events",
+   "korenet-ai-events",
+   "korenet-ai-feedback",
+   "korenet-ai-feedback-verdicts",
+   "korenet-approval-decisions",
+   "korenet-approval-requests",
+   "korenet-approval-status",
+   "korenet-attestation-events",
+   "korenet-audit-events",
+   "korenet-block07-events",
+   "korenet-bridge-events",
+   "korenet-broadcast-events",
+   "korenet-chain-events",
+   "korenet-chat-events",
+   "korenet-clearing-events",
+   "korenet-command-intake",
+   "korenet-compliance-errors",
+   "korenet-compliance-events",
+   "korenet-control-plane-events",
+   "korenet-errors",
+   "korenet-events",
+   "korenet-fleet-events",
+   "korenet-gbcc-events",
+   "korenet-github-events",
+   "korenet-graph-events",
+   "korenet-infrastructure-errors",
+   "korenet-infrastructure-events",
+   "korenet-infrastructure-status",
+   "korenet-koreid-events",
+   "korenet-kors-events",
+   "korenet-kyc-decisions",
+   "korenet-lick-events",
+   "korenet-liquidity-events",
+   "korenet-mcp-events",
+   "korenet-monetary-events",
+   "korenet-nostro-sync",
+   "korenet-ops-events",
+   "korenet-oracle-events",
+   "korenet-payment-errors",
+   "korenet-payment-events",
+   "korenet-pnr-events",
+   "korenet-registry-events",
+   "korenet-settlement-errors",
+   "korenet-settlement-events",
+   "korenet-sovereign-events",
+   "korenet-teams-events",
+   "korenet-topology-sync",
+   "korenet-trade-events",
+   "korenet-translation-errors",
+   "korenet-universal-events",
+   "korenet-validator-events",
+   "korenet-vault-errors",
+   "korenet.authority.invalidated",
+   "korenet.authority.registered",
+   "korenet.authority.systems-bound",
+   "korenet.genesis.reconcile",
+   "korenet.ledger.convergence-completed",
+   "korenet.master-prompt.completed",
+   "korenet.notifications.completed",
+   "korenet.organogram.distributed",
+   "korenet.sentinel-enforcement.completed",
+   "korenet.sentinel.escalated",
+   "korenet.sentinel.trigger-detected",
+   "korenet.txn.trace",
+   "kors-sentinel-escalations",
+   "krpt-events",
+   "ledger-events",
+   "liquidity.snapshot",
+   "middleware-events",
+   "ncd-events",
+   "ncd-instruments",
+   "nostro-events",
+   "omega777-mesh-events",
+   "operations-events",
+   "pasa-events",
+   "payment-finality",
+   "payment-mirror-events",
+   "payment-trace-events",
+   "payments-sa-compliance",
+   "payments-sa-settlement",
+   "payments-sa-transactions",
+   "payments-sa-visibility",
+   "payshap-events",
+   "persona-events",
+   "pnr.readiness",
+   "quantum-satellite-mesh-events",
+   "quest-campaign-events",
+   "quest-decision-log",
+   "rail-events",
+   "royal-vault-events",
+   "royal.treasury.settled",
+   "satellite-telemetry",
+   "search-events",
+   "security-events",
+   "sentinel-alerts",
+   "sentinel-escalations",
+   "sentinel-events",
+   "settlement-events",
+   "sovereign-vault-events",
+   "sovereign.block07.complete",
+   "sovereign.genesis.complete",
+   "sovereign.golive.armed",
+   "sovereign.golive.sealed",
+   "sovereign.operation.executed",
+   "swift.pacs008.received",
+   "swift.pain001.received",
+   "swiftnet.confirmation.escalated",
+   "swiftnet.payment.initiated",
+   "swiftnet.statusrequest.initiated",
+   "swiftnet.statusrequest.transmitted",
+   "teams-events",
+   "toggle-events",
+   "trace-events",
+   "treasury-confirmations",
+   "treasury-events",
+   "treasury-journals",
+   "treasury-settlement-tests",
+   "uetr-events",
+   "ull-events",
+   "vault-events",
+   "vault-sync-events",
+   "visibility-escalations"
+  ],
+  "subscriptions": {
+   "account-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "agent-fleet-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "approval-events": [
+    "teams-dispatcher"
+   ],
+   "arming-transitions": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "artifact-generated": [
+    "teams-dispatcher"
+   ],
+   "audit-events": [
+    "teams-dispatcher"
+   ],
+   "bank-escalation-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "bank-escalations": [
+    "gbcc-integration",
+    "ops-integration",
+    "teams-dispatcher"
+   ],
+   "bank.signals": [
+    "sentinel.worker"
+   ],
+   "bank.transaction.visible": [
+    "bank-transaction-visible-consumer"
+   ],
+   "bot-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "broadcast-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "chain.tx.indexed": [
+    "chain-tx-indexed-consumer"
+   ],
+   "compliance-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "compliance-hold-events": [
+    "teams-dispatcher"
+   ],
+   "connector-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "control-plane-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "corporate-vault-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "corridor-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "corridor-updates": [
+    "teams-dispatcher"
+   ],
+   "corridor.scored": [
+    "corridor-scored-consumer"
+   ],
+   "enforcement-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "error-events": [
+    "teams-dispatcher"
+   ],
+   "escalation-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "fcmo-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "forensic-events": [
+    "teams-dispatcher"
+   ],
+   "gbcc-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "gbcc-ops-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "gbcc-sentinel-escalations": [
+    "gbcc-integration",
+    "gbcc-per-bank-automation",
+    "mcp-graph-gbcc",
+    "sentinel-worker",
+    "teams-dispatcher"
+   ],
+   "gfo-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "global-infinity-mesh-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "global-mesh-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "golive.corridor": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "golive.monitoring": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "golive.report": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "golive.section.complete": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "golive.section.start": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "golive.security": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "governance-events": [
+    "teams-dispatcher"
+   ],
+   "grpc-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "infinity-vortex-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "institution-bpm-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "institution.sarb.inbound": [
+    "sarb-supernode",
+    "teams-dispatcher"
+   ],
+   "institution.sarb.outbound": [
+    "sarb-supernode",
+    "teams-dispatcher"
+   ],
+   "integration-partners": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "korenet-accreditation-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-agent-events": [
+    "agent-fleet-router",
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-graph-agents",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-ai-events": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "korenet-ai-feedback": [
+    "ml-feedback-loop"
+   ],
+   "korenet-ai-feedback-verdicts": [
+    "mcp-eventbus",
+    "two-way-hub"
+   ],
+   "korenet-approval-decisions": [],
+   "korenet-approval-requests": [],
+   "korenet-approval-status": [],
+   "korenet-attestation-events": [
+    "attestation-archiver",
+    "audit-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "teams-dispatcher"
+   ],
+   "korenet-audit-events": [
+    "audit-archiver",
+    "compliance-consumer",
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-korenet",
+    "mcp-runbook-executor",
+    "teams-dispatcher"
+   ],
+   "korenet-block07-events": [
+    "audit-consumer",
+    "block07-archiver",
+    "control-plane",
+    "mcp-graph-block07",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "teams-dispatcher"
+   ],
+   "korenet-bridge-events": [
+    "bridge-consumer",
+    "control-plane",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration",
+    "oracle-relay",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-broadcast-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-chain-events": [
+    "chain-consumer",
+    "control-plane",
+    "mcp-graph-chain",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration",
+    "teams-dispatcher"
+   ],
+   "korenet-chat-events": [],
+   "korenet-clearing-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-command-intake": [],
+   "korenet-compliance-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "fleet-intel-consumer",
+    "inspector-gadget-consumer",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration",
+    "scribe-audit",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-compliance-events": [
+    "audit-consumer",
+    "compliance-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "mcp-payments",
+    "mcp-runbook-executor",
+    "mcp-settlement",
+    "teams-dispatcher"
+   ],
+   "korenet-control-plane-events": [
+    "audit-consumer",
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "mcp-runbook-executor",
+    "ops-integration",
+    "teams-dispatcher"
+   ],
+   "korenet-errors": [
+    "teams-dispatcher"
+   ],
+   "korenet-events": [
+    "ops-integration",
+    "sentinel-worker",
+    "teams-dispatcher",
+    "teams-integration"
+   ],
+   "korenet-fleet-events": [
+    "control-plane",
+    "fleet-heartbeat-consumer",
+    "mcp-control-plane",
+    "mcp-graph-fleet",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "teams-dispatcher"
+   ],
+   "korenet-gbcc-events": [
+    "control-plane",
+    "gbcc-consumer",
+    "mcp-graph-gbcc",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration",
+    "teams-dispatcher"
+   ],
+   "korenet-github-events": [
+    "ci-cd-consumer",
+    "control-plane",
+    "fleet-intel-consumer",
+    "inspector-gadget-consumer",
+    "mcp-eventbus",
+    "mcp-github",
+    "mcp-korenet",
+    "ops-integration",
+    "scribe-consumer",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-graph-events": [
+    "commander-consumer",
+    "control-plane",
+    "fleet-intel-consumer",
+    "mcp-eventbus",
+    "mcp-graph-inbound",
+    "mcp-korenet",
+    "ops-integration",
+    "sentinel-consumer",
+    "sentinel-integration",
+    "teams-approval-integration",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-infrastructure-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "fleet-intel-consumer",
+    "hachiko-watchdog",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration",
+    "sentinel-consumer",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-infrastructure-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "teams-dispatcher-live-v2",
+    "two-way-hub"
+   ],
+   "korenet-infrastructure-status": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "fleet-intel-consumer",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration"
+   ],
+   "korenet-koreid-events": [],
+   "korenet-kors-events": [
+    "compliance-consumer",
+    "control-plane",
+    "kors-consumer",
+    "mcp-korenet",
+    "teams-dispatcher"
+   ],
+   "korenet-kyc-decisions": [
+    "korebank-register"
+   ],
+   "korenet-lick-events": [
+    "audit-consumer",
+    "control-plane",
+    "lick-consumer",
+    "mcp-korenet",
+    "teams-dispatcher"
+   ],
+   "korenet-liquidity-events": [],
+   "korenet-mcp-events": [
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration",
+    "teams-dispatcher"
+   ],
+   "korenet-monetary-events": [
+    "audit-consumer",
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "mcp-settlement",
+    "monetary-consumer",
+    "teams-dispatcher"
+   ],
+   "korenet-nostro-sync": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-ops-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-oracle-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "mcp-settlement",
+    "ops-integration",
+    "oracle-consumer",
+    "teams-dispatcher"
+   ],
+   "korenet-payment-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "fleet-intel-consumer",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration",
+    "pnr-error-consumer",
+    "scribe-audit",
+    "sentinel-consumer",
+    "sentinel-monitor",
+    "teams-dispatcher",
+    "teams-notification",
+    "two-way-hub"
+   ],
+   "korenet-payment-events": [
+    "compliance-consumer",
+    "control-plane",
+    "mcp-atomic-settlement",
+    "mcp-graph-payments",
+    "mcp-korenet",
+    "mcp-payments",
+    "mcp-settlement",
+    "ops-integration",
+    "teams-dispatcher"
+   ],
+   "korenet-pnr-events": [
+    "control-plane",
+    "mcp-control-plane",
+    "mcp-graph-pnr",
+    "mcp-korenet",
+    "ops-integration",
+    "pnr-executed-consumer",
+    "pnr-gate-consumer",
+    "teams-dispatcher"
+   ],
+   "korenet-registry-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-settlement-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "fleet-intel-consumer",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration",
+    "pnr-error-consumer",
+    "scribe-audit",
+    "sentinel-consumer",
+    "sentinel-monitor",
+    "teams-dispatcher",
+    "teams-notification",
+    "two-way-hub"
+   ],
+   "korenet-settlement-events": [
+    "compliance-consumer",
+    "control-plane",
+    "mcp-atomic-settlement",
+    "mcp-escrow-smart-contracts",
+    "mcp-korenet",
+    "mcp-payments",
+    "mcp-settlement",
+    "mcp-ull",
+    "ops-integration",
+    "teams-dispatcher"
+   ],
+   "korenet-sovereign-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "mcp-ull",
+    "ops-integration",
+    "sovereign-consumer",
+    "teams-dispatcher"
+   ],
+   "korenet-teams-events": [
+    "control-plane",
+    "mcp-eventbus",
+    "mcp-graph-outbound",
+    "teams-dispatcher",
+    "teams-integration"
+   ],
+   "korenet-topology-sync": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet-trade-events": [],
+   "korenet-translation-errors": [],
+   "korenet-universal-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-settlement",
+    "mcp-ull",
+    "ops-integration",
+    "teams-dispatcher",
+    "universal-consumer"
+   ],
+   "korenet-validator-events": [
+    "control-plane",
+    "mcp-korenet",
+    "mcp-koreoracle",
+    "ops-integration",
+    "teams-dispatcher",
+    "validator-consumer"
+   ],
+   "korenet-vault-errors": [
+    "alert-dispatcher",
+    "control-plane",
+    "error-archiver",
+    "fleet-intel-consumer",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "ops-integration",
+    "sentinel-consumer",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "korenet.authority.invalidated": [],
+   "korenet.authority.registered": [],
+   "korenet.authority.systems-bound": [],
+   "korenet.genesis.reconcile": [
+    "sentinel.genesis.reconcile.worker",
+    "teams-dispatcher"
+   ],
+   "korenet.ledger.convergence-completed": [],
+   "korenet.master-prompt.completed": [],
+   "korenet.notifications.completed": [],
+   "korenet.organogram.distributed": [],
+   "korenet.sentinel-enforcement.completed": [],
+   "korenet.sentinel.escalated": [],
+   "korenet.sentinel.trigger-detected": [],
+   "korenet.txn.trace": [
+    "sentinel.worker"
+   ],
+   "kors-sentinel-escalations": [
+    "compliance-consumer",
+    "kors-consumer",
+    "teams-dispatcher"
+   ],
+   "krpt-events": [
+    "teams-dispatcher"
+   ],
+   "ledger-events": [
+    "fnb-ledger-sync",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "liquidity.snapshot": [
+    "liquidity-snapshot-consumer"
+   ],
+   "middleware-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "ncd-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "ncd-instruments": [
+    "ncd-portal"
+   ],
+   "nostro-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "omega777-mesh-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "operations-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "pasa-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "payment-finality": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "payment-mirror-events": [
+    "teams-dispatcher"
+   ],
+   "payment-trace-events": [
+    "teams-dispatcher"
+   ],
+   "payments-sa-compliance": [
+    "payments-sa-worker"
+   ],
+   "payments-sa-settlement": [
+    "payments-sa-worker"
+   ],
+   "payments-sa-transactions": [
+    "payments-sa-compliance",
+    "payments-sa-settlement",
+    "payments-sa-visibility",
+    "payments-sa-worker"
+   ],
+   "payments-sa-visibility": [
+    "payments-sa-worker"
+   ],
+   "payshap-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "persona-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "pnr.readiness": [],
+   "quantum-satellite-mesh-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "quest-campaign-events": [
+    "control-plane",
+    "mcp-korenet",
+    "ops-integration",
+    "quest-consumer",
+    "teams-dispatcher"
+   ],
+   "quest-decision-log": [
+    "control-plane",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "quest-archiver",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "rail-events": [
+    "absa-supernode",
+    "africanbank-supernode",
+    "bankzero-supernode",
+    "bidvest-supernode",
+    "capitec-business-supernode",
+    "capitec-supernode",
+    "citi-supernode",
+    "fnb-supernode",
+    "investec-supernode",
+    "ithala-supernode",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "nedbank-supernode",
+    "standardbank-supernode",
+    "teams-dispatcher",
+    "two-way-hub",
+    "tymebank-supernode"
+   ],
+   "royal-vault-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "royal.treasury.settled": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "satellite-telemetry": [
+    "benjii-prime-hub",
+    "hachiko-watchdog",
+    "mass-surveillance"
+   ],
+   "search-events": [],
+   "security-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "sentinel-alerts": [
+    "teams-dispatcher"
+   ],
+   "sentinel-escalations": [
+    "mcp-graph-sentinel",
+    "ops-integration",
+    "sentinel-worker",
+    "teams-dispatcher"
+   ],
+   "sentinel-events": [
+    "approval-orchestrator",
+    "control-plane",
+    "freeze-control",
+    "gbcc-integration",
+    "korenet-aei-consumer",
+    "korenet-cfg-consumer",
+    "korenet-fleet-heartbeat-consumer",
+    "korenet-net-consumer",
+    "korenet-sci-consumer",
+    "korenet-tei-consumer",
+    "mass-correlation",
+    "mcp-control-plane",
+    "mcp-eventbus",
+    "mcp-graph-sentinel",
+    "mcp-korenet",
+    "ops-integration",
+    "reconciliation-router",
+    "sentinel-monitor",
+    "sentinel-worker",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "settlement-events": [
+    "korenet-sie-scribe",
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "sovereign-vault-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "sovereign.block07.complete": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "sovereign.genesis.complete": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "sovereign.golive.armed": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "sovereign.golive.sealed": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "sovereign.operation.executed": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "swift.pacs008.received": [
+    "mcp-eventbus"
+   ],
+   "swift.pain001.received": [],
+   "swiftnet.confirmation.escalated": [],
+   "swiftnet.payment.initiated": [],
+   "swiftnet.statusrequest.initiated": [],
+   "swiftnet.statusrequest.transmitted": [],
+   "teams-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "toggle-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "trace-events": [
+    "teams-dispatcher"
+   ],
+   "treasury-confirmations": [],
+   "treasury-events": [
+    "teams-dispatcher"
+   ],
+   "treasury-journals": [],
+   "treasury-settlement-tests": [],
+   "uetr-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "ull-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "vault-events": [
+    "mcp-eventbus",
+    "mcp-korenet",
+    "teams-dispatcher",
+    "two-way-hub"
+   ],
+   "vault-sync-events": [],
+   "visibility-escalations": [
+    "ops-integration",
+    "sentinel-worker",
+    "teams-dispatcher",
+    "treasury-ops"
+   ]
+  }
+ },
+ "sb-korenet-mcp": {
+  "queues": [],
+  "topics": [
+   "korenet-agent-tasks",
+   "korenet-audit-trail",
+   "korenet-blockers",
+   "korenet-compliance-errors",
+   "korenet-infrastructure-errors",
+   "korenet-payment-errors",
+   "korenet-settlement-errors",
+   "korenet-vault-errors"
+  ],
+  "subscriptions": {
+   "korenet-agent-tasks": [],
+   "korenet-audit-trail": [],
+   "korenet-blockers": [],
+   "korenet-compliance-errors": [],
+   "korenet-infrastructure-errors": [],
+   "korenet-payment-errors": [],
+   "korenet-settlement-errors": [],
+   "korenet-vault-errors": []
+  }
+ },
+ "korenet-bus": {
+  "queues": [],
+  "topics": [
+   "korenet-approvals"
+  ],
+  "subscriptions": {
+   "korenet-approvals": [
+    "approval-service"
+   ]
+  }
+ },
+ "korenet": {
+  "queues": [
+   "treasury-confirmations",
+   "treasury-journals",
+   "treasury-settlement-tests"
+  ],
+  "topics": [
+   "control-plane-events",
+   "gbcc-events",
+   "ingestion",
+   "ncd-instruments",
+   "offramps",
+   "routing",
+   "settlement-events",
+   "validation"
+  ],
+  "subscriptions": {
+   "control-plane-events": [],
+   "gbcc-events": [],
+   "ingestion": [],
+   "ncd-instruments": [
+    "settlement",
+    "audit-log",
+    "control-plane",
+    "gbcc"
+   ],
+   "offramps": [],
+   "routing": [],
+   "settlement-events": [],
+   "validation": []
+  }
+ },
+ "sb-jpm-module-prod": {
+  "queues": [
+   "jpm-callback-events",
+   "jpm-payment-events"
+  ],
+  "topics": [
+   "jpm-sandbox-events"
+  ],
+  "subscriptions": {
+   "jpm-sandbox-events": []
+  }
+ }
+}
