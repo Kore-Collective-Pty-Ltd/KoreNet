@@ -46,7 +46,7 @@ spec:
               app: bank-acceptance-fabric
       containers:
         - name: bank-acceptance-fabric
-          image: korenetsacr.azurecr.io/bank-acceptance-fabric:1.0.0
+          image: korenetsacr.azurecr.io/bank-acceptance-fabric:1.0.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
