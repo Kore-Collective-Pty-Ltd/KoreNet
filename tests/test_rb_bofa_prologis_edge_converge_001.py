@@ -163,8 +163,19 @@ def test_executor_image_deployment_and_rbac_include_edge_runbook():
         root / ".github" / "workflows" / "runbook-executor-bootstrap-rollout.yml"
     ).read_text(encoding="utf-8")
 
-    assert "COPY Scripts/rb_bofa_prologis_edge_converge_001.py" in dockerfile
-    assert "COPY deploy/k8s/bofa-prologis-edge.yaml" in dockerfile
+    payload_manifest = (
+        (root / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for path in (
+        "Scripts/rb_bofa_prologis_edge_converge_001.py",
+        "deploy/k8s/bofa-prologis-edge.yaml",
+    ):
+        assert f"{path}|{path}" in payload_manifest
     assert "RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT" in deployment
     assert 'value: "true"' in deployment
     assert "RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE" in deployment
