@@ -40,6 +40,15 @@ migration:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
     tag: "77.7.7"
+# Pre-provisioned Secret (created by deploy_korevault_full_scale.sh from
+# Azure Key Vault). Secret values never pass through Helm values.
+existingSecret: korevault-signing
+secretKeys:
+  dbDsn: db_dsn
+  jwtSecret: jwt_secret
+  hmacKey: hmac_key
+  jwtKid: jwt_kid
+  hmacKid: hmac_kid
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -102,26 +111,13 @@ env:
     value: Production
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
+  # KV_DB_DSN, JWT_SECRET, HMAC_KEY, JWT_KID, HMAC_KID are injected by the
+  # korevault.secretEnv helper from `existingSecret` (korevault-signing).
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korevault-secrets
-        key: database-connection-string
-  - name: KV_DB_DSN
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: database-connection-string
-  - name: JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: jwt-secret
-  - name: HMAC_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korevault-secrets
-        key: hmac-key
+        name: korevault-signing
+        key: db_dsn
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS

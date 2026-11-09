@@ -610,14 +610,11 @@ else
 
   SECRET_VALUES="$(mktemp)"
   trap 'rm -f "$SECRET_VALUES"' EXIT
-  KVJ="$(base64 -d <<<"$KV_JWT_SECRET_B64")" || die "KV_JWT_SECRET_B64 is not valid base64"
-  KVH="$(base64 -d <<<"$KV_HMAC_KEY_B64")" || die "KV_HMAC_KEY_B64 is not valid base64"
-  [[ -n "$KVJ" && -n "$KVH" ]] || die "JWT/HMAC signing keys decode to empty"
-  export KVJ KVH RABBITMQ_PASSWORD RABBITMQ_ERLANG_COOKIE REDIS_PASSWORD
-  jq -n '{global: {korevault: {jwtSecret: env.KVJ, hmacKey: env.KVH}},
-          rabbitmq: {auth: {password: env.RABBITMQ_PASSWORD, erlangCookie: env.RABBITMQ_ERLANG_COOKIE}},
+  # Signing keys are NOT passed to Helm (would persist in release history);
+  # pods read them from the korevault-signing Secret.
+  export RABBITMQ_PASSWORD RABBITMQ_ERLANG_COOKIE REDIS_PASSWORD
+  jq -n '{rabbitmq: {auth: {password: env.RABBITMQ_PASSWORD, erlangCookie: env.RABBITMQ_ERLANG_COOKIE}},
           redis: {auth: {password: env.REDIS_PASSWORD}}}' > "$SECRET_VALUES"
-  unset KVJ KVH
   helm upgrade --install korenet . \
     --namespace "$NS" \
     --create-namespace \
