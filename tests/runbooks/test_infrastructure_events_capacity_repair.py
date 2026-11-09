@@ -9,7 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "Scripts" / "rb_infrastructure_events_capacity_repair_001.py"
 EXECUTOR = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
-SPEC = importlib.util.spec_from_file_location("infrastructure_events_capacity_repair", SCRIPT)
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
+SPEC = importlib.util.spec_from_file_location(
+    "infrastructure_events_capacity_repair", SCRIPT
+)
 assert SPEC and SPEC.loader
 runbook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runbook)
@@ -114,7 +117,9 @@ def test_target_override_is_rejected(monkeypatch, capsys):
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
 
     assert runbook.main() == 1
-    assert "Unexpected runbook parameters" in json.loads(capsys.readouterr().out)["reason"]
+    assert (
+        "Unexpected runbook parameters" in json.loads(capsys.readouterr().out)["reason"]
+    )
 
 
 def test_arm_requests_are_fixed_to_infrastructure_events(monkeypatch):
@@ -161,5 +166,11 @@ def test_executor_registration_and_packaging_use_bootstrap_audit_topic():
     assert "bootstrapAuditTopic: 'quest-decision-log'" in executor
     assert "RUNBOOK_DISABLE_INFRASTRUCTURE_EVENTS_CAPACITY_REPAIR" in executor
     assert "Review fixed-target infrastructure events capacity diagnostics" in executor
-    assert "rb_infrastructure_events_capacity_repair_001.py" in dockerfile
-    assert "RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml" in dockerfile
+    manifest = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for asset in (
+        "Scripts/rb_infrastructure_events_capacity_repair_001.py",
+        "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml",
+    ):
+        assert f"{asset}|{asset}" in manifest

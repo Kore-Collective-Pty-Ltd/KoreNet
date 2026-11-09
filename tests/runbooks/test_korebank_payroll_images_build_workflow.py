@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/korebank-payroll-images-build.yml"
 EXECUTOR = ROOT / "Tools/runbook-executor/src/index.ts"
 EXECUTOR_DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 
 
 def test_workflow_is_manual_build_only_and_sha_bound() -> None:
@@ -148,13 +149,12 @@ def test_executor_packages_script_within_runtime_layer_budget() -> None:
         if line.startswith(("RUN ", "COPY ", "ADD "))
     ]
 
-    script_copy = (
-        "COPY Scripts/rb_korebank_payroll_images_build_001.py "
-        "./Scripts/rb_korebank_payroll_images_build_001.py"
+    manifest = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    script = "Scripts/rb_korebank_payroll_images_build_001.py"
+    assert f"{script}|{script}" in manifest
+    assert (
+        "COPY Tools/runbook-executor/runtime-payload-manifest.txt"
+        in stage_contents["payload-assembler"]
     )
-    assert any(
-        script_copy in content
-        and (stage == "runtime" or f"COPY --from={stage} /payload/ ./" in runtime)
-        for stage, content in stage_contents.items()
-    )
+    assert "COPY --from=payload-assembler /payload/ ./" in runtime
     assert len(runtime_layers) < 110
