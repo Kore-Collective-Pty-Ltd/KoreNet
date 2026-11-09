@@ -1,0 +1,25 @@
+# Strategic merge patch: restore managed-PostgreSQL value on ConnectionStrings:FabricDb.
+# Mirror of deploy/k8s/patches/korenet-api-fabricdb-postgres-env.yaml for the
+# korenet-korenet-api deployment (container name differs).
+# Apply: kubectl patch deployment korenet-korenet-api -n default --patch-file deploy/k8s/patches/korenet-korenet-api-fabricdb-postgres-env.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-korenet-api
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-korenet-api
+          env:
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-postgres-conn-host
+                  key: ConnectionStrings__FabricDb
+            - name: CONNECTIONSTRINGS__FABRICDB
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-postgres-conn-host
+                  key: ConnectionStrings__FabricDb
