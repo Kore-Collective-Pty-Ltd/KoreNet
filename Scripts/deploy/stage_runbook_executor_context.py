@@ -50,7 +50,7 @@ def copy_sources(dockerfile: Path) -> list[str]:
 
 def safe_relative_path(value: str) -> Path:
     path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
+    if path.anchor or ".." in path.parts:
         raise StagingError(f"COPY source must stay inside the repository: {value}")
     return path
 

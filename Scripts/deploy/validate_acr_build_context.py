@@ -8,9 +8,9 @@ import glob
 from pathlib import Path
 
 try:
-    from .stage_runbook_executor_context import copy_sources, safe_relative_path
+    from .stage_runbook_executor_context import StagingError, copy_sources, safe_relative_path
 except ImportError:
-    from stage_runbook_executor_context import copy_sources, safe_relative_path
+    from stage_runbook_executor_context import StagingError, copy_sources, safe_relative_path
 
 
 def main() -> int:
@@ -25,11 +25,15 @@ def main() -> int:
         print(f"missing Dockerfile: {args.dockerfile}")
         return 1
 
-    missing = [
-        source
-        for source in copy_sources(dockerfile)
-        if not glob.glob(str(context / safe_relative_path(source)))
-    ]
+    try:
+        missing = [
+            source
+            for source in copy_sources(dockerfile)
+            if not glob.glob(str(context / safe_relative_path(source)))
+        ]
+    except (StagingError, ValueError) as exc:
+        print(f"invalid build context: {exc}")
+        return 1
     print(f"context={context}")
     print(f"dockerfile={args.dockerfile}")
     print(f"missing_copy_sources={len(missing)}")
