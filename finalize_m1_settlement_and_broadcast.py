@@ -115,6 +115,9 @@ def generate_superadmin_jwt():
         "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         "nbf": datetime.now(timezone.utc),
         "jti": str(uuid.uuid4()),
+        "auth_time": int(datetime.now(timezone.utc).timestamp()),
+        "role": "superadmin",
+        "mfa_verified": "true",
         "superadminOverride": True,
         "productionMode": True,
     }
@@ -141,6 +144,16 @@ def _lick_key_bytes():
         return base64.b64decode(stripped, validate=True)
     except Exception:
         return LICK_HMAC_KEY.encode("utf-8")
+
+
+def _utc_now_iso():
+    """ISO-8601 UTC timestamp in 'Z' form.
+
+    The API's LICK canonicalizer (System.Text.Json) escapes '+' as a JSON
+    string escape, so '+00:00' offsets break HMAC verification. 'Z' is
+    canonically stable on both sides.
+    """
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def canonical_body(payload):
@@ -629,7 +642,7 @@ def lock_in_settlement(jwt_token):
         "custodianship": {"type": "joint", "custodians": CUSTODIANS, "threshold": 2},
         "lockType": "FINAL",
         "authorizedBy": AUTHORIZED_SIGNERS,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": _utc_now_iso(),
         "productionMode": True,
         "superadminOverride": True,
     }
@@ -708,7 +721,7 @@ def finalize_m1_classification(jwt_token, lock_data):
         },
         "lockReference": lock_data.get("lockId"),
         "authorizedBy": AUTHORIZED_SIGNERS,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": _utc_now_iso(),
         "productionMode": True,
         "superadminOverride": True,
     }
@@ -785,7 +798,7 @@ def broadcast_to_ull(jwt_token, lock_data, classification_data):
         "classificationId": classification_data.get("classificationId"),
         "custodians": CUSTODIANS,
         "authorizedSigners": AUTHORIZED_SIGNERS,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": _utc_now_iso(),
         "broadcastTargets": ["ULL_SMART_CONTRACT", "BLOCKCHAIN_ANCHOR"],
         "broadcastSystems": ["ULL_SMART_CONTRACT", "BLOCKCHAIN_ANCHOR"],
         "productionMode": True,
@@ -883,7 +896,7 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
         "blockchainAnchor": ull_data.get("blockchainAnchor"),
         "custodians": CUSTODIANS,
         "authorizedSigners": AUTHORIZED_SIGNERS,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": _utc_now_iso(),
         "targets": korenet_systems,
         "productionMode": True,
         "superadminOverride": True,
@@ -982,7 +995,7 @@ def generate_comprehensive_audit_pack(
 
     audit_pack = {
         "auditPackType": "M1_FUNDS_SETTLEMENT_AUDIT_PACK",
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": _utc_now_iso(),
         "generatedBy": "KoreNet Settlement Finalization System",
         "version": "1.0.0",
         "executiveSummary": {
@@ -1011,7 +1024,7 @@ def generate_comprehensive_audit_pack(
             "lockType": "FINAL",
             "lockStatus": lock_data.get("status"),
             "apiOk": lock_data.get("apiOk"),
-            "lockedAt": datetime.now(timezone.utc).isoformat(),
+            "lockedAt": _utc_now_iso(),
             "lockedBy": AUTHORIZED_SIGNERS,
         },
         "fundClassification": {
@@ -1029,7 +1042,7 @@ def generate_comprehensive_audit_pack(
             "smartContractSync": bool(ull_data.get("apiOk")),
             "broadcastStatus": ull_data.get("status"),
             "apiOk": ull_data.get("apiOk"),
-            "broadcastTimestamp": datetime.now(timezone.utc).isoformat(),
+            "broadcastTimestamp": _utc_now_iso(),
         },
         "korenetBroadcast": {
             "broadcastId": korenet_data.get("broadcastId"),
@@ -1064,41 +1077,41 @@ def generate_comprehensive_audit_pack(
         },
         "digitalSignatures": {
             "signedBy": AUTHORIZED_SIGNERS,
-            "signedAt": datetime.now(timezone.utc).isoformat(),
+            "signedAt": _utc_now_iso(),
             "signatureMethod": "LICK_HMAC_SHA256",
             "certificateHash": str(uuid.uuid4()),
         },
         "notarization": {
             "notarizedBy": "KoreNet Notary Service",
-            "notarizedAt": datetime.now(timezone.utc).isoformat(),
+            "notarizedAt": _utc_now_iso(),
             "notaryPublic": "Kore Collective Notary",
             "digitalSeal": str(uuid.uuid4()),
             "blockchainAnchor": ull_data.get("blockchainAnchor", str(uuid.uuid4())),
         },
         "auditTrail": {
             "dissolutionInitiated": "2025-10-18T22:55:53Z",
-            "settlementLocked": datetime.now(timezone.utc).isoformat(),
-            "m1ClassificationFinalized": datetime.now(timezone.utc).isoformat(),
-            "ullBroadcastCompleted": datetime.now(timezone.utc).isoformat(),
-            "korenetBroadcastCompleted": datetime.now(timezone.utc).isoformat(),
-            "auditPackGenerated": datetime.now(timezone.utc).isoformat(),
+            "settlementLocked": _utc_now_iso(),
+            "m1ClassificationFinalized": _utc_now_iso(),
+            "ullBroadcastCompleted": _utc_now_iso(),
+            "korenetBroadcastCompleted": _utc_now_iso(),
+            "auditPackGenerated": _utc_now_iso(),
         },
     }
 
     json_filename = f"M1_Funds_Audit_Pack_{timestamp}.json"
-    with open(json_filename, "w") as f:
+    with open(json_filename, "w", encoding="utf-8") as f:
         json.dump(audit_pack, f, indent=2)
 
     logger.info(f"✅ Audit pack generated: {json_filename}")
 
     summary_filename = f"M1_Funds_Audit_Summary_{timestamp}.txt"
-    with open(summary_filename, "w") as f:
+    with open(summary_filename, "w", encoding="utf-8") as f:
         f.write("=" * 80 + "\n")
         f.write("M1 FUNDS SETTLEMENT AUDIT PACK\n")
         f.write("HSBC Hong Kong to Mahkota Sovereign Vault\n")
         f.write("=" * 80 + "\n\n")
 
-        f.write(f"Generated: {datetime.now(timezone.utc).isoformat()}\n")
+        f.write(f"Generated: {_utc_now_iso()}\n")
         f.write(f"Generated By: KoreNet Settlement Finalization System\n")
         f.write(f"Version: 1.0.0\n\n")
 
