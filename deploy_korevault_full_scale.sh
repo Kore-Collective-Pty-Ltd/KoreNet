@@ -657,33 +657,19 @@ else
   helm dependency update
 
   helm upgrade --install korenet . \
-
     --namespace "$NS" \
-
     --create-namespace \
-
     --set korevault.enabled=true \
-
     --set korevault.api.image.tag="${KV_API_IMAGE##*:}" \
-
     --set korevault.worker.image.tag="${KV_WORKER_IMAGE##*:}" \
-
     --set korevault.migration.image.tag="${KV_MIGRATION_IMAGE##*:}" \
-
     --set global.korevault.jwtSecret="$(echo -n "$KV_JWT_SECRET_B64" | base64 -d)" \
-
     --set global.korevault.hmacKey="$(echo -n "$KV_HMAC_KEY_B64" | base64 -d)" \
-
     --set rabbitmq.auth.password="$RABBITMQ_PASSWORD" \
-
     --set rabbitmq.auth.erlangCookie="KoreVault-RabbitMQ-Erlang-Cookie-2024" \
-
     --set global.postgresql.auth.postgresPassword="$POSTGRES_PASSWORD" \
-
     --set global.postgresql.auth.password="$POSTGRES_PASSWORD" \
-
     --set redis.auth.password="KoreVault-Redis-Production-2024" \
-
     --wait --timeout=600s
 
   cd "$ROOT"
@@ -887,13 +873,9 @@ if [[ -n "${PROC_API_BASE:-}" && -n "${PROC_API_KEY:-}" ]]; then
   else
 
     curl -sS -X POST "${PROC_API_BASE}/webhooks/ensure" \
-
       -H "Authorization: Bearer ${PROC_API_KEY}" \
-
       -H "Content-Type: application/json" \
-
       -d "{\"url\":\"${PROC_WEBHOOK_URL}\",\"secret\":\"${PROC_WEBHOOK_SECRET}\",\"events\":[\"payment.auth\",\"payment.capture\",\"refund.created\"]}" \
-
       | jq '.' || true
 
     log "Processor webhook upserted (best-effort)"
@@ -939,11 +921,8 @@ run_e2e() {
   
 
   PI_JSON=$(kubectl -n "${NS}" exec -it deployment/korenet-korevault-api --\
-
     curl -sS -X POST "http://${API_SVC}/payments/intents" \
-
     -H "Content-Type: application/json" \
-
     -d "{\"amount_minor\": ${KV_TEST_AMOUNT_MINOR}, \"currency\":\"${KV_TEST_CURRENCY}\"}" || true)
 
 
@@ -969,11 +948,8 @@ run_e2e() {
 
 
   CONF=$(kubectl -n "${NS}" exec -it deployment/korevault-api -- \
-
     curl -sS -X POST "http://${API_SVC}/payments/intents/${PI_ID}/confirm" \
-
       -H "Content-Type: application/json" \
-
       -d "{\"card\": {\"pan\": \"${KV_TEST_CARD}\",\"exp\":\"${KV_TEST_EXP}\",\"cvv\":\"${KV_TEST_CVV}\"}}" || true)
 
 
@@ -995,7 +971,6 @@ run_e2e() {
   if [[ "$status" == "authorized" ]]; then
 
     CAP=$(kubectl -n "${NS}" exec -it deployment/korevault-api -- \
-
       curl -sS -X POST "http://${API_SVC}/payments/intents/${PI_ID}/capture" -H "Content-Type: application/json" || true)
 
     log "E2E capture response: $CAP"
@@ -1007,9 +982,7 @@ run_e2e() {
   if [[ "${KV_TEST_REFUND}" == "true" ]]; then
 
     REF=$(kubectl -n "${NS}" exec -it deployment/korevault-api -- \
-
       curl -sS -X POST "http://${API_SVC}/refunds" -H "Content-Type: application/json" \
-
       -d "{\"payment_intent_id\":\"${PI_ID}\",\"amount_minor\":${KV_TEST_AMOUNT_MINOR}}" || true)
 
     log "E2E refund response: $REF"
