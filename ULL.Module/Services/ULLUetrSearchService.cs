@@ -61,7 +61,21 @@ public class ULLUetrSearchService : IULLUetrSearchService
         _finality = finality;
     }
 
-    public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+    public Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+        => SearchByUetrAsync(uetr, null, cancellationToken);
+
+    /// <summary>
+    /// Returns the caller's correlation id when it is a safe token (≤128 chars of
+    /// [A-Za-z0-9-_.:]); otherwise mints a new one so every event still carries one.
+    /// </summary>
+    public static string NormalizeCorrelationId(string? candidate) =>
+        !string.IsNullOrWhiteSpace(candidate)
+        && candidate.Length <= 128
+        && candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or ':')
+            ? candidate
+            : Guid.NewGuid().ToString();
+
+    public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, string? correlationId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("ULL SearchByUetr: searching for UETR {Uetr}", uetr);
 
@@ -74,7 +88,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
             SearchStatus = "Initiated",
             TransactionStoreQueried = true,
             GraphApiQueried = true,
-            CorrelationId = Guid.NewGuid().ToString(),
+            CorrelationId = NormalizeCorrelationId(correlationId),
             Source = "ULL"
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
