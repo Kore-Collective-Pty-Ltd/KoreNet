@@ -2,12 +2,12 @@
 
 KoreNet runs seven shadow-only bank estates in the shared
 `aks-korenet-banks-southafricanorth` cluster. They observe, validate, reconcile,
-log, and alert. Each estate contains a PostgreSQL-backed EdgeNode observer and a
+log, and alert. Each estate contains an Azure SQL-backed EdgeNode observer and a
 BIC-scoped read-only MCP bank server. Neither can submit bank instructions or move value.
 
 ## Banks
 
-| Profile | Namespace | BIC | PostgreSQL database |
+| Profile | Namespace | BIC | Azure SQL database |
 |---|---|---|---|
 | ABSA | `bank-absazajj` | `ABSAZAJJ` | `edge_ledger_absa` |
 | Standard Bank | `bank-sbzazajj` | `SBZAZAJJ` | `edge_ledger_standard_bank` |
@@ -19,22 +19,22 @@ BIC-scoped read-only MCP bank server. Neither can submit bank instructions or mo
 
 ## Persistence
 
-The observers use one private, KoreNet-owned Azure Database for PostgreSQL
-Flexible Server with one isolated database and one Entra role per bank.
+The observers use one private, KoreNet-owned Azure SQL logical server with one
+isolated database and one Entra user per bank.
 
 - Password authentication is disabled.
 - Each pod authenticates with its dedicated AKS Workload Identity.
 - EdgeNode and bank MCP workloads use separate managed identities and ServiceAccounts.
-- TLS uses `verify-full` on port `5432`.
-- Public PostgreSQL network access is disabled.
-- PostgreSQL roles are mapped to exact Entra object IDs.
+- TLS uses `Encrypt=true` on port `1433`.
+- Public Azure SQL network access is disabled.
+- Entra database users are mapped to exact object IDs (`WITH SID, TYPE = E`).
 - Each database has an administrator-owned `observer.observation_events` table.
-- Bank roles receive only schema `USAGE` plus table `SELECT` and `INSERT`.
-- Deterministic event IDs make retries idempotent; a trigger rejects updates/deletes.
+- Bank users receive only `SELECT` and `INSERT`; `UPDATE` and `DELETE` are denied.
+- Deterministic event IDs make retries idempotent; append-only is enforced by DENY.
 
-The Terraform module in `terraform/` defines the private server, networking,
+The Terraform module in `terraform-mssql/` defines the private server, networking,
 databases, identities, federated credentials, audit settings, and non-secret
-runbook outputs. It requires the approved Entra PostgreSQL administrator identity
+runbook outputs. It requires the approved Entra SQL administrator identity
 and globally unique server name at plan/apply time.
 
 ## External Inputs
@@ -43,8 +43,8 @@ These values must come from authoritative systems and are never generated:
 
 - verified SARB reference per bank;
 - bank/client CA and ingress TLS certificate material;
-- approved Entra PostgreSQL administrator identity;
-- globally unique PostgreSQL server name;
+- approved Entra SQL administrator identity;
+- globally unique Azure SQL server name;
 - immutable `korenet-edge` ACR image digest;
 - immutable `mcp/bank` ACR image digest;
 - per-bank backend API token Secret;
@@ -52,13 +52,13 @@ These values must come from authoritative systems and are never generated:
 - signed runbook approval envelope and human confirmation.
 
 `THISISATESTVALUE` is accepted only in local render checks. The governed runbooks
-reject it for verified SARB, PostgreSQL administrator, and PostgreSQL role inputs.
+reject it for verified SARB, SQL administrator, and Entra object ID inputs.
 
 ## Governed Sequence
 
-1. Execute `RB-SA-BANK-EDGE-POSTGRES-INFRA-001` to plan, review, and apply the
-   passwordless private PostgreSQL infrastructure.
-2. Execute `RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001` to map the seven identities and
+1. Execute `RB-SA-BANK-EDGE-MSSQL-INFRA-001` to plan, review, and apply the
+   passwordless private Azure SQL infrastructure.
+2. Execute `RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001` to map the seven identities and
    create/verify their append-only `observer.observation_events` tables.
 3. Project the bank-issued TLS, client-CA, and backend API-token Secrets into the seven namespaces.
 4. Execute `RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001` with the Terraform outputs,
