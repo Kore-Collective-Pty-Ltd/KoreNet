@@ -1,5 +1,5 @@
 #!/bin/bash
-# deploy-prod.sh — deploy korenet-umbrella Helm chart to all 41 production AKS clusters
+# deploy-prod.sh — deploy korenet-umbrella Helm chart to every production AKS cluster in korenetprod
 # Usage: bash Scripts/deploy-prod.sh [--dry-run]
 set -euo pipefail
 
@@ -38,20 +38,26 @@ CLUSTERS=(
   akskoreneet-australiacentral
   akskoreneet-australiaeast
   akskoreneet-australiasoutheast
+  akskoreneet-austriaeast
+  akskoreneet-belgiumcentral
   akskoreneet-brazilsouth
   akskoreneet-canadacentral
   akskoreneet-canadaeast
   akskoreneet-centralindia
   akskoreneet-centralus
+  akskoreneet-chilecentral
+  akskoreneet-denmarkeast
   akskoreneet-eastasia
   akskoreneet-francecentral
   akskoreneet-germanywestcentral
+  akskoreneet-indiasouthcentral
   akskoreneet-indonesiacentral
   akskoreneet-israelcentral
   akskoreneet-italynorth
   akskoreneet-japaneast
   akskoreneet-japanwest
   akskoreneet-koreacentral
+  akskoreneet-koreasouth
   akskoreneet-malaysiawest
   akskoreneet-mexicocentral
   akskoreneet-newzealandnorth
@@ -64,6 +70,7 @@ CLUSTERS=(
   akskoreneet-southeastasia
   akskoreneet-spaincentral
   akskoreneet-swedencentral
+  akskoreneet-switzerlandnorth
   akskoreneet-uaenorth
   akskoreneet-uksouth
   akskoreneet-ukwest
