@@ -219,7 +219,8 @@ SECRET_NAME="korevault-signing"
 
 
 
-render_secret_manifest() {
+render_secret_manifest() (
+  umask 077
 
   cat <<YAML > "$LOG_DIR/korevault_signing_secret.yaml"
 
@@ -247,8 +248,7 @@ data:
   db_dsn: $(printf "%s" "${KV_DB_DSN}" | base64 -w0)
 
 YAML
-
-}
+)
 
 
 
