@@ -6,7 +6,7 @@ namespace Common.Fabric.Audit
 {
     /// <summary>
     /// Persists encrypted audit entries to the SQL Server audit_trail table —
-    /// the SqlServer counterpart of <see cref="NpgsqlAuditPersistence"/>.
+    /// the SqlServer implementation of <see cref="IAuditPersistence"/>.
     /// Schema: id UNIQUEIDENTIFIER DEFAULT NEWID(), action NVARCHAR(MAX),
     ///         encrypted_payload NVARCHAR(MAX), trace_id NVARCHAR(MAX),
     ///         created_at DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()
