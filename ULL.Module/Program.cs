@@ -152,7 +152,9 @@ app.MapGet("/api/v1/ull/uetr/{uetr}", async (
     var correlationId = ULLUetrSearchService.NormalizeCorrelationId(
         context.Request.Headers["x-correlation-id"].FirstOrDefault());
     context.Response.Headers["x-correlation-id"] = correlationId;
-    return Results.Ok(await search.SearchByUetrAsync(uetr, correlationId, ct));
+    if (!ULLUetrSearchService.TryCanonicalizeUetr(uetr, out var canonicalUetr))
+        return Results.BadRequest(new { error = "INVALID_UETR", detail = "UETR must be an RFC 4122 UUID v4." });
+    return Results.Ok(await search.SearchByUetrAsync(canonicalUetr, correlationId, ct));
 })
     .RequireAuthorization();
 
