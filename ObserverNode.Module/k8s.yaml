@@ -1,0 +1,119 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observer-node
+  namespace: default
+  labels:
+    app: observer-node
+    app.kubernetes.io/name: observer-node
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: observer-node
+    korenet.io/layer: layer3
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: observer-node
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: observer-node
+        app.kubernetes.io/name: observer-node
+        app.kubernetes.io/part-of: korenet
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: observer-node
+      containers:
+        - name: observer-node
+          image: korenetsacr.azurecr.io/observer-node:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+            - name: OBS_STORE
+              value: "sql"
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: observer-node
+  namespace: default
+  labels:
+    app: observer-node
+    app.kubernetes.io/name: observer-node
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: observer-node
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
