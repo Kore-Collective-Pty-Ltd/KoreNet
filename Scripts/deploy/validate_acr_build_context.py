@@ -7,18 +7,10 @@ import argparse
 import glob
 from pathlib import Path
 
-
-def copy_sources(dockerfile: Path) -> list[str]:
-    sources: list[str] = []
-    for raw_line in dockerfile.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line.startswith("COPY ") or "--from=" in line:
-            continue
-        body = line.removeprefix("COPY ").strip()
-        if body.startswith("["):
-            continue
-        sources.append(body.split()[0])
-    return sources
+try:
+    from .stage_runbook_executor_context import copy_sources, safe_relative_path
+except ImportError:
+    from stage_runbook_executor_context import copy_sources, safe_relative_path
 
 
 def main() -> int:
@@ -36,7 +28,7 @@ def main() -> int:
     missing = [
         source
         for source in copy_sources(dockerfile)
-        if not glob.glob(str(context / source))
+        if not glob.glob(str(context / safe_relative_path(source)))
     ]
     print(f"context={context}")
     print(f"dockerfile={args.dockerfile}")
