@@ -2,12 +2,12 @@
  "ManifestId": "dsm-bank-sa-southafricanorth-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-southafricanorth",
- "Version": 3,
- "IssuedAtUtc": "2026-11-09T00:00:00Z",
+ "Version": 4,
+ "IssuedAtUtc": "2026-11-09T13:00:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-09",
-  "source": "live kubectl inventory \u2014 28 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed); bank-zermzajj added 2026-11-09 after onboarding verification (zerobank-agent-node on bank-agent-node normalized to fleet tag 1.1.7, KORENET_BANK_BIC corrected to ZERMZAJJ)",
+  "source": "live kubectl inventory \u2014 29 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed); bank-zermzajj added 2026-11-09 after onboarding verification (zerobank-agent-node on bank-agent-node normalized to fleet tag 1.1.7, KORENET_BANK_BIC corrected to ZERMZAJJ)",
   "edgeNamespaces": [
    "bank-absazajj",
    "bank-bidbzajj",
@@ -38,7 +38,8 @@
    "bank-slibzajj",
    "bank-ubanzajj",
    "bank-ugbaugka",
-   "bank-zermzajj"
+   "bank-zermzajj",
+   "bank-cschus6s"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
   "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
@@ -749,6 +750,21 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-07T11:35Z, verified, BIC-corrected (ZERMZAJJ) and image-normalized to 1.1.7 on 2026-11-09",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "charles-schwab-ny-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-cschus6s",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-09 to consume charles-schwab-ny-ledger-sync (4 DLQ PAYMENT_INSTRUCTIONs drained with evidence); env mirrors event claims: SCHWAB_NY/CSCHUS6S",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   }
