@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Fabric.Data.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,11 +20,16 @@ namespace KoreNet.API.Controllers
     {
         private readonly FabricDbContext _dbContext;
         private readonly ILogger<OpenBankingTransferController> _logger;
+        private readonly IBankConfirmationLookup _bankConfirmations;
 
-        public OpenBankingTransferController(FabricDbContext dbContext, ILogger<OpenBankingTransferController> logger)
+        public OpenBankingTransferController(
+            FabricDbContext dbContext,
+            ILogger<OpenBankingTransferController> logger,
+            IBankConfirmationLookup bankConfirmations)
         {
             _dbContext = dbContext;
             _logger = logger;
+            _bankConfirmations = bankConfirmations;
         }
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer([FromBody] JsonElement request, CancellationToken ct)
@@ -41,12 +47,17 @@ namespace KoreNet.API.Controllers
                 var uetr = Guid.NewGuid().ToString("N");
                 var paymentId = $"OB-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
 
+                // No GL post without bank confirmation evidence: the row lands as
+                // SETTLED + gl_posted=false so it is pullable on pending_for_post,
+                // and flips to POSTED only once an inward confirmation exists.
+                var confirmed = await _bankConfirmations.HasConfirmationAsync(uetr, ct);
+
                 var txn = new SettlementTransactionEntity
                 {
                     Id = Guid.NewGuid(),
                     PaymentId = paymentId,
-                    Status = "POSTED",
-                    GlPosted = true,
+                    Status = confirmed ? "POSTED" : "SETTLED",
+                    GlPosted = confirmed,
                     Amount = amount,
                     Currency = currency ?? "ZAR",
                     CustomerName = beneficiaryName,
@@ -57,8 +68,8 @@ namespace KoreNet.API.Controllers
                     Description = $"OpenBanking transfer to {beneficiaryName}",
                     CreatedAt = DateTime.UtcNow,
                     SettledAt = DateTime.UtcNow,
-                    PostedAt = DateTime.UtcNow,
-                    Metadata = JsonSerializer.Serialize(new { senderAccount, channel = "openbanking", apoState = "SPENDABLE" })
+                    PostedAt = confirmed ? DateTime.UtcNow : null,
+                    Metadata = JsonSerializer.Serialize(new { senderAccount, channel = "openbanking", apoState = confirmed ? "SPENDABLE" : "PENDING_BANK_CONFIRMATION" })
                 };
 
                 _dbContext.SettlementTransactions.Add(txn);
@@ -73,8 +84,9 @@ namespace KoreNet.API.Controllers
                     currency,
                     beneficiaryName,
                     beneficiaryAccount,
-                    status = "POSTED",
-                    apoState = "SPENDABLE",
+                    status = txn.Status,
+                    glPosted = txn.GlPosted,
+                    apoState = confirmed ? "SPENDABLE" : "PENDING_BANK_CONFIRMATION",
                     settledAt = DateTime.UtcNow.ToString("O")
                 });
             }
@@ -107,7 +119,7 @@ namespace KoreNet.API.Controllers
                         accountName = g.First().CustomerName,
                         bankSwift = g.First().BankSwift,
                         bankName = g.First().BankName,
-                        balance = g.Where(t => t.Status == "POSTED" || t.Status == "SETTLED").Sum(t => t.Amount),
+                        balance = g.Where(t => t.GlPosted).Sum(t => t.Amount),
                         currency = g.First().Currency,
                         transactionCount = g.Count(),
                         lastActivity = g.Max(t => t.CreatedAt).ToString("O")
@@ -136,12 +148,14 @@ namespace KoreNet.API.Controllers
                 var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var uetr = Guid.NewGuid().ToString("N");
 
+                var confirmed = await _bankConfirmations.HasConfirmationAsync(uetr, ct);
+
                 var txn = new SettlementTransactionEntity
                 {
                     Id = Guid.NewGuid(),
                     PaymentId = paymentId,
-                    Status = "POSTED",
-                    GlPosted = true,
+                    Status = confirmed ? "POSTED" : "SETTLED",
+                    GlPosted = confirmed,
                     Amount = amount,
                     Currency = currency ?? "ZAR",
                     CustomerName = creditorName,
@@ -151,8 +165,8 @@ namespace KoreNet.API.Controllers
                     Description = $"OpenBanking payment: {remittanceInfo}",
                     CreatedAt = DateTime.UtcNow,
                     SettledAt = DateTime.UtcNow,
-                    PostedAt = DateTime.UtcNow,
-                    Metadata = JsonSerializer.Serialize(new { debtorAccount, channel = "openbanking-payment", apoState = "SPENDABLE" })
+                    PostedAt = confirmed ? DateTime.UtcNow : null,
+                    Metadata = JsonSerializer.Serialize(new { debtorAccount, channel = "openbanking-payment", apoState = confirmed ? "SPENDABLE" : "PENDING_BANK_CONFIRMATION" })
                 };
 
                 _dbContext.SettlementTransactions.Add(txn);
@@ -163,12 +177,15 @@ namespace KoreNet.API.Controllers
                     success = true,
                     paymentId,
                     uetr,
-                    status = "POSTED",
-                    statusDescription = "Platform ledger posted — SWIFT GPI settlement not implied",
+                    status = txn.Status,
+                    glPosted = txn.GlPosted,
+                    statusDescription = confirmed
+                        ? "Platform ledger posted — SWIFT GPI settlement not implied"
+                        : "Recorded as SETTLED pending bank confirmation — pullable on pending_for_post",
                     isSimulated = false,
                     amount,
                     currency,
-                    postedAt = DateTime.UtcNow.ToString("O")
+                    postedAt = txn.PostedAt?.ToString("O")
                 });
             }
             catch (Exception ex)

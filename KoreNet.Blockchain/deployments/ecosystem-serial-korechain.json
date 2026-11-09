@@ -1,0 +1,30 @@
+{
+  "network": {
+    "chainId": 7777,
+    "name": "korechain"
+  },
+  "deployer": "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90",
+  "deployedAt": "2026-10-20T00:40:04.576Z",
+  "tokens": {
+    "AFRI": "0xa43294f77Cbe0cCb4B6338BB6a576D6adE3D7B87",
+    "FUX": "0x726Dd55100a1aD1b2bDD105b6fEb19F52D1D30Fb",
+    "HELP": "0x592Ff7530CE1FDcE86553251d9776760015aBb07",
+    "KoreCoin": "0xd2e48266b78128B63eD27dAaDC4225D88bbe5010",
+    "KoreSilver": "0x64E73A6c3f8560D8D45C474FCE56351527D4720a",
+    "KoreSovereign": "0xcB3648Ef4ADf0e49b49E85ef132afa82b390B92C",
+    "KoreStable_kUSD": "0x07BBEa4f8eb10c2259214415e1A83dF141546Cca",
+    "PMIR": "0x5dFc727Bd26E7132239CDC8Cd002cc07Bbff4f29"
+  },
+  "controllers": {
+    "KorePaymentMirror": "0x76EaAbDDC10816B71478e65a628ECcdd66F7780C"
+  },
+  "instruments": {
+    "KoreBond": "0x0E56E0802a1E87103146f9bED932070ab411Aa1b",
+    "KoreUBI": "0x21cBe47f6cCA137E294553Ac6035D0e80a66D655",
+    "KoreCard": "0x6e79A297b1dcF3CE30bC34F9Ce6D6B34CfD1d9B9"
+  },
+  "governance": {
+    "KoreTimelock": "0xe14D154700127C2fE54371C5CaE67846DA25B221",
+    "KoreDAO": "0x1cB8adcD65bAABeE5100e26b97877A6a7101bE98"
+  }
+}

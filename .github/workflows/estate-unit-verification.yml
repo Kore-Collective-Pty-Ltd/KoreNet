@@ -1,0 +1,51 @@
+name: estate-unit-verification
+
+# Verifies every registered KoreNet estate unit: Python compile checks,
+# csproj XML validity, package.json sanity, Helm/K8s YAML parse, and
+# project-reference existence. This is the shared CI surface that grants
+# CI_PIPELINE_PRESENT coverage to registry units.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
+# run of this workflow on the same ref. Started runs are never cancelled, and
+# dispatch/schedule runs get a unique group so requested runs are never dropped.
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  verify-units:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        # Without it the verifier's heuristic fallback marks comment-only
+        # tombstone manifests as yaml parse failures.
+        run: pip install pyyaml
+
+      - name: Verify all registry units
+        run: python Scripts/verify_estate_units.py
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-verification-report
+          path: estate/unit_verification_report.json

@@ -1,0 +1,12 @@
+{
+  "name": "internal",
+  "kind": "module",
+  "registerPath": "internal",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Go platform library (diagnosis engine, kube client wrapper) plus smoke tests; Dockerfile is a generated remediate_estate_gaps stub (python main.py CMD on a Go module); no k8s/helm manifests anywhere; not a deployable workload."
+}

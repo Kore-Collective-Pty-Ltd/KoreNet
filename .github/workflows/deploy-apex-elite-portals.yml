@@ -91,6 +91,10 @@ jobs:
         if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
         uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 1
 
       - name: Azure Login (OIDC)

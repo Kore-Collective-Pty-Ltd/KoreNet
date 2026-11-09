@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
@@ -7,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -63,7 +64,7 @@ namespace KoreNet.API.Services
             if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
             {
                 cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
             }
             _connectionString = cs;
@@ -169,21 +170,21 @@ namespace KoreNet.API.Services
 
             try
             {
-                using var conn = new NpgsqlConnection(_connectionString);
+                using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
                 var sql = @"
-                    INSERT INTO event_store (event_id, aggregate_id, event_type, event_data, timestamp, version)
-                    VALUES (@eventId, @aggregateId, @eventType, @eventData, @timestamp, @version)
-                    ON CONFLICT (event_id) DO NOTHING";
+                    INSERT INTO dbo.event_store (event_id, aggregate_id, event_type, event_data, timestamp, version)
+                    SELECT @eventId, @aggregateId, @eventType, @eventData, @timestamp, @version
+                    WHERE NOT EXISTS (SELECT 1 FROM dbo.event_store WHERE event_id = @eventId)";
 
-                using var cmd = new NpgsqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("eventId", storedEvent.EventId);
-                cmd.Parameters.AddWithValue("aggregateId", storedEvent.AggregateId);
-                cmd.Parameters.AddWithValue("eventType", storedEvent.EventType);
-                cmd.Parameters.AddWithValue("eventData", storedEvent.EventData);
-                cmd.Parameters.AddWithValue("timestamp", storedEvent.Timestamp);
-                cmd.Parameters.AddWithValue("version", storedEvent.Version);
+                using var cmd = conn.Command(sql);
+                cmd.AddParam("eventId", storedEvent.EventId);
+                cmd.AddParam("aggregateId", storedEvent.AggregateId);
+                cmd.AddParam("eventType", storedEvent.EventType);
+                cmd.AddParam("eventData", storedEvent.EventData);
+                cmd.AddParam("timestamp", storedEvent.Timestamp);
+                cmd.AddParam("version", storedEvent.Version);
 
                 await cmd.ExecuteNonQueryAsync();
             }
@@ -202,17 +203,23 @@ namespace KoreNet.API.Services
 
             try
             {
-                using var conn = new NpgsqlConnection(_connectionString);
+                using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var sql = @"
+                var sql = KoreDb.IsSqlServer(KoreDb.Provider())
+                    ? @"
+                    SELECT event_id, aggregate_id, event_type, event_data, CAST([timestamp] AS datetime2), version
+                    FROM dbo.event_store
+                    WHERE aggregate_id = @aggregateId
+                    ORDER BY version"
+                    : @"
                     SELECT event_id, aggregate_id, event_type, event_data, timestamp, version
                     FROM event_store
                     WHERE aggregate_id = @aggregateId
                     ORDER BY version";
 
-                using var cmd = new NpgsqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("aggregateId", aggregateId);
+                using var cmd = conn.Command(sql);
+                cmd.AddParam("aggregateId", aggregateId);
 
                 var events = new List<StoredEvent>();
                 using var reader = await cmd.ExecuteReaderAsync();
@@ -243,14 +250,18 @@ namespace KoreNet.API.Services
             if (string.IsNullOrEmpty(_connectionString)) return new List<StoredEvent>();
             try
             {
-                using var conn = new NpgsqlConnection(_connectionString);
+                using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
+                var sqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+                var cols = sqlServer
+                    ? "event_id, aggregate_id, event_type, event_data, CAST([timestamp] AS datetime2), version FROM dbo.event_store"
+                    : "event_id, aggregate_id, event_type, event_data, timestamp, version FROM event_store";
                 var sql = since.HasValue
-                    ? "SELECT event_id, aggregate_id, event_type, event_data, timestamp, version FROM event_store WHERE event_type = @eventType AND timestamp >= @since ORDER BY timestamp"
-                    : "SELECT event_id, aggregate_id, event_type, event_data, timestamp, version FROM event_store WHERE event_type = @eventType ORDER BY timestamp";
-                using var cmd = new NpgsqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("eventType", eventType);
-                if (since.HasValue) cmd.Parameters.AddWithValue("since", since.Value);
+                    ? $"SELECT {cols} WHERE event_type = @eventType AND timestamp >= @since ORDER BY timestamp"
+                    : $"SELECT {cols} WHERE event_type = @eventType ORDER BY timestamp";
+                using var cmd = conn.Command(sql);
+                cmd.AddParam("eventType", eventType);
+                if (since.HasValue) cmd.AddParam("since", since.Value);
                 var events = new List<StoredEvent>();
                 using var reader = await cmd.ExecuteReaderAsync();
                 while (await reader.ReadAsync())

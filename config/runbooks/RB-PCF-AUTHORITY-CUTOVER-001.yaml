@@ -1,0 +1,49 @@
+runbookId: RB-PCF-AUTHORITY-CUTOVER-001
+version: "1.0.0"
+status: ACTIVE
+title: PCF In-Process Authority Cutover
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PCF-AUTHORITY-CUTOVER-001"
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  dryRunByDefault: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+fixedTarget:
+  registry: config/omegafinal/data-authority.v1.yaml
+  database: KoreNetProd
+  evidenceDir: KORENET_EVIDENCE_DIR
+domains:
+  TRANSACTION_TWIN: { source: IN_PROCESS:pcf, target: SQL:korenet-sql }
+  CASE_STATE: { source: IN_PROCESS:pcf, target: SQL:korenet-sql }
+  EVIDENCE_VAULT: { source: IN_PROCESS:pcf, target: BLOB_IMMUTABLE }
+  FLIGHT_RECORDER: { source: IN_PROCESS:pcf, target: BLOB_IMMUTABLE }
+  AUDIT_TRAIL: { source: IN_PROCESS:pcf, target: APPEND_ONLY_AUDIT_STORE }
+  KSSCP_REGISTRY: { source: SQL:korenet-sql, target: SQL:korenet-sql }
+requiredParameters: [domains, domainEvidence, registryYamlSha256, executionIntentObject]
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-PCF-AUTHORITY-CUTOVER-001
+  requestedAction: EXECUTE_PCF_AUTHORITY_CUTOVER
+  movesMoney: false
+  setsCustomerVisible: false
+evidenceContract:
+  store: KORENET_EVIDENCE_DIR
+  addressing: literal digest filename only (no directory enumeration)
+  integrity: byte-exact sha256 re-hash; mismatch fails closed
+  requiredFields: { verdict: "PASS|PASSED|COMPLETED|VERIFIED|EVIDENCED" }
+verification:
+  - evidenceArtifactPerDomainByteExact
+  - liveStateProbePerDomain
+  - registryYamlHashMatchesDeclared
+  - emitSealedCutoverVerdict
+rollback:
+  strategy: registry-file-restore-or-git-revert
+prohibitions:
+  - no arbitrary domains outside the declared enum
+  - no flip without sealed per-domain evidence
+  - no directory enumeration on evidence share
+  - no credential handling

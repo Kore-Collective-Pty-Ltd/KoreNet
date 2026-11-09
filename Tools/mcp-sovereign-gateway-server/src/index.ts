@@ -146,6 +146,44 @@ function questConfigured(): boolean {
   return Boolean(BENJII_JWT_SECRET && BENJII_LICK_HMAC_KEY);
 }
 
+// ---------------------------------------------------------------------------
+// Direct fleet-MCP sessions. The API gateway's invoke proxy drops downstream
+// response headers (mcp-session-id), so stateful StreamableHTTP servers are
+// driven directly at their cluster-local /mcp endpoints — initialize, send
+// notifications/initialized, call, done. One short-lived session per call.
+// ---------------------------------------------------------------------------
+
+function fleetMcpUrl(server: string): string {
+  const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
+  return (process.env[envKey] ?? `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`).replace(/\/+$/, '');
+}
+
+async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Promise<{ payload: unknown; sessionId?: string }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
+  if (sessionId) headers['mcp-session-id'] = sessionId;
+  const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
+  const text = await res.text();
+  if (!res.ok) throw new Error(`fleet MCP error ${res.status} at ${url}: ${text.slice(0, 300)}`);
+  // SSE framing: take the last "data:" line, else raw JSON.
+  let payload: unknown = {};
+  const dataLine = text.split('\n').filter(l => l.startsWith('data:')).pop();
+  try { payload = JSON.parse(dataLine ? dataLine.slice(5) : text); } catch { payload = { raw: text.slice(0, 2000) }; }
+  return { payload, sessionId: res.headers.get('mcp-session-id') ?? undefined };
+}
+
+async function fleetMcpCall(server: string, tool: string, args: Record<string, unknown>, correlationId: string): Promise<unknown> {
+  const url = fleetMcpUrl(server);
+  const init = await fleetJsonRpc(url, {
+    jsonrpc: '2.0', id: correlationId, method: 'initialize',
+    params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
+  });
+  const sid = init.sessionId;
+  if (!sid) throw new Error(`fleet MCP ${server} did not return a session id`);
+  await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
+  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method: 'tools/call', params: { name: tool, arguments: args } }, sid);
+  return result.payload;
+}
+
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
 
@@ -650,6 +688,76 @@ function createMcpServer(): McpServer {
           throw e;
         }
       }, { objective: objective.slice(0, 120) });
+    }
+  );
+
+  // First-class named tools over the real fleet MCP servers (read-only).
+  // Each maps to a verified tool name discovered via tools/list — never a stub.
+  const FLEET_TOOLS: Array<{ name: string; desc: string; server: string; tool: string }> = [
+    { name: 'treasury.settlement_totals', desc: 'Settlement totals from the settlement observability MCP.', server: 'settlement', tool: 'settlement_getTotals' },
+    { name: 'treasury.settlement_pending', desc: 'Pending settlements from the settlement observability MCP.', server: 'settlement', tool: 'settlement_getPending' },
+    { name: 'treasury.reconciliation', desc: 'Reconciliation state from the settlement observability MCP.', server: 'settlement', tool: 'settlement_getReconciliation' },
+    { name: 'treasury.exceptions', desc: 'Settlement exceptions from the settlement observability MCP.', server: 'settlement', tool: 'settlement_getExceptions' },
+    { name: 'treasury.sla_status', desc: 'SLA status from the settlement observability MCP.', server: 'settlement', tool: 'settlement_getSlaStatus' },
+    { name: 'treasury.liquidity_snapshot', desc: 'ULL liquidity snapshot (read).', server: 'ull', tool: 'ull_getLiquiditySnapshot' },
+    { name: 'treasury.liquidity_system_status', desc: 'ULL system status (read).', server: 'ull', tool: 'ull_getSystemStatus' },
+    { name: 'bank.overview', desc: 'Bank integration overview (read).', server: 'bank', tool: 'bank_getOverview' },
+    { name: 'bank.list_banks', desc: 'Onboarded banks (read).', server: 'bank', tool: 'bank_listBanks' },
+    { name: 'bank.connectivity', desc: 'Bank connectivity status (read).', server: 'bank', tool: 'bank_getConnectivityStatus' },
+    { name: 'bank.nostro_coverage', desc: 'Nostro coverage (read).', server: 'bank', tool: 'bank_getNostroCoverage' },
+    { name: 'bank.recent_transactions', desc: 'Recent bank transactions (read).', server: 'bank', tool: 'bank_getRecentTransactions' },
+  ];
+  for (const t of FLEET_TOOLS) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (mcpServer.tool as any)(
+      t.name,
+      `${t.desc} Direct session to mcp-${t.name.split('.')[0] === 'bank' ? 'bank' : t.server}; args passed through to ${t.tool}.`,
+      { args: z.record(z.unknown()).optional(), correlationId: z.string().uuid().optional() },
+      async ({ args, correlationId }: { args?: Record<string, unknown>; correlationId?: string }) => {
+        const corrId = correlationId ?? uuidv4();
+        return tool(t.name, corrId, async () => {
+          const result = await fleetMcpCall(t.server, t.tool, args ?? {}, corrId);
+          return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${t.server}`, fleetMcpUrl(t.server), 'ALLOW_READ', `direct fleet-MCP tools/call ${t.tool}`, result);
+        });
+      }
+    );
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'korenet.mcp_tools',
+    'List the real tools a named fleet MCP server exposes (direct session tools/list). Use before korenet.mcp_call for undiscovered servers.',
+    { server: z.string().min(1).max(60), correlationId: z.string().uuid().optional() },
+    async ({ server, correlationId }: { server: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('korenet.mcp_tools', corrId, async () => {
+        const url = fleetMcpUrl(server);
+        const init = await fleetJsonRpc(url, { jsonrpc: '2.0', id: corrId, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } } });
+        const sid = init.sessionId;
+        if (!sid) throw new Error(`fleet MCP ${server} did not return a session id`);
+        await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
+        const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: corrId, method: 'tools/list' }, sid);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${server}`, url, 'ALLOW_READ', 'direct fleet-MCP tools/list', result.payload);
+      }, { server });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'korenet.mcp_call',
+    'Call any tool on a fleet MCP server by name (direct session). Use korenet.mcp_tools to discover names first. WriteGated servers enforce their own downstream gates.',
+    {
+      server: z.string().min(1).max(60),
+      toolName: z.string().min(1).max(120),
+      args: z.record(z.unknown()).optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ server, toolName, args, correlationId }: { server: string; toolName: string; args?: Record<string, unknown>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('korenet.mcp_call', corrId, async () => {
+        const result = await fleetMcpCall(server, toolName, args ?? {}, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${server}`, fleetMcpUrl(server), 'DIRECT_FLEET_CALL', `direct fleet-MCP tools/call ${toolName}`, result);
+      }, { server, toolName });
     }
   );
 

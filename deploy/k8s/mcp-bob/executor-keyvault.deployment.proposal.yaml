@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-bob
+  namespace: korenet-copilot
+spec:
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+        - name: mcp-bob
+          env:
+            - name: BOB_EXECUTOR_CLIENT_CERT_FILE
+              value: /var/run/bob-executor-keyvault/tls.crt
+            - name: BOB_EXECUTOR_CLIENT_KEY_FILE
+              value: /var/run/bob-executor-keyvault/tls.key
+            - name: BOB_EXECUTOR_TOKEN_FILE
+              value: /var/run/bob-executor-keyvault/token
+            - name: BOB_EXECUTOR_CA_FILE
+              value: /var/run/bob-executor-ca/ca.crt
+          volumeMounts:
+            - name: executor-client-keyvault
+              mountPath: /var/run/bob-executor-keyvault
+              readOnly: true
+            - name: executor-client-ca
+              mountPath: /var/run/bob-executor-ca
+              readOnly: true
+      volumes:
+        - name: executor-client-keyvault
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: mcp-bob-executor-keyvault
+        - name: executor-client-ca
+          secret:
+            secretName: korenet-client-mtls
+            optional: false
+            defaultMode: 0440
+            items:
+              - key: ca.crt
+                path: ca.crt

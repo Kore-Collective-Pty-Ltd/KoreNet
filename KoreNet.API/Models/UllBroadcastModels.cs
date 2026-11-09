@@ -15,6 +15,20 @@ namespace KoreNet.API.Models
         public bool IncludeProofOfReserves { get; set; } = false;
         public bool IncludeValidations { get; set; } = true;
         public bool IncludeCertificates { get; set; } = true;
+
+        // M1 settlement finalization fields (optional; carried through to SQL persistence)
+        public string? Operation { get; set; }
+        public string? SettlementId { get; set; }
+        public string? LedgerId { get; set; }
+        public string? TransactionId { get; set; }
+        public string? VaultId { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? FundClassification { get; set; }
+        public string? LockId { get; set; }
+        public string? ClassificationId { get; set; }
+        public string? BroadcastId { get; set; }
+        public List<string>? BroadcastTargets { get; set; }
     }
 
     public class UllBroadcastResult

@@ -1,0 +1,14 @@
+{
+  "name": "KoreOps.PNR.StandaloneHost",
+  "kind": "module",
+  "registerPath": "KoreOps.PNR.StandaloneHost",
+  "manifestPath": "deploy/k8s/koreops-pnr",
+  "hasK8s": true,
+  "manifestSha256": "2ac5c78395932ec4793b27333cb7915fce1763d06df09a65f2201876138d2114",
+  "imageRef": [
+    "korenetsacr.azurecr.io/koreops-pnr:77.7.7@sha256:1c36a7050e87b045fc6e8c7d795798de623c0f6de82b3662fe462b80ef4fa182"
+  ],
+  "imageDigest": "sha256:1c36a7050e87b045fc6e8c7d795798de623c0f6de82b3662fe462b80ef4fa182",
+  "verdict": "WAVE-READY",
+  "notes": "Deployment+Service koreops-pnr in ns korenet (2 replicas, health probes, PVC golive-state); image digest-pinned; PNR kill-switch armed / go-live disarmed env defaults."
+}

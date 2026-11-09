@@ -15,12 +15,12 @@ public sealed class OmegaSingularityService : IOmegaAggregateCapability
     private readonly IEnumerable<IOmegaCapabilityService>? _capabilities;
     private readonly IServiceProvider? _provider;
 
-    /// <summary>DI constructor — resolves the registry lazily so aggregates do
+    /// <summary>DI constructor â€” resolves the registry lazily so aggregates do
     /// not form a circular dependency inside the enumerable.</summary>
     [ActivatorUtilitiesConstructor]
     public OmegaSingularityService(IServiceProvider provider) => _provider = provider;
 
-    /// <summary>Direct constructor — tests and pre-built registries.</summary>
+    /// <summary>Direct constructor â€” tests and pre-built registries.</summary>
     public OmegaSingularityService(IEnumerable<IOmegaCapabilityService> capabilities) => _capabilities = capabilities;
 
     private IEnumerable<IOmegaCapabilityService> Registry =>

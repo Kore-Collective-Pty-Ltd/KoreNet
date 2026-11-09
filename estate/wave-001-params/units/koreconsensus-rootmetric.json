@@ -1,0 +1,12 @@
+{
+  "name": "KoreConsensus.Rootmetric",
+  "kind": "module",
+  "registerPath": "KoreConsensus.Rootmetric",
+  "manifestPath": "KoreConsensus.Rootmetric",
+  "hasK8s": true,
+  "manifestSha256": "1f5a827055dd8c21bcee9bd9fd2d7a251e8fbb30297f7d06abca14062c6af4d2",
+  "imageRef": ["korenetsacr.azurecr.io/koreconsensus-rootmetric:latest"],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "k8s.yaml (ServiceAccount+Deployment+Service koreconsensus-rootmetric) is authored, but az acr lookup confirms no koreconsensus-rootmetric repository exists in korenetsacr; RB-ESTATE-DEPLOY-WAVE-001 already excludes this unit pending image build."
+}

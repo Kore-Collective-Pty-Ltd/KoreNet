@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001",
+  "correlationId": "4477175b-6935-4dfe-8c00-f89cf5920615",
+  "parametersSha256": "f5c99849e6c7367c84af179a646b557ebfbbe7db90bc5f2cdcdb6a44499c457e",
+  "nonce": "x_z2pmUV68dLAzbAkFrQHd-_z4wHXXAf",
+  "issuedAt": "2026-10-08T04:33:04.453Z",
+  "expiresAt": "2026-10-08T04:38:04.453Z",
+  "signature": "WUCNFdxPJnxuTfkeQU5uL4ZcfxMuYyXuXxnuoCpctK6ACeYhagY5+hKSmHNipxAKt/qlRjXlA/QrLt8o18Zw/IzSMozpc+nJpVKcasiG3hzGZHtbZgBgjg8bBBMwPpwCKahiqnxv5jTqbZHcxTgd2sc9z6ZC+yFbulq+dabPFfZ+XU6OCvr98eXgCeyVXw9pcN3jkwsVMm1gXge225Es/2TMnq3ekBdR4EvYEdmSL9MtMSjRgfMUdZF6WLUXzcSvspMzSRjyZjml/gtl7p/t6ZxILj/YEO3+IT0OtKSpPc8tuY6zl2paoEhzwtrxzXyN7tymkRIdBu9IghBudapGPmG2j6GuH6DZm2b6kuItd2t/LcZSw50f4XJoSt1lP3OwvWp1H1+sqbCajJ79UM7BKKnTtqocThAmdzgNtOnHaC5EagLJ8o04hMlKHXX/H52jU1hy3oI04IvmlmDnT5tQ6sqP/7hfKakzba4kIIayx8MzyvU2Mj2i3bYupWSkgPR4"
+}

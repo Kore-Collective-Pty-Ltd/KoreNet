@@ -886,9 +886,9 @@ def submit_to_production_rail(self, payload):
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
 
 
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError(
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError(
         "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
     )
     lick_ts = str(int(_time.time()))

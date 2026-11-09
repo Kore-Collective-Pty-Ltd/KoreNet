@@ -1,0 +1,98 @@
+{{- if .Values.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.fullnameOverride | default .Chart.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/part-of: korenet
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Chart.Name }}
+        azure.workload.identity/use: "true"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
+                  optional: true
+            - name: PNR_PREFLIGHT_URL
+              value: http://koreops-pnr.korenet.svc.cluster.local:8080
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: pnr-preflight-token
+                  optional: true
+            - name: SARS_EFILING_CHANNEL
+              value: {{ .Values.channel | quote }}
+            - name: SARS_CHANNEL_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sars-channel-url
+                  optional: true
+            - name: SARS_EFILING_USER
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sars-efiling-user
+                  optional: true
+            - name: SARS_EFILING_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sars-efiling-password
+                  optional: true
+            - name: SARS_EFILING_ARTEFACT_DIR
+              value: /tmp/sars-efiling/artefacts
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.fullnameOverride | default .Chart.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+{{- end }}

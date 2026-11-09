@@ -1,0 +1,2 @@
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"status\":\"FAILED\",\"runbookId\":\"RB-KORECHAIN-MONETARY-REDEPLOY-001\",\"correlationId\":\"22B30B8C-6DBA-40D0-87C0-EC63BB3DBC1F\",\"severity\":\"CRITICAL\",\"message\":\"[AUTHORITY-GATE] Runbook execution refused. Reason: APPROVAL_REPLAYED\",\"error\":{\"name\":\"Error\",\"message\":\"[AUTHORITY-GATE] Runbook execution refused. Reason: APPROVAL_REPLAYED\"},\"innerError\":null,\"innerExceptionChain\":[]}"}],"isError":true},"jsonrpc":"2.0","id":33}

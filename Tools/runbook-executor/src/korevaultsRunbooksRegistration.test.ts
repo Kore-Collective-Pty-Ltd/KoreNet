@@ -34,7 +34,14 @@ test('KoreVaults adapters are packaged and staged', () => {
     expect(dockerfile).toContain(spec);
     expect(staging).toContain(spec);
   }
-  expect(dockerfile).toContain('COPY deploy/k8s/mcp-korevaults ./deploy/k8s/mcp-korevaults');
+  for (const manifestFile of [
+    'certificate.yaml',
+    'deployment.yaml',
+    'service.yaml',
+    'ingress.yaml',
+  ]) {
+    expect(dockerfile).toContain(`COPY deploy/k8s/mcp-korevaults/${manifestFile}`);
+  }
   expect(staging).toContain('Copy-RepoPath "deploy/k8s/mcp-korevaults" -Recurse');
   for (const manifest of [
     'certificate.yaml',

@@ -1,0 +1,12 @@
+{
+  "name": "korechain_dlt_integration_20260218_162539",
+  "kind": "module",
+  "registerPath": "korechain_dlt_integration_20260218_162539",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Timestamped generated run-artifact dir (GENERATED Dockerfile stamped 'produced by remediate_estate_gaps.py' plus run result JSONs); no k8s/helm manifests in unit path, umbrella charts, deploy_packages or manifests/."
+}

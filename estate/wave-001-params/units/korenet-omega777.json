@@ -1,0 +1,12 @@
+{
+  "name": "korenet-omega777",
+  "kind": "module",
+  "registerPath": "korenet-omega777",
+  "manifestPath": "korenet-omega777/deploy/k8s-omega777.yaml",
+  "hasK8s": true,
+  "manifestSha256": "09956a84ba82a72cd8154f4fae2e1b701ce986d54ec4c6b4dd0c1583746c527e",
+  "imageRef": ["korenetsacr.azurecr.io/omega777-api:7.7.7"],
+  "imageDigest": "sha256:34602d05563f5e95e856c40c7768f96652fd4ed9a6343a92c0d6aa12b89356ba",
+  "verdict": "WAVE-READY",
+  "notes": "Single authored manifest with 4 Deployments (omega777-api, omega777-arbitrage-bot et al.) all on omega777-api:7.7.7 plus Service/Ingress; image digest resolved in korenetsacr."
+}

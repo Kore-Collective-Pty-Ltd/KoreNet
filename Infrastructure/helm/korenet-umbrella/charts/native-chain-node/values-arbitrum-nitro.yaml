@@ -1,0 +1,29 @@
+# Arbitrum One Nitro full node — Tier 2 (required native service)
+chain: arbitrum_one
+tier: tier2
+replicaCount: 1
+image:
+  repository: offchainlabs/nitro-node
+  tag: "v3.11.5-7d41882"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:339fa56f4034207320f48ea8bd7cbe73a0528717270e8072d940dd263dea9c27"
+args:
+  - --parent-chain.connection.url=http://ethereum-node.korenet.svc.cluster.local:8545
+  - --chain.id=42161
+  - --persistent.chain=/data/nitro
+  - --http.addr=0.0.0.0 --http.port=8547 --http.vhosts=* --http.api=eth,net,web3,arb,arbdebug
+  - --ws.addr=0.0.0.0 --ws.port=8548
+  - --metrics --metrics-server.addr=0.0.0.0 --metrics-server.port=6070
+service:
+  ports:
+    - { name: rpc, port: 8547 }
+    - { name: ws, port: 8548 }
+    - { name: metrics, port: 6070 }
+persistence: { size: 2Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "4", memory: 16Gi }
+  limits:   { cpu: "8", memory: 32Gi }
+probes: { mode: http, port: rpc, httpPath: /healthz }
+
+# Metrics endpoint is exposed via the `metrics` service port; scrape enabled.
+serviceMonitor:
+  enabled: true

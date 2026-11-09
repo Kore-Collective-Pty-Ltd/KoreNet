@@ -1,0 +1,38 @@
+{
+  "document": "stage12-quorum-attestation",
+  "version": "1.0.0",
+  "correlationId": "STAGE12-QUORUM-ARM-20260929",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+  "order": 12,
+  "orderName": "cloud-cutover-and-autonomy",
+  "sequence": "RB-GENESIS-MASTER-SEQUENCE-001",
+  "statement": "We, the undersigned quorum, attest that the stage-12 cloud-cutover-and-autonomy sequence gate (liquidity distribution evidence bound \u2014 register seal a7f75809, 183 executable allocations, 228-posting execution) is satisfied; that the readiness checklist evidence has been reviewed; and we authorize arming of the master sovereign full-stack runbook. Arm != launch: this attestation arms the gate; execution still requires executeMode=true and the exact confirmation phrase at execution time.",
+  "priorEvidence": [
+    "deployments/sovereign_evidence/stage12-gate-assessment-c6b29aacfa523a9a.json",
+    "deployments/sovereign_evidence/stage12-gate-assessment-refresh-20260929.json",
+    "deployments/sovereign_evidence/stage12-rehearsal-dryverify-20260929.json"
+  ],
+  "knownBlockersAcknowledged": [
+    "validator-fleet 9 gates still MISSING (separate evidence-gated track)",
+    "ESTATE-ADMIN-UNSIGNABLE \u2014 HSM legacy SECP256K1 curve name"
+  ],
+  "quorum": [
+    {
+      "role": "sovereign-signer",
+      "holds": "owner PFX or UNIVERSAL_LICK_SECRET"
+    },
+    {
+      "role": "gbcc-chair",
+      "holds": "GBCC chair PFX or secret"
+    },
+    {
+      "role": "sentinel-witness",
+      "holds": "Sentinel PFX or secret"
+    },
+    {
+      "role": "scribe",
+      "holds": "Scribe PFX or secret"
+    }
+  ],
+  "rules": "All four sign THIS EXACT FILE (byte-identical) with their own key under correlationId STAGE12-QUORUM-ARM-20260929. Signed envelopes land in deployments/sovereign_evidence/stage12-quorum/. A quorum = 4 distinct cert_ref/signature pairs over identical payload bytes."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "symbolic-login",
+  "kind": "module",
+  "registerPath": "symbolic-login",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Node login service (Dockerfile, server.js, package.json); no k8s manifests in path, no matching umbrella chart, deploy_packages entry or manifests/<name> dir."
+}

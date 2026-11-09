@@ -1,0 +1,124 @@
+{
+  "meta": {
+    "correlationId": "DSM-CONTINENTAL-BRIDGE-20261005",
+    "generatedAt": "2026-10-05T00:00:00Z",
+    "authority": "Bryan Maiden",
+    "classification": "STRICTLY CONFIDENTIAL / SOVEREIGN DISTRIBUTION ONLY",
+    "capability": "continental-bridge",
+    "version": "1.0.0"
+  },
+  "service": {
+    "key": "continental-bridge",
+    "domain": "routing-bridges",
+    "namespace": "default",
+    "image": "korenetsacr.azurecr.io/continental-bridge",
+    "replicas": 2,
+    "port": 8080,
+    "host": null,
+    "deploymentManifest": "services/continental-bridge/k8s.yaml",
+    "dockerfile": "services/continental-bridge/Dockerfile",
+    "buildContext": "repository-root",
+    "source": "korenet_infrastructure/bridges/continental_bridge"
+  },
+  "healthContract": {
+    "liveness": "/health",
+    "readiness": "/readyz",
+    "readinessChecks": [
+      "catalogsLoaded",
+      "authEnforced",
+      "jwtKeyProvisioned"
+    ]
+  },
+  "identity": {
+    "tier": "quantum-sovereign",
+    "jwtIssuer": "https://auth.korenet.cloud",
+    "jwtAudience": "korenet-fleet",
+    "jwtAlgorithm": "RS256",
+    "jwtKeySource": "KeyVault:KORENET_JWT_PUBLIC_KEY",
+    "lick": {
+      "required": "on-presented-headers",
+      "headerSet": ["X-Kore-LICK-Signature", "X-Kore-LICK-Timestamp", "X-Kore-LICK-Nonce"],
+      "keySource": "KeyVault:CB_LICK_KEY|KORE_LICK_HMAC_KEY"
+    },
+    "authEnforce": "CB_AUTH_ENFORCE=true"
+  },
+  "api": {
+    "prefix": "/api/v1/bridge",
+    "readEndpoints": [
+      "/health", "/topology", "/regions", "/regions/{region}", "/countries",
+      "/banks", "/banks/{bank_id}", "/nodes", "/nodes/catalog", "/routes",
+      "/routes/resolve", "/connectors", "/connectors/sdk", "/connectors/state",
+      "/connectors/{id}/conformance", "/registry", "/gaps", "/readiness",
+      "/discovery", "/map", "/policy-packs", "/events", "/status"
+    ],
+    "mutationEndpoints": [
+      { "path": "/nodes/register", "gate": "KORS" },
+      { "path": "/routes/{route_id}/activate", "gate": "KORS" },
+      { "path": "/routes/decide", "gate": "decision-only — never submits" },
+      { "path": "/connectors/probe", "gate": "diagnostic probe" },
+      { "path": "/heartbeats", "gate": "fleet-signed ingest" }
+    ],
+    "openapi": "docs/openapi/continental-bridge.openapi.json"
+  },
+  "domainModel": {
+    "canonical": [
+      "BridgeConnector", "BridgeRoute", "BridgeEndpoint", "BridgeCapability",
+      "BridgeRail", "BridgeJurisdiction", "BridgeCounterparty", "BridgeSession",
+      "BridgeTransaction", "BridgeInstruction", "BridgeEvent", "BridgeEvidence",
+      "BridgeHealth", "BridgeSLA"
+    ],
+    "connectorSdk": "korenet_infrastructure/bridges/continental_bridge/connector_sdk.py",
+    "policyEngine": "korenet_infrastructure/bridges/continental_bridge/policy_engine.py",
+    "routingSemantics": "policy-scored, hard eligibility filters, decision-only — never submits instructions"
+  },
+  "catalogs": {
+    "dir": "OMEGAFINAL-LIBRARY/27_BRIDGES",
+    "envOverride": "BRIDGE_CATALOG_DIR",
+    "files": [
+      "OMEGAFINAL_BRIDGE_REGISTRY.json",
+      "CONTINENTAL_BRIDGE_AGENT_CATALOG.json",
+      "CONTINENTAL_BRIDGE_BANK_CATALOG.json",
+      "CONTINENTAL_BRIDGE_CONNECTOR_CATALOG.json",
+      "CONTINENTAL_BRIDGE_EVENT_CATALOG.json",
+      "CONTINENTAL_BRIDGE_LEDGER_MAP.json",
+      "CONTINENTAL_BRIDGE_MASTER_TOPOLOGY.json",
+      "CONTINENTAL_BRIDGE_NODE_CATALOG.json",
+      "CONTINENTAL_BRIDGE_ROUTE_CATALOG.json",
+      "BRIDGE_GAP_ANALYSIS.json",
+      "BRIDGE_READINESS_MATRIX.json",
+      "BRIDGE_VALIDATION_REPORT.md"
+    ]
+  },
+  "events": {
+    "publisher": "BridgeOutbox",
+    "transport": "SERVICE_BUS_FQDN + DefaultAzureCredential | SERVICE_BUS_CONNECTION_STRING | DISABLED_FAIL_CLOSED",
+    "topics": {
+      "bridge.events": [
+        "bridge.route.selected", "bridge.route.failed",
+        "bridge.connector.degraded", "bridge.connector.restored",
+        "bridge.node.discovered", "bridge.heartbeat"
+      ]
+    },
+    "idempotency": "deterministic messageId sha256(event|key)"
+  },
+  "persistence": {
+    "engine": "Azure SQL / MSSQL",
+    "migration": "db/azure-sql/030_bridge_arena_ledgerlive.sql",
+    "schemas": ["bridge"],
+    "tables": [
+      "bridge.BridgeConnectors", "bridge.BridgeEndpoints", "bridge.BridgeRoutes",
+      "bridge.BridgeSessions", "bridge.BridgeTransactions", "bridge.BridgeEvents"
+    ]
+  },
+  "prohibitions": [
+    "never submits, moves or settles value",
+    "never fabricates connectivity — KORENET_HOSTED marked honestly",
+    "never represents catalogued routes as LIVE without health evidence",
+    "no hardcoded secrets or endpoints"
+  ],
+  "dependencies": {
+    "services": [],
+    "messaging": ["azure-servicebus (optional)"],
+    "secrets": ["KORENET_JWT_PUBLIC_KEY", "CB_LICK_KEY", "SERVICE_BUS_FQDN"]
+  }
+}

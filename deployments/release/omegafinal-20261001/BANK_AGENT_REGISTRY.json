@@ -1,0 +1,511 @@
+{
+ "generatedAt": "2026-10-01",
+ "cluster": "akskoreneet/korenet",
+ "pairings": {
+  "abn": {
+   "agentNode": {
+    "deployment": "abn-amro-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-abn-amro-westeurope",
+    "ready": "1/1"
+   }
+  },
+  "absa": {
+   "agentNode": {
+    "deployment": "absa-uganda-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-absa-uganda-eastafrica",
+    "ready": "1/1"
+   }
+  },
+  "african": {
+   "agentNode": {
+    "deployment": "african-bank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-african-bank-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "anz": {
+   "agentNode": {
+    "deployment": "anz-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-anz-australiaeast",
+    "ready": "1/1"
+   }
+  },
+  "bank": {
+   "agentNode": {
+    "deployment": "bank-of-uganda-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-bank-of-uganda-eastafrica",
+    "ready": "1/1"
+   }
+  },
+  "barclays": {
+   "agentNode": {
+    "deployment": "barclays-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-barclays-westeurope",
+    "ready": "1/1"
+   }
+  },
+  "bdo": {
+   "agentNode": {
+    "deployment": "bdo-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-bdo-southeastasia",
+    "ready": "1/1"
+   }
+  },
+  "bidvest": {
+   "agentNode": {
+    "deployment": "bidvest-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-bidvest-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "bny": {
+   "agentNode": {
+    "deployment": "bny-mellon-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-bny-mellon-eastus",
+    "ready": "1/1"
+   }
+  },
+  "capitec": {
+   "agentNode": {
+    "deployment": "capitec-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-capitec-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "citibank": {
+   "agentNode": {
+    "deployment": "citibank-uganda-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-citibank-uganda-eastafrica",
+    "ready": "1/1"
+   }
+  },
+  "commonwealth": {
+   "agentNode": {
+    "deployment": "commonwealth-bank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-commonwealth-bank-australiaeast",
+    "ready": "1/1"
+   }
+  },
+  "deutsche": {
+   "agentNode": {
+    "deployment": "deutsche-bank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-deutsche-bank-westeurope",
+    "ready": "1/1"
+   }
+  },
+  "dfcu": {
+   "agentNode": {
+    "deployment": "dfcu-uganda-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-dfcu-uganda-eastafrica",
+    "ready": "1/1"
+   }
+  },
+  "discovery": {
+   "agentNode": {
+    "deployment": "discovery-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-discovery-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "canada": {
+   "agentNode": null,
+   "edgeNode": {
+    "deployment": "edge-canada-canadacentral",
+    "ready": "1/1"
+   }
+  },
+  "emirates": {
+   "agentNode": {
+    "deployment": "emirates-nbd-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-emirates-nbd-uaenorth",
+    "ready": "1/1"
+   }
+  },
+  "eml": {
+   "agentNode": {
+    "deployment": "eml-mutual-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-eml-mutual-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "equity": {
+   "agentNode": {
+    "deployment": "equity-uganda-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-equity-uganda-eastafrica",
+    "ready": "1/1"
+   }
+  },
+  "fnb": {
+   "agentNode": {
+    "deployment": "fnb-agent-node",
+    "ready": "2/2"
+   },
+   "edgeNode": {
+    "deployment": "fnb-bank-node",
+    "ready": "2/2"
+   }
+  },
+  "grindrod": {
+   "agentNode": {
+    "deployment": "grindrod-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-grindrod-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "hsbc": {
+   "agentNode": {
+    "deployment": "hsbc-uk-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-hsbc-uk-westeurope",
+    "ready": "1/1"
+   }
+  },
+  "ing": {
+   "agentNode": {
+    "deployment": "ing-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-ing-westeurope",
+    "ready": "1/1"
+   }
+  },
+  "investec": {
+   "agentNode": {
+    "deployment": "investec-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-investec-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "ithala": {
+   "agentNode": {
+    "deployment": "ithala-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-ithala-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "jpmorgan": {
+   "agentNode": {
+    "deployment": "jpmorgan-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-jpmorgan-eastus",
+    "ready": "1/1"
+   }
+  },
+  "lloyds": {
+   "agentNode": {
+    "deployment": "lloyds-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-lloyds-westeurope",
+    "ready": "1/1"
+   }
+  },
+  "mercantile": {
+   "agentNode": {
+    "deployment": "mercantile-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-mercantile-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "metrobank": {
+   "agentNode": {
+    "deployment": "metrobank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-metrobank-southeastasia",
+    "ready": "1/1"
+   }
+  },
+  "mizuho": {
+   "agentNode": {
+    "deployment": "mizuho-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-mizuho-japaneast",
+    "ready": "1/1"
+   }
+  },
+  "mufg": {
+   "agentNode": {
+    "deployment": "mufg-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-mufg-japaneast",
+    "ready": "1/1"
+   }
+  },
+  "nedbank": {
+   "agentNode": {
+    "deployment": "nedbank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-nedbank-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "rabobank": {
+   "agentNode": {
+    "deployment": "rabobank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-rabobank-westeurope",
+    "ready": "1/1"
+   }
+  },
+  "rbc": {
+   "agentNode": {
+    "deployment": "rbc-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-rbc-canadacentral",
+    "ready": "1/1"
+   }
+  },
+  "rmb": {
+   "agentNode": {
+    "deployment": "rmb-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-rmb-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "sarb": {
+   "agentNode": {
+    "deployment": "sarb-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-sarb-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "sasfin": {
+   "agentNode": {
+    "deployment": "sasfin-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-sasfin-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "smbc": {
+   "agentNode": {
+    "deployment": "smbc-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-smbc-japaneast",
+    "ready": "1/1"
+   }
+  },
+  "stanbic": {
+   "agentNode": {
+    "deployment": "stanbic-uganda-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-stanbic-uganda-eastafrica",
+    "ready": "1/1"
+   }
+  },
+  "standardbank": {
+   "agentNode": {
+    "deployment": "standardbank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-standardbank-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "stanlib": {
+   "agentNode": {
+    "deployment": "stanlib-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-stanlib-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "td": {
+   "agentNode": {
+    "deployment": "td-bank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-td-bank-canadacentral",
+    "ready": "1/1"
+   }
+  },
+  "truist": {
+   "agentNode": {
+    "deployment": "truist-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-truist-eastus",
+    "ready": "1/1"
+   }
+  },
+  "tymebank": {
+   "agentNode": {
+    "deployment": "tymebank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-tymebank-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "uae": {
+   "agentNode": null,
+   "edgeNode": {
+    "deployment": "edge-uae-uaenorth",
+    "ready": "1/1"
+   }
+  },
+  "ubank": {
+   "agentNode": {
+    "deployment": "ubank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-ubank-southafricanorth",
+    "ready": "1/1"
+   }
+  },
+  "ubs": {
+   "agentNode": {
+    "deployment": "ubs-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-ubs-switzerlandnorth",
+    "ready": "1/1"
+   }
+  },
+  "usa": {
+   "agentNode": null,
+   "edgeNode": {
+    "deployment": "edge-usa-eastus",
+    "ready": "1/1"
+   }
+  },
+  "wells": {
+   "agentNode": {
+    "deployment": "wells-fargo-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-wells-fargo-eastus",
+    "ready": "1/1"
+   }
+  },
+  "westpac": {
+   "agentNode": {
+    "deployment": "westpac-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": {
+    "deployment": "edge-westpac-australiaeast",
+    "ready": "1/1"
+   }
+  },
+  "zkb": {
+   "agentNode": null,
+   "edgeNode": {
+    "deployment": "edge-zkb-switzerlandnorth",
+    "ready": "1/1"
+   }
+  },
+  "zurich": {
+   "agentNode": {
+    "deployment": "zurich-kantonalbank-agent-node",
+    "ready": "1/1"
+   },
+   "edgeNode": null
+  }
+ }
+}
