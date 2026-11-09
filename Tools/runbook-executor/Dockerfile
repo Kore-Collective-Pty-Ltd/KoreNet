@@ -279,7 +279,8 @@ COPY infra/generated/rtgs-private-egress.prod.parameters.json ./infra/generated/
 COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
 COPY Scripts/rb_bofa_prologis_edge_converge_001.py ./Scripts/rb_bofa_prologis_edge_converge_001.py
 COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_edge_letsencrypt_001.py
-COPY Scripts/execute_pnr_golive_route_repair_20260612.py Scripts/rb_fnb_kore_collective_account_pair_sync_001.py Scripts/rb_all_account_unification_orchestrator_001.py ./Scripts/
+COPY Scripts/execute_pnr_golive_route_repair_20260612.py Scripts/execute_pnr_golive_arm_20260612.py Scripts/rb_generic_spec_handler.py Scripts/rb_fnb_kore_collective_account_pair_sync_001.py Scripts/rb_all_account_unification_orchestrator_001.py ./Scripts/
+COPY config/runbooks/RB-ONE-KORE-GOLIVE-100-1-1.yaml ./config/runbooks/
 COPY Scripts/rb_prologis_tenant_provision_001.py ./Scripts/rb_prologis_tenant_provision_001.py
 COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_standardbank_credential_identity_provision_001.py
 COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py
@@ -455,6 +456,10 @@ COPY config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml config/runbooks/rb-eth
 
 COPY Scripts/rb_inspectorgadget_rollout_001.py ./Scripts/rb_inspectorgadget_rollout_001.py
 COPY config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml ./config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml
+
+COPY Scripts/rb_stdbank_treasury_mokoena_zar50000_001.py ./Scripts/rb_stdbank_treasury_mokoena_zar50000_001.py
+COPY config/runbooks/rb-stdbank-treasury-mokoena-zar50000-001.yaml ./config/runbooks/rb-stdbank-treasury-mokoena-zar50000-001.yaml
+COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 
 USER mcpuser
 
