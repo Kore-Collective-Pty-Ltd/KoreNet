@@ -219,8 +219,8 @@ CREATE TABLE ncd_gov.euroclear_registrations (
     Payload                  nvarchar(max) NULL CHECK(Payload IS NULL OR ISJSON(Payload)=1),
     created_at      datetimeoffset(7) NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at      datetimeoffset(7) NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT isin_check_digit CHECK (isin IS NULL OR ncd_gov.isin_valid(isin) = 1),
-    CONSTRAINT cusip_check_digit CHECK (cusip IS NULL OR ncd_gov.cusip_valid(cusip) = 1),
+    CONSTRAINT ck_reg_isin CHECK (isin IS NULL OR ncd_gov.isin_valid(isin) = 1),
+    CONSTRAINT ck_reg_cusip CHECK (cusip IS NULL OR ncd_gov.cusip_valid(cusip) = 1),
     CONSTRAINT euroclear_infra_consistency CHECK (
         CASE WHEN registration_destination IN ('EUROCLEAR_BANK','EUROCLEAR_DFMI_DSI')
                   AND euroclear_infrastructure <> '' THEN 1
@@ -434,13 +434,11 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM inserted i JOIN deleted d ON i.id = d.id
         WHERE d.terms_frozen = 1
-          AND (i.isin <> d.isin OR (i.isin IS NULL) <> (d.isin IS NULL)
-            OR i.cusip <> d.cusip OR (i.cusip IS NULL) <> (d.cusip IS NULL)
-            OR i.common_code <> d.common_code OR (i.common_code IS NULL) <> (d.common_code IS NULL)
-            OR i.principal_amount <> d.principal_amount
-               OR (i.principal_amount IS NULL) <> (d.principal_amount IS NULL)
-            OR i.settlement_currency <> d.settlement_currency
-               OR (i.settlement_currency IS NULL) <> (d.settlement_currency IS NULL)))
+          AND (COALESCE(i.isin, CHAR(0)) <> COALESCE(d.isin, CHAR(0))
+            OR COALESCE(i.cusip, CHAR(0)) <> COALESCE(d.cusip, CHAR(0))
+            OR COALESCE(i.common_code, NCHAR(0)) <> COALESCE(d.common_code, NCHAR(0))
+            OR COALESCE(i.principal_amount, -1) <> COALESCE(d.principal_amount, -1)
+            OR COALESCE(i.settlement_currency, '''') <> COALESCE(d.settlement_currency, '''')))
         THROW 50015, ''submitted instrument terms are immutable — create a new registration version'', 1;
 
     -- 5) Derived columns: freeze at SUBMITTED, snapshot terms, timestamps.
@@ -481,7 +479,7 @@ BEGIN
         (tenant_id, registration_id, version, snapshot, amended_by)
     SELECT o.tenant_id, i.id, i.version,
            (SELECT o.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
-           COALESCE(NULLIF(SESSION_CONTEXT(N''''''''app.actor''''''''), N''''''''''''''''), SUSER_SNAME())
+           COALESCE(NULLIF(CAST(SESSION_CONTEXT(N''app.actor'') AS nvarchar(256)), N''''), SUSER_SNAME())
     FROM inserted i
     JOIN ncd_gov.euroclear_registrations o ON o.id = i.supersedes;
 END');
@@ -536,8 +534,8 @@ CREATE FUNCTION ncd_gov.fn_tenant_access(@tid uniqueidentifier)
 RETURNS TABLE WITH SCHEMABINDING
 AS
 RETURN SELECT 1 AS ok
-WHERE @tid = TRY_CAST(SESSION_CONTEXT(N''''''''app.tenant_id'''''''') AS uniqueidentifier)
-   OR SESSION_CONTEXT(N''''''''app.tenant_id'''''''') IS NULL;');
+WHERE @tid = TRY_CAST(SESSION_CONTEXT(N''app.tenant_id'') AS uniqueidentifier)
+   OR SESSION_CONTEXT(N''app.tenant_id'') IS NULL;');
 GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.security_policies WHERE name = N'tenant_policy'
