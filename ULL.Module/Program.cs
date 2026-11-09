@@ -51,7 +51,8 @@ builder.Services.AddScoped<IULLService, ULLService>();
 builder.Services.AddScoped<ULLGrpcService>();
 builder.Services.AddPaymentFinalityVectorClient(builder.Configuration);
 KoreNet.Messaging.Extensions.ServiceCollectionExtensions.AddKoreNetMessaging(builder.Services, builder.Configuration);
-builder.Services.AddScoped<KoreNet.Messaging.Abstractions.IULLUetrSearchService, ULLUetrSearchService>();
+builder.Services.AddScoped<ULLUetrSearchService>();
+builder.Services.AddScoped<KoreNet.Messaging.Abstractions.IULLUetrSearchService>(sp => sp.GetRequiredService<ULLUetrSearchService>());
 
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
@@ -144,8 +145,17 @@ app.MapGet("/api/v1/ull/payments/{paymentId}/liquidity-eligibility", async (
 // and result events to the EventBus. Requires an authenticated caller.
 app.MapGet("/api/v1/ull/uetr/{uetr}", async (
     string uetr,
-    [FromServices] KoreNet.Messaging.Abstractions.IULLUetrSearchService search,
-    CancellationToken ct) => Results.Ok(await search.SearchByUetrAsync(uetr, ct)))
+    HttpContext context,
+    [FromServices] ULLUetrSearchService search,
+    CancellationToken ct) =>
+{
+    var correlationId = ULLUetrSearchService.NormalizeCorrelationId(
+        context.Request.Headers["x-correlation-id"].FirstOrDefault());
+    context.Response.Headers["x-correlation-id"] = correlationId;
+    if (!ULLUetrSearchService.TryCanonicalizeUetr(uetr, out var canonicalUetr))
+        return Results.BadRequest(new { error = "INVALID_UETR", detail = "UETR must be an RFC 4122 UUID v4." });
+    return Results.Ok(await search.SearchByUetrAsync(canonicalUetr, correlationId, ct));
+})
     .RequireAuthorization();
 
 // ULL does not synchronise any ledger here: the request is audited and accepted
