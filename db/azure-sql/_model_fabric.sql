@@ -1928,7 +1928,7 @@ CREATE TABLE [fabric].[fabric_crypto_relay_withdrawals] (
 GO
 
 
-CREATE TABLE [fabric].[fabric_institution_topologies] (
+CREATE TABLE [dbo].[fabric_institution_topologies] (
     [id] uniqueidentifier NOT NULL,
     [institution_key] nvarchar(64) NOT NULL,
     [display_name] nvarchar(200) NOT NULL,
@@ -1949,7 +1949,7 @@ CREATE TABLE [fabric].[fabric_institution_topologies] (
 GO
 
 
-CREATE TABLE [fabric].[fabric_ledger_audit_entries] (
+CREATE TABLE [dbo].[fabric_ledger_audit_entries] (
     [id] uniqueidentifier NOT NULL,
     [audit_id] nvarchar(100) NOT NULL,
     [action] nvarchar(100) NOT NULL,
@@ -1971,7 +1971,7 @@ CREATE TABLE [fabric].[fabric_ledger_audit_entries] (
 GO
 
 
-CREATE TABLE [fabric].[fabric_ledger_entries] (
+CREATE TABLE [dbo].[fabric_ledger_entries] (
     [id] uniqueidentifier NOT NULL,
     [entry_id] nvarchar(100) NOT NULL,
     [entry_type] nvarchar(100) NOT NULL,
@@ -1994,7 +1994,7 @@ CREATE TABLE [fabric].[fabric_ledger_entries] (
 GO
 
 
-CREATE TABLE [fabric].[fabric_ledger_reconciliations] (
+CREATE TABLE [dbo].[fabric_ledger_reconciliations] (
     [id] uniqueidentifier NOT NULL,
     [reconciliation_id] nvarchar(100) NOT NULL,
     [source_ledger] nvarchar(200) NOT NULL,
@@ -2017,7 +2017,7 @@ CREATE TABLE [fabric].[fabric_ledger_reconciliations] (
 GO
 
 
-CREATE TABLE [fabric].[fabric_ledger_transactions] (
+CREATE TABLE [dbo].[fabric_ledger_transactions] (
     [id] uniqueidentifier NOT NULL,
     [log_id] nvarchar(100) NOT NULL,
     [transaction_id] nvarchar(200) NOT NULL,
@@ -8942,59 +8942,59 @@ CREATE INDEX [IX_fabric_crypto_relay_withdrawals_tx_hash] ON [fabric].[fabric_cr
 GO
 
 
-CREATE INDEX [IX_fabric_institution_topologies_external_trust_status_fabric_ledger_status] ON [fabric].[fabric_institution_topologies] ([external_trust_status], [fabric_ledger_status]);
+CREATE INDEX [IX_fabric_institution_topologies_external_trust_status_fabric_ledger_status] ON [dbo].[fabric_institution_topologies] ([external_trust_status], [fabric_ledger_status]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_institution_topologies_institution_key] ON [fabric].[fabric_institution_topologies] ([institution_key]);
+CREATE UNIQUE INDEX [IX_fabric_institution_topologies_institution_key] ON [dbo].[fabric_institution_topologies] ([institution_key]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_audit_entries_audit_id] ON [fabric].[fabric_ledger_audit_entries] ([audit_id]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_audit_entries_audit_id] ON [dbo].[fabric_ledger_audit_entries] ([audit_id]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_audit_entries_idempotency_key] ON [fabric].[fabric_ledger_audit_entries] ([idempotency_key]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_audit_entries_idempotency_key] ON [dbo].[fabric_ledger_audit_entries] ([idempotency_key]);
 GO
 
 
-CREATE INDEX [IX_fabric_ledger_audit_entries_resource_type_resource_id_created_at] ON [fabric].[fabric_ledger_audit_entries] ([resource_type], [resource_id], [created_at]);
+CREATE INDEX [IX_fabric_ledger_audit_entries_resource_type_resource_id_created_at] ON [dbo].[fabric_ledger_audit_entries] ([resource_type], [resource_id], [created_at]);
 GO
 
 
-CREATE INDEX [IX_fabric_ledger_entries_account_id_created_at] ON [fabric].[fabric_ledger_entries] ([account_id], [created_at]);
+CREATE INDEX [IX_fabric_ledger_entries_account_id_created_at] ON [dbo].[fabric_ledger_entries] ([account_id], [created_at]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_entries_entry_id] ON [fabric].[fabric_ledger_entries] ([entry_id]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_entries_entry_id] ON [dbo].[fabric_ledger_entries] ([entry_id]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_entries_idempotency_key] ON [fabric].[fabric_ledger_entries] ([idempotency_key]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_entries_idempotency_key] ON [dbo].[fabric_ledger_entries] ([idempotency_key]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_reconciliations_idempotency_key] ON [fabric].[fabric_ledger_reconciliations] ([idempotency_key]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_reconciliations_idempotency_key] ON [dbo].[fabric_ledger_reconciliations] ([idempotency_key]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_reconciliations_reconciliation_id] ON [fabric].[fabric_ledger_reconciliations] ([reconciliation_id]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_reconciliations_reconciliation_id] ON [dbo].[fabric_ledger_reconciliations] ([reconciliation_id]);
 GO
 
 
-CREATE INDEX [IX_fabric_ledger_reconciliations_status_started_at] ON [fabric].[fabric_ledger_reconciliations] ([status], [started_at]);
+CREATE INDEX [IX_fabric_ledger_reconciliations_status_started_at] ON [dbo].[fabric_ledger_reconciliations] ([status], [started_at]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_transactions_idempotency_key] ON [fabric].[fabric_ledger_transactions] ([idempotency_key]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_transactions_idempotency_key] ON [dbo].[fabric_ledger_transactions] ([idempotency_key]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_fabric_ledger_transactions_log_id] ON [fabric].[fabric_ledger_transactions] ([log_id]);
+CREATE UNIQUE INDEX [IX_fabric_ledger_transactions_log_id] ON [dbo].[fabric_ledger_transactions] ([log_id]);
 GO
 
 
-CREATE INDEX [IX_fabric_ledger_transactions_transaction_id_created_at] ON [fabric].[fabric_ledger_transactions] ([transaction_id], [created_at]);
+CREATE INDEX [IX_fabric_ledger_transactions_transaction_id_created_at] ON [dbo].[fabric_ledger_transactions] ([transaction_id], [created_at]);
 GO
 
 
@@ -11832,5 +11832,3 @@ GO
 
 ALTER TABLE [card_issuance].[card_stock_items] ADD CONSTRAINT [FK_card_stock_items_issued_cards_issued_card_id] FOREIGN KEY ([issued_card_id]) REFERENCES [card_issuance].[issued_cards] ([id]);
 GO
-
-
