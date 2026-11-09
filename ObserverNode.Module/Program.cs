@@ -41,6 +41,12 @@ else
 
 builder.Services.AddSingleton<ICorroborationService, CorroborationService>();
 
+// Endpoint-attestation collector: emits real observed evidence for configured
+// probe targets (OBS_PROBE_TARGETS "subject|url,..."). With no targets it logs
+// and collects nothing — never fabricates observations.
+builder.Services.AddHttpClient();
+builder.Services.AddHostedService<ObserverNode.Module.ProbeObserverWorker>();
+
 var app = builder.Build();
 
 // Fail closed: a configured durable store that cannot create its tables must
