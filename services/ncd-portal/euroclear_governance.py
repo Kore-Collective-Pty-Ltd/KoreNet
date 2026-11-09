@@ -1408,6 +1408,13 @@ class SqlGovernanceStore:
             value = (record.get("fields") or {}).get(key[3:])
         else:
             value = record.get(key)
+        # Claimed/unverified identifiers may carry legacy invalid check digits;
+        # never write them into the check-digit-enforced typed columns. They
+        # remain fully preserved in the fields/claimed JSON and Payload.
+        if key == "_f_isin" and value and not validate_isin_format(str(value)):
+            return None
+        if key == "_f_cusip" and value and not validate_cusip_format(str(value)):
+            return None
         if kind == "json":
             if value in (None, ""):
                 return None
