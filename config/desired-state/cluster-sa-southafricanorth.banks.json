@@ -7,7 +7,7 @@
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-09",
-  "source": "live kubectl inventory \u2014 28 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed); bank-zermzajj added 2026-11-09 after onboarding verification (zerobank-agent-node on bank-agent-node:1.2.0-bankidfilter, KORENET_BANK_BIC corrected to ZERMZAJJ)",
+  "source": "live kubectl inventory \u2014 28 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed); bank-zermzajj added 2026-11-09 after onboarding verification (zerobank-agent-node on bank-agent-node normalized to fleet tag 1.1.7, KORENET_BANK_BIC corrected to ZERMZAJJ)",
   "edgeNamespaces": [
    "bank-absazajj",
    "bank-bidbzajj",
@@ -748,8 +748,8 @@
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
-    "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-07T11:35Z, verified and BIC-corrected (ZERMZAJJ) 2026-11-09",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter"
+    "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-07T11:35Z, verified, BIC-corrected (ZERMZAJJ) and image-normalized to 1.1.7 on 2026-11-09",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   }
  ]
