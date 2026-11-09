@@ -12,6 +12,10 @@ export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-SETTLEMENT-ROLLOUT-001';
 export const WATCHDOG_ROLLOUT_RUNBOOK_ID =
   'RB-WATCHDOG-ROLLOUT-001';
+export const MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-CONTROL-PLANE-ROLLOUT-001';
+export const MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-TREASURY-OPS-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -149,6 +153,38 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       return payload['status'] === 'healthy' && payload['module'] === 'Watchdog'
         ? null
         : 'watchdog health must report status=healthy and module=Watchdog';
+    },
+  },
+  [MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_CONTROL_PLANE',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-control-plane',
+    container: 'mcp-control-plane',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/control-plane-server@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-control-plane.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-control-plane-server'
+        ? null
+        : 'mcp-control-plane readiness must report status=ready and service=mcp-control-plane-server';
+    },
+  },
+  [MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_TREASURY_OPS',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-treasury-ops',
+    container: 'mcp-treasury-ops',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/treasury-ops@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-treasury-ops.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-treasury-ops-server'
+        ? null
+        : 'mcp-treasury-ops readiness must report status=ready and service=mcp-treasury-ops-server';
     },
   },
 };
