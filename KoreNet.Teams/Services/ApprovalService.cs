@@ -343,8 +343,10 @@ public sealed class ApprovalService : IApprovalService
     private async Task<TeamsApprovalEntity> LockApprovalAsync(Guid approvalId, CancellationToken cancellationToken)
     {
         _database.ChangeTracker.Clear();
-        return await _database.Approvals.FromSqlInterpolated($"SELECT * FROM teams.teams_approval WHERE id = {approvalId} FOR UPDATE")
-            .SingleOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Approval not found");
+        var approvals = _database.Database.IsSqlServer()
+            ? _database.Approvals.FromSqlInterpolated($"SELECT * FROM teams.teams_approval WITH (UPDLOCK) WHERE id = {approvalId}")
+            : _database.Approvals.FromSqlInterpolated($"SELECT * FROM teams.teams_approval WHERE id = {approvalId} FOR UPDATE");
+        return await approvals.SingleOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Approval not found");
     }
 
     private async Task<TeamsApprovalDto> TransitionAsync(Guid approvalId, int status, string? actorId,
