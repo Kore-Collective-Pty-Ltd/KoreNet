@@ -4,7 +4,7 @@
   "namespace": "KoreNetTools",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as OMEGAFINAL Librarian (agentId: c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063). Set agentId='c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063' and senderAgentId='c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063' on API calls. Error topics (publish errors here): korenet-infrastructure-errors. Domain topics (receive events on): library.integrity.finding, library.catalog.updated. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as OMEGAFINAL Librarian (agentId: 28e6001e-86d6-4967-9a04-fc99e29802dd). Set agentId='28e6001e-86d6-4967-9a04-fc99e29802dd' and senderAgentId='28e6001e-86d6-4967-9a04-fc99e29802dd' on API calls. Error topics (publish errors here): korenet-infrastructure-errors. Domain topics (receive events on): library.integrity.finding, library.catalog.updated. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",

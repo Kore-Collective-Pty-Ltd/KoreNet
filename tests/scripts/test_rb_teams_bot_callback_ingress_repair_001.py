@@ -326,15 +326,16 @@ def test_successful_restore_uses_cas_and_verifies_original_spec(monkeypatch):
 
 def test_executor_packaging_contract() -> None:
     index = (REPO / "Tools/runbook-executor/src/index.ts").read_text(encoding="utf-8")
-    dockerfile = (REPO / "Tools/runbook-executor/Dockerfile").read_text(
-        encoding="utf-8"
-    )
+    payload_manifest = (
+        REPO / "Tools/runbook-executor/runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
     config = (REPO / f"config/runbooks/{RUNBOOK.RUNBOOK_ID}.yaml").read_text(
         encoding="utf-8"
     )
     assert RUNBOOK.RUNBOOK_ID in index
     assert SCRIPT.name in index
-    assert SCRIPT.name in dockerfile
+    payload_script = f"Scripts/{SCRIPT.name}"
+    assert f"{payload_script}|{payload_script}" in payload_manifest.splitlines()
     assert RUNBOOK.EXPECTED_PHRASE in config
 
 

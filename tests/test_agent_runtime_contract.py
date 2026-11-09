@@ -32,7 +32,7 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
     }
 
     assert runtime["productionCount"] == 56
-    assert runtime["candidateCount"] == 14
+    assert runtime["candidateCount"] == 15
     assert set(records) == manifests
     for slug in {
         "builder-agent",
