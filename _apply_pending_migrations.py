@@ -85,6 +85,17 @@ STRUCTURAL_BACKFILL = [
     "CreateStagedTransactionsTable",
     "CreateULLSnapshotsTable",
     "CreateVaultForcedCreditsTable",
+    "20261031_AddM365UniversalApprovalSchema",
+    "20261101000001_AddCrmSchema",
+    "20261101000002_AddQuestAttestationStore",
+    "20261101000003_AddKmaDurableStore",
+    "20261101000004_AddQgmIdentityRegistry",
+    "20261101000005_AddSovereignGovernance",
+    "20261101000006_AddTerritorialGovernance",
+    "20261101000007_AddTreasuryGrantStores",
+    "20261101000008_AddRecognitionStores",
+    "20261101000009_AddIfichStateStores",
+    "20261101000010_AddLiquidityRegistry",
 ]
 
 MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL

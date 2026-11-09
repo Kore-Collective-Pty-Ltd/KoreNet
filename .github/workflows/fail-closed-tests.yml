@@ -72,6 +72,12 @@ jobs:
             /*
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /usr/local/lib/android /usr/lib/jvm || true
+          sudo docker image prune -af || true
+          df -h /
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
