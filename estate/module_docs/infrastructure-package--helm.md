@@ -1,6 +1,6 @@
 # helm
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-09T00:24:24.929431+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | infrastructure |
 | Family | unclassified |
 | Path | `Infrastructure/helm` |
-| Files / size | 3076 / 20405146 B |
+| Files / size | 3076 / 20405156 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | chart:cardprocessor, chart:cardtokenvault, chart:common-fabric, chart:escrow, chart:fabric-data, chart:fx, chart:kcsa, chart:korebridge, chart:korebtc-node, chart:korechain-besu, chart:korechain-blockscout, chart:korechain-validators, chart:korecrm, chart:koredoctor, chart:koreid, chart:koremesh, chart:korenet-data, chart:koreone-card-issuance |
 | Academy families | core-platform |
