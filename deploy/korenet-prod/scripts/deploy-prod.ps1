@@ -1,4 +1,4 @@
-# deploy-prod.ps1 — deploy korenet-umbrella Helm chart to all 41 production AKS clusters
+# deploy-prod.ps1 — deploy korenet-umbrella Helm chart to every production AKS cluster in korenetprod
 # Usage: pwsh -File deploy/korenet-prod/scripts/deploy-prod.ps1 [--dry-run]
 # Run from workspace root: c:\Code\KoreNetFinal\KoreNet
 [CmdletBinding()]
@@ -44,20 +44,26 @@ $CLUSTERS = @(
     "akskoreneet-australiacentral"
     "akskoreneet-australiaeast"
     "akskoreneet-australiasoutheast"
+    "akskoreneet-austriaeast"
+    "akskoreneet-belgiumcentral"
     "akskoreneet-brazilsouth"
     "akskoreneet-canadacentral"
     "akskoreneet-canadaeast"
     "akskoreneet-centralindia"
     "akskoreneet-centralus"
+    "akskoreneet-chilecentral"
+    "akskoreneet-denmarkeast"
     "akskoreneet-eastasia"
     "akskoreneet-francecentral"
     "akskoreneet-germanywestcentral"
+    "akskoreneet-indiasouthcentral"
     "akskoreneet-indonesiacentral"
     "akskoreneet-israelcentral"
     "akskoreneet-italynorth"
     "akskoreneet-japaneast"
     "akskoreneet-japanwest"
     "akskoreneet-koreacentral"
+    "akskoreneet-koreasouth"
     "akskoreneet-malaysiawest"
     "akskoreneet-mexicocentral"
     "akskoreneet-newzealandnorth"
@@ -70,6 +76,7 @@ $CLUSTERS = @(
     "akskoreneet-southeastasia"
     "akskoreneet-spaincentral"
     "akskoreneet-swedencentral"
+    "akskoreneet-switzerlandnorth"
     "akskoreneet-uaenorth"
     "akskoreneet-uksouth"
     "akskoreneet-ukwest"
