@@ -62,7 +62,7 @@ def test_manifest_and_workflow_are_fixed_and_fail_closed():
         encoding="utf-8"
     )
     assert (
-        "mcp/bob@sha256:58442e76c5ad7a9760dfd394a4589192a0cc0c03a3a28710b91176c7638d2c38"
+        "mcp/bob@sha256:8df77cecd40512ca1216ce6a38f46ec6b054f04dea5a27936a7f69f67d2fc9f2"
         in deployment
     )
     assert (
