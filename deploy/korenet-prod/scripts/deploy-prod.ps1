@@ -36,11 +36,10 @@ foreach ($tool in @("az", "helm", "kubectl", "kubelogin")) {
 }
 
 # ---------------------------------------------------------------------------
-# All 41 production AKS clusters in korenetprod
+# Production AKS deploy targets in korenetprod (each must exist in az aks list)
 # ---------------------------------------------------------------------------
 $CLUSTERS = @(
     "akskoreneet"
-    "akskoreneet-eastus"
     "akskoreneet-eastus2"
     "akskoreneet-australiacentral"
     "akskoreneet-australiaeast"
@@ -66,7 +65,6 @@ $CLUSTERS = @(
     "akskoreneet-northeurope"
     "akskoreneet-norwayeast"
     "akskoreneet-polandcentral"
-    "akskorenet-sa"
     "akskoreneet-southcentralus"
     "akskoreneet-southindia"
     "akskoreneet-southeastasia"
