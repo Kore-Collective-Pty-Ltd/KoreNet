@@ -76,17 +76,25 @@ def load_parameters() -> dict[str, Any]:
 
 def validate_parameters(parameters: dict[str, Any]) -> None:
     if not FRONTEND_IMAGE_PATTERN.fullmatch(str(parameters.get("frontendImage") or "")):
-        raise RunbookError("frontendImage must use the fixed ACR repository at an immutable digest")
+        raise RunbookError(
+            "frontendImage must use the fixed ACR repository at an immutable digest"
+        )
     if not BACKEND_IMAGE_PATTERN.fullmatch(str(parameters.get("backendImage") or "")):
-        raise RunbookError("backendImage must use the fixed ACR repository at an immutable digest")
+        raise RunbookError(
+            "backendImage must use the fixed ACR repository at an immutable digest"
+        )
     if not CLIENT_ID_PATTERN.fullmatch(str(parameters.get("identityClientId") or "")):
-        raise RunbookError("identityClientId must be the provisioned KoreTradeX UAMI client ID")
+        raise RunbookError(
+            "identityClientId must be the provisioned KoreTradeX UAMI client ID"
+        )
     intent = parameters.get("executionIntentObject")
     if not isinstance(intent, dict) or not intent:
         raise RunbookError("executionIntentObject must be a non-empty object")
 
 
-def run(args: list[str], *, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
+def run(
+    args: list[str], *, input_text: str | None = None
+) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(
         args,
         input=input_text,
@@ -107,7 +115,9 @@ def kubectl_json(kind: str, name: str) -> dict[str, Any]:
     try:
         value = json.loads(result.stdout)
     except json.JSONDecodeError as error:
-        raise RunbookError(f"kubectl returned invalid JSON for {kind}/{name}") from error
+        raise RunbookError(
+            f"kubectl returned invalid JSON for {kind}/{name}"
+        ) from error
     if not isinstance(value, dict):
         raise RunbookError(f"kubectl returned an invalid object for {kind}/{name}")
     return value
@@ -127,10 +137,9 @@ def callbacks_present() -> bool:
 def required_secret_keys_present() -> bool:
     portal = kubectl_json("secret", "korenet-portal-auth")
     platform = kubectl_json("secret", "korenet-secrets")
-    return (
-        "KORENET_JWT_SECRET" in portal.get("data", {})
-        and "KORENET_PG_CONNECTION_STRING" in platform.get("data", {})
-    )
+    return "KORENET_JWT_SECRET" in portal.get(
+        "data", {}
+    ) and "KORENET_SQL_CONNECTION_STRING" in platform.get("data", {})
 
 
 def desired_ingress_rules(rules: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -153,9 +162,7 @@ def desired_ingress_rules(rules: list[dict[str, Any]]) -> list[dict[str, Any]]:
         auth = {"path": "/auth", "pathType": "Prefix"}
         paths.insert(0, auth)
     auth["pathType"] = "Prefix"
-    auth["backend"] = {
-        "service": {"name": "admin-portal", "port": {"number": 8080}}
-    }
+    auth["backend"] = {"service": {"name": "admin-portal", "port": {"number": 8080}}}
     paths.sort(key=lambda path: 0 if path.get("path") == "/auth" else 1)
     return result
 
@@ -179,7 +186,9 @@ def desired_backend_template(
         raise RunbookError("backend container is absent")
     container["image"] = image
     desired_env = {
-        "SERVICE_BUS_NAMESPACE_FQDN": {"value": "korenet-servicebus.servicebus.windows.net"},
+        "SERVICE_BUS_NAMESPACE_FQDN": {
+            "value": "korenet-servicebus.servicebus.windows.net"
+        },
         "KORETRADEX_EVENT_TOPIC": {"value": "korenet-trade-events"},
         "KORETRADEX_REQUIRE_EVENTBUS": {"value": "true"},
         "KORETRADEX_REQUIRE_PERSISTENCE": {"value": "true"},
@@ -196,11 +205,11 @@ def desired_backend_template(
                 }
             }
         },
-        "KORENET_PG_CONNECTION_STRING": {
+        "KORENET_SQL_CONNECTION_STRING": {
             "valueFrom": {
                 "secretKeyRef": {
                     "name": "korenet-secrets",
-                    "key": "KORENET_PG_CONNECTION_STRING",
+                    "key": "KORENET_SQL_CONNECTION_STRING",
                 }
             }
         },
@@ -331,7 +340,7 @@ def verify_public() -> None:
     if (
         ready.get("status") != "ready"
         or ready.get("executionMode") != "operator-workflow"
-        or ready.get("persistence") != {"backend": "postgresql", "durable": True}
+        or ready.get("persistence") != {"backend": "sqlserver", "durable": True}
         or ready.get("eventBus") != {"ready": True}
     ):
         raise RunbookError("Trading readiness did not prove persistence and EventBus")
@@ -341,8 +350,14 @@ def verify_public() -> None:
         raise RunbookError("Trading authentication gateway is not reachable")
 
     api_status, api_type, api_body = fetch(f"https://{HOST}/api/v1/letters-of-credit")
-    if api_status != 401 or "application/json" not in api_type or "AUTH_REQUIRED" not in api_body:
-        raise RunbookError("Trading data API is not protected by operator authentication")
+    if (
+        api_status != 401
+        or "application/json" not in api_type
+        or "AUTH_REQUIRED" not in api_body
+    ):
+        raise RunbookError(
+            "Trading data API is not protected by operator authentication"
+        )
 
 
 def main() -> int:
@@ -356,7 +371,7 @@ def main() -> int:
     if not callbacks_present():
         raise RunbookError("Trading Entra callback is not registered")
     if not required_secret_keys_present():
-        raise RunbookError("Required JWT or PostgreSQL secret key is absent")
+        raise RunbookError("Required JWT or SQL Server secret key is absent")
 
     backend = kubectl_json("deployment", BACKEND_DEPLOYMENT)
     frontend = kubectl_json("deployment", FRONTEND_DEPLOYMENT)
@@ -371,14 +386,16 @@ def main() -> int:
         if "annotations" in service_account_metadata
         else None
     )
-    if not all(
-        isinstance(item, dict)
-        for item in (
-            original_backend_template,
-            original_frontend_template,
+    if (
+        not all(
+            isinstance(item, dict)
+            for item in (
+                original_backend_template,
+                original_frontend_template,
+            )
         )
-    ) or not isinstance(original_rules, list) or not (
-        original_annotations is None or isinstance(original_annotations, dict)
+        or not isinstance(original_rules, list)
+        or not (original_annotations is None or isinstance(original_annotations, dict))
     ):
         raise RunbookError("Live workload rollback snapshot is malformed")
 
