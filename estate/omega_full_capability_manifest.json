@@ -1,6 +1,6 @@
 {
  "schema": "korenet.omegafull-capability-manifest/v1",
- "generated": "2026-11-08T23:13:30.270901+00:00",
+ "generated": "2026-11-09T00:24:44.624280+00:00",
  "definition": "OmegaFull = complete functional capability estate index; every catalogued unit is fanned in regardless of runtime state.",
  "counts": {
   "totalCapabilities": 11312,
