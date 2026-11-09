@@ -8,6 +8,13 @@ metadata:
 spec:
   serviceName: {{ include "bitcoin-node.fullname" . }}
   replicas: {{ .Values.replicaCount }}
+  podManagementPolicy: {{ .Values.podManagementPolicy | default "OrderedReady" }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 10 }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  updateStrategy:
+    {{- toYaml (.Values.updateStrategy | default (dict "type" "OnDelete")) | nindent 4 }}
   selector:
     matchLabels:
       {{- include "bitcoin-node.selectorLabels" . | nindent 6 }}
@@ -27,8 +34,9 @@ spec:
       serviceAccountName: {{ include "bitcoin-node.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
-      {{- if .Values.clearCorruptBlocks }}
+      {{- if or .Values.clearCorruptBlocks .Values.renderConf.enabled }}
       initContainers:
+        {{- if .Values.clearCorruptBlocks }}
         - name: clear-corrupt-blocks
           image: busybox:1.36
           imagePullPolicy: IfNotPresent
@@ -107,6 +115,57 @@ spec:
           volumeMounts:
             - name: bitcoin-data
               mountPath: /home/bitcoin/.bitcoin
+        {{- end }}
+        {{- if .Values.renderConf.enabled }}
+        # Renders bitcoin.conf from the extra-conf ConfigMap + secret-backed RPC
+        # credentials. The upstream bitcoin/bitcoin image reads
+        # $BITCOIN_DATA/bitcoin.conf directly; it does not implement the KOREBTC_*
+        # env contract of the retired korebtc-node image.
+        - name: render-conf
+          image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ required "image.tag is required when image.digest is empty" .Values.image.tag }}{{ end }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              CONF_DIR="/home/bitcoin/.bitcoin"
+              CONF="$CONF_DIR/bitcoin.conf"
+              mkdir -p "$CONF_DIR"
+              BTC_CHAIN="{{ $net := .Values.bitcoin.network | default "mainnet" }}{{ if eq $net "mainnet" }}main{{ else if eq $net "testnet" }}test{{ else }}{{ $net }}{{ end }}"
+              {
+                # The upstream image ignores KOREBTC_NETWORK; select the chain here and
+                # put every setting in that chain's section, because bitcoind ignores
+                # top-level port/rpcport/rpcbind on non-main chains.
+                printf 'chain=%s\n[%s]\n' "$BTC_CHAIN" "$BTC_CHAIN"
+                # Normalize rpcbind: drop a duplicated :port suffix if the
+                # configured bind already carries one.
+                sed -E 's/^(rpcbind=.+:[0-9]+):[0-9]+$/\1/' /conf/bitcoin-extra.conf
+                printf 'rpcport=%s\n' "{{ .Values.service.rpcPort }}"
+                printf 'port=%s\n' "{{ .Values.service.p2pPort }}"
+                printf 'rpcuser=%s\n' "$KOREBTC_RPC_USER"
+                printf 'rpcpassword=%s\n' "$KOREBTC_RPC_PASSWORD"
+              } > "$CONF"
+              chown 1000:1000 "$CONF" 2>/dev/null || true
+              chmod 600 "$CONF"
+              echo "wrote $CONF"
+          env:
+            - name: KOREBTC_RPC_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "bitcoin.rpcCredentialsSecret is required" .Values.bitcoin.rpcCredentialsSecret }}
+                  key: {{ required "bitcoin.rpcUserKey is required" .Values.bitcoin.rpcUserKey }}
+            - name: KOREBTC_RPC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "bitcoin.rpcCredentialsSecret is required" .Values.bitcoin.rpcCredentialsSecret }}
+                  key: {{ required "bitcoin.rpcPasswordKey is required" .Values.bitcoin.rpcPasswordKey }}
+          volumeMounts:
+            - name: bitcoin-data
+              mountPath: /home/bitcoin/.bitcoin
+            - name: bitcoin-extra-conf
+              mountPath: /conf
+              readOnly: true
+        {{- end }}
       {{- end }}
       containers:
         - name: {{ .Chart.Name }}
@@ -206,8 +265,16 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if .Values.renderConf.enabled }}
+      volumes:
+        - name: bitcoin-extra-conf
+          configMap:
+            name: {{ include "bitcoin-node.fullname" . }}-conf
+      {{- end }}
   volumeClaimTemplates:
-    - metadata:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
         name: bitcoin-data
       spec:
         accessModes:
