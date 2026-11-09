@@ -1230,6 +1230,290 @@ class GovernanceEngine:
         return {"action": "remediated", "registration": registration}
 
 
+class SqlGovernanceStore:
+    """Azure SQL (MSSQL) implementation of the governance store contract.
+
+    Same interface as :class:`GovernanceStore`. Each row carries the record's
+    full JSON in ``Payload`` plus typed columns that the DB-level controls
+    (CHECK constraints, transition / four-eyes / versioning triggers, RLS)
+    enforce independently of the application. Collections map to the tables
+    created by ``migrations/20261109_euroclear_governance_mssql.sql``.
+    """
+
+    COLLECTIONS = GovernanceStore.COLLECTIONS
+
+    _TABLE = {
+        "legal_entities": "ncd_gov.legal_entities",
+        "kyc_cases": "ncd_gov.kyc_cases",
+        "beneficial_ownership": "ncd_gov.beneficial_ownership",
+        "euroclear_registrations": "ncd_gov.euroclear_registrations",
+        "evidence_items": "ncd_gov.evidence_items",
+        "settlement_reconciliations": "ncd_gov.settlement_reconciliations",
+        "euroclear_audit_events": "ncd_gov.euroclear_audit_events",
+        "integration_error_outbox": "ncd_gov.integration_error_outbox",
+    }
+
+    # column -> (record key, kind). kind: "plain" | "json" | "bit" | "id" | "ts"
+    _COLUMNS: Dict[str, Dict[str, Tuple[str, str]]] = {
+        "legal_entities": {
+            "entity_ref": ("entity_ref", "plain"),
+            "legal_name": ("legal_name", "plain"),
+            "lei": ("lei", "plain"),
+            "incorporation": ("incorporation", "json"),
+            "registered_addr": ("registered_addr", "json"),
+        },
+        "kyc_cases": {
+            "registration_id": ("registration_id", "id"),
+            "party": ("party", "plain"),
+            "entity_ref": ("entity_ref", "plain"),
+            "checks": ("checks", "json"),
+            "status": ("status", "plain"),
+            "opened_by": ("opened_by", "plain"),
+            "approvals": ("approvals", "json"),
+            "expires_at": ("expires_at", "ts"),
+        },
+        "beneficial_ownership": {
+            "entity_id": ("entity_id", "id"),
+            "owner_ref": ("owner_ref", "plain"),
+            "owner_kind": ("owner_kind", "plain"),
+            "ownership_pct": ("ownership_pct", "plain"),
+            "verified": ("verified", "bit"),
+            "verification_ref": ("verification_ref", "plain"),
+        },
+        "euroclear_registrations": {
+            "ncd_id": ("ncd_id", "plain"),
+            "instrument_koreid": ("instrument_koreid", "plain"),
+            "transaction_koreid": ("transaction_koreid", "plain"),
+            "version": ("version", "plain"),
+            "supersedes": ("supersedes", "id"),
+            "registration_destination": ("registration_destination", "plain"),
+            "euroclear_infrastructure": ("euroclear_infrastructure", "plain"),
+            "status": ("status", "plain"),
+            "migration_state": ("migration_state", "plain"),
+            "compliance_status": ("compliance_status", "plain"),
+            "sanctions_alerts_open": ("sanctions_alerts_open", "bit"),
+            "isin_externally_verified": ("isin_externally_verified", "bit"),
+            "eligibility_status": ("eligibility_status", "plain"),
+            "external_confirmation_status": (
+                "external_confirmation_status",
+                "plain",
+            ),
+            "terms_frozen": ("terms_frozen", "bit"),
+            "principal_amount": ("principal_amount", "plain"),
+            "claimed": ("claimed", "json"),
+            "fields": ("fields", "json"),
+            # Identifier/agent columns live inside fields{} in app records.
+            "isin": ("_f_isin", "plain"),
+            "cusip": ("_f_cusip", "plain"),
+            "common_code": ("_f_common_code", "plain"),
+            "issuing_agent": ("_f_issuing_agent", "plain"),
+            "paying_agent": ("_f_paying_agent", "plain"),
+            "custodian": ("_f_custodian", "plain"),
+            "euroclear_participant": ("_f_euroclear_participant", "plain"),
+            "participant_bic": ("_f_participant_bic", "plain"),
+            "participant_account_ref": ("_f_participant_account_ref", "plain"),
+            "settlement_method": ("_f_settlement_method", "plain"),
+            "settlement_currency": ("_f_settlement_currency", "plain"),
+            "external_submission_ref": ("_f_external_submission_ref", "plain"),
+            "external_confirmation_ref": ("_f_external_confirmation_ref", "plain"),
+            "verification_source": ("_f_verification_source", "plain"),
+            "securities_settlement_reference": (
+                "_f_securities_settlement_reference",
+                "plain",
+            ),
+            "cash_settlement_reference": ("_f_cash_settlement_reference", "plain"),
+            "settled_nominal": ("_f_settled_nominal", "plain"),
+            "registered_at": ("_f_registered_at", "ts"),
+            "settled_at": ("_f_settled_at", "ts"),
+            "submitted_terms": ("submitted_terms", "json"),
+        },
+        "evidence_items": {
+            "registration_id": ("registration_id", "id"),
+            "evidence_type": ("evidence_type", "plain"),
+            "reference": ("reference", "plain"),
+            "storage_uri": ("storage_uri", "plain"),
+            "sha256": ("sha256", "plain"),
+            "status": ("status", "plain"),
+            "recorded_by": ("recorded_by", "plain"),
+            "verification_source": ("verification_source", "plain"),
+            "verified_by": ("verified_by", "plain"),
+            "verified_at": ("verified_at", "ts"),
+            "metadata": ("metadata", "json"),
+        },
+        "settlement_reconciliations": {
+            "registration_id": ("registration_id", "id"),
+            "securities_settlement_reference": (
+                "securities_settlement_reference",
+                "plain",
+            ),
+            "cash_settlement_reference": ("cash_settlement_reference", "plain"),
+            "settled_nominal": ("settled_nominal", "plain"),
+            "expected_nominal": ("expected_nominal", "plain"),
+            "custody_position": ("custody_position", "plain"),
+            "status": ("status", "plain"),
+            "mismatches": ("mismatches", "json"),
+            "recorded_by": ("recorded_by", "plain"),
+        },
+        "euroclear_audit_events": {
+            "event_id": ("event_id", "plain"),
+            "correlation_id": ("correlation_id", "plain"),
+            "event_type": ("event_type", "plain"),
+            "actor": ("actor", "plain"),
+            "registration_id": ("registration_id", "id"),
+            "outcome": ("outcome", "plain"),
+            "detail": ("detail", "json"),
+        },
+        "integration_error_outbox": {
+            "category": ("category", "plain"),
+            "message": ("message", "plain"),
+            "actor": ("actor", "plain"),
+            "registration_id": ("registration_id", "id"),
+            "correlation_id": ("correlation_id", "plain"),
+            "status": ("status", "plain"),
+            "detail": ("detail", "json"),
+        },
+    }
+
+    def __init__(self, connect, tenant: str) -> None:
+        self.connect = connect
+        self.tenant = str(tenant)
+        self._lock = threading.RLock()
+
+    # ── plumbing ────────────────────────────────────────────────────────────
+
+    def _open(self):
+        conn = self.connect()
+        # Tenant context for the RLS security policy (app.tenant_id).
+        cur = conn.cursor()
+        try:
+            cur.execute(
+                "EXEC sp_set_session_context @key=N'app.tenant_id', @value=?",
+                self.tenant,
+            )
+        except Exception:
+            pass
+        return conn
+
+    def _guid(self, value) -> Optional[str]:
+        if value in (None, ""):
+            return None
+        s = str(value)
+        try:
+            return str(uuid.UUID(s))
+        except (ValueError, AttributeError, TypeError):
+            return s
+
+    def _value(self, record: dict, key: str, kind: str):
+        if key.startswith("_f_"):
+            value = (record.get("fields") or {}).get(key[3:])
+        else:
+            value = record.get(key)
+        if kind == "json":
+            if value in (None, ""):
+                return None
+            return json.dumps(value, default=str)
+        if kind == "bit":
+            return 1 if value else 0
+        if kind == "id":
+            return self._guid(value)
+        if kind == "ts":
+            return value if value not in (None, "") else None
+        return value
+
+    def records(self, collection: str, tenant: Optional[str] = None) -> List[dict]:
+        table = self._table(collection)
+        tenant = tenant or self.tenant
+        with self._lock, self._open() as conn:
+            rows = (
+                conn.cursor()
+                .execute(
+                    f"SELECT Payload FROM {table} WHERE tenant_id=?",
+                    self._guid(tenant),
+                )
+                .fetchall()
+            )
+        return [json.loads(r[0]) for r in rows if r[0]]
+
+    def all_records(self, collection: str) -> List[dict]:
+        table = self._table(collection)
+        with self._lock, self._open() as conn:
+            rows = conn.cursor().execute(f"SELECT Payload FROM {table}").fetchall()
+        return [json.loads(r[0]) for r in rows if r[0]]
+
+    def get(self, collection: str, record_id: str) -> Optional[dict]:
+        table = self._table(collection)
+        with self._lock, self._open() as conn:
+            row = (
+                conn.cursor()
+                .execute(
+                    f"SELECT Payload FROM {table} WHERE id=?",
+                    self._guid(record_id),
+                )
+                .fetchone()
+            )
+        return json.loads(row[0]) if row and row[0] else None
+
+    def insert(self, collection: str, record: dict) -> dict:
+        table = self._table(collection)
+        record.setdefault("id", uuid.uuid4().hex)
+        record.setdefault("tenant_id", self.tenant)
+        record.setdefault("created_at", _utc_now())
+        cols, vals = self._columns_for(collection, record)
+        col_sql = ", ".join(cols)
+        ph = ", ".join("?" for _ in cols)
+        with self._lock, self._open() as conn:
+            conn.cursor().execute(
+                f"INSERT INTO {table} ({col_sql}) VALUES ({ph})", *vals
+            )
+            conn.commit()
+        return record
+
+    def update(self, collection: str, record_id: str, patch: dict) -> Optional[dict]:
+        record = self.get(collection, record_id)
+        if record is None:
+            return None
+        record.update(patch)
+        record["updated_at"] = _utc_now()
+        table = self._table(collection)
+        cols, vals = self._columns_for(collection, record)
+        assignments = ", ".join(f"{c}=?" for c in cols if c != "id")
+        params = [v for c, v in zip(cols, vals) if c != "id"]
+        params.append(self._guid(record_id))
+        with self._lock, self._open() as conn:
+            conn.cursor().execute(
+                f"UPDATE {table} SET {assignments} WHERE id=?", *params
+            )
+            conn.commit()
+        return record
+
+    def find(self, collection: str, **criteria: Any) -> List[dict]:
+        return [
+            r
+            for r in self.records(collection)
+            if all(
+                str(r.get(k) if r.get(k) is not None else "") == str(v)
+                for k, v in criteria.items()
+            )
+        ]
+
+    # ── mapping ─────────────────────────────────────────────────────────────
+
+    def _table(self, collection: str) -> str:
+        if collection not in self._TABLE:
+            raise ValueError(f"unknown governance collection '{collection}'")
+        return self._TABLE[collection]
+
+    def _columns_for(self, collection: str, record: dict):
+        cols = ["id", "tenant_id"]
+        vals = [self._guid(record.get("id")), self._guid(record.get("tenant_id"))]
+        for col, (key, kind) in self._COLUMNS[collection].items():
+            cols.append(col)
+            vals.append(self._value(record, key, kind))
+        cols.append("Payload")
+        vals.append(json.dumps(record, default=str))
+        return cols, vals
+
+
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
