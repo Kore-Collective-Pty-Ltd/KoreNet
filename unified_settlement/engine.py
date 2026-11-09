@@ -785,20 +785,22 @@ class UnifiedSettlementEngine:
 
     # -- submission ------------------------------------------------------------
 
-    def submit(self, payment_id: str, *, authorization_id: Optional[str] = None) -> SettlementResult:
+    def submit(self, payment_id: str, *, authorization_id: Optional[str] = None,
+               actor: Optional[str] = None) -> SettlementResult:
         ins = self.instructions[payment_id]
         try:
             sub = self.spec.payment_submission
-            if not sub.get("enabled", False):
+            if not self.spec.actor_has_submission(actor):
                 raise SettlementBlocked(
                     "BLOCK_IF_PAYMENT_NOT_AUTHORIZED", "PAYMENT_SUBMISSION_DISABLED",
-                    "paymentSubmission.enabled is false in the fix spec",
+                    "payment submission disabled; actor is not live-fire activated",
                     category="PAYMENT", correlation_id=ins.correlation_id,
                     payment_id=ins.payment_id)
-            if sub.get("requiresProductionActivation") and not self.spec.production_activation:
+            if sub.get("requiresProductionActivation") and \
+                    not self.spec.actor_has_production_activation(actor):
                 raise SettlementBlocked(
                     "BLOCK_IF_PAYMENT_NOT_AUTHORIZED", "PRODUCTION_NOT_ACTIVATED",
-                    "production activation not granted by productionGate",
+                    "production activation not granted for this actor",
                     category="PAYMENT", correlation_id=ins.correlation_id,
                     payment_id=ins.payment_id)
             for check in sub.get("preSubmissionChecks", []):
