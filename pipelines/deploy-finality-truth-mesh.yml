@@ -72,7 +72,7 @@ variables:
   sqlResourceGroup: korenetprod-southafricanorth
   sqlServer: korenet-sql-san-prod
   sqlDatabase: KoreNetProd
-  pcfInternalUrl: http://payment-confirmation-fabric.default.svc.cluster.local
+  pcfInternalUrl: http://payment-confirmation-fabric.default.svc.cluster.local:8080
 
 pool:
   vmImage: ubuntu-24.04

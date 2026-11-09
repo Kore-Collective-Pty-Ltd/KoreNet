@@ -340,10 +340,10 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
         "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**"
         in workflow
     )
-    # TEMPORARY 2026-09-30: ubuntu-latest org runner is saturated; jobs exempted
-    # in .github/runner-posture-exemptions.yml. Revert with the workflow reroute.
-    assert "runs-on: ubuntu-latest" not in workflow
-    assert workflow.count("runs-on: [self-hosted, linux, x64]") == 2
+    # The 2026-09-30 self-hosted reroute was reverted; GitHub-hosted is the
+    # default runner posture (control-plane contract github-hosted-default).
+    assert "self-hosted" not in workflow
+    assert workflow.count("runs-on: ubuntu-latest") == 2
     assert "universal-core-regional-nodepool.bicep" in workflow
     assert (
         "CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001" in workflow

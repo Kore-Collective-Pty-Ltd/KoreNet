@@ -157,15 +157,18 @@ namespace KoreNet.API.Services
         public async Task<ValeFundingEvidence> GetFundingEvidenceAsync(
             string accountRef, CancellationToken ct = default)
         {
+            // Provider health/status proves only service reachability, never a
+            // particular account's available liquidity, ownership or bank balance.
+            // No bank-originated per-account evidence endpoint exists upstream.
             var providers = await TryGetAsync($"{Endpoint}/api/external/providers", ct);
-            if (providers is null)
-                return new ValeFundingEvidence(false, null, null, null, "provider unreachable");
             return new ValeFundingEvidence(
-                Verified: ReadBool(providers.RootElement, "vale"),
-                EvidenceType: "PROVIDER_STATUS",
-                Reference: accountRef,
-                ObservedAtUtc: DateTime.UtcNow,
-                Note: "provider status surface; per-account evidence not exposed upstream");
+                Verified: false,
+                EvidenceType: providers is null ? "PROVIDER_UNREACHABLE" : "PROVIDER_STATUS_ONLY",
+                Reference: null,
+                ObservedAtUtc: null,
+                Note: providers is null
+                    ? "provider unreachable; no bank funding evidence"
+                    : "service status observed, but no authenticated per-account bank evidence; funding is UNVERIFIED");
         }
 
         public async Task<ValeOperationResult> ReserveLiquidityAsync(
