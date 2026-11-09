@@ -462,9 +462,9 @@ def validate_parameters(
     publish_external = params.get("publishExternal") is True
     dns_zone_resource_id = params.get("dnsZoneResourceId")
     if publish_external:
-        if not isinstance(
-            dns_zone_resource_id, str
-        ) or not DNS_ZONE_ID_RE.fullmatch(dns_zone_resource_id):
+        if not isinstance(dns_zone_resource_id, str) or not DNS_ZONE_ID_RE.fullmatch(
+            dns_zone_resource_id
+        ):
             raise ValidationError(
                 "dnsZoneResourceId must identify the korenet.cloud zone "
                 "when publishExternal is set"
@@ -481,8 +481,8 @@ def validate_parameters(
         "workloadIdentityClientId",
         "bankServerWorkloadIdentityClientId",
         "sarbLicenseReference",
-        "postgresHost",
-        "postgresUsername",
+        "sqlServerFqdn",
+        "sqlUsername",
         "mtlsClientCaSecret",
         "tlsSecret",
         "bankApiTokenSecret",
@@ -509,12 +509,10 @@ def validate_parameters(
             )
         if PLACEHOLDER_RE.search(values["sarbLicenseReference"]):
             raise ValidationError(f"{bank} SARB reference is not verified input")
-        if not values["postgresHost"].endswith(".postgres.database.azure.com"):
-            raise ValidationError(
-                f"{bank} postgresHost is not an Azure PostgreSQL FQDN"
-            )
-        if PLACEHOLDER_RE.search(values["postgresUsername"]):
-            raise ValidationError(f"{bank} postgresUsername is not verified input")
+        if not values["sqlServerFqdn"].endswith(".database.windows.net"):
+            raise ValidationError(f"{bank} sqlServerFqdn is not an Azure SQL FQDN")
+        if PLACEHOLDER_RE.search(values["sqlUsername"]):
+            raise ValidationError(f"{bank} sqlUsername is not verified input")
         validated[bank] = values
     return (
         image,
@@ -588,9 +586,9 @@ def helm_arguments(
             "--set-string",
             f"bank.sarbLicense={binding['sarbLicenseReference']}",
             "--set-string",
-            f"database.host={binding['postgresHost']}",
+            f"database.host={binding['sqlServerFqdn']}",
             "--set-string",
-            f"database.username={binding['postgresUsername']}",
+            f"database.username={binding['sqlUsername']}",
             "--set-string",
             "auth.authority=https://login.microsoftonline.com/"
             "c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0",
@@ -815,9 +813,7 @@ def verify_bank(
     service = json.loads(service_result.stdout)
     service_type = service.get("spec", {}).get("type")
     if publish_external:
-        ingress = service.get("status", {}).get("loadBalancer", {}).get(
-            "ingress", []
-        )
+        ingress = service.get("status", {}).get("loadBalancer", {}).get("ingress", [])
         addresses = [item.get("ip") or item.get("hostname") for item in ingress]
         external_address = next((address for address in addresses if address), None)
         if service_type != "LoadBalancer" or not external_address:
@@ -1054,7 +1050,8 @@ def main() -> int:
         "COMPLETED",
         correlation_id,
         "Seven edge observers, seven bank servers and seven bank agents are "
-        "nonzero and Ready" + (
+        "nonzero and Ready"
+        + (
             "; public surface published (post-grant)"
             if publish_external
             else "; pre-grant internal surface only (no public DNS/LB)"
