@@ -37,7 +37,7 @@ onboardings:
     enrolledToLiveRails: false
     liveState:
       connector: "CHANNEL_PARTIAL"
-      note: "repaired 2026-10-13: KV STANDARD-BANK-API-BASE-URL repointed off NXDOMAIN api.standardbank.co.za to openbanking.standardbank.co.za (PingFederate OIDC-discovered; /as/token.oauth2 + /pf/JWKS live); token endpoint gated by Cloudflare Access — needs CF service-token headers (SBZAZAJJ_CF_ACCESS_CLIENT_ID/SECRET wired in connector, creds pending bank-side issuance); H2H edge standardbank.edge.korenet.cloud is the alternate issued channel"
+      note: "repaired 2026-10-13: KV STANDARD-BANK-API-BASE-URL repointed off NXDOMAIN api.standardbank.co.za to openbanking.standardbank.co.za (PingFederate OIDC-discovered; /as/token.oauth2 + /pf/JWKS live); token endpoint gated by Cloudflare Access — needs CF service-token headers (SBZAZAJJ_CF_ACCESS_CLIENT_ID/SECRET wired in connector, creds pending bank-side issuance); H2H edge standardbank.edge.korenet.cloud is the alternate issued channel (bank-endpoint-guard: documentation-only)"
       pnrArmed: true
       verifiedAt: "2026-10-13"
 
