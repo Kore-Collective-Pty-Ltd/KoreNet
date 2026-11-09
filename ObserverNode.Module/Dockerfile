@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="1.0.0"
+LABEL version="1.0.1"
 WORKDIR /src
 
 # Restore first — csproj graph only, for layer caching.
