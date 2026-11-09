@@ -160,8 +160,12 @@ def _canonical_sha256(value: object) -> str:
 def _inventory_age_hours(captured_at: str, now: datetime) -> float:
     _require(isinstance(captured_at, str), "inventory timestamp must be a string")
     captured = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
-    _require(captured.utcoffset() is not None, "inventory timestamp must include a timezone")
-    _require(now.utcoffset() is not None, "evaluation timestamp must include a timezone")
+    _require(
+        captured.utcoffset() is not None, "inventory timestamp must include a timezone"
+    )
+    _require(
+        now.utcoffset() is not None, "evaluation timestamp must include a timezone"
+    )
     age = (now.astimezone(timezone.utc) - captured).total_seconds() / 3600
     _require(age >= 0, "inventory timestamp is in the future")
     return age
@@ -181,6 +185,42 @@ def _validate_source_binding(path: Path, reference: str) -> None:
     _require(
         not found, f"source binding contains placeholder markers: {normalized}={found}"
     )
+
+
+EXECUTOR_PAYLOAD_MANIFEST = "Tools/runbook-executor/runtime-payload-manifest.txt"
+EXECUTOR_PAYLOAD_STAGER = "Scripts/deploy/stage_runbook_executor_context.py"
+EXECUTOR_PAYLOAD_ASSEMBLY_MARKERS = (
+    "COPY payload-context/ /context/",
+    f"COPY {EXECUTOR_PAYLOAD_MANIFEST} /payload-manifest.txt",
+    "done < /payload-manifest.txt",
+    "COPY --from=payload-assembler /payload/ ./",
+)
+
+
+def _executor_packaged_payload(repo_root: Path, dockerfile: str) -> set[str]:
+    """Return files the executor image ships via its payload manifest.
+
+    The Dockerfile assembles the runtime payload from the manifest in one
+    layer; an entry only counts when it lands at the same repo-relative path
+    and the assembled payload is copied into the runtime image.
+    """
+    if not all(marker in dockerfile for marker in EXECUTOR_PAYLOAD_ASSEMBLY_MARKERS):
+        return set()
+    stager = repo_root / EXECUTOR_PAYLOAD_STAGER
+    if not stager.is_file() or not all(
+        marker in stager.read_text(encoding="utf-8")
+        for marker in ("def stage_payload_context", EXECUTOR_PAYLOAD_MANIFEST)
+    ):
+        return set()
+    manifest = repo_root / EXECUTOR_PAYLOAD_MANIFEST
+    if not manifest.is_file():
+        return set()
+    packaged: set[str] = set()
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        source, separator, destination = line.strip().partition("|")
+        if separator and source and source == destination:
+            packaged.add(source)
+    return packaged
 
 
 def assess(
@@ -294,6 +334,7 @@ def assess(
     executor_dockerfile = (repo_root / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"
     )
+    packaged_payload = _executor_packaged_payload(repo_root, executor_dockerfile)
     for key, expected_id in EXPECTED_RUNBOOK_BINDINGS.items():
         binding = runbook_bindings.get(key) or {}
         _require(binding.get("runbookId") == expected_id, f"{key} runbook ID mismatch")
@@ -307,36 +348,45 @@ def assess(
             expected_id in executor_source, f"runbook is not registered: {expected_id}"
         )
         _require(
-            f"COPY {script}" in executor_dockerfile,
+            f"COPY {script}" in executor_dockerfile or script in packaged_payload,
             f"runbook script is not packaged: {script}",
         )
         _require(
-            f"COPY {spec}" in executor_dockerfile,
+            f"COPY {spec}" in executor_dockerfile or spec in packaged_payload,
             f"runbook spec is not packaged: {spec}",
         )
 
     ingress_config = document.get("ingressOwnership") or {}
     expected_owners = ingress_config.get("expectedOwners")
     required_hosts = {
-        "compliance.korenet.cloud", "kcm1.korenet.cloud", "kma.korenet.cloud",
-        "korebank.korenet.cloud", "settlements.korenet.cloud",
-        "treasury.korenet.cloud", "uma.korenet.cloud",
+        "compliance.korenet.cloud",
+        "kcm1.korenet.cloud",
+        "kma.korenet.cloud",
+        "korebank.korenet.cloud",
+        "settlements.korenet.cloud",
+        "treasury.korenet.cloud",
+        "uma.korenet.cloud",
     }
     _require(
         isinstance(expected_owners, dict) and set(expected_owners) == required_hosts,
         "expected ingress owner coverage is incomplete",
     )
     _require(
-        all(isinstance(owner, str) and len(owner.split("/")) == 2
+        all(
+            isinstance(owner, str)
+            and len(owner.split("/")) == 2
             and all(part and part == part.strip() for part in owner.split("/"))
-            for owner in expected_owners.values()),
+            for owner in expected_owners.values()
+        ),
         "expected ingress owner identity is invalid",
     )
     age_limit = ingress_config.get("maximumEvidenceAgeHours")
     _require(type(age_limit) in (int, float), "maximum evidence age must be numeric")
     maximum_age = float(age_limit)
-    _require(math.isfinite(maximum_age) and maximum_age > 0,
-             "maximum evidence age must be finite and positive")
+    _require(
+        math.isfinite(maximum_age) and maximum_age > 0,
+        "maximum evidence age must be finite and positive",
+    )
     inventory_path = repo_root / str(ingress_config.get("observedInventory") or "")
     observed = inventory or json.loads(inventory_path.read_text(encoding="utf-8"))
     inventory_without_hash = dict(observed)
