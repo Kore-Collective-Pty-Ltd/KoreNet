@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 
 
 def test_executor_registers_and_dispatches_bulk_rollout():
@@ -16,7 +17,14 @@ def test_executor_registers_and_dispatches_bulk_rollout():
 
 
 def test_executor_image_contains_bulk_rollout_inputs():
-    text = DOCKERFILE.read_text(encoding="utf-8")
-    assert "COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py" in text
-    assert "COPY services/benjii-prime/ingress.yaml" in text
-    assert "COPY Scripts/rb_approvals_portal_auth_repair_001.py" in text
+    # The executor image stages runbook inputs through the payload manifest.
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    payload = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for asset in (
+        "Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py",
+        "services/benjii-prime/ingress.yaml",
+        "Scripts/rb_approvals_portal_auth_repair_001.py",
+    ):
+        assert f"{asset}|{asset}" in payload
