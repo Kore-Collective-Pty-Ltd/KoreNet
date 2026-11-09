@@ -43,11 +43,16 @@ def test_package_set_is_exact_and_digest_locked() -> None:
     dockerfile = (REPO / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"
     )
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    payload_manifest = (
+        REPO / "Tools/runbook-executor/runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
+    payload_entries = set(payload_manifest.splitlines())
     for package in RUNBOOK.EXPECTED_PACKAGES:
         package_path = RUNBOOK.validate_package(REPO, package)
         relative = package_path.relative_to(REPO).as_posix()
         assert "!" + relative in dockerignore
-        assert relative in dockerfile
+        assert f"{relative}|{relative}" in payload_entries
 
 
 def test_registered_parameters_pass() -> None:
