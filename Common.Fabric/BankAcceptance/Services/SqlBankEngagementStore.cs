@@ -53,10 +53,28 @@ public sealed class SqlBankEngagementStore : IBankEngagementStore
                 ON dbo.gbaaf_engagements (state);
             """;
 
-        await using var connection = new SqlConnection(_connectionString);
-        await connection.OpenAsync(ct);
-        await using var command = new SqlCommand(sql, connection);
-        await command.ExecuteNonQueryAsync(ct);
+        try
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(ct);
+            await using var command = new SqlCommand(sql, connection);
+            await command.ExecuteNonQueryAsync(ct);
+        }
+        catch (SqlException ex) when (ex.Number is 2714 or 1913)
+        {
+            // Replica race: another pod passed IF NOT EXISTS and created the
+            // table/index first. 2714 = object exists, 1913 = index exists —
+            // both mean the DDL already landed, so this is not a failure.
+            _logger.LogDebug("GBAAF DDL raced a concurrent replica ({Error}) — verifying", ex.Number);
+        }
+
+        // Fail closed on actual absence: the verify read proves the table
+        // exists rather than assuming the catch above meant success.
+        await using var verify = new SqlConnection(_connectionString);
+        await verify.OpenAsync(ct);
+        await using var check = new SqlCommand(
+            "SELECT COUNT(*) FROM dbo.gbaaf_engagements", verify);
+        await check.ExecuteScalarAsync(ct);
         _logger.LogInformation("GBAAF engagement table verified");
     }
 
