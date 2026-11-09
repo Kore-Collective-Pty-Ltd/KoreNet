@@ -10411,6 +10411,34 @@ function createMcpServer(): McpServer {
             `Review script stderr/stdout and one_kore_blueprint evidence.`
         );
       }
+    } else if (runbookId === 'RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001') {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_stdbank_treasury_mokoena_zar50000_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage('RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001', dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        emitRunbookExecutionFailedEvent({
+          correlationId: corrId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001 failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and sovereign evidence.`
+        );
+      }
     } else if (runbookId === KOREID_REGISTRY_MIGRATE_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_koreid_registry_migrate_001.py'),
