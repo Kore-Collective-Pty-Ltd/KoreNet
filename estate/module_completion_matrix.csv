@@ -8087,7 +8087,7 @@ KORE-MOD-08085,deploy_korenet_api_pod.py,utility-script,api,True,False,,,,,True,
 KORE-MOD-08086,deploy_korenet_services.sh,utility-script,infrastructure,True,False,,,,,True,,,,,,False,,True,True,100.0
 KORE-MOD-08087,deploy_korenet_v13_complete.sh,utility-script,infrastructure,True,False,,,,,True,,,,,,False,,True,True,100.0
 KORE-MOD-08088,deploy_korenet_v777_production.sh,utility-script,infrastructure,True,False,,,,,True,,,,,,False,,True,True,100.0
-KORE-MOD-08089,deploy_korevault_full_scale.sh,utility-script,vault-custody,True,False,,,,,True,,,,,,False,,True,True,100.0
+KORE-MOD-08089,deploy_korevault_full_scale.sh,utility-script,vault-custody,True,False,,,,,True,,,,,,False,,True,True,83.3
 KORE-MOD-08090,deploy_monetary_layer_v2.py,utility-script,infrastructure,True,False,,,,,True,,,,,,False,,True,True,100.0
 KORE-MOD-08091,deploy_nostro_accounts_global.py,utility-script,banking,True,False,,,,,True,,,,,,False,,True,True,100.0
 KORE-MOD-08092,deploy_production_workflow.py,utility-script,workflow-automation,True,False,,,,,True,,,,,,False,,True,True,100.0
