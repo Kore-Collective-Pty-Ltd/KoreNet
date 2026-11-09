@@ -1,0 +1,10 @@
+{
+  "attestation_type": "SOVEREIGNTY_ATTESTATION",
+  "institution": "Investec Bank Limited",
+  "subject": "Kore Collective (Pty) Ltd / KoreNet",
+  "statement": "We attest that KoreNet operates as a sovereign financial platform under the authority of Kore Collective (Pty) Ltd.",
+  "canonical_sha256_evidence": "6114a122c1d3a216b1dcdda4ab78a7515b0f4b6581d9ddb81f10f161e49abe0c",
+  "signed_at": "2026-09-29T10:20:16.527943+00:00",
+  "signing_scheme": "EIP-191/personal_sign over keccak256(canonicalJSON(this payload, digest field excluded))",
+  "digest": "0xb47b6e7e2d403d8f69501badfa482a3f7a431133485700ee36afea8fbf67a71c"
+}

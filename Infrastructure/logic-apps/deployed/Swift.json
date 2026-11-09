@@ -1,0 +1,253 @@
+{
+  "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Dev/providers/Microsoft.Logic/workflows/Swift",
+  "location": "eastus2",
+  "name": "Swift",
+  "properties": {
+    "accessEndpoint": "https://prod-33.eastus2.logic.azure.com:443/workflows/2d55791558b84f4e8c6991f265cd467f",
+    "changedTime": "2025-04-07T01:03:15.1675269Z",
+    "createdTime": "2025-04-07T01:03:15.1676632Z",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "actions": {},
+      "contentVersion": "1.0.0.0",
+      "outputs": {},
+      "parameters": {
+        "webhookSignEndpoint": {
+          "type": "String",
+          "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+        },
+        "webhookSignFunctionKey": {
+          "type": "String",
+          "defaultValue": ""
+        },
+        "webhookSignSecretName": {
+          "type": "String",
+          "defaultValue": "GENESIS_WEBHOOK_SECRET"
+        }
+      },
+      "triggers": {}
+    },
+    "endpointsConfiguration": {
+      "connector": {
+        "outgoingIpAddresses": [
+          {
+            "address": "52.225.129.144"
+          },
+          {
+            "address": "52.232.188.154"
+          },
+          {
+            "address": "104.209.247.23"
+          },
+          {
+            "address": "40.70.146.208/28"
+          },
+          {
+            "address": "40.70.151.96/27"
+          },
+          {
+            "address": "40.65.220.25"
+          },
+          {
+            "address": "20.98.192.80/28"
+          },
+          {
+            "address": "20.98.192.96/27"
+          },
+          {
+            "address": "20.85.81.137"
+          },
+          {
+            "address": "20.85.80.197"
+          }
+        ]
+      },
+      "workflow": {
+        "accessEndpointIpAddresses": [
+          {
+            "address": "20.122.237.191"
+          },
+          {
+            "address": "52.251.20.210"
+          },
+          {
+            "address": "20.122.237.232"
+          },
+          {
+            "address": "20.122.237.221"
+          },
+          {
+            "address": "4.152.129.54"
+          },
+          {
+            "address": "4.152.128.241"
+          },
+          {
+            "address": "20.1.240.241"
+          },
+          {
+            "address": "4.152.129.229"
+          },
+          {
+            "address": "4.152.127.230"
+          },
+          {
+            "address": "4.152.126.158"
+          },
+          {
+            "address": "4.153.195.56"
+          },
+          {
+            "address": "4.153.201.240"
+          },
+          {
+            "address": "20.122.237.191"
+          },
+          {
+            "address": "52.251.20.210"
+          },
+          {
+            "address": "20.122.237.232"
+          },
+          {
+            "address": "20.122.237.221"
+          },
+          {
+            "address": "4.152.129.54"
+          },
+          {
+            "address": "4.152.128.241"
+          },
+          {
+            "address": "20.1.240.241"
+          },
+          {
+            "address": "4.152.129.229"
+          },
+          {
+            "address": "4.152.127.230"
+          },
+          {
+            "address": "4.152.126.158"
+          },
+          {
+            "address": "4.153.195.56"
+          },
+          {
+            "address": "4.153.201.240"
+          }
+        ],
+        "outgoingIpAddresses": [
+          {
+            "address": "20.96.58.139"
+          },
+          {
+            "address": "20.96.89.48"
+          },
+          {
+            "address": "20.96.89.234"
+          },
+          {
+            "address": "20.122.237.189"
+          },
+          {
+            "address": "52.253.79.47"
+          },
+          {
+            "address": "20.122.237.225"
+          },
+          {
+            "address": "20.122.237.205"
+          },
+          {
+            "address": "4.152.128.227"
+          },
+          {
+            "address": "4.152.128.205"
+          },
+          {
+            "address": "4.153.159.226"
+          },
+          {
+            "address": "4.152.129.221"
+          },
+          {
+            "address": "4.152.127.229"
+          },
+          {
+            "address": "4.152.125.62"
+          },
+          {
+            "address": "4.153.194.246"
+          },
+          {
+            "address": "4.153.201.239"
+          },
+          {
+            "address": "20.122.237.189"
+          },
+          {
+            "address": "52.253.79.47"
+          },
+          {
+            "address": "20.122.237.225"
+          },
+          {
+            "address": "20.122.237.205"
+          },
+          {
+            "address": "4.152.128.227"
+          },
+          {
+            "address": "4.152.128.205"
+          },
+          {
+            "address": "4.153.159.226"
+          },
+          {
+            "address": "4.152.129.221"
+          },
+          {
+            "address": "4.152.127.229"
+          },
+          {
+            "address": "4.152.125.62"
+          },
+          {
+            "address": "4.153.194.246"
+          },
+          {
+            "address": "4.153.201.239"
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+        "metadata": {
+          "description": "Shared webhook signing oracle endpoint"
+        }
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": "",
+        "metadata": {
+          "description": "Function key for the signing oracle (wired via app setting)"
+        }
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET",
+        "metadata": {
+          "description": "Environment variable name on the signing function holding the HMAC secret"
+        }
+      }
+    },
+    "provisioningState": "Succeeded",
+    "state": "Enabled",
+    "version": "08584576190903283049"
+  },
+  "type": "Microsoft.Logic/workflows"
+}

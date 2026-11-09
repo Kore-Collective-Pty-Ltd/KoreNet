@@ -1,0 +1,22 @@
+{
+  "name": "k8s-deploy",
+  "kind": "module",
+  "registerPath": "k8s-deploy",
+  "manifestPath": "k8s-deploy",
+  "hasK8s": true,
+  "manifestSha256": "53ce1d6923895ae55bc40aabc7e89dff4d8d86753d2e90536ffa47a37ec6a31f",
+  "imageRef": [
+    "blockscout/blockscout:6.10.1",
+    "hyperledger/besu:25.5.0",
+    "korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095",
+    "korenetsacr.azurecr.io/infinity-mesh:7.7.7",
+    "korenetsacr.azurecr.io/korenet-api:7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-ops/fx-monitor:7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-ops/nostro-reconcile:7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-ops/stuck-retry:7.7.7",
+    "korenetsacr.azurecr.io/satellite-network:7.7.7"
+  ],
+  "imageDigest": null,
+  "verdict": "WAVE-READY",
+  "notes": "Unit dir is itself the manifest set (13 *.yaml): global-topology-deploy.yaml carries Deployments infinity-mesh/kore-ops fx-monitor/nostro-reconcile/stuck-retry, plus edge-node correspondent Deployments and besu/blockscout patch manifests; sha256 over all *.yaml files."
+}

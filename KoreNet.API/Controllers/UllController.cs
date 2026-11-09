@@ -21,16 +21,19 @@ namespace KoreNet.API.Controllers
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly IUllBroadcastOrchestrator _ullBroadcastOrchestrator;
+        private readonly IM1SettlementStore _m1SettlementStore;
 
         public UllController(ILogger<UllController> logger, IUllBroadcastOrchestrator ullBroadcastOrchestrator,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            IM1SettlementStore m1SettlementStore)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
 
             _logger = logger;
             _ullBroadcastOrchestrator = ullBroadcastOrchestrator;
+            _m1SettlementStore = m1SettlementStore;
         }
 
         private IActionResult ProductionEndpointUnavailable(string operation) =>
@@ -53,6 +56,10 @@ namespace KoreNet.API.Controllers
             {
                 if (string.IsNullOrEmpty(request.KoreId))
                 {
+                    request.KoreId = request.SettlementId ?? request.TransactionId;
+                }
+                if (string.IsNullOrEmpty(request.KoreId))
+                {
                     return BadRequest(new
                     {
                         success = false,
@@ -60,9 +67,42 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
+                if ((request.BroadcastSystems == null || request.BroadcastSystems.Count == 0)
+                    && request.BroadcastTargets is { Count: > 0 })
+                {
+                    request.BroadcastSystems = request.BroadcastTargets;
+                }
+
                 _logger.LogInformation("Broadcasting to ULL: {KoreId}", request.KoreId);
 
                 var result = await _ullBroadcastOrchestrator.BroadcastAsync(request, ct);
+
+                if (!string.IsNullOrEmpty(request.TransactionId) || !string.IsNullOrEmpty(request.SettlementId))
+                {
+                    var leg = new M1SettlementLeg
+                    {
+                        SettlementId = request.SettlementId,
+                        TransactionId = request.TransactionId,
+                        LedgerId = request.LedgerId,
+                        VaultId = request.VaultId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        LockId = request.LockId,
+                        ClassificationId = request.ClassificationId,
+                        BroadcastId = request.BroadcastId,
+                        KoreId = request.KoreId,
+                        Uetr = request.Uetr,
+                        TxHash = result.TxHash,
+                        StageStatus = "ULL_BROADCAST",
+                        ApiOk = result.Success,
+                        DetailJson = System.Text.Json.JsonSerializer.Serialize(request),
+                    };
+                    var persisted = await _m1SettlementStore.RecordUllBroadcastAsync(leg, ct);
+                    if (!persisted.Persisted)
+                    {
+                        _logger.LogError("ULL broadcast SQL persistence failed: {Error}", persisted.Error);
+                    }
+                }
 
                 return Ok(result);
             }

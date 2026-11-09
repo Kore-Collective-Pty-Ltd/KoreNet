@@ -1,0 +1,20 @@
+{
+  "correlationId": "8892b617-897c-46d0-9581-f2b12f175fa4",
+  "server": "korenet-sql-san-prod.database.windows.net",
+  "requestedDatabase": "KoreNetProd",
+  "databaseBindingToExecutorVerified": false,
+  "mutationsPerformed": false,
+  "reconciliationPerformed": false,
+  "actualDatabase": "KoreNetProd",
+  "actualServer": "korenet-sql-san-prod",
+  "tables": [
+    "artifacts",
+    "evidence_exports",
+    "historical_evidence",
+    "migrations",
+    "operation_claims",
+    "runs",
+    "schema_version"
+  ],
+  "status": "READ_SUCCEEDED_RECONCILIATION_NOT_PERFORMED"
+}

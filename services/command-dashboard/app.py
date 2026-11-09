@@ -43,7 +43,7 @@ CORS(app)
 def _fail_closed_synthetic_ops():
     if request.method == "OPTIONS":
         return None
-    if request.path.startswith("/api/v1/ops/"):
+    if request.path.startswith("/api/v1/ops/") and request.path != "/api/v1/ops/reconcile":
         return reject_synthetic(request.path)
     return None
 
@@ -1091,7 +1091,11 @@ def reconciliation_page():
       fetch('/api/v1/ops/reconcile', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('reconResult');
         el.className = 'result-box active';
-        el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Run ID</span><span class="q-val q-cyan">'+d.runId+'</span></div><div class="q-metric"><span class="q-label">Type</span><span class="q-val q-green">'+d.type+'</span></div><div class="q-metric"><span class="q-label">Matched</span><span class="q-val q-green">'+d.matched+'</span></div><div class="q-metric"><span class="q-label">Breaks</span><span class="q-val q-green">'+d.breaks+'</span></div><div class="q-metric"><span class="q-label">Duration</span><span class="q-val q-gold">'+d.duration+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+        if (!d.success) {
+          el.innerHTML = '<h3>Reconciliation Failed</h3><div class="q-metric"><span class="q-label">Error</span><span class="q-val q-gold">'+(d.error||'UPSTREAM_ERROR')+'</span></div><div class="q-metric"><span class="q-label">Detail</span><span class="q-val">'+(d.detail||d.errorMessage||'no detail')+'</span></div>';
+          return;
+        }
+        el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Reconciliation ID</span><span class="q-val q-cyan">'+d.reconciliationId+'</span></div><div class="q-metric"><span class="q-label">Matched</span><span class="q-val q-green">'+d.matchedEntries+'</span></div><div class="q-metric"><span class="q-label">Unmatched</span><span class="q-val q-gold">'+d.unmatchedEntries+'</span></div><div class="q-metric"><span class="q-label">Discrepancies</span><span class="q-val q-gold">'+d.discrepancies+'</span></div><div class="q-metric"><span class="q-label">Reconciled At</span><span class="q-val q-purple">'+d.reconciledAt+'</span></div>';
       });
     }
     </script>"""
@@ -1885,19 +1889,6 @@ def api_escrow():
         "escrow.contract.create",
         "the escrow pipeline and KoreVault",
         previously="CREATED, minting an ESC- contract id and a LICK-ESC- signature",
-    )
-    return jsonify(payload), status
-
-
-@app.route("/api/v1/ops/reconcile", methods=["POST"])
-def api_reconcile():
-    payload, status = unimplemented_write(
-        "reconciliation.run",
-        "the reconciliation store, the ledger posting engine and the nostro feeds",
-        previously=(
-            "COMPLETE with hardcoded matched counts, breaks 0, a minted RECON- run id "
-            "and a LICK-REC- signature, without reconciling anything"
-        ),
     )
     return jsonify(payload), status
 

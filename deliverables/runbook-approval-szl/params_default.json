@@ -1,0 +1,11 @@
+{
+ "image": "korenetsacr.azurecr.io/korenet/api@sha256:4daf4e6197413092e9012de0d25117972730157242c941a7be763bb399b87cc3",
+ "rollbackImage": "korenetsacr.azurecr.io/korenet/api@sha256:185beac80ec4a594807d57f47e359ad53b6e62696f8f7cb2bc166ecc4a6aee41",
+ "execute": false,
+ "executionIntentObject": {
+  "intent": "Health-gated rollout of korenet-api 77.7.67-finality-vale (default ns) carrying WS1.1 instruction minting + rail-events + postman fallback, WS1.3 PaymentFinalitySentinelWorker, WS3 Vale fleet liquidity; auto-rollback to attested prior digest on health-gate failure",
+  "requestedBy": "Bryan Maiden",
+  "correlationId": "32065895-2e65-4b0f-abbc-2775d09c0b21",
+  "valueBearing": false
+ }
+}

@@ -1,0 +1,80 @@
+{
+  "compliance": {
+    "auditTrail": "gas.audit_event",
+    "correlationIds": "required",
+    "retentionClass": "sovereign"
+  },
+  "generatedAtUtc": "2026-10-14T08:13:56.968639+00:00",
+  "infrastructure": {
+    "evidenceDir": {
+      "env": "KORENET_SOVEREIGN_EVIDENCE_DIR",
+      "required": true
+    },
+    "korechainRpc": {
+      "env": "KORECHAIN_RPC_URL",
+      "required": true
+    },
+    "serviceBus": {
+      "env": "SERVICE_BUS_NAMESPACE_FQDN",
+      "required": true,
+      "topics": [
+        "korenet-gas-events",
+        "korenet-infrastructure-errors"
+      ]
+    },
+    "sqlServer": {
+      "env": "GAS_SQL_CONNECTION_STRING",
+      "platform": "Microsoft SQL Server / Azure SQL",
+      "required": true,
+      "schema": "gas"
+    }
+  },
+  "manifestId": "GAS_DESIRED_STATE_MANIFEST",
+  "namespace": "korenet-prod",
+  "policies": {
+    "executionAuthorized": false,
+    "failClosed": true,
+    "postgresRejected": true,
+    "selfCertificationProhibited": true
+  },
+  "recovery": {
+    "outboxResumable": true,
+    "restartPolicy": "Always",
+    "rpo": "outbox+ledger durability",
+    "rto": "pod reschedule"
+  },
+  "security": {
+    "certSigningKey": {
+      "env": "GAS_SIGNING_LICK_KEY",
+      "required": true
+    },
+    "fleetAuth": {
+      "env": "GAS_AUTH_ENFORCE=true",
+      "required": true
+    },
+    "jwtKey": {
+      "env": "GAS_JWT_PUBLIC_KEY",
+      "required": true
+    },
+    "mtls": {
+      "enforcement": "ingress",
+      "required": true
+    },
+    "receiptSigningKey": {
+      "env": "GAS_RECEIPT_LICK_KEY",
+      "required": true
+    }
+  },
+  "services": {
+    "golden-age-system": {
+      "healthPath": "/healthz",
+      "image": "korenetregistry.azurecr.io/golden-age-system",
+      "port": 8080,
+      "readinessPath": "/readyz",
+      "replicas": 2
+    }
+  },
+  "sha256": "c9a5aa567272a63f4a001468145c708e9c57c57744086a4d792aa0808a7f455f",
+  "system": "golden-age-system",
+  "version": "1.0.0"
+}

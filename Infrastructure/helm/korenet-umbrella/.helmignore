@@ -1,0 +1,16 @@
+# Non-chart artifacts that bloat the packaged release record beyond the
+# Kubernetes 1MiB Secret limit. These are render dumps / upgrade logs /
+# generated outputs left in the chart directory — no template references them
+# (.Files.Get only reads files/ inside subcharts).
+
+rendered.yaml
+rendered-clean.yaml
+generated-configmaps/
+upgrade-*.txt
+*.log
+*.eml
+overlays/
+values-prod.yaml
+values-omniversal-all-services.yaml
+values-southafricanorth.yaml
+values-*.yaml

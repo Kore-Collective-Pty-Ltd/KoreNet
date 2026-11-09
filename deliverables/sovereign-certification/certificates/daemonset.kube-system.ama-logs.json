@@ -1,0 +1,35 @@
+{
+  "certificateId": "SC-02AC4B72672268DA",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "daemonset",
+    "name": "ama-logs",
+    "namespace": "kube-system"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "mcr.microsoft.com/aks/msi/addon-token-adapter:master.260902.1",
+      "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.8.0-ci-prod-09-03-2026-fd42f68c",
+      "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.8.0-ci-prod-09-03-2026-fd42f68c"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 1,
+    "replicasReady": 0,
+    "labels": {
+      "app.kubernetes.io/managed-by": "Helm"
+    }
+  },
+  "verdict": "ATTENTION",
+  "findings": [
+    "ready 0/1",
+    "unavailable=0"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -1,0 +1,230 @@
+{
+  "execution_timestamp": "2026-10-14T08:38:07.841002+00:00Z",
+  "instrument": {
+    "type": "SOVEREIGN_SURETY_BOND",
+    "bond_id": "SSB_1791967087_JJJCS_16B_ZAR",
+    "isin": "ZA2218216227",
+    "cusip": "221821622",
+    "kore_id": "KORE-TXN-FDWLGIOB-FXSA",
+    "uetr": "47dc1147-2731-4534-939b-305c3f49f5dc",
+    "amount": 16000000000.0,
+    "currency": "ZAR",
+    "callable": true,
+    "transferable": true,
+    "lloyds_coverage": 32000000000.0,
+    "certificate_hash": "422ff344925045681b3078a459bb6eb81a859e44852fa46314ca7c031ffcd3ae",
+    "escrow_backing": "Cash across 4 prime SA banks"
+  },
+  "issuer": {
+    "entity_name": "KoreNation",
+    "charter": "KoreNation Sovereign Charter of 2024",
+    "incorporated_vehicle": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "treasury_name": "KoreNation Treasury",
+    "backing_vault": "KCSA Sovereign Treasury Vault",
+    "vault_capacity": "500B EUR",
+    "sovereign_authority": "KoreNation Sovereign Authority",
+    "swift_code": "KOREZAJJ",
+    "lei": "549300KORE2020118214",
+    "founder_principal": "Bryan Wayne Maiden",
+    "notices_email": "bryan@korenet.cloud"
+  },
+  "beneficiary": {
+    "company_name": "Tripple JJJCS Logistics (Pty) Ltd",
+    "short_name": "JJJCS",
+    "registration_number": "2013/229064/07",
+    "registration_date": "09/12/2013",
+    "tax_number": "9818843154",
+    "country": "South Africa",
+    "address": "30 Marklaan, Bethal, Mpumalanga, 2310, South Africa",
+    "sector": "Logistics / Transport",
+    "ceo": "Jan Hendrik van der Spuy",
+    "ceo_id_number": "6304105006084",
+    "ceo_shareholding": "80%",
+    "director": "Annemarie Stander",
+    "director_id_number": "6809030012080",
+    "director_shareholding": "20%"
+  },
+  "attorney_of_record": {
+    "name": "Charlene Eksteen",
+    "firm": "EC Attorneys Inc",
+    "email": "charlene@hemninc.co.za",
+    "address": "204 Gloudina Road, Murrayfield, Pretoria, 0184, South Africa",
+    "role": "Attorney of Record for the Beneficiary \u2014 authorised call recipient"
+  },
+  "settlement_account": {
+    "account_name": "EC ATTORNEYS INC TRUST ACCOUNT",
+    "account_type": "TRUST ACCOUNT",
+    "bank_name": "Nedbank Limited",
+    "branch": "THE GROVE MALL",
+    "branch_code": "198765",
+    "account_number": "1279326840",
+    "account_number_display": "1279 326 840",
+    "swift_code": "NEDSZAJJ",
+    "account_opened": "05/02/2024",
+    "country": "South Africa",
+    "confirmation_letter": "Nedbank confirmation of banking details, 22/04/2024"
+  },
+  "escrow_banks": [
+    {
+      "bank": "ABSA Bank Limited",
+      "swift": "ABSAZAJJ",
+      "role": "Primary Escrow Custodian",
+      "allocation": "R4,000,000,000.00 ZAR"
+    },
+    {
+      "bank": "Standard Bank of South Africa",
+      "swift": "SBZAZAJJ",
+      "role": "Secondary Escrow Custodian",
+      "allocation": "R4,000,000,000.00 ZAR"
+    },
+    {
+      "bank": "FirstRand Bank (FNB)",
+      "swift": "FIRNZAJJ",
+      "role": "Tertiary Escrow Custodian",
+      "allocation": "R4,000,000,000.00 ZAR"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "swift": "NEDSZAJJ",
+      "role": "Quaternary Escrow Custodian",
+      "allocation": "R4,000,000,000.00 ZAR"
+    }
+  ],
+  "registrations": {
+    "isin": "ZA2218216227",
+    "cusip": "221821622",
+    "clearstream": {
+      "registration_id": "CLEARSTREAM_1791967087_SSB_16B_ZAR_JJJCS",
+      "platform": "CLEARSTREAM_BANKING_SA",
+      "depository_code": "CEDELULLXXX",
+      "address": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+      "isin": "ZA2218216227",
+      "cusip": "221821622",
+      "bond_id": "SSB_1791967087_JJJCS_16B_ZAR",
+      "denomination_currency": "ZAR",
+      "principal": 16000000000.0,
+      "settlement_system": "Euroclear/Clearstream",
+      "status": "PENDING_EXTERNAL_CONFIRMATION",
+      "external_confirmation": null,
+      "custody_type": "GLOBAL_REGISTERED_CERTIFICATE",
+      "clearstream_account": "CLR-1791967087-JJJCS-SSB",
+      "common_code": "581FF9F7F469",
+      "globally_searchable": false,
+      "search_methods": [
+        "Search by ISIN: ZA2218216227",
+        "Search by CUSIP: 221821622",
+        "Search by Common Code on Clearstream: CLR-1791967087-JJJCS-SSB",
+        "Search by Bond ID: SSB_1791967087_JJJCS_16B_ZAR"
+      ],
+      "calling_instructions_clearstream": {
+        "step_1": "Contact Clearstream Banking S.A. at +352 243 0-1",
+        "step_2": "Reference ISIN: ZA2218216227 or Clearstream Account: CLR-1791967087-JJJCS-SSB",
+        "step_3": "Request exercise of Call Right on the Sovereign Surety Bond",
+        "step_4": "Submit required documentation: Bond Certificate, Invoice, Identity verification",
+        "step_5": "Clearstream will instruct settlement via the issuer's escrow banks",
+        "step_6": "Settlement is T+0 - funds transferred to Nedbank Trust Account 1279 326 840",
+        "email": "connect@clearstream.com",
+        "phone": "+352 243 0-1",
+        "web": "https://www.clearstream.com"
+      },
+      "registration_timestamp": "2026-10-14T08:38:07.315962+00:00Z"
+    },
+    "euroclear": {
+      "registration_id": "EUROCLEAR_1791967087_SSB_16B_ZAR_JJJCS",
+      "platform": "EUROCLEAR_BANK",
+      "depository_bic": "MGTCBEBEECL",
+      "depository_name": "Euroclear Bank SA/NV",
+      "address": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+      "isin": "ZA2218216227",
+      "cusip": "221821622",
+      "bond_id": "SSB_1791967087_JJJCS_16B_ZAR",
+      "denomination_currency": "ZAR",
+      "principal": 16000000000.0,
+      "settlement_system": "Euroclear",
+      "status": "PENDING_EXTERNAL_CONFIRMATION",
+      "external_confirmation": null,
+      "custody_type": "GLOBAL_REGISTERED_CERTIFICATE",
+      "euroclear_account": "EUR-1791967087-JJJCS-SSB",
+      "common_code": "B6B92D8F792A",
+      "globally_searchable": false,
+      "search_methods": [
+        "Search by ISIN: ZA2218216227",
+        "Search by CUSIP: 221821622",
+        "Search by Euroclear Account: EUR-1791967087-JJJCS-SSB",
+        "Search by Bond ID: SSB_1791967087_JJJCS_16B_ZAR"
+      ],
+      "calling_instructions_euroclear": {
+        "step_1": "Contact Euroclear Bank SA/NV at +32 2 326 1211",
+        "step_2": "Reference ISIN: ZA2218216227 or Euroclear Account: EUR-1791967087-JJJCS-SSB",
+        "step_3": "Request exercise of Call Right on the Sovereign Surety Bond",
+        "step_4": "Submit required documentation: Bond Certificate, Invoice, Identity verification",
+        "step_5": "Euroclear will instruct settlement via the issuer's escrow banks",
+        "step_6": "Settlement is T+0 - funds transferred to Nedbank Trust Account 1279 326 840",
+        "email": "fundsettle@euroclear.com",
+        "phone": "+32 2 326 1211",
+        "web": "https://www.euroclear.com"
+      },
+      "registration_timestamp": "2026-10-14T08:38:07.315962+00:00Z"
+    },
+    "binance": {
+      "registration_id": "BINANCE_1791967087_SSB_16B_ZAR_JJJCS",
+      "platform": "BINANCE_INSTITUTIONAL_ASSET_REGISTRY",
+      "network": "BSC_MAINNET",
+      "chain_id": 56,
+      "isin": "ZA2218216227",
+      "cusip": "221821622",
+      "certificate_hash": "422ff344925045681b3078a459bb6eb81a859e44852fa46314ca7c031ffcd3ae",
+      "anchor_timestamp": null,
+      "bond_id": "SSB_1791967087_JJJCS_16B_ZAR",
+      "face_value": 16000000000.0,
+      "currency": "ZAR",
+      "smart_contract_address": "PENDING_ONCHAIN_ANCHOR",
+      "transaction_hash": "PENDING_ONCHAIN_ANCHOR",
+      "block_number": "PENDING_ONCHAIN_ANCHOR",
+      "confirmation_status": "PENDING_ONCHAIN_ANCHOR",
+      "confirmations": 0,
+      "callable_enabled": true,
+      "tokenisation": {
+        "token_standard": "BEP-20",
+        "token_id": "KORE-SSB-JJJCS-1791967087",
+        "token_name": "KORE-SSB-JJJCS-16B-ZAR",
+        "token_symbol": "KSSBJJJCS",
+        "decimals": 18,
+        "total_supply": "16000000000.00",
+        "tokenisable": true,
+        "fractionalisable": true,
+        "smart_contract_address": "PENDING_ONCHAIN_ANCHOR",
+        "metadata_uri": "https://api.korenet.cloud/api/v1/bonds/SSB_1791967087_JJJCS_16B_ZAR/metadata"
+      },
+      "calling_instructions_binance": {
+        "step_1": "Log in to Binance Institutional Portal at https://institutional.binance.com",
+        "step_2": "Navigate to Asset Registry > Search ISIN: ZA2218216227 or Token: KORE-SSB-JJJCS-1791967087",
+        "step_3": "Select 'Exercise Call Right' from the bond action menu",
+        "step_4": "Upload required documents: Invoice + Bond Certificate + Board Resolution",
+        "step_5": "Submit call request - settlement is IMMEDIATE (T+0)",
+        "step_6": "Funds settled to EC Attorneys Inc Trust Account, Nedbank 1279 326 840 via SWIFT/EFT",
+        "alternative": "Email bryan@korenet.cloud or charlene@hemninc.co.za with Bond Certificate and Invoice for direct call"
+      }
+    }
+  },
+  "release_codes": {
+    "certificate_hash": "422ff344925045681b3078a459bb6eb81a859e44852fa46314ca7c031ffcd3ae",
+    "settlement_transaction_id": "KESF-20261014-0ff94b07",
+    "release_id": "REL-1791967087-SSB-JJJCS",
+    "compliance_certificate_number": "CC-20261014-d47af73b",
+    "pid_primary": "PID-P-1791967087-75F211E4",
+    "pid_secondary": "PID-S-1791967087-87403453",
+    "verification_hash": "9050efae8fd63b57aa2cf4314e359ad74a133ea141efacf5df93b5187c138d85",
+    "blockchain_anchor": "49f4b5eaa9859cce930ce5141ad26137fb0d268ab941031f8b8ca776b20d9385",
+    "ull_broadcast_id": "ULL-20261014-4052ae2a"
+  },
+  "output_files": {
+    "bond_certificate": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\jjjcs_16b_zar_sovereign_surety_bond\\JJJCS_16B_ZAR_Sovereign_Surety_Bond_Certificate_20261014_083807.pdf",
+    "lloyds_insurance_certificate": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\jjjcs_16b_zar_sovereign_surety_bond\\JJJCS_16B_ZAR_Lloyds_Insurance_Certificate_20261014_083807.pdf",
+    "bond_information_and_calling_instructions": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\jjjcs_16b_zar_sovereign_surety_bond\\JJJCS_16B_ZAR_Bond_Information_and_Calling_Instructions_20261014_083807.pdf",
+    "final_bond_pack": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\jjjcs_16b_zar_sovereign_surety_bond\\JJJCS_16B_ZAR_FINAL_BOND_PACK_20261014_083807.pdf"
+  }
+}

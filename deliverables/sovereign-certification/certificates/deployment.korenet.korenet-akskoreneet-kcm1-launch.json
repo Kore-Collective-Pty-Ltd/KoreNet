@@ -1,0 +1,35 @@
+{
+  "certificateId": "SC-4C9CA9F484128DBF",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korenet-akskoreneet-kcm1-launch",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/kcm1-launch@sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet-akskoreneet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "kcm1-launch",
+      "app.kubernetes.io/version": "1.0.0"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

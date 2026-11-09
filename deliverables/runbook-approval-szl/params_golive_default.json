@@ -1,0 +1,9 @@
+{
+ "service": "korenet-korenet-api",
+ "namespace": "default",
+ "image": "korenetsacr.azurecr.io/korenet/api@sha256:4daf4e6197413092e9012de0d25117972730157242c941a7be763bb399b87cc3",
+ "strategy": "health-gated-rolling",
+ "healthTimeoutSeconds": 300,
+ "autoRollbackOnFailure": true,
+ "rollbackTo": "previous-ready-replicaset"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "settlement-reconciliation-agent",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/settlement-reconciliation-agent.agent.md",
+  "manifestPath": "MSTeamsNotification.Module/TeamsAgentManifests/settlement-reconciliation-agent",
+  "hasK8s": false,
+  "manifestSha256": "6f52e0d866359d308363e6d3cd522895323f031fac83b641f2ff556673d6c2f0",
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Declarative Teams/Copilot agent manifest set (7 files); slug present in generated teams-integration botAgents values but absent from prod-deploy.yaml fleet-manifests mounts; no dedicated Deployment or container image - hosted by shared korenet-api runtime."
+}

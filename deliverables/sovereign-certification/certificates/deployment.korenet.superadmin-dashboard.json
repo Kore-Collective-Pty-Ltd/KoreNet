@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-3A98D43F90583AB0",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "superadmin-dashboard",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/superadmin-dashboard:77.7.7-lick@sha256:8a04a43c144b7057cc9e4c7079ef60be74f1c58a4539bfad2b3b89fe7201ab3d"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:8a04a43c144b7057cc9e4c7079ef60be74f1c58a4539bfad2b3b89fe7201ab3d",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "superadmin-dashboard",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "superadmin-dashboard",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/tier": "omega-ultra-sovereign"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

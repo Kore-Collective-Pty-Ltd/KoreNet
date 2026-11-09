@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "algorithm": "RS256",
+ "authorityId": "bryan-maiden",
+ "authorityRole": "sovereign-signer",
+ "sourceChannel": "sovereign-quorum-approvals",
+ "runbookId": "RB-GOLIVE-ROLLOUT-KORENET-API",
+ "correlationId": "2978320b-360f-4225-867d-d5a762c37685",
+ "parametersSha256": "3410b28686481bae38f64d80c5aa6908b76c1bc7731baa6be671cd87b543f98e",
+ "nonce": "19f7fb55446e4440b19332a5ba9fdd49",
+ "issuedAt": "2026-10-09T23:25:36Z",
+ "expiresAt": "2026-10-09T23:29:36Z"
+}

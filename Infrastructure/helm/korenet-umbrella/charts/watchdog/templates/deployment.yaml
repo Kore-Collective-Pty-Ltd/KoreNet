@@ -94,6 +94,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: ConnectionStrings__KoreNetDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+          - name: ConnectionStrings__WatchdogDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
           - name: ConnectionStrings__PostgresConnection
             valueFrom:
               secretKeyRef:

@@ -1,0 +1,24 @@
+{
+ "execute": true,
+ "executionFlag": true,
+ "senderBic": "KORESZSZ",
+ "ackMessageFormat": "auto",
+ "mxReceiverBics": "SDSBSZMB",
+ "koreSwiftNetImage": "korenetsacr.azurecr.io/koreswiftnet@sha256:2e4eda8e573a83917d6687050c9598583e0d60b5d05fd39788666d1af703b8bd",
+ "swiftGatewayImage": "korenetsacr.azurecr.io/swift-gateway@sha256:809581c22863db2e3a457184cc3c82adcd77b0fc7a45ed1ff95bb45808ad9ab0",
+ "paymentConfirmationImage": "korenetsacr.azurecr.io/payment-confirmation-reconciler@sha256:a3071343d22c60573a11713d15d2e5f307fc64f1225ecc971c94f8d3620e4998",
+ "swiftEndpointSecretName": "koreswiftnet-secrets",
+ "swiftEndpointSecretKey": "SWIFT_ENDPOINT",
+ "uetrs": [
+  "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+  "1ec87c6e-bb98-55ff-a71d-e79dca389fa3"
+ ],
+ "executionIntentObject": {
+  "runbookId": "RB-SWIFT-CONFIRMATION-ESCALATION-TX-001",
+  "requestedAction": "ENABLE_NON_VALUE_SWIFT_CONFIRMATIONS",
+  "valueBearingOutbound": false,
+  "intent": "SWIFT non-value payment status request for two internally-posted SZL settlement legs; verify bank-side visibility of UETRs at SDSBSZMB",
+  "requestedBy": "Bryan Maiden",
+  "correlationId": "d8797bde-3d51-4f7d-9eab-43e762b91170"
+ }
+}

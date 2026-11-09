@@ -1,0 +1,98 @@
+{
+  "provenanceSnapshotId": "omegafinal-provenance-20261004-devin",
+  "generatedAt": "2026-10-04T00:00:00Z",
+  "method": "trace backwards from each row: ingestor input surface (code) -> access logs (kubectl) -> agent input surface (env+code) -> Service Bus metadata -> upstream payload content -> MT910 envelope analysis",
+  "ingestorInputSurface": {
+    "onlyMechanism": "HTTP POST /api/v1/inward/<type> + X-Kore-Signature HMAC (ICI_WEBHOOK_SECRET)",
+    "noServiceBusConsumer": true,
+    "noFileWatcher": true,
+    "provenanceGate": "statements restricted to MT940/942/950/camt.052/053/bank.api; MT910 confirmations accepted from any HMAC holder",
+    "publicIngress": "inward-confirmations.korenet.cloud (nginx, exists; no bank delivery observed)"
+  },
+  "confirmations": [
+    {
+      "id": "01e3179a-0635-489e-8509-614265f238cd",
+      "uetr": "1819cd40-a549-476f-80c3-d62dbfe42683",
+      "bank": "STANDARD_BANK",
+      "swift": "SBZAZAJJ",
+      "amount": "7777777.77",
+      "currency": "ZAR",
+      "bankReference": "STMT-SBSA-UETR-202610020924160518-V3",
+      "ackStatus": "CREDITED",
+      "capturedAt": "2026-10-02T13:43:10Z",
+      "postedAt": "2026-10-02T13:43:12.517Z",
+      "postSourceIp": "127.0.0.1",
+      "envelopeAnalysis": "no {5:} trailer, all-zero session/sequence, minimal block 4",
+      "firstWriter": "KORENET_INTERNAL_SOURCE",
+      "firstExternalBoundary": "none crossed (loopback = port-forward/in-pod exec)",
+      "transport": "HTTP POST localhost:8080",
+      "authentication": "X-Kore-Signature HMAC with ICI_WEBHOOK_SECRET (KoreNet-held)",
+      "producerIdentity": "unidentified KoreNet-side operator/tool; NOT agent-standardbank (agents post bank-api/statement from pod IPs)",
+      "rawMessageHash": "e197586f29eed0fa7b95f4b864ec8bee865607c40443a98e5ab79ea78708d83b",
+      "bankControlledSource": null,
+      "bankSideVerified": false
+    },
+    {
+      "id": "1eed8ce1-1f7b-4cba-9953-c6bc1b6996eb",
+      "uetr": "f3787b54-0ac9-4c2c-957f-fe44281d1729",
+      "bank": "JPMORGAN",
+      "swift": "CHASUS33",
+      "amount": "7777777.77",
+      "currency": "USD",
+      "bankReference": "STMT-JPM-UETR-202610020924547462-V3",
+      "ackStatus": "CREDITED",
+      "capturedAt": "2026-10-02T13:43:12Z",
+      "postedAt": "2026-10-02T13:43:13.850Z",
+      "postSourceIp": "127.0.0.1",
+      "envelopeAnalysis": "no {5:} trailer, all-zero session/sequence, minimal block 4",
+      "firstWriter": "KORENET_INTERNAL_SOURCE",
+      "firstExternalBoundary": "none crossed (loopback)",
+      "transport": "HTTP POST localhost:8080",
+      "authentication": "X-Kore-Signature HMAC with ICI_WEBHOOK_SECRET (KoreNet-held)",
+      "producerIdentity": "same loopback caller class as SBSA leg (1.3s apart)",
+      "rawMessageHash": "231be9936446182484edda5ffd330654191634916aa2e4eba6e7d64117b9ee3b",
+      "bankControlledSource": null,
+      "bankSideVerified": false
+    },
+    {
+      "id": "1d05038e-96d8-41f0-8f2b-3d272ae01f7a",
+      "uetr": "33405611-69b2-4547-a3ca-c1ce0f91466a",
+      "bank": "FNB",
+      "bankReference": "KORENET-PIPELINE-TEST-001",
+      "firstWriter": "SYNTHETIC/TEST",
+      "bankSideVerified": false
+    },
+    {
+      "id": "a238d566-68d3-442f-845d-a905ec1ea2fd",
+      "uetr": "33405611-69b2-4547-a3ca-c1ce0f91466a",
+      "bank": "FNB",
+      "bankReference": "MT910-20260102-3F205FD5",
+      "anomalies": "MAC:00000000 placeholder; /INS/FORCED CREDIT APPLICATION; /KOREID/historical_import; internal ops note embedded in body",
+      "firstWriter": "HISTORICAL_IMPORT",
+      "bankSideVerified": false
+    }
+  ],
+  "statements": {
+    "rowCount": 44,
+    "allSource": "bank.api (agent conduit POST /api/v1/inward/bank-api/statement)",
+    "callerIps": ["10.224.11.178", "10.224.18.205", "10.224.18.75(401x2)"],
+    "upstreamWriter": "KoreNet universal settlement sync (self-named in entry.narrative); correlationId = escrow address + version suffix",
+    "correctionSequence": "V1 7777000.00 -> V2 -> V3 7777777.77 'CORRECTED amount supersedes' = internal iteration, not bank messages",
+    "fanOut": "23 rows share raw_payload_hash 06852ee8 (one entry pushed through 23 agents)",
+    "probes": "probe-rb, PROBE-INVESTEC-INTAKE-001 (self-labelled)",
+    "firstWriter": "KORENET_INTERNAL_SOURCE",
+    "bankSideVerified": false
+  },
+  "agentInputGraph": {
+    "pushEndpoints": ["POST /api/v1/bank/event", "POST /api/v1/{slug}/agent/ledger-event"],
+    "pullPath": "Service Bus: EDGE_INSTRUCTION_BUS_URL conn -> rail-events topic -> <bank>-ledger-sync subscription",
+    "namedUpstream": "bank-ledger-ingestion (code docstring) — NO deployment found in any cluster",
+    "railEventsSubs": "~55 *-ledger-sync; standardbank-ledger-sync + jpmorgan-ledger-sync = 0 active / 0 DLQ",
+    "secretBundle": "edge-gateway-secrets (iciWebhookSecret + serviceBusConnection) shared by agents + edges"
+  },
+  "escrowLinkage": {
+    "EscrowSettlements_7777": "4 rows: 2 SETTLED_INTERNAL BankCreditConfirmed=false + 2 SETTLED BankCreditConfirmed=true (10:40Z)",
+    "note": "BankCreditConfirmed=true set by the same internal workflow that pushed the agent events — internal flag, not bank evidence"
+  },
+  "promotionRule": "BANK_SIDE_VERIFIED requires a bank-controlled or independently transport-authenticated writer. Missing link for every row: no bank boundary ever crossed. Candidate promotion paths: nginx ingress delivery with real SWIFT session/seq + {5:}, edge-gateway SFTP/H2H file collect, bank-authenticated rail-events publisher, or gpi Tracker confirmation."
+}

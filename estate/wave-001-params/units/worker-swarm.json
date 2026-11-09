@@ -1,0 +1,12 @@
+{
+  "name": "worker-swarm",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/worker-swarm.agent.md",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Candidate agent (shadow-mode bounded-worker-pool on shared-worker-runtime per config/fleet/agent-runtime-contract.v1.yaml); no Deployment/chart/manifest authored anywhere in repo."
+}

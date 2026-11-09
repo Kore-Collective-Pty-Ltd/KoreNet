@@ -5,6 +5,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 INDEX = ROOT / "Tools/runbook-executor/src/index.ts"
 DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 WORKFLOW = ROOT / ".github/workflows/missing-image-remediation.yml"
 
 
@@ -29,8 +30,16 @@ def test_executor_registers_packages_and_dispatches_runbook():
     assert "rb_missing_image_remediation_001.py" in index
     assert "pnrPreflightRequired: true" in index
     assert "approvalEnvelopeRequired: true" in index
-    assert "COPY Scripts/rb_missing_image_remediation_001.py" in dockerfile
-    assert "COPY Scripts/missing_image_remediation_worker.py" in dockerfile
-    assert "COPY config/releases/missing-image-remediation.v1.json" in dockerfile
-    assert "COPY config/releases/teams-approval-pod-template.v1.json" in dockerfile
-    assert "COPY config/releases/treasury-regional-pod-template.v1.json" in dockerfile
+    # The runtime payload is staged from runtime-payload-manifest.txt through
+    # one manifest-driven COPY (70b99662e1), not one COPY layer per file.
+    assert "COPY payload-context/ /context/" in dockerfile
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    manifest = set(PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines())
+    for path in (
+        "Scripts/rb_missing_image_remediation_001.py",
+        "Scripts/missing_image_remediation_worker.py",
+        "config/releases/missing-image-remediation.v1.json",
+        "config/releases/teams-approval-pod-template.v1.json",
+        "config/releases/treasury-regional-pod-template.v1.json",
+    ):
+        assert f"{path}|{path}" in manifest

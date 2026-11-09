@@ -1,0 +1,28 @@
+{
+  "manifest": "OMEGAFINAL-OMEGAFULL actual-state audit",
+  "correlationId": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+  "generatedAt": "2026-10-09T16:45:00Z",
+  "scope": ["PAY-20261002-113D8D247FA6", "PAY-20261002-797A94675BF9"],
+  "database": "Microsoft SQL Server / Azure SQL (korenet-sql-san-prod.database.windows.net/KoreNetProd) — authoritative relational persistence preserved; no PostgreSQL introduced for settlement state",
+  "components": [
+    { "name": "korenet-korenet-api (default)", "class": "DEPLOYED_CONNECTED", "note": "api:77.7.64-providers-korechain — real KIP/ULL orchestrators" },
+    { "name": "korenet-akskoreneet-korenet-api (korenet)", "class": "DEPLOYED_CONNECTED", "note": "same image — was stale stub, remediated" },
+    { "name": "korenet-api (korenet)", "class": "DEPLOYED_CONNECTED", "note": "same image — resync target" },
+    { "name": "inward-confirmation-ingestor (default)", "class": "DEPLOYED_DISCONNECTED", "note": "webhook /api/v1/inward/{mt900,mt910,mt199,mt299,camt054}, ICI_WEBHOOK_AUTH_ENFORCE=true; no external caller for SDSBSZMB" },
+    { "name": "payment-confirmation-fabric (default)", "class": "DEPLOYED_CONNECTED", "note": "consumes ledger-events topic — internal events only" },
+    { "name": "payment-confirmation-reconciler (default)", "class": "DEPLOYED_CONNECTED", "note": "healthy; no external evidence to reconcile" },
+    { "name": "inward-collector (default)", "class": "DEPLOYED_DISCONNECTED", "note": "healthy; nothing inbound" },
+    { "name": "korenet-swift-gpi (korenet)", "class": "MISCONFIGURED", "note": "swift-gpi-oracle — internal oracle, no real SWIFT gpi endpoint; 0 events for both UETRs" },
+    { "name": "SDSBSZMB bank-agent-node / bank-edge / rail", "class": "MISSING", "note": "no Swazi/Eswatini connector deployed anywhere in fleet; contractual + technical channel absent" },
+    { "name": "settlement.post_settlement_trigger / post_settlement_escalation", "class": "MISCONFIGURED", "note": "tables exist; monitor step returns 200 but arms nothing — missing-ack detector is a no-op" },
+    { "name": "invariants.acknowledgement_events", "class": "DEPLOYED_DISCONNECTED", "note": "table exists, entirely empty — ack-event writer never ran" },
+    { "name": "Azure Service Bus korenet-servicebus.servicebus.windows.net", "class": "DEPLOYED_CONNECTED", "note": "BANK_ACK_MISSING published to korenet-settlement-errors" },
+    { "name": "escrow.EscrowSettlements path", "class": "NOT_APPLICABLE", "note": "zero escrow rows for these legs — direct settlement posts; fleet-wide BankCreditConfirmed conflation on payroll escrows flagged separately (317 rows SETTLED_INTERNAL w/o SWIFT dispatch)" },
+    { "name": "fabric.settlement_transactions", "class": "DEPLOYED_CONNECTED", "note": "both legs POSTED / gl_posted=1 / SPENDABLE" },
+    { "name": "fabric.kore_id_anchors", "class": "DEPLOYED_CONNECTED", "note": "PAYMENT + ACK_POSTING_ACCEPTED per leg; LOCAL_HASH_CHAIN, externallyAnchored=false" },
+    { "name": "settlement.bank_ack / inward_confirmations / bank_acknowledgements", "class": "DEPLOYED_CONNECTED", "note": "zero rows for these UETRs — no bank-origin evidence ingested" },
+    { "name": "replay.v_UniversalSettlementFinality", "class": "DEPLOYED_DISCONNECTED", "note": "no finality record for either UETR" },
+    { "name": "qgm.QGMAnchors", "class": "DEPLOYED_CONNECTED", "note": "contains only unrelated DLQ_REPAIRED_REPLAYED rows; no anchor for these payments" },
+    { "name": "watchdog fleet (4 deployments)", "class": "DEPLOYED_CONNECTED", "note": "remediated: wired to postgres provider for watchdog telemetry; settlement record remains MSSQL" }
+  ]
+}

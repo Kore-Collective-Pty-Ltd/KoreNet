@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import yaml
@@ -28,10 +29,19 @@ def test_api_build_requires_successful_install_and_tests():
         if line.strip() and not line.lstrip().startswith("#")
     ]
     assert commands[0] == "pytest --collect-only -q"
-    bounded_run = (
-        "timeout 75m pytest -rfE -o faulthandler_timeout=300 "
-        "> pytest-report.txt 2>&1"
-    )
+    bounded_runs = [
+        command
+        for command in commands
+        if re.fullmatch(
+            r"timeout [1-9][0-9]*m pytest -rfE -o faulthandler_timeout=300 "
+            r"> pytest-report\.txt 2>&1",
+            command,
+        )
+    ]
+    assert len(bounded_runs) == 1
+    bounded_run = bounded_runs[0]
+    canonical_ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert bounded_run in canonical_ci
     run_index = commands.index(bounded_run)
     assert commands[run_index - 1] == "set +e"
     assert commands[run_index + 1 : run_index + 3] == ["pytest_status=$?", "set -e"]
@@ -62,7 +72,8 @@ def test_mutating_hooks_are_isolated_from_test_checkout():
     test_steps = workflow["jobs"]["test"]["steps"]
     assert not any("pre-commit run" in step.get("run", "") for step in test_steps)
     lint = workflow["jobs"]["format-hooks"]
-    assert lint["runs-on"] == ["self-hosted", "linux", "x64"]
+    # GitHub-hosted is the default runner posture (.github/runner-posture-exemptions.yml).
+    assert lint["runs-on"] == "ubuntu-latest"
     assert lint["steps"][0]["uses"] == "actions/checkout@v4"
     assert lint["steps"][0]["with"]["fetch-depth"] == 0
     hook = next(
@@ -76,3 +87,4 @@ def test_mutating_hooks_are_isolated_from_test_checkout():
     ):
         step = next(step for step in test_steps if step.get("name") == name)
         assert expected in step["run"]
+

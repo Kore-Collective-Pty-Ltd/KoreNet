@@ -53,3 +53,13 @@ def test_startup_seeded_the_app_registry():
     agents = {a["agentId"] for a in app_module._registry.list()}
     assert "benjii-prime" in agents
     assert "sentinel" in agents
+
+
+def test_reseed_preserves_live_heartbeats():
+    registry, cc = AgentRegistry(), CommandCentre()
+    cc.record_heartbeat("sentinel", "healthy")
+    seed_fleet(registry, cc)
+    seed_fleet(registry, cc)
+    statuses = {a["agentId"]: a["status"] for a in cc.fleet_health()["agents"]}
+    assert statuses["sentinel"] == "healthy"
+    assert statuses["hachiko"] == "unknown"

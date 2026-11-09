@@ -1,0 +1,93 @@
+{
+  "network": "ethereum",
+  "chainId": 1,
+  "generatedAt": "2026-10-11T23:48:23.738Z",
+  "tokens": {
+    "KUSDv2": {
+      "address": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+      "deployed": true,
+      "symbol": "KUSDv2",
+      "decimals": 6,
+      "totalSupply": "10000000000.0",
+      "balances": {
+        "koreTimelock": "0.0",
+        "lockMintBridge": "0.0",
+        "kusdv2_ksovv2_pair": "0.0",
+        "cosignMultisig": "10000000000.0",
+        "m1Admin": "0.0",
+        "m1_economyFloat": "0.0",
+        "m1_africaAllocation": "0.0",
+        "m1_bankVaultSeeding": "0.0",
+        "masterWallet:0xE42853": "0.0",
+        "masterWallet:0x7c3203": "0.0"
+      }
+    },
+    "KSOVv2": {
+      "address": "0x5b61f82e9d8495dd33957D449746780348e3F50b",
+      "deployed": true,
+      "symbol": "KSOVv2",
+      "decimals": 6,
+      "totalSupply": "0.0",
+      "balances": {
+        "koreTimelock": "0.0",
+        "lockMintBridge": "0.0",
+        "kusdv2_ksovv2_pair": "0.0",
+        "cosignMultisig": "0.0",
+        "m1Admin": "0.0",
+        "m1_economyFloat": "0.0",
+        "m1_africaAllocation": "0.0",
+        "m1_bankVaultSeeding": "0.0",
+        "masterWallet:0xE42853": "0.0",
+        "masterWallet:0x7c3203": "0.0"
+      }
+    },
+    "wKUSDv2": {
+      "address": "0x34f55e6Ab5cad63A6Bc54c7fc9009bfAB70e4810",
+      "deployed": true,
+      "symbol": "wKUSDv2",
+      "decimals": 6,
+      "totalSupply": "10000000000.0",
+      "balances": {
+        "koreTimelock": "0.0",
+        "lockMintBridge": "0.0",
+        "kusdv2_ksovv2_pair": "0.0",
+        "cosignMultisig": "10000000000.0",
+        "m1Admin": "0.0",
+        "m1_economyFloat": "0.0",
+        "m1_africaAllocation": "0.0",
+        "m1_bankVaultSeeding": "0.0",
+        "masterWallet:0xE42853": "0.0",
+        "masterWallet:0x7c3203": "0.0"
+      }
+    }
+  },
+  "monetary": {
+    "address": "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3",
+    "error": "execution reverted"
+  },
+  "native": {
+    "koreTimelock": "0.0",
+    "lockMintBridge": "0.0",
+    "kusdv2_ksovv2_pair": "0.0",
+    "cosignMultisig": "0.0",
+    "m1Admin": "0.000086225039787042",
+    "m1_economyFloat": "0.0",
+    "m1_africaAllocation": "0.0",
+    "m1_bankVaultSeeding": "0.0",
+    "masterWallets": {
+      "0xE428530DeE9925f697a2BF59A24cAB882AbA709e": "0.0",
+      "0x7c32038230BD38Bcc075498b21542D30CeE9775D": "0.0"
+    }
+  },
+  "holders": {
+    "koreTimelock": "0x618beba1bC37Aa5e05e2bc04Ba10f8FfaAaBE17f",
+    "lockMintBridge": "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4",
+    "kusdv2_ksovv2_pair": "0xF655502509fEC2D7D15bf7a361F990A037850a28",
+    "cosignMultisig": "0xaF3e508335c7853BA433fA2543fA22db8cFbcec5",
+    "m1Admin": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+    "m1_economyFloat": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
+    "m1_africaAllocation": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad",
+    "m1_bankVaultSeeding": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De"
+  },
+  "dexPools": {}
+}

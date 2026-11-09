@@ -1,0 +1,116 @@
+{
+ "generated": "2026-10-06T20:45:33.865953+00:00",
+ "schema": "omegafinal.library-index/v1",
+ "root": "OMEGAFINAL-LIBRARY/",
+ "catalogs": {
+  "01_RUNBOOKS/runbook-library.json": {
+   "items": 414,
+   "note": "Executor registry is authoritative; repo scripts without registry entry are UNREGISTERED."
+  },
+  "02_LOGIC_APPS/logic-app-library.json": {
+   "items": 42,
+   "note": null
+  },
+  "03_AZURE_FUNCTIONS/azure-function-library.json": {
+   "items": 11,
+   "note": "Most 'functions' in repo are .NET modules/functions-as-code, not deployed Function Apps."
+  },
+  "04_KRPT_TRIGGERS/trigger-library.json": {
+   "items": 40,
+   "note": null
+  },
+  "05_PLAYBOOKS/playbook-library.json": {
+   "items": 111,
+   "note": null
+  },
+  "06_TRAINING/training-library.json": {
+   "items": 118,
+   "note": null
+  },
+  "07_AGENT_SKILLS/agent-library.json": {
+   "items": 174,
+   "note": "Definitions + Teams/Copilot packages. Catalog publish verified 2026-09-29: 53/53 @ 77777.7.8."
+  },
+  "07_AGENT_SKILLS/skill-library.json": {
+   "items": 26,
+   "note": null
+  },
+  "10_INSTRUMENT_REGISTRY/instrument-library.json": {
+   "items": 2,
+   "note": null
+  },
+  "12_SMART_CONTRACTS/smart-contract-library.json": {
+   "items": 39,
+   "note": null
+  },
+  "13_TOKEN_CONTRACTS/token-contract-library.json": {
+   "items": 13,
+   "note": null
+  },
+  "14_TRADING_BOT_CONTRACTS/trading-bot-library.json": {
+   "items": 63,
+   "note": "LiveTradingAllowed=false for all by policy until validated+approved."
+  },
+  "15_ABI_AND_INTERFACES/abi-library.json": {
+   "items": 0,
+   "note": "0 ABI/interface artifacts discovered; per-contract ABIs live in KoreNet.Blockchain artifacts."
+  },
+  "16_MCP_TOOLS/mcp-server-library.json": {
+   "items": 59,
+   "note": "Write access tiered via mcp-hub.json: WriteGated -> fabric-proxy + PNR preflight."
+  },
+  "18_SOPS/sop-library.json": {
+   "items": 52,
+   "note": null
+  },
+  "20_TEST_PACKS/test-library.json": {
+   "items": 2675,
+   "note": null
+  },
+  "21_EVALUATIONS/evaluation-library.json": {
+   "items": 29,
+   "note": null
+  },
+  "22_SECURITY/governance-library.json": {
+   "items": 341,
+   "note": null
+  },
+  "24_ARCHITECTURE/iac-library.json": {
+   "items": 7186,
+   "note": null
+  },
+  "24_ARCHITECTURE/pipeline-library.json": {
+   "items": 272,
+   "note": null
+  },
+  "25_OPERATIONS/service-fleet-inventory.json": {
+   "items": 1587,
+   "note": "Snapshot 2026-09-29; 1553 deployments across namespaces."
+  },
+  "26_EVIDENCE/evidence-pack-index.json": {
+   "items": 85,
+   "note": "Evidence packs grouped by top directory; sovereign_evidence carries sealed attestations."
+  },
+  "27_BRIDGES/BRIDGE_GAP_ANALYSIS.json": {
+   "items": 0,
+   "note": null
+  },
+  "27_BRIDGES/BRIDGE_HEALTH_DASHBOARD.json": {
+   "items": 0,
+   "note": null
+  },
+  "27_BRIDGES/CONTINENTAL_BRIDGE_LEDGER_MAP.json": {
+   "items": 0,
+   "note": null
+  },
+  "27_BRIDGES/CONTINENTAL_BRIDGE_MASTER_TOPOLOGY.json": {
+   "items": 0,
+   "note": null
+  },
+  "27_BRIDGES/OMEGAFINAL_BRIDGE_REGISTRY.json": {
+   "items": 0,
+   "note": null
+  }
+ },
+ "totalItems": 13339
+}

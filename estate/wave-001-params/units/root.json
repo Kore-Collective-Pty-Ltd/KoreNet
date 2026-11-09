@@ -1,0 +1,13 @@
+{
+  "name": "_root",
+  "kind": "module",
+  "registerPath": "Chart.yaml",
+  "gap": "missing-secured",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Umbrella chart root (type: application, deps: payment-processor/escrow-contracts/api-gateway/database/monitoring/security). Chart.yaml is Helm metadata only — it cannot express workload identity or secret refs; security wiring lives in the security subchart and templates/* which already use serviceAccountName + secretKeyRef to <release>-security (jwt-secret, encryption-key) and <release>-database. Secured N/A at this unit."
+}
