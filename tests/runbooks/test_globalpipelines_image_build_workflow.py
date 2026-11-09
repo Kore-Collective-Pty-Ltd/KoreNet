@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/globalpipelines-image-build.yml"
 SCRIPT = ROOT / "Scripts/rb_globalpipelines_image_build_001.py"
 EXECUTOR_DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+EXECUTOR_PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 EXECUTOR_INDEX = ROOT / "Tools/runbook-executor/src/index.ts"
 
 
@@ -126,20 +127,24 @@ def test_executor_image_contains_globalpipelines_rollout_assets():
     import shlex
 
     text = EXECUTOR_DOCKERFILE.read_text(encoding="utf-8")
-    assert (
-        "COPY Scripts/rb_globalpipelines_image_build_001.py "
-        "./Scripts/rb_globalpipelines_image_build_001.py"
-    ) in text
-    copies = [shlex.split(line)[1:] for line in text.replace("\\\n", " ").splitlines() if line.startswith("COPY ")]
-    assert any(
-        "Scripts/rb_globalpipelines_rollout_001.py" in parts[:-1]
-        and parts[-1] in {"./Scripts/", "./Scripts/rb_globalpipelines_rollout_001.py"}
-        for parts in copies
-    )
-    assert (
-        "COPY deploy/k8s/globalpipelines/deployment.yaml "
-        "./deploy/k8s/globalpipelines/deployment.yaml"
-    ) in text
+    manifest = EXECUTOR_PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    copies = [
+        shlex.split(line)[1:]
+        for line in text.replace("\\\n", " ").splitlines()
+        if line.startswith("COPY ")
+    ]
+    for script in (
+        "Scripts/rb_globalpipelines_image_build_001.py",
+        "Scripts/rb_globalpipelines_rollout_001.py",
+    ):
+        assert [script, f"/payload/{script}"] in copies
+    for path in (
+        "Scripts/rb_globalpipelines_image_build_001.py",
+        "Scripts/rb_globalpipelines_rollout_001.py",
+        "deploy/k8s/globalpipelines/deployment.yaml",
+    ):
+        assert f"{path}|{path}" in manifest
+    assert ["--from=payload-assembler", "/payload/", "./"] in copies
 
 
 def test_executor_registers_gated_build_separately_from_rollout():

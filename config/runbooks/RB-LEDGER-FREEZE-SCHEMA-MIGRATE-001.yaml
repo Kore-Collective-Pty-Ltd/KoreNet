@@ -1,5 +1,5 @@
 runbookId: RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001
-title: Scoped Azure PostgreSQL Ledger Freeze Schema Migration
+title: Scoped Azure SQL Server Ledger Freeze Schema Migration
 version: "1.0.0"
 status: GOVERNED_ENABLEMENT_CANDIDATE
 risk: CRITICAL
@@ -72,16 +72,16 @@ evidenceIssuerDesignation:
 target:
   subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
   resourceGroup: korenetprod
-  server: korenetprog
-  host: korenetprog.postgres.database.azure.com
-  port: 5432
-  database: korenet_fabric
-  provider: PostgreSQL
+  server: korenet-sql-san-prod
+  host: korenet-sql-san-prod.database.windows.net
+  port: 1433
+  database: KoreNetProd
+  provider: SQLServer
 artifact:
   path: Tools/runbook-executor/ledger-freeze.sql
   sourceCommitRequired: true
   rawFileSha256Required: true
-  expectedPreexistingRelations: [public.ShadowLedgerEntries, public.LedgerFrozenKoreIds]
+  expectedPreexistingRelations: [dbo.ShadowLedgerEntries, dbo.LedgerFrozenKoreIds]
   addedSchema: ledger_freeze
   existingRowEffect: Adds generated FreezeVersion values to existing freeze rows; does not insert test fixtures or change monetary values.
   existingWriterEffect: Adds append/freeze/truncate guards; can reject previously accepted writes and must be compatibility-reviewed.
@@ -103,13 +103,13 @@ parametersSchema:
   required: [host, database, migrationPath, migrationSha256, sourceCommit, expectedSchemaSha256, recoveryEvidenceSha256, azureAcceptanceEvidenceSha256, roleReviewEvidenceSha256, quiescenceEvidenceSha256, correlationId, idempotencyKey, execute]
   properties:
     host:
-      const: korenetprog.postgres.database.azure.com
+      const: korenet-sql-san-prod.database.windows.net
     database:
-      const: korenet_fabric
+      const: KoreNetProd
     migrationPath:
       const: Tools/runbook-executor/ledger-freeze.sql
     migrationSha256:
-      const: a11740817b765d6300665b17ee43858503c26e7a914558b4e1a9ceab58e38b19
+      const: 4963191ae5ffc96732031273f267080154fd9ba365dcc9a2254fa0fde32746fb
     sourceCommit:
       type: string
       pattern: '^[a-f0-9]{40}$'
@@ -152,7 +152,7 @@ gate:
   evidenceHashesAloneAreApproval: false
 preflight:
   - Verify registered implementation and reviewed source lineage; never delegate to a generic arbitrary-SQL executor.
-  - Verify authenticated Azure server and current_database match the fixed target, with certificate-validated TLS.
+  - Verify authenticated Azure SERVERPROPERTY identity and DB_NAME() match the fixed target, with certificate-validated TLS.
   - Resolve and independently validate all signed evidence references; hashes alone do not prove test success, recovery or quiescence.
   - Require approved Azure non-production trigger, role, concurrency, revocation, recovery and writer-compatibility test evidence.
   - Review re-freeze lifecycle and correction semantics before enabling restrictive triggers.
@@ -165,9 +165,9 @@ dryRun:
   behavior: Verify target, artifact and prerequisites read-only; report NOT_READY for missing evidence. SQL parsing alone never produces READY.
 execution:
   allowedInput: Exact reviewed migration file only; caller-provided SQL, paths and connection credentials are forbidden.
-  transaction: Preserve the migration's explicit transaction; use bounded lock and statement timeouts and serialize competing migrators.
-  sessionRequirement: Verify synchronous_commit=on for the executing connection.
-  postconditions: Verify schema, constraints, trigger enablement/function definitions and approved permission matrix before accepting commit.
+  transaction: The handler owns the transaction and removes only the reviewed transaction wrapper; use bounded application/table locks and statement timeouts to serialize competing migrators.
+  sessionRequirement: Verify the exact Azure SQL Server database identity and certificate-validated TLS for the executing connection.
+  postconditions: Verify schema, constraints, trigger enablement, SQL routine definitions and approved permission matrix before accepting commit.
   generatedVersionEffect: Account for FreezeVersion backfill in the approved snapshot and audit evidence.
   registrationSideEffect: None; enrollment/release/correction handlers remain disabled until their separate acceptance and registration.
 recovery:
