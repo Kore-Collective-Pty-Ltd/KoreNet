@@ -209,3 +209,4 @@ def test_compile_remove_excludes_default_test_source(validator, tmp_path):
 
     assert sources == []
     assert validator._count_tests(sources) == (0, 0)
+

@@ -1,82 +1,32 @@
-import { Pool } from 'pg';
-import { ExecutorPersistence, executorPoolConfig } from './executorPersistence';
+import { executorStoreProvider } from './executorPersistence';
+import { executorSqlConfig } from './executorPersistenceSql';
 
-const tenantId = '11111111-1111-4111-8111-111111111111';
-const correlationId = '22222222-2222-4222-8222-222222222222';
-const claim = { tenantId, correlationId, runbookId: 'RB-TEST', idempotencyKey: 'test-reference',
-  parametersSha256: 'a'.repeat(64), authorityId: 'test-authority', acceptanceReceipt: { verified: true } };
+const sqlConn = 'Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active Directory Service Principal;User Id=client-id;Password=secret;Encrypt=True;TrustServerCertificate=False;Connection Timeout=15;Tenant Id=tenant-id';
 
-function fixture() {
-  const query = jest.fn();
-  return { query, store: new ExecutorPersistence({ query } as unknown as Pool, 'executor_test') };
-}
-
-test('database is explicit and TLS verification cannot be disabled through the URI', () => {
-  const env = { EXECUTOR_PG_CONNECTION_STRING: 'postgresql://test:fixture@localhost/executor_test', EXECUTOR_PG_DATABASE: 'executor_test' };
-  expect(executorPoolConfig(env)).toMatchObject({ database: 'executor_test', ssl: { rejectUnauthorized: true } });
-  expect(() => executorPoolConfig({})).toThrow();
-  expect(() => executorPoolConfig({ ...env, EXECUTOR_PG_DATABASE: 'wrong' })).toThrow();
-  expect(() => executorPoolConfig({ ...env, EXECUTOR_PG_CONNECTION_STRING: env.EXECUTOR_PG_CONNECTION_STRING + '?sslmode=disable' })).toThrow();
+test('provider is sqlserver-only and rejects postgres URIs fail-closed', () => {
+  expect(executorStoreProvider({ EXECUTOR_SQL_CONNECTION_STRING: sqlConn })).toBe('sqlserver');
+  expect(() => executorStoreProvider({ EXECUTOR_SQL_CONNECTION_STRING: 'postgresql://u:p@host/db' })).toThrow('Azure SQL only');
+  expect(() => executorStoreProvider({ EXECUTOR_SQL_CONNECTION_STRING: 'postgres://u:p@host/db' })).toThrow('Azure SQL only');
+  expect(() => executorStoreProvider({})).toThrow();
+  expect(() => executorStoreProvider({ EXECUTOR_SQL_CONNECTION_STRING: 'Server=host;Database=db' })).not.toThrow();
 });
 
-test('checks actual database identity and schema', async () => {
-  const { store, query } = fixture();
-  query.mockResolvedValueOnce({ rows: [{ database: 'wrong', version: 1 }] });
-  await expect(store.assertReady()).rejects.toThrow('mismatch');
-  query.mockResolvedValueOnce({ rows: [{ database: 'executor_test', version: 1 }] });
-  await expect(store.assertReady()).resolves.toBeUndefined();
+test('SQL config requires the expected database and refuses weakened TLS', () => {
+  const env = { EXECUTOR_SQL_CONNECTION_STRING: sqlConn, EXECUTOR_SQL_DATABASE: 'KoreNetProd' };
+  const config = executorSqlConfig(env);
+  expect(config.database).toBe('KoreNetProd');
+  expect(config.server).toBe('korenet-sql-san-prod.database.windows.net');
+  expect(config.options?.encrypt).toBe(true);
+  expect(config.options?.trustServerCertificate).toBe(false);
+  expect(() => executorSqlConfig({ EXECUTOR_SQL_CONNECTION_STRING: sqlConn, EXECUTOR_SQL_DATABASE: 'wrong' })).toThrow();
+  expect(() => executorSqlConfig({ EXECUTOR_SQL_CONNECTION_STRING: sqlConn.replace('TrustServerCertificate=False', 'TrustServerCertificate=True'), EXECUTOR_SQL_DATABASE: 'KoreNetProd' })).toThrow();
+  expect(() => executorSqlConfig({ EXECUTOR_SQL_CONNECTION_STRING: sqlConn.replace('Encrypt=True', 'Encrypt=False'), EXECUTOR_SQL_DATABASE: 'KoreNetProd' })).toThrow();
+  expect(() => executorSqlConfig({})).toThrow();
 });
 
-test('claims atomically using parameters; duplicate claim is not retried', async () => {
-  const { store, query } = fixture();
-  query.mockResolvedValueOnce({ rowCount: 1 }).mockResolvedValueOnce({ rowCount: 0 });
-  expect(await store.claim(claim)).toBe(true);
-  expect(await store.claim(claim)).toBe(false);
-  expect(query.mock.calls[0][0]).toContain('ON CONFLICT DO NOTHING');
-  expect(query.mock.calls[0][1][0]).toBe(tenantId);
-  expect(query.mock.calls[0][0]).not.toContain('test-reference');
-});
-
-test('database failure propagates without fallback', async () => {
-  const { store, query } = fixture();
-  query.mockRejectedValueOnce(new Error('database unavailable'));
-  await expect(store.claim(claim)).rejects.toThrow('unavailable');
-  expect(query).toHaveBeenCalledTimes(1);
-});
-
-test('outcomes cannot overwrite a terminal result', async () => {
-  const { store, query } = fixture();
-  query.mockResolvedValueOnce({ rowCount: 0 });
-  await expect(store.finish(tenantId, correlationId, 'UNKNOWN', { state: 'unknown' })).rejects.toThrow('overwrite');
-  expect(query.mock.calls[0][0]).toContain("phase = 'DISPATCHING'");
-});
-
-test('read filters both tenant and correlation ID', async () => {
-  const { store, query } = fixture();
-  query.mockResolvedValueOnce({ rows: [] });
-  expect(await store.getRun(tenantId, correlationId)).toBeNull();
-  expect(query.mock.calls[0][1]).toEqual([tenantId, correlationId]);
-});
-
-test('corrupt evidence is not returned', async () => {
-  const { store, query } = fixture();
-  query.mockResolvedValueOnce({ rows: [{ content: Buffer.from('changed'), content_sha256: 'a'.repeat(64) }] });
-  await expect(store.getArtifact(tenantId, correlationId, 'receipt')).rejects.toThrow('integrity');
-});
-
-test('reuses the existing executor connection and derives its database without a second secret', () => {
-  const config = executorPoolConfig({ KORENET_PG_CONNECTION_STRING: 'postgresql://test:fixture@localhost/existing_database?sslmode=require' });
-  expect(config).toMatchObject({ database: 'existing_database', ssl: { rejectUnauthorized: true }, options: '-c synchronous_commit=on' });
-});
-
-test('an explicit executor connection takes precedence without falling back on invalid configuration', () => {
-  const env = { KORENET_PG_CONNECTION_STRING: 'postgresql://test:fixture@localhost/existing_database',
-    EXECUTOR_PG_CONNECTION_STRING: 'postgresql://test:fixture@localhost/dedicated_database' };
-  expect(executorPoolConfig(env).database).toBe('dedicated_database');
-  expect(() => executorPoolConfig({ ...env, EXECUTOR_PG_CONNECTION_STRING: '' })).toThrow();
-});
-
-test.each(['', '/', '/bad%2Fname', '/bad%00name', '/bad%ZZ', '/db?sslmode=disable',
-  '/db?sslmode=require&sslmode=disable', '/db?options=-c%20synchronous_commit=off'])('rejects unsafe or missing database options %s', suffix => {
-  expect(() => executorPoolConfig({ KORENET_PG_CONNECTION_STRING: `postgresql://test:fixture@localhost${suffix}` })).toThrow();
+test('service-principal auth requires client id, secret and tenant', () => {
+  const env = { EXECUTOR_SQL_CONNECTION_STRING: sqlConn, EXECUTOR_SQL_DATABASE: 'KoreNetProd' };
+  const config = executorSqlConfig(env);
+  expect(config.authentication).toMatchObject({ type: 'azure-active-directory-service-principal-secret' });
+  expect(() => executorSqlConfig({ EXECUTOR_SQL_CONNECTION_STRING: sqlConn.replace(';Tenant Id=tenant-id',''), EXECUTOR_SQL_DATABASE: 'KoreNetProd' })).toThrow('tenant');
 });

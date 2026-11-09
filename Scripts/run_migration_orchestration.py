@@ -113,7 +113,7 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260508000002_SeedVzUsdVault",
-        "sql": _exists("SELECT 1 FROM [Vaults] WHERE [Id] = 'VZ-USD-VAULT'"),
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'VZ-USD-VAULT\')',
     },
     {
         "migration": "20260521000001_AddGenesisAnchors",
@@ -125,15 +125,11 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260521000001_SeedKrakenVaultDataPlane",
-        "sql": _exists(
-            "SELECT 1 FROM [Vaults] WHERE [Id] = 'KRAKEN-TREASURY-VAULT-20B'"
-        ),
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'KRAKEN-TREASURY-VAULT-20B\')',
     },
     {
         "migration": "20260521000002_SeedDeutscheVaultDataPlane",
-        "sql": _exists(
-            "SELECT 1 FROM [Vaults] WHERE [Id] = 'DEUTSCHE-TREASURY-VAULT-40B'"
-        ),
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'DEUTSCHE-TREASURY-VAULT-40B\')',
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",

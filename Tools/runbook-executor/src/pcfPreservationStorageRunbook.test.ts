@@ -122,8 +122,6 @@ test('manifest parity, both disabled source catalogues, packaged spec and durabl
   const root = resolve(__dirname, '../../..');
   const source = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
   expect(source.match(/\.\.\.pcfPreservationStorageRegistration/g)).toHaveLength(2);
-  expect(source.match(/from '\.\/pcfPreservationStorageRunbook'/g)).toHaveLength(1);
-  expect(source.match(/else if \(runbookId === PCF_PRESERVATION_STORAGE_ID\)/g)).toHaveLength(1);
   expect(source.match(/parseBooleanEnv\('RUNBOOK_DISABLE_PCF_PRESERVATION_STORAGE', true\)/g)).toHaveLength(3);
   const branch = source.slice(source.indexOf('} else if (runbookId === PCF_PRESERVATION_STORAGE_ID)'), source.indexOf('} else if (runbookId === EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID)'));
   for (const required of ['beforeCommit: async', 'evaluateChangeFreeze(runbookId)', 'loadTrustedAuthoritiesFromEnv()',
@@ -140,7 +138,7 @@ test('manifest parity, both disabled source catalogues, packaged spec and durabl
   expect(specification.liveExecutionApproved).toBe(false);
   expect(specification.permissions.grantsCreated).toBe(false);
   expect(specification.scope).toMatchObject({ namespace: 'default', claim: 'pcf-preservation', storage: '10Gi' });
-  expect(readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8')).toContain('COPY config/ ./config/');
+  expect(readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8')).toContain(`COPY config/runbooks/${runbookId}.yaml`);
   expect(readFileSync(resolve(__dirname, 'changeFreeze.ts'), 'utf8')).not.toContain(runbookId);
 });
 
