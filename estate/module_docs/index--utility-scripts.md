@@ -1,5 +1,5 @@
 # Root Utility Scripts
-> GENERATED index — 2026-11-09T00:24:24.929431+00:00. 4204 loose scripts at repo root, catalogued as utility-script units.
+> GENERATED index — 2026-11-09T00:24:44.624280+00:00. 4204 loose scripts at repo root, catalogued as utility-script units.
 
 | Module ID | Script | Syntax |
 |---|---|---|
@@ -103,7 +103,7 @@
 | KORE-MOD-07206 | `_batchb_wire.py` | verified |
 | KORE-MOD-07207 | `_bo_prodtest.ps1` | verified |
 | KORE-MOD-07208 | `_bob403.ps1` | verified |
-| KORE-MOD-07209 | `_bond_constraints_check.py` | verified |
+| KORE-MOD-07209 | `_bond_constraints_check.py` | ERROR |
 | KORE-MOD-07210 | `_build_77711.ps1` | verified |
 | KORE-MOD-07211 | `_build_77712.ps1` | verified |
 | KORE-MOD-07212 | `_build_absa_master_pack.py` | verified |
@@ -129,7 +129,7 @@
 | KORE-MOD-07232 | `_check_boot_ns.py` | verified |
 | KORE-MOD-07233 | `_check_constraints.py` | verified |
 | KORE-MOD-07234 | `_check_correspondent_routing.py` | verified |
-| KORE-MOD-07235 | `_check_crm.py` | verified |
+| KORE-MOD-07235 | `_check_crm.py` | ERROR |
 | KORE-MOD-07236 | `_check_crm_instruments.py` | verified |
 | KORE-MOD-07237 | `_check_crm_schema.py` | verified |
 | KORE-MOD-07238 | `_check_deployed.py` | verified |
@@ -149,7 +149,7 @@
 | KORE-MOD-07252 | `_check_remaining.ps1` | verified |
 | KORE-MOD-07253 | `_check_remaining_diag.ps1` | verified |
 | KORE-MOD-07254 | `_check_roles.py` | verified |
-| KORE-MOD-07255 | `_check_schema.py` | verified |
+| KORE-MOD-07255 | `_check_schema.py` | ERROR |
 | KORE-MOD-07256 | `_check_svcbus_and_btc.ps1` | verified |
 | KORE-MOD-07257 | `_check_three_hosts.ps1` | verified |
 | KORE-MOD-07258 | `_check_vault_reg.ps1` | verified |
@@ -177,7 +177,7 @@
 | KORE-MOD-07280 | `_create_federated_creds.ps1` | verified |
 | KORE-MOD-07281 | `_create_stub_ingresses.py` | verified |
 | KORE-MOD-07282 | `_create_teams_servicebus.ps1` | verified |
-| KORE-MOD-07283 | `_crm_full_import.py` | verified |
+| KORE-MOD-07283 | `_crm_full_import.py` | ERROR |
 | KORE-MOD-07284 | `_crm_screen_all.py` | verified |
 | KORE-MOD-07285 | `_crm_sync_emp001.py` | verified |
 | KORE-MOD-07286 | `_cx_setup.ps1` | verified |
@@ -199,7 +199,7 @@
 | KORE-MOD-07302 | `_di_scan.py` | verified |
 | KORE-MOD-07303 | `_diag_502.py` | verified |
 | KORE-MOD-07304 | `_diag_and_scale.ps1` | verified |
-| KORE-MOD-07305 | `_diag_beneficiary.py` | verified |
+| KORE-MOD-07305 | `_diag_beneficiary.py` | ERROR |
 | KORE-MOD-07306 | `_diag_clean_perms.py` | verified |
 | KORE-MOD-07307 | `_diag_comms_pnr.ps1` | verified |
 | KORE-MOD-07308 | `_diag_cryptohost.py` | verified |
@@ -222,7 +222,7 @@
 | KORE-MOD-07325 | `_dsn_probe.py` | verified |
 | KORE-MOD-07326 | `_dump_all_tables.py` | verified |
 | KORE-MOD-07327 | `_dump_prog.py` | verified |
-| KORE-MOD-07328 | `_dup_test.py` | verified |
+| KORE-MOD-07328 | `_dup_test.py` | ERROR |
 | KORE-MOD-07329 | `_dupe_report.py` | verified |
 | KORE-MOD-07330 | `_enable-autoheal-all.ps1` | verified |
 | KORE-MOD-07331 | `_ensure_full_hub_all_agents.ps1` | verified |
@@ -241,7 +241,7 @@
 | KORE-MOD-07344 | `_final5_deploy.sh` | verified |
 | KORE-MOD-07345 | `_final_check.ps1` | verified |
 | KORE-MOD-07346 | `_find_502_services.py` | verified |
-| KORE-MOD-07347 | `_find_blackstone.py` | verified |
+| KORE-MOD-07347 | `_find_blackstone.py` | ERROR |
 | KORE-MOD-07348 | `_find_db_env.py` | verified |
 | KORE-MOD-07349 | `_find_kcm2_app.ps1` | verified |
 | KORE-MOD-07350 | `_find_nakamoto_account.py` | verified |
@@ -266,7 +266,7 @@
 | KORE-MOD-07369 | `_fix_btc_oom.ps1` | verified |
 | KORE-MOD-07370 | `_fix_btc_probe.ps1` | verified |
 | KORE-MOD-07371 | `_fix_btc_sigcache.ps1` | verified |
-| KORE-MOD-07372 | `_fix_cins_token.py` | verified |
+| KORE-MOD-07372 | `_fix_cins_token.py` | ERROR |
 | KORE-MOD-07373 | `_fix_dns_bad_ips.ps1` | verified |
 | KORE-MOD-07374 | `_fix_dns_tls_all.py` | verified |
 | KORE-MOD-07375 | `_fix_double_attrs.ps1` | verified |
@@ -491,7 +491,7 @@
 | KORE-MOD-07594 | `_query_all_states.ps1` | verified |
 | KORE-MOD-07595 | `_query_all_stuck.ps1` | verified |
 | KORE-MOD-07596 | `_query_db_audit.ps1` | verified |
-| KORE-MOD-07597 | `_query_master_balance.py` | verified |
+| KORE-MOD-07597 | `_query_master_balance.py` | ERROR |
 | KORE-MOD-07598 | `_query_payments_status.ps1` | verified |
 | KORE-MOD-07599 | `_query_rail_dispatch.ps1` | verified |
 | KORE-MOD-07600 | `_query_sa_vaults.py` | verified |
@@ -546,12 +546,12 @@
 | KORE-MOD-07649 | `_run_epr_ssl.py` | verified |
 | KORE-MOD-07650 | `_run_full_genesis.py` | verified |
 | KORE-MOD-07651 | `_run_import.py` | verified |
-| KORE-MOD-07652 | `_run_pal.py` | verified |
+| KORE-MOD-07652 | `_run_pal.py` | ERROR |
 | KORE-MOD-07653 | `_run_publish.ps1` | verified |
-| KORE-MOD-07654 | `_run_qsl.py` | verified |
+| KORE-MOD-07654 | `_run_qsl.py` | ERROR |
 | KORE-MOD-07655 | `_run_quest_orchestrator.py` | verified |
 | KORE-MOD-07656 | `_run_sovereign_stack.py` | verified |
-| KORE-MOD-07657 | `_run_sqgsl.py` | verified |
+| KORE-MOD-07657 | `_run_sqgsl.py` | ERROR |
 | KORE-MOD-07658 | `_run_with_dotenv.py` | verified |
 | KORE-MOD-07659 | `_scan_all_absa_payments.py` | verified |
 | KORE-MOD-07660 | `_scan_all_dbs.py` | verified |
@@ -572,7 +572,7 @@
 | KORE-MOD-07675 | `_schema_missing.py` | verified |
 | KORE-MOD-07676 | `_schema_missing2.py` | verified |
 | KORE-MOD-07677 | `_second_pass_source_hunt.py` | verified |
-| KORE-MOD-07678 | `_seed_sync_tables.py` | verified |
+| KORE-MOD-07678 | `_seed_sync_tables.py` | ERROR |
 | KORE-MOD-07679 | `_send_kore_eth_faucet.py` | verified |
 | KORE-MOD-07680 | `_ship934.ps1` | verified |
 | KORE-MOD-07681 | `_sovereign_incluster.py` | verified |
@@ -597,8 +597,8 @@
 | KORE-MOD-07700 | `_t150_wire.py` | verified |
 | KORE-MOD-07701 | `_targeted_wave3.ps1` | verified |
 | KORE-MOD-07702 | `_targeted_wave3b.ps1` | verified |
-| KORE-MOD-07703 | `_test_beneficiary.py` | verified |
-| KORE-MOD-07704 | `_test_beneficiary2.py` | verified |
+| KORE-MOD-07703 | `_test_beneficiary.py` | ERROR |
+| KORE-MOD-07704 | `_test_beneficiary2.py` | ERROR |
 | KORE-MOD-07705 | `_test_cp06.ps1` | verified |
 | KORE-MOD-07706 | `_test_cp07.ps1` | verified |
 | KORE-MOD-07707 | `_test_cp08.ps1` | verified |
@@ -629,7 +629,7 @@
 | KORE-MOD-07732 | `_verify_quorum_signatures.py` | verified |
 | KORE-MOD-07733 | `_verify_roles.py` | verified |
 | KORE-MOD-07734 | `_verify_routing.py` | verified |
-| KORE-MOD-07735 | `_verify_seed.py` | verified |
+| KORE-MOD-07735 | `_verify_seed.py` | ERROR |
 | KORE-MOD-07736 | `_verify_zip.py` | verified |
 | KORE-MOD-07737 | `_vostro_check.py` | verified |
 | KORE-MOD-07738 | `_vz_bene_check.py` | verified |
@@ -644,7 +644,7 @@
 | KORE-MOD-07747 | `_wf_vaults_all.py` | verified |
 | KORE-MOD-07748 | `_wire_agents_to_hub.ps1` | verified |
 | KORE-MOD-07749 | `_withdraw_eth.py` | verified |
-| KORE-MOD-07750 | `_write03v2.py` | verified |
+| KORE-MOD-07750 | `_write03v2.py` | ERROR |
 | KORE-MOD-07751 | `_write_04_mock_exam.ps1` | verified |
 | KORE-MOD-07752 | `_write_runbook03.py` | verified |
 | KORE-MOD-07753 | `_write_vo_engineer_02.py` | verified |
@@ -673,7 +673,7 @@
 | KORE-MOD-07776 | `aks-rollout.sh` | verified |
 | KORE-MOD-07777 | `allocate_all_pairs_and_generate_bank_statements.py` | verified |
 | KORE-MOD-07778 | `alphaomega_mirror_sync.py` | verified |
-| KORE-MOD-07779 | `alternative_spectrocoin_endpoints.py` | verified |
+| KORE-MOD-07779 | `alternative_spectrocoin_endpoints.py` | ERROR |
 | KORE-MOD-07780 | `analyze_jwt_config.py` | verified |
 | KORE-MOD-07781 | `analyze_korenet_api_build_failure.py` | verified |
 | KORE-MOD-07782 | `analyze_letterhead_template.py` | verified |
@@ -711,7 +711,7 @@
 | KORE-MOD-07814 | `bank_of_america_2b_ledger_system.py` | verified |
 | KORE-MOD-07815 | `bank_of_america_8_5m_payment_trace.py` | verified |
 | KORE-MOD-07816 | `bank_withholding_manager.py` | verified |
-| KORE-MOD-07817 | `barclays_consolidated_drawdown_200m.py` | verified |
+| KORE-MOD-07817 | `barclays_consolidated_drawdown_200m.py` | ERROR |
 | KORE-MOD-07818 | `barclays_uk_30b_verifiable_ledger_system.py` | verified |
 | KORE-MOD-07819 | `beneficiary_ledger_release_vooc_1b_usd.py` | verified |
 | KORE-MOD-07820 | `black_screen_capture_service.py` | verified |
@@ -773,7 +773,7 @@
 | KORE-MOD-07876 | `check_all_services_status.py` | verified |
 | KORE-MOD-07877 | `check_app_service_and_execute.py` | verified |
 | KORE-MOD-07878 | `check_btc_transaction_status.sh` | verified |
-| KORE-MOD-07879 | `check_domain_status.py` | verified |
+| KORE-MOD-07879 | `check_domain_status.py` | ERROR |
 | KORE-MOD-07880 | `check_dupes.ps1` | verified |
 | KORE-MOD-07881 | `check_grpc_service.py` | verified |
 | KORE-MOD-07882 | `check_grpc_stubs.py` | verified |
@@ -816,7 +816,7 @@
 | KORE-MOD-07919 | `comprehensive_visibility_dlt_integration_global.py` | verified |
 | KORE-MOD-07920 | `compute_lick_and_transmit.sh` | verified |
 | KORE-MOD-07921 | `concurrent-ops.ps1` | verified |
-| KORE-MOD-07922 | `configure-absa-sovereign-kcsa-vault.py` | verified |
+| KORE-MOD-07922 | `configure-absa-sovereign-kcsa-vault.py` | ERROR |
 | KORE-MOD-07923 | `configure_azure_auth.py` | verified |
 | KORE-MOD-07924 | `configure_vault_primary_funding_source.py` | verified |
 | KORE-MOD-07925 | `conftest.py` | verified |
@@ -837,11 +837,11 @@
 | KORE-MOD-07940 | `create-koresafe-wallet-and-execute-transfers.py` | verified |
 | KORE-MOD-07941 | `create-local-certs.sh` | verified |
 | KORE-MOD-07942 | `create-operational-vault.py` | verified |
-| KORE-MOD-07943 | `create-sovereign-collateral-pairing.py` | verified |
+| KORE-MOD-07943 | `create-sovereign-collateral-pairing.py` | ERROR |
 | KORE-MOD-07944 | `create_2b_usd_joint_escrow.py` | verified |
 | KORE-MOD-07945 | `create_30b_euro_international_vaults.py` | verified |
 | KORE-MOD-07946 | `create_4one7_vault_and_uganda_transfer.py` | verified |
-| KORE-MOD-07947 | `create_50m_usdt_escrow_marjorie_bingham_investec.py` | verified |
+| KORE-MOD-07947 | `create_50m_usdt_escrow_marjorie_bingham_investec.py` | ERROR |
 | KORE-MOD-07948 | `create_abn_amro_sovereign_perpetual_vault_kore_collective.py` | verified |
 | KORE-MOD-07949 | `create_abn_amro_sovereign_vault_400b_eur.py` | verified |
 | KORE-MOD-07950 | `create_abn_amro_vault_direct_api.py` | verified |
@@ -853,7 +853,7 @@
 | KORE-MOD-07956 | `create_all_global_vaults.py` | verified |
 | KORE-MOD-07957 | `create_all_ufg_modules.sh` | verified |
 | KORE-MOD-07958 | `create_bank_of_uganda_50b_vault.py` | verified |
-| KORE-MOD-07959 | `create_banking_circle_dual_vaults.py` | verified |
+| KORE-MOD-07959 | `create_banking_circle_dual_vaults.py` | ERROR |
 | KORE-MOD-07960 | `create_banking_circle_vault_infrastructure.py` | verified |
 | KORE-MOD-07961 | `create_bfj_consulting_promissory_bond_r100.py` | verified |
 | KORE-MOD-07962 | `create_bidvest_sasfin_treasury_and_sync_all.py` | verified |
@@ -862,13 +862,13 @@
 | KORE-MOD-07965 | `create_capitec_commercial_treasury_account.py` | verified |
 | KORE-MOD-07966 | `create_central_bank_ghana_vault.py` | verified |
 | KORE-MOD-07967 | `create_charles_schwab_treasury_kore_collective.py` | verified |
-| KORE-MOD-07968 | `create_citibank_institutional_vault.py` | verified |
+| KORE-MOD-07968 | `create_citibank_institutional_vault.py` | ERROR |
 | KORE-MOD-07969 | `create_citibank_ny_treasury_accounts_nem_kore_maiden.py` | verified |
 | KORE-MOD-07970 | `create_cryptohost_secrets.sh` | verified |
 | KORE-MOD-07971 | `create_delta_energis_barclays_elite_corporate_account.py` | verified |
 | KORE-MOD-07972 | `create_email_screenshot.py` | verified |
 | KORE-MOD-07973 | `create_enhanced_kip_pdf_converter.py` | verified |
-| KORE-MOD-07974 | `create_equity_uganda_10b_vault_escrow.py` | verified |
+| KORE-MOD-07974 | `create_equity_uganda_10b_vault_escrow.py` | ERROR |
 | KORE-MOD-07975 | `create_final_deliverables.py` | verified |
 | KORE-MOD-07976 | `create_fnb_commercial_treasury_account.py` | verified |
 | KORE-MOD-07977 | `create_gcb_institutional_vault_5b_usd.py` | verified |
@@ -903,7 +903,7 @@
 | KORE-MOD-08006 | `create_sa_commercial_treasury_accounts.py` | verified |
 | KORE-MOD-08007 | `create_sa_uk_sovereign_treasuries.py` | verified |
 | KORE-MOD-08008 | `create_south_sudan_sovereign_vault.py` | verified |
-| KORE-MOD-08009 | `create_sovereign_perpetual_vaults.py` | verified |
+| KORE-MOD-08009 | `create_sovereign_perpetual_vaults.py` | ERROR |
 | KORE-MOD-08010 | `create_sovereign_vaults_bash_kubectl.sh` | verified |
 | KORE-MOD-08011 | `create_sovereign_vaults_server_side.py` | verified |
 | KORE-MOD-08012 | `create_sovereign_vaults_server_side_kubectl.py` | verified |
@@ -929,8 +929,8 @@
 | KORE-MOD-08032 | `debug_jwt_auth.py` | verified |
 | KORE-MOD-08033 | `debug_jwt_claims.py` | verified |
 | KORE-MOD-08034 | `debug_jwt_processing.py` | verified |
-| KORE-MOD-08035 | `debug_jwt_validation.py` | verified |
-| KORE-MOD-08036 | `debug_payload_validation.py` | verified |
+| KORE-MOD-08035 | `debug_jwt_validation.py` | ERROR |
+| KORE-MOD-08036 | `debug_payload_validation.py` | ERROR |
 | KORE-MOD-08037 | `decode_jwt_bearer.py` | verified |
 | KORE-MOD-08038 | `decode_tron_error.py` | verified |
 | KORE-MOD-08039 | `decode_user_jwt_token.py` | verified |
@@ -942,7 +942,7 @@
 | KORE-MOD-08045 | `deploy-all-v777-with-secrets.sh` | verified |
 | KORE-MOD-08046 | `deploy-blockchain-production.ps1` | verified |
 | KORE-MOD-08047 | `deploy-blockchain-production.sh` | verified |
-| KORE-MOD-08048 | `deploy-complete-blockchain-infrastructure.py` | verified |
+| KORE-MOD-08048 | `deploy-complete-blockchain-infrastructure.py` | ERROR |
 | KORE-MOD-08049 | `deploy-korebank-ecosystem.sh` | verified |
 | KORE-MOD-08050 | `deploy-korenet-omniversal.sh` | verified |
 | KORE-MOD-08051 | `deploy-korenet-production-v777.ps1` | verified |
@@ -983,7 +983,7 @@
 | KORE-MOD-08086 | `deploy_korenet_services.sh` | verified |
 | KORE-MOD-08087 | `deploy_korenet_v13_complete.sh` | verified |
 | KORE-MOD-08088 | `deploy_korenet_v777_production.sh` | verified |
-| KORE-MOD-08089 | `deploy_korevault_full_scale.sh` | verified |
+| KORE-MOD-08089 | `deploy_korevault_full_scale.sh` | ERROR |
 | KORE-MOD-08090 | `deploy_monetary_layer_v2.py` | verified |
 | KORE-MOD-08091 | `deploy_nostro_accounts_global.py` | verified |
 | KORE-MOD-08092 | `deploy_production_workflow.py` | verified |
@@ -1034,36 +1034,36 @@
 | KORE-MOD-08137 | `execute-1000-usdc-transfer.py` | verified |
 | KORE-MOD-08138 | `execute-1000-usdt-transfer.py` | verified |
 | KORE-MOD-08139 | `execute-1m-usdt-transfer.py` | verified |
-| KORE-MOD-08140 | `execute-250b-infinity-withdrawal.py` | verified |
+| KORE-MOD-08140 | `execute-250b-infinity-withdrawal.py` | ERROR |
 | KORE-MOD-08141 | `execute-3-btc-transfer-bryan.py` | verified |
 | KORE-MOD-08142 | `execute-3-btc-transfer-with-debug.py` | verified |
 | KORE-MOD-08143 | `execute-5000-usdt-transfers.py` | verified |
-| KORE-MOD-08144 | `execute-50k-usdt-transfers.py` | verified |
+| KORE-MOD-08144 | `execute-50k-usdt-transfers.py` | ERROR |
 | KORE-MOD-08145 | `execute-50k-usdt-vault-transfer.py` | verified |
 | KORE-MOD-08146 | `execute-abn-amro-final-solution.py` | verified |
 | KORE-MOD-08147 | `execute-abn-amro-vault-and-payment.py` | verified |
 | KORE-MOD-08148 | `execute-bryan-transfers.py` | verified |
 | KORE-MOD-08149 | `execute-callable-bond-production.py` | verified |
 | KORE-MOD-08150 | `execute-capitec-r1000-payment.py` | verified |
-| KORE-MOD-08151 | `execute-comprehensive-bunker-transfers.py` | verified |
-| KORE-MOD-08152 | `execute-deutsche-nostro-infinity-pairing.py` | verified |
+| KORE-MOD-08151 | `execute-comprehensive-bunker-transfers.py` | ERROR |
+| KORE-MOD-08152 | `execute-deutsche-nostro-infinity-pairing.py` | ERROR |
 | KORE-MOD-08153 | `execute-direct-validator-transfers.py` | verified |
-| KORE-MOD-08154 | `execute-final-250b-withdrawal.py` | verified |
+| KORE-MOD-08154 | `execute-final-250b-withdrawal.py` | ERROR |
 | KORE-MOD-08155 | `execute-final-production-transfers.py` | verified |
 | KORE-MOD-08156 | `execute-forced-sepa-payment-simplified.py` | verified |
-| KORE-MOD-08157 | `execute-groenewald-kweekkraal-bonds-production.py` | verified |
+| KORE-MOD-08157 | `execute-groenewald-kweekkraal-bonds-production.py` | ERROR |
 | KORE-MOD-08158 | `execute-hamilton-150m-eur-payment.py` | verified |
 | KORE-MOD-08159 | `execute-hamilton-swift-transfer.py` | verified |
 | KORE-MOD-08160 | `execute-production-blockchain-transfers.py` | verified |
 | KORE-MOD-08161 | `execute-production-deployment.sh` | verified |
-| KORE-MOD-08162 | `execute-production-transfers-final.py` | verified |
+| KORE-MOD-08162 | `execute-production-transfers-final.py` | ERROR |
 | KORE-MOD-08163 | `execute-production-transfers.py` | verified |
 | KORE-MOD-08164 | `execute-real-blockchain-transfers.py` | verified |
 | KORE-MOD-08165 | `execute-real-production-transfers.py` | verified |
 | KORE-MOD-08166 | `execute-transfer-old.js` | verified |
 | KORE-MOD-08167 | `execute-transfer.js` | verified |
 | KORE-MOD-08168 | `execute-urgent-sepa-payment-5m-eur.py` | verified |
-| KORE-MOD-08169 | `execute-validator-blockchain-transfers.py` | verified |
+| KORE-MOD-08169 | `execute-validator-blockchain-transfers.py` | ERROR |
 | KORE-MOD-08170 | `execute-validator-transfers.py` | verified |
 | KORE-MOD-08171 | `execute_1.5m_hamilton_reserve_mt103_api.py` | verified |
 | KORE-MOD-08172 | `execute_1000_usdt_okx_transfer_from_1560706447.py` | verified |
@@ -2554,7 +2554,7 @@
 | KORE-MOD-09657 | `fast_sync_multi_chain.sh` | verified |
 | KORE-MOD-09658 | `fetch_lick_key_from_azure_kv.py` | verified |
 | KORE-MOD-09659 | `final_auth_attempt.py` | verified |
-| KORE-MOD-09660 | `final_eth_transfer_report.py` | verified |
+| KORE-MOD-09660 | `final_eth_transfer_report.py` | ERROR |
 | KORE-MOD-09661 | `final_production_transfer_attempt.py` | verified |
 | KORE-MOD-09662 | `final_vale_wise_bridge_test.py` | verified |
 | KORE-MOD-09663 | `finalize_m1_settlement_and_broadcast.py` | verified |
@@ -2590,7 +2590,7 @@
 | KORE-MOD-09693 | `fix_certificate_authentication.py` | verified |
 | KORE-MOD-09694 | `fix_connstring_servicebus.py` | verified |
 | KORE-MOD-09695 | `fix_contaminated_repos.ps1` | verified |
-| KORE-MOD-09696 | `fix_crypto_transfer_authentication.py` | verified |
+| KORE-MOD-09696 | `fix_crypto_transfer_authentication.py` | ERROR |
 | KORE-MOD-09697 | `fix_deployment_image_names.py` | verified |
 | KORE-MOD-09698 | `fix_final_secrets.py` | verified |
 | KORE-MOD-09699 | `fix_helm_annotations.py` | verified |
@@ -2613,7 +2613,7 @@
 | KORE-MOD-09716 | `fix_settlement_infrastructure.ps1` | verified |
 | KORE-MOD-09717 | `fix_settlement_infrastructure.py` | verified |
 | KORE-MOD-09718 | `fix_settlement_simple.ps1` | verified |
-| KORE-MOD-09719 | `fix_ssl_and_execute_production_loads.py` | verified |
+| KORE-MOD-09719 | `fix_ssl_and_execute_production_loads.py` | ERROR |
 | KORE-MOD-09720 | `fix_ssl_certificates_alternative_approach.py` | verified |
 | KORE-MOD-09721 | `fix_type1_literal.ps1` | verified |
 | KORE-MOD-09722 | `fix_type2_nindent.ps1` | verified |
@@ -2645,7 +2645,7 @@
 | KORE-MOD-09748 | `fund_fnb_treasury_kore_chain_10k_zar.py` | verified |
 | KORE-MOD-09749 | `fund_tyme_card_complete.py` | verified |
 | KORE-MOD-09750 | `fund_tyme_card_server_side.py` | verified |
-| KORE-MOD-09751 | `fund_wise_card_100m_with_pdf.py` | verified |
+| KORE-MOD-09751 | `fund_wise_card_100m_with_pdf.py` | ERROR |
 | KORE-MOD-09752 | `gen_admin_wallet.py` | verified |
 | KORE-MOD-09753 | `gen_capitec_paypack_v777.py` | verified |
 | KORE-MOD-09754 | `gen_m1_beneficiary_wallets.py` | verified |
@@ -2732,7 +2732,7 @@
 | KORE-MOD-09835 | `generate_absa_citibank_deep_root_traces_comprehensive_packs.py` | verified |
 | KORE-MOD-09836 | `generate_absa_commercial_treasury_confirmation_letter.py` | verified |
 | KORE-MOD-09837 | `generate_absa_comprehensive_packs.py` | verified |
-| KORE-MOD-09838 | `generate_absa_consolidated_payment_pdfs.py` | verified |
+| KORE-MOD-09838 | `generate_absa_consolidated_payment_pdfs.py` | ERROR |
 | KORE-MOD-09839 | `generate_absa_consolidated_vault_account_certs_single_pdf.py` | verified |
 | KORE-MOD-09840 | `generate_absa_enhanced_blackscreens_and_openbanking_certs.py` | verified |
 | KORE-MOD-09841 | `generate_absa_ghana_cyberdyn_comprehensive_kip_pdf.py` | verified |
@@ -2772,7 +2772,7 @@
 | KORE-MOD-09875 | `generate_audit_reports.py` | verified |
 | KORE-MOD-09876 | `generate_audit_trail.py` | verified |
 | KORE-MOD-09877 | `generate_awanprop_2x10m_notarized_release_notes.py` | verified |
-| KORE-MOD-09878 | `generate_azure_jwt_token.py` | verified |
+| KORE-MOD-09878 | `generate_azure_jwt_token.py` | ERROR |
 | KORE-MOD-09879 | `generate_bank_abc_vault_certificates.py` | verified |
 | KORE-MOD-09880 | `generate_bank_branded_pop_slips_3x_us.py` | verified |
 | KORE-MOD-09881 | `generate_bank_confirmation_pdfs.py` | verified |
@@ -3456,14 +3456,14 @@
 | KORE-MOD-10559 | `generate_zenith_bank_nigeria_500m_usd_ncd_pack.py` | verified |
 | KORE-MOD-10560 | `generate_zenith_ecobank_ncd_account_confirmations.py` | verified |
 | KORE-MOD-10561 | `generate_zizhou_kenya_5m_payment_pdf.py` | verified |
-| KORE-MOD-10562 | `get-hamilton-mt103-trace.py` | verified |
+| KORE-MOD-10562 | `get-hamilton-mt103-trace.py` | ERROR |
 | KORE-MOD-10563 | `get_balance.ps1` | verified |
 | KORE-MOD-10564 | `get_db_connection.sh` | verified |
 | KORE-MOD-10565 | `get_jwt_and_execute.sh` | verified |
 | KORE-MOD-10566 | `get_payments_list.py` | verified |
 | KORE-MOD-10567 | `get_postgres_from_aks.sh` | verified |
 | KORE-MOD-10568 | `gfo_global_post_transfer_bank_anchor_vooc_1b_usd.py` | verified |
-| KORE-MOD-10569 | `gfo_probe.sh` | verified |
+| KORE-MOD-10569 | `gfo_probe.sh` | ERROR |
 | KORE-MOD-10570 | `global_deal_realignment.py` | verified |
 | KORE-MOD-10571 | `global_force_recon_audit_gfo_vooc_1b_usd.py` | verified |
 | KORE-MOD-10572 | `global_gfo_bank_anchor_post_transfer_vooc_1b_usd.py` | verified |
