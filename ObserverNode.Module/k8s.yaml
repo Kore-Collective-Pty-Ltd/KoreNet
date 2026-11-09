@@ -46,7 +46,7 @@ spec:
               app: observer-node
       containers:
         - name: observer-node
-          image: korenetsacr.azurecr.io/observer-node:1.0.0
+          image: korenetsacr.azurecr.io/observer-node:1.0.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -64,6 +64,12 @@ spec:
               value: "8080"
             - name: OBS_STORE
               value: "sql"
+            - name: OBS_OBSERVER_ID
+              value: "observer-node-akskoreneet"
+            - name: OBS_PROBE_INTERVAL
+              value: "60"
+            - name: OBS_PROBE_TARGETS
+              value: "bank-acceptance-fabric|http://bank-acceptance-fabric:8080/healthz,payment-confirmation-fabric|http://payment-confirmation-fabric:8080/healthz,omega-engine|http://omega-engine:8080/health,observer-node|http://observer-node:8080/healthz"
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
