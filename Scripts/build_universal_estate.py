@@ -1079,7 +1079,9 @@ _py_targets.update(r for r in root_scripts if r.endswith(".py"))
 syntax_results = {}
 file_signals = {}
 with ThreadPoolExecutor(max_workers=50) as pool:
-    for rel, res, sigs in pool.map(_syntax_check, _py_targets):
+    # sorted(): set iteration order varies per run (str hash randomisation),
+    # which reordered syntaxFailures and tripped the estate drift check.
+    for rel, res, sigs in pool.map(_syntax_check, sorted(_py_targets)):
         syntax_results[rel] = res
         file_signals[rel] = sigs
 syntax_ok = sum(1 for v in syntax_results.values() if v is True)
@@ -1170,7 +1172,9 @@ if _ps_targets:
 # treated as unchecked, not failed)
 syntax_ok = sum(1 for v in syntax_results.values() if v is True)
 syntax_fail = {
-    k: v for k, v in syntax_results.items() if v is not True and v is not None
+    k: v
+    for k, v in sorted(syntax_results.items())
+    if v is not True and v is not None
 }
 
 
@@ -2008,10 +2012,30 @@ else:
 estate_exts = defaultdict(int)
 estate_py = []
 estate_size = 0
+# Outputs this script (re)writes. Their on-disk size is the previous run's
+# output, so counting them made the estate unit's sizeBytes drift on every
+# regen. sizeBytes therefore covers authored tooling only.
+_ESTATE_GENERATED = {
+    "estate/korenet_module_registry.json",
+    "estate/korenet_dependency_graph.json",
+    "estate/kore_academy_course_catalog.json",
+    "estate/kore_academy_exam_catalog.json",
+    "estate/kore_academy_certification_catalog.json",
+    "estate/kore_academy_certification_graph.json",
+    "estate/omega_full_capability_manifest.json",
+    "estate/omega_final_convergence_manifest.json",
+    "estate/master_quantum_sovereign_global_audit.json",
+    "estate/module_completion_matrix.json",
+    "estate/module_completion_matrix.csv",
+    "estate/estate_gap_register.json",
+    "estate/korenet_universal_estate_manifest.json",
+}
 for rel in estate_files:
     estate_exts[os.path.splitext(rel)[1].lower()] += 1
     if rel.endswith(".py"):
         estate_py.append(rel)
+    if rel in _ESTATE_GENERATED or rel.startswith("estate/module_docs/"):
+        continue
     size = _file_size(os.path.join(ROOT, rel), rel)
     if size > 0:
         estate_size += size
