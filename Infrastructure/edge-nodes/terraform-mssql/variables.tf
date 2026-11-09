@@ -153,9 +153,9 @@ variable "sql_database_collation" {
 }
 
 variable "sql_database_max_size_gb" {
-  description = "Per-database max size."
+  description = "Per-database max size. Azure SQL Basic caps databases at 2 GB."
   type        = number
-  default     = 32
+  default     = 2
 }
 
 variable "log_analytics_workspace_id" {
