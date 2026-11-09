@@ -135,7 +135,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("OVEX Bitcoin purchase request: {Amount} BTC from vault {VaultId}", 
+                _logger.LogInformation("OVEX Bitcoin purchase request: {Amount} BTC from vault {VaultId}",
                     request.Amount, request.VaultId);
 
                 var result = await _ovexBitcoinService.PurchaseBitcoinAsync(
@@ -588,7 +588,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             return Ok(new
             {
                 message = "JWT authentication working",
@@ -922,7 +922,7 @@ namespace KoreNet.API.Controllers
                 };
 
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_star_fresh_exports", new
                 {
@@ -1026,7 +1026,7 @@ namespace KoreNet.API.Controllers
                     priority = request.Priority
                 });
 
-                var isSuperadmin = User.IsInRole("superadmin") || 
+                var isSuperadmin = User.IsInRole("superadmin") ||
                                    User.HasClaim("role", "superadmin") ||
                                    User.Claims.Any(c => c.Type == "roles" && c.Value.Contains("superadmin"));
 
@@ -1172,7 +1172,7 @@ namespace KoreNet.API.Controllers
                 };
 
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_awan_property", new
                 {
@@ -1323,7 +1323,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_muzisat", new
                 {
@@ -1479,7 +1479,7 @@ namespace KoreNet.API.Controllers
                 };
 
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_tocapitec", new
                 {
@@ -1634,7 +1634,7 @@ namespace KoreNet.API.Controllers
                 };
 
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_property_surety_bond_dixon_bloemendal", new
                 {
@@ -1665,7 +1665,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
-                
+
                 var lloydsMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
                     bondId,
                     450000000m,
@@ -1690,7 +1690,7 @@ namespace KoreNet.API.Controllers
 
                 var lloydsFileName = $"callable-bond-certificate-dixon-bloemendal-lloyds-{bondId[..8]}.md";
                 var certificateFileName = $"callable-bond-certificate-dixon-bloemendal-{bondId[..8]}.md";
-                
+
                 await System.IO.File.WriteAllTextAsync(lloydsFileName, lloydsMarkdown);
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
@@ -1749,7 +1749,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             try
             {
                 var result = await _transferHandler.ProcessVaultTransferAsync(
@@ -1859,7 +1859,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             try
             {
                 if (request.Amount < 150000000m)
@@ -2183,7 +2183,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             try
             {
                 var bankTransferRequest = new VaultToBankTransferRequest
@@ -2946,7 +2946,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_infinite_power_solutions", new
                 {
@@ -3061,7 +3061,7 @@ namespace KoreNet.API.Controllers
                 var insuranceMd = await certificateService.GenerateInsuranceCertificateAsync(
                     bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName, 2000000000m, "USD");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
-                var internalRef = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalRef = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
                 var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", internalRef);
                 var verifyGuide = guides.BuildVerifyGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
 
@@ -3260,7 +3260,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_bet_el_billionaires", new
                 {
@@ -3385,7 +3385,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_advocate_basson", new
                 {
@@ -3510,7 +3510,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_riley", new
                 {
@@ -3635,7 +3635,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_maiden", new
                 {
@@ -3760,7 +3760,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_luke_lee", new
                 {
@@ -3885,7 +3885,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_general_benjii", new
                 {
@@ -4010,7 +4010,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_denzil_thomas", new
                 {
@@ -4136,7 +4136,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_latham_dixon", new
                 {
@@ -4261,7 +4261,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_brian_esposito", new
                 {
@@ -4388,7 +4388,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT", $"{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_s_moyo", new
                 {
@@ -4511,7 +4511,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-JESSE-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-JESSE", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}");
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var lloydsResult = new SovereignSuretyBondResult
@@ -4662,7 +4662,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-MANNY-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-MANNY", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}");
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -4795,7 +4795,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-MENSAH-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-MENSAH", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}");
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -4914,7 +4914,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-MEDIA-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-MEDIA", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}");
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -5047,7 +5047,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-AMBIENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-AMBIENT", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}");
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -5161,7 +5161,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var internalReference = $"KORE-INT-10M-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-10M", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}");
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -5294,7 +5294,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-MFUNDO-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-MFUNDO", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}");
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -5444,7 +5444,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var internalReference = $"KORE-INT-CALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{callKoreID[..8].ToUpper()}";
+                var internalReference = _koreIdService.GenerateSpecialKoreId("INT-CALL", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{callKoreID[..8].ToUpper()}");
 
                 await _auditTrail.LogAsync("bond_call_completed", new
                 {
@@ -5783,7 +5783,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Authenticate with all LICK and UV variants for a payload
         /// </summary>
-    
+
 
         /// <summary>
         /// Health.
