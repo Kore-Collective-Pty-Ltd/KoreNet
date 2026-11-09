@@ -18,10 +18,16 @@ import os
 import urllib.error
 import urllib.request
 import uuid
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional
+
+from korenet_infrastructure.gates.autonomy_latch import (
+    AutonomyHaltedError,
+    require_autonomy,
+)
 
 logger = logging.getLogger("KoreNet.VaultManager")
 
@@ -249,7 +255,11 @@ class VaultManager:
             status=status,
             balance=float(row.get("Balance") or 0.0),
             currency=row.get("Currency") or "ZAR",
-            created_at=created.isoformat() if hasattr(created, "isoformat") else str(created or ""),
+            created_at=(
+                created.isoformat()
+                if hasattr(created, "isoformat")
+                else str(created or "")
+            ),
         )
 
     def _sql_list_vaults(self) -> List["Vault"]:
@@ -282,13 +292,13 @@ class VaultManager:
             total_received=initial_balance,
             status=VaultStatus.ACTIVE,
         )
-        self._vaults[vault.vault_id] = vault
 
         db = self._sql_db()
         if db is not None:
             try:
                 with db._connect() as conn:
                     cur = conn.cursor()
+                    require_autonomy(cur, "vault_manager.create_vault", dialect="mssql")
                     cur.execute(
                         "INSERT INTO fabric.[Vaults] "
                         "([Id], [VaultName], [OwnerId], [Balance], [Currency], "
@@ -309,12 +319,15 @@ class VaultManager:
                             currency,
                         ),
                     )
+            except AutonomyHaltedError:
+                raise
             except Exception as exc:  # noqa: BLE001 - memory copy remains
                 logger.error(
                     "VaultManager: Azure SQL insert failed for %s: %s",
                     vault.vault_id,
                     exc,
                 )
+        self._vaults[vault.vault_id] = vault
         logger.info(
             "Vault created: %s owner=%s balance=%.2f %s",
             vault.vault_id,
@@ -391,39 +404,45 @@ class VaultManager:
                 f"Insufficient balance: {vault.balance} < {amount} {currency}"
             )
 
-        # Anchor to KoreChain FIRST (fail-closed): if the operation cannot be
-        # anchored, the release is refused BEFORE any balance is deducted - no
-        # partial state and no fabricated blockchain anchor.
-        anchor = self._anchor_fn(
-            "RELEASE",
-            {
-                "vault_id": vault_id,
-                "kore_id": kore_id,
-                "uetr": uetr,
-                "amount": amount,
-                "currency": currency,
-            },
-        )
-
-        vault.balance -= amount
-        vault.total_released += amount
-
+        # The balance write is latch-bound: the latch is read on the same
+        # cursor/transaction as the UPDATE, before anything is anchored or
+        # deducted, so a halted latch leaves no partial state.
         db = self._sql_db()
-        if db is not None:
-            try:
-                with db._connect() as conn:
-                    cur = conn.cursor()
+        with db._connect() if db is not None else nullcontext() as conn:
+            cur = conn.cursor() if conn is not None else None
+            if cur is not None:
+                require_autonomy(cur, "vault_manager.release_funds", dialect="mssql")
+
+            # Anchor to KoreChain FIRST (fail-closed): if the operation cannot be
+            # anchored, the release is refused BEFORE any balance is deducted - no
+            # partial state and no fabricated blockchain anchor.
+            anchor = self._anchor_fn(
+                "RELEASE",
+                {
+                    "vault_id": vault_id,
+                    "kore_id": kore_id,
+                    "uetr": uetr,
+                    "amount": amount,
+                    "currency": currency,
+                },
+            )
+
+            vault.balance -= amount
+            vault.total_released += amount
+
+            if cur is not None:
+                try:
                     cur.execute(
                         "UPDATE fabric.[Vaults] SET [Balance] = ?, "
                         "[LastModified] = SYSUTCDATETIME() WHERE [Id] = ?",
                         (vault.balance, vault_id),
                     )
-            except Exception as exc:  # noqa: BLE001
-                logger.error(
-                    "VaultManager: Azure SQL balance update failed for %s: %s",
-                    vault_id,
-                    exc,
-                )
+                except Exception as exc:  # noqa: BLE001
+                    logger.error(
+                        "VaultManager: Azure SQL balance update failed for %s: %s",
+                        vault_id,
+                        exc,
+                    )
 
         operation = VaultOperation(
             operation_type=OperationType.FUND_RELEASE.value,
@@ -742,12 +761,8 @@ class VaultManager:
 
         return {
             "total_vaults": len(vaults),
-            "active_vaults": sum(
-                1 for v in vaults if v.status == VaultStatus.ACTIVE
-            ),
-            "locked_vaults": sum(
-                1 for v in vaults if v.status == VaultStatus.LOCKED
-            ),
+            "active_vaults": sum(1 for v in vaults if v.status == VaultStatus.ACTIVE),
+            "locked_vaults": sum(1 for v in vaults if v.status == VaultStatus.LOCKED),
             "total_balance": round(total_balance, 2),
             "total_released": round(total_released, 2),
             "total_operations": len(self._operations),
