@@ -1177,9 +1177,7 @@ if _ps_targets:
 # treated as unchecked, not failed)
 syntax_ok = sum(1 for v in syntax_results.values() if v is True)
 syntax_fail = {
-    k: v
-    for k, v in sorted(syntax_results.items())
-    if v is not True and v is not None
+    k: v for k, v in sorted(syntax_results.items()) if v is not True and v is not None
 }
 
 
