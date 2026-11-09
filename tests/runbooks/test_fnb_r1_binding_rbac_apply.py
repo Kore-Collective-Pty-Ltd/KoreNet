@@ -197,15 +197,27 @@ def test_executor_registration_and_packaging():
     assert f"'{module.RUNBOOK_ID}'" in index
     assert "runbookId === FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID" in index
     assert "receipt.completionVerified !== false" in index
-    for name in ("Dockerfile", "Dockerfile.r1-schema-overlay"):
-        docker_path = ROOT / "Tools/runbook-executor" / name
-        if name == "Dockerfile.r1-schema-overlay" and not docker_path.exists():
-            continue
-        docker = docker_path.read_text()
-        assert "COPY Scripts/rb_fnb_r1_binding_rbac_apply_001.py" in docker
-        assert "COPY Scripts/pnr_preflight_check.py" in docker
-        assert "COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml" in docker
-        assert f"COPY {module.MANIFEST}" in docker
+    assets = (
+        "Scripts/rb_fnb_r1_binding_rbac_apply_001.py",
+        "Scripts/pnr_preflight_check.py",
+        "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml",
+        module.MANIFEST,
+    )
+    # The main image assembles its runtime payload from a curated manifest
+    # rather than one COPY per file.
+    docker = (ROOT / "Tools/runbook-executor/Dockerfile").read_text()
+    manifest = (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt").read_text(
+        encoding="utf-8"
+    )
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in docker
+    assert "COPY --from=payload-assembler /payload/ ./" in docker
+    for asset in assets:
+        assert f"{asset}|{asset}" in manifest.splitlines()
+    overlay_path = ROOT / "Tools/runbook-executor/Dockerfile.r1-schema-overlay"
+    if overlay_path.exists():
+        overlay = overlay_path.read_text()
+        for asset in assets:
+            assert f"COPY {asset}" in overlay
 
 
 @pytest.mark.parametrize("existing", [False, True])
