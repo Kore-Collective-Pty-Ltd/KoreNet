@@ -1,0 +1,125 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observer-node
+  namespace: korenet
+  labels:
+    app: observer-node
+    app.kubernetes.io/name: observer-node
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: observer-node
+    korenet.io/layer: layer3
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: observer-node
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: observer-node
+        app.kubernetes.io/name: observer-node
+        app.kubernetes.io/part-of: korenet
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: observer-node
+      containers:
+        - name: observer-node
+          image: korenetsacr.azurecr.io/observer-node:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+            - name: OBS_STORE
+              value: "sql"
+            - name: OBS_OBSERVER_ID
+              value: "observer-node-sa-southafricanorth"
+            - name: OBS_PROBE_INTERVAL
+              value: "60"
+            - name: OBS_PROBE_TARGETS
+              value: "bank-absazajj/absa-agent-node|http://absa-agent-node.bank-absazajj:8080/readyz,bank-afrczajj/african-bank-agent-node|http://african-bank-agent-node.bank-afrczajj:8080/readyz,bank-barcugkx/absa-uganda-agent-node|http://absa-uganda-agent-node.bank-barcugkx:8080/readyz,bank-bidbzajj/bidvest-agent-node|http://bidvest-agent-node.bank-bidbzajj:8080/readyz,bank-cablzajj/capitec-agent-node|http://capitec-agent-node.bank-cablzajj:8080/readyz,bank-cbzazajj/tymebank-agent-node|http://tymebank-agent-node.bank-cbzazajj:8080/readyz,bank-citiugka/citibank-uganda-agent-node|http://citibank-uganda-agent-node.bank-citiugka:8080/readyz,bank-dfcuugka/dfcu-uganda-agent-node|http://dfcu-uganda-agent-node.bank-dfcuugka:8080/readyz,bank-disczajj/discovery-agent-node|http://discovery-agent-node.bank-disczajj:8080/readyz,bank-emlmzajj/eml-mutual-agent-node|http://eml-mutual-agent-node.bank-emlmzajj:8080/readyz,bank-eqblugka/equity-uganda-agent-node|http://equity-uganda-agent-node.bank-eqblugka:8080/readyz,bank-firnzajj/rmb-agent-node|http://rmb-agent-node.bank-firnzajj:8080/readyz,bank-gridzajj/grindrod-agent-node|http://grindrod-agent-node.bank-gridzajj:8080/readyz,bank-ithlzajj/ithala-agent-node|http://ithala-agent-node.bank-ithlzajj:8080/readyz,bank-iveszajj/investec-agent-node|http://investec-agent-node.bank-iveszajj:8080/readyz,bank-lisazajj/mercantile-agent-node|http://mercantile-agent-node.bank-lisazajj:8080/readyz,bank-nedszajj/nedbank-agent-node|http://nedbank-agent-node.bank-nedszajj:8080/readyz,bank-posczajj/postbank-agent-node|http://postbank-agent-node.bank-posczajj:8080/readyz,bank-sarbzajp/sarb-agent-node|http://sarb-agent-node.bank-sarbzajp:8080/readyz,bank-sasfzajj/sasfin-agent-node|http://sasfin-agent-node.bank-sasfzajj:8080/readyz,bank-sbicugkx/stanbic-uganda-agent-node|http://stanbic-uganda-agent-node.bank-sbicugkx:8080/readyz,bank-sbswszmb/sbsw-agent-node|http://sbsw-agent-node.bank-sbswszmb:8080/readyz,bank-sbzazajj/standardbank-agent-node|http://standardbank-agent-node.bank-sbzazajj:8080/readyz,bank-scblzajj/standardchartered-agent-node|http://standardchartered-agent-node.bank-scblzajj:8080/readyz,bank-slibzajj/stanlib-agent-node|http://stanlib-agent-node.bank-slibzajj:8080/readyz,bank-ubanzajj/ubank-agent-node|http://ubank-agent-node.bank-ubanzajj:8080/readyz,bank-ugbaugka/bank-of-uganda-agent-node|http://bank-of-uganda-agent-node.bank-ugbaugka:8080/readyz,korenet/fnb-agent-node|http://fnb-agent-node.korenet:8080/readyz"
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: observer-node
+  namespace: korenet
+  labels:
+    app: observer-node
+    app.kubernetes.io/name: observer-node
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: observer-node
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
