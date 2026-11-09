@@ -1,0 +1,66 @@
+{
+ "packType": "KORENET_RESERVE_ATTESTATION_EVIDENCE",
+ "packVersion": "1.0.0",
+ "attestationSlug": "99q-m1-settlement-broadcast-20261109",
+ "generatedUtc": "2026-11-09T14:20:00Z",
+ "generatedBy": "M1 settlement finalization pipeline (finalize_m1_settlement_and_broadcast.py) via KoreNet.API production legs",
+ "title": "99Q M1 settlement conversion + broadcast - validated execution evidence",
+ "settlement": {
+  "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a",
+  "transactionId": "17-0628-789-US-1",
+  "ledgerId": "KV-LEDGER-20170628-001",
+  "vaultId": "MAHKOTA-VAULT-20251018225553",
+  "amountUsd": "99000000000000000",
+  "fundClassification": "M1",
+  "lockType": "FINAL"
+ },
+ "apiLegs": {
+  "settlementLock": {
+   "endpoint": "POST /api/settlement/lock",
+   "result": "LOCKED",
+   "lockId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+  },
+  "m1Classification": {
+   "endpoint": "POST /api/vault/MAHKOTA-VAULT-20251018225553/classify",
+   "result": "FINALIZED"
+  },
+  "ullBroadcast": {
+   "endpoint": "POST /api/ull/broadcast",
+   "result": "SUCCESS",
+   "broadcastId": "ULL-BCAST-20261109141602",
+   "blockchainAnchor": "PENDING"
+  },
+  "korenetSystemsBroadcast": {
+   "endpoint": "POST /api/broadcast/{system}",
+   "result": "12/12 SUCCESS",
+   "systems": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "KoreHQ",
+    "KoreNation",
+    "KoreVault",
+    "KoreBridge",
+    "KoreChain",
+    "KoreOracle",
+    "KoreDoctor"
+   ]
+  }
+ },
+ "sqlLedger": {
+  "server": "korenet-sql-san-prod.database.windows.net",
+  "database": "KoreNetProd",
+  "settlementRow": "fabric.settlement_transactions id=876C865B-C746-5E99-BDF7-E6861D7A988A status=SETTLEMENT_LOCK settlement_status=KORENET_BROADCAST amount=99000000000000000.00",
+  "ledgerEntries": "ledger.ledger_entries stages SETTLEMENT_LOCK, M1_CLASSIFICATION, ULL_BROADCAST, KORENET_BROADCAST + 12 per-system broadcast entries",
+  "schemaMigration": "db/azure-sql/140_m1_settlement_amount_capacity.sql (amount decimal(38,2), amount_decimal decimal(38,10))"
+ },
+ "evidenceHash": {
+  "algorithm": "sha256",
+  "auditPack": "M1_Funds_Audit_Pack_20261109_141625.json",
+  "auditPackSha256": "702cfec5aad3ac1cbb721f5c3f41fd27e0c2eed855f1293474cf69a223a4c757",
+  "runLog": "m1_run10_output.txt"
+ },
+ "honestScope": "Proves the 99Q M1 settlement conversion executed end-to-end through production API legs with Azure SQL book-of-record persistence and broadcast receipts. Does NOT by itself evidence bank-side custody, gold assay, or burn-cycle execution - those caveats remain per entry."
+}
