@@ -45,7 +45,7 @@ BEGIN
         ELSE SET @s = @s + CAST(ASCII(@c) - 55 AS varchar(2));
         SET @i = @i + 1;
     END
-    DECLARE @sum int = 0, @alt bit = 0, @d int;
+    DECLARE @sum int = 0, @alt bit = 1, @d int;
     SET @i = LEN(@s);
     WHILE @i >= 1
     BEGIN
