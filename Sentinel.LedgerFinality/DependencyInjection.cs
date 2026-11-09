@@ -1,3 +1,4 @@
+using KoreNet.Common.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,23 +30,25 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register database context - Always use Azure PostgreSQL
+        // Register database context - SQL Server via KoreDb provider-neutral resolution.
+        // PostgreSQL is no longer an application persistence provider; the legacy
+        // pgConnectionString arguments are ignored by UseKoreDb.
         var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("LedgerFinalityDb connection string is not configured.");
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
-            {
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
-            });
+            options.UseKoreDb(connectionString, configuration, "LedgerFinalityDb",
+                sqlserver =>
+                {
+                    sqlserver.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
+                    sqlserver.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
+                });
         });
 
         return services;
