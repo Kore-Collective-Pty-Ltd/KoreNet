@@ -1174,14 +1174,28 @@ border-radius:12px;padding:32px}}</style></head><body><div class="card">
 
 def _banking_module_health() -> dict:
     module_url = os.environ["BANKING_MODULE_URL"].strip().rstrip("/")
-    try:
-        with urllib.request.urlopen(f"{module_url}/health", timeout=3) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except Exception as exc:  # noqa: BLE001
+    payload = None
+    last_exc: Exception | None = None
+    # /health was served by the dedicated banking-module image; the shared
+    # korenet-api image exposes /healthz instead — probe both, tolerate either.
+    for path in ("/health", "/healthz"):
+        try:
+            with urllib.request.urlopen(f"{module_url}{path}", timeout=3) as response:
+                body = response.read().decode("utf-8").strip()
+            try:
+                payload = json.loads(body)
+            except ValueError:
+                # ASP.NET HealthChecks answers plain text ("Healthy"), not JSON.
+                payload = {"status": body}
+            break
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+    if payload is None:
         raise KoreNetAPIError(
             "Banking module health check failed", status_code=503
-        ) from exc
-    if payload.get("status") != "healthy":
+        ) from last_exc
+    status = str(payload.get("status", "")).lower()
+    if status not in ("healthy", "ok", "ready"):
         raise KoreNetAPIError("Banking module is not healthy", status_code=503)
     return payload
 
