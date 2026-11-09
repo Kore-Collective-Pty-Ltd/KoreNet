@@ -57,7 +57,10 @@ def test_observer_is_idempotent_on_event_id():
     snap = observer.snapshot()
     assert again["duplicate"] is True
     assert snap["received"] == 1 and snap["duplicates"] == 1
-    assert snap["last"]["correlationId"] == "c-1"
+    assert observer.last["correlationId"] == "c-1"
+    # /status must not expose payment identifiers
+    assert "last" not in snap
+    assert "c-1" not in str(snap) and "e-1" not in str(snap)
 
 
 def test_reader_fails_closed_without_key(monkeypatch):
@@ -75,10 +78,23 @@ def test_reader_fails_closed_without_key(monkeypatch):
 def test_reader_subscribes_on_dedicated_subscription(monkeypatch, ok, state):
     monkeypatch.setenv("MESSAGING_ENCRYPTION_KEY", TEST_KEY)
     connector = FakeConnector(ok)
-    reader = UetrEventReader(UetrEventObserver(), lambda: connector)
+    reader = UetrEventReader(
+        UetrEventObserver(), lambda: connector, lambda t, s: True
+    )
     assert reader.start() == state
     assert connector.calls[0][:2] == (TOPIC, "uetr-event-reader")
     assert reader.ready() is ok
+
+
+def test_reader_not_ready_when_subscription_unverified(monkeypatch):
+    monkeypatch.setenv("MESSAGING_ENCRYPTION_KEY", TEST_KEY)
+    connector = FakeConnector(True)
+    reader = UetrEventReader(
+        UetrEventObserver(), lambda: connector, lambda t, s: False
+    )
+    assert reader.start() == "SUBSCRIPTION_UNVERIFIED"
+    assert connector.calls == []
+    assert reader.ready() is False
 
 
 def test_readyz_is_503_without_key(monkeypatch):
