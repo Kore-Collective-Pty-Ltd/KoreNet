@@ -271,18 +271,19 @@ namespace KoreNet.API.Controllers
                 await using var conn = BuildConnection();
                 // Shape follows the overdraft system-of-record (migration v006), not the
                 // legacy overdraft_amount/corridor/overdue_days columns, which never existed.
-                var sql = """
+                var sql = KoreDb.Sql("""
                     SELECT id, facility_ref, account_id, client_name, bank_name, currency,
                            limit_amount, drawn_amount,
                            (limit_amount - drawn_amount) AS available_amount,
                            interest_rate, risk_rating, status, expiry_date,
-                           GREATEST(0, (CURRENT_DATE - expiry_date))::int AS overdue_days,
+                           CASE WHEN DATEDIFF(day, expiry_date, CAST(SYSUTCDATETIME() AS date)) < 0 THEN 0
+                                ELSE DATEDIFF(day, expiry_date, CAST(SYSUTCDATETIME() AS date)) END AS overdue_days,
                            created_at
                     FROM overdraft_facilities
                     WHERE lower(status) IN ('active','overdue')
                     ORDER BY drawn_amount DESC, limit_amount DESC
                     LIMIT 200
-                    """;
+                    """);
 
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
 
@@ -310,7 +311,7 @@ namespace KoreNet.API.Controllers
 
                 var userCountSql   = "SELECT COUNT(*) FROM admin_users WHERE is_active = true";
                 var pendingSql     = "SELECT COUNT(*) FROM admin_tasks WHERE status = 'pending'";
-                var configSql      = "SELECT key, value, updated_at FROM system_config ORDER BY updated_at DESC LIMIT 20";
+                var configSql      = KoreDb.Sql("SELECT key, value, updated_at FROM system_config ORDER BY updated_at DESC LIMIT 20");
 
                 var userCount  = await conn.ExecuteScalarAsync<long>(userCountSql);
                 var pendingCnt = await conn.ExecuteScalarAsync<long>(pendingSql);
@@ -344,14 +345,14 @@ namespace KoreNet.API.Controllers
             try
             {
                 await using var conn = BuildConnection();
-                var sql = """
+                var sql = KoreDb.Sql("""
                     SELECT instrument_code, issuer, currency, face_value, maturity_date,
                            coupon_rate, status, balance, last_revalued_at
                     FROM ncd_instruments
                     WHERE status != 'matured'
                     ORDER BY maturity_date ASC
                     LIMIT 200
-                    """;
+                    """);
 
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
 

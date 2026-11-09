@@ -140,7 +140,7 @@ namespace KoreNet.API.Controllers
 
                 // Customer-visible layer = settlements promoted to a spendable/visible state.
                 // Columns mirror the proven KoreNetToolsController query against the same table.
-                const string sql = """
+                var sql = KoreDb.Sql("""
                     SELECT id,
                            corridor,
                            amount,
@@ -154,7 +154,7 @@ namespace KoreNet.API.Controllers
                     WHERE settlement_status IN ('completed','posted','POSTED','SPENDABLE','FULLY_VISIBLE','VISIBLE')
                     ORDER BY COALESCE(completed_at, created_at) DESC
                     LIMIT 1000
-                    """;
+                    """);
 
                 var rows = await conn.QueryAsync(new CommandDefinition(sql, cancellationToken: ct, commandTimeout: 30));
                 var settlements = rows

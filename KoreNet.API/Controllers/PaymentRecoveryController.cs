@@ -12,6 +12,7 @@ using global::Common.Fabric.Audit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
@@ -292,7 +293,7 @@ ORDER BY cnt DESC";
             try
             {
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = $@"
+                cmd.CommandText = KoreDb.Sql($@"
 SELECT id, payment_id, uetr, status, amount, currency, bank_swift, retry_count, last_error, created_at
 FROM settlement_transactions
 WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED',
@@ -300,7 +301,7 @@ WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED',
     'Rejected','REJECTED','Returned','RETURNED','Refunded','REFUNDED',
     'Completed','COMPLETED')
 ORDER BY amount DESC
-LIMIT {limit}";
+LIMIT {limit}");
                 using var reader = await cmd.ExecuteReaderAsync(ct);
                 var rows = new List<object>();
                 while (await reader.ReadAsync(ct))

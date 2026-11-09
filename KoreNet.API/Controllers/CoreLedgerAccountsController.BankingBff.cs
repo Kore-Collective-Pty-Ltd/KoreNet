@@ -561,12 +561,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = KoreDb.Sql("""
                     SELECT from_currency, to_currency, rate, updated_at
                     FROM fx_rates
                     ORDER BY updated_at DESC
                     LIMIT @take
-                    """;
+                    """);
 
                 var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 15)).AsList();
 
@@ -638,12 +638,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = KoreDb.Sql("""
                     SELECT rate FROM fx_rates
                     WHERE upper(from_currency) = @fromC AND upper(to_currency) = @toC
                     ORDER BY updated_at DESC
                     LIMIT 1
-                    """;
+                    """);
 
                 var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(sql, new { fromC, toC }, commandTimeout: 15);
                 if (rate is null or <= 0)
@@ -861,12 +861,12 @@ namespace KoreNet.API.Controllers
                 return (amount, 1m);
 
             await using var conn = OpenFabricConnection();
-            const string sql = """
+            var sql = KoreDb.Sql("""
                 SELECT rate FROM fx_rates
                 WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
                 ORDER BY updated_at DESC
                 LIMIT 1
-                """;
+                """);
             var command = new CommandDefinition(
                 sql,
                 new { currency = currency.ToUpperInvariant() },
