@@ -10427,9 +10427,10 @@ function createMcpServer(): McpServer {
         executedAt: new Date().toISOString(),
         script: dispatched,
       };
-      if (dispatched.status !== 'COMPLETED') {
-        emitRunbookExecutionFailedEvent({
-          correlationId: corrId,
+      if (dispatched.status !== 'COMPLETED' && dispatched.status !== 'ACCEPTED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
           severity,
           status: dispatched.status,
           script: dispatched,
