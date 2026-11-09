@@ -12,7 +12,7 @@ Checks:
   3. fleet.discovery.expectedAgents == agent count in
      infra/agent-registry/agents.yaml.
   4. runtime binding declares all required control-plane targets.
-  5. Reads are read-only via postgres-mcp; writes go via the fabric-proxy-mcp
+  5. Reads are read-only via sql-mcp; writes go via the fabric-proxy-mcp
      controlled gateway.
   6. Unified memory is VectorMesh AND VectorMesh is declared in the mesh
      topology persistenceFabric.
@@ -74,7 +74,7 @@ REQUIRED_BINDINGS = {
     "routeToAgent",
     "EventBus",
     "EventGrid",
-    "postgres-mcp",
+    "sql-mcp",
     "fabric-proxy-mcp",
     "Microsoft Graph",
     "VectorMesh",
@@ -156,8 +156,8 @@ def validate() -> list[tuple[bool, str]]:
     writes = de.get("writes", {}) or {}
     _check(
         results,
-        reads.get("source") == "postgres-mcp" and reads.get("mode") == "read-only",
-        f"reads via postgres-mcp read-only (source={reads.get('source')}, mode={reads.get('mode')})",
+        reads.get("source") == "sql-mcp" and reads.get("mode") == "read-only",
+        f"reads via sql-mcp read-only (source={reads.get('source')}, mode={reads.get('mode')})",
     )
     _check(
         results,
