@@ -60,7 +60,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: uetr-event-reader
-          image: korenetsacr.azurecr.io/uetr-event-reader:1.0.0
+          image: korenetsacr.azurecr.io/uetr-event-reader:f811967ba5@sha256:bdf83cd1e38c90f7b6b5e9da26298d8354ed1fca0a4f5e253744601cdcc1b30d
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
