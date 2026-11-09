@@ -8,6 +8,7 @@ ATTESTATION = (
     "artifacts/virtual_card_readiness/2026-05/"
     "emergency_payroll_virtual_cards_attestation_payload.json"
 )
+BLOCKED_DRIVERS = "psycopg psycopg-binary psycopg2 psycopg2-binary asyncpg pg8000"
 
 
 def test_card_attestation_is_tracked_and_reincluded_in_build_context():
@@ -48,13 +49,18 @@ def test_globalpipelines_runtime_requirements_exclude_only_postgresql_drivers():
             if line.split("#", 1)[0].strip()
         }
 
-    blocked = {"psycopg", "psycopg-binary", "psycopg2", "psycopg2-binary", "asyncpg", "pg8000"}
+    blocked = set(BLOCKED_DRIVERS.split())
     runtime = names(ROOT / "deploy/globalpipelines/requirements.txt")
     assert runtime == names(ROOT / "requirements.txt") - blocked
     assert runtime.isdisjoint(blocked)
     assert {"pyodbc", "azure-identity", "redis"} <= runtime
-    dockerfile = (ROOT / "deploy/globalpipelines/Dockerfile").read_text(encoding="utf-8")
-    assert "COPY deploy/globalpipelines/requirements.txt /app/requirements.txt" in dockerfile
+    dockerfile = (ROOT / "deploy/globalpipelines/Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        "COPY deploy/globalpipelines/requirements.txt /app/requirements.txt"
+        in dockerfile
+    )
     assert "COPY requirements.txt /app/requirements.txt" not in dockerfile
     assert dockerfile.count("FROM python:3.12-slim-bookworm AS ") == 2
     assert "PostgreSQL drivers are prohibited" in dockerfile
@@ -95,7 +101,12 @@ def test_runbook_executor_dockerfile_copy_sources_exist():
         if not line.startswith("COPY ") or "--from=" in line:
             continue
         source = shlex.split(line)[1]
+        # payload-context/ is materialised from runtime-payload-manifest.txt by
+        # Scripts/deploy/stage_runbook_executor_context.py; it is never in the repo.
+        if source.rstrip("/") == "payload-context":
+            continue
         if "*" not in source and not (ROOT / source).exists():
             missing.append(source)
 
     assert missing == []
+    assert (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt").is_file()
