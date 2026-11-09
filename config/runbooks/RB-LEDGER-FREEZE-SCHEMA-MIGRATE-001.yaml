@@ -76,7 +76,7 @@ target:
   host: korenet-sql-san-prod.database.windows.net
   port: 1433
   database: KoreNetProd
-  provider: SQLServer
+  provider: AzureSQL
 artifact:
   path: Tools/runbook-executor/ledger-freeze.sql
   sourceCommitRequired: true

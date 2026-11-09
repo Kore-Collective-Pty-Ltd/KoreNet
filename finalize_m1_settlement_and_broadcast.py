@@ -128,13 +128,19 @@ def generate_superadmin_jwt():
 
 
 def _lick_key_bytes():
-    """Decode the LICK HMAC key the same way the API does (base64 first, else UTF-8)."""
+    """Decode the LICK HMAC key the same way the API does.
+
+    Mirrors Common.Fabric.Security.LickKeyService.DecodeKey: .NET
+    Convert.FromBase64String tolerates surrounding whitespace, so strip
+    before decoding; fall back to UTF-8 bytes of the raw value.
+    """
     import base64
 
     if not LICK_HMAC_KEY:
         return None
+    stripped = LICK_HMAC_KEY.strip()
     try:
-        return base64.b64decode(LICK_HMAC_KEY, validate=True)
+        return base64.b64decode(stripped, validate=True)
     except Exception:
         return LICK_HMAC_KEY.encode("utf-8")
 

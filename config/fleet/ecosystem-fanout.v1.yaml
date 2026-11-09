@@ -129,6 +129,7 @@ sovereignProfiles:
   - celestial
   - transcendental
   - infinity-prime
+  - omegaprime
 fanout:
   stages:
     - discover
