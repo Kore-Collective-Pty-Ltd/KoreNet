@@ -36,6 +36,50 @@ from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger("korenet.event_bus")
 
+
+def _decrypt_messaging_body(raw: str) -> Optional[str]:
+    """Decrypt a body sealed by KoreNet.Messaging.DefaultMessageEncryptor.
+
+    Mirrors the .NET format: base64(AES-256-CBC, PKCS7) with key =
+    SHA256(secret) and IV = SHA256(secret + "-IV")[:16]. The secret comes only
+    from MESSAGING_ENCRYPTION_KEY (Key Vault-backed). Returns None when no key
+    is configured or the body is not a valid ciphertext.
+    """
+    secret = os.environ.get("MESSAGING_ENCRYPTION_KEY")
+    if not secret:
+        return None
+    try:
+        import base64
+        import binascii
+        import hashlib
+
+        from cryptography.hazmat.primitives import padding
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+        data = base64.b64decode(raw.strip(), validate=True)
+        if not data or len(data) % 16:
+            return None
+        key = hashlib.sha256(secret.encode("utf-8")).digest()
+        iv = hashlib.sha256((secret + "-IV").encode("utf-8")).digest()[:16]
+        decryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
+        padded = decryptor.update(data) + decryptor.finalize()
+        unpadder = padding.PKCS7(128).unpadder()
+        return (unpadder.update(padded) + unpadder.finalize()).decode("utf-8")
+    except (binascii.Error, ValueError, UnicodeDecodeError, ImportError):
+        return None
+
+
+def _decode_message_body(raw: str) -> Dict:
+    """Parse a Service Bus body as plaintext JSON, else as an encrypted body."""
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        plaintext = _decrypt_messaging_body(raw)
+        if plaintext is None:
+            raise
+        return json.loads(plaintext)
+
+
 # ---------------------------------------------------------------------------
 # Azure Service Bus SDK — graceful fallback if not installed
 # ---------------------------------------------------------------------------
@@ -234,7 +278,9 @@ def _resolve_conn_str_from_keyvault() -> str:
                 continue
             value = (secret.value or "").strip()
             if value:
-                logger.info("Service Bus connection hydrated from Key Vault %s", secret_name)
+                logger.info(
+                    "Service Bus connection hydrated from Key Vault %s", secret_name
+                )
                 return value
     except Exception as exc:  # noqa: BLE001 - hydration must never break init
         logger.warning("Key Vault Service Bus hydration failed: %s", exc)
@@ -291,13 +337,13 @@ class EventBusConnector:
 
         event_id = payload.get("event_id") or f"EVT-{uuid.uuid4().hex[:12].upper()}"
         correlation_id = (
-            payload.get("correlationId")
-            or payload.get("correlation_id")
-            or event_id
+            payload.get("correlationId") or payload.get("correlation_id") or event_id
         )
         causation_id = payload.get("causationId") or payload.get("causation_id")
         tenant_id = payload.get("tenantId") or payload.get("tenant_id")
-        event_type = payload.get("eventType") or payload.get("event_type") or "domain.event"
+        event_type = (
+            payload.get("eventType") or payload.get("event_type") or "domain.event"
+        )
         raw_severity = str(payload.get("severity", "INFO")).upper()
         severity = _SEVERITY_V1.get(raw_severity, "INFO")
 
@@ -315,12 +361,25 @@ class EventBusConnector:
             # --- legacy fields kept for backward-compatible consumers ---
             "event_id": event_id,
             "event_type": event_type,
-            **{k: v for k, v in payload.items()
-               if k not in (
-                   "schemaVersion", "eventType", "correlationId", "causationId",
-                   "tenantId", "severity", "source", "timestamp", "topic",
-                   "correlation_id", "causation_id", "tenant_id",
-               )},
+            **{
+                k: v
+                for k, v in payload.items()
+                if k
+                not in (
+                    "schemaVersion",
+                    "eventType",
+                    "correlationId",
+                    "causationId",
+                    "tenantId",
+                    "severity",
+                    "source",
+                    "timestamp",
+                    "topic",
+                    "correlation_id",
+                    "causation_id",
+                    "tenant_id",
+                )
+            },
         }
 
         if _SB_AVAILABLE:
@@ -455,7 +514,7 @@ class EventBusConnector:
                                 break
                             try:
                                 raw = str(msg)
-                                payload: Dict = json.loads(raw)
+                                payload: Dict = _decode_message_body(raw)
                             except (json.JSONDecodeError, Exception) as parse_err:
                                 logger.warning(
                                     "Message parse error topic=%s: %s — dead-lettering",
@@ -490,8 +549,10 @@ class EventBusConnector:
                                 # error topic.
                                 if topic_name != "korenet-infrastructure-errors":
                                     self._report_handler_error(
-                                        topic_name, subscription_name,
-                                        hdl_err, payload,
+                                        topic_name,
+                                        subscription_name,
+                                        hdl_err,
+                                        payload,
                                     )
                                 # Abandon — lock returns to the broker and the
                                 # message is redelivered; after the topic's
@@ -502,7 +563,8 @@ class EventBusConnector:
                                 except Exception as ab_err:
                                     logger.error(
                                         "Abandon failed topic=%s: %s",
-                                        topic_name, ab_err,
+                                        topic_name,
+                                        ab_err,
                                     )
                                 continue
 
@@ -513,7 +575,8 @@ class EventBusConnector:
                                 except Exception as route_err:
                                     logger.error(
                                         "Teams auto-route failed topic=%s: %s",
-                                        topic_name, route_err,
+                                        topic_name,
+                                        route_err,
                                     )
 
                             receiver.complete_message(msg)
@@ -561,7 +624,8 @@ class EventBusConnector:
                     "context": {
                         "failedTopic": topic_name,
                         "subscription": subscription_name,
-                        "eventId": payload.get("event_id") or payload.get("correlationId"),
+                        "eventId": payload.get("event_id")
+                        or payload.get("correlationId"),
                     },
                 },
             )
