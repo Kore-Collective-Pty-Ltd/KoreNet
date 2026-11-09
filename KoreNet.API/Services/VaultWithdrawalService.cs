@@ -427,7 +427,7 @@ namespace KoreNet.API.Services
             var weiAmount = System.Numerics.BigInteger.Multiply(
                 new System.Numerics.BigInteger(amount * 1000000000m), // amount in Gwei
                 new System.Numerics.BigInteger(1000000000L)); // Gwei to Wei
-            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
+            var uetr = Guid.NewGuid().ToString("D");
 
             try
             {
@@ -653,7 +653,7 @@ namespace KoreNet.API.Services
 
             // USDT amount in minor units (6 decimals)
             var usdtMinorUnits = new System.Numerics.BigInteger(amount * 1000000m);
-            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
+            var uetr = Guid.NewGuid().ToString("D");
 
             try
             {
