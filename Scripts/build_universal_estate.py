@@ -2387,8 +2387,10 @@ def matrix_row(e):
 
 
 gaps = []
+matrix_rows = {}
 for e in entries:
     row, applicable, score = matrix_row(e)
+    matrix_rows[id(e)] = row
     e["completionPct"] = score
     e["matrixApplicable"] = applicable
     if e["evidence"].get("SYNTAX_ERRORS"):
@@ -3016,33 +3018,7 @@ matrix = {
             "kind": e["kind"],
             "category": e["category"],
             **{
-                c: (
-                    dict(
-                        zip(
-                            MATRIX_COLS,
-                            [
-                                ("SOURCE_VERIFIED" in e["states"] or e["files"] > 0),
-                                "BUILDABLE" in e["states"],
-                                "DEPLOY_CONFIG_PRESENT" in e["states"],
-                                "DEPLOYED" in e["states"],
-                                "CONNECTED" in e["states"],
-                                "TEST_ARTIFACTS_PRESENT" in e["states"],
-                                "DOCUMENTED" in e["states"],
-                                "ACADEMY_COVERED" in e["states"],
-                                "ACADEMY_COVERED" in e["states"],
-                                "CERTIFICATION_COVERED" in e["states"],
-                                "OBSERVABLE" in e["states"],
-                                "SECURED" in e["states"],
-                                "AUDIT_INDEXED" in e["states"],
-                                "CI_PIPELINE_PRESENT" in e["states"],
-                                "OMEGA_FULL" in e["states"],
-                                "OMEGA_FINAL" in e["states"],
-                            ],
-                        )
-                    )[c]
-                    if c in e["matrixApplicable"]
-                    else None
-                )
+                c: (matrix_rows[id(e)][c] if c in e["matrixApplicable"] else None)
                 for c in MATRIX_COLS
             },
             "completionPct": e["completionPct"],
@@ -3180,28 +3156,7 @@ with open(
         w.writerow(
             [e["moduleId"], e["name"], e["kind"], e["category"]]
             + [
-                (
-                    {
-                        "source": "SOURCE_VERIFIED" in st or e["files"] > 0,
-                        "build": "BUILDABLE" in st,
-                        "deployConfig": "DEPLOY_CONFIG_PRESENT" in st,
-                        "deployed": "DEPLOYED" in st,
-                        "connected": "CONNECTED" in st,
-                        "tests": "TEST_ARTIFACTS_PRESENT" in st,
-                        "docs": "DOCUMENTED" in st,
-                        "academy": "ACADEMY_COVERED" in st,
-                        "exam": "ACADEMY_COVERED" in st,
-                        "certification": "CERTIFICATION_COVERED" in st,
-                        "observable": "OBSERVABLE" in st,
-                        "secured": "SECURED" in st,
-                        "audit": "AUDIT_INDEXED" in st,
-                        "ci": "CI_PIPELINE_PRESENT" in st,
-                        "omegaFull": "OMEGA_FULL" in st,
-                        "omegaFinal": "OMEGA_FINAL" in st,
-                    }[c]
-                    if c in e["matrixApplicable"]
-                    else ""
-                )
+                (matrix_rows[id(e)][c] if c in e["matrixApplicable"] else "")
                 for c in MATRIX_COLS
             ]
             + [e["completionPct"]]
