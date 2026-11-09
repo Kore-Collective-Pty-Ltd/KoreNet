@@ -58,7 +58,7 @@ class UetrEventObserver:
     def record(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         observation = {
             "event": "uetr.event.observed",
-            "eventId": _first(payload, "EventId", "eventId", "Id", "id"),
+            "eventId": _first(payload, "EventId", "eventId", "event_id", "Id", "id"),
             "eventType": str(
                 _first(payload, "EventType", "eventType", "Type", "type") or "unknown"
             ),
@@ -95,8 +95,29 @@ class UetrEventObserver:
                 "received": self.received,
                 "duplicates": self.duplicates,
                 "byType": dict(self.by_type),
-                "last": self.last,
+                "lastObservedAt": self.last["observedAt"] if self.last else None,
             }
+
+
+def _subscription_exists(topic: str, subscription: str) -> bool:
+    """Ask Service Bus whether ``topic/subscription`` exists (fails closed)."""
+    conn_str = os.environ.get("SERVICE_BUS_CONNECTION_STRING")
+    if not conn_str:
+        return False
+    try:
+        from azure.servicebus.management import ServiceBusAdministrationClient
+
+        with ServiceBusAdministrationClient.from_connection_string(conn_str) as admin:
+            admin.get_subscription(topic, subscription)
+        return True
+    except Exception as err:  # noqa: BLE001 - any failure means not verified
+        logger.error(
+            "uetr-event-reader subscription check failed %s/%s: %s",
+            topic,
+            subscription,
+            err,
+        )
+        return False
 
 
 class UetrEventReader:
@@ -106,9 +127,11 @@ class UetrEventReader:
         self,
         observer: UetrEventObserver,
         connector_factory: Callable[[], Any] = EventBusConnector,
+        subscription_probe: Callable[[str, str], bool] = _subscription_exists,
     ) -> None:
         self.observer = observer
         self._factory = connector_factory
+        self._probe = subscription_probe
         self.connector: Optional[Any] = None
         self.subscription = os.environ.get(
             "UETR_READER_SUBSCRIPTION", DEFAULT_SUBSCRIPTION
@@ -122,6 +145,9 @@ class UetrEventReader:
                 "uetr-event-reader not started: MESSAGING_ENCRYPTION_KEY unset "
                 "(encrypted bodies would be dead-lettered)"
             )
+            return self.state
+        if not self._probe(TOPIC, self.subscription):
+            self.state = "SUBSCRIPTION_UNVERIFIED"
             return self.state
         self.connector = self._factory()
         ok = self.connector.subscribe(TOPIC, self.subscription, self.observer.record)
@@ -137,6 +163,12 @@ class UetrEventReader:
     def ready(self) -> bool:
         return self.state == "RECEIVING" and self.receiver_alive()
 
+    def stop(self) -> None:
+        if self.connector is not None and hasattr(self.connector, "stop"):
+            self.connector.stop()
+        self.connector = None
+        self.state = "STOPPED"
+
 
 def create_app(reader: Optional[UetrEventReader] = None) -> FastAPI:
     reader = reader or UetrEventReader(UetrEventObserver())
@@ -144,7 +176,10 @@ def create_app(reader: Optional[UetrEventReader] = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         reader.start()
-        yield
+        try:
+            yield
+        finally:
+            reader.stop()
 
     app = FastAPI(title="uetr-event-reader", lifespan=lifespan)
 
