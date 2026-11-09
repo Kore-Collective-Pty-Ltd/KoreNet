@@ -10,7 +10,7 @@ namespace KoreOracle.Module;
 
 public static class KoreOracleApiEndpoints
 {
-    public static IEndpointRouteBuilder MapKoreOracleApi(this IEndpointRouteBuilder endpoints)
+    public static RouteGroupBuilder MapKoreOracleApi(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1");
 
@@ -27,7 +27,7 @@ public static class KoreOracleApiEndpoints
         group.MapGet("/payment-finality/{paymentId}", GetPaymentFinalityAsync);
         group.RequireAuthorization("KoreOracle.Read");
 
-        return endpoints;
+        return group;
     }
 
     private static async Task<IResult> GetPriceSamplesAsync(

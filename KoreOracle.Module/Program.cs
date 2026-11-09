@@ -21,7 +21,7 @@ builder.Services.AddHttpClient("KoreOracle.Coinbase", client =>
 });
 builder.Services.AddScoped<IOracleProviderClient, OracleProviderClient>();
 builder.Services.AddScoped<IBlockchainReadClient, BlockchainReadClient>();
-builder.Services.AddScoped<IOracleProvenanceStore, PostgresOracleProvenanceStore>();
+builder.Services.AddScoped<IOracleProvenanceStore, SqlOracleProvenanceStore>();
 builder.Services.AddKoreNetMessaging(builder.Configuration);
 builder.Services.AddLogging();
 builder.Services.AddSingleton<LickSigner>();
@@ -36,6 +36,10 @@ builder.Services
             ?? throw new InvalidOperationException("Entra:Audience is required");
         options.Authority = $"https://login.microsoftonline.com/{tenantId}/v2.0";
         options.Audience = audience;
+        // Entra v2 emits app roles under the "roles" claim; disabling inbound
+        // claim mapping keeps it from being renamed to the XML role URI, which
+        // would leave RequireRole("KoreOracle.Read") unable to match it.
+        options.MapInboundClaims = false;
         options.RequireHttpsMetadata = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -69,7 +73,7 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
@@ -103,6 +107,6 @@ app.MapGet("/health/ready", async (IOracleProviderClient provider, CancellationT
         return Results.Json(new { status = "not-ready", service = "KoreOracle", reason = "required provider unavailable", checkedAtUtc = DateTime.UtcNow }, statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 }).AllowAnonymous();
-app.MapKoreOracleApi();
+app.MapKoreOracleApi().RequireAuthorization("KoreOracle.Read");
 
 await app.RunAsync();
