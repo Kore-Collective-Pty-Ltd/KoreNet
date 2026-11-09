@@ -36,23 +36,26 @@ def test_unified_orchestrator_is_registered_but_not_executable() -> None:
     pending_start = index.index("const PENDING_SPEC_RUNBOOKS")
     pending_end = index.index("const PIPELINE_PROJECT_INDEX_RUNBOOKS", pending_start)
 
-    # Bound per owner commit fd87934678: registered ACTIVE, but every gate is
-    # re-verified inside the handler — quorum, shadow evidence hash, golive
-    # readiness, live PNR, executeMode intent — so dispatch is fail-closed.
-    assert RUNBOOK_ID not in index[pending_start:pending_end]
-    registration_start = index.index("runbookId: UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID")
-    registration_block = index[
-        registration_start : index.index("\n  },", registration_start)
-    ]
+    # Owner cleanup 502b075baf removed the fd87934678 ACTIVE dispatcher
+    # (dispatchUnifiedOrchLiveEnableRunbook) and demoted the runbook to the
+    # registration-only pending inventory: registered, but never executable.
+    pending = index[pending_start:pending_end]
+    assert (
+        f"['{RUNBOOK_ID}', 'Unified Orchestrator Live Enablement', 'CRITICAL'"
+        in pending
+    )
     for required in (
-        "executionIntentRequired: true",
+        "registered: true as const",
+        "disabledForExecution: true",
+        "executionIntentRequired: true as const",
+        "executable: false",
         "directExecutionSupported: false",
         "eligibleOnlyAfterArming: true",
-        "movesMoney: true",
-        "risk: 'CRITICAL'",
-        "registrationStatus: 'ACTIVE'",
+        "implementationStatus: 'PENDING'",
     ):
-        assert required in registration_block
+        assert required in pending
+    assert "UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID" not in index
+    assert "dispatchUnifiedOrchLiveEnableRunbook" not in index
     assert spec["mode"] == "shadowMode"
     assert spec["executeMode"] is False
     assert spec["armed"] is False
