@@ -548,7 +548,6 @@ const PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID = 'RB-PCF-STATE-SCHEMA-PREPARE-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
-const PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID = 'RB-PCF-STATE-SCHEMA-PREPARE-001';
 const PCF_AUTHORITY_CUTOVER_RUNBOOK_ID = 'RB-PCF-AUTHORITY-CUTOVER-001';
 const KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID = 'RB-KOREONE-CHIP-SQL-SYNC-001';
 const KOREONE_CHIP_ROLLOUT_RUNBOOK_ID = 'RB-KOREONE-CHIP-ROLLOUT-001';
@@ -8720,26 +8719,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
   },
   {
-    runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
-    title: 'PCF Operational State Schema Preparation',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_STATE_SCHEMA_PREPARE', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['schemaSha256', 'executionIntentObject'],
-    optionalParams: ['execute'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
-  },
-  {
     runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
     title: 'KoreOracle Entra and MCP Repair',
     registered: true,
@@ -11848,23 +11827,6 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Scoped chip metadata SQL migration and rollout; PostgreSQL is a read-only optional source. Downstream application receipts are required; broker acceptance is not success.',
-            },
-            {
-              runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
-              title: 'PCF Operational State Schema Preparation',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_pcf_state_schema_prepare_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PCF-STATE-SCHEMA-PREPARE-001',
-              requiredParams: ['schemaSha256', 'executionIntentObject'],
-              optionalParams: ['execute'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              risk: 'HIGH',
-              note: 'Schema-only preparation with fixed target, exact artifact hash and transactional shape verification. Does not provision a writer, import data, select a tenant, flip authority or deploy PCF.',
             },
             {
               runbookId: PCF_AUTHORITY_CUTOVER_RUNBOOK_ID,
@@ -16311,21 +16273,6 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review scoped source/target identity, migration outcome, rollout ownership and downstream application receipts before retry.`);
-      }
-    } else if (runbookId === PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID) {
-      const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_pcf_state_schema_prepare_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      log(corrId, dispatched.status === 'COMPLETED' ? 'LOW' : 'HIGH', 'PCF schema handler outcome', {
-        runbookId, status: dispatched.status, exitCode: dispatched.exitCode,
-        diagnostic: sanitizedPcfSchemaDiagnostic(dispatched.stdoutTail, corrId),
-      });
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await retainPcfFailureDiagnostic(executionStore, executionTenant, corrId, dispatched);
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed. Inspect correlated schema-preparation diagnostics before retrying.`);
       }
     } else if (runbookId === PCF_AUTHORITY_CUTOVER_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
