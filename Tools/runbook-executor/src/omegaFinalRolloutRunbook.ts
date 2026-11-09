@@ -8,6 +8,8 @@ export const MCP_GITHUB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-GITHUB-ROLLOUT-001';
 export const MCP_BOB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-BOB-ROLLOUT-001';
+export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -79,6 +81,23 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
         && payload['signingConfigured'] === true
         ? null
         : 'autonomy health must report success=true, status=READY, and signingConfigured=true';
+    },
+  },
+  [KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_NS_FASTAPI',
+    namespace: 'korenet',
+    deployment: 'korenet-infrastructure-fastapi',
+    container: 'korenet-infrastructure-fastapi',
+    imagePattern:
+      /^korenetsacr\.azurecr\.io\/korenet\/korenet-infrastructure-fastapi@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000/api/v1/health',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'OPERATIONAL'
+        ? null
+        : 'korenet-ns fastapi health must report status=OPERATIONAL';
     },
   },
   [MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID]: {
