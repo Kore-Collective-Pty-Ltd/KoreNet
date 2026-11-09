@@ -1,0 +1,17 @@
+# Strategic merge patch: wire Active ACK Retrieval -> Payment Confirmation Fabric.
+# Mirror of deploy/k8s/patches/korenet-api-ackretrieval-env.yaml for the
+# korenet-korenet-api deployment, which runs the same KoreNet.API image.
+# Apply: kubectl patch deployment korenet-korenet-api -n default --patch-file deploy/k8s/patches/korenet-korenet-api-ackretrieval-env.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-korenet-api
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-korenet-api
+          env:
+            - name: AckRetrieval__PcfEvidenceUrl
+              value: "http://payment-confirmation-fabric.default.svc.cluster.local:8080"
