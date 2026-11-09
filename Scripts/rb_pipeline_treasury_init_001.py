@@ -3,7 +3,7 @@
 
 Creates the master treasury vault and the Pipeline Project treasury vault (plus one
 sibling vault per additional currency, following the VAULT-KORE-TREASURY-<CCY>
-precedent, because public."VaultBalances" is keyed one row per vault).
+precedent, because fabric."VaultBalances" is keyed one row per vault).
 
 Balances are always zero. Limits are copied verbatim from the canonical registry --
 this runbook never originates a limit, so granting spend headroom stays a reviewable
@@ -54,25 +54,53 @@ FORBIDDEN_PARAMETERS = (
 VAULT_TYPE_SOVEREIGN = 3
 VAULT_TYPE_PERPETUAL = 5
 
-INSERT_VAULT_SQL = r"""
-INSERT INTO public."Vaults" (
-    "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
-    "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
-    "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
-    "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
-    "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags", "Custodian"
-) VALUES (
-    %s, %s, 0, %s, 0, FALSE, %s, '{}', %s, %s, %s, %s,
-    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s, %s
-) ON CONFLICT ("Id") DO NOTHING
-"""
+# SQL Server schema per Fabric.Data/Migrations/20261005092932_SqlServerBaseline.cs:
+# tables live in the "fabric" schema, string-array columns are nvarchar(max) JSON
+# arrays, and every NOT NULL column without a default is supplied explicitly using
+# the VaultRecord model defaults so a raw insert matches what EF would write.
+VAULT_COLUMNS = (
+    '"Id", "OwnerId", "Balance", "VaultType", "OrganizationType", '
+    '"IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners", '
+    '"WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel", '
+    '"CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency", '
+    '"VaultName", "PairedWallets", "IssuedCards", "IntegrationTags", "Custodian", '
+    '"EncryptedOwnerId", "CallableInsuranceBondId", "EnableInfinityFeatures", '
+    '"EnableDrawdownManagement", "EnableImmediateSettlement", '
+    '"SecondaryCustodians", "JointOwners", "OwnershipTier", "OwnershipEvidenceRef"'
+)
+
+INSERT_VAULT_SQL = (
+    'INSERT INTO fabric."Vaults" (' + VAULT_COLUMNS + ")\n"
+    "SELECT src.* FROM (VALUES (\n"
+    "    ?, ?, 0, ?, 0, 0, ?, '[]', ?, ?, ?, ?,\n"
+    "    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, '[]', '[]', ?, ?,\n"
+    "    '', '', 0, 0, 0, '[]', '[]', 0, ''\n"
+    ")) AS src (" + VAULT_COLUMNS + ")\n"
+    'WHERE NOT EXISTS (SELECT 1 FROM fabric."Vaults" v WHERE v."Id" = src."Id")'
+)
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO public."VaultBalances"
+INSERT INTO fabric."VaultBalances"
     ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (%s, %s, 0, 0, NOW())
-ON CONFLICT ("VaultId") DO NOTHING
+SELECT src.* FROM (VALUES (?, ?, 0, 0, SYSUTCDATETIME()))
+    AS src ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
+WHERE NOT EXISTS (
+    SELECT 1 FROM fabric."VaultBalances" b WHERE b."VaultId" = src."VaultId"
+)
 """
+
+# fabric.Vaults carries CHECK CK_Vault_Limits_Positive (WeeklyLimit, DailyLimit and
+# PerTxLimit > 0). The registry declares zero limits for an immovable treasury, so a
+# write would be rejected by the database; refuse up front with a precise reason.
+LIMITS_CONSTRAINT = "CK_Vault_Limits_Positive"
+
+
+def non_positive_limits(context: dict[str, Any]) -> dict[str, Any]:
+    return {
+        name: context[name]
+        for name in ("dailyLimit", "weeklyLimit", "perTxLimit")
+        if not context[name] or context[name] <= 0
+    }
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: Any) -> None:
@@ -277,23 +305,52 @@ def run() -> None:
     proposal = load_yaml(PROPOSAL_PATH, correlation_id)
     plan, context = build_plan(registry, proposal, parameters, correlation_id)
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
-    if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
+    blocked_limits = non_positive_limits(context)
+    if should_execute and blocked_limits:
+        fail(
+            correlation_id,
+            f"fabric.Vaults {LIMITS_CONSTRAINT} requires positive limits; the "
+            "registry declares non-positive limits for this treasury, so the insert "
+            "would be rejected. Owner decision required: set limits in "
+            "config/treasury/treasury-accounts-global.yaml or amend the constraint",
+            constraint=LIMITS_CONSTRAINT,
+            nonPositiveLimits=blocked_limits,
+            sourcedFrom=str(REGISTRY_PATH.relative_to(REPO_ROOT)),
+        )
+
     try:
-        import psycopg2
+        import pathlib as _sqle_plib
+        import sys as _sqle_sys
+
+        for _sqle_d in [
+            *_sqle_plib.Path(__file__).resolve().parents,
+            _sqle_plib.Path.cwd(),
+        ]:
+            if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+                break
+        from _sql_env import connect as _sql_connect
+        from _sql_env import sql_cmd as _sql_cmd
+        from _sql_env import sql_connection_string as _sql_connstr
+        from _sql_env import sql_errors as _sql_errors  # noqa: E402
+        from _sql_env import try_sql_connection_string as _sql_connstr_opt
     except ImportError as exc:
-        fail(correlation_id, "psycopg2 is required", error=str(exc))
+        fail(correlation_id, "pyodbc/_sql_env is required", error=str(exc))
+
+    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
+    if not connection_string:
+        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
 
     vault_ids = [entry["vaultId"] for entry in plan]
 
-    with psycopg2.connect(connection_string) as connection:
-        connection.set_session(
-            isolation_level="SERIALIZABLE", readonly=not should_execute
-        )
+    with _sql_connect(connection_string) as connection:
+        connection.set_session(readonly=not should_execute)
+        # _sql_env.set_session has no isolation argument; set it explicitly.
+        connection.set_isolation_level("SERIALIZABLE")
         with connection.cursor() as cursor:
+            # ANY($1) is expanded to a parameterised IN list by _sql_env.
             cursor.execute(
-                'SELECT "Id" FROM public."Vaults" WHERE "Id" = ANY(%s)', (vault_ids,)
+                'SELECT "Id" FROM fabric."Vaults" WHERE "Id" = ANY($1)', (vault_ids,)
             )
             existing = {row[0] for row in cursor.fetchall()}
             pending = [entry for entry in plan if entry["vaultId"] not in existing]
@@ -312,6 +369,15 @@ def run() -> None:
                         "perTxLimit": context["perTxLimit"],
                         "sourcedFrom": str(REGISTRY_PATH.relative_to(REPO_ROOT)),
                     },
+                    executable=not blocked_limits,
+                    executionBlocker=(
+                        {
+                            "constraint": LIMITS_CONSTRAINT,
+                            "nonPositiveLimits": blocked_limits,
+                        }
+                        if blocked_limits
+                        else None
+                    ),
                     plan=plan,
                     context=context,
                 )
@@ -352,7 +418,7 @@ def run() -> None:
                         audit,
                         entry["currency"],
                         entry["vaultName"],
-                        tags,
+                        json.dumps(tags, separators=(",", ":")),
                         context["custodian"],
                     ),
                 )
@@ -363,9 +429,9 @@ def run() -> None:
                 )
 
             cursor.execute(
-                """SELECT count(*) FROM public."Vaults" v
-                    LEFT JOIN public."VaultBalances" b ON b."VaultId" = v."Id"
-                    WHERE v."Id" = ANY(%s)
+                """SELECT count(*) FROM fabric."Vaults" v
+                    LEFT JOIN fabric."VaultBalances" b ON b."VaultId" = v."Id"
+                    WHERE v."Id" = ANY($1)
                       AND (v."Balance" <> 0
                            OR COALESCE(b."AvailableBalance", 0) <> 0
                            OR COALESCE(b."ReservedBalance", 0) <> 0)""",
@@ -374,16 +440,16 @@ def run() -> None:
             nonzero = cursor.fetchone()[0]
 
             cursor.execute(
-                """SELECT count(*) FROM public."Vaults" v
-                    WHERE v."Id" = ANY(%s)
-                      AND NOT EXISTS (SELECT 1 FROM public."VaultBalances" b
+                """SELECT count(*) FROM fabric."Vaults" v
+                    WHERE v."Id" = ANY($1)
+                      AND NOT EXISTS (SELECT 1 FROM fabric."VaultBalances" b
                                       WHERE b."VaultId" = v."Id")""",
                 (vault_ids,),
             )
             missing_balance_rows = cursor.fetchone()[0]
 
             cursor.execute(
-                'SELECT count(*) FROM public."Vaults" WHERE "Id" = ANY(%s)',
+                'SELECT count(*) FROM fabric."Vaults" WHERE "Id" = ANY($1)',
                 (vault_ids,),
             )
             registered = cursor.fetchone()[0]
