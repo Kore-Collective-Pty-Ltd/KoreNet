@@ -60,7 +60,7 @@ def test_redis_verifier_project_runs_in_executor_ci():
         )
     )
     job = workflow["jobs"]["redis-verifier-tests"]
-    assert job["runs-on"] == ["self-hosted", "linux", "x64"]
+    assert job["runs-on"] == "ubuntu-latest"
     assert not job.get("continue-on-error")
     assert "if" not in job
     setup = next(

@@ -653,4 +653,29 @@ Copy-RepoPath "config/runbooks/rb-abnamro-swift-initiate-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-deployment-patch.yaml"
 
+# The Dockerfile assembles its runtime payload by replaying
+# runtime-payload-manifest.txt over a virtual payload-context/ dir (70b99662e1).
+# Materialize it from the manifest's src column, mirroring
+# Scripts/deploy/stage_runbook_executor_context.py::stage_payload_context.
+$PayloadManifest = "Tools/runbook-executor/runtime-payload-manifest.txt"
+Copy-RepoPath $PayloadManifest
+$PayloadRoot = Join-Path $StageRoot "payload-context"
+foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot $PayloadManifest) -Encoding utf8) {
+    if (-not $line.Trim()) { continue }
+    $src = $line.Split('|', 2)[0].Trim()
+    if ([System.IO.Path]::IsPathRooted($src) -or ($src -split '[\\/]') -contains '..') {
+        throw "Unsafe payload manifest source: $src"
+    }
+    $source = Join-Path $RepoRoot $src
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+        throw "Payload manifest source is not a file: $src"
+    }
+    $dest = Join-Path $PayloadRoot $src
+    $destParent = Split-Path $dest -Parent
+    if (-not (Test-Path -LiteralPath $destParent)) {
+        New-Item -ItemType Directory -Path $destParent -Force | Out-Null
+    }
+    Copy-Item -LiteralPath $source -Destination $dest -Force
+}
+
 Write-Output $StageRoot

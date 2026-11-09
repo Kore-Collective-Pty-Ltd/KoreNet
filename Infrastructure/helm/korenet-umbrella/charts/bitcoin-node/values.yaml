@@ -1,9 +1,15 @@
 replicaCount: 1
+# Upstream Bitcoin Core image. The custom korebtc-node image digest
+# (sha256:2f660dd…) no longer exists in ACR, and the tag-only
+# korebtc-node:27.0-1.0.3-reproducible build exits immediately with no logs
+# (broken entrypoint). bitcoin/bitcoin:27.0 is the proven image already serving
+# bitcoin-core-0 in the bitcoin-core namespace, pinned to the multi-arch index
+# digest Docker Hub publishes for the 27.0 tag (tag kept for readability).
 image:
-  repository: korenetsacr.azurecr.io/korebtc-node
+  repository: bitcoin/bitcoin
   pullPolicy: IfNotPresent
-  tag: ""
-  digest: "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+  tag: "27.0"
+  digest: "sha256:bf3748000b46aa9515f856326abbe61ce9f4f7af2ebf9da38930974323634f30"
 imagePullSecrets:
   - name: korenetsacr-secret
 nameOverride: ''
@@ -13,24 +19,28 @@ serviceAccount:
   annotations: {}
   name: ''
 podAnnotations: {}
+# The upstream entrypoint must start as root: it runs usermod/chown on the
+# datadir, then drops to the bitcoin user via su-exec before exec'ing bitcoind.
+# Forcing runAsUser=1000 makes its usermod fail ("cannot lock /etc/passwd").
 podSecurityContext:
-  runAsUser: 1000
-  runAsGroup: 1000
   fsGroup: 1000
 securityContext:
-  capabilities:
-    drop:
-    - ALL
+  allowPrivilegeEscalation: true
   readOnlyRootFilesystem: false
-  runAsNonRoot: true
-  runAsUser: 1000
-  runAsGroup: 1000
   seccompProfile:
     type: RuntimeDefault
+
+# Renders $BITCOIN_DATA/bitcoin.conf from the -conf ConfigMap + secret-backed
+# RPC credentials before bitcoind starts (replaces the retired korebtc-node
+# image's docker-entrypoint.sh behaviour).
+renderConf:
+  enabled: true
 service:
   type: ClusterIP
   rpcPort: 8332
   p2pPort: 8333
+# Sized for the dedicated bitcoincore pool (Standard_D16s_v3: 16 CPU / 64Gi).
+# Pool carries node label workload=bitcoin (set 2026-10-18 via ARM nodepool labels).
 resources:
   limits:
     cpu: 16000m
@@ -38,8 +48,16 @@ resources:
   requests:
     cpu: 8000m
     memory: 32Gi
-nodeSelector: {}
-tolerations: []
+# Scheduled onto the dedicated bitcoin-core node pool (patched live 2026-09-26).
+nodeSelector:
+  workload: bitcoin
+tolerations:
+  - key: dedicated
+    operator: Equal
+    value: bitcoin-core
+    effect: NoSchedule
+updateStrategy:
+  type: OnDelete
 affinity: {}
 persistence:
   enabled: true
