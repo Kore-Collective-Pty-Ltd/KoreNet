@@ -1,17 +1,17 @@
 # KoreOps.PNR.StandaloneHost
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00391 |
+| Module ID | KORE-MOD-00794 |
 | Kind | module |
 | Category | operations-support |
 | Family | Kore Operations |
 | Path | `KoreOps.PNR.StandaloneHost` |
-| Files / size | 6 / 34355 B |
+| Files / size | 6 / 33951 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | common.fabric, koreops.pnr.module |
 | Academy families | observability-operations |
@@ -26,5 +26,5 @@ Implementation lives at `KoreOps.PNR.StandaloneHost`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00391` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00794` for the full
 evidence map backing every truth state above.

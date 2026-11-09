@@ -9,7 +9,7 @@ Phases:
   4. probe       - optional POST /api/v1/sovereign/stack/orchestrate-all
 
 Usage:
-  export FABRIC_DB_CONN='Host=...;Port=5432;Database=korenet_fabric;Username=...;Password=...'
+  export FABRIC_DB_CONN='Server=tcp:host,1433;Database=KoreNetProd;User ID=...;Password=...'
   python Scripts/run_migration_orchestration.py
   python Scripts/run_migration_orchestration.py --verify-only
     python Scripts/run_migration_orchestration.py --plan
@@ -83,22 +83,33 @@ def migration_plan() -> Dict[str, Any]:
     }
 
 
+def _exists(sql: str) -> str:
+    return f"SELECT CASE WHEN EXISTS ({sql}) THEN 1 ELSE 0 END"
+
+
+def _table_exists(schema: str, table: str) -> str:
+    return _exists(
+        "SELECT 1 FROM INFORMATION_SCHEMA.TABLES "
+        f"WHERE TABLE_SCHEMA = '{schema}' AND TABLE_NAME = '{table}'"
+    )
+
+
 VERIFY_CHECKS: List[Dict[str, str]] = [
     {
         "migration": "20260128022000_AddRailSyncSchema",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'railsync' AND table_name = 'canonical_payment')",
+        "sql": _table_exists("railsync", "canonical_payment"),
     },
     {
         "migration": "20260507000001_VaultReservationV2",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'VaultBalances')",
+        "sql": _table_exists("dbo", "VaultBalances"),
     },
     {
         "migration": "20260507000002_AddBlackscreenAttestations",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'BlackscreenAttestations')",
+        "sql": _table_exists("dbo", "BlackscreenAttestations"),
     },
     {
         "migration": "20260508000001_AddAllInMemoryToEFPersistence",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'SatoshiSettlementTransactions')",
+        "sql": _table_exists("dbo", "SatoshiSettlementTransactions"),
     },
     {
         "migration": "20260508000002_SeedVzUsdVault",
@@ -106,11 +117,11 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260521000001_AddGenesisAnchors",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_anchors')",
+        "sql": _table_exists("dbo", "genesis_anchors"),
     },
     {
         "migration": "20260521000001_AddGenesisAnchors",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_audit_logs')",
+        "sql": _table_exists("dbo", "genesis_audit_logs"),
     },
     {
         "migration": "20260521000001_SeedKrakenVaultDataPlane",
@@ -122,15 +133,15 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'fx_rates')",
+        "sql": _table_exists("dbo", "fx_rates"),
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'canonical_payment_rail_sync_state')",
+        "sql": _table_exists("dbo", "canonical_payment_rail_sync_state"),
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
-        "sql": "SELECT COUNT(*) >= 4 FROM linked_bank_accounts WHERE linked_by = 'bryan@korenet.cloud'",
+        "sql": "SELECT CASE WHEN COUNT(*) >= 4 THEN 1 ELSE 0 END FROM linked_bank_accounts WHERE linked_by = 'bryan@korenet.cloud'",
     },
 ]
 
@@ -150,40 +161,28 @@ def _load_dotenv() -> None:
                     os.environ.setdefault(k.strip(), v.strip().strip('"'))
 
 
-def _parse_conn(raw: str) -> dict:
-    d: dict = {}
-    for part in raw.split(";"):
-        part = part.strip()
-        if "=" in part:
-            k, v = part.split("=", 1)
-            d[k.strip().lower()] = v.strip()
-    return d
+def _fabric_conn_str() -> str:
+    # Explicit FABRIC_DB_CONN only: no fallback to other SQL credentials.
+    raw = os.environ.get("FABRIC_DB_CONN", "").strip()
+    if not raw:
+        raise RuntimeError("FABRIC_DB_CONN not set")
+    return raw
 
 
 def _connect():
-    import psycopg2
+    from _sql_env import connect
 
-    raw = os.environ.get("FABRIC_DB_CONN", "")
-    if not raw:
-        raise RuntimeError("FABRIC_DB_CONN not set")
-    p = _parse_conn(raw)
-    return psycopg2.connect(
-        host=p["host"],
-        port=int(p.get("port", "5432")),
-        dbname=p["database"],
-        user=p["username"],
-        password=p["password"],
-        sslmode="require",
-    )
+    return connect(_fabric_conn_str())
 
 
 def phase_preflight() -> Dict[str, Any]:
-    raw = os.environ.get("FABRIC_DB_CONN", "")
-    if not raw:
-        return {"ok": False, "error": "FABRIC_DB_CONN not set"}
+    try:
+        _fabric_conn_str()
+    except RuntimeError as exc:
+        return {"ok": False, "error": str(exc)}
     conn = _connect()
     cur = conn.cursor()
-    cur.execute("SELECT current_database(), current_user")
+    cur.execute("SELECT DB_NAME(), ORIGINAL_LOGIN()")
     db, user = cur.fetchone()
     cur.close()
     conn.close()
@@ -222,9 +221,9 @@ def phase_verify() -> Dict[str, Any]:
         conn.set_session(readonly=True, autocommit=False)
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT MigrationId FROM __EFMigrationsHistory "
-                "WHERE MigrationId IN (SELECT LTRIM(RTRIM([value])) "
-                "FROM STRING_SPLIT(?, ','))",
+                "SELECT [MigrationId] FROM [__EFMigrationsHistory] "
+                "WHERE [MigrationId] IN "
+                "(SELECT CAST(value AS nvarchar(250)) FROM STRING_SPLIT(?, ','))",
                 (",".join(migration_ids),),
             )
             applied = {row[0] for row in cur.fetchall()}

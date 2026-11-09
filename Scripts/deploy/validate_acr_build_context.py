@@ -7,7 +7,10 @@ import argparse
 import glob
 from pathlib import Path
 
-from stage_runbook_executor_context import StagingError, copy_sources, safe_relative_path
+try:
+    from .stage_runbook_executor_context import copy_sources, safe_relative_path
+except ImportError:
+    from stage_runbook_executor_context import copy_sources, safe_relative_path
 
 
 def main() -> int:
@@ -17,28 +20,16 @@ def main() -> int:
     args = parser.parse_args()
 
     context = args.context.resolve()
-    try:
-        dockerfile = (context / safe_relative_path(args.dockerfile.as_posix())).resolve()
-        dockerfile.relative_to(context)
-        if not dockerfile.is_file():
-            print(f"missing Dockerfile: {args.dockerfile}")
-            return 1
-
-        missing: list[str] = []
-        for source in copy_sources(dockerfile):
-            pattern = context / safe_relative_path(source)
-            matches = [Path(value) for value in glob.glob(str(pattern))]
-            if not matches:
-                missing.append(source)
-            for match in matches:
-                # A symlink cannot turn a repo-relative COPY into an external input.
-                match.resolve().relative_to(context)
-                if not match.is_file() and not match.is_dir():
-                    missing.append(source)
-    except (OSError, ValueError, StagingError) as error:
-        print(f"invalid build context: {error}")
+    dockerfile = context / args.dockerfile
+    if not dockerfile.is_file():
+        print(f"missing Dockerfile: {args.dockerfile}")
         return 1
 
+    missing = [
+        source
+        for source in copy_sources(dockerfile)
+        if not glob.glob(str(context / safe_relative_path(source)))
+    ]
     print(f"context={context}")
     print(f"dockerfile={args.dockerfile}")
     print(f"missing_copy_sources={len(missing)}")

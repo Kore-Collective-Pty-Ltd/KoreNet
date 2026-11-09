@@ -105,6 +105,12 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: encryption-key
+          - name: MESSAGING_ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: ENCRYPTION_KEY
+                optional: true
           - name: HMAC_KEY
             valueFrom:
               secretKeyRef:

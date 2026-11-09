@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "Scripts" / "rb_health_restart_001.py"
 EXECUTOR = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 RBAC = ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "rbac-health-restart.yaml"
 WORKFLOW = ROOT / ".github" / "workflows" / "runbook-executor-bootstrap-rollout.yml"
 
@@ -30,16 +31,29 @@ def resource(kind):
         }
     if kind == "pod":
         return {
-            "metadata": {"uid": "pod-old", "labels": {"controller-revision-hash": "stale"}},
+            "metadata": {
+                "uid": "pod-old",
+                "labels": {"controller-revision-hash": "stale"},
+            },
             "spec": {"containers": [{"image": runbook.LEGACY_IMAGE}]},
-            "status": {"containerStatuses": [{"state": {"waiting": {"reason": "CreateContainerConfigError"}}}]},
+            "status": {
+                "containerStatuses": [
+                    {"state": {"waiting": {"reason": "CreateContainerConfigError"}}}
+                ]
+            },
         }
-    return {"metadata": {"uid": "pvc-uid"}, "status": {"phase": "Bound"}, "spec": {"volumeName": "pv-name"}}
+    return {
+        "metadata": {"uid": "pvc-uid"},
+        "status": {"phase": "Bound"},
+        "spec": {"volumeName": "pv-name"},
+    }
 
 
 def test_preflight_is_fixed_scope_and_preserves_pvc(monkeypatch):
     monkeypatch.setattr(runbook, "get_resource", lambda kind, _name: resource(kind))
-    evidence = runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "stale pod"})
+    evidence = runbook.preflight(
+        {"serviceId": runbook.SERVICE_ID, "reason": "stale pod"}
+    )
     assert evidence["resourceVersion"] == "123"
     assert evidence["pvcUid"] == "pvc-uid"
     assert evidence["volumeName"] == "pv-name"
@@ -57,14 +71,18 @@ def test_preflight_rejects_other_services(monkeypatch):
 
 def test_preflight_accepts_known_legacy_image_crashloop(monkeypatch):
     crashing_pod = resource("pod")
-    crashing_pod["status"]["containerStatuses"][0]["state"]["waiting"]["reason"] = "CrashLoopBackOff"
+    crashing_pod["status"]["containerStatuses"][0]["state"]["waiting"][
+        "reason"
+    ] = "CrashLoopBackOff"
     monkeypatch.setattr(
         runbook,
         "get_resource",
         lambda kind, _name: crashing_pod if kind == "pod" else resource(kind),
     )
 
-    evidence = runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "legacy image crash"})
+    evidence = runbook.preflight(
+        {"serviceId": runbook.SERVICE_ID, "reason": "legacy image crash"}
+    )
 
     assert evidence["waitingReason"] == "CrashLoopBackOff"
     assert evidence["podImage"] == runbook.LEGACY_IMAGE
@@ -72,18 +90,28 @@ def test_preflight_accepts_known_legacy_image_crashloop(monkeypatch):
 
 def test_preflight_accepts_post_release_stale_revision(monkeypatch):
     statefulset = resource("statefulset")
-    statefulset["spec"]["template"]["spec"]["containers"][0]["image"] = runbook.DESIRED_IMAGE
+    statefulset["spec"]["template"]["spec"]["containers"][0][
+        "image"
+    ] = runbook.DESIRED_IMAGE
     statefulset["status"]["updateRevision"] = "desired-revision"
     pod = resource("pod")
     pod["spec"]["containers"][0]["image"] = runbook.DESIRED_IMAGE
-    pod["status"]["containerStatuses"][0]["state"]["waiting"]["reason"] = "CrashLoopBackOff"
+    pod["status"]["containerStatuses"][0]["state"]["waiting"][
+        "reason"
+    ] = "CrashLoopBackOff"
     monkeypatch.setattr(
         runbook,
         "get_resource",
-        lambda kind, _name: statefulset if kind == "statefulset" else pod if kind == "pod" else resource(kind),
+        lambda kind, _name: (
+            statefulset
+            if kind == "statefulset"
+            else pod if kind == "pod" else resource(kind)
+        ),
     )
 
-    evidence = runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "stale released revision"})
+    evidence = runbook.preflight(
+        {"serviceId": runbook.SERVICE_ID, "reason": "stale released revision"}
+    )
 
     assert evidence["podRevision"] == "stale"
     assert evidence["updateRevision"] == "desired-revision"
@@ -93,7 +121,9 @@ def test_preflight_accepts_post_release_stale_revision(monkeypatch):
 def test_preflight_rejects_unrelated_crashloop(monkeypatch):
     crashing_pod = resource("pod")
     crashing_pod["spec"]["containers"][0]["image"] = "example.invalid/unrelated:latest"
-    crashing_pod["status"]["containerStatuses"][0]["state"]["waiting"]["reason"] = "CrashLoopBackOff"
+    crashing_pod["status"]["containerStatuses"][0]["state"]["waiting"][
+        "reason"
+    ] = "CrashLoopBackOff"
     monkeypatch.setattr(
         runbook,
         "get_resource",
@@ -101,7 +131,9 @@ def test_preflight_rejects_unrelated_crashloop(monkeypatch):
     )
 
     try:
-        runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "unrelated crash"})
+        runbook.preflight(
+            {"serviceId": runbook.SERVICE_ID, "reason": "unrelated crash"}
+        )
     except runbook.RunbookError as error:
         assert "recognized Bitcoin recovery state" in str(error)
     else:
@@ -125,7 +157,9 @@ def test_delete_is_bound_to_preflighted_pod_uid(monkeypatch, tmp_path):
             return False
 
     monkeypatch.setattr(runbook, "SERVICE_ACCOUNT_ROOT", root)
-    monkeypatch.setattr(runbook.ssl, "create_default_context", lambda **_kwargs: object())
+    monkeypatch.setattr(
+        runbook.ssl, "create_default_context", lambda **_kwargs: object()
+    )
 
     def open_request(request, **_kwargs):
         captured["request"] = request
@@ -181,12 +215,20 @@ def test_patch_is_bound_to_resource_version_image_and_strategy(monkeypatch, tmp_
 def test_executor_and_rbac_are_bounded_and_packaged():
     executor = EXECUTOR.read_text(encoding="utf-8")
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    payload = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
     workflow = WORKFLOW.read_text(encoding="utf-8")
     role, binding = list(yaml.safe_load_all(RBAC.read_text(encoding="utf-8")))
     assert runbook.RUNBOOK_ID in executor
     assert "rb_health_restart_001.py" in executor
-    assert "rb_health_restart_001.py" in dockerfile
-    assert "RB-HEALTH-RESTART-001.yaml" in dockerfile
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    assert (
+        "Scripts/rb_health_restart_001.py|Scripts/rb_health_restart_001.py" in payload
+    )
+    assert (
+        "config/runbooks/RB-HEALTH-RESTART-001.yaml|"
+        "config/runbooks/RB-HEALTH-RESTART-001.yaml"
+    ) in payload
     assert "rbac-health-restart.yaml" in workflow
     assert role["kind"] == "Role"
     assert role["metadata"]["namespace"] == "korenet"

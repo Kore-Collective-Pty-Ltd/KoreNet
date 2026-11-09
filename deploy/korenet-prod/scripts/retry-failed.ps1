@@ -13,7 +13,6 @@ $RELEASE_NAME    = "korenet-umbrella"
 
 $CLUSTERS = @(
     "akskoreneet"
-    "akskoreneet-eastus"
     "akskoreneet-canadacentral"
     "akskoreneet-israelcentral"
     "akskoreneet-southcentralus"
