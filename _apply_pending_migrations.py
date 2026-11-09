@@ -104,6 +104,8 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # back. Nothing may sit outside both lists: assert_migration_coverage() fails when a
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
+    "20260115_AddTeamsIntegrationSchema.mssql": "Teams R1 release schema prerequisite; verify through the governed Teams release runbook, outside the generic runner",
+    "20260914_TeamsApprovalDurability.mssql": "Teams R1 release migration; requires the checksum-pinned artifact, backup evidence and approval through the governed Teams release runbook",
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
     "20260906000001_ExtendGenesisAnchorColumns": "ALTERs existing Genesis anchor/audit tables and defaults; requires compatibility and provenance review",
     "20260910000100_KoreIdDurableEntanglements": "adds entanglement mutation guards; requires writer and lifecycle review",
