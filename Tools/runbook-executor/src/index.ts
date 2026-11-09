@@ -544,6 +544,7 @@ const CAPACITY_BOOTSTRAP_RUNBOOK_IDS = new Set([
   INFRASTRUCTURE_EVENTS_CAPACITY_REPAIR_RUNBOOK_ID,
 ]);
 const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
+const PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID = 'RB-PCF-STATE-SCHEMA-PREPARE-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
@@ -8719,8 +8720,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
   },
   {
-    runbookId: PCF_AUTHORITY_CUTOVER_RUNBOOK_ID,
-    title: 'PCF In-Process Authority Cutover',
+    runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
+    title: 'PCF Operational State Schema Preparation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_STATE_SCHEMA_PREPARE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['schemaSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
+  },
+  {
+    runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
+    title: 'KoreOracle Entra and MCP Repair',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_AUTHORITY_CUTOVER', true),
     eligibleOnlyAfterArming: true,
@@ -8759,10 +8780,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Exact-hash additive CRM migrations 002 and 004, with OAuth migration 005 only when includeOauthEphemera=true and migration005Sha256 matches. Uses Entra-token auth; preserves legacy crm_pnr_go_live_state and any OAuth records during rollback.',
   },
   {
-    runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID,
-    title: 'CRM PostgreSQL -> Azure SQL Cutover Delta Re-sync',
+    runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
+    title: 'Azure SQL LedgerGraph Read-Only View Deployment',
     registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_CUTOVER_RESYNC', false),
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_MSSQL', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
@@ -8773,10 +8794,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     directExecutionSupported: true,
     risk: 'HIGH',
-    specPath: 'config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml',
+    specPath: 'config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. One-way CRM PostgreSQL (read-only session) -> KoreNetProd crm delta re-sync under a CRM write freeze using the reviewed crm_parity comparison; inserts missing rows and updates changed rows in one serializable transaction, refuses on SQL-only rows, duplicate keys, populated unmapped columns, maxRows or a plan SHA-256 that differs from the reviewed dry run, never deletes, excludes legacy crm_pnr_go_live_state (D4) and rolls back everything unless post-verification parity is clean.',
+    note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
   },
   {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
@@ -11173,14 +11194,14 @@ function createMcpServer(): McpServer {
               scriptPath: 'Scripts/rb_korebank_payroll_images_build_001.py',
               confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KOREBANK-PAYROLL-IMAGES-BUILD-001',
               requiredParams: ['sourceSha', 'executionIntentObject'],
-              optionalParams: ['execute', 'timeoutSeconds'],
+              optionalParams: ['execute', 'timeoutSeconds', 'imageScope'],
               movesMoney: false,
               setsCustomerVisible: false,
               idempotent: true,
               pnrPreflightRequired: true,
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
-              note: 'DRY-RUN by default. Builds exactly seven reviewed release repositories and verifies their immutable digest receipt. No deployment API is available.',
+              note: 'DRY-RUN by default. Defaults to seven reviewed payroll release repositories; explicit intent-bound imageScope=banking builds only korebank-portal. Verifies the exact scope and immutable digest receipt. No deployment API is available.',
             },
             {
               runbookId: KOREORACLE_IMAGE_BUILD_RUNBOOK_ID,
@@ -11698,6 +11719,23 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned, dual-manifest-bound, health-gated, mirror-contract-verified, and rollback-capable.',
+            },
+            {
+              runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
+              title: 'PCF Operational State Schema Preparation',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_pcf_state_schema_prepare_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PCF-STATE-SCHEMA-PREPARE-001',
+              requiredParams: ['schemaSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'Schema-only preparation with fixed target, exact artifact hash and transactional shape verification. Does not provision a writer, import data, select a tenant, flip authority or deploy PCF.',
             },
             {
               runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
@@ -16196,6 +16234,21 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review future-only Teams dispatcher rollout and rollback diagnostics.`);
       }
+    } else if (runbookId === PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_pcf_state_schema_prepare_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      log(corrId, dispatched.status === 'COMPLETED' ? 'LOW' : 'HIGH', 'PCF schema handler outcome', {
+        runbookId, status: dispatched.status, exitCode: dispatched.exitCode,
+        diagnostic: sanitizedPcfSchemaDiagnostic(dispatched.stdoutTail, corrId),
+      });
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await retainPcfFailureDiagnostic(executionStore, executionTenant, corrId, dispatched);
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed. Inspect correlated schema-preparation diagnostics before retrying.`);
+      }
     } else if (runbookId === KOREORACLE_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_koreoracle_repair_001.py'), corrId,
@@ -16217,9 +16270,9 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Microsoft Fabric identity, workspace authorization, rollout, and rollback diagnostics.`);
       }
-    } else if (runbookId === LEDGERGRAPH_POSTGRES_RUNBOOK_ID) {
+    } else if (runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_ledgergraph_postgres_001.py'), corrId,
+        path.join('Scripts', 'rb_ledgergraph_mssql_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };

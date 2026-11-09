@@ -692,37 +692,46 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 // FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
+// Certification P0: this API context must use Azure SQL; no legacy PostgreSQL fallback.
 var koreNetDbCs = GetFirstReal(
     builder.Configuration.GetConnectionString("KoreNetDb"),
     builder.Configuration.GetConnectionString("FabricDb"),
-    builder.Configuration["PostgreSQL:ConnectionString"],
+    builder.Configuration["SqlServer:ConnectionString"],
+    Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
-    Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
-    Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
     Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] No PostgreSQL connection string found. " +
-        "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
-        "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
-        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
-        "Set one of these to a valid Npgsql connection string: " +
-        "Host=<server>.postgres.database.azure.com;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
+        "[DB-CONNECTION] Missing Azure SQL connection string. Configure " +
+        "ConnectionStrings:KoreNetDb or ConnectionStrings:FabricDb through the governed " +
+        "SQL/Entra credential path; no PostgreSQL fallback is permitted.");
 }
-
-var managedDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(koreNetDbCs);
-if (managedDbCs is null)
+// Reject malformed or insecure SQL connections before service startup. Do not
+// silently disable TLS verification for Azure SQL.
+var koreNetSql = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(koreNetDbCs);
+if (koreNetSql.TrustServerCertificate ||
+    koreNetSql.Encrypt == Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Optional)
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] PostgreSQL must use Azure Database for PostgreSQL (managed). " +
-        "In-cluster Postgres hosts (postgresql-service, postgresql.korenet, .svc.cluster.local:5432) are forbidden.");
+        "[DB-CONNECTION] SQL Server TLS encryption and certificate validation are mandatory.");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseNpgsql(managedDbCs));
+    options.UseSqlServer(koreNetSql.ConnectionString));
+
+// Connection source for direct-ADO call sites (internal fabric execute path,
+// core-ledger and insurance-evidence reads). Azure SQL is authoritative.
+builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
+    new KoreNet.API.Data.KoreDbConnectionSource(koreNetSql.ConnectionString, builder.Configuration));
+
+builder.Services.AddSingleton<System.Data.Common.DbDataSource>(
+    KoreNet.Common.Persistence.KoreDb.CreateDataSource(koreNetSql.ConnectionString, KoreDb.Provider(builder.Configuration)));
+
+// Registered ahead of AddCommonFabric's TryAdd<IAuditPersistence> so the SQL
+// implementation is the one bound on the Azure SQL estate.
+builder.Services.AddSingleton<global::Common.Fabric.Audit.IAuditPersistence, KoreNet.API.Data.SqlServerAuditPersistence>();
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
@@ -1059,10 +1068,11 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSaAuditSink>(services =>
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptSaRegistration.AddKrptSaTriggers(builder.Services);
 
-var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
-    builder.Configuration.GetConnectionString("FabricDb"));
+var dbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetSql.ConnectionString);
 if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddNpgSql(dbCs);
+{
+    hc.AddSqlServer(dbCs);
+}
 
 var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
     ?? builder.Configuration["Redis:ConnectionString"]
@@ -1114,8 +1124,12 @@ builder.Services.Configure<GovernanceOptions>(
 // Version 7.7.7 — Full production wiring
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Core governance engine (CompositeGovernanceEngine + PostgreSQL audit persistence)
+// Core governance engine (CompositeGovernanceEngine + audit persistence)
 builder.Services.AddGovernanceCore(koreNetDbCs);
+// Last registration wins — the SQL audit persistence is bound on the Azure SQL estate.
+builder.Services.AddSingleton<KoreNet.Governance.Contracts.IGovernanceAuditPersistence>(sp =>
+    new KoreNet.API.Data.SqlServerGovernanceAuditPersistence(koreNetDbCs,
+        sp.GetRequiredService<ILogger<KoreNet.API.Data.SqlServerGovernanceAuditPersistence>>()));
 
 // 12 mandatory banking layers (Liquidity, CapitalAdequacy, CounterpartyExposure,
 // CorridorEligibility, ComplianceSanctions, CreditLines, SettlementRisk,
@@ -1143,16 +1157,13 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
-// PRODUCTION ENFORCEMENT: IAnomalyRepository requires PostgreSQL — no in-memory fallback.
-var sentinelDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
-        builder.Configuration.GetConnectionString("FabricDb")
-        ?? builder.Configuration.GetConnectionString("SentinelDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"))
+// PRODUCTION ENFORCEMENT: IAnomalyRepository requires a managed DB — no in-memory fallback.
+var sentinelDbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetSql.ConnectionString)
     ?? throw new InvalidOperationException(
-        "[PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreSQL (managed). No in-cluster Postgres or in-memory fallback.");
+        "[PRODUCTION ENFORCEMENT] FabricDb must use a managed database endpoint. No in-cluster DB or in-memory fallback.");
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
-    new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
-        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
+    new KoreNet.API.Data.SqlServerAnomalyRepository(sentinelDbCs,
+        sp.GetRequiredService<ILogger<KoreNet.API.Data.SqlServerAnomalyRepository>>()));
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
@@ -1181,45 +1192,45 @@ builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
 builder.Services.AddSingleton<KoreNet.PreGenesisReadiness.Core.Interfaces.IGovernanceStatusProvider, KoreNet.API.Services.GovernanceStatusProvider>();
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 8 GOVERNANCE DATA PROVIDERS — PostgreSQL-backed, querying real ledger,
+// 8 GOVERNANCE DATA PROVIDERS — Azure SQL-backed, querying real ledger,
 // vault, treasury, corridor, compliance, exposure, and settlement tables.
 // These feed the 12 banking layers with live production data. No mocks.
 // ═══════════════════════════════════════════════════════════════════════════
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ILiquidityProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresLiquidityProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLiquidityProvider>>()));
+    new KoreNet.Governance.Providers.SqlLiquidityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlLiquidityProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.IReserveProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresReserveProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresReserveProvider>>()));
+    new KoreNet.Governance.Providers.SqlReserveProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlReserveProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ITreasuryRulesProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresTreasuryRulesProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresTreasuryRulesProvider>>()));
+    new KoreNet.Governance.Providers.SqlTreasuryRulesProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlTreasuryRulesProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ICorridorPolicyProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresCorridorPolicyProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresCorridorPolicyProvider>>()));
+    new KoreNet.Governance.Providers.SqlCorridorPolicyProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlCorridorPolicyProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ISanctionsComplianceProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider>>()));
+    new KoreNet.Governance.Providers.SqlSanctionsComplianceProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlSanctionsComplianceProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.IExposureProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresExposureProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresExposureProvider>>()));
+    new KoreNet.Governance.Providers.SqlExposureProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlExposureProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ILedgerIntegrityProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider>>()));
+    new KoreNet.Governance.Providers.SqlLedgerIntegrityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlLedgerIntegrityProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ISettlementRiskProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresSettlementRiskProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSettlementRiskProvider>>()));
+    new KoreNet.Governance.Providers.SqlSettlementRiskProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlSettlementRiskProvider>>()));
 
 // ═══════════════════════════════════════════════════════════════════════════
-// TOPOLOGY DISCOVERY — PostgreSQL-backed discovery of complete financial
+// TOPOLOGY DISCOVERY — Azure SQL-backed discovery of complete financial
 // topology: vaults, accounts, corridors, ledgers, wallets, connectors,
 // treasury nodes, liquidity pools. Deploys to every bank globally via BIC.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1268,7 +1279,7 @@ builder.Services.AddGenesisFinalizationInfrastructure(builder.Configuration);
 // AccountNumberRegistration, TreasuryTopology, VaultTopology, VaultHydration,
 // CorridorReadiness, CorrespondentLinkage, ToggleDependency, LedgerIntegrity,
 // LedgerMergePrecondition, ReconciliationReadiness, PaymentRemediation,
-// ApiReadiness, BackgroundWorkerReadiness, PostgreSqlReadiness,
+// ApiReadiness, BackgroundWorkerReadiness, AzureSqlReadiness,
 // AzureInfrastructure, KeyVaultSecretReadiness, TelemetryObservability,
 // SecurityAccessControl, GoLiveControl).
 // ReadinessScoringEngine, RemediationEngine, ReadinessOrchestrator,
@@ -1312,13 +1323,13 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifi
 // customer portal, legal ownership, settlement artifacts,
 // settlement sentinel, posting sentinel, booking classification,
 // reconciliation engine, parallel finality processor (parallel 30).
-// Azure PostgreSQL + Redis + Service Bus backed.
+// Azure SQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddPaymentFinalityModule(builder.Configuration);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,
-// dashboard, KRPT trigger, timer service. PostgreSQL + Azure Blob backed.
+// dashboard, KRPT trigger, timer service. Azure SQL + Azure Blob backed.
 // State machine for case lifecycle. Fail-fast config validation.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddSentinelEscalation(builder.Configuration);
@@ -2584,7 +2595,7 @@ builder.Services.AddHostedService<KoreNet.API.Services.ServiceBusTransactionEven
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // BIC Directory Population — IHostedService that on startup:
-// 1. Loads all ~45,000 banks from BicDirectoryRegistry into PostgreSQL
+// 1. Loads all ~45,000 banks from BicDirectoryRegistry into Azure SQL
 // 2. Deploys topology (accounts, nostros, vostros, vaults, corridors, toggles) to every bank
 // 3. Hydrates all banks, activates Afri Commodity Nexus + Satoshi at global end-state
 // 4. Executes full lifecycle: pre-genesis → genesis → post-genesis → remediation → sweep
@@ -2613,7 +2624,7 @@ builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncServic
 //    - Master entity credentials (Treasury, SEC, CIB, ISIN, Euroclear, Clearstream, Clearing, Sovereignty)
 //    - Infrastructure credentials (SWIFT BIC codes, AP Numbers)
 //    - Card credentials (Card network BINs, Processor licenses)
-// 2. Persists credentials to PostgreSQL (CredentialRegistry, SwiftBicConfiguration, CardNetworkBin)
+// 2. Persists credentials to Azure SQL (CredentialRegistry, SwiftBicConfiguration, CardNetworkBin)
 // 3. Populates in-memory caches for fast runtime lookups
 // 4. Configures entity-to-credential mappings (KORENATION, KORE_COLLECTIVE, KORECHAIN, KOREONE)
 // 5. Provides public API for credential retrieval, BIC lookups, BIN lookups
@@ -3264,6 +3275,9 @@ app.Use(async (context, next) =>
 
 app.UseHttpsRedirection();
 
+// Audit correlation, latency and browser safety must run on every API request.
+app.UseMiddleware<KoreNet.API.Middleware.CorrelationIdMiddleware>();
+app.UseMiddleware<KoreNet.API.Middleware.RequestTimingMiddleware>();
 app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 
 // Zero-trust gate for static HTML files.

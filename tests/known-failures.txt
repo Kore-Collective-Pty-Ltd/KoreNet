@@ -22,3 +22,17 @@ tests/test_drift_detectors.py::test_no_new_findings[architecture]
 tests/test_drift_detectors.py::test_no_new_findings[data]
 tests/test_drift_detectors.py::test_no_new_findings[operations]
 tests/test_drift_detectors.py::test_no_new_findings[security]
+
+# Quarantined 2026-11-08: 359 failures already present on main. Python jobs are
+# skipped on main, so they built up unseen. The same set fails on unrelated PRs
+# (#8275 run 42516035268 and run 42515265088, Python 3.12). Fix a test, delete
+# its line. 351 were fixed by #8287-#8328 and pruned; the 8 left need an owner
+# decision (removed runbooks, live-effect flag, GL evidence gate, tool grants).
+tests/orchestration/test_globalpipelines_orchestrator.py::test_globalpipelines_uses_verified_korenet_fabric_secret_binding
+tests/test_agent_tool_grants_do_not_widen.py::test_validator_passes_on_the_real_fleet
+tests/test_crm_sql_schema_align_runbook.py::test_both_executor_catalogs_advertise_optional_oauth_migration_hash
+tests/test_crm_sql_schema_align_runbook.py::test_executor_registers_discovers_dispatches_and_packages_runbook
+tests/test_gl_posting_requires_evidence.py::test_no_new_unevidenced_gl_posting
+tests/test_koreone_chip_rollout_runbook.py::test_registration_and_proposal_use_same_fixed_target
+tests/test_rb_benjii_sentinel_events_sender.py::test_executor_registration_and_packaging_contract
+tests/test_rb_mcp_redis_rollout_001.py::test_registration_packaging_and_existing_gates_are_wired

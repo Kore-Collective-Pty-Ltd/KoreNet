@@ -25,6 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import embeddings
 
 import db
+from runtime import durable_required, report_failure
 
 VALID_SCOPES = ("session", "agent", "org")
 
@@ -37,6 +38,19 @@ def _dt(expires_epoch: Optional[float]):
     if expires_epoch is None:
         return None
     return datetime.fromtimestamp(expires_epoch, tz=timezone.utc)
+
+
+class _Unavailable:
+    """Fail-closed backend for required durable scopes lacking SQL authority."""
+
+    def put(self, *args, **kwargs):
+        raise RuntimeError("durable memory backend is unavailable")
+
+    def get(self, *args, **kwargs):
+        raise RuntimeError("Durable memory backend is unavailable")
+
+    def scan(self, *args, **kwargs):
+        raise RuntimeError("Durable memory backend is unavailable")
 
 
 class _InMemoryBackend:
@@ -378,6 +392,8 @@ class MemoryFabric:
         self._pg = None
         self._mcp = None
         self._degraded: List[str] = []
+        self._unavailable = _Unavailable()
+        self._require_durable = durable_required()
 
         import logging as _logging
         import os as _os
@@ -389,18 +405,15 @@ class MemoryFabric:
         if self._mode == "sqlserver":
             if _os.getenv("REDIS_URL", "").strip():
                 raise ValueError("SQL-only memory mode cannot also configure REDIS_URL")
-            if not db.is_configured():
-                raise ValueError(
-                    "SQL-only memory mode requires its approved connection reference"
-                )
-            db.get_pool()
-            self._pg = _SqlBackend()
             self._require_durable = True
+            if db.is_configured():
+                try:
+                    if db.get_pool() is not None:
+                        self._pg = _SqlBackend()
+                except Exception as error:
+                    self._degraded.append("sqlserver")
+                    report_failure("korenet_prime.memory.sql_unavailable", error)
             return
-
-        self._require_durable = _os.getenv(
-            "KORENET_MEMORY_REQUIRE_DURABLE", ""
-        ).strip().lower() in ("1", "true", "yes")
         mcp_url = _os.getenv("MEMORY_MCP_URL", "").strip()
         if mcp_url:
             self._mcp = _MemoryMcpBackend(
@@ -423,7 +436,7 @@ class MemoryFabric:
                         {
                             "korenet_event": {
                                 "eventType": "korenet_prime.memory.redis_degraded",
-                                "reason": str(exc)[:200],
+                                "reasonType": type(exc).__name__,
                                 "topic": "korenet-infrastructure-errors",
                                 "severity": "MEDIUM",
                             },
@@ -443,7 +456,7 @@ class MemoryFabric:
                         {
                             "korenet_event": {
                                 "eventType": "korenet_prime.memory.sqlserver_degraded",
-                                "reason": str(exc)[:200],
+                                "reasonType": type(exc).__name__,
                                 "topic": "korenet-infrastructure-errors",
                                 "severity": "MEDIUM",
                             },
@@ -455,7 +468,9 @@ class MemoryFabric:
     # -- backend selection ---------------------------------------------------
     def _backend(self, scope: str):
         if self._mode == "sqlserver":
-            return self._pg
+            if scope == "session":
+                return self._inmem
+            return self._pg if self._pg is not None else self._unavailable
         if scope == "session" and self._redis is not None:
             return self._redis
         # The canonical audited durable path (Knowledge Memory Fabric MCP)
@@ -464,6 +479,8 @@ class MemoryFabric:
             return self._mcp
         if scope in ("agent", "org") and self._pg is not None:
             return self._pg
+        if scope in ("agent", "org") and self._require_durable:
+            return self._unavailable
         return self._inmem
 
     def backends(self) -> Dict[str, str]:
@@ -472,6 +489,22 @@ class MemoryFabric:
             return type(b).__name__.lstrip("_")
 
         return {s: name(s) for s in VALID_SCOPES}
+
+    def restore_required_sql(self) -> bool:
+        """Recover authoritative SQL explicitly, without copying volatile records."""
+        if not self._require_durable or self._pg is not None:
+            return False
+        if not db.is_configured():
+            return False
+        try:
+            if db.get_pool() is None:
+                return False
+        except Exception as error:
+            report_failure("korenet_prime.memory.sql_unavailable", error)
+            return False
+        self._pg = _SqlBackend()
+        self._degraded = [name for name in self._degraded if name != "sqlserver"]
+        return True
 
     def degraded(self) -> List[str]:
         """Backends that were configured but fell back to in-memory (fail-open)."""

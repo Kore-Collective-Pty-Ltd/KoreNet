@@ -23,6 +23,8 @@ from requests.adapters import HTTPAdapter
 from requests.exceptions import RequestException
 from urllib3.util.retry import Retry
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
@@ -282,8 +284,15 @@ def sql_connect():
     )
 
 
-def sql_execute(sql, params=None, fetch=False):
-    """Execute one statement against Azure SQL. Returns rows when fetch=True."""
+def sql_execute(sql, params=None, fetch=False, cursor=None):
+    """Execute one statement against Azure SQL. Returns rows when fetch=True.
+
+    With ``cursor`` the statement joins the caller's transaction (the caller
+    commits); otherwise it runs and commits on its own connection.
+    """
+    if cursor is not None:
+        cursor.execute(sql, params or ())
+        return cursor.fetchall() if fetch else None
     conn = sql_connect()
     try:
         cursor = conn.cursor()
@@ -302,21 +311,32 @@ def sql_scalar(sql, params=None):
 
 def _sql_merge_metadata(settlement_id, patch, settlement_status):
     """Merge a stage patch into settlement_transactions.metadata."""
-    existing = sql_scalar(
-        "SELECT metadata FROM fabric.settlement_transactions WHERE id=?",
-        (settlement_id,),
-    )
-    data = {}
-    if existing:
-        try:
-            data = json.loads(existing)
-        except Exception:
-            data = {"priorMetadataRaw": existing}
-    data.update(patch)
-    sql_execute(
-        "UPDATE fabric.settlement_transactions SET metadata = ?, settlement_status = ? WHERE id = ?",
-        (_sql_json(data), settlement_status, settlement_id),
-    )
+    conn = sql_connect()
+    try:
+        cur = conn.cursor()
+        require_autonomy(cur, "m1_settlement_metadata_merge", dialect="mssql")
+        rows = sql_execute(
+            "SELECT metadata FROM fabric.settlement_transactions WHERE id=?",
+            (settlement_id,),
+            fetch=True,
+            cursor=cur,
+        )
+        existing = rows[0][0] if rows else None
+        data = {}
+        if existing:
+            try:
+                data = json.loads(existing)
+            except Exception:
+                data = {"priorMetadataRaw": existing}
+        data.update(patch)
+        sql_execute(
+            "UPDATE fabric.settlement_transactions SET metadata = ?, settlement_status = ? WHERE id = ?",
+            (_sql_json(data), settlement_status, settlement_id),
+            cursor=cur,
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def _sql_json(value):
@@ -375,66 +395,77 @@ def persist_settlement_lock_sql(api_result, api_ok):
     settlement_status = "LOCKED" if api_ok else "LOCK_RECORDED_API_FAILED"
     last_error = None if api_ok else _sql_json(api_result)[:2000]
 
-    sql_execute(
-        """
-        IF EXISTS (SELECT 1 FROM fabric.settlement_transactions WHERE id = ?)
-            UPDATE fabric.settlement_transactions
-               SET status = ?, settlement_status = ?, metadata = ?, last_error = ?
-             WHERE id = ?
-        ELSE
-            INSERT INTO fabric.settlement_transactions
-                (id, payment_id, status, gl_posted, amount, currency, vault_id,
-                 settlement_reference, metadata, created_at, settlement_status,
-                 last_error, retry_count)
-            VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?, ?, 0)
-        """,
-        (
-            # IF EXISTS id
-            SQL_SETTLEMENT_ID,
-            # UPDATE branch: status, settlement_status, metadata, last_error, id
-            "SETTLEMENT_LOCK",
-            settlement_status,
-            metadata,
-            last_error,
-            SQL_SETTLEMENT_ID,
-            # INSERT branch: id, payment_id, status, amount, currency, vault_id,
-            #                settlement_reference, metadata, settlement_status,
-            #                last_error (retry_count is literal 0)
-            SQL_SETTLEMENT_ID,
-            TRANSACTION_ID,
-            "SETTLEMENT_LOCK",
-            AMOUNT,
-            CURRENCY,
-            MAHKOTA_VAULT_ID,
-            SQL_LOCK_ID,
-            metadata,
-            settlement_status,
-            last_error,
-        ),
-    )
+    # Settlement row and ledger entry commit together, on the same
+    # transaction that holds the autonomy latch.
+    conn = sql_connect()
+    try:
+        cur = conn.cursor()
+        require_autonomy(cur, "m1_settlement_lock_persist", dialect="mssql")
+        sql_execute(
+            """
+            IF EXISTS (SELECT 1 FROM fabric.settlement_transactions WHERE id = ?)
+                UPDATE fabric.settlement_transactions
+                   SET status = ?, settlement_status = ?, metadata = ?, last_error = ?
+                 WHERE id = ?
+            ELSE
+                INSERT INTO fabric.settlement_transactions
+                    (id, payment_id, status, gl_posted, amount, currency, vault_id,
+                     settlement_reference, metadata, created_at, settlement_status,
+                     last_error, retry_count)
+                VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?, ?, 0)
+            """,
+            (
+                # IF EXISTS id
+                SQL_SETTLEMENT_ID,
+                # UPDATE branch: status, settlement_status, metadata, last_error, id
+                "SETTLEMENT_LOCK",
+                settlement_status,
+                metadata,
+                last_error,
+                SQL_SETTLEMENT_ID,
+                # INSERT branch: id, payment_id, status, amount, currency, vault_id,
+                #                settlement_reference, metadata, settlement_status,
+                #                last_error (retry_count is literal 0)
+                SQL_SETTLEMENT_ID,
+                TRANSACTION_ID,
+                "SETTLEMENT_LOCK",
+                AMOUNT,
+                CURRENCY,
+                MAHKOTA_VAULT_ID,
+                SQL_LOCK_ID,
+                metadata,
+                settlement_status,
+                last_error,
+            ),
+            cursor=cur,
+        )
 
-    sql_execute(
-        """
-        INSERT INTO ledger.ledger_entries
-            (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
-             currency, balance_after_cents, description, reference_id,
-             transaction_id, vault_id, metadata, created_at)
-        VALUES (?, ?, ?, 'SETTLEMENT_LOCK', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
-        """,
-        (
-            str(uuid.uuid4()),
-            f"{SQL_LOCK_ID}-LEDGER",
-            MAHKOTA_VAULT_ID,
-            SQL_LEDGER_CENTS,
-            AMOUNT,
-            CURRENCY,
-            f"M1 settlement lock {TRANSACTION_ID} ({settlement_status})",
-            SQL_LOCK_ID,
-            TRANSACTION_ID,
-            MAHKOTA_VAULT_ID,
-            metadata,
-        ),
-    )
+        sql_execute(
+            """
+            INSERT INTO ledger.ledger_entries
+                (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
+                 currency, balance_after_cents, description, reference_id,
+                 transaction_id, vault_id, metadata, created_at)
+            VALUES (?, ?, ?, 'SETTLEMENT_LOCK', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+            """,
+            (
+                str(uuid.uuid4()),
+                f"{SQL_LOCK_ID}-LEDGER",
+                MAHKOTA_VAULT_ID,
+                SQL_LEDGER_CENTS,
+                AMOUNT,
+                CURRENCY,
+                f"M1 settlement lock {TRANSACTION_ID} ({settlement_status})",
+                SQL_LOCK_ID,
+                TRANSACTION_ID,
+                MAHKOTA_VAULT_ID,
+                metadata,
+            ),
+            cursor=cur,
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
     logger.info(f"   ✅ SQL settlement row id={SQL_SETTLEMENT_ID} lock={SQL_LOCK_ID}")
     return {

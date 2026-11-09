@@ -280,10 +280,21 @@ def test_python_stager_discovers_recovery_inputs():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     sources = module.copy_sources(REPO / "Tools/runbook-executor/Dockerfile")
+    # The runtime payload is staged from the curated manifest into
+    # payload-context/, not through one COPY per file.
+    assert "payload-context/" in sources
+    assert module.PAYLOAD_MANIFEST.as_posix() in sources
+    staged = {
+        line.split("|", 1)[0].strip()
+        for line in (REPO / module.PAYLOAD_MANIFEST)
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line.strip()
+    }
     for source in (
         "Scripts/rb_approval_restore_image_build_001.py",
         "Scripts/rb_globalpipelines_image_build_001.py",
         "config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml",
     ):
-        assert source in sources
+        assert source in staged
         assert (REPO / source).is_file()

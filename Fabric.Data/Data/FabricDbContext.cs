@@ -503,6 +503,13 @@ namespace Fabric.Data.Data
             var textArrayColumnType = "nvarchar(max)";
             var textColumnType = "nvarchar(max)";
             model.HasDefaultSchema("fabric");
+            // Escrow tables are shared Fabric persistence. Their maps deliberately target
+            // the existing escrow schema; repository defaults must not relocate them to fabric.
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.EscrowEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.ConditionEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.SignatureEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.DisputeEntityConfiguration());
+            model.ApplyConfiguration(new Fabric.Data.Data.Configuration.AnchorEntityConfiguration());
 
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
@@ -3637,6 +3644,13 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.EventType);
                 entity.HasIndex(e => e.OccurredAt);
             });
+
+            // Migrated module domains contribute their entity configuration via
+            // IEntityTypeConfiguration<T> classes under Data/Configuration — one
+            // file set per module, discovered automatically so the shared context
+            // file is never edited for a fold-in. Must run before the SQL Server
+            // post-pass below so those entities' store types are rewritten too.
+            model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
 
             // Post-pass: entities also pin PostgreSQL store types via
             // [Column(TypeName=...)] attributes and fluent calls outside this

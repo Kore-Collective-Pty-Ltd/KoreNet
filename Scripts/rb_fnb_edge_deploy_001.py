@@ -103,7 +103,12 @@ def validate_intent(parameters: dict[str, Any]) -> None:
         raise RunbookError(
             f"executionIntentObject.requestedAction must be {REQUESTED_ACTION}"
         )
-    for flag in ("movesMoney", "financialExecution", "enablesPaymentRails", "linksVaults"):
+    for flag in (
+        "movesMoney",
+        "financialExecution",
+        "enablesPaymentRails",
+        "linksVaults",
+    ):
         if intent.get(flag, False) is not False:
             raise RunbookError(f"executionIntentObject.{flag} must be false")
 
@@ -130,9 +135,7 @@ def verify_image_digest(parameters: dict[str, Any], manifest: Path) -> str:
     text = manifest.read_text(encoding="utf-8")
     pinned = f"{IMAGE_REPOSITORY}@{declared}"
     if pinned not in text:
-        raise RunbookError(
-            "manifest does not pin the approved immutable image digest"
-        )
+        raise RunbookError("manifest does not pin the approved immutable image digest")
     if re.search(rf"{re.escape(IMAGE_REPOSITORY)}:[\w.\-]+", text):
         raise RunbookError(
             "manifest references a mutable image tag; only a digest is permitted"
@@ -144,7 +147,9 @@ def forbid_ingress(manifest: Path) -> None:
     """The edge must not become publicly routable through this runbook."""
     for document in manifest.read_text(encoding="utf-8").split("\n---"):
         if re.search(r"^\s*kind:\s*Ingress\s*$", document, re.MULTILINE):
-            raise RunbookError("manifest contains an Ingress; publishing is out of scope")
+            raise RunbookError(
+                "manifest contains an Ingress; publishing is out of scope"
+            )
 
 
 def snapshot(kind: str, name: str) -> dict[str, Any] | None:
@@ -162,7 +167,9 @@ def server_side_dry_run(manifest: Path) -> None:
         ["kubectl", "-n", NAMESPACE, "apply", "--dry-run=server", "-f", str(manifest)]
     )
     if result.returncode != 0:
-        raise RunbookError(f"server-side dry-run rejected the manifest: {result.stderr.strip()}")
+        raise RunbookError(
+            f"server-side dry-run rejected the manifest: {result.stderr.strip()}"
+        )
     emit("INFO", "server-side dry-run accepted", output=result.stdout.strip())
 
 
@@ -170,10 +177,26 @@ def probe(path: str) -> tuple[int, dict[str, Any] | None]:
     """Probe the service from inside the cluster via a short-lived pod."""
     result = run(
         [
-            "kubectl", "-n", NAMESPACE, "run", f"fnb-edge-probe-{int(time.time())}",
-            "--rm", "-i", "--restart=Never", "--image=curlimages/curl:8.10.1",
-            "--quiet", "--command", "--",
-            "curl", "-sS", "-o", "-", "-w", "\\n%{http_code}", "--max-time", "10",
+            "kubectl",
+            "-n",
+            NAMESPACE,
+            "run",
+            f"fnb-edge-probe-{int(time.time())}",
+            "--rm",
+            "-i",
+            "--restart=Never",
+            "--image=curlimages/curl:8.10.1",
+            "--quiet",
+            "--command",
+            "--",
+            "curl",
+            "-sS",
+            "-o",
+            "-",
+            "-w",
+            "\\n%{http_code}",
+            "--max-time",
+            "10",
             f"http://{SERVICE}.{NAMESPACE}.svc.cluster.local:8080{path}",
         ],
         timeout=120,
@@ -195,7 +218,13 @@ def probe(path: str) -> tuple[int, dict[str, Any] | None]:
 
 
 def verify_dormant() -> dict[str, Any]:
-    """Liveness must be healthy and readiness must fail closed with reasons."""
+    """Liveness healthy; readiness reports degraded (200) with named gaps.
+
+    Owner directive 2026-09-30: a missing credential degrades the edge — it
+    must never take the pod out of service. `degraded` + unmetRequirements is
+    the expected dormant terminal state; per-request FNB calls still refuse
+    closed and emit the universal-settlement reroute signal.
+    """
     health_status = 0
     for _ in range(PROBE_ATTEMPTS):
         health_status, _ = probe("/health")
@@ -203,18 +232,27 @@ def verify_dormant() -> dict[str, Any]:
             break
         time.sleep(PROBE_DELAY_SECONDS)
     if health_status != 200:
-        raise RunbookError(f"/health did not become healthy (last status {health_status})")
+        raise RunbookError(
+            f"/health did not become healthy (last status {health_status})"
+        )
 
     ready_status, body = probe("/readyz")
-    if ready_status != 503:
+    if ready_status != 200:
         raise RunbookError(
-            f"/readyz returned {ready_status}, expected 503. A ready edge means "
-            "credentials were projected outside this runbook."
+            f"/readyz returned {ready_status}, expected 200 (degraded). A "
+            "non-200 readyz means the pod is down, not dormant."
         )
     if not isinstance(body, dict):
         raise RunbookError("/readyz did not return a JSON body")
-    if body.get("status") != "not-ready":
-        raise RunbookError("/readyz status field is not 'not-ready'")
+    if body.get("status") == "ready":
+        raise RunbookError(
+            "/readyz reports fully ready while dormant: credentials were "
+            "projected outside the vault boundary"
+        )
+    if body.get("status") != "degraded":
+        raise RunbookError("/readyz status field is not 'degraded'")
+    if body.get("degraded") is not True:
+        raise RunbookError("/readyz does not flag degraded while dormant")
     if body.get("transportConfigured") is not False:
         raise RunbookError("/readyz reports transport configured while dormant")
     if body.get("transportMode") != "none":
@@ -225,11 +263,22 @@ def verify_dormant() -> dict[str, Any]:
 
 
 def rollback(prior: dict[str, dict[str, Any] | None]) -> None:
-    for kind, name in (("deployment", DEPLOYMENT), ("service", SERVICE), ("serviceaccount", SERVICE_ACCOUNT)):
+    for kind, name in (
+        ("deployment", DEPLOYMENT),
+        ("service", SERVICE),
+        ("serviceaccount", SERVICE_ACCOUNT),
+    ):
         previous = prior.get(kind)
         if previous is None:
-            run(["kubectl", "-n", NAMESPACE, "delete", kind, name, "--ignore-not-found"])
-            emit("HIGH", "rolled back by deleting newly created resource", kind=kind, name=name)
+            run(
+                ["kubectl", "-n", NAMESPACE, "delete", kind, name, "--ignore-not-found"]
+            )
+            emit(
+                "HIGH",
+                "rolled back by deleting newly created resource",
+                kind=kind,
+                name=name,
+            )
         else:
             restore = subprocess.run(
                 ["kubectl", "-n", NAMESPACE, "apply", "-f", "-"],
@@ -291,13 +340,18 @@ def main() -> int:
     try:
         rollout = run(
             [
-                "kubectl", "-n", NAMESPACE, "rollout", "status",
-                f"deployment/{DEPLOYMENT}", f"--timeout={ROLLOUT_TIMEOUT_SECONDS}s",
+                "kubectl",
+                "-n",
+                NAMESPACE,
+                "rollout",
+                "status",
+                f"deployment/{DEPLOYMENT}",
+                f"--timeout={ROLLOUT_TIMEOUT_SECONDS}s",
             ],
             timeout=ROLLOUT_TIMEOUT_SECONDS + 60,
         )
-        # A dormant edge never reaches Ready, so an unavailable rollout is expected;
-        # the pod running with a healthy /health is the real signal.
+        # A degraded edge reports readyz 200/"degraded" (owner directive
+        # 2026-09-30): the pod stays in service; readyz content is the signal.
         emit("INFO", "rollout observed", completed=rollout.returncode == 0)
         readyz = verify_dormant()
     except Exception as exc:
@@ -307,7 +361,7 @@ def main() -> int:
 
     emit(
         "INFO",
-        "FNB edge deployed in dormant mode and correctly reporting not-ready",
+        "FNB edge deployed in dormant mode and correctly reporting degraded",
         status="COMPLETED",
         namespace=NAMESPACE,
         deployment=DEPLOYMENT,

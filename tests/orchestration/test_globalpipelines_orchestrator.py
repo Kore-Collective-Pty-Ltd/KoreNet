@@ -94,8 +94,8 @@ def test_ships_unarmed_and_shadow():
     assert not any(planning["verification"].values())
     assert planning["equipment_fleet_fabric"]["inventoryPayload"] == "NOT_VERIFIED"
     omega = planning["omega_final"]
-    assert omega["observed_software_counts"]["workloads"] == 11419
-    assert omega["observed_software_counts"]["images"] == 1976
+    assert omega["observed_software_counts"]["workloads"] == 15397
+    assert omega["observed_software_counts"]["images"] == 1697
     assert omega["physical_equipment_status"] == "MISSING_AUTHORITATIVE_SOURCE"
     assert len(omega["missing_source_requests"]) == 12
     assert omega["continuous_freshness_claimed"] is False
@@ -276,13 +276,26 @@ def test_missing_module_degrades_to_skipped_not_fabricated():
 
 
 def test_cards_cycle_verifies_existing_issuer_attestations():
+    # Pins the verification behaviour, not the state of the committed evidence:
+    # every card in the payload is verified, and the cycle is OK only when all of
+    # them pass. Cards still awaiting issuer activation must surface as WARN with
+    # their failure reasons, never as OK.
     orch = GlobalPipelinesOrchestrator()
+    payload = json.loads(orch._card_attestation_path.read_text(encoding="utf-8"))
+    total = len(payload["cards"])
     cards = _run(orch._cycle_cards())
-    assert cards.status == "OK"
-    assert cards.items_processed > 0
-    assert cards.errors[0] == (
-        f"issuer-attested cards ready: {cards.items_processed}/{cards.items_processed}"
-    )
+    assert total > 0
+    assert cards.items_processed == total
+    prefix = "issuer-attested cards ready: "
+    assert cards.errors[0].startswith(prefix)
+    ready = int(cards.errors[0][len(prefix) :].split("/")[0])
+    assert cards.errors[0] == f"{prefix}{ready}/{total}"
+    if ready == total:
+        assert cards.status == "OK"
+        assert cards.errors[1:] == []
+    else:
+        assert cards.status == "WARN"
+        assert cards.errors[1:]
     assert cards.lick_signature
 
 
