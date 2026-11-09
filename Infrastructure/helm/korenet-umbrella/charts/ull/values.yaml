@@ -4,8 +4,8 @@ fullnameOverride: ull
 image:
   repository: korenetsacr.azurecr.io/ull-module
   tag: "77.7.7"
-  # Live image (PR #8157 liquidity-eligibility consumer). Digest wins over tag when set.
-  digest: sha256:c6de89319c6e25f0e17bcd6ff8cc691f0fc494f62e7784056d949d729c639f35
+  # Live image (main 9fc79c2838: #8277 Azure.Identity 1.14.2, #8338 x-correlation-id). Digest wins over tag when set.
+  digest: sha256:f6a38dd9d212c0d01c1c35b8a63d794e8a6fcdc4fb7b6bc74211300d0630d458
   pullPolicy: Always
 readinessProbe:
   httpGet:
