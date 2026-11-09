@@ -96,7 +96,10 @@ def test_executor_packaging_and_contract():
     root = Path(__file__).resolve().parents[2]
     staging = (root / "Scripts/deploy/stage-runbook-executor-context.ps1").read_text()
     assert 'Copy-RepoPath "Scripts/rb_korebridge_image_readiness_001.py"' in staging
-    assert 'Copy-RepoPath "config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml"' in staging
+    assert (
+        'Copy-RepoPath "config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml"'
+        in staging
+    )
     contract = yaml.safe_load(
         (root / "config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml").read_text()
     )
@@ -112,8 +115,16 @@ def test_executor_packaging_and_contract():
         "? 'rb_korebridge_image_readiness_001.py' : 'rb_split_brain_converge_001.py'"
         in executor
     )
-    assert "COPY Scripts/rb_korebridge_image_readiness_001.py" in dockerfile
-    assert "COPY config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml" in dockerfile
+    payload_manifest = (
+        root / "Tools/runbook-executor/runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for path in (
+        "Scripts/rb_korebridge_image_readiness_001.py",
+        "config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml",
+    ):
+        assert f"{path}|{path}" in payload_manifest.splitlines()
 
 
 @pytest.mark.parametrize(
