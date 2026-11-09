@@ -1,0 +1,40 @@
+{
+  "certificateId": "SC-E5682F2B7DFE77A8",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korevault-master",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/korevault-master:77.7.7@sha256:c4da445572fc654a8eae3f0577fba3b8f3ce490acbbf8fe7d56cfc915241df09"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:c4da445572fc654a8eae3f0577fba3b8f3ce490acbbf8fe7d56cfc915241df09",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "korevault-master",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "korevault-master",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

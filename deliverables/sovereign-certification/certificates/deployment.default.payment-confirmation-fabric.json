@@ -1,0 +1,34 @@
+{
+  "certificateId": "SC-7F2D5B9A20B3D75F",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "payment-confirmation-fabric",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/payment-confirmation-fabric:1.3.1"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/component": "service",
+      "app.kubernetes.io/name": "payment-confirmation-fabric",
+      "app.kubernetes.io/part-of": "korenet-settlement"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "mutable image tag (no sha256 pin)"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

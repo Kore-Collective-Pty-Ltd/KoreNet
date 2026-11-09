@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: koresettlement
+    meta.helm.sh/release-namespace: default
+  labels:
+    app.kubernetes.io/instance: koresettlement
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: koresettlement
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: koresettlement-7.7.7
+  name: koresettlement
+  namespace: default
+spec:
+  clusterIP: 10.0.224.215
+  clusterIPs:
+  - 10.0.224.215
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app.kubernetes.io/instance: koresettlement
+    app.kubernetes.io/name: koresettlement
+  sessionAffinity: None
+  type: ClusterIP

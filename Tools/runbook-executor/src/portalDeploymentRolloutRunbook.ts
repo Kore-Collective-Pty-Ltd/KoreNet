@@ -4,6 +4,8 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
 export const CRM_PORTAL_ROLLOUT_RUNBOOK_ID = 'RB-CRM-PORTAL-ROLLOUT-001';
+export const OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID = 'RB-OMEGAPRIME-API-ROLLOUT-001';
+export const OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID = 'RB-OMEGAPRIME-WORKER-ROLLOUT-001';
 
 export type PortalDeploymentRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -45,6 +47,10 @@ type PortalDefinition = {
 
 const NAMESPACE = 'default';
 const ROLLOUT_TIMEOUT = '600s';
+const OMEGAPRIME_API_INTERNAL_URLS = [
+  'http://omegaprime.default.svc.cluster.local/health',
+  'http://omegaprime.default.svc.cluster.local/api/v1/agents',
+] as const;
 
 function parseJsonObject(label: string, value: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(value);
@@ -164,6 +170,68 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
         ? null
         : 'health response must report status=healthy and a CRM portal service name';
     },
+  },
+  [OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID,
+    deployment: 'omegaprime',
+    container: 'omegaprime',
+    imagePattern: /^korenetsacr\.azurecr\.io\/omegaprime@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/omegaprime@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    rollbackImage:
+      'korenetsacr.azurecr.io/omegaprime@sha256:83f91cb686a55e1ea05a3a84e7b8560250be444bd5b8490367f38206d2edcace',
+    rollbackImagePattern: /^korenetsacr\.azurecr\.io\/omegaprime(?::[0-9]+\.[0-9]+\.[0-9]+|@sha256:[a-f0-9]{64})$/,
+    attestedCurrentImages: {
+      'korenetsacr.azurecr.io/omegaprime:0.2.0':
+        'korenetsacr.azurecr.io/omegaprime@sha256:83f91cb686a55e1ea05a3a84e7b8560250be444bd5b8490367f38206d2edcace',
+    },
+    podSelector: 'app=omegaprime,component=api',
+    verificationUrls: OMEGAPRIME_API_INTERNAL_URLS,
+    // API uses Recreate strategy; brief unavailability during the swap is expected.
+    verificationAttempts: 12,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject(
+        'health',
+        responses.get('http://omegaprime.default.svc.cluster.local/health') ?? '',
+      );
+      if (
+        health['status'] !== 'healthy'
+        || health['service'] !== 'omegaprime'
+        || health['durable'] !== true
+        || health['mssqlConnected'] !== true
+      ) {
+        return 'health response must report status=healthy, service=omegaprime, durable=true and mssqlConnected=true';
+      }
+      const agents = parseJsonObject(
+        'agents',
+        responses.get('http://omegaprime.default.svc.cluster.local/api/v1/agents') ?? '',
+      );
+      return Array.isArray(agents['agents'])
+        ? null
+        : 'agents response must contain an agents array (KUAO agent-registry surface present)';
+    },
+  },
+  [OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID,
+    deployment: 'omegaprime-worker',
+    container: 'worker',
+    imagePattern: /^korenetsacr\.azurecr\.io\/omegaprime@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/omegaprime@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    rollbackImage:
+      'korenetsacr.azurecr.io/omegaprime@sha256:83f91cb686a55e1ea05a3a84e7b8560250be444bd5b8490367f38206d2edcace',
+    rollbackImagePattern: /^korenetsacr\.azurecr\.io\/omegaprime(?::[0-9]+\.[0-9]+\.[0-9]+|@sha256:[a-f0-9]{64})$/,
+    attestedCurrentImages: {
+      'korenetsacr.azurecr.io/omegaprime:0.2.0':
+        'korenetsacr.azurecr.io/omegaprime@sha256:83f91cb686a55e1ea05a3a84e7b8560250be444bd5b8490367f38206d2edcace',
+    },
+    podSelector: 'app=omegaprime,component=worker',
+    // The worker exposes no HTTP surface; verification is rollout completion plus
+    // the anti-reversion image check. Liveness evidence lands in prime.Workers
+    // heartbeats, which are MSSQL-leased and visible to the registry.
+    verificationUrls: [],
+    verify: () => null,
   },
 };
 

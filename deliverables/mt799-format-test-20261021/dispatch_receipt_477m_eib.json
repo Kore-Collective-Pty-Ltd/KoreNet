@@ -1,0 +1,28 @@
+{
+  "dispatchedAt": "2026-10-21T12:22:52.438128+00:00",
+  "pay_ref": "PAY-20261021-6ECB856B9DB7",
+  "instruction_id": "INSTR-EIB-6ECB856B9DB7",
+  "uetr": "59734b12-aa35-4a90-ac6a-82009214750c",
+  "trn": "STTL-202610211222523d98",
+  "related_reference": "GLOBALPI-OUT-20261007-006",
+  "amount": "477777777.77 USD",
+  "funding": "FNB nostro at Investec 50023258486 -> FIRNZAJJXXX -> MEBLAEADXXX",
+  "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+  "result": {
+    "url": "https://api.korenet.cloud/api/v1/swift/mt103/dispatch",
+    "status": 202,
+    "body": {
+      "status": "DISPATCHED",
+      "handOff": "swift_mt103_retn",
+      "path": "/api/v1/swift/mt103/dispatch",
+      "requestId": "e4f1a319-5aac-4517-9ea5-211bd2195f98",
+      "receivedAt": "2026-10-21T12:22:52.6021040+00:00",
+      "uetr": "59734b12-aa35-4a90-ac6a-82009214750c",
+      "koreId": "BEN-MEBL-3708501517102",
+      "reference": "PAY-20261021-6ECB856B9DB7",
+      "http_ok": true,
+      "messageType": "MT103",
+      "variant": "RETN"
+    }
+  }
+}

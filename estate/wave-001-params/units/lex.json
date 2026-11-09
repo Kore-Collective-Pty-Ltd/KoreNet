@@ -1,0 +1,14 @@
+{
+  "name": "lex",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/lex.agent.md",
+  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/teams-integration",
+  "hasK8s": true,
+  "manifestSha256": "0449b3f4bf3985895891515747f4679d5dd70404ffa7ebc429250ace75ef5615",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No dedicated lex workload manifest (charts/lex absent); agent is a shared-agent-runtime persona enumerated in teams-integration chart botAgents (Deployment korenet-umbrella-teams-integration) plus infra/agent-identity/bundles/lex; digest reused from wave-resolved korenet-api:77.7.7. | Normalized: shared-runtime agents with botAgents wiring + identity bundle deploy via teams-integration chart (same evidence class as the other fleet agents)."
+}

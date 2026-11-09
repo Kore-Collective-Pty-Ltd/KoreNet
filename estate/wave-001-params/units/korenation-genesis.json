@@ -1,0 +1,13 @@
+{
+  "name": "KoreNation.Genesis",
+  "kind": "module",
+  "registerPath": "KoreNation.Genesis",
+  "gap": "missing-secured",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Contract-only library: GENERATED remediation csproj (net8.0, no OutputType/host) plus a single interface file Services/IKoreNationGenesisService.cs with DTOs — no implementation class, no Program.cs, no Dockerfile/k8s/chart. No runtime identity or secret surface exists for managed-identity/Key Vault/JWT wiring to attach to; secured N/A until a host implements the contract."
+}

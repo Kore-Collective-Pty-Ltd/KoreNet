@@ -1,0 +1,26 @@
+{
+  "operation": "master-wallet-ownership-transfer",
+  "network": "ethereum",
+  "chainId": "1",
+  "previousOwner": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "newOwner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+  "timestamp": "2026-10-10T18:25:46.575Z",
+  "transfers": [
+    {
+      "symbol": "KORE-TF1",
+      "address": "0xE428530DeE9925f697a2BF59A24cAB882AbA709e",
+      "previousOwner": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "txHash": "0x0807b2851cafd9a135128bd8941a357df37ed47bf4d499e962df35bc760bca59",
+      "finalOwner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "status": "TRANSFERRED"
+    },
+    {
+      "symbol": "KORE-M1E",
+      "address": "0x7c32038230BD38Bcc075498b21542D30CeE9775D",
+      "previousOwner": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "txHash": "0xa212f700153cc2c9f432455056d22ba5c4638c8e482e78735222ec9bbf979064",
+      "finalOwner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "status": "TRANSFERRED"
+    }
+  ]
+}

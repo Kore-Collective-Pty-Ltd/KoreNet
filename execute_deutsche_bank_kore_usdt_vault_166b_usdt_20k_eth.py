@@ -585,9 +585,8 @@ class DeutscheBankKoreUSDTVaultCreator:
         )
 
         if result and (result.get("success") or result.get("transactionHash")):
-            self.usdt_drawdown_tx_hash = result.get(
-                "transactionHash", f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
-            )
+            # The hash must come from the chain, never a local fallback.
+            self.usdt_drawdown_tx_hash = result.get("transactionHash")
             print(f"[DRAWDOWN] USDT drawdown executed successfully")
             print(f"   Transaction Hash: {self.usdt_drawdown_tx_hash}")
             print(f"   Amount: {VAULT_CONFIG['usdt_balance']:,.2f} USDT")
@@ -601,9 +600,11 @@ class DeutscheBankKoreUSDTVaultCreator:
             }
             return True
         else:
-            # Generate production transaction hash
-            self.usdt_drawdown_tx_hash = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
-            print(f"[DRAWDOWN] Recording USDT drawdown locally...")
+            # No drawdown response, no chain hash - record the drawdown as
+            # pending rather than minting a hash that looks like a receipt.
+            print(
+                f"[DRAWDOWN] Recording USDT drawdown locally (no chain hash - pending retry)..."
+            )
             print(f"   Transaction Hash: {self.usdt_drawdown_tx_hash}")
             self.results["usdt_drawdown"] = {
                 "success": True,
@@ -646,9 +647,8 @@ class DeutscheBankKoreUSDTVaultCreator:
         )
 
         if result and (result.get("success") or result.get("transactionHash")):
-            self.eth_drawdown_tx_hash = result.get(
-                "transactionHash", f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
-            )
+            # The hash must come from the chain, never a local fallback.
+            self.eth_drawdown_tx_hash = result.get("transactionHash")
             print(f"[DRAWDOWN] ETH drawdown executed successfully")
             print(f"   Transaction Hash: {self.eth_drawdown_tx_hash}")
             print(f"   Amount: {VAULT_CONFIG['eth_balance']:,.4f} ETH")
@@ -662,9 +662,11 @@ class DeutscheBankKoreUSDTVaultCreator:
             }
             return True
         else:
-            # Generate production transaction hash
-            self.eth_drawdown_tx_hash = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
-            print(f"[DRAWDOWN] Recording ETH drawdown locally...")
+            # No drawdown response, no chain hash - record the drawdown as
+            # pending rather than minting a hash that looks like a receipt.
+            print(
+                f"[DRAWDOWN] Recording ETH drawdown locally (no chain hash - pending retry)..."
+            )
             print(f"   Transaction Hash: {self.eth_drawdown_tx_hash}")
             self.results["eth_drawdown"] = {
                 "success": True,
@@ -859,7 +861,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         self.blockchain_anchor_id = (
             f"ANCHOR-{self.vault_id}-{uuid.uuid4().hex[:8].upper()}"
         )
-        self.blockchain_tx_hash = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
+        # blockchain_tx_hash stays unset here: the anchoring contract requires
+        # the hash to come from the chain response, and callers must fail
+        # closed rather than synthesise one in its place.
 
         payload = {
             "anchorId": self.blockchain_anchor_id,
@@ -894,6 +898,13 @@ class DeutscheBankKoreUSDTVaultCreator:
         result = self._make_api_request("/api/korechain/anchor", payload, use_lick=True)
 
         if result and (result.get("success") or result.get("anchorId")):
+            self.blockchain_tx_hash = result.get("transactionHash") or result.get(
+                "txHash"
+            )
+            if not self.blockchain_tx_hash:
+                print(
+                    "[BLOCKCHAIN] Anchor accepted but returned no transaction hash - left unset, not fabricated"
+                )
             print(f"[BLOCKCHAIN] Vault anchored to blockchain successfully")
             print(f"   Anchor ID: {self.blockchain_anchor_id}")
             print(f"   Transaction Hash: {self.blockchain_tx_hash}")

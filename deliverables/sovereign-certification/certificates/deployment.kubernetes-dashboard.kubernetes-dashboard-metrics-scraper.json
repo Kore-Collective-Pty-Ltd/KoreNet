@@ -1,0 +1,38 @@
+{
+  "certificateId": "SC-5F48C7A62C069F3D",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "kubernetes-dashboard-metrics-scraper",
+    "namespace": "kubernetes-dashboard"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "docker.io/kubernetesui/dashboard-metrics-scraper:1.2.1"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/component": "metrics-scraper",
+      "app.kubernetes.io/instance": "kubernetes-dashboard",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "kubernetes-dashboard-metrics-scraper",
+      "app.kubernetes.io/part-of": "kubernetes-dashboard",
+      "app.kubernetes.io/version": "1.2.1"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "mutable image tag (no sha256 pin)",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -23,6 +23,7 @@ COPY ["MSTeamsNotification.Module/MSTeamsNotification.Module.csproj", "MSTeamsNo
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 
@@ -39,4 +40,5 @@ RUN dotnet publish "MSTeamsNotification.Module.csproj" -c Release -o /app/publis
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+USER $APP_UID
 ENTRYPOINT ["dotnet", "MSTeamsNotification.Module.dll"]

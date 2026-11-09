@@ -3,7 +3,7 @@
 # Single, additive source-of-truth DECLARATION for how KoreNet plugs into the
 # Benjii Prime master orchestration control plane. It captures the command
 # model, separation of duties, control-plane topology, auth (JWT + LICK +
-# correlation), governed data paths (read via postgres-mcp, write via
+# correlation), governed data paths (read via sql-mcp, write via
 # fabric-proxy-mcp), fleet discovery/routing, the authority layer, eventing,
 # Microsoft Graph / Teams surface, the VectorMesh unified-memory layer, and the
 # GitHub Actions runner posture (github-hosted-default since 2026-09-22).
@@ -179,13 +179,13 @@ authentication:
       - actorRole
 
 # ---------------------------------------------------------------------------
-# Data & execution — reads read-only via postgres-mcp, writes only via the
+# Data & execution — reads read-only via sql-mcp, writes only via the
 # fabric-proxy-mcp signed gateway (matches AGENTS.md data doctrine).
 # ---------------------------------------------------------------------------
 dataAndExecution:
   reads:
-    source: postgres-mcp
-    endpoint: https://mcp-postgres.korenet.cloud/mcp
+    source: sql-mcp
+    endpoint: https://mcp-sql.korenet.cloud/mcp
     mode: read-only
     rules:
       - no_direct_write
@@ -208,7 +208,8 @@ dataAndExecution:
 fleet:
   discovery:
     service: queryFleet
-    expectedAgents: 53
+    # Source-registry entry count only; not proof of enrolled or running agents.
+    expectedAgents: 56
     requirements:
       - verify_agent_visibility
       - verify_persona_assignment
@@ -388,7 +389,7 @@ runtimeMemoryAndControlPlaneBinding:
     - routeToAgent
     - EventBus
     - EventGrid
-    - postgres-mcp
+    - sql-mcp
     - fabric-proxy-mcp
     - Microsoft Graph
     - VectorMesh
@@ -413,7 +414,7 @@ executionPlan:
   step_2:
     name: connect_core_data_paths
     actions:
-      - bind_postgres_mcp_for_reads
+      - bind_sql_mcp_for_reads
       - bind_fabric_proxy_mcp_for_writes
       - enforce_signed_write_gateway
   step_3:

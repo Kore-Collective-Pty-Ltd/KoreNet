@@ -1,0 +1,90 @@
+name: Deploy Messaging Control Plane
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Infrastructure/bicep/messaging.bicep'
+      - 'Infrastructure/bicep/signalr.bicep'
+      - 'Infrastructure/bicep/logic-apps.bicep'
+      - '.github/workflows/deploy-messaging.yml'
+  workflow_dispatch:
+    inputs:
+      app_principal_id:
+        description: 'Object id of the API workload/managed identity (for data-plane RBAC). Optional.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  LOCATION: eastus
+  EVENTGRID_TOPIC_NAME: korenet-events
+
+# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
+# run of this workflow on the same ref. Started runs are never cancelled, and
+# dispatch/schedule runs get a unique group so requested runs are never dropped.
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  deploy-messaging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # 1. Service Bus (topics + subscriptions), Event Hubs (hubs + consumer groups), Event Grid topic
+      - name: Deploy messaging (Service Bus / Event Hubs / Event Grid)
+        uses: azure/arm-deploy@v1
+        with:
+          resourceGroupName: ${{ env.RESOURCE_GROUP }}
+          template: Infrastructure/bicep/messaging.bicep
+          parameters: |
+            location=${{ env.LOCATION }}
+            appPrincipalId=${{ github.event.inputs.app_principal_id }}
+
+      # 2. Azure SignalR Service
+      - name: Deploy SignalR
+        uses: azure/arm-deploy@v1
+        with:
+          resourceGroupName: ${{ env.RESOURCE_GROUP }}
+          template: Infrastructure/bicep/signalr.bicep
+          parameters: |
+            location=${{ env.LOCATION }}
+            appPrincipalId=${{ github.event.inputs.app_principal_id }}
+
+      # 3. Logic Apps workflow + Event Grid subscription (depends on the Event Grid topic above)
+      - name: Deploy Logic Apps
+        uses: azure/arm-deploy@v1
+        with:
+          resourceGroupName: ${{ env.RESOURCE_GROUP }}
+          template: Infrastructure/bicep/logic-apps.bicep
+          parameters: |
+            location=${{ env.LOCATION }}
+            eventGridTopicName=${{ env.EVENTGRID_TOPIC_NAME }}
+
+      - name: Summary
+        run: |
+          echo "### Messaging control plane deployed" >> $GITHUB_STEP_SUMMARY
+          echo "- Service Bus: korenet-servicebus (topics + 'korenet' subscriptions)" >> $GITHUB_STEP_SUMMARY
+          echo "- Event Hubs: korenet-eventhubs (hubs + 'korenet' consumer groups)" >> $GITHUB_STEP_SUMMARY
+          echo "- Event Grid topic: korenet-events" >> $GITHUB_STEP_SUMMARY
+          echo "- Azure SignalR: korenet-signalr" >> $GITHUB_STEP_SUMMARY
+          echo "- Logic App: korenet-notify-workflow (Event Grid subscription wired)" >> $GITHUB_STEP_SUMMARY

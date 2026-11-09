@@ -1,0 +1,31 @@
+{
+  "certificateId": "SC-28B11C11D7CDF915",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "daemonset",
+    "name": "cloud-node-manager",
+    "namespace": "kube-system"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "mcr.microsoft.com/oss/v2/kubernetes/azure-cloud-node-manager:v1.32.20-2"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 1,
+    "replicasReady": 0,
+    "labels": {}
+  },
+  "verdict": "ATTENTION",
+  "findings": [
+    "ready 0/1",
+    "unavailable=0"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

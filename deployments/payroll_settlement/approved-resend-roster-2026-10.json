@@ -1,0 +1,57 @@
+{
+  "_comment": "Owner-approved resend/once-off set for RB-PAYROLL-SETTLEMENT-DISPATCH-001, payPeriod 2026-10. Mapharisa x2 + Lara Lavi resends (approved); Mfundo Nela + Moeketsi Valashiya one-month once-off (approved). G Modimoeng (EMP-696386) deliberately EXCLUDED per owner directive. Point PAYROLL_TRIAL_ROSTER_FILE at this file on the executor.",
+  "employees": [
+    {
+      "employeeId": "EMP-310620",
+      "destinationAccountHolder": "Tshepo Thapelo Lebogang Mapharisa",
+      "destinationAccountNumber": "11728631408",
+      "destinationBankName": "Discovery Bank",
+      "destinationBranchCode": "679000",
+      "swift_bic": "DISCZAJJ",
+      "amount": 799800,
+      "currency": "ZAR"
+    },
+    {
+      "employeeId": "EMP-333718",
+      "destinationAccountHolder": "Tshepo Lebogang Mapharisa",
+      "destinationAccountNumber": "17155975620",
+      "destinationBankName": "Discovery Bank",
+      "destinationBranchCode": "679000",
+      "swift_bic": "DISCZAJJ",
+      "amount": 805670,
+      "currency": "ZAR"
+    },
+    {
+      "employeeId": "EMP-004",
+      "destinationAccountHolder": "Lara Lavi",
+      "destinationAccountNumber": "825097931",
+      "destinationBankName": "JPMorgan Chase",
+      "destinationBranchCode": "",
+      "swift_bic": "CHASUS33",
+      "amount": 154400,
+      "currency": "USD"
+    },
+    {
+      "employeeId": "EMP-132681",
+      "destinationAccountHolder": "Mfundo Nela",
+      "destinationAccountNumber": "2318292198",
+      "destinationBankName": "Capitec Bank",
+      "destinationBranchCode": "",
+      "swift_bic": "CABLZAJJ",
+      "amount": 843200,
+      "currency": "ZAR",
+      "_note": "once-off — roster INACTIVE, do not re-add permanently"
+    },
+    {
+      "employeeId": "EMP-374197",
+      "destinationAccountHolder": "Moeketsi Valashiya",
+      "destinationAccountNumber": "63185973964",
+      "destinationBankName": "First National Bank",
+      "destinationBranchCode": "",
+      "swift_bic": "FIRNZAJJ",
+      "amount": 825725,
+      "currency": "ZAR",
+      "_note": "once-off — roster INACTIVE, do not re-add permanently"
+    }
+  ]
+}

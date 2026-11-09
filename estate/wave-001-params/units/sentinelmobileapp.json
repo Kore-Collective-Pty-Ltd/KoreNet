@@ -1,0 +1,12 @@
+{
+  "name": "SentinelMobileApp",
+  "kind": "module",
+  "registerPath": "SentinelMobileApp",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": ".NET MAUI mobile client with Dockerfile only; no k8s.yaml/deployment.yaml/manifests/charts in unit dir and no sentinel-mobile-app chart or deploy_packages/manifests entry; rendered manifests only reference its APK files hosted by korenet-api, not a deployable workload."
+}

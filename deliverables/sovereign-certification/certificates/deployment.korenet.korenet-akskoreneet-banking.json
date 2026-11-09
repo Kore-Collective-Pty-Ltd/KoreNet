@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-24ADF13489D2FD03",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korenet-akskoreneet-banking",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/banking-portal@sha256:11ef59c966c8e120025dd88abe2b6d969fd417605e8f0504bb68c5598210b1df"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:11ef59c966c8e120025dd88abe2b6d969fd417605e8f0504bb68c5598210b1df",
+    "replicasDesired": 10,
+    "replicasReady": 10,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet-akskoreneet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "banking",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

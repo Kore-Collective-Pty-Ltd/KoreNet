@@ -188,11 +188,16 @@ export async function fetchTransactions(
   baseUrl: string,
   bearerToken: string,
 ): Promise<{ status: number; transactions: LiveTransaction[] }> {
-  const res = await fetchJson(
+  let res = await fetchJson(
     baseUrl,
     "/api/v1/ledger/transactions",
     bearerToken,
   );
+  // Failover: some deployments serve the ledger surface at /ledger/* rather
+  // than /api/v1/ledger/* — retry the canonical path on 4xx/5xx, never fake data.
+  if (res.status >= 400) {
+    res = await fetchJson(baseUrl, "/ledger/transactions", bearerToken);
+  }
   const raw = (res.body as { transactions?: Record<string, unknown>[] })
     ?.transactions;
   const transactions: LiveTransaction[] = Array.isArray(raw)

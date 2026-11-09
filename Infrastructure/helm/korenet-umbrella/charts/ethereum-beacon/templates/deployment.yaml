@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ethereum-beacon.fullname" . }}
+  labels: {{ include "ethereum-beacon.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{ include "ethereum-beacon.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{ include "ethereum-beacon.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: lighthouse
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - lighthouse
+            - bn
+            - --network
+            - {{ .Values.lighthouse.network }}
+            - --datadir
+            - {{ .Values.lighthouse.datadir }}
+            - --checkpoint-sync-url
+            - {{ .Values.lighthouse.checkpointSyncUrl }}
+            - --execution-endpoint
+            - {{ .Values.lighthouse.executionEndpoint }}
+            - --execution-jwt
+            - {{ .Values.lighthouse.executionJwtPath }}
+            - --http
+            - --http-address
+            - "0.0.0.0"
+            - --http-port
+            - "{{ .Values.service.http.port }}"
+            - --http-allow-origin
+            - "*"
+            - --metrics
+            - --metrics-address
+            - "0.0.0.0"
+            - --metrics-port
+            - "{{ .Values.service.metrics.port }}"
+            - --listen-address
+            - "0.0.0.0"
+            - --port
+            - "{{ .Values.service.p2p.port }}"
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.http.port }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.service.metrics.port }}
+              protocol: TCP
+            - name: p2p
+              containerPort: {{ .Values.service.p2p.port }}
+              protocol: TCP
+          volumeMounts:
+            - name: beacon-data
+              mountPath: {{ .Values.persistence.mountPath }}
+            - name: engine-jwt
+              mountPath: /etc/engine
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /eth/v1/node/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 10
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.service.http.port }}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 6
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: beacon-data
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.pvcName }}
+        - name: engine-jwt
+          secret:
+            secretName: {{ .Values.engine.jwtSecretName }}
+            items:
+              - key: {{ .Values.engine.jwtSecretKey }}
+                path: jwtsecret

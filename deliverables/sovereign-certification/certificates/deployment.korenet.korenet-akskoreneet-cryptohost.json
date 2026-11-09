@@ -1,0 +1,35 @@
+{
+  "certificateId": "SC-87194F3DA741232C",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korenet-akskoreneet-cryptohost",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/cryptohostservice@sha256:a32acfa17f0c0989f2715de265ca7162cee7de8145f04ebcec375829f22825ad"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:a32acfa17f0c0989f2715de265ca7162cee7de8145f04ebcec375829f22825ad",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet-akskoreneet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "cryptohost",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -1,0 +1,23 @@
+ATTESTATION SIGNING KIT — South African Reserve Bank
+============================================================
+
+Two payloads are included. Sign whichever your institution is prepared to
+attest (both may be signed — produce one signature package per payload):
+
+  A) sovereignty-attestation-payload.json   (minimal — attests KoreNet sovereignty)
+  B) attestation-payload.json               (full Block07 genesis/nostro attestation)
+
+Steps (~5 minutes):
+
+  1. pip install eth-account eth-utils
+  2. python counterparty_attest.py keygen
+       -> generates a secp256k1 keypair. KEEP the private key in your HSM/KMS.
+          Reply to KoreNet with ONLY the printed "address".
+  3. python counterparty_attest.py sign --payload <payload-file>          --key <your-private-key> --address <your-address> --out signature.json
+       -> produces a signature package
+  4. python counterparty_attest.py verify --package signature.json   (self-check)
+  5. Return signature.json (one per signed payload) to KoreNet.
+
+Your private key never leaves your custody. KoreNet verifies the signature,
+registers your address as a counterparty signer, and anchors the attestation
+on KoreChain (chainId 7777).

@@ -1,0 +1,30 @@
+# copilot-instructions.md
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-01085 |
+| Kind | platform-config |
+| Category | platform |
+| Family | unclassified |
+| Path | `.github/copilot-instructions.md` |
+| Files / size | 1 / 8218 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
+| Dependencies | none detected |
+| Academy families | core-platform |
+| OmegaFinal mechanism | indexed-only (knowledge/evidence surface; never executed) |
+| Completion | 100.0% |
+
+## Purpose
+
+Platform Config in the **platform** domain of the
+KoreNet estate.
+Implementation lives at `.github/copilot-instructions.md`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-01085` for the full
+evidence map backing every truth state above.

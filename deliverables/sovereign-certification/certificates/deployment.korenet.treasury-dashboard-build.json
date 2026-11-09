@@ -1,0 +1,37 @@
+{
+  "certificateId": "SC-348F3C4EFF83773A",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "treasury-dashboard-build",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/treasury-dashboard-build:77.7.7-lick@sha256:6cf85bae7a6c14cccebe10c4f890f6a6b8e49f4dd49e184f24d72caa711de327"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:6cf85bae7a6c14cccebe10c4f890f6a6b8e49f4dd49e184f24d72caa711de327",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "treasury-dashboard-build",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "treasury-dashboard-build",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

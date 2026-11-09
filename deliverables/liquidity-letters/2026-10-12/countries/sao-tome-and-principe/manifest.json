@@ -1,0 +1,29 @@
+{
+  "schema": "korenet.liquidity-letter/v1",
+  "generatedDate": "2026-10-12",
+  "legalStatus": "CONDITIONAL LIQUIDITY LETTER - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Sao Tome and Principe",
+  "iso2": "ST",
+  "iso3": "STP",
+  "region": "Africa",
+  "capital": "Sao Tome",
+  "centralBank": "Central Bank of Sao Tome and Principe",
+  "currency": "STN",
+  "configuredFxRate": "22.5",
+  "proposedLiquidityUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1125000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "861439b5d6d774ee542b9bc191f9967c244aff3374e40a53549d5b1eb534d345",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "LIQUIDITY_SUPPORT_LETTER.pdf",
+      "title": "Sovereign Liquidity Support Letter",
+      "sha256": "27c57770d5818182bbec52ccb2edfc6990e2a345a9d63dd3b2851c3b74dfc09b",
+      "sizeBytes": 5124
+    }
+  ]
+}

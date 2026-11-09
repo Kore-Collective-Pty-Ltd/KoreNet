@@ -1,0 +1,77 @@
+{
+  "eventType": "executor.recovery.image.discovery",
+  "correlationId": "7217a467-61fe-4369-9a90-10bc0af702f8",
+  "status": "CANDIDATES_FOUND_NOT_APPROVED_FOR_DEPLOYMENT",
+  "executionPerformed": false,
+  "deploymentPerformed": false,
+  "credentialValuesIncluded": false,
+  "liveImage": {
+    "reference": "korenetsacr.azurecr.io/mcp-runbook-executor@sha256:65cda5e593e6e248d6f5cfe0ae067d26e0863641f98196450004e45aeaf0f7f2",
+    "deploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "deploymentGeneration": 1273,
+    "desiredReplicas": 1,
+    "readyReplicaCountReported": false,
+    "source": "Direct read-only kubectl deployment and ReplicaSet queries"
+  },
+  "candidates": [
+    {
+      "reference": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:71706d3167e95a24324cd1ee1b4f8e271c73d59cb87429228b592d8f51de23b9",
+      "registryExistenceVerified": true,
+      "platform": "linux/amd64",
+      "tag": "pcf-schema-20261015T194001Z-17ab1f3e6e",
+      "build": {
+        "registry": "korenetsacr",
+        "runId": "df91k",
+        "status": "Succeeded",
+        "runType": "QuickRun",
+        "sourceTrigger": null,
+        "outputDigestMatches": true,
+        "createdTimeAsReported": "2026-10-15T19:41:15.517942+00:00",
+        "finishTimeAsReported": "2026-10-15T19:56:28.809577+00:00"
+      },
+      "claimedSource": {
+        "sha": "17ab1f3e6e8941fd3e353af7f8f65abc0331e235",
+        "localCommitExists": true,
+        "localCommitPersistence": "SQL Server",
+        "localCommitIncludesTreasuryImageBuildRegistration": true,
+        "githubCommitLookup": "HTTP 422, commit not found",
+        "imageSourceBindingAttested": false,
+        "note": "Local source inspection and an image tag do not prove the contents of the built image."
+      },
+      "deploymentApproved": false,
+      "persistenceCutoverVerified": false,
+      "rollbackCompatibilityVerified": false
+    },
+    {
+      "reference": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:2c73a92d6d6bf8d1ec114a9ddd62e37dc40836933c3d89406074a4a52fca7e39",
+      "registryExistenceVerified": true,
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "tag": "candidate-chip-sql-only-enable-d060c398-r3",
+      "linuxAmd64Manifest": "sha256:2f3a49f148850301d9103eef50a230c231b89b90f860bd77c450e36b3a574046",
+      "sourceCommitResolved": false,
+      "deploymentApproved": false,
+      "note": "The tag describes a candidate, not an approval. The abbreviated source could not be resolved locally or on GitHub."
+    },
+    {
+      "reference": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:d81240936aeb1901275b868f2bc28262fa5a30375ecf73b2b38ca392ba7d25a5",
+      "buildReceiptRetrieved": true,
+      "workflowRunId": "36787703725",
+      "workflowConclusion": "success",
+      "sourceShaInReceipt": "2e5b41bd580144773f90e46135d2ece6b5ff1178",
+      "sourcePersistence": "PostgreSQL",
+      "selected": false,
+      "reason": "Historical source retains PostgreSQL readiness dependency. Compatibility with current persistence failure has not been established."
+    }
+  ],
+  "remainingOperatorDecisions": [
+    "Approve a reviewed image only after immutable source/build binding and persistence compatibility are verified.",
+    "Authorize the specific guarded recovery proposal; the image-build confirmation does not authorize a production rollout."
+  ],
+  "remainingTechnicalChecks": [
+    "Obtain image content or signed provenance binding to the reviewed source.",
+    "Verify existing durable execution state and lossless persistence reconciliation before SQL cutover.",
+    "Verify approved workflow ref matches existing OIDC federation.",
+    "Verify rollback strategy is compatible with the selected persistence schema.",
+    "Perform full fresh PNR and kill-switch checks through the approved recovery path."
+  ]
+}

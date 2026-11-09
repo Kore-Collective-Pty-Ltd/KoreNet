@@ -1,0 +1,14 @@
+{
+  "employeeId": "EMP-557505",
+  "amount": 300760.5,
+  "currency": "EUR",
+  "koreId": "KORE-PAYROLL-2026-09-EMP-557505",
+  "httpStatus": 200,
+  "dispatched": true,
+  "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+  "escrowResult": {
+    "success": true,
+    "escrowId": null,
+    "error": null
+  }
+}

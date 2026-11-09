@@ -1,0 +1,46 @@
+═══════════════════════════════════════════════════════════════
+            KORE COLLECTIVE PTY LTD — WISE PAY-IN INSTRUCTIONS
+        VALE BRIDGE T+0 — USD 10,000,000.00 FUNDING LEG
+═══════════════════════════════════════════════════════════════
+Workflow:   GFO-20260929073828-827E10A6
+KoreID:     29092602/01140001-840c-0a1b-03e8-00010daa2f6d6
+UETR:       57d2d423-4836-4f45-b3f4-c3a8f579a0ff
+Wise Transfer: 2398890377 (incoming_payment_waiting)
+Quote:      4b1cecec-4673-4d15-ac38-71574fb1b96d
+Generated:  2026-09-29 09:01:38 UTC
+
+WIRE AMOUNT: USD 10,000,000.00   (target credit USD 9,999,993.89)
+
+BENEFICIARY OF WIRE (Wise pay-in account)
+  Payee name:        Wise US Inc
+  Bank:              JPMORGAN CHASE BANK
+  Bank address:      270 Park Avenue, New York, NY 10017, US
+  Wire routing (ABA):021000021
+  Account number:    205756130
+  Account type:      Checking / Business Checking
+  Wise entity:       Wise US Inc., 30 W 26th Street, Floor 6, New York, NY 10010
+
+REMITTANCE / REFERENCE (mandatory for auto-match)
+  P2398890377
+  (secondary: VALEBRIDGET0GFO10MUSDIPSGFO20260929073828827E10A6)
+
+ALTERNATIVE PAY-IN — USD IBAN via SWIFT (either route funds the transfer)
+  Payee name:        Transferwise Ltd
+  Bank:              BARCLAYS BANK PLC
+  Bank address:      1 Churchill Place, London E14 5HP, GB
+  IBAN:              GB66 BARC 2095 8787 1239 33
+  BIC/SWIFT:         BARCGB22XXX
+  Currency:          USD (USD-denominated IBAN — send dollars, not GBP/EUR)
+  Charges:           OUR (international wire — sender bears all fees so
+                     USD 10,000,000.00 arrives intact)
+  Wise entity:       Wise Payments Ltd., 1st Floor, Worship Square,
+                     65 Clifton Street, London EC2A 4JE
+
+ULTIMATE BENEFICIARY
+  Infinite Power Systems, LLC — Wise profile 70201339
+  USD acct 458148146692943 / ABA 084009519 / SWIFT TRWIUS35XXX
+
+ROUTE: Vale Liquidity Bridge — payout via Bank of China (BOC) or
+JPMorgan leg (both Vale member banks; JPM is also the Wise pay-in bank).
+ESTIMATED DELIVERY (per Wise quote): by Wednesday 2026-09-30.
+═══════════════════════════════════════════════════════════════

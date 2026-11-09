@@ -277,6 +277,7 @@ metadata:
     app.kubernetes.io/name: ttouch-gateway
     korenet.cloud/tenant: ttouch
   annotations:
+    korenet.cloud/pending-deployment: "true"
     korenet.cloud/deploy-state: "pending-onboarding"
     external-dns.alpha.kubernetes.io/hostname: ttouch.korenet.cloud
     nginx.ingress.kubernetes.io/backend-protocol: HTTP

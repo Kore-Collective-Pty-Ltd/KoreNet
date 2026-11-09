@@ -1,0 +1,30 @@
+# Polkadot relay-chain full node — Tier 1
+chain: polkadot
+tier: tier1
+replicaCount: 1
+image:
+  repository: docker.io/parity/polkadot
+  tag: "stable2506"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:dfcc92be592f3e91aa0d509d65cd7e01d03a5421daf2eba513205f0eb9b56050"
+args:
+  - --chain=polkadot
+  - --base-path=/data
+  - --rpc-external --rpc-port=9933 --rpc-methods=Safe --rpc-cors=all
+  - --ws-external --ws-port=9944
+  - --state-pruning=archive
+  - --prometheus-external --prometheus-port=9615
+service:
+  ports:
+    - { name: rpc, port: 9933 }
+    - { name: ws, port: 9944 }
+    - { name: p2p, port: 30333 }
+    - { name: metrics, port: 9615 }
+persistence: { size: 2Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "4", memory: 16Gi }
+  limits:   { cpu: "8", memory: 32Gi }
+probes: { mode: http, port: metrics, httpPath: /metrics }
+
+# Metrics endpoint is exposed via the `metrics` service port; scrape enabled.
+serviceMonitor:
+  enabled: true

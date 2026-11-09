@@ -1,0 +1,109 @@
+# FNB ledger-sync / reconciliation worker.
+#
+# The pipeline terminus: consumes canonicalised bank observations from the
+# `ledger-events` Service Bus topic in peek-lock mode, reconciles each against
+# the primary KoreNet ledger, records a verdict, and emits the result.
+#
+# IT HAS NO POSTING AUTHORITY. The FNB node's vault binding grants READ_LEDGER,
+# READ_BALANCE, RECONCILE and PUBLISH_LEDGER_EVENT — deliberately not
+# REQUEST_POSTING or REQUEST_SETTLEMENT. A worker that could post autonomously
+# would make a bank message sufficient authority to move KoreNet's book. Posting
+# stays behind the gated runbook executor; this worker produces the evidence a
+# posting would be based on.
+#
+# Single replica. Reconciliation is idempotent per shadow_id, but a second
+# consumer only adds lock contention on the same subscription — there is no
+# throughput case for it at FNB's volume.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fnb-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: fnb-ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "fnb"
+spec:
+  replicas: 1
+  strategy:
+    # Recreate, not RollingUpdate: two workers briefly sharing the subscription
+    # would contend for peek-locks on the same messages for no benefit.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: fnb-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: fnb-ledger-sync-worker
+        version: "1.0.0"
+        bank: "fnb"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: fnb-agent-node
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: fnb-ledger-sync-worker
+          image: korenetsacr.azurecr.io/fnb-agent-node:77.7.8-cbff391588
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: fnb-agent-node-config
+          env:
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

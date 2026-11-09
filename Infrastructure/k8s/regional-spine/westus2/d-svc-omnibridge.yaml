@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: omnibridge
+    meta.helm.sh/release-namespace: default
+  labels:
+    app.kubernetes.io/instance: omnibridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: omnibridge
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: omnibridge-7.7.7
+  name: omnibridge
+  namespace: default
+spec:
+  clusterIP: 10.0.84.200
+  clusterIPs:
+  - 10.0.84.200
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app.kubernetes.io/instance: omnibridge
+    app.kubernetes.io/name: omnibridge
+  sessionAffinity: None
+  type: ClusterIP

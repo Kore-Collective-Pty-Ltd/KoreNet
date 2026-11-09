@@ -1,0 +1,12 @@
+{
+  "name": "SentinelWebApi",
+  "kind": "module",
+  "registerPath": "SentinelWebApi",
+  "manifestPath": "SentinelWebApi/k8s.yaml",
+  "hasK8s": true,
+  "manifestSha256": "7e88def537bdce6e034f8e6fdd163e8df8b4f1a5fcc38171de735550f028b676",
+  "imageRef": ["korenetsacr.azurecr.io/sentinel-web-api:latest"],
+  "imageDigest": "sha256:6c1f3cdbe0b32cf9826f2a1621d0c45412dac0558d86424dbb02a41a0c7fc5e7",
+  "verdict": "WAVE-READY",
+  "notes": "Single-file manifest set SentinelWebApi/k8s.yaml (SA+Deployment+Service, Deployment name sentinel-web-api); digest resolved via az acr show-manifests (tag latest) and matches estate/wave-001-parameters.json."
+}

@@ -569,9 +569,7 @@ KORE_ID: {kore_id}""",
         logger.info(f"✅ {beneficiary_name} Processing Complete")
         return results
 
-    def generate_comprehensive_report(
-        self, real_sunnex_results: Dict[str, Any], real_sunnex_results: Dict[str, Any]
-    ) -> str:
+    def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results_dup: Dict[str, Any]) -> str:
         """Generate comprehensive operations report"""
         timestamp = datetime.datetime.now(datetime.timezone.utc)
         filename = f"real_sunnex_real_sunnex_level34_traces_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"

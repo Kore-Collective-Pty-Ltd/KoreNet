@@ -1,0 +1,250 @@
+region,quotaResourceName,displayName,currentUsage_vCPU_or_count,requestedLimit
+australiacentral,cores,Total Regional vCPUs,30,200
+australiacentral,standardDv3Family,standardDv3Family,30,60
+australiaeast,cores,Total Regional vCPUs,832,2000
+australiaeast,standardAv2Family,standardAv2Family,8,50
+australiaeast,standardBv1Family,standardBv1Family,16,50
+australiaeast,standardDSv2Family,standardDSv2Family,13,50
+australiaeast,standardDv2Family,standardDv2Family,13,50
+australiaeast,standardDv3Family,standardDv3Family,32,70
+australiaeast,standardDv4Family,standardDv4Family,40,80
+australiaeast,standardDv6Family,standardDv6Family,328,660
+australiaeast,standardDv7Family,standardDv7Family,32,70
+australiaeast,standardEv3Family,standardEv3Family,16,50
+australiaeast,standardEv4Family,standardEv4Family,24,50
+australiaeast,standardEv5Family,standardEv5Family,16,50
+australiaeast,standardEv6Family,standardEv6Family,120,240
+australiaeast,standardEv7Family,standardEv7Family,16,50
+australiaeast,standardFXv2Family,standardFXv2Family,16,50
+australiaeast,standardFv1Family,standardFv1Family,16,50
+australiaeast,standardFv2Family,standardFv2Family,8,50
+australiaeast,standardFv6Family,standardFv6Family,24,50
+australiaeast,standardFv7Family,standardFv7Family,48,100
+australiaeast,standardGSv1Family,standardGSv1Family,3,50
+australiaeast,standardGv1Family,standardGv1Family,3,50
+australiaeast,standardLv1Family,standardLv1Family,8,50
+australiaeast,standardLv2Family,standardLv2Family,8,50
+australiaeast,standardLv4Family,standardLv4Family,24,50
+australiasoutheast,cores,Total Regional vCPUs,28,200
+australiasoutheast,standardDv3Family,standardDv3Family,28,60
+austriaeast,cores,Total Regional vCPUs,10,200
+austriaeast,standardDv3Family,standardDv3Family,2,50
+austriaeast,standardDv4Family,standardDv4Family,2,50
+austriaeast,standardDv6Family,standardDv6Family,6,50
+belgiumcentral,cores,Total Regional vCPUs,10,200
+belgiumcentral,standardDv3Family,standardDv3Family,8,50
+belgiumcentral,standardDv4Family,standardDv4Family,2,50
+brazilsouth,cores,Total Regional vCPUs,18,200
+brazilsouth,standardDv3Family,standardDv3Family,10,50
+brazilsouth,standardDv7Family,standardDv7Family,8,50
+canadacentral,cores,Total Regional vCPUs,86,300
+canadacentral,standardAv2Family,standardAv2Family,8,50
+canadacentral,standardBv1Family,standardBv1Family,8,50
+canadacentral,standardDv1Family,standardDv1Family,13,50
+canadacentral,standardDv2Family,standardDv2Family,13,50
+canadacentral,standardDv3Family,standardDv3Family,36,80
+canadacentral,standardDv4Family,standardDv4Family,8,50
+canadaeast,cores,Total Regional vCPUs,10,200
+canadaeast,standardDv3Family,standardDv3Family,10,50
+centralindia,cores,Total Regional vCPUs,20,200
+centralindia,standardDv3Family,standardDv3Family,20,50
+centralus,cores,Total Regional vCPUs,76,250
+centralus,standardAv2Family,standardAv2Family,8,50
+centralus,standardBv1Family,standardBv1Family,8,50
+centralus,standardDv3Family,standardDv3Family,60,120
+chilecentral,cores,Total Regional vCPUs,8,200
+chilecentral,standardBv1Family,standardBv1Family,4,50
+chilecentral,standardDv3Family,standardDv3Family,2,50
+chilecentral,standardEv3Family,standardEv3Family,2,50
+denmarkeast,cores,Total Regional vCPUs,8,200
+denmarkeast,standardBv1Family,standardBv1Family,4,50
+denmarkeast,standardDv3Family,standardDv3Family,2,50
+denmarkeast,standardEv3Family,standardEv3Family,2,50
+eastasia,cores,Total Regional vCPUs,32,200
+eastasia,standardDv3Family,standardDv3Family,24,50
+eastasia,standardDv4Family,standardDv4Family,8,50
+eastus,cores,Total Regional vCPUs,833,2000
+eastus,standardAv2Family,standardAv2Family,10,50
+eastus,standardBv1Family,standardBv1Family,268,540
+eastus,standardDSv2Family,standardDSv2Family,155,310
+eastus,standardDv2Family,standardDv2Family,10,50
+eastus,standardDv3Family,standardDv3Family,218,440
+eastus,standardDv4Family,standardDv4Family,16,50
+eastus,standardDv6Family,standardDv6Family,72,150
+eastus,standardDv7Family,standardDv7Family,4,50
+eastus,standardEv3Family,standardEv3Family,20,50
+eastus,standardEv4Family,standardEv4Family,10,50
+eastus,standardEv5Family,standardEv5Family,8,50
+eastus,standardEv6Family,standardEv6Family,18,50
+eastus,standardEv7Family,standardEv7Family,8,50
+eastus,standardFv1Family,standardFv1Family,10,50
+eastus,standardFv2Family,standardFv2Family,4,50
+eastus,standardFv6Family,standardFv6Family,2,50
+eastus2,cores,Total Regional vCPUs,728,2000
+eastus2,standardAv2Family,standardAv2Family,8,50
+eastus2,standardBv1Family,standardBv1Family,8,50
+eastus2,standardDSv1Family,standardDSv1Family,13,50
+eastus2,standardDSv2Family,standardDSv2Family,13,50
+eastus2,standardDv1Family,standardDv1Family,13,50
+eastus2,standardDv2Family,standardDv2Family,13,50
+eastus2,standardDv3Family,standardDv3Family,68,140
+eastus2,standardDv4Family,standardDv4Family,40,80
+eastus2,standardDv6Family,standardDv6Family,64,130
+eastus2,standardDv7Family,standardDv7Family,240,480
+eastus2,standardEv3Family,standardEv3Family,16,50
+eastus2,standardEv4Family,standardEv4Family,24,50
+eastus2,standardEv5Family,standardEv5Family,16,50
+eastus2,standardEv6Family,standardEv6Family,32,70
+eastus2,standardEv7Family,standardEv7Family,32,70
+eastus2,standardFXv2Family,standardFXv2Family,16,50
+eastus2,standardFv1Family,standardFv1Family,16,50
+eastus2,standardFv6Family,standardFv6Family,24,50
+eastus2,standardFv7Family,standardFv7Family,48,100
+eastus2,standardLv4Family,standardLv4Family,24,50
+francecentral,cores,Total Regional vCPUs,16,200
+francecentral,standardDv3Family,standardDv3Family,8,50
+francecentral,standardDv4Family,standardDv4Family,8,50
+germanywestcentral,cores,Total Regional vCPUs,70,250
+germanywestcentral,standardDv3Family,standardDv3Family,60,120
+germanywestcentral,standardDv4Family,standardDv4Family,10,50
+indiasouthcentral,cores,Total Regional vCPUs,8,200
+indiasouthcentral,standardBv1Family,standardBv1Family,4,50
+indiasouthcentral,standardDv3Family,standardDv3Family,2,50
+indiasouthcentral,standardEv3Family,standardEv3Family,2,50
+indonesiacentral,cores,Total Regional vCPUs,10,200
+indonesiacentral,standardDv3Family,standardDv3Family,10,50
+israelcentral,cores,Total Regional vCPUs,30,200
+israelcentral,standardDv3Family,standardDv3Family,30,60
+italynorth,cores,Total Regional vCPUs,30,200
+italynorth,standardDv3Family,standardDv3Family,30,60
+japaneast,cores,Total Regional vCPUs,992,2000
+japaneast,standardAv2Family,standardAv2Family,8,50
+japaneast,standardBv1Family,standardBv1Family,8,50
+japaneast,standardDSv2Family,standardDSv2Family,13,50
+japaneast,standardDv2Family,standardDv2Family,13,50
+japaneast,standardDv3Family,standardDv3Family,28,60
+japaneast,standardDv4Family,standardDv4Family,36,80
+japaneast,standardDv6Family,standardDv6Family,328,660
+japaneast,standardDv7Family,standardDv7Family,120,240
+japaneast,standardEv3Family,standardEv3Family,16,50
+japaneast,standardEv4Family,standardEv4Family,24,50
+japaneast,standardEv5Family,standardEv5Family,16,50
+japaneast,standardEv6Family,standardEv6Family,208,420
+japaneast,standardEv7Family,standardEv7Family,16,50
+japaneast,standardFXv2Family,standardFXv2Family,16,50
+japaneast,standardFv1Family,standardFv1Family,16,50
+japaneast,standardFv2Family,standardFv2Family,8,50
+japaneast,standardFv6Family,standardFv6Family,24,50
+japaneast,standardFv7Family,standardFv7Family,48,100
+japaneast,standardGSv1Family,standardGSv1Family,3,50
+japaneast,standardGv1Family,standardGv1Family,3,50
+japaneast,standardLv1Family,standardLv1Family,8,50
+japaneast,standardLv2Family,standardLv2Family,8,50
+japaneast,standardLv4Family,standardLv4Family,24,50
+japanwest,cores,Total Regional vCPUs,20,200
+japanwest,standardDv3Family,standardDv3Family,12,50
+japanwest,standardDv4Family,standardDv4Family,8,50
+koreacentral,cores,Total Regional vCPUs,20,200
+koreacentral,standardDv3Family,standardDv3Family,20,50
+koreasouth,cores,Total Regional vCPUs,10,200
+koreasouth,standardBv1Family,standardBv1Family,6,50
+koreasouth,standardDv3Family,standardDv3Family,2,50
+koreasouth,standardEv3Family,standardEv3Family,2,50
+malaysiawest,cores,Total Regional vCPUs,10,200
+malaysiawest,standardDv3Family,standardDv3Family,10,50
+mexicocentral,cores,Total Regional vCPUs,10,200
+mexicocentral,standardDv3Family,standardDv3Family,10,50
+newzealandnorth,cores,Total Regional vCPUs,10,200
+newzealandnorth,standardDv3Family,standardDv3Family,10,50
+northcentralus,cores,Total Regional vCPUs,143,450
+northcentralus,standardAv2Family,standardAv2Family,8,50
+northcentralus,standardBv1Family,standardBv1Family,10,50
+northcentralus,standardDv2Family,standardDv2Family,13,50
+northcentralus,standardDv3Family,standardDv3Family,56,120
+northcentralus,standardDv4Family,standardDv4Family,8,50
+northcentralus,standardDv6Family,standardDv6Family,24,50
+northcentralus,standardDv7Family,standardDv7Family,24,50
+northeurope,cores,Total Regional vCPUs,10,200
+northeurope,standardDv3Family,standardDv3Family,8,50
+northeurope,standardDv4Family,standardDv4Family,2,50
+norwayeast,cores,Total Regional vCPUs,10,200
+norwayeast,standardDv3Family,standardDv3Family,10,50
+polandcentral,cores,Total Regional vCPUs,10,200
+polandcentral,standardDv3Family,standardDv3Family,10,50
+southafricanorth,cores,Total Regional vCPUs,168,550
+southafricanorth,standardBv1Family,standardBv1Family,54,110
+southafricanorth,standardDv3Family,standardDv3Family,112,230
+southafricanorth,standardEv3Family,standardEv3Family,2,50
+southcentralus,cores,Total Regional vCPUs,107,350
+southcentralus,standardAv2Family,standardAv2Family,8,50
+southcentralus,standardBv1Family,standardBv1Family,10,50
+southcentralus,standardDv2Family,standardDv2Family,13,50
+southcentralus,standardDv3Family,standardDv3Family,56,120
+southcentralus,standardDv4Family,standardDv4Family,12,50
+southcentralus,standardDv6Family,standardDv6Family,8,50
+southeastasia,cores,Total Regional vCPUs,18,200
+southeastasia,standardDv3Family,standardDv3Family,18,50
+southindia,cores,Total Regional vCPUs,40,200
+southindia,standardDv3Family,standardDv3Family,40,80
+spaincentral,cores,Total Regional vCPUs,6,200
+spaincentral,standardDv3Family,standardDv3Family,6,50
+swedencentral,cores,Total Regional vCPUs,10,200
+swedencentral,standardDv3Family,standardDv3Family,8,50
+swedencentral,standardDv4Family,standardDv4Family,2,50
+switzerlandnorth,cores,Total Regional vCPUs,10,200
+switzerlandnorth,standardBv1Family,standardBv1Family,6,50
+switzerlandnorth,standardDv3Family,standardDv3Family,2,50
+switzerlandnorth,standardEv3Family,standardEv3Family,2,50
+uaenorth,cores,Total Regional vCPUs,40,200
+uaenorth,standardBv1Family,standardBv1Family,8,50
+uaenorth,standardDv3Family,standardDv3Family,14,50
+uaenorth,standardDv4Family,standardDv4Family,6,50
+uaenorth,standardDv6Family,standardDv6Family,12,50
+uksouth,cores,Total Regional vCPUs,10,200
+uksouth,standardDv3Family,standardDv3Family,8,50
+uksouth,standardDv4Family,standardDv4Family,2,50
+ukwest,cores,Total Regional vCPUs,24,200
+ukwest,standardDv3Family,standardDv3Family,16,50
+ukwest,standardDv4Family,standardDv4Family,8,50
+westcentralus,cores,Total Regional vCPUs,109,350
+westcentralus,standardAv2Family,standardAv2Family,8,50
+westcentralus,standardBv1Family,standardBv1Family,8,50
+westcentralus,standardDv2Family,standardDv2Family,13,50
+westcentralus,standardDv3Family,standardDv3Family,48,100
+westcentralus,standardDv4Family,standardDv4Family,8,50
+westcentralus,standardDv6Family,standardDv6Family,16,50
+westcentralus,standardDv7Family,standardDv7Family,8,50
+westeurope,cores,Total Regional vCPUs,38,200
+westeurope,standardBv1Family,standardBv1Family,4,50
+westeurope,standardDv3Family,standardDv3Family,24,50
+westeurope,standardDv4Family,standardDv4Family,10,50
+westus,cores,Total Regional vCPUs,90,300
+westus,standardAv2Family,standardAv2Family,8,50
+westus,standardBv1Family,standardBv1Family,8,50
+westus,standardDv1Family,standardDv1Family,13,50
+westus,standardDv2Family,standardDv2Family,13,50
+westus,standardDv3Family,standardDv3Family,16,50
+westus,standardDv4Family,standardDv4Family,16,50
+westus,standardDv6Family,standardDv6Family,8,50
+westus,standardDv7Family,standardDv7Family,8,50
+westus2,cores,Total Regional vCPUs,540,1650
+westus2,standardAv2Family,standardAv2Family,8,50
+westus2,standardBv1Family,standardBv1Family,8,50
+westus2,standardDv1Family,standardDv1Family,13,50
+westus2,standardDv2Family,standardDv2Family,13,50
+westus2,standardDv3Family,standardDv3Family,54,110
+westus2,standardDv4Family,standardDv4Family,36,80
+westus2,standardDv6Family,standardDv6Family,148,300
+westus2,standardDv7Family,standardDv7Family,144,290
+westus2,standardEv4Family,standardEv4Family,4,50
+westus2,standardEv6Family,standardEv6Family,100,200
+westus2,standardEv7Family,standardEv7Family,8,50
+westus2,standardFv2Family,standardFv2Family,4,50
+westus3,cores,Total Regional vCPUs,68,250
+westus3,standardAv2Family,standardAv2Family,8,50
+westus3,standardBv1Family,standardBv1Family,8,50
+westus3,standardDv1Family,standardDv1Family,13,50
+westus3,standardDv2Family,standardDv2Family,13,50
+westus3,standardDv3Family,standardDv3Family,18,50
+westus3,standardDv4Family,standardDv4Family,8,50
+westus2,standardNCadsH100v5Family,NCads H100 v5 Series,40,160

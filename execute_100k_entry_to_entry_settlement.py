@@ -4,6 +4,10 @@ Entry-to-Entry Comprehensive Settlement: 100k ZAR Escrow Release to Capitec
 Implements double-entry bookkeeping with 7-phase settlement process, KIP resync, and release workflow
 """
 
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+
+
 import datetime
 import hashlib
 import hmac
@@ -77,7 +81,7 @@ class EntryToEntrySettlement:
                 port=5432,
                 database="korenet_fabric",
                 user="korenetuser",
-                password="p6aX7DbD85",
+                password="<REDACTED>",
             )
             self.db_cursor = self.db_conn.cursor()
 
@@ -848,9 +852,9 @@ class EntryToEntrySettlement:
                 "No fallback or silent skip allowed in production."
             )
         from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         if not lick_key:
             raise RuntimeError(
                 "Production enforcement: lick_key is required. "
