@@ -18,6 +18,7 @@ EdgeNode.Service/Services/JurisdictionRouter.cs|EdgeNode.Service/Services/Jurisd
 EdgeNode.Service/Services/PaymentRailRegistry.cs|EdgeNode.Service/Services/PaymentRailRegistry.cs
 EdgeNode.Service/Services/SqlObservationStore.cs|EdgeNode.Service/Services/SqlObservationStore.cs
 EdgeNode.Service/Services/SarbComplianceEngine.cs|EdgeNode.Service/Services/SarbComplianceEngine.cs
+EdgeNode.Service/Services/SqlObservationStore.cs|EdgeNode.Service/Services/SqlObservationStore.cs
 EdgeNode.Service/Services/TransactionRelayService.cs|EdgeNode.Service/Services/TransactionRelayService.cs
 EdgeNode.Service/appsettings.json|EdgeNode.Service/appsettings.json
 EdgeNode.Service/packages.lock.json|EdgeNode.Service/packages.lock.json
