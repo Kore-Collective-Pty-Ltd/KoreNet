@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
+using KoreNet.Common.Persistence;
 using StackExchange.Redis;
 
 namespace PaymentFinality.Module
@@ -30,22 +31,23 @@ namespace PaymentFinality.Module
         /// </summary>
         public static IServiceCollection AddPaymentFinalityModule(this IServiceCollection services, IConfiguration configuration)
         {
-            // Configure database context with Azure PostgreSQL (never in-cluster pods)
+            // Configure database context - SQL Server via KoreDb provider-neutral resolution.
+            // PostgreSQL is no longer an application persistence provider.
             var dbConnectionString = configuration.GetConnectionString("PaymentFinalityDb")
                 ?? configuration["PAYMENT_FINALITY_DB_CONNECTION_STRING"]
-                ?? configuration.GetConnectionString("FabricDb")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: PaymentFinality database connection string must be configured.");
+                ?? configuration.GetConnectionString("FabricDb");
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
-                options.UseNpgsql(dbConnectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                });
+                options.UseKoreDb(dbConnectionString, configuration, "PaymentFinalityDb",
+                    sqlserver =>
+                    {
+                        sqlserver.EnableRetryOnFailure(
+                            maxRetryCount: 5,
+                            maxRetryDelay: TimeSpan.FromSeconds(30),
+                            errorNumbersToAdd: null);
+                        sqlserver.CommandTimeout(60);
+                    });
             });
 
             // Configure Azure Cache for Redis (never in-cluster Redis pods)
