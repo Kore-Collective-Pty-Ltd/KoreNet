@@ -7,7 +7,15 @@
     "supportedOrigins": ["ISO20022", "DLT"],
     "supportedMessageScope": ["pacs.008"],
     "productionActivation": false,
-    "realFundsAllowedUntilApproved": false
+    "realFundsAllowedUntilApproved": false,
+    "liveFireActivation": {
+      "enabled": true,
+      "actors": ["BENJII_PRIME", "KORENET_PRIME", "HARDKORE_TEAM"],
+      "productionActivation": true,
+      "moneyMovement": true,
+      "paymentSubmissionEnabled": true,
+      "note": "Owner-scoped live-fire activation. Only the listed agent identities may submit; all other controls (authorization, verified routes, compliance, external settlement evidence, KoreLedger reconciliation) remain mandatory."
+    }
   },
   "messageHandling": {
     "parser": "ISO20022_SCHEMA_BASED",

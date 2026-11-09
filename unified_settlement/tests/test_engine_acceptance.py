@@ -680,5 +680,88 @@ class TestProductionGate(unittest.TestCase):
         self.assertTrue(any(e.error_code == "PRODUCTION_NOT_ACTIVATED" for e in engine.error_router.emitted))
 
 
+class TestLiveFireActivation(unittest.TestCase):
+    """Owner-scoped live-fire activation: BENJII_PRIME / KORENET_PRIME /
+    HARDKORE_TEAM only."""
+
+    def _engine_default_spec(self):
+        bank = BankRootRegistry([
+            BankRoot(bank_bic="SBNKZAJJ", bank_name="Standard Bank",
+                     identity_verified=True, network_eligible=True,
+                     route_verified=True, compliance_approved=True,
+                     routing_enabled=True, jurisdiction="ZA",
+                     account_verified_ids=["TOKENIZED-ACC-42"],
+                     routes=["SWIFT"], liquidity_score=0.9,
+                     settlement_speed_minutes=30, cost_score=0.5)])
+        return UnifiedSettlementEngine(
+            spec=load_spec(), bank_registry=bank,
+            compliance=StaticComplianceProvider(
+                party_outcomes={
+                    "Beneficiary Corp": {
+                        "LEGAL_ENTITY": ScreenResult(check="L", passed=True),
+                        "KYC": ScreenResult(check="K", passed=True),
+                        "SANCTIONS": ScreenResult(check="S", passed=True),
+                        "PEP": ScreenResult(check="P", passed=True),
+                        "ADVERSE_MEDIA": ScreenResult(check="A", passed=True),
+                    },
+                    "Economic Beneficiary Corp": {
+                        "LEGAL_ENTITY": ScreenResult(check="L", passed=True),
+                        "SANCTIONS": ScreenResult(check="S", passed=True),
+                    }}),
+            evidence_verifier=StaticEvidenceVerifier(trusted_sources=["bank-api"]),
+            ledger=InMemoryKoreLedger())
+
+    def _drive(self, engine):
+        ins = SettlementInstruction(origin="ISO20022", payload=PACS008_XML)
+        engine.ingest(ins)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
+            "accepted": True, "submission_reference": "s"}})()
+        return ins
+
+    def test_unactivated_actor_cannot_submit(self):
+        engine = self._engine_default_spec()
+        ins = self._drive(engine)
+        res = engine.submit(ins.payment_id, actor="SOME_AGENT")
+        self.assertEqual(res.state, "REVIEW")
+        self.assertTrue(any(e.error_code == "PAYMENT_SUBMISSION_DISABLED"
+                            for e in engine.error_router.emitted))
+
+    def test_no_actor_cannot_submit(self):
+        engine = self._engine_default_spec()
+        ins = self._drive(engine)
+        res = engine.submit(ins.payment_id)
+        self.assertEqual(res.state, "REVIEW")
+        self.assertTrue(any(e.error_code == "PAYMENT_SUBMISSION_DISABLED"
+                            for e in engine.error_router.emitted))
+
+    def test_benjii_prime_can_submit(self):
+        for actor in ("BENJII_PRIME", "KORENET_PRIME", "HARDKORE_TEAM",
+                      "Benjii Prime"):
+            engine = self._engine_default_spec()
+            ins = self._drive(engine)
+            res = engine.submit(ins.payment_id, actor=actor)
+            self.assertEqual(res.state, "SETTLEMENT_PENDING",
+                             f"{actor} should be able to submit")
+
+    def test_live_fire_still_requires_authorization(self):
+        engine = self._engine_default_spec()
+        ins = SettlementInstruction(origin="ISO20022", payload=PACS008_XML)
+        engine.ingest(ins)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.bank_gateway = type("G", (), {"submit": lambda self, r, i: {
+            "accepted": True, "submission_reference": "s"}})()
+        # no request_authorization call — live-fire actor still gated
+        res = engine.submit(ins.payment_id, actor="BENJII_PRIME")
+        self.assertEqual(res.state, "REVIEW")
+        self.assertTrue(any(e.error_code == "PRESUBMISSION_AUTHORIZATION_VALID"
+                            for e in engine.error_router.emitted))
+
+
 if __name__ == "__main__":
     unittest.main()
