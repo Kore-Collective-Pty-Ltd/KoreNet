@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 
 
 def test_executor_registers_and_dispatches_approvals_auth_repair():
@@ -33,6 +34,15 @@ def test_executor_registers_and_dispatches_approvals_auth_repair():
 
 
 def test_executor_image_contains_portal_auth_repair_scripts():
+    # The executor image assembles its runtime payload from
+    # runtime-payload-manifest.txt in one layer rather than per-file COPYs.
     text = DOCKERFILE.read_text(encoding="utf-8")
-    assert "COPY Scripts/rb_portal_aad_callbacks_001.py" in text
-    assert "COPY Scripts/rb_approvals_portal_auth_repair_001.py" in text
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in text
+    assert "COPY --from=payload-assembler /payload/ ./" in text
+    manifest = MANIFEST.read_text(encoding="utf-8").splitlines()
+    for script in (
+        "Scripts/rb_portal_aad_callbacks_001.py",
+        "Scripts/rb_approvals_portal_auth_repair_001.py",
+    ):
+        assert f"{script}|{script}" in manifest
+        assert (ROOT / script).is_file()
