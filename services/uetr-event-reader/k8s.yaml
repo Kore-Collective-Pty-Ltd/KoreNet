@@ -22,18 +22,12 @@ spec:
           objectName: SERVICE-BUS-CONNECTION-STRING
           objectType: secret
           objectAlias: SERVICE_BUS_CONNECTION_STRING
-        - |
-          objectName: ENCRYPTION-KEY
-          objectType: secret
-          objectAlias: MESSAGING_ENCRYPTION_KEY
   secretObjects:
     - secretName: uetr-event-reader-env
       type: Opaque
       data:
         - key: SERVICE_BUS_CONNECTION_STRING
           objectName: SERVICE_BUS_CONNECTION_STRING
-        - key: MESSAGING_ENCRYPTION_KEY
-          objectName: MESSAGING_ENCRYPTION_KEY
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -79,11 +73,13 @@ spec:
                 secretKeyRef:
                   name: uetr-event-reader-env
                   key: SERVICE_BUS_CONNECTION_STRING
+            # Same secret/key ULL encrypts with (ull deployment.yaml).
             - name: MESSAGING_ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
-                  name: uetr-event-reader-env
-                  key: MESSAGING_ENCRYPTION_KEY
+                  name: korenet-secrets
+                  key: ENCRYPTION_KEY
+                  optional: true
           volumeMounts:
             - name: secrets-store
               mountPath: /mnt/secrets-store
