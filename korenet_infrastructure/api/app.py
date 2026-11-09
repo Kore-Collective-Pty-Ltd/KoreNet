@@ -2691,6 +2691,15 @@ def create_app(
     app.include_router(unified_production_router)
     # Settlement roots (ZAR EFT/RTGS, USD ACH/FEDWIRE) - fail-closed engine.
     app.include_router(settlement_roots_router)
+    # Unified ISO20022/DLT settlement fix (ISO20022-DLT-UNIFIED-SETTLEMENT-001).
+    # Evaluation endpoints open to all payment services; submit is restricted
+    # to live-fire activated actors (BENJII_PRIME / KORENET_PRIME /
+    # HARDKORE_TEAM) inside the router and engine.
+    from korenet_infrastructure.api.unified_settlement_router import (
+        unified_settlement_router,
+    )
+
+    app.include_router(unified_settlement_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
