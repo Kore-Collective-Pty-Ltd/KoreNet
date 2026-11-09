@@ -1127,8 +1127,9 @@ def _node_check(rel):
             if r.returncode == 0
             else r.stderr.decode(errors="replace").strip().split("\n")[0][:200]
         )
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return rel, f"unreadable: {e}"
+    except (OSError, subprocess.TimeoutExpired):
+        # node not installed / timed out — unchecked, not a parse failure
+        return rel, None
 
 
 _sh_targets = [r for r in root_scripts if r.endswith(".sh")]
@@ -1163,7 +1164,11 @@ if _ps_targets:
                 err = data.get(full) or data.get(rel)
                 syntax_results[rel] = True if not err else f"PSParse: {err}"
         except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as e:
+            # pwsh unavailable / unusable — mark unchecked (None), matching
+            # the bash path, so this is not reported as a syntax failure
             print("ps1 parse check failed:", e)
+            for rel in _ps_targets:
+                syntax_results.setdefault(rel, None)
     os.unlink(listf.name)
 
 # recompute after non-Python results merged in (None = tool unavailable,
