@@ -1,6 +1,6 @@
 {
  "schema": "korenet.module-completion-matrix/v1",
- "generated": "2026-11-08T23:13:30.270901+00:00",
+ "generated": "2026-11-08T23:56:53.745384+00:00",
  "columns": [
   "source",
   "build",
@@ -163525,7 +163525,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07110",
@@ -163571,7 +163571,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07112",
@@ -163617,7 +163617,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07114",
@@ -163640,7 +163640,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07115",
@@ -163663,7 +163663,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07116",
@@ -163686,7 +163686,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07117",
@@ -163847,7 +163847,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07124",
@@ -163893,7 +163893,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07126",
@@ -163916,7 +163916,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07127",
@@ -163962,7 +163962,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07129",
@@ -163985,7 +163985,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07130",
@@ -164008,7 +164008,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07131",
@@ -165733,7 +165733,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07206",
@@ -165779,7 +165779,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07208",
@@ -165802,7 +165802,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07209",
@@ -165848,7 +165848,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07211",
@@ -165871,7 +165871,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07212",
@@ -165940,7 +165940,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07215",
@@ -165963,7 +165963,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07216",
@@ -165986,7 +165986,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07217",
@@ -166009,7 +166009,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07218",
@@ -166055,7 +166055,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07220",
@@ -166078,7 +166078,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07221",
@@ -166124,7 +166124,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07223",
@@ -166147,7 +166147,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07224",
@@ -166193,7 +166193,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07226",
@@ -166216,7 +166216,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07227",
@@ -166239,7 +166239,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07228",
@@ -166262,7 +166262,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07229",
@@ -166561,7 +166561,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07242",
@@ -166630,7 +166630,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07245",
@@ -166791,7 +166791,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07252",
@@ -166814,7 +166814,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07253",
@@ -166837,7 +166837,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07254",
@@ -166906,7 +166906,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07257",
@@ -166929,7 +166929,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07258",
@@ -166952,7 +166952,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07259",
@@ -167021,7 +167021,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07262",
@@ -167067,7 +167067,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07264",
@@ -167090,7 +167090,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07265",
@@ -167113,7 +167113,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07266",
@@ -167136,7 +167136,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07267",
@@ -167159,7 +167159,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07268",
@@ -167182,7 +167182,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07269",
@@ -167205,7 +167205,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07270",
@@ -167274,7 +167274,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07273",
@@ -167320,7 +167320,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07275",
@@ -167435,7 +167435,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07280",
@@ -167458,7 +167458,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07281",
@@ -167504,7 +167504,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07283",
@@ -167596,7 +167596,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07287",
@@ -167619,7 +167619,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07288",
@@ -167711,7 +167711,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07292",
@@ -167757,7 +167757,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07294",
@@ -167780,7 +167780,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07295",
@@ -167826,7 +167826,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07297",
@@ -167849,7 +167849,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07298",
@@ -167872,7 +167872,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07299",
@@ -167895,7 +167895,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07300",
@@ -167918,7 +167918,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07301",
@@ -168010,7 +168010,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07305",
@@ -168079,7 +168079,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07308",
@@ -168125,7 +168125,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07310",
@@ -168171,7 +168171,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07312",
@@ -168332,7 +168332,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07319",
@@ -168401,7 +168401,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07322",
@@ -168424,7 +168424,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07323",
@@ -168470,7 +168470,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07325",
@@ -168608,7 +168608,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07331",
@@ -168631,7 +168631,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07332",
@@ -168654,7 +168654,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07333",
@@ -168838,7 +168838,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07341",
@@ -168861,7 +168861,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07342",
@@ -168953,7 +168953,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07346",
@@ -169045,7 +169045,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07350",
@@ -169229,7 +169229,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07358",
@@ -169252,7 +169252,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07359",
@@ -169413,7 +169413,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07366",
@@ -169482,7 +169482,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07369",
@@ -169505,7 +169505,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07370",
@@ -169528,7 +169528,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07371",
@@ -169551,7 +169551,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07372",
@@ -169597,7 +169597,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07374",
@@ -169643,7 +169643,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07376",
@@ -169689,7 +169689,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07378",
@@ -169735,7 +169735,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07380",
@@ -170310,7 +170310,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07405",
@@ -170333,7 +170333,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07406",
@@ -170425,7 +170425,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07410",
@@ -170448,7 +170448,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07411",
@@ -170471,7 +170471,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07412",
@@ -170494,7 +170494,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07413",
@@ -170517,7 +170517,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07414",
@@ -170586,7 +170586,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07417",
@@ -170678,7 +170678,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07421",
@@ -170724,7 +170724,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07423",
@@ -170747,7 +170747,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07424",
@@ -170931,7 +170931,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07432",
@@ -171529,7 +171529,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07458",
@@ -171667,7 +171667,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07464",
@@ -171690,7 +171690,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07465",
@@ -171851,7 +171851,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07472",
@@ -171943,7 +171943,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07476",
@@ -172288,7 +172288,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07491",
@@ -172334,7 +172334,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07493",
@@ -172357,7 +172357,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07494",
@@ -172380,7 +172380,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07495",
@@ -172403,7 +172403,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07496",
@@ -172541,7 +172541,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07502",
@@ -172610,7 +172610,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07505",
@@ -172633,7 +172633,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07506",
@@ -172771,7 +172771,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07512",
@@ -172840,7 +172840,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07515",
@@ -172863,7 +172863,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07516",
@@ -172886,7 +172886,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07517",
@@ -172909,7 +172909,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07518",
@@ -172932,7 +172932,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07519",
@@ -173024,7 +173024,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07523",
@@ -173047,7 +173047,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07524",
@@ -173070,7 +173070,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07525",
@@ -173185,7 +173185,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07530",
@@ -173277,7 +173277,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07534",
@@ -173300,7 +173300,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07535",
@@ -173323,7 +173323,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07536",
@@ -173461,7 +173461,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07542",
@@ -173553,7 +173553,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07546",
@@ -173622,7 +173622,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07549",
@@ -173668,7 +173668,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07551",
@@ -173737,7 +173737,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07554",
@@ -173806,7 +173806,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07557",
@@ -173944,7 +173944,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07563",
@@ -173967,7 +173967,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07564",
@@ -174105,7 +174105,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07570",
@@ -174381,7 +174381,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07582",
@@ -174404,7 +174404,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07583",
@@ -174450,7 +174450,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07585",
@@ -174473,7 +174473,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07586",
@@ -174496,7 +174496,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07587",
@@ -174519,7 +174519,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07588",
@@ -174542,7 +174542,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07589",
@@ -174565,7 +174565,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07590",
@@ -174588,7 +174588,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07591",
@@ -174611,7 +174611,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07592",
@@ -174657,7 +174657,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07594",
@@ -174680,7 +174680,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07595",
@@ -174703,7 +174703,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07596",
@@ -174726,7 +174726,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07597",
@@ -174772,7 +174772,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07599",
@@ -174795,7 +174795,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07600",
@@ -174841,7 +174841,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07602",
@@ -174864,7 +174864,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07603",
@@ -174910,7 +174910,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07605",
@@ -174956,7 +174956,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07607",
@@ -174979,7 +174979,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07608",
@@ -175048,7 +175048,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07611",
@@ -175117,7 +175117,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07614",
@@ -175186,7 +175186,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07617",
@@ -175278,7 +175278,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07621",
@@ -175370,7 +175370,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07625",
@@ -175393,7 +175393,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07626",
@@ -175416,7 +175416,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07627",
@@ -175485,7 +175485,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07630",
@@ -175508,7 +175508,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07631",
@@ -175531,7 +175531,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07632",
@@ -175600,7 +175600,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07635",
@@ -175623,7 +175623,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07636",
@@ -175646,7 +175646,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07637",
@@ -175692,7 +175692,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07639",
@@ -175738,7 +175738,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07641",
@@ -175761,7 +175761,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07642",
@@ -175807,7 +175807,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07644",
@@ -175830,7 +175830,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07645",
@@ -175853,7 +175853,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07646",
@@ -175922,7 +175922,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07649",
@@ -176037,7 +176037,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07654",
@@ -176221,7 +176221,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07662",
@@ -176267,7 +176267,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07664",
@@ -176290,7 +176290,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07665",
@@ -176359,7 +176359,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07668",
@@ -176405,7 +176405,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07670",
@@ -176658,7 +176658,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07681",
@@ -176796,7 +176796,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07687",
@@ -176842,7 +176842,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07689",
@@ -176865,7 +176865,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07690",
@@ -176888,7 +176888,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07691",
@@ -176911,7 +176911,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07692",
@@ -176957,7 +176957,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07694",
@@ -176980,7 +176980,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07695",
@@ -177026,7 +177026,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07697",
@@ -177072,7 +177072,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07699",
@@ -177141,7 +177141,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07702",
@@ -177164,7 +177164,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07703",
@@ -177233,7 +177233,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07706",
@@ -177256,7 +177256,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07707",
@@ -177279,7 +177279,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07708",
@@ -177463,7 +177463,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07716",
@@ -177509,7 +177509,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07718",
@@ -177555,7 +177555,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07720",
@@ -177670,7 +177670,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07725",
@@ -177808,7 +177808,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07731",
@@ -178222,7 +178222,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07749",
@@ -178291,7 +178291,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07752",
@@ -178452,7 +178452,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07759",
@@ -179901,7 +179901,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07822",
@@ -179924,7 +179924,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07823",
@@ -179970,7 +179970,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07825",
@@ -179993,7 +179993,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07826",
@@ -180246,7 +180246,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07837",
@@ -180453,7 +180453,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07846",
@@ -181005,7 +181005,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07870",
@@ -181074,7 +181074,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07873",
@@ -181097,7 +181097,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07874",
@@ -181120,7 +181120,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07875",
@@ -181258,7 +181258,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07881",
@@ -181534,7 +181534,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07893",
@@ -181557,7 +181557,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07894",
@@ -182201,7 +182201,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-07922",
@@ -185076,7 +185076,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08047",
@@ -185191,7 +185191,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08052",
@@ -185375,7 +185375,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08060",
@@ -185421,7 +185421,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08062",
@@ -185444,7 +185444,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08063",
@@ -185467,7 +185467,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08064",
@@ -185490,7 +185490,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08065",
@@ -186387,7 +186387,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08104",
@@ -187836,7 +187836,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08167",
@@ -187859,7 +187859,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08168",
@@ -190389,7 +190389,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08278",
@@ -202073,7 +202073,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-08786",
@@ -214125,7 +214125,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09310",
@@ -214148,7 +214148,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09311",
@@ -219438,7 +219438,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09541",
@@ -220151,7 +220151,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09572",
@@ -222290,7 +222290,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09665",
@@ -222313,7 +222313,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09666",
@@ -222474,7 +222474,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09673",
@@ -222497,7 +222497,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09674",
@@ -222566,7 +222566,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09677",
@@ -222589,7 +222589,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09678",
@@ -222612,7 +222612,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09679",
@@ -222635,7 +222635,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09680",
@@ -222704,7 +222704,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09683",
@@ -222934,7 +222934,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09693",
@@ -223003,7 +223003,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09696",
@@ -223486,7 +223486,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09717",
@@ -223532,7 +223532,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09719",
@@ -223601,7 +223601,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09722",
@@ -223624,7 +223624,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09723",
@@ -224567,7 +224567,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09764",
@@ -224590,7 +224590,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09765",
@@ -224682,7 +224682,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-09769",
@@ -242967,7 +242967,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10564",
@@ -243611,7 +243611,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10592",
@@ -243634,7 +243634,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10593",
@@ -243864,7 +243864,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10603",
@@ -245934,7 +245934,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10693",
@@ -246279,7 +246279,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10708",
@@ -246302,7 +246302,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10709",
@@ -246394,7 +246394,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10713",
@@ -246647,7 +246647,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10724",
@@ -246670,7 +246670,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10725",
@@ -246877,7 +246877,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10734",
@@ -246923,7 +246923,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10736",
@@ -246946,7 +246946,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10737",
@@ -246969,7 +246969,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10738",
@@ -246992,7 +246992,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10739",
@@ -247038,7 +247038,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10741",
@@ -248303,7 +248303,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10796",
@@ -248326,7 +248326,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10797",
@@ -248349,7 +248349,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10798",
@@ -248372,7 +248372,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10799",
@@ -248395,7 +248395,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10800",
@@ -248418,7 +248418,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10801",
@@ -249223,7 +249223,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10836",
@@ -250005,7 +250005,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10870",
@@ -250028,7 +250028,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10871",
@@ -250051,7 +250051,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10872",
@@ -250235,7 +250235,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10880",
@@ -250258,7 +250258,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10881",
@@ -251270,7 +251270,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10925",
@@ -251293,7 +251293,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10926",
@@ -251362,7 +251362,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10929",
@@ -251546,7 +251546,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10937",
@@ -251868,7 +251868,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-10951",
@@ -253340,7 +253340,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11015",
@@ -253432,7 +253432,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11019",
@@ -253639,7 +253639,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11028",
@@ -253662,7 +253662,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11029",
@@ -253754,7 +253754,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11033",
@@ -253869,7 +253869,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11038",
@@ -253892,7 +253892,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11039",
@@ -253915,7 +253915,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11040",
@@ -253961,7 +253961,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11042",
@@ -253984,7 +253984,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11043",
@@ -254904,7 +254904,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11083",
@@ -255295,7 +255295,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11100",
@@ -255847,7 +255847,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11124",
@@ -255870,7 +255870,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11125",
@@ -255893,7 +255893,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11126",
@@ -255916,7 +255916,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11127",
@@ -256031,7 +256031,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11132",
@@ -259205,7 +259205,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11270",
@@ -259366,7 +259366,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11277",
@@ -259412,7 +259412,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11279",
@@ -259458,7 +259458,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11281",
@@ -260056,7 +260056,7 @@
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 100.0
+   "completionPct": 83.3
   },
   {
    "moduleId": "KORE-MOD-11307",
@@ -260199,9 +260199,9 @@
  ],
  "aggregate": {
   "modules": 11312,
-  "avgCompletionPct": 99.1,
-  "fullyComplete": 10678,
-  "partial": 634,
+  "avgCompletionPct": 98.6,
+  "fullyComplete": 10372,
+  "partial": 940,
   "documentationCoveragePct": 96.4,
   "academyCoveragePct": 100.0,
   "testCoveragePct": 4.6,

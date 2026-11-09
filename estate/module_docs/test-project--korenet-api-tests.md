@@ -1,6 +1,6 @@
 # KoreNet.API.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:56:53.745384+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | api |
 | Family | KoreNet |
 | Path | `KoreNet.API.Tests` |
-| Files / size | 56 / 579076 B |
+| Files / size | 56 / 581001 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | fabric.data, korenet.api, korenet.common |
 | Academy families | core-platform |
