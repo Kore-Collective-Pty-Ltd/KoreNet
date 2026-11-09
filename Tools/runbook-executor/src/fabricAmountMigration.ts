@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { TextDecoder } from 'node:util';
-import type { Pool, PoolClient } from 'pg';
+import type { Pool, PoolClient } from './sqlFacade';
 import { z } from 'zod';
 import { verifyApprovalEnvelope, hashApprovalParameters, type ApprovalEnvelope,
   type TrustedAuthority, type ApprovalNonceStore } from './approvalEnvelope';
@@ -10,15 +10,15 @@ import type { ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
 import { checkPnrPreflight, type PreflightConfig } from './pnrPreflight';
 
 export const FABRIC_AMOUNT_MIGRATION_ID = 'RB-FABRICDB-AMOUNT-MIGRATE-001';
-export const FABRIC_AMOUNT_MIGRATION_SHA256 = 'f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc';
+export const FABRIC_AMOUNT_MIGRATION_SHA256 = 'c8e94ee83f56794b377d52913ef2cb03410b1d1edafed98182bcf7164fb9be47';
 export const FABRIC_AMOUNT_MIGRATION_NAME = '20260918000002_ShadowLedgerAmountNumeric';
-const artifactPath = `Fabric.Data/Migrations/${FABRIC_AMOUNT_MIGRATION_NAME}.sql`;
-const advisoryLockKey = 7140778;
+const artifactPath = `Fabric.Data/Migrations/SqlServer/${FABRIC_AMOUNT_MIGRATION_NAME}.sql`;
+const advisoryLockName = 'fabric-amount-migration-7140778';
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 
 export const fabricAmountMigrationSchema = z.object({
-  host: z.literal('korenetprog.postgres.database.azure.com'),
-  database: z.literal('korenet_fabric'),
+  host: z.literal('korenet-sql-san-prod.database.windows.net'),
+  database: z.literal('KoreNetProd'),
   migrationPath: z.literal(artifactPath),
   migrationSha256: digest,
   sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
@@ -50,55 +50,51 @@ export function fabricAmountMigrationBody(bytes: Buffer, expectedSha256: string)
     || bytes.length > 1024 * 1024 || hash(bytes) !== FABRIC_AMOUNT_MIGRATION_SHA256)
     throw new Error('Migration artifact must match the independently pinned version and request digest');
   const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes).replace(/\r\n/g, '\n').trim();
-  const opening = text === 'BEGIN;' ? -1 : text.startsWith('BEGIN;\n') ? 0 : text.indexOf('\nBEGIN;\n') + 1;
-  if (opening <= 0 || !text.endsWith('\nCOMMIT;')) throw new Error('Unexpected reviewed transaction wrapper');
+  const opening = text === 'BEGIN TRANSACTION;' ? -1 : text.startsWith('BEGIN TRANSACTION;\n') ? 0
+    : text.indexOf('\nBEGIN TRANSACTION;\n') + 1;
+  if (opening <= 0 || !text.endsWith('\nCOMMIT TRANSACTION;')) throw new Error('Unexpected reviewed transaction wrapper');
   // Everything before the wrapper must be commentary; a statement there would run outside the transaction.
   if (text.slice(0, opening).split('\n').some(line => line.trim() && !line.trimStart().startsWith('--')))
     throw new Error('Unexpected statement before the reviewed transaction wrapper');
-  const body = text.slice(opening + 'BEGIN;\n'.length, -'\nCOMMIT;'.length);
+  const body = text.slice(opening + 'BEGIN TRANSACTION;\n'.length, -'\nCOMMIT TRANSACTION;'.length);
   // The reviewed artifact proves its own losslessness and refuses to re-round money.
   // Running a copy without that block would convert silently, so treat its absence as tampering.
-  if (!body.includes('Refusing to convert') || !body.includes('numeric(28,8)::double precision'))
+  if (!body.includes('Refusing to convert') || !body.includes('numeric(28,8)'))
     throw new Error('Reviewed precision guard missing from migration artifact');
   return body;
 }
 
 export function fabricAmountReceiptStatements(): readonly string[] {
   return [
-    'CREATE SCHEMA IF NOT EXISTS fabric_migration',
-    'REVOKE ALL ON SCHEMA fabric_migration FROM PUBLIC',
-    `CREATE TABLE IF NOT EXISTS fabric_migration.receipts (
-        migration_id text PRIMARY KEY, parameters_sha256 char(64) NOT NULL, receipt jsonb NOT NULL,
-        recorded_at timestamptz NOT NULL DEFAULT clock_timestamp())`,
-    'REVOKE ALL ON fabric_migration.receipts FROM PUBLIC',
-    `CREATE OR REPLACE FUNCTION fabric_migration.reject_receipt_change() RETURNS trigger
-        LANGUAGE plpgsql AS $$
-        BEGIN
-            RAISE EXCEPTION 'Immutable migration receipt' USING ERRCODE = '55000';
-        END;
-        $$`,
-    `DO $$
-        BEGIN
-            IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'fabric_migration_receipts_immutable') THEN
-                CREATE TRIGGER fabric_migration_receipts_immutable
-                    BEFORE UPDATE OR DELETE OR TRUNCATE ON fabric_migration.receipts
-                    FOR EACH STATEMENT EXECUTE FUNCTION fabric_migration.reject_receipt_change();
-            END IF;
-        END $$`,
+    `IF SCHEMA_ID(N'fabric_migration') IS NULL EXEC(N'CREATE SCHEMA fabric_migration')`,
+    `IF OBJECT_ID(N'fabric_migration.receipts', N'U') IS NULL
+        CREATE TABLE fabric_migration.receipts (
+            migration_id nvarchar(200) NOT NULL CONSTRAINT pk_fabric_migration_receipts PRIMARY KEY,
+            parameters_sha256 char(64) NOT NULL,
+            receipt nvarchar(max) NOT NULL CHECK (ISJSON(receipt) = 1),
+            recorded_at datetime2 NOT NULL CONSTRAINT df_fabric_migration_receipts_recorded DEFAULT sysutcdatetime())`,
+    `IF NOT EXISTS (SELECT 1 FROM sys.triggers WHERE name = 'fabric_migration_receipts_immutable')
+        EXEC(N'CREATE TRIGGER fabric_migration_receipts_immutable
+            ON fabric_migration.receipts AFTER UPDATE, DELETE AS
+            BEGIN SET NOCOUNT ON; THROW 55000, ''Immutable migration receipt'', 1; END')`,
   ];
 }
 
 /** Hashes the declared type of both monetary columns, so a converted table cannot match an unconverted expectation. */
 export async function fingerprintAmountColumns(client: PoolClient): Promise<string> {
-  const result = await client.query(`SELECT attribute.attname AS column_name,
-      format_type(attribute.atttypid, attribute.atttypmod) AS column_type,
-      attribute.attnotnull AS not_null
-    FROM pg_catalog.pg_attribute attribute
-    JOIN pg_catalog.pg_class relation ON relation.oid = attribute.attrelid
-    JOIN pg_catalog.pg_namespace namespace ON namespace.oid = relation.relnamespace
-    WHERE namespace.nspname = 'public' AND relation.relname = 'ShadowLedgerEntries'
-      AND attribute.attname IN ('Amount','BalanceAfter') AND NOT attribute.attisdropped
-    ORDER BY attribute.attname`);
+  const result = await client.query(`SELECT c.name AS column_name,
+      TYPE_NAME(c.user_type_id)
+        + CASE WHEN TYPE_NAME(c.user_type_id) IN (N'numeric', N'decimal')
+               THEN N'(' + CONVERT(nvarchar(5), c.precision) + N',' + CONVERT(nvarchar(5), c.scale) + N')'
+               WHEN TYPE_NAME(c.user_type_id) IN (N'float', N'real')
+               THEN N'(' + CONVERT(nvarchar(5), c.precision) + N')'
+               ELSE N'' END AS column_type,
+      CONVERT(bit, CASE WHEN c.is_nullable = 0 THEN 1 ELSE 0 END) AS not_null
+    FROM sys.columns c
+    JOIN sys.tables t ON t.object_id = c.object_id
+    JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = N'fabric' AND t.name = N'ShadowLedgerEntries' AND c.name IN (N'Amount', N'BalanceAfter')
+    ORDER BY c.name`);
   if (result.rows.length !== 2) throw new Error('Both shadow-ledger monetary columns must be present');
   return hashApprovalParameters({ version: 1, scope: 'fabricdb-amount-columns', rows: result.rows });
 }
@@ -124,21 +120,25 @@ export class FabricAmountMigration {
   }
 
   private async assertTarget(client: PoolClient, request: FabricAmountMigrationRequest) {
-    const identity = await client.query(`SELECT current_database() AS database,
-      current_setting('azure.server_name',true) AS server,
-      (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS tls`);
+    const identity = await client.query(`SELECT DB_NAME() AS database,
+      CONVERT(nvarchar(256), SERVERPROPERTY('ServerName')) AS server,
+      (SELECT CONVERT(bit, CASE WHEN encrypt_option = 'TRUE' THEN 1 ELSE 0 END)
+       FROM sys.dm_exec_connections WHERE session_id = @@SPID) AS tls`);
     const target = identity.rows[0];
-    if (target?.database !== request.database || target?.server !== 'korenetprog' || target?.tls !== true)
+    if (target?.database !== request.database || target?.server !== 'korenet-sql-san-prod' || target?.tls !== true)
       throw new Error('Approved Azure migration identity or TLS mismatch');
   }
 
   private async readReceipt(client: PoolClient) {
-    const existing = await client.query("SELECT to_regclass('fabric_migration.receipts')::text AS receipt_table");
+    const existing = await client.query(`SELECT CASE WHEN OBJECT_ID(N'fabric_migration.receipts', N'U') IS NOT NULL
+      THEN N'fabric_migration.receipts' ELSE NULL END AS receipt_table`);
     if (!existing.rows[0]?.receipt_table) return null;
-    const saved = await client.query('SELECT parameters_sha256, receipt FROM fabric_migration.receipts WHERE migration_id=$1',
+    const saved = await client.query('SELECT parameters_sha256, receipt FROM fabric_migration.receipts WHERE migration_id=@p1',
       [FABRIC_AMOUNT_MIGRATION_ID]);
     if (saved.rows.length > 1) throw new Error('Migration receipt ambiguous');
-    return saved.rows[0] ?? null;
+    const row = saved.rows[0];
+    if (row) row.receipt = typeof row.receipt === 'string' ? JSON.parse(row.receipt) : row.receipt;
+    return row ?? null;
   }
 
   async reconcile(input: unknown, authorizeRead: (scope: {
@@ -161,8 +161,6 @@ export class FabricAmountMigration {
       client = await this.pool.connect();
       await client.query('BEGIN TRANSACTION READ ONLY');
       began = true;
-      await client.query("SET LOCAL lock_timeout = '10s'");
-      await client.query("SET LOCAL statement_timeout = '60s'");
       await this.assertTarget(client, request);
       const saved = await this.readReceipt(client);
       if (!saved) {
@@ -219,19 +217,20 @@ export class FabricAmountMigration {
       client = await this.pool.connect();
       await client.query(request.execute ? 'BEGIN ISOLATION LEVEL READ COMMITTED' : 'BEGIN TRANSACTION READ ONLY');
       began = true;
-      await client.query("SET LOCAL lock_timeout = '10s'");
-      await client.query("SET LOCAL statement_timeout = '120s'");
       await this.assertTarget(client, request);
       if (request.execute) {
-        await client.query('SET LOCAL synchronous_commit = on');
-        await client.query(`SELECT pg_advisory_xact_lock(${advisoryLockKey}, 1)`);
-        await client.query('LOCK TABLE public."ShadowLedgerEntries" IN ACCESS EXCLUSIVE MODE');
+        await client.query(
+          `DECLARE @lock int; EXEC @lock = sp_getapplock @Resource = @p1,
+            @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
+           IF @lock < 0 THROW 55000, 'Migration application lock acquisition failed', 1;`,
+          [advisoryLockName]);
+        await client.query('SELECT TOP 0 NULL FROM fabric.ShadowLedgerEntries WITH (TABLOCKX)');
       }
       const saved = await this.readReceipt(client);
       if (saved) {
         existingOutcomeUnresolved = true;
         if (saved.parameters_sha256 !== parametersSha256) throw new Error('Existing migration receipt conflicts');
-        if (await fingerprintAmountColumns(client) !== saved.receipt.afterColumnsSha256)
+        if (await fingerprintAmountColumns(client) !== (saved.receipt as { afterColumnsSha256?: string }).afterColumnsSha256)
           throw new Error('Installed columns differ from migration receipt');
         if (request.execute) {
           const authorities = await this.currentAuthorities(approval!.envelope.authorityId);
@@ -269,7 +268,7 @@ export class FabricAmountMigration {
         tenantId: this.dependencies.tenantId, database: request.database, host: request.host,
         migrationSha256: request.migrationSha256, sourceCommit: request.sourceCommit, parametersSha256,
         beforeColumnsSha256, afterColumnsSha256, acceptanceReceipt: verified.acceptanceReceipt };
-      await client.query('INSERT INTO fabric_migration.receipts(migration_id,parameters_sha256,receipt) VALUES($1,$2,$3::jsonb)',
+      await client.query('INSERT INTO fabric_migration.receipts(migration_id,parameters_sha256,receipt) VALUES(@p1,@p2,@p3)',
         [FABRIC_AMOUNT_MIGRATION_ID, parametersSha256, JSON.stringify(receipt)]);
       committing = true;
       await client.query('COMMIT'); began = false;
