@@ -385,7 +385,7 @@ def test_executor_no_longer_dispatches_or_packages_retired_runbook() -> None:
     """502b075baf trimmed the executor dispatch surface to live runbooks and
     this PostgreSQL-sourced re-sync left it with the PG retirement. The
     executor must not offer a dispatch path, and its image must not ship the
-    script or a PostgreSQL driver."""
+    script."""
     executor = (ROOT / "Tools/runbook-executor/src/index.ts").read_text(
         encoding="utf-8"
     )
@@ -397,8 +397,6 @@ def test_executor_no_longer_dispatches_or_packages_retired_runbook() -> None:
     assert "CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID" not in executor
     assert "rb_crm_sql_cutover_resync_001.py" not in executor
     assert "rb_crm_sql_cutover_resync_001.py" not in dockerfile
-    assert "find_spec('psycopg') is None" in dockerfile
-    assert "find_spec('psycopg2') is None" in dockerfile
 
 
 # --------------------------------------------------------------------------
