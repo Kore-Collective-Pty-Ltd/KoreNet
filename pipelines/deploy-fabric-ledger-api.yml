@@ -81,27 +81,33 @@ stages:
                 - task: AzureCLI@2
                   displayName: ACR build fabric-ledger-api
                   condition: eq('${{ parameters.skipBuild }}', 'false')
+                  env:
+                    IMAGE_TAG: ${{ parameters.imageTag }}
                   inputs:
                     azureSubscription: $(azureServiceConnection)
                     scriptType: bash
                     scriptLocation: inlineScript
                     inlineScript: |
                       set -euo pipefail
-                      TAG="${{ parameters.imageTag }}"
+                      TAG="${IMAGE_TAG}"
                       [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      [[ "${TAG}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]] || { echo "invalid imageTag"; exit 1; }
                       az acr build --registry "$(registryName)" --image "$(imageRepo):${TAG}" \
                         --file Fabric.LedgerApi/Dockerfile .
 
                 - task: AzureCLI@2
                   displayName: Patch fabric-ledger-api sidecar and roll out
+                  env:
+                    IMAGE_TAG: ${{ parameters.imageTag }}
                   inputs:
                     azureSubscription: $(azureServiceConnection)
                     scriptType: bash
                     scriptLocation: inlineScript
                     inlineScript: |
                       set -euo pipefail
-                      TAG="${{ parameters.imageTag }}"
+                      TAG="${IMAGE_TAG}"
                       [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      [[ "${TAG}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]] || { echo "invalid imageTag"; exit 1; }
                       DIGEST="$(az acr repository show -n "$(registryName)" --image "$(imageRepo):${TAG}" --query digest -o tsv)"
                       test -n "${DIGEST}" || { echo "image $(imageRepo):${TAG} not found in $(registryName)"; exit 1; }
                       IMAGE="$(registryName).azurecr.io/$(imageRepo)@${DIGEST}"
@@ -197,8 +203,11 @@ stages:
                         echo "fabric-ledger-api rollout failed; deployment rolled back"; exit 1
                       fi
 
-                      kubectl patch service "${DEP}" -n "${NS}" --type strategic \
-                        -p '{"spec":{"ports":[{"name":"ledger","port":8081,"targetPort":"ledger-api","protocol":"TCP"}]}}'
+                      if ! kubectl patch service "${DEP}" -n "${NS}" --type strategic \
+                        -p '{"spec":{"ports":[{"name":"ledger","port":8081,"targetPort":"ledger-api","protocol":"TCP"}]}}'; then
+                        if [ "${AFTER}" != "${BEFORE}" ]; then kubectl rollout undo deployment/"${DEP}" -n "${NS}"; fi
+                        echo "ledger Service port patch failed; deployment rolled back"; exit 1
+                      fi
 
                 - task: AzureCLI@2
                   displayName: Verify sidecar image and readiness
@@ -211,6 +220,8 @@ stages:
                       NS="$(namespace)"
                       kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data \
                         -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{range .status.containerStatuses[*]}  {.name} ready={.ready} {.imageID}{"\n"}{end}{end}'
-                      NOT_READY="$(kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data \
-                        -o jsonpath='{range .items[*]}{range .status.containerStatuses[?(@.name=="fabric-ledger-api")]}{.ready}{"\n"}{end}{end}' | grep -cv '^true$' || true)"
-                      test "${NOT_READY}" = "0" || { echo "fabric-ledger-api not ready in every fabric-data pod"; exit 1; }
+                      PODS="$(kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data --field-selector=status.phase=Running -o name | wc -l)"
+                      READY="$(kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data --field-selector=status.phase=Running \
+                        -o jsonpath='{range .items[*]}{range .status.containerStatuses[?(@.name=="fabric-ledger-api")]}{.ready}{"\n"}{end}{end}' | grep -cx true || true)"
+                      echo "fabric-ledger-api ready in ${READY}/${PODS} running fabric-data pods"
+                      [ "${PODS}" -gt 0 ] && [ "${READY}" = "${PODS}" ] || { echo "fabric-ledger-api not ready in every running fabric-data pod"; exit 1; }
