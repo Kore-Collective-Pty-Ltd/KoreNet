@@ -1,6 +1,6 @@
 # KoreNet.Common
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:56:53.745384+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-09T00:19:24.464976+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
