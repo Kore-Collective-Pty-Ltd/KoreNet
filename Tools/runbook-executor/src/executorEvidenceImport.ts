@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import type { Pool } from 'pg';
+import type { Pool } from './sqlFacade';
 import { z } from 'zod';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -68,16 +68,22 @@ export async function importExecutorEvidence(options: {
   let committed = false;
   try {
     await client.query('BEGIN');
-    await client.query('SET LOCAL synchronous_commit = on');
-    await client.query("SET LOCAL lock_timeout = '10s'");
-    const identity = await client.query('SELECT current_database() AS database');
+    const identity = await client.query('SELECT DB_NAME() AS database');
     if (identity.rows[0]?.database !== options.database) throw new Error('Import database identity mismatch');
-    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
-      [`${options.tenantId}:${options.expectedDeploymentUid}`]);
+    await client.query(
+      `DECLARE @lock int;
+       EXEC @lock = sp_getapplock @Resource = @p1, @LockMode = 'Exclusive',
+         @LockOwner = 'Transaction', @LockTimeout = 10000;
+       IF @lock < 0 THROW 55000, 'Evidence import lock acquisition failed', 1;`,
+      [`executor-evidence-import:${options.tenantId}:${options.expectedDeploymentUid}`],
+    );
     await client.query(
       `INSERT INTO executor_persistence.evidence_exports
        (tenant_id, bundle_sha256, deployment_uid, export_correlation_id, exported_at, raw_bundle)
-       VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`,
+       SELECT @p1, @p2, @p3, @p4, @p5, @p6
+       WHERE NOT EXISTS (
+         SELECT 1 FROM executor_persistence.evidence_exports
+         WHERE tenant_id = @p1 AND bundle_sha256 = @p2)`,
       [options.tenantId, validated.sha256, options.expectedDeploymentUid,
         validated.bundle.correlationId, validated.bundle.timestampUtc, options.raw],
     );
@@ -98,7 +104,10 @@ export async function importExecutorEvidence(options: {
       await client.query(
         `INSERT INTO executor_persistence.historical_evidence
          (tenant_id, bundle_sha256, deployment_uid, pod_uid, source_path, content_sha256, content)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING`,
+         SELECT @p1, @p2, @p3, @p4, @p5, @p6, @p7
+         WHERE NOT EXISTS (
+           SELECT 1 FROM executor_persistence.historical_evidence
+           WHERE tenant_id = @p1 AND bundle_sha256 = @p2 AND pod_uid = @p4 AND source_path = @p5)`,
         [options.tenantId, validated.sha256, options.expectedDeploymentUid, file.podUid, file.path, file.sha256, file.content],
       );
       const readback = await client.query(
