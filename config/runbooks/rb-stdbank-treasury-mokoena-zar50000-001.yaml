@@ -8,7 +8,7 @@
 
 runbookId: RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001
 version: "1.0.0"
-status: DRAFT
+status: ACTIVE
 title: Standard Bank Sovereign Treasury to Same-Bank Beneficiary T.M. Mokoena ZAR 50,000.00 (internal book transfer)
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001"
