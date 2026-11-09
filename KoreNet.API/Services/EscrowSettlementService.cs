@@ -168,7 +168,8 @@ namespace KoreNet.API.Services
             EscrowSettlementRequest request,
             CancellationToken ct = default)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            // SWIFT gpi UETR: RFC 4122 UUID v4, lowercase 8-4-4-4-12.
+            var uetr = Guid.NewGuid().ToString("D");
             var result = new EscrowSettlementResult
             {
                 InitiatedAt = DateTime.UtcNow,

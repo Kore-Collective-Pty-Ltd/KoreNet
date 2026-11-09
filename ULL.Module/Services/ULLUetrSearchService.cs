@@ -75,6 +75,26 @@ public class ULLUetrSearchService : IULLUetrSearchService
             ? candidate
             : Guid.NewGuid().ToString();
 
+    /// <summary>
+    /// SWIFT gpi UETR: an RFC 4122 UUID version 4 (variant 10xx). Accepts any
+    /// casing and dashed or undashed input, and returns the canonical lowercase
+    /// 8-4-4-4-12 form so receiving banks can look it up whichever way they send it.
+    /// </summary>
+    public static bool TryCanonicalizeUetr(string? candidate, out string canonical)
+    {
+        canonical = string.Empty;
+        if (string.IsNullOrWhiteSpace(candidate)
+            || !Guid.TryParseExact(candidate.Trim(), candidate.Trim().Length == 32 ? "N" : "D", out var guid))
+            return false;
+
+        var text = guid.ToString("D");
+        if (text[14] != '4' || text[19] is not ('8' or '9' or 'a' or 'b'))
+            return false;
+
+        canonical = text;
+        return true;
+    }
+
     public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, string? correlationId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("ULL SearchByUetr: searching for UETR {Uetr}", uetr);
