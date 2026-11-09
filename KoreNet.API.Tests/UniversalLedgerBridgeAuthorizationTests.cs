@@ -163,7 +163,8 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
             var service = new UniversalBlockchainLedgerBridgeService(
                 database, chain.Object, blockchain.Object, bus.Object, audit.Object,
                 lick.Object, http.Object, new ConfigurationBuilder().Build(), new HttpContextAccessor(),
-                NullLogger<UniversalBlockchainLedgerBridgeService>.Instance);
+                NullLogger<UniversalBlockchainLedgerBridgeService>.Instance,
+                new Mock<global::Common.Fabric.Services.IKoreIdService>(MockBehavior.Strict).Object);
             var result = await service.SeedShadowLedgerAsync(new UniversalLedgerBridgeRequest
             {
                 KoreId = recordId, CorrelationId = Guid.NewGuid().ToString()
@@ -258,7 +259,8 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
         var service = new UniversalBlockchainLedgerBridgeService(
             database, chain.Object, blockchain.Object, bus.Object, audit.Object,
             lick.Object, http.Object, configuration, new HttpContextAccessor(),
-            NullLogger<UniversalBlockchainLedgerBridgeService>.Instance);
+            NullLogger<UniversalBlockchainLedgerBridgeService>.Instance,
+            new Mock<global::Common.Fabric.Services.IKoreIdService>(MockBehavior.Strict).Object);
         var request = new UniversalLedgerBridgeRequest
         {
             KoreId = recordId, CorrelationId = "local-freeze-characterization"
