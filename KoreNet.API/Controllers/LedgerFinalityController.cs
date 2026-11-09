@@ -15,6 +15,8 @@ namespace KoreNet.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Route("api/v1/[controller]")]
+[Authorize]
+
 public class LedgerFinalityController : ControllerBase
 {
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

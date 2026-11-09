@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 
 
 def test_executor_registers_and_dispatches_abnamro_route_repair():
@@ -19,5 +20,11 @@ def test_executor_registers_and_dispatches_abnamro_route_repair():
 
 def test_executor_image_contains_abnamro_route_repair_artifacts():
     text = DOCKERFILE.read_text(encoding="utf-8")
-    assert "COPY Scripts/rb_abnamro_route_repair_001.py" in text
-    assert "COPY Infrastructure/k8s/abnamro-ingress.yaml" in text
+    manifest = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in text
+    assert "COPY --from=payload-assembler /payload/ ./" in text
+    for path in (
+        "Scripts/rb_abnamro_route_repair_001.py",
+        "Infrastructure/k8s/abnamro-ingress.yaml",
+    ):
+        assert f"{path}|{path}" in manifest

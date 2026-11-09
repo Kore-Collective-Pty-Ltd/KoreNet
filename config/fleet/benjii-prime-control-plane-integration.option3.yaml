@@ -208,6 +208,7 @@ dataAndExecution:
 fleet:
   discovery:
     service: queryFleet
+    # Source-registry entry count only; not proof of enrolled or running agents.
     expectedAgents: 56
     requirements:
       - verify_agent_visibility
@@ -413,7 +414,7 @@ executionPlan:
   step_2:
     name: connect_core_data_paths
     actions:
-      - bind_postgres_mcp_for_reads
+      - bind_sql_mcp_for_reads
       - bind_fabric_proxy_mcp_for_writes
       - enforce_signed_write_gateway
   step_3:

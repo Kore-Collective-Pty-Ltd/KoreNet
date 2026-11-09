@@ -97,7 +97,7 @@ public static class KoreNetPostgresExtensions
         {
             var pgHost = Environment.GetEnvironmentVariable("POSTGRES_HOST")
                 ?? configuration["POSTGRES_HOST"]
-                ?? "korenetprog.postgres.database.azure.com";
+                ?? throw new InvalidOperationException("Postgres host is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
             var pgPort = Environment.GetEnvironmentVariable("POSTGRES_PORT")
                 ?? configuration["POSTGRES_PORT"]
                 ?? "5432";

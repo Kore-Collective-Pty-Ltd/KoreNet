@@ -470,8 +470,14 @@ describe('Genesis executor registration', () => {
   const spec = parseYaml(readFileSync(resolve(__dirname, '../../../config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml'), 'utf8'));
   test('ships the registered specification with the executor runtime', () => {
     const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
-    expect(dockerfile).toContain('COPY config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml');
+    // Manifest-driven payload-assembler replaced the legacy per-file COPY stages.
+    // Verify both the actual Dockerfile stage and the required manifest mapping.
     expect(dockerfile).toContain('COPY --from=payload-assembler /payload/ ./');
+    expect(dockerfile).toContain('test -s config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml');
+    const payloadManifest = readFileSync(resolve(__dirname, '../runtime-payload-manifest.txt'), 'utf8');
+    expect(payloadManifest).toContain('config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml|config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml');
+    const staging = readFileSync(resolve(__dirname, '../../../Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
+    expect(staging).toContain('Copy-RepoPath "config/runbooks" -Recurse');
   });
   test('registers only the fixed Genesis image rollout behind the shared gate', () => {
     const start = source.indexOf('runbookId: MCP_GENESIS_ROLLOUT_RUNBOOK_ID,');
