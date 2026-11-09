@@ -1,6 +1,6 @@
 {
  "schema": "korenet.omegafull-capability-manifest/v1",
- "generated": "2026-11-09T00:24:24.929431+00:00",
+ "generated": "2026-11-09T00:24:44.624280+00:00",
  "definition": "OmegaFull = complete functional capability estate index; every catalogued unit is fanned in regardless of runtime state.",
  "counts": {
   "totalCapabilities": 11312,
@@ -20035,8 +20035,7 @@
     "OMEGA_FULL",
     "REGISTERED",
     "SECURED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -157418,8 +157417,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -157964,8 +157962,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -158384,8 +158381,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -158972,8 +158968,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -159434,8 +159429,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -159917,8 +159911,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -160316,8 +160309,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -160841,8 +160833,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -165566,8 +165557,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -166721,8 +166711,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -166763,8 +166752,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -166826,8 +166814,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -167267,8 +167254,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -167792,8 +167778,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -167813,8 +167798,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -168464,8 +168448,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -168779,8 +168762,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -169389,8 +169371,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -170187,8 +170168,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -171489,8 +171469,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -172392,8 +172371,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -172834,8 +172812,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -172918,8 +172895,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -173170,8 +173146,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -173359,8 +173334,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -173485,8 +173459,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -174220,8 +174193,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -174766,8 +174738,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -174787,8 +174758,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -175039,8 +175009,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -175901,8 +175870,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -176972,8 +176940,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -177056,8 +177023,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -177203,8 +177169,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -177224,8 +177189,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -177266,8 +177230,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -177329,8 +177292,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -177434,8 +177396,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -177581,8 +177542,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -208894,8 +208854,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -209650,8 +209609,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -210133,8 +210091,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -210806,8 +210763,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -212633,8 +212589,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -213473,8 +213428,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -227838,8 +227792,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
@@ -227985,8 +227938,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ]
   },
   {
