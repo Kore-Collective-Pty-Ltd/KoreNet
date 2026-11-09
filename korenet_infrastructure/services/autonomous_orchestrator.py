@@ -491,6 +491,31 @@ class AutonomousOrchestrator:
             instruction.reference,
         )
 
+        # Unified settlement option (ISO20022-DLT-UNIFIED-SETTLEMENT-001):
+        # when UNIFIED_SETTLEMENT_ENABLED is set the governed engine evaluates
+        # the instruction; for live-fire activated actors (BENJII_PRIME /
+        # KORENET_PRIME / HARDKORE_TEAM) it also performs the submission.
+        # A blocking report halts the legacy pipeline (fail-closed).
+        try:
+            from korenet_infrastructure.services import (
+                unified_settlement_option as _uso,
+            )
+            if _uso.enabled():
+                report = _uso.orchestrate(
+                    self._instruction_to_pacs008(instruction),
+                    actor=_uso.actor_from_env(),
+                    maker=os.environ.get("UNIFIED_SETTLEMENT_MAKER"),
+                    checker=os.environ.get("UNIFIED_SETTLEMENT_CHECKER"),
+                    submit=_uso.may_submit(_uso.actor_from_env()),
+                )
+                execution.artifacts["unified_settlement_report"] = report or {}
+                if report and report.get("state") in ("REVIEW", "BLOCKED"):
+                    raise RuntimeError(
+                        "unified settlement gate blocked: "
+                        f"{report.get('error_code')} {report.get('blocked_rule')}")
+        except ImportError:
+            pass
+
         try:
             self._run_pipeline(execution)
             execution.status = ExecutionStatus.COMPLETED
@@ -503,6 +528,35 @@ class AutonomousOrchestrator:
             logger.error("Execution %s FAILED: %s", execution_id, exc)
 
         return execution
+
+    @staticmethod
+    def _instruction_to_pacs008(instruction: "PaymentInstruction") -> Dict[str, Any]:
+        """Map a service payment instruction to a minimal pacs.008 document
+        (decoded-JSON shape accepted by the unified settlement parser)."""
+        return {
+            "Document": {
+                "FIToFICstmrCdtTrf": {
+                    "GrpHdr": {
+                        "MsgId": instruction.reference or f"AEX-{uuid.uuid4().hex[:10]}",
+                        "NbOfTxs": "1",
+                    },
+                    "CdtTrfTxInf": {
+                        "PmtId": {"EndToEndId": instruction.reference},
+                        "IntrBkSttlmAmt": {
+                            "Value": str(instruction.amount),
+                            "Ccy": instruction.currency,
+                        },
+                        "Dbtr": {"Nm": instruction.sender_name},
+                        "DbtrAgt": {"FinInstnId": {"BICFI": instruction.sender_bic}},
+                        "Cdtr": {"Nm": instruction.beneficiary_name},
+                        "CdtrAgt": {"FinInstnId": {"BICFI": instruction.beneficiary_bic}},
+                        "CdtrAcct": {
+                            "Id": {"Othr": {"Id": instruction.beneficiary_account}}
+                        },
+                    },
+                }
+            }
+        }
 
     def get_execution(self, execution_id: str) -> Optional[PipelineExecution]:
         """Get an execution by ID."""
