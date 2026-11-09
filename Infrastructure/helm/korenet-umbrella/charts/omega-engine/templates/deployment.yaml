@@ -15,7 +15,11 @@ spec:
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels: {{ include "omega-engine.selectorLabels" . | nindent 8 }}
+      labels:
+        {{- include "omega-engine.selectorLabels" . | nindent 8 }}
+        {{- if .Values.workloadIdentity.enabled }}
+        azure.workload.identity/use: "true"
+        {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -91,6 +95,10 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-tenant-id
+            {{- if .Values.workloadIdentity.enabled }}
+            - name: AZURE_CLIENT_ID
+              value: {{ .Values.workloadIdentity.clientId | quote }}
+            {{- else }}
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
@@ -101,6 +109,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            {{- end }}
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET
