@@ -13,6 +13,12 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCKERFILE = REPO_ROOT / "Tools" / "runbook-executor" / "Dockerfile"
 STAGER = REPO_ROOT / "Scripts" / "deploy" / "stage-runbook-executor-context.ps1"
+PAYLOAD_MANIFEST = (
+    REPO_ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
+)
+# Virtual build-context dir the stagers materialize from PAYLOAD_MANIFEST; it
+# never exists in the repo itself.
+PAYLOAD_CONTEXT = "payload-context"
 
 
 def _dockerfile_copy_sources(text: str) -> list[str]:
@@ -30,6 +36,14 @@ def _dockerfile_copy_sources(text: str) -> list[str]:
     return sorted({s for s in sources if "*" not in s and "?" not in s})
 
 
+def _payload_manifest_sources() -> list[str]:
+    return [
+        line.split("|", 1)[0].strip()
+        for line in PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
 def _staged_paths(text: str) -> set[str]:
     return {quoted.rstrip("/") for quoted in re.findall(r'"([^"]+)"', text)}
 
@@ -44,13 +58,21 @@ def _is_covered(source: str, staged: set[str]) -> bool:
 
 
 def test_parser_still_finds_copy_sources() -> None:
+    # The runtime payload is one manifest-driven COPY (70b99662e1), so the
+    # Dockerfile itself only has a handful of COPY sources; the manifest
+    # carries the rest.
     sources = _dockerfile_copy_sources(DOCKERFILE.read_text(encoding="utf-8"))
-    assert len(sources) > 20, "COPY parsing broke; the parity guard would be vacuous"
+    assert f"{PAYLOAD_CONTEXT}/" in sources
+    assert "Tools/runbook-executor/runtime-payload-manifest.txt" in sources
+    assert len(sources) > 5, "COPY parsing broke; the parity guard would be vacuous"
+    assert (
+        len(_payload_manifest_sources()) > 20
+    ), "payload manifest parsing broke; the parity guard would be vacuous"
 
 
 def test_crypto_rollout_runtime_is_explicitly_staged() -> None:
     staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
-    sources = _dockerfile_copy_sources(DOCKERFILE.read_text(encoding="utf-8"))
+    sources = _payload_manifest_sources()
     for source in (
         "Scripts/rb_crypto_browser_rollout_001.py",
         "config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml",
@@ -83,10 +105,22 @@ def test_staged_copy_sources_exist_in_repo() -> None:
     absent = [
         source
         for source in _dockerfile_copy_sources(DOCKERFILE.read_text(encoding="utf-8"))
-        if not (REPO_ROOT / source).exists()
+        if source.rstrip("/") != PAYLOAD_CONTEXT and not (REPO_ROOT / source).exists()
     ]
     assert not absent, "Dockerfile COPYs paths absent from the repo: " + ", ".join(
         absent
+    )
+
+
+def test_payload_manifest_sources_exist_in_repo() -> None:
+    absent = [
+        source
+        for source in _payload_manifest_sources()
+        if not (REPO_ROOT / source).is_file()
+    ]
+    assert not absent, (
+        "runtime-payload-manifest.txt lists files absent from the repo, so "
+        "staging payload-context/ will fail: " + ", ".join(absent)
     )
 
 
