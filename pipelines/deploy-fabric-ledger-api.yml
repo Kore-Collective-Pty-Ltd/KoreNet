@@ -220,8 +220,11 @@ stages:
                       NS="$(namespace)"
                       kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data \
                         -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{range .status.containerStatuses[*]}  {.name} ready={.ready} {.imageID}{"\n"}{end}{end}'
-                      PODS="$(kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data --field-selector=status.phase=Running -o name | wc -l)"
-                      READY="$(kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data --field-selector=status.phase=Running \
-                        -o jsonpath='{range .items[*]}{range .status.containerStatuses[?(@.name=="fabric-ledger-api")]}{.ready}{"\n"}{end}{end}' | grep -cx true || true)"
+                      # Terminating pods (deletionTimestamp set) still report phase Running; skip them.
+                      STATES="$(kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data --field-selector=status.phase=Running \
+                        -o jsonpath='{range .items[*]}{.metadata.deletionTimestamp}|{range .status.containerStatuses[?(@.name=="fabric-ledger-api")]}{.ready}{end}{"\n"}{end}' \
+                        | awk -F'|' '$1==""')"
+                      PODS="$(printf '%s\n' "${STATES}" | grep -c '^|' || true)"
+                      READY="$(printf '%s\n' "${STATES}" | grep -cx '|true' || true)"
                       echo "fabric-ledger-api ready in ${READY}/${PODS} running fabric-data pods"
                       [ "${PODS}" -gt 0 ] && [ "${READY}" = "${PODS}" ] || { echo "fabric-ledger-api not ready in every running fabric-data pod"; exit 1; }
