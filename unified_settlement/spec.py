@@ -38,6 +38,31 @@ class SettlementSpec:
         return bool(self.raw["scope"].get("realFundsAllowedUntilApproved", False))
 
     @property
+    def live_fire_activation(self) -> Dict[str, Any]:
+        return dict(self.raw["scope"].get("liveFireActivation", {}))
+
+    def actor_has_live_fire(self, actor: Optional[str]) -> bool:
+        """True when the named agent identity is granted live-fire production
+        activation by the owner-scoped liveFireActivation policy."""
+        lf = self.live_fire_activation
+        if not lf.get("enabled") or not actor:
+            return False
+        allowed = {str(a).upper().replace(" ", "_") for a in lf.get("actors", [])}
+        return str(actor).upper().replace(" ", "_") in allowed
+
+    def actor_has_production_activation(self, actor: Optional[str]) -> bool:
+        if self.production_activation:
+            return True
+        return self.actor_has_live_fire(actor) and bool(
+            self.live_fire_activation.get("productionActivation"))
+
+    def actor_has_submission(self, actor: Optional[str]) -> bool:
+        if self.payment_submission.get("enabled", False):
+            return True
+        return self.actor_has_live_fire(actor) and bool(
+            self.live_fire_activation.get("paymentSubmissionEnabled"))
+
+    @property
     def party_rules(self) -> Dict[str, Any]:
         return dict(self.raw["partyResolution"]["rules"])
 
