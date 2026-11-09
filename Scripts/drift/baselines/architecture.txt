@@ -96,7 +96,6 @@ COMPONENT_LOST_CI_REFERENCE|Supersonic.Module|supersonic.module#0
 COMPONENT_LOST_CI_REFERENCE|TestLickSignature|testlicksignature#0
 COMPONENT_LOST_CI_REFERENCE|ToggleManagement.Module|togglemanagement.module#0
 COMPONENT_LOST_CI_REFERENCE|TokenLaunch.Module|tokenlaunch.module#0
-COMPONENT_LOST_CI_REFERENCE|Tools/alchemy-node-gateway|alchemy-node-gateway#0
 COMPONENT_LOST_CI_REFERENCE|Tools/jwt-issuance-service|jwt-issuance-service#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-blockchainmonitor-server|mcp-blockchainmonitor-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-churn-intelligence-server|mcp-churn-intelligence-server#0
@@ -133,7 +132,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-sentinel-monitor-server|mcp-sentinel-monit
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-sentinel-server|mcp-sentinel-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-servicebus-server|mcp-servicebus-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-skills-server|mcp-skills-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-sql-server|mcp-sql-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-stablecoin-server|mcp-stablecoin-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-suite-products-server|mcp-suite-products-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-testing-server|mcp-testing-server#0
@@ -357,11 +355,6 @@ WORKLOAD_MULTIPLE_OWNERS|kip/sentinel|sentinel#0
 WORKLOAD_MULTIPLE_OWNERS|kip|korechain#0
 WORKLOAD_MULTIPLE_OWNERS|kip|lick#0
 WORKLOAD_MULTIPLE_OWNERS|kip|ull#0
-WORKLOAD_MULTIPLE_OWNERS|korenet_infrastructure/arming_control_plane|arming-control-plane#0
-WORKLOAD_MULTIPLE_OWNERS|korenet_infrastructure/banking_rails/deploy|bank-ledger-puller#0
-WORKLOAD_MULTIPLE_OWNERS|korenet_infrastructure/global_sync|korenet-akskoreneet-global-sync#0
-WORKLOAD_MULTIPLE_OWNERS|korenet_infrastructure/ledger|korenet-akskoreneet-ledger#0
-WORKLOAD_MULTIPLE_OWNERS|korenet_infrastructure/ml_feedback/deploy|ml-feedback-loop#0
 WORKLOAD_MULTIPLE_OWNERS|manifests/control-plane|kors-golive#0
 WORKLOAD_MULTIPLE_OWNERS|manifests/control-plane|sentinel#0
 WORKLOAD_MULTIPLE_OWNERS|manifests/korevault|korevault-api#0

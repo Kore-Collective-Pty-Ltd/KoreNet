@@ -7,26 +7,26 @@ Version: 7.7.7
 Features: Prometheus metrics, health endpoints, Azure Service Bus events, Azure Cache for Redis, rollback support
 """
 
-import os
-import sys
-import json
-import subprocess
 import hashlib
-import time
-from shutil import which
-from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
+import json
 import logging
+import os
+import subprocess
+import sys
 import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import time
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from shutil import which
+from typing import Any, Dict, List, Optional
 
 try:
     from prometheus_client import (
         Counter,
-        Histogram,
         Gauge,
-        start_http_server,
+        Histogram,
         generate_latest,
+        start_http_server,
     )
 
     PROMETHEUS_AVAILABLE = True
@@ -40,7 +40,9 @@ try:
     AZURE_SERVICEBUS_AVAILABLE = True
 except ImportError:
     AZURE_SERVICEBUS_AVAILABLE = False
-    logging.warning("azure-servicebus not available, Azure Service Bus integration disabled")
+    logging.warning(
+        "azure-servicebus not available, Azure Service Bus integration disabled"
+    )
 
 # Legacy RabbitMQ support (deprecated - use Azure Service Bus)
 try:
@@ -74,7 +76,9 @@ SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 # Azure Service Bus configuration (replaces RabbitMQ)
 AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
-AZURE_SERVICEBUS_NAMESPACE = os.getenv("AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net")
+AZURE_SERVICEBUS_NAMESPACE = os.getenv(
+    "AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net"
+)
 # Legacy RabbitMQ configuration (deprecated - use Azure Service Bus)
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
 RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
@@ -96,47 +100,181 @@ EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 # Full registry of all EF Core projects — each has an IDesignTimeDbContextFactory.
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
-    {"id": "efcore-aliedbcontext",                 "rel_path": "ALIE.Module/ALIE.Module.csproj",                                                                                                   "context": "AlieDbContext"},
-    {"id": "efcore-block07dbcontext",              "rel_path": "Block07.Module/Block07.Module.csproj",                                                                                             "context": "Block07DbContext"},
-    {"id": "efcore-blockchainmonitordbcontext",    "rel_path": "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj",                                                                         "context": "BlockchainMonitorDbContext"},
-    {"id": "efcore-cardmanagementportaldbcontext", "rel_path": "CardManagementPortal.Module/CardManagementPortal.Module.csproj",                                                                   "context": "CardManagementPortalDbContext"},
-    {"id": "efcore-escrowdbcontext",               "rel_path": "Escrow.Module/Escrow.Module.csproj",                                                                                               "context": "EscrowDbContext"},
-    {"id": "efcore-eternalgatewaydbcontext",       "rel_path": "EternalGateway.Module/EternalGateway.Module.csproj",                                                                               "context": "EternalGatewayDbContext"},
-    {"id": "efcore-fxdbcontext",                   "rel_path": "FX.Module/FX.Module.csproj",                                                                                                       "context": "FXDbContext"},
-    {"id": "efcore-fabricdbcontext",              "rel_path": "Fabric.Data/Fabric.Data.csproj",                                                                                                    "context": "FabricDbContext"},
-    {"id": "efcore-gsscdbcontext",                 "rel_path": "GSSC.Module/GSSC.Module.csproj",                                                                                                   "context": "GSSCDbContext"},
-    {"id": "efcore-cardorchestratordbcontext",     "rel_path": "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",                                                                   "context": "CardOrchestratorDbContext"},
-    {"id": "efcore-korenetdbcontext",              "rel_path": "KoreNet.API/KoreNet.API.csproj",                                                                                                   "context": "KoreNetDbContext"},
-    {"id": "efcore-accountsorchestratordbcontext", "rel_path": "KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj",                                                   "context": "AccountsOrchestratorDbContext"},
-    {"id": "efcore-ledgerdbcontext",               "rel_path": "KoreNet.Ledger.Core/KoreNet.Ledger.Core.csproj",                                                                                   "context": "LedgerDbContext"},
-    {"id": "efcore-sapaymentvisibilitydbcontext",  "rel_path": "KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj",                                                     "context": "SAPaymentVisibilityDbContext"},
-    {"id": "efcore-sovereigndbcontext",            "rel_path": "KoreNet.Sovereign.Core/KoreNet.Sovereign.Core.csproj",                                                                             "context": "SovereignDbContext"},
-    {"id": "efcore-reconciledbcontext",            "rel_path": "KoreReconcile.Data/KoreReconcile.Data.csproj",                                                                                     "context": "ReconcileDbContext"},
-    {"id": "efcore-creditreconciliationdbcontext", "rel_path": "KoreVault.CreditReconciliation/KoreVault.CreditReconciliation.csproj",                                                             "context": "CreditReconciliationDbContext"},
-    {"id": "efcore-mlganomalyhuntdbcontext",       "rel_path": "MLG.AnomalyHunt.Module/MLG.AnomalyHunt.Module.csproj",                                                                            "context": "MLGAnomalyHuntDbContext"},
-    {"id": "efcore-paymentfinalitydbcontext",      "rel_path": "PaymentFinality.Module/PaymentFinality.Module.csproj",                                                                             "context": "PaymentFinalityDbContext"},
-    {"id": "efcore-sentineldbcontext-core",        "rel_path": "Sentinel.Core/Sentinel.Core.csproj",                                                                                               "context": "SentinelDbContext"},
-    {"id": "efcore-sentineldbcontext-escalation",  "rel_path": "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",                                                                    "context": "SentinelDbContext"},
-    {"id": "efcore-sentinelinbounddbcontext",      "rel_path": "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",                                                                          "context": "SentinelInboundDbContext"},
-    {"id": "efcore-ledgerfinalitydbcontext",       "rel_path": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",                                                                          "context": "LedgerFinalityDbContext"},
-    {"id": "efcore-sentineldbcontext-module",      "rel_path": "Sentinel.Module/Sentinel.Module.csproj",                                                                                          "context": "SentinelDbContext"},
-    {"id": "efcore-sentinelworkerdbcontext",       "rel_path": "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",                                                                 "context": "SentinelDbContext"},
-    {"id": "efcore-watchdogdbcontext",             "rel_path": "Watchdog.Module/Watchdog.Module.csproj",                                                                                          "context": "WatchdogDbContext"},
-    {"id": "efcore-correspondentdbcontext",        "rel_path": "src/KoreNet.Correspondent.Infrastructure/KoreNet.Correspondent.Infrastructure.csproj",                                            "context": "CorrespondentDbContext"},
-    {"id": "efcore-korenetledgerdbcontext",        "rel_path": "src/KoreNet.Data/KoreNet.Data.csproj",                                                                                            "context": "KoreNetLedgerDbContext"},
-    {"id": "efcore-approvalsdbcontext",            "rel_path": "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",                          "context": "ApprovalsDbContext"},
-    {"id": "efcore-bankservdbcontext",             "rel_path": "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",                    "context": "BankservDbContext"},
-    {"id": "efcore-casesdbcontext",               "rel_path": "src/modules/KoreNet.Cases/KoreNet.Cases.Infrastructure/KoreNet.Cases.Infrastructure.csproj",                                      "context": "CasesDbContext"},
-    {"id": "efcore-channeldbcontext",             "rel_path": "src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Infrastructure/KoreNet.Channel.SA.Infrastructure.csproj",                      "context": "ChannelDbContext"},
-    {"id": "efcore-clearingdbcontext",            "rel_path": "src/modules/KoreNet.Clearing.SA/KoreNet.Clearing.SA.Infrastructure/KoreNet.Clearing.SA.Infrastructure.csproj",                   "context": "ClearingDbContext"},
-    {"id": "efcore-compliancedbcontext",          "rel_path": "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Infrastructure/KoreNet.Compliance.SA.Infrastructure.csproj",             "context": "ComplianceDbContext"},
-    {"id": "efcore-glcontroldbcontext",           "rel_path": "src/modules/KoreNet.GLControl.SA/KoreNet.GLControl.SA.Infrastructure/KoreNet.GLControl.SA.Infrastructure.csproj",               "context": "GLControlDbContext"},
-    {"id": "efcore-genesisdbcontext",             "rel_path": "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/KoreNet.GenesisFinalization.Infrastructure.csproj", "context": "GenesisDbContext"},
-    {"id": "efcore-paymentsadbcontext",           "rel_path": "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/KoreNet.Payments.SA.Infrastructure.csproj",                   "context": "PaymentsSADbContext"},
-    {"id": "efcore-verificationdbcontext",        "rel_path": "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/KoreNet.PostGenesisVerification.Infrastructure.csproj", "context": "VerificationDbContext"},
-    {"id": "efcore-readinessdbcontext",           "rel_path": "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj", "context": "ReadinessDbContext"},
-    {"id": "efcore-treasurydbcontext",            "rel_path": "src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj",                  "context": "TreasuryDbContext"},
-    {"id": "efcore-visibilityenginedbcontext",    "rel_path": "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Infrastructure/KoreNet.VisibilityEngine.SA.Infrastructure.csproj", "context": "VisibilityEngineDbContext"},
+    {
+        "id": "efcore-blockchainmonitordbcontext",
+        "rel_path": "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj",
+        "context": "BlockchainMonitorDbContext",
+    },
+    {
+        "id": "efcore-escrowdbcontext",
+        "rel_path": "Escrow.Module/Escrow.Module.csproj",
+        "context": "EscrowDbContext",
+    },
+    {
+        "id": "efcore-fabricdbcontext",
+        "rel_path": "Fabric.Data/Fabric.Data.csproj",
+        "context": "FabricDbContext",
+    },
+    {
+        "id": "efcore-cardorchestratordbcontext",
+        "rel_path": "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",
+        "context": "CardOrchestratorDbContext",
+    },
+    {
+        "id": "efcore-korenetdbcontext",
+        "rel_path": "KoreNet.API/KoreNet.API.csproj",
+        "context": "KoreNetDbContext",
+    },
+    {
+        "id": "efcore-accountsorchestratordbcontext",
+        "rel_path": "KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj",
+        "context": "AccountsOrchestratorDbContext",
+    },
+    {
+        "id": "efcore-ledgerdbcontext",
+        "rel_path": "KoreNet.Ledger.Core/KoreNet.Ledger.Core.csproj",
+        "context": "LedgerDbContext",
+    },
+    {
+        "id": "efcore-sapaymentvisibilitydbcontext",
+        "rel_path": "KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj",
+        "context": "SAPaymentVisibilityDbContext",
+    },
+    {
+        "id": "efcore-sovereigndbcontext",
+        "rel_path": "KoreNet.Sovereign.Core/KoreNet.Sovereign.Core.csproj",
+        "context": "SovereignDbContext",
+    },
+    {
+        "id": "efcore-reconciledbcontext",
+        "rel_path": "KoreReconcile.Data/KoreReconcile.Data.csproj",
+        "context": "ReconcileDbContext",
+    },
+    {
+        "id": "efcore-creditreconciliationdbcontext",
+        "rel_path": "KoreVault.CreditReconciliation/KoreVault.CreditReconciliation.csproj",
+        "context": "CreditReconciliationDbContext",
+    },
+    {
+        "id": "efcore-mlganomalyhuntdbcontext",
+        "rel_path": "MLG.AnomalyHunt.Module/MLG.AnomalyHunt.Module.csproj",
+        "context": "MLGAnomalyHuntDbContext",
+    },
+    {
+        "id": "efcore-paymentfinalitydbcontext",
+        "rel_path": "PaymentFinality.Module/PaymentFinality.Module.csproj",
+        "context": "PaymentFinalityDbContext",
+    },
+    {
+        "id": "efcore-sentineldbcontext-core",
+        "rel_path": "Sentinel.Core/Sentinel.Core.csproj",
+        "context": "SentinelDbContext",
+    },
+    {
+        "id": "efcore-sentineldbcontext-escalation",
+        "rel_path": "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+        "context": "SentinelDbContext",
+    },
+    {
+        "id": "efcore-sentinelinbounddbcontext",
+        "rel_path": "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",
+        "context": "SentinelInboundDbContext",
+    },
+    {
+        "id": "efcore-ledgerfinalitydbcontext",
+        "rel_path": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",
+        "context": "LedgerFinalityDbContext",
+    },
+    {
+        "id": "efcore-sentineldbcontext-module",
+        "rel_path": "Sentinel.Module/Sentinel.Module.csproj",
+        "context": "SentinelDbContext",
+    },
+    {
+        "id": "efcore-sentinelworkerdbcontext",
+        "rel_path": "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",
+        "context": "SentinelDbContext",
+    },
+    {
+        "id": "efcore-watchdogdbcontext",
+        "rel_path": "Watchdog.Module/Watchdog.Module.csproj",
+        "context": "WatchdogDbContext",
+    },
+    {
+        "id": "efcore-correspondentdbcontext",
+        "rel_path": "src/KoreNet.Correspondent.Infrastructure/KoreNet.Correspondent.Infrastructure.csproj",
+        "context": "CorrespondentDbContext",
+    },
+    {
+        "id": "efcore-korenetledgerdbcontext",
+        "rel_path": "src/KoreNet.Data/KoreNet.Data.csproj",
+        "context": "KoreNetLedgerDbContext",
+    },
+    {
+        "id": "efcore-approvalsdbcontext",
+        "rel_path": "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",
+        "context": "ApprovalsDbContext",
+    },
+    {
+        "id": "efcore-bankservdbcontext",
+        "rel_path": "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",
+        "context": "BankservDbContext",
+    },
+    {
+        "id": "efcore-casesdbcontext",
+        "rel_path": "src/modules/KoreNet.Cases/KoreNet.Cases.Infrastructure/KoreNet.Cases.Infrastructure.csproj",
+        "context": "CasesDbContext",
+    },
+    {
+        "id": "efcore-channeldbcontext",
+        "rel_path": "src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Infrastructure/KoreNet.Channel.SA.Infrastructure.csproj",
+        "context": "ChannelDbContext",
+    },
+    {
+        "id": "efcore-clearingdbcontext",
+        "rel_path": "src/modules/KoreNet.Clearing.SA/KoreNet.Clearing.SA.Infrastructure/KoreNet.Clearing.SA.Infrastructure.csproj",
+        "context": "ClearingDbContext",
+    },
+    {
+        "id": "efcore-compliancedbcontext",
+        "rel_path": "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Infrastructure/KoreNet.Compliance.SA.Infrastructure.csproj",
+        "context": "ComplianceDbContext",
+    },
+    {
+        "id": "efcore-glcontroldbcontext",
+        "rel_path": "src/modules/KoreNet.GLControl.SA/KoreNet.GLControl.SA.Infrastructure/KoreNet.GLControl.SA.Infrastructure.csproj",
+        "context": "GLControlDbContext",
+    },
+    {
+        "id": "efcore-genesisdbcontext",
+        "rel_path": "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/KoreNet.GenesisFinalization.Infrastructure.csproj",
+        "context": "GenesisDbContext",
+    },
+    {
+        "id": "efcore-paymentsadbcontext",
+        "rel_path": "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/KoreNet.Payments.SA.Infrastructure.csproj",
+        "context": "PaymentsSADbContext",
+    },
+    {
+        "id": "efcore-verificationdbcontext",
+        "rel_path": "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/KoreNet.PostGenesisVerification.Infrastructure.csproj",
+        "context": "VerificationDbContext",
+    },
+    {
+        "id": "efcore-readinessdbcontext",
+        "rel_path": "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj",
+        "context": "ReadinessDbContext",
+    },
+    {
+        "id": "efcore-treasurydbcontext",
+        "rel_path": "src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj",
+        "context": "TreasuryDbContext",
+    },
+    {
+        "id": "efcore-visibilityenginedbcontext",
+        "rel_path": "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Infrastructure/KoreNet.VisibilityEngine.SA.Infrastructure.csproj",
+        "context": "VisibilityEngineDbContext",
+    },
 ]
 
 # Directories holding EF migrations that intentionally have no entry above.
@@ -177,7 +315,16 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
 def find_sql_migration_dirs(root: str) -> List[str]:
     """Repo-relative directories that hold migration .sql files."""
     found = set()
-    skip = ("bin", "obj", "node_modules", ".git", ".stubs", "_publish", ".artifacts", "helm")
+    skip = (
+        "bin",
+        "obj",
+        "node_modules",
+        ".git",
+        ".stubs",
+        "_publish",
+        ".artifacts",
+        "helm",
+    )
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip]
         rel = os.path.relpath(dirpath, root).replace(os.sep, "/")
@@ -261,6 +408,7 @@ def assert_ef_project_coverage(root: str) -> None:
             + ", ".join(unregistered)
             + ". Add each to EF_PROJECTS, or to EF_PROJECTS_EXEMPT with a reason."
         )
+
 
 if PROMETHEUS_AVAILABLE:
     migration_counter = Counter(
@@ -710,19 +858,28 @@ def _ensure_dotnet_ef(env: Dict[str, str]) -> Optional[str]:
     """Ensure dotnet-ef tool is available. Returns error string or None."""
     ef_check = subprocess.run(
         ["dotnet", "ef", "--version"],
-        capture_output=True, text=True, timeout=60, env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=env,
     )
     if ef_check.returncode == 0:
         return None
     tool_install = subprocess.run(
         ["dotnet", "tool", "install", "--global", "dotnet-ef"],
-        capture_output=True, text=True, timeout=300, env=env,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        env=env,
     )
     if tool_install.returncode == 0:
         return None
     tool_update = subprocess.run(
         ["dotnet", "tool", "update", "--global", "dotnet-ef"],
-        capture_output=True, text=True, timeout=300, env=env,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        env=env,
     )
     if tool_update.returncode == 0:
         return None
@@ -751,7 +908,9 @@ def execute_ef_migrations(
 
     if dry_run:
         names = ", ".join(p["context"] for p in EF_PROJECTS)
-        aggregate["Execution"] = f"DRY RUN: Would run 'dotnet ef database update' for: {names}"
+        aggregate["Execution"] = (
+            f"DRY RUN: Would run 'dotnet ef database update' for: {names}"
+        )
         return aggregate
 
     if which("dotnet") is None:
@@ -763,7 +922,9 @@ def execute_ef_migrations(
     env = os.environ.copy()
     env["KORENET_POSTGRESQL_CONNECTION"] = conn
     env["POSTGRES_CONNECTION_STRING"] = conn
-    env["PATH"] = env.get("PATH", "") + os.pathsep + os.path.expanduser("~/.dotnet/tools")
+    env["PATH"] = (
+        env.get("PATH", "") + os.pathsep + os.path.expanduser("~/.dotnet/tools")
+    )
 
     ef_err = _ensure_dotnet_ef(env)
     if ef_err:
@@ -779,7 +940,13 @@ def execute_ef_migrations(
         proj_path = os.path.join(SCRIPTS_DIR, proj["rel_path"].replace("/", os.sep))
         context = proj["context"]
         proj_id = proj["id"]
-        proj_result: Dict[str, Any] = {"id": proj_id, "context": context, "Success": False, "output": "", "error": None}
+        proj_result: Dict[str, Any] = {
+            "id": proj_id,
+            "context": context,
+            "Success": False,
+            "output": "",
+            "error": None,
+        }
 
         if not os.path.isfile(proj_path):
             msg = f"Project file not found: {proj_path}"
@@ -792,13 +959,22 @@ def execute_ef_migrations(
         logger.info(f"[EF] Applying migrations: {context} ({proj_path})")
         try:
             cmd = [
-                "dotnet", "ef", "database", "update",
-                "--project", proj_path,
-                "--startup-project", proj_path,
-                "--context", context,
-                "--connection", conn,
+                "dotnet",
+                "ef",
+                "database",
+                "update",
+                "--project",
+                proj_path,
+                "--startup-project",
+                proj_path,
+                "--context",
+                context,
+                "--connection",
+                conn,
             ]
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1200, env=env)
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=1200, env=env
+            )
             output = ((proc.stdout or "") + (proc.stderr or "")).strip()
             proj_result["output"] = output[-3000:] if output else ""
             proj_result["Success"] = proc.returncode == 0
@@ -807,7 +983,9 @@ def execute_ef_migrations(
                 summary_lines.append(f"  OK    {context}")
             else:
                 proj_result["error"] = f"exit code {proc.returncode}"
-                logger.error(f"[EF] FAIL {context} (code {proc.returncode}): {output[-500:]}")
+                logger.error(
+                    f"[EF] FAIL {context} (code {proc.returncode}): {output[-500:]}"
+                )
                 summary_lines.append(f"  FAIL  {context}: exit code {proc.returncode}")
                 failed_contexts.append(context)
                 aggregate["Success"] = False
@@ -828,7 +1006,10 @@ def execute_ef_migrations(
 
     ok_count = sum(1 for p in aggregate["Projects"] if p["Success"])
     total = len(aggregate["Projects"])
-    aggregate["Execution"] = f"EF migrations: {ok_count}/{total} contexts succeeded\n" + "\n".join(summary_lines)
+    aggregate["Execution"] = (
+        f"EF migrations: {ok_count}/{total} contexts succeeded\n"
+        + "\n".join(summary_lines)
+    )
     if failed_contexts:
         aggregate["Errors"] = f"Failed contexts: {', '.join(failed_contexts)}"
 
@@ -867,7 +1048,9 @@ def find_migration_scripts() -> List[str]:
     """Find all migration scripts in the baked-in repository"""
     scripts = []
 
-    search_dirs = [os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES]
+    search_dirs = [
+        os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
+    ]
 
     standalone_files = [
         os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
@@ -946,7 +1129,9 @@ def main():
     validator = MigrationValidator(conn_parts)
 
     if ENABLE_EF_MIGRATIONS:
-        logger.info(f"Running EF Core migration orchestration for all {len(EF_PROJECTS)} DbContext projects")
+        logger.info(
+            f"Running EF Core migration orchestration for all {len(EF_PROJECTS)} DbContext projects"
+        )
         ef_result = execute_ef_migrations(conn_parts, DRY_RUN)
 
         # Publish a per-project event summary

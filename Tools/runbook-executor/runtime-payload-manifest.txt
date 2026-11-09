@@ -16,8 +16,9 @@ EdgeNode.Service/Services/EdgeNodeHealthMonitor.cs|EdgeNode.Service/Services/Edg
 EdgeNode.Service/Services/HeartbeatService.cs|EdgeNode.Service/Services/HeartbeatService.cs
 EdgeNode.Service/Services/JurisdictionRouter.cs|EdgeNode.Service/Services/JurisdictionRouter.cs
 EdgeNode.Service/Services/PaymentRailRegistry.cs|EdgeNode.Service/Services/PaymentRailRegistry.cs
-EdgeNode.Service/Services/PostgresObservationStore.cs|EdgeNode.Service/Services/PostgresObservationStore.cs
+EdgeNode.Service/Services/SqlObservationStore.cs|EdgeNode.Service/Services/SqlObservationStore.cs
 EdgeNode.Service/Services/SarbComplianceEngine.cs|EdgeNode.Service/Services/SarbComplianceEngine.cs
+EdgeNode.Service/Services/SqlObservationStore.cs|EdgeNode.Service/Services/SqlObservationStore.cs
 EdgeNode.Service/Services/TransactionRelayService.cs|EdgeNode.Service/Services/TransactionRelayService.cs
 EdgeNode.Service/appsettings.json|EdgeNode.Service/appsettings.json
 EdgeNode.Service/packages.lock.json|EdgeNode.Service/packages.lock.json
@@ -4135,7 +4136,10 @@ Tools/runbook-executor/ledger-freeze.sql|ledger-freeze.sql
 Tools/runbook-executor/public/thorium/form.js|public/thorium/form.js
 Tools/runbook-executor/public/thorium/index.html|public/thorium/index.html
 Tools/runbook-executor/public/thorium/style.css|public/thorium/style.css
+Tools/runbook-executor/runtime/dc10-writer-interlock.mssql.sql|runtime/dc10-writer-interlock.mssql.sql
 Tools/runbook-executor/runtime/executor-persistence.mssql.sql|runtime/executor-persistence.mssql.sql
+Tools/runbook-executor/runtime/executor-persistence.sqlserver.sql|runtime/executor-persistence.sqlserver.sql
+Tools/runbook-executor/runtime/executor-persistence.sql|runtime/executor-persistence.sql
 Tools/runbook-executor/runtime/python-package/middleware-init.py|korenet_infrastructure/middleware/__init__.py
 Tools/runbook-executor/runtime/python-package/services-init.py|korenet_infrastructure/services/__init__.py
 _all_employees_extracted.json|_all_employees_extracted.json
