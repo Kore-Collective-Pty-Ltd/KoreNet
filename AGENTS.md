@@ -838,3 +838,13 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 - `$HOME/.local/bin` must be on `PATH` for `uvicorn`, `pytest`, `black`, `isort` to resolve (pip installs there in user mode).
 - The full test suite (`pytest -q`) takes ~2.5 minutes and some tests fail due to missing external services (blockchain nodes, Clearstream auth). This is expected in local dev.
 - The `.NET 10` side (`KoreNet.Solution.sln`) requires .NET SDK 10.0.100 which is not installed in the default Cloud Agent image. Focus Python API work unless .NET setup is explicitly requested.
+
+---
+
+## Standing Payment Flow (owner instruction 2026-11-09)
+
+On all payments going forward:
+
+1. **Book the reservation first** — the source vault reservation must succeed before any dispatch (see `reserveBeforeInstruction` in the Mokoena runbook contract).
+2. **Send via whatever method is selected** — bank rail or DLT/bridge route, no silent fallback.
+3. **Settle via Satoshi settlement** — EmperorSatoshi.Module settlement semantics; `SETTLED` only on authenticated evidence + reconciliation, per the unified PaymentFinality boundary.
