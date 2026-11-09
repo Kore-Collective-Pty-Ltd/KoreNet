@@ -195,7 +195,7 @@ jobs:
             --set-string bankServer.apiTokenSecret=ci-bankserver-token \
             --set-string bankServer.serviceBusNamespaceFqdn=ci-schema-test.servicebus.windows.net \
             --set-string bank.sarbLicense=CI-SCHEMA-TEST-NONPRODUCTION \
-            --set-string database.host=ci-schema-test.postgres.database.azure.com \
+            --set-string database.host=ci-schema-test.database.windows.net \
             --set-string database.username=ci_observer \
             --set-string auth.authority=https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0 \
             --set-string ingress.mtls.clientCaSecret=ci-schema-test-client-ca
