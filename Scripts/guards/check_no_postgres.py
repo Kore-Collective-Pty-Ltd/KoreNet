@@ -19,17 +19,26 @@ ALLOWED_PREFIXES = (
     "docs/retired/",
     "retired/",
     "Scripts/retired/",
-    ".tmp-work/", ".acr/", ".acr-uetr-ctx/", ".tmp-ctx/", ".tmp-m365-crm-ctx/",
-    ".tmp-sa-rail/", ".tmp-uo-build/", ".cutover-tmp/", ".stubs/",
-    "korenet-fresh/", "_verify_main/",
+    ".tmp-work/",
+    ".acr/",
+    ".acr-uetr-ctx/",
+    ".tmp-ctx/",
+    ".tmp-m365-crm-ctx/",
+    ".tmp-sa-rail/",
+    ".tmp-uo-build/",
+    ".cutover-tmp/",
+    ".stubs/",
+    "korenet-fresh/",
+    "_verify_main/",
     "KoreNet.Common/Persistence/KoreDb.cs",
     "src/KoreNet.Ksscp/Persistence/RegistryFactories.cs",
-    "db/azure-sql/",                       # migration DDL evidence comments
-    "Scripts/guards/",                     # this file + the baseline itself
-    "_publish/",                           # build/publish output
-    "config/certification/evidence/",      # certification evidence + SBOMs
-    "deliverables/",                       # generated deliverable packs
-    "Receipts/",                           # signed receipts/evidence
+    "db/azure-sql/",  # migration DDL evidence comments
+    "Scripts/guards/",  # this file + the baseline itself
+    "_publish/",  # build/publish output
+    "config/certification/evidence/",  # certification evidence + SBOMs
+    "deliverables/",  # generated deliverable packs
+    "Receipts/",  # signed receipts/evidence
+    "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
@@ -51,6 +60,7 @@ PATTERNS = [
     (re.compile(r"postgres\.internal"), "postgres.internal host"),
 ]
 
+
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
@@ -59,6 +69,7 @@ def allowed(path: str, line: str) -> bool:
         return True
     return False
 
+
 def main() -> int:
     files = subprocess.run(
         ["git", "ls-files"], capture_output=True, text=True, check=True
@@ -66,9 +77,27 @@ def main() -> int:
     violations = []
     for f in files:
         lp = f.lower()
-        if not lp.endswith((".cs", ".csproj", ".sln", ".py", ".txt", ".json",
-                            ".yaml", ".yml", ".ps1", ".sh", ".ts", ".tsx",
-                            ".js", ".sql", ".toml", ".cfg", ".env.example")):
+        if not lp.endswith(
+            (
+                ".cs",
+                ".csproj",
+                ".sln",
+                ".py",
+                ".txt",
+                ".json",
+                ".yaml",
+                ".yml",
+                ".ps1",
+                ".sh",
+                ".ts",
+                ".tsx",
+                ".js",
+                ".sql",
+                ".toml",
+                ".cfg",
+                ".env.example",
+            )
+        ):
             continue
         try:
             for n, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
@@ -96,7 +125,9 @@ def main() -> int:
             new_violations.append(v)
     resolved = baseline - current
     if new_violations:
-        print(f"FAIL: {len(new_violations)} NEW PostgreSQL reference(s) outside allowlist:")
+        print(
+            f"FAIL: {len(new_violations)} NEW PostgreSQL reference(s) outside allowlist:"
+        )
         print("\n".join(new_violations[:80]))
         if len(new_violations) > 80:
             print(f"... and {len(new_violations) - 80} more")
@@ -104,8 +135,11 @@ def main() -> int:
         return 1
     print(f"PASS: {len(violations)} known PG refs in baseline, 0 new.")
     if resolved:
-        print(f"NOTE: {len(resolved)} baseline entries resolved — regenerate baseline to shrink it.")
+        print(
+            f"NOTE: {len(resolved)} baseline entries resolved — regenerate baseline to shrink it."
+        )
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
