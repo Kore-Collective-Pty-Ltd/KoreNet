@@ -19,4 +19,4 @@ data:
     maxmempool={{ .Values.bitcoin.maxMempool | default 1024 }}
     maxconnections={{ .Values.bitcoin.maxConnections | default 128 }}
     rpcallowip={{ .Values.bitcoin.rpcAllowIp | default "127.0.0.1" }}
-    rpcbind={{ .Values.bitcoin.rpcBind | default "0.0.0.0" }}:{{ .Values.service.rpcPort }}
+    rpcbind={{ .Values.bitcoin.rpcBind | default "0.0.0.0" }}{{ if not (contains ":" (.Values.bitcoin.rpcBind | default "")) }}:{{ .Values.service.rpcPort }}{{ end }}

@@ -131,16 +131,20 @@ def test_receipt_requires_both_immutable_images():
     assert evidence["images"] == receipt["images"]
     assert evidence["supplyChain"] == receipt["supplyChain"]
     assert evidence["gitopsValues"] == {
-        "koreorchestrator": {"image": {
-            "repository": "korenetsacr.azurecr.io/koreorchestrator",
-            "digest": "sha256:" + "b" * 64,
-            "tag": source_sha,
-        }},
-        "koreaudit": {"image": {
-            "repository": "korenetsacr.azurecr.io/koreaudit",
-            "digest": "sha256:" + "c" * 64,
-            "tag": source_sha,
-        }},
+        "koreorchestrator": {
+            "image": {
+                "repository": "korenetsacr.azurecr.io/koreorchestrator",
+                "digest": "sha256:" + "b" * 64,
+                "tag": source_sha,
+            }
+        },
+        "koreaudit": {
+            "image": {
+                "repository": "korenetsacr.azurecr.io/koreaudit",
+                "digest": "sha256:" + "c" * 64,
+                "tag": source_sha,
+            }
+        },
     }
     assert "gitopsValues" not in receipt
     for chart, image_key in (
@@ -148,16 +152,29 @@ def test_receipt_requires_both_immutable_images():
         ("koreaudit", "auditImage"),
     ):
         rendered = subprocess.run(
-            ["helm", "template", "omega-handoff", str(
-                ROOT / "Infrastructure/helm/korenet-umbrella/charts" / chart
-            ), "--values", "-"],
+            [
+                "helm",
+                "template",
+                "omega-handoff",
+                str(ROOT / "Infrastructure/helm/korenet-umbrella/charts" / chart),
+                "--values",
+                "-",
+            ],
             input=json.dumps(evidence["gitopsValues"][chart]),
-            capture_output=True, text=True, check=False,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         assert rendered.returncode == 0, rendered.stderr
-        deployment = next(item for item in yaml.safe_load_all(rendered.stdout)
-                          if isinstance(item, dict) and item.get("kind") == "Deployment")
-        assert deployment["spec"]["template"]["spec"]["containers"][0]["image"] == receipt["images"][image_key]
+        deployment = next(
+            item
+            for item in yaml.safe_load_all(rendered.stdout)
+            if isinstance(item, dict) and item.get("kind") == "Deployment"
+        )
+        assert (
+            deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+            == receipt["images"][image_key]
+        )
     for source, correlation in (("invalid", correlation_id), (source_sha, "invalid")):
         with pytest.raises(runbook.RunbookError):
             runbook.validate_receipt(receipt, source, correlation)
@@ -306,5 +323,12 @@ def test_executor_binds_and_packages_build_only_runbook():
     ).read_text(encoding="utf-8")
     assert "RUNBOOK_DISABLE_OMEGA_CONTROL_PLANE_IMAGE_BUILD" in index
     assert "Scripts/rb_omega_control_plane_image_build_001.py" in index
-    assert "COPY Scripts/rb_omega_control_plane_image_build_001.py" in dockerfile
+    manifest = (
+        ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert (
+        "Scripts/rb_omega_control_plane_image_build_001.py|"
+        "Scripts/rb_omega_control_plane_image_build_001.py"
+    ) in manifest.splitlines()
     assert runbook.RUNBOOK_ID in freeze
