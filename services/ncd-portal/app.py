@@ -3307,15 +3307,30 @@ def _gov_correlation_id() -> str:
 _GOV_ENGINE = None
 
 
+def _governance_store():
+    """SQL governance store when the SQL writer is configured (production);
+    file-backed store otherwise. No silent fallback: SQL failures are routed."""
+    tenant = os.environ.get("NCD_EVENT_TENANT_ID", "default")
+    try:
+        import ncd_sql_store
+
+        if ncd_sql_store.configured():
+            sql_store = ncd_sql_store.from_env()
+            return ecgov.SqlGovernanceStore(sql_store.connect, tenant)
+    except Exception as exc:
+        _gov_publish_error(
+            "infrastructure",
+            "SQL governance store unavailable — using file store",
+            error=str(exc),
+        )
+    return ecgov.GovernanceStore(_DATA_DIR, tenant=tenant)
+
+
 def _governance_engine() -> ecgov.GovernanceEngine:
     global _GOV_ENGINE
     if _GOV_ENGINE is None:
-        store = ecgov.GovernanceStore(
-            _DATA_DIR,
-            tenant=os.environ.get("NCD_EVENT_TENANT_ID", "default"),
-        )
         _GOV_ENGINE = ecgov.GovernanceEngine(
-            store,
+            _governance_store(),
             publish_error=_gov_publish_error,
             correlation_id=_gov_correlation_id,
         )
