@@ -140,7 +140,7 @@ implementation:
   executionPreconditions:
     - executor image contains checksum-verified Helm v4.2.3
     - executor needs least-privilege cross-cluster RBAC for the seven namespaces
-    - per-bank Workload Identity, PostgreSQL Entra principal, verified SARB reference, TLS and client-CA bindings
+    - per-bank Workload Identity, Azure SQL Entra principal, verified SARB reference, TLS and client-CA bindings
     - per-bank API token Secret for the scoped read-only bank server
     - per-bank ingestor webhook Secret for the bank-agent evidence forwarder
     - per-bank TLS certificate and client-CA Secrets for the mTLS gateway
