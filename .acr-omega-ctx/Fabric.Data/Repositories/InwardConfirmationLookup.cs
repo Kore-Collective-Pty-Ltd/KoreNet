@@ -38,7 +38,7 @@ namespace Fabric.Data.Repositories
 
             var matches = await _context.Database
                 .SqlQueryRaw<long>(
-                    @"SELECT count(*) AS ""Value"" FROM settlement.inward_confirmations
+                    @"SELECT count_big(*) AS ""Value"" FROM settlement.inward_confirmations
                       WHERE uetr = {0}
                         AND (
                             UPPER(COALESCE(ack_status, '')) IN ('ACSC','CREDITED','SETTLED','COMPLETED')
