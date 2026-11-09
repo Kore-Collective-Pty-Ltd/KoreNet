@@ -87,3 +87,4 @@ def test_mutating_hooks_are_isolated_from_test_checkout():
     ):
         step = next(step for step in test_steps if step.get("name") == name)
         assert expected in step["run"]
+

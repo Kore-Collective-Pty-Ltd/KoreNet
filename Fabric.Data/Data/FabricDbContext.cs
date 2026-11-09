@@ -480,6 +480,13 @@ namespace Fabric.Data.Data
         public DbSet<AfricanRailCrossingStateEntity> AfricanRailCrossingStates { get; set; }
         public DbSet<GatewayOverrideEntity> GatewayOverrides { get; set; }
 
+        // ── Escrow domain (migrated from Escrow.Module private schema) ────────
+        public DbSet<EscrowEntity> Escrows { get; set; }
+        public DbSet<ConditionEntity> Conditions { get; set; }
+        public DbSet<SignatureEntity> Signatures { get; set; }
+        public DbSet<DisputeEntity> Disputes { get; set; }
+        public DbSet<AnchorEntity> Anchors { get; set; }
+
         // Tolerant parse for the free-text BankAccountPairings.Jurisdiction column
         // (enum names, numeric strings and legacy values on both providers).
         private static JurisdictionType ParseJurisdiction(string? value)

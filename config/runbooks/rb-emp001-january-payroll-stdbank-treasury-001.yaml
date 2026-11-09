@@ -108,4 +108,4 @@ guardrails:
 # NOTE: This is a registered runbook DEFINITION (gated spec). Wiring it to an
 # executable script in the runbook-executor allowlist is a separate, reviewed
 # change and still requires the confirmation phrase + PNR arming to run.
-scriptPath: null
+scriptPath: Scripts/execute_emp001_january_payroll_stdbank_treasury.py
