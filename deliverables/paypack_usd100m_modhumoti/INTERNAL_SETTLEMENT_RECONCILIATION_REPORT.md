@@ -235,3 +235,65 @@ design-time factory.
 - Infra YAML/docker-compose still embed the production PG host and
   `bryanadmin` username (password via env). Deployment-config domain —
   flagged for owner review rather than silently rewritten.
+
+---
+
+## REMEDIATION ADDENDUM — 2026-11-09 (Devin session 5)
+
+Deployment verification and ACK-retrieval wiring. No code defects found in
+this pass; one config gap closed via patch manifests pending gated apply.
+
+### Verified live state (kubectl + golive gates, read-only)
+
+- `korenet-api` / `korenet-korenet-api`: rollout converged —
+  `korenet-api@sha256:deac51ed…` 2/2 updated & ready, rollout health gate
+  PASS. (The 20261107-1d9e47ff66 rollout stalled on CrashLoopBackOff was
+  superseded; commit `22b43803bf` repointed FabricDb at managed Postgres
+  for the Sentinel check.)
+- `payment-confirmation-fabric`: image `1.0.1-evidence-d3df817dd0`, 2/2
+  healthy, `PCF_EVIDENCE_STORE=sql` + `ConnectionStrings__FabricSqlDb`
+  secret ref live — the durable ACK registry (`pcf_payment_records`,
+  `pcf_payment_observations`) is operational, not a stub.
+- `payment-confirmation-reconciler` 2/2, `universal-settlement` 2/2,
+  `sentinel-ledger-finality` 1/1 — all Running.
+- `dotnet build KoreNet.API.csproj` on the committed tree: 0 errors
+  (Azure.Identity 1.14.1/1.14.2 MSB3277 warnings are pre-existing).
+- prod-values YAML repair verified: all 4 region files parse.
+
+### Gap found & closed (pending gated apply)
+
+- `AckRetrieval:PcfEvidenceUrl` was never injected on either API
+  deployment — the committed `AckRetrievalWorker` (42c23ea77e) probes the
+  gpi tracker and records attempts, but without the URL it silently skips
+  depositing observations into PCF. Patches created and validated
+  server-side (`--dry-run=server` merges cleanly, correct container in
+  each):
+  - `deploy/k8s/patches/korenet-api-ackretrieval-env.yaml`
+  - `deploy/k8s/patches/korenet-korenet-api-ackretrieval-env.yaml`
+  Apply is a live-cluster mutation → governed path only
+  (`kubectl patch deployment <name> -n default --patch-file …`), not an
+  agent-side action.
+
+### New infrastructure finding (not settlement-blocking)
+
+- `mcp-control-plane` (korenet-copilot): 0/1 Ready for 12h+ — `/readyz`
+  times out; the server itself runs and self-reports
+  `CONTROL_PLANE_READINESS_FAILED` to `korenet-infrastructure-errors`
+  (monitoring backend unreachable). Fails closed correctly.
+- `mcp-treasury-ops`: 0/1 Ready for ~21 days — same class of defect.
+- SA bank `*-agent-node` and `edge-*-southafricanorth` deployments show
+  desired=0 — DEPLOYED_BUT_INACTIVE placeholders, consistent with the
+  Wave-1 external-dependency status (no bank-side connectivity to scale).
+
+### Still open (unchanged — gated or external)
+
+- `uv_sync_ledger_default_pending.py` migration on production SQL Server —
+  governed runbook path only.
+- Authorized cancel/reconcile of one Modhumoti duplicate leg — gated
+  operator action; code-side duplicate-dispatch guard already prevents
+  new occurrences.
+- Apply the two AckRetrieval patches above (gated cluster mutation).
+- Push branch `fix/omega-portal-img` (15 commits ahead of origin).
+- External, not fixable in code: Barclays debit evidence, Mashreq
+  correspondent confirmation, Modhumoti OBU credit + availability
+  evidence, real SWIFT egress.
