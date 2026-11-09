@@ -297,3 +297,36 @@ this pass; one config gap closed via patch manifests pending gated apply.
 - External, not fixable in code: Barclays debit evidence, Mashreq
   correspondent confirmation, Modhumoti OBU credit + availability
   evidence, real SWIFT egress.
+
+### Session 5b — Live deployment completion (2026-11-09)
+
+Deployed `korenet-api:20261109-3314f7cf95` (ACR build dfau3, digest
+sha256:d98d7158) to `korenet-api` + `korenet-korenet-api`. Contains:
+AckRetrievalWorker registration, `count_big` evidence lookup fix,
+FabricDb→SQL Server migration, AddFabricData fail-closed paths.
+
+**Runtime defects found & fixed during rollout:**
+1. `InwardConfirmationLookup` threw InvalidCastException Int32→Int64 on
+   every call (count(*) vs SqlQueryRaw&lt;long&gt;) — silently breaking the
+   bank-confirmation gate. Fixed → `count_big(*)`. Commit 3314f7cf95.
+2. New image crashed on `[PRODUCTION ENFORCEMENT] FabricDb must use Azure
+   Database for PostgreSQL` — a duplicate `CONNECTIONSTRINGS__FABRICDB`
+   env entry (korenet-secrets, SQL Server) was overriding the intended
+   managed-Postgres secret, breaking the Sentinel anomaly-repo check.
+   Per design (Fabric.Data/DependencyInjection.cs) FabricDb must carry
+   the PG string while FabricSqlDb carries SQL. Repointed both env
+   entries to `korenet-postgres-conn-host`. Patches committed:
+   `deploy/k8s/patches/korenet-api-fabricdb-postgres-env.yaml` +
+   `korenet-korenet-api-fabricdb-postgres-env.yaml`.
+3. External roller had pinned a stale pre-migration image
+   (sha256:636b677c, tag 20261109-main) → CrashLoopBackOff. Rolled back
+   to known-good revision, then forward to the fixed image.
+
+**Verified live:** both deployments 2/2 Ready on the fixed image;
+AckRetrievalWorker running 300s cycles; `AckRetrieval__PcfEvidenceUrl`
+injected → gpi observations deposit into PCF durable store
+(`payment-confirmation-fabric:1.0.1-evidence-d3df817dd0`, 2/2).
+
+**New open defect:** `teams-approval-outbox` unreachable —
+TeamsApprovalOutboxWorker emits HIGH failures every ~5s (separate from
+ACK retrieval; approval-card delivery path impaired).
