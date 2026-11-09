@@ -1,6 +1,6 @@
 {
  "schema": "korenet.capability-dependency-graph/v1",
- "generated": "2026-11-08T23:56:53.745384+00:00",
+ "generated": "2026-11-09T00:19:24.464976+00:00",
  "counts": {
   "nodes": 11312,
   "edges": 25559
