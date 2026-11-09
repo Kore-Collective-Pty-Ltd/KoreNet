@@ -1,6 +1,6 @@
 # KoreNet.Krpt.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-09T00:19:24.464976+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,9 +11,9 @@
 | Category | test |
 | Family | KRPT |
 | Path | `KoreNet.Krpt.Tests` |
-| Files / size | 148 / 104379078 B |
+| Files / size | 144 / 104377474 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
-| Dependencies | kore.iso20022, korenet.common, korenet.persistence.postgres, korereconcile.core |
+| Dependencies | kore.iso20022, korenet.common, korenet.persistence.sqlserver, korereconcile.core |
 | Academy families | core-platform |
 | OmegaFinal mechanism | indexed-only |
 | Completion | 100.0% |

@@ -1,6 +1,6 @@
 # KoreNet.Common
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-09T00:19:24.464976+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | platform |
 | Family | KoreNet |
 | Path | `KoreNet.Common` |
-| Files / size | 248 / 1483247 B |
+| Files / size | 248 / 1483237 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |

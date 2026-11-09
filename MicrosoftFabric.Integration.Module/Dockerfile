@@ -3,7 +3,8 @@ LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
-# Npgsql/Postgres GSSAPI (Kerberos) auth requires libgssapi-krb5-2 at runtime.
+# libgssapi-krb5-2 retained for the legacy Npgsql/Postgres (GSSAPI) provider path;
+# the authoritative path is Azure SQL via Microsoft.Data.SqlClient + Entra.
 USER root
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends libgssapi-krb5-2 \
@@ -17,6 +18,7 @@ COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 RUN dotnet restore "MicrosoftFabric.Integration.Module/MicrosoftFabric.Integration.Module.csproj"
 COPY . .

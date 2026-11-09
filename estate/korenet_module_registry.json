@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-11-08T23:13:30.270901+00:00",
+ "generated": "2026-11-09T00:53:39.795943+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -166,7 +166,7 @@
    "REGISTERED": 11312,
    "SECURED": 1706,
    "SOURCE_VERIFIED": 10673,
-   "SYNTAX_VERIFIED": 10606,
+   "SYNTAX_VERIFIED": 10653,
    "TEST_ARTIFACTS_PRESENT": 518
   }
  },
@@ -44699,7 +44699,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 3076,
-   "sizeBytes": 20405146,
+   "sizeBytes": 20406544,
    "sourceExtCounts": {
     ".yaml": 2619,
     ".exe": 1,
@@ -46142,7 +46142,7 @@
    "category": "data",
    "family": null,
    "files": 4,
-   "sizeBytes": 65914,
+   "sizeBytes": 64012,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -47782,11 +47782,11 @@
    "path": "ALIE.Module",
    "category": "platform",
    "family": null,
-   "files": 47,
-   "sizeBytes": 268130,
+   "files": 41,
+   "sizeBytes": 236152,
    "sourceExtCounts": {
     ".csproj": 1,
-    ".cs": 41,
+    ".cs": 35,
     "": 1,
     ".proto": 1,
     ".yaml": 1,
@@ -47833,7 +47833,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 41,
+      ".cs": 35,
       ".proto": 1,
       ".py": 1
      }
@@ -47910,8 +47910,8 @@
      "paths": [
       "ALIE.Module/ALIE.Module.csproj",
       "ALIE.Module/Controllers/ALIEController.cs",
-      "ALIE.Module/Data/AlieDbContext.cs",
-      "ALIE.Module/Data/AlieEntities.cs"
+      "ALIE.Module/Dockerfile",
+      "ALIE.Module/Hubs/ALIEHub.cs"
      ]
     },
     "DOCUMENTED": {
@@ -47920,17 +47920,11 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 42,
+   "realSrc": 36,
    "contractLib": false,
    "contractFiles": [
     "ALIE.Module/Controllers/ALIEController.cs",
-    "ALIE.Module/Data/AlieDbContext.cs",
-    "ALIE.Module/Data/AlieEntities.cs",
-    "ALIE.Module/Data/DesignTimeAlieDbContextFactory.cs",
     "ALIE.Module/Hubs/ALIEHub.cs",
-    "ALIE.Module/Migrations/20261005233128_SqlServerBaseline.Designer.cs",
-    "ALIE.Module/Migrations/20261005233128_SqlServerBaseline.cs",
-    "ALIE.Module/Migrations/AlieDbContextModelSnapshot.cs",
     "ALIE.Module/Models/LiquidityAction.cs",
     "ALIE.Module/Models/LiquidityAlert.cs",
     "ALIE.Module/Models/LiquidityDecision.cs",
@@ -50444,11 +50438,11 @@
    "path": "Block07.Module",
    "category": "sovereign",
    "family": "Genesis Block 07",
-   "files": 16,
-   "sizeBytes": 74790,
+   "files": 11,
+   "sizeBytes": 62582,
    "sourceExtCounts": {
     ".csproj": 1,
-    ".cs": 10,
+    ".cs": 5,
     "": 1,
     ".json": 2,
     ".sql": 1,
@@ -50497,7 +50491,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 10,
+      ".cs": 5,
       ".sql": 1,
       ".py": 1
      }
@@ -50550,8 +50544,8 @@
      "paths": [
       "Block07.Module/Block07.Module.csproj",
       "Block07.Module/Controllers/Block07Controller.cs",
-      "Block07.Module/Data/Block07DbContext.cs",
-      "Block07.Module/Data/DesignTimeBlock07DbContextFactory.cs"
+      "Block07.Module/DependencyInjection.cs",
+      "Block07.Module/Dockerfile"
      ]
     },
     "DOCUMENTED": {
@@ -50560,16 +50554,11 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 11,
+   "realSrc": 6,
    "contractLib": false,
    "contractFiles": [
     "Block07.Module/Controllers/Block07Controller.cs",
-    "Block07.Module/Data/Block07DbContext.cs",
-    "Block07.Module/Data/DesignTimeBlock07DbContextFactory.cs",
     "Block07.Module/DependencyInjection.cs",
-    "Block07.Module/Migrations/20261005233446_SqlServerBaseline.Designer.cs",
-    "Block07.Module/Migrations/20261005233446_SqlServerBaseline.cs",
-    "Block07.Module/Migrations/Block07DbContextModelSnapshot.cs",
     "Block07.Module/Models/Block07Models.cs",
     "Block07.Module/Program.cs",
     "Block07.Module/Services/Block07Services.cs"
@@ -51130,11 +51119,11 @@
    "path": "CardManagementPortal.Module",
    "category": "payment",
    "family": null,
-   "files": 84,
-   "sizeBytes": 5194703,
+   "files": 80,
+   "sizeBytes": 5178910,
    "sourceExtCounts": {
     ".csproj": 1,
-    ".cs": 25,
+    ".cs": 21,
     "": 1,
     ".yaml": 1,
     ".json": 2,
@@ -51183,7 +51172,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 25,
+      ".cs": 21,
       ".py": 1,
       ".js": 5
      }
@@ -51262,7 +51251,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 30,
+   "realSrc": 26,
    "contractLib": false,
    "contractFiles": [
     "CardManagementPortal.Module/Controllers/CardPortalBFFController.cs",
@@ -51272,12 +51261,8 @@
     "CardManagementPortal.Module/Controllers/MonetaryAggregatesController.cs",
     "CardManagementPortal.Module/Controllers/OrchestrationBFFController.cs",
     "CardManagementPortal.Module/Controllers/SecretSettingsController.cs",
-    "CardManagementPortal.Module/Data/CardManagementPortalDbContext.cs",
-    "CardManagementPortal.Module/Data/DesignTimeCardManagementPortalDbContextFactory.cs",
     "CardManagementPortal.Module/Handlers/AuthorizationHeaderHandler.cs",
     "CardManagementPortal.Module/Middleware/SecurityHeadersMiddleware.cs",
-    "CardManagementPortal.Module/Migrations/20261006005619_SqlServerBaseline.Designer.cs",
-    "CardManagementPortal.Module/Migrations/20261006005619_SqlServerBaseline.cs",
     "CardManagementPortal.Module/Program.cs",
     "CardManagementPortal.Module/Services/CardManagementPortalService.cs",
     "CardManagementPortal.Module/Services/CardsKMAOmniversalIntegrationService.cs",
@@ -52083,10 +52068,10 @@
    "path": "Common.Fabric",
    "category": "mesh-fabric",
    "family": null,
-   "files": 709,
-   "sizeBytes": 15066538,
+   "files": 708,
+   "sizeBytes": 15064433,
    "sourceExtCounts": {
-    ".cs": 659,
+    ".cs": 658,
     ".yaml": 7,
     ".json": 14,
     ".md": 17,
@@ -52137,7 +52122,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 659,
+      ".cs": 658,
       ".proto": 5
      }
     },
@@ -52204,7 +52189,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 664,
+   "realSrc": 663,
    "contractLib": false,
    "contractFiles": [
     "Common.Fabric/ALIE/AlieV1GrpcServices.cs",
@@ -52236,7 +52221,6 @@
     "Common.Fabric/Audit/IAuditPersistence.cs",
     "Common.Fabric/Audit/IAuditTrail.cs",
     "Common.Fabric/Audit/ITripleAuditService.cs",
-    "Common.Fabric/Audit/NpgsqlAuditPersistence.cs",
     "Common.Fabric/Audit/SqlAuditPersistence.cs",
     "Common.Fabric/Audit/TripleAuditService.cs",
     "Common.Fabric/Auth/JwtAuthenticationExtensions.cs",
@@ -55979,10 +55963,10 @@
    "path": "EternalGateway.Module",
    "category": "api",
    "family": null,
-   "files": 12,
-   "sizeBytes": 59200,
+   "files": 8,
+   "sizeBytes": 43002,
    "sourceExtCounts": {
-    ".cs": 9,
+    ".cs": 5,
     "": 1,
     ".csproj": 1,
     ".json": 1
@@ -56024,7 +56008,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 9
+      ".cs": 5
      }
     },
     "BUILDABLE": {
@@ -56086,9 +56070,9 @@
     "AUDIT_INDEXED": {
      "paths": [
       "EternalGateway.Module/Controllers/TreatyController.cs",
-      "EternalGateway.Module/Data/EternalGatewayDbContext.cs",
-      "EternalGateway.Module/Data/EternalGatewayDesignTimeDbContextFactory.cs",
-      "EternalGateway.Module/Dockerfile"
+      "EternalGateway.Module/Dockerfile",
+      "EternalGateway.Module/EternalGateway.Module.csproj",
+      "EternalGateway.Module/Middleware/TreatyValidationMiddleware.cs"
      ]
     },
     "DOCUMENTED": {
@@ -56097,15 +56081,11 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 9,
+   "realSrc": 5,
    "contractLib": false,
    "contractFiles": [
     "EternalGateway.Module/Controllers/TreatyController.cs",
-    "EternalGateway.Module/Data/EternalGatewayDbContext.cs",
-    "EternalGateway.Module/Data/EternalGatewayDesignTimeDbContextFactory.cs",
     "EternalGateway.Module/Middleware/TreatyValidationMiddleware.cs",
-    "EternalGateway.Module/Migrations/20261006005643_SqlServerBaseline.Designer.cs",
-    "EternalGateway.Module/Migrations/20261006005643_SqlServerBaseline.cs",
     "EternalGateway.Module/Models/SovereignParticipant.cs",
     "EternalGateway.Module/Program.cs",
     "EternalGateway.Module/Services/TreatyRegistryService.cs"
@@ -56607,14 +56587,14 @@
    "path": "FX.Module",
    "category": "payment",
    "family": null,
-   "files": 19,
-   "sizeBytes": 158459,
+   "files": 15,
+   "sizeBytes": 143619,
    "sourceExtCounts": {
-    ".cs": 10,
     "": 1,
     ".root": 1,
     ".v7": 1,
     ".csproj": 1,
+    ".cs": 6,
     ".proto": 1,
     ".json": 2,
     ".yaml": 1,
@@ -56662,7 +56642,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 10,
+      ".cs": 6,
       ".proto": 1,
       ".py": 1
      }
@@ -56737,10 +56717,10 @@
     },
     "AUDIT_INDEXED": {
      "paths": [
-      "FX.Module/Data/DesignTimeFXDbContextFactory.cs",
-      "FX.Module/Data/FXDbContext.cs",
       "FX.Module/Dockerfile",
-      "FX.Module/Dockerfile.root"
+      "FX.Module/Dockerfile.root",
+      "FX.Module/Dockerfile.v7",
+      "FX.Module/FX.Module.csproj"
      ]
     },
     "DOCUMENTED": {
@@ -56749,13 +56729,9 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 11,
+   "realSrc": 7,
    "contractLib": false,
    "contractFiles": [
-    "FX.Module/Data/DesignTimeFXDbContextFactory.cs",
-    "FX.Module/Data/FXDbContext.cs",
-    "FX.Module/Migrations/20261006005655_SqlServerBaseline.Designer.cs",
-    "FX.Module/Migrations/20261006005655_SqlServerBaseline.cs",
     "FX.Module/Program.cs",
     "FX.Module/Protos/fx.proto",
     "FX.Module/Services/FXGrpcService.cs",
@@ -56795,7 +56771,7 @@
    "category": "mesh-fabric",
    "family": null,
    "files": 447,
-   "sizeBytes": 26704362,
+   "sizeBytes": 26704859,
    "sourceExtCounts": {
     ".cs": 342,
     "": 1,
@@ -57438,7 +57414,7 @@
    "category": "edge",
    "family": null,
    "files": 10,
-   "sizeBytes": 96744,
+   "sizeBytes": 100028,
    "sourceExtCounts": {
     "": 1,
     ".cs": 7,
@@ -57572,10 +57548,10 @@
    "path": "FastPass.Module",
    "category": "platform",
    "family": null,
-   "files": 10,
-   "sizeBytes": 46135,
+   "files": 9,
+   "sizeBytes": 44890,
    "sourceExtCounts": {
-    ".cs": 6,
+    ".cs": 5,
     "": 1,
     ".csproj": 1,
     ".json": 1,
@@ -57620,7 +57596,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 6,
+      ".cs": 5,
       ".py": 1
      }
     },
@@ -57687,9 +57663,9 @@
     "AUDIT_INDEXED": {
      "paths": [
       "FastPass.Module/Controllers/SettlementController.cs",
-      "FastPass.Module/Data/FastPassDbContext.cs",
       "FastPass.Module/Dockerfile",
-      "FastPass.Module/FastPass.Module.csproj"
+      "FastPass.Module/FastPass.Module.csproj",
+      "FastPass.Module/Models/TransitEnvelope.cs"
      ]
     },
     "DOCUMENTED": {
@@ -57698,11 +57674,10 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 6,
+   "realSrc": 5,
    "contractLib": false,
    "contractFiles": [
     "FastPass.Module/Controllers/SettlementController.cs",
-    "FastPass.Module/Data/FastPassDbContext.cs",
     "FastPass.Module/Models/TransitEnvelope.cs",
     "FastPass.Module/Program.cs",
     "FastPass.Module/Security/ApiKeyMiddleware.cs",
@@ -57739,7 +57714,7 @@
    "category": "data",
    "family": null,
    "files": 19,
-   "sizeBytes": 108241,
+   "sizeBytes": 108129,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -58521,7 +58496,7 @@
    "category": "banking",
    "family": "GBCC",
    "files": 7,
-   "sizeBytes": 66876,
+   "sizeBytes": 66828,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -59205,10 +59180,10 @@
    "path": "GSSC.Module",
    "category": "platform",
    "family": "GSSC",
-   "files": 42,
-   "sizeBytes": 273066,
+   "files": 38,
+   "sizeBytes": 219475,
    "sourceExtCounts": {
-    ".cs": 36,
+    ".cs": 32,
     "": 1,
     ".csproj": 1,
     ".proto": 1,
@@ -59257,7 +59232,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 36,
+      ".cs": 32,
       ".proto": 1,
       ".py": 1
      }
@@ -59333,9 +59308,9 @@
     "AUDIT_INDEXED": {
      "paths": [
       "GSSC.Module/Controllers/GSSCController.cs",
-      "GSSC.Module/Data/DesignTimeGSSCDbContextFactory.cs",
-      "GSSC.Module/Data/GSSCDbContext.cs",
-      "GSSC.Module/Dockerfile"
+      "GSSC.Module/Dockerfile",
+      "GSSC.Module/Entities/ReportingEntities.cs",
+      "GSSC.Module/GSSC.Module.csproj"
      ]
     },
     "DOCUMENTED": {
@@ -59344,16 +59319,12 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 37,
+   "realSrc": 33,
    "contractLib": false,
    "contractFiles": [
     "GSSC.Module/Controllers/GSSCController.cs",
-    "GSSC.Module/Data/DesignTimeGSSCDbContextFactory.cs",
-    "GSSC.Module/Data/GSSCDbContext.cs",
     "GSSC.Module/Entities/ReportingEntities.cs",
     "GSSC.Module/Hubs/GSSCHub.cs",
-    "GSSC.Module/Migrations/20261006005706_SqlServerBaseline.Designer.cs",
-    "GSSC.Module/Migrations/20261006005706_SqlServerBaseline.cs",
     "GSSC.Module/Models/GSSCModels.cs",
     "GSSC.Module/Program.cs",
     "GSSC.Module/Protos/gssc.proto",
@@ -60333,7 +60304,7 @@
    "category": "mesh-fabric",
    "family": null,
    "files": 14,
-   "sizeBytes": 125637,
+   "sizeBytes": 125589,
    "sourceExtCounts": {
     "": 1,
     ".runtime": 1,
@@ -62958,7 +62929,7 @@
    "category": "platform",
    "family": null,
    "files": 47,
-   "sizeBytes": 637435,
+   "sizeBytes": 637387,
    "sourceExtCounts": {
     ".cs": 41,
     "": 1,
@@ -63638,7 +63609,7 @@
    "category": "audit",
    "family": "KoreNet",
    "files": 16,
-   "sizeBytes": 122086,
+   "sizeBytes": 122038,
    "sourceExtCounts": {
     ".cs": 10,
     "": 1,
@@ -63821,7 +63792,7 @@
    "category": "bridge",
    "family": "KoreBridge",
    "files": 44,
-   "sizeBytes": 375470,
+   "sizeBytes": 375422,
    "sourceExtCounts": {
     ".md": 3,
     ".cs": 18,
@@ -64785,7 +64756,7 @@
    "category": "platform",
    "family": "KoreChain",
    "files": 7,
-   "sizeBytes": 32116,
+   "sizeBytes": 32068,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -65820,7 +65791,7 @@
    "category": "smart-contract-dlt",
    "family": "KoreNet",
    "files": 7,
-   "sizeBytes": 66995,
+   "sizeBytes": 66947,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -66928,7 +66899,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 11,
-   "sizeBytes": 93110,
+   "sizeBytes": 93062,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -67104,7 +67075,7 @@
    "category": "ledger",
    "family": "KoreNet",
    "files": 14,
-   "sizeBytes": 126712,
+   "sizeBytes": 126664,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -67285,7 +67256,7 @@
    "category": "security",
    "family": "KoreNet",
    "files": 25,
-   "sizeBytes": 225201,
+   "sizeBytes": 225153,
    "sourceExtCounts": {
     "": 1,
     ".runtime": 1,
@@ -67478,7 +67449,7 @@
    "category": "identity",
    "family": "KoreID",
    "files": 28,
-   "sizeBytes": 179170,
+   "sizeBytes": 179122,
    "sourceExtCounts": {
     ".cs": 17,
     "": 1,
@@ -67674,7 +67645,7 @@
    "category": "iso20022",
    "family": "KoreISO SuperPak",
    "files": 16,
-   "sizeBytes": 153207,
+   "sizeBytes": 153159,
    "sourceExtCounts": {
     ".cs": 9,
     "": 1,
@@ -68018,7 +67989,7 @@
    "category": "edge",
    "family": "KoreNet",
    "files": 13,
-   "sizeBytes": 154676,
+   "sizeBytes": 154628,
    "sourceExtCounts": {
     "": 1,
     ".runtime": 1,
@@ -68183,7 +68154,7 @@
    "category": "mesh-fabric",
    "family": "KoreMesh",
    "files": 19,
-   "sizeBytes": 150213,
+   "sizeBytes": 150165,
    "sourceExtCounts": {
     "": 1,
     ".runtime": 1,
@@ -68618,7 +68589,7 @@
    "category": "sovereign",
    "family": "KoreNet",
    "files": 13,
-   "sizeBytes": 109998,
+   "sizeBytes": 109950,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -68796,13 +68767,13 @@
    "path": "KoreNet.API",
    "category": "api",
    "family": "KoreNet",
-   "files": 1448,
-   "sizeBytes": 21033145,
+   "files": 1430,
+   "sizeBytes": 20822187,
    "sourceExtCounts": {
     ".txt": 7,
     ".json": 9,
     ".svg": 3,
-    ".cs": 1376,
+    ".cs": 1358,
     ".md": 4,
     "": 1,
     ".acquisitionbond": 1,
@@ -68847,7 +68818,7 @@
     "korenet.messaging",
     "korenet.omegaengine",
     "korenet.payments.sa.application",
-    "korenet.persistence.postgres",
+    "korenet.persistence.sqlserver",
     "korenet.pregenesisreadiness.application",
     "korenet.pregenesisreadiness.core",
     "korenet.pregenesisreadiness.host",
@@ -68917,7 +68888,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 1376,
+      ".cs": 1358,
       ".proto": 1,
       ".sh": 1,
       ".js": 2
@@ -69003,7 +68974,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1341,
+   "realSrc": 1323,
    "contractLib": false,
    "contractFiles": [
     "KoreNet.API/Auth/AgentApiKeyAuthenticationHandler.cs",
@@ -69502,13 +69473,9 @@
     "KoreNet.API/Data/EscrowSettlementEntity.cs",
     "KoreNet.API/Data/IDbConnectionSource.cs",
     "KoreNet.API/Data/KoreNetDbContext.cs",
-    "KoreNet.API/Data/Migrations/20251123014000_AddBankConsentAndAccountTables.cs",
-    "KoreNet.API/Data/Migrations/20260217034747_WorldExpertEnhancement.Designer.cs",
-    "KoreNet.API/Data/Migrations/20260217034747_WorldExpertEnhancement.cs",
-    "KoreNet.API/Data/Migrations/20260312073500_AddBicDirectoryWithAllOverlaysAndInstitutionalRegistrations.cs",
-    "KoreNet.API/Data/Migrations/20260403095614_PendingModelSync.Designer.cs",
-    "KoreNet.API/Data/Migrations/20260403095614_PendingModelSync.cs",
+    "KoreNet.API/Data/SqlServerAnomalyRepository.cs",
     "KoreNet.API/Data/SqlServerAuditPersistence.cs",
+    "KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs",
     "KoreNet.API/Data/SurvivableDataAccess.cs",
     "KoreNet.API/Filters/ProductionOperationalActionFilter.cs",
     "KoreNet.API/Handlers/BankRegistrationHandler.cs",
@@ -69544,23 +69511,9 @@
     "KoreNet.API/Middleware/RequestTimingMiddleware.cs",
     "KoreNet.API/Middleware/SecurityHeadersMiddleware.cs",
     "KoreNet.API/Middleware/VectorZuluFlowCompatibilityMiddleware.cs",
-    "KoreNet.API/Migrations/20260217033924_ProductionSync_20260217033736.Designer.cs",
-    "KoreNet.API/Migrations/20260217033924_ProductionSync_20260217033736.cs",
+    "KoreNet.API/Migrations/20261005065017_SqlServerBaseline.Designer.cs",
     "KoreNet.API/Migrations/20261005065017_SqlServerBaseline.cs",
-    "KoreNet.API/Migrations/KoreNet/20251108045027_InitialKoreNetEscrow.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20251108045027_InitialKoreNetEscrow.cs",
-    "KoreNet.API/Migrations/KoreNet/20251123120900_AddCreditLinesTable.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214204007_SyncAllPendingModelChanges.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214204007_SyncAllPendingModelChanges.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214214808_EFSyncUpdate.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214214808_EFSyncUpdate.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034045_AzurePostgreSQLUpdate.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034045_AzurePostgreSQLUpdate.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034440_ProductionSync_20260217.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034440_ProductionSync_20260217.cs",
-    "KoreNet.API/Migrations/KoreNet/20260425043639_PendingModelSync_OpenBankingPayments.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260425043639_PendingModelSync_OpenBankingPayments.cs",
-    "KoreNet.API/Migrations/KoreNet/KoreNetDbContextModelSnapshot.cs",
+    "KoreNet.API/Migrations/KoreNetDbContextModelSnapshot.cs",
     "KoreNet.API/Models/AccountLinkingModels.cs",
     "KoreNet.API/Models/AcquisitionSuretyBondModels.cs",
     "KoreNet.API/Models/ApprovalWorkflow.cs",
@@ -71155,7 +71108,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 665,
-   "sizeBytes": 58140632,
+   "sizeBytes": 58140756,
    "sourceExtCounts": {
     "": 4,
     ".deployer": 1,
@@ -71422,7 +71375,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 248,
-   "sizeBytes": 1483247,
+   "sizeBytes": 1483237,
    "sourceExtCounts": {
     ".cs": 243,
     ".csproj": 1,
@@ -72608,7 +72561,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 26,
-   "sizeBytes": 130109,
+   "sizeBytes": 132614,
    "sourceExtCounts": {
     ".cs": 23,
     ".csproj": 1,
@@ -72683,10 +72636,10 @@
     },
     "AUDIT_INDEXED": {
      "paths": [
-      "KoreNet.Governance/Audit/PostgresGovernanceAuditPersistence.cs",
       "KoreNet.Governance/Contracts/IBankingLayer.cs",
       "KoreNet.Governance/Contracts/IGovernanceAuditPersistence.cs",
-      "KoreNet.Governance/Contracts/IOmegaLayer.cs"
+      "KoreNet.Governance/Contracts/IOmegaLayer.cs",
+      "KoreNet.Governance/Contracts/ISettlementReleaseGate.cs"
      ]
     },
     "DOCUMENTED": {
@@ -72698,7 +72651,7 @@
    "realSrc": 24,
    "contractLib": false,
    "contractFiles": [
-    "KoreNet.Governance/Audit/PostgresGovernanceAuditPersistence.cs",
+    "KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs",
     "KoreNet.Governance/Contracts/IBankingLayer.cs",
     "KoreNet.Governance/Contracts/IGovernanceAuditPersistence.cs",
     "KoreNet.Governance/Contracts/IOmegaLayer.cs",
@@ -72719,7 +72672,7 @@
     "KoreNet.Governance/Models/LayerEvaluation.cs",
     "KoreNet.Governance/Models/TransactionContext.cs",
     "KoreNet.Governance/Providers/ILiquidityProvider.cs",
-    "KoreNet.Governance/Providers/PostgresGovernanceProviders.cs",
+    "KoreNet.Governance/Providers/SqlGovernanceProviders.cs",
     "KoreNet.Governance/Telemetry/GovernanceTelemetry.cs"
    ],
    "extra": {},
@@ -73800,7 +73753,7 @@
    "category": "data",
    "family": "KoreNet",
    "files": 12,
-   "sizeBytes": 30478,
+   "sizeBytes": 30570,
    "sourceExtCounts": {
     ".cs": 11,
     ".csproj": 1
@@ -76171,7 +76124,7 @@
    "category": "platform",
    "family": "KoreNow",
    "files": 37,
-   "sizeBytes": 326097,
+   "sizeBytes": 326049,
    "sourceExtCounts": {
     ".cs": 27,
     "": 1,
@@ -77029,7 +76982,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 14,
-   "sizeBytes": 112594,
+   "sizeBytes": 112546,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -77210,7 +77163,7 @@
    "category": "workflow-automation",
    "family": "KoreNet",
    "files": 118,
-   "sizeBytes": 1532359,
+   "sizeBytes": 1532311,
    "sourceExtCounts": {
     ".cs": 111,
     "": 1,
@@ -77500,7 +77453,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 14,
-   "sizeBytes": 90470,
+   "sizeBytes": 90422,
    "sourceExtCounts": {
     ".cs": 8,
     "": 1,
@@ -77665,7 +77618,7 @@
    "category": "payment",
    "family": "KoreNet",
    "files": 13,
-   "sizeBytes": 127771,
+   "sizeBytes": 127723,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -77845,7 +77798,7 @@
    "category": "payment",
    "family": "KoreNet",
    "files": 7,
-   "sizeBytes": 67092,
+   "sizeBytes": 67044,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -78650,7 +78603,7 @@
    "category": "monitoring-observability",
    "family": "KoreNet",
    "files": 22,
-   "sizeBytes": 191295,
+   "sizeBytes": 191247,
    "sourceExtCounts": {
     ".cs": 11,
     "": 1,
@@ -78839,7 +78792,7 @@
    "category": "quantum",
    "family": "KoreNet",
    "files": 14,
-   "sizeBytes": 123570,
+   "sizeBytes": 123522,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -79154,7 +79107,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 8,
-   "sizeBytes": 71823,
+   "sizeBytes": 71775,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -79601,7 +79554,7 @@
    "category": "reconciliation",
    "family": "KoreNet",
    "files": 7,
-   "sizeBytes": 67362,
+   "sizeBytes": 67314,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -79964,7 +79917,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 20,
-   "sizeBytes": 187194,
+   "sizeBytes": 187146,
    "sourceExtCounts": {
     ".cs": 10,
     "": 1,
@@ -80330,7 +80283,7 @@
    "category": "vault-custody",
    "family": "KoreSafe",
    "files": 13,
-   "sizeBytes": 108152,
+   "sizeBytes": 108104,
    "sourceExtCounts": {
     ".cs": 7,
     "": 1,
@@ -80644,7 +80597,7 @@
    "category": "settlement",
    "family": "KoreNet",
    "files": 28,
-   "sizeBytes": 226871,
+   "sizeBytes": 226823,
    "sourceExtCounts": {
     ".json": 4,
     "": 1,
@@ -81015,7 +80968,7 @@
    "category": "banking",
    "family": "KoreNet",
    "files": 22,
-   "sizeBytes": 215819,
+   "sizeBytes": 215771,
    "sourceExtCounts": {
     ".cs": 16,
     "": 1,
@@ -81370,7 +81323,7 @@
    "category": "treasury",
    "family": "KoreNet",
    "files": 7,
-   "sizeBytes": 67308,
+   "sizeBytes": 67260,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -81521,7 +81474,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 15,
-   "sizeBytes": 140663,
+   "sizeBytes": 140615,
    "sourceExtCounts": {
     "": 1,
     ".v7": 1,
@@ -81703,7 +81656,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 19,
-   "sizeBytes": 159137,
+   "sizeBytes": 159089,
    "sourceExtCounts": {
     ".json": 3,
     "": 1,
@@ -82272,7 +82225,7 @@
    "category": "vault-custody",
    "family": "KoreVault",
    "files": 13,
-   "sizeBytes": 123217,
+   "sizeBytes": 123169,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -83463,7 +83416,7 @@
    "category": "security",
    "family": "LICK",
    "files": 38,
-   "sizeBytes": 218054,
+   "sizeBytes": 218006,
    "sourceExtCounts": {
     ".cs": 27,
     "": 1,
@@ -84534,7 +84487,7 @@
    "category": "fraud-risk",
    "family": null,
    "files": 46,
-   "sizeBytes": 918581,
+   "sizeBytes": 918563,
    "sourceExtCounts": {
     ".cs": 40,
     "": 1,
@@ -87152,7 +87105,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 36,
-   "sizeBytes": 741064,
+   "sizeBytes": 741016,
    "sourceExtCounts": {
     ".cs": 30,
     "": 1,
@@ -87352,7 +87305,7 @@
    "category": "platform",
    "family": null,
    "files": 15,
-   "sizeBytes": 124292,
+   "sizeBytes": 124244,
    "sourceExtCounts": {
     "": 1,
     ".root": 1,
@@ -87830,7 +87783,7 @@
    "category": "platform",
    "family": null,
    "files": 8,
-   "sizeBytes": 64470,
+   "sizeBytes": 64422,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -88177,7 +88130,7 @@
    "category": "platform",
    "family": null,
    "files": 8,
-   "sizeBytes": 64614,
+   "sizeBytes": 64566,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -88519,7 +88472,7 @@
    "category": "payment",
    "family": null,
    "files": 48,
-   "sizeBytes": 1073040,
+   "sizeBytes": 1073059,
    "sourceExtCounts": {
     ".cs": 42,
     ".csproj": 1,
@@ -88686,7 +88639,7 @@
    "category": "reconciliation",
    "family": null,
    "files": 34,
-   "sizeBytes": 149787,
+   "sizeBytes": 149739,
    "sourceExtCounts": {
     "": 3,
     ".csproj": 1,
@@ -89811,7 +89764,7 @@
    "category": "platform",
    "family": null,
    "files": 28,
-   "sizeBytes": 611463,
+   "sizeBytes": 611415,
    "sourceExtCounts": {
     ".cs": 25,
     "": 1,
@@ -90578,7 +90531,7 @@
    "category": "platform",
    "family": null,
    "files": 7,
-   "sizeBytes": 66984,
+   "sizeBytes": 66936,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -90926,7 +90879,7 @@
    "category": "utility",
    "family": null,
    "files": 1394,
-   "sizeBytes": 18867978,
+   "sizeBytes": 18794635,
    "sourceExtCounts": {
     ".ps1": 189,
     "": 3,
@@ -90970,7 +90923,8 @@
     "OMEGA_FULL",
     "REGISTERED",
     "SECURED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -90987,12 +90941,10 @@
       "Scripts/requirements.txt"
      ]
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "Scripts/create_bsuki_wise_vault.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1087,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "DEPLOY_CONFIG_PRESENT": {
      "dockerfile": true,
      "k8s": false,
@@ -92402,7 +92354,7 @@
    "category": "security",
    "family": null,
    "files": 402,
-   "sizeBytes": 13939530,
+   "sizeBytes": 13953929,
    "sourceExtCounts": {
     ".cs": 286,
     "": 6,
@@ -92888,7 +92840,7 @@
    "category": "security",
    "family": null,
    "files": 93,
-   "sizeBytes": 1061658,
+   "sizeBytes": 1070920,
    "sourceExtCounts": {
     ".json": 3,
     ".yaml": 1,
@@ -93227,7 +93179,7 @@
    "category": "security",
    "family": null,
    "files": 36,
-   "sizeBytes": 364935,
+   "sizeBytes": 365019,
    "sourceExtCounts": {
     ".cs": 33,
     ".csproj": 1,
@@ -94025,7 +93977,7 @@
    "category": "security",
    "family": null,
    "files": 48,
-   "sizeBytes": 921175,
+   "sizeBytes": 921162,
    "sourceExtCounts": {
     "": 2,
     ".json": 11,
@@ -94609,7 +94561,7 @@
    "category": "security",
    "family": null,
    "files": 67,
-   "sizeBytes": 783093,
+   "sizeBytes": 783045,
    "sourceExtCounts": {
     ".cs": 56,
     "": 1,
@@ -95511,7 +95463,7 @@
    "category": "security",
    "family": null,
    "files": 69,
-   "sizeBytes": 341173,
+   "sizeBytes": 341134,
    "sourceExtCounts": {
     ".xaml": 16,
     ".cs": 41,
@@ -95689,7 +95641,7 @@
    "category": "security",
    "family": null,
    "files": 97,
-   "sizeBytes": 10552708,
+   "sizeBytes": 10556432,
    "sourceExtCounts": {
     ".cs": 47,
     "": 2,
@@ -95890,7 +95842,7 @@
    "category": "security",
    "family": null,
    "files": 46,
-   "sizeBytes": 1359023,
+   "sizeBytes": 1360126,
    "sourceExtCounts": {
     ".razor": 28,
     "": 1,
@@ -96538,7 +96490,7 @@
    "category": "smart-contract-dlt",
    "family": null,
    "files": 14,
-   "sizeBytes": 153220,
+   "sizeBytes": 153172,
    "sourceExtCounts": {
     "": 1,
     ".cs": 7,
@@ -97446,7 +97398,7 @@
    "category": "platform",
    "family": null,
    "files": 18,
-   "sizeBytes": 140486,
+   "sizeBytes": 140438,
    "sourceExtCounts": {
     "": 1,
     ".runtime": 1,
@@ -100060,7 +100012,7 @@
    "category": "treasury",
    "family": null,
    "files": 16,
-   "sizeBytes": 178358,
+   "sizeBytes": 178310,
    "sourceExtCounts": {
     "": 1,
     ".runtime": 1,
@@ -101086,7 +101038,7 @@
    "category": "platform",
    "family": null,
    "files": 15,
-   "sizeBytes": 162806,
+   "sizeBytes": 163695,
    "sourceExtCounts": {
     "": 1,
     ".root": 1,
@@ -102834,7 +102786,7 @@
    "category": "platform",
    "family": null,
    "files": 33,
-   "sizeBytes": 222809,
+   "sizeBytes": 222761,
    "sourceExtCounts": {
     ".cs": 26,
     "": 1,
@@ -113478,7 +113430,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 851,
-   "sizeBytes": 32121145,
+   "sizeBytes": 32121102,
    "sourceExtCounts": {
     ".yaml": 490,
     "": 5,
@@ -114362,11 +114314,11 @@
    "path": "estate",
    "category": "platform",
    "family": null,
-   "files": 1154,
-   "sizeBytes": 92216395,
+   "files": 1165,
+   "sizeBytes": 48727094,
    "sourceExtCounts": {
     "": 1,
-    ".md": 959,
+    ".md": 970,
     ".txt": 1,
     ".json": 187,
     ".csv": 1,
@@ -114409,7 +114361,7 @@
     },
     "DOCUMENTED": {
      "readme": true,
-     "mdFiles": 959
+     "mdFiles": 970
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -120176,7 +120128,7 @@
    "category": "workflow-automation",
    "family": null,
    "files": 16,
-   "sizeBytes": 111934,
+   "sizeBytes": 111939,
    "sourceExtCounts": {
     ".md": 1,
     ".yml": 14,
@@ -121411,17 +121363,17 @@
    "path": "src",
    "category": "platform",
    "family": null,
-   "files": 1490,
-   "sizeBytes": 9780926,
+   "files": 1459,
+   "sizeBytes": 9688055,
    "sourceExtCounts": {
-    ".csproj": 126,
-    ".cs": 1136,
-    ".json": 116,
+    ".csproj": 125,
+    ".cs": 1108,
+    ".json": 115,
     "": 40,
     ".v7": 1,
     ".yaml": 7,
     ".proto": 1,
-    ".lscache": 24,
+    ".lscache": 23,
     ".sql": 4,
     ".md": 2,
     ".ts": 15,
@@ -121552,7 +121504,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 1136,
+      ".cs": 1108,
       ".proto": 1,
       ".sql": 4,
       ".ts": 15,
@@ -121614,7 +121566,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1171,
+   "realSrc": 1143,
    "contractLib": false,
    "contractFiles": [
     "src/Common.Eventing.Tests/NoSilentErrorsTests.cs",
@@ -122063,33 +122015,6 @@
     "src/KoreNet.Ops.Workers/InstructionProcessorWorker.cs",
     "src/KoreNet.Ops.Workers/Program.cs",
     "src/KoreNet.Ops.Workers/UvReconcilerWorker.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/BaseEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IAppendOnlyEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IAuditableEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IDomainEvent.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/ITenantEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IdempotencyRecord.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/OutboxMessage.cs",
-    "src/KoreNet.Persistence.Postgres/Configuration/IdempotencyRecordConfiguration.cs",
-    "src/KoreNet.Persistence.Postgres/Configuration/OutboxMessageConfiguration.cs",
-    "src/KoreNet.Persistence.Postgres/Conventions/SnakeCaseNamingConvention.cs",
-    "src/KoreNet.Persistence.Postgres/DbMigratorHostedService.cs",
-    "src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs",
-    "src/KoreNet.Persistence.Postgres/FinancialSchemaGuard.cs",
-    "src/KoreNet.Persistence.Postgres/ITenantContext.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/AuditInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/AuditStampingInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/DomainEventInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/TenantEnforcementInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/KoreNetPostgresExtensions.cs",
-    "src/KoreNet.Persistence.Postgres/Krpt/PostgresKrptAuditOutbox.cs",
-    "src/KoreNet.Persistence.Postgres/Krpt/PostgresKrptNonceStore.cs",
-    "src/KoreNet.Persistence.Postgres/Krpt/PostgresKrptVersionDeployedReceiptSource.cs",
-    "src/KoreNet.Persistence.Postgres/MultiTenancy/TenantContextAccessor.cs",
-    "src/KoreNet.Persistence.Postgres/PartitionMaintenanceService.cs",
-    "src/KoreNet.Persistence.Postgres/PostgresDbContextBase.cs",
-    "src/KoreNet.Persistence.Postgres/PostgresHealthCheck.cs",
-    "src/KoreNet.Persistence.Postgres/PostgresOptions.cs",
     "src/KoreNet.Persistence.SqlServer.Tests/ApiConnectionSourceTests.cs",
     "src/KoreNet.Persistence.SqlServer.Tests/AuditInterceptorTests.cs",
     "src/KoreNet.Persistence.SqlServer.Tests/ContractBindingTests.cs",
@@ -122186,7 +122111,6 @@
     "src/KoreNet.Sentinel/Services/ISentinelModeService.cs",
     "src/KoreNet.Sentinel/Services/InMemoryAnomalyRepository.cs",
     "src/KoreNet.Sentinel/Services/OpsPackGeneratorService.cs",
-    "src/KoreNet.Sentinel/Services/PostgresAnomalyRepository.cs",
     "src/KoreNet.Sentinel/Services/SentinelModeService.cs",
     "src/KoreNet.Sentinel/Services/SqlAnomalyRepository.cs",
     "src/KoreNet.SentinelEnforce/Program.cs",
@@ -150323,7 +150247,7 @@
    "category": "middleware-adapter",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 32527,
+   "sizeBytes": 34705,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -597506,7 +597430,7 @@
    "category": "platform",
    "family": null,
    "files": 18,
-   "sizeBytes": 136134,
+   "sizeBytes": 136139,
    "sourceExtCounts": {
     "": 1,
     ".py": 14,
@@ -607535,7 +607459,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 45,
-   "sizeBytes": 391276,
+   "sizeBytes": 395106,
    "sourceExtCounts": {
     ".example": 1,
     "": 2,
@@ -613402,7 +613326,7 @@
    "category": "payment",
    "family": null,
    "files": 60,
-   "sizeBytes": 756286,
+   "sizeBytes": 756288,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -618625,7 +618549,7 @@
    "category": "edge",
    "family": null,
    "files": 5,
-   "sizeBytes": 97084,
+   "sizeBytes": 99240,
    "sourceExtCounts": {
     ".csproj": 1,
     ".cs": 3,
@@ -619859,7 +619783,7 @@
    "category": "api",
    "family": "KoreNet",
    "files": 2,
-   "sizeBytes": 148327,
+   "sizeBytes": 151664,
    "sourceExtCounts": {
     ".csproj": 1,
     ".json": 1
@@ -619954,7 +619878,7 @@
    "category": "compliance",
    "family": "KoreNet",
    "files": 2,
-   "sizeBytes": 147386,
+   "sizeBytes": 150944,
    "sourceExtCounts": {
     ".csproj": 1,
     ".json": 1
@@ -620247,7 +620171,7 @@
    "category": "api",
    "family": "KoreNet",
    "files": 56,
-   "sizeBytes": 579076,
+   "sizeBytes": 581001,
    "sourceExtCounts": {
     ".cs": 54,
     ".csproj": 1,
@@ -620618,10 +620542,10 @@
    "path": "KoreNet.Krpt.Tests",
    "category": "test",
    "family": "KRPT",
-   "files": 148,
-   "sizeBytes": 104379078,
+   "files": 144,
+   "sizeBytes": 104377474,
    "sourceExtCounts": {
-    ".cs": 133,
+    ".cs": 129,
     ".csproj": 1,
     ".trx": 13,
     ".json": 1
@@ -620632,7 +620556,7 @@
    "projectRefs": [
     "kore.iso20022",
     "korenet.common",
-    "korenet.persistence.postgres",
+    "korenet.persistence.sqlserver",
     "korereconcile.core"
    ],
    "signals": [
@@ -620662,7 +620586,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 133
+      ".cs": 129
      }
     },
     "BUILDABLE": {
@@ -620696,7 +620620,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": false,
-   "realSrc": 133,
+   "realSrc": 129,
    "contractLib": false,
    "contractFiles": [
     "KoreNet.Krpt.Tests/GenesisMerkleProofTests.cs",
@@ -620763,9 +620687,6 @@
     "KoreNet.Krpt.Tests/KrptPaymentHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptPiiClassificationTests.cs",
     "KoreNet.Krpt.Tests/KrptPiiTests.cs",
-    "KoreNet.Krpt.Tests/KrptPostgresFixture.cs",
-    "KoreNet.Krpt.Tests/KrptPostgresNonceTests.cs",
-    "KoreNet.Krpt.Tests/KrptPostgresOutboxTests.cs",
     "KoreNet.Krpt.Tests/KrptRailsHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptReconHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptReconLifecycleHandlerTests.cs",
@@ -620793,8 +620714,7 @@
     "KoreNet.Krpt.Tests/KrptSettlementHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptSignatureFailureRuntimeTests.cs",
     "KoreNet.Krpt.Tests/KrptSloBreachHandlerTests.cs",
-    "KoreNet.Krpt.Tests/KrptSqlServerFixture.cs",
-    "KoreNet.Krpt.Tests/KrptSqlServerNonceTests.cs",
+    "KoreNet.Krpt.Tests/KrptSqlServerOutboxTests.cs",
     "KoreNet.Krpt.Tests/KrptSwapHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptSystemDegradedWorker07RegressionTests.cs",
     "KoreNet.Krpt.Tests/KrptSystemEmergencyStopHandlerTests.cs",
@@ -624808,15 +624728,15 @@
    "path": "tests",
    "category": "test",
    "family": null,
-   "files": 842,
-   "sizeBytes": 11366128,
+   "files": 843,
+   "sizeBytes": 11406764,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
     ".json": 6,
     ".txt": 12,
     ".trx": 1,
-    ".py": 783,
+    ".py": 784,
     ".mjs": 1,
     ".ex": 1,
     "": 1,
@@ -624880,7 +624800,7 @@
     "SOURCE_VERIFIED": {
      "files": {
       ".cs": 27,
-      ".py": 783,
+      ".py": 784,
       ".sh": 2
      }
     },
@@ -624893,7 +624813,7 @@
      ]
     },
     "SYNTAX_VERIFIED": {
-     "compiledFiles": 783,
+     "compiledFiles": 784,
      "checker": "python compile() \u2014 syntax verification"
     },
     "CONNECTED": {
@@ -632428,7 +632348,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -632436,12 +632357,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_bond_constraints_check.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -632465,7 +632384,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07209",
    "slug": "bond-constraints-check-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -634353,7 +634272,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -634361,12 +634281,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_check_crm.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -634390,7 +634308,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07235",
    "slug": "check-crm-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -635836,7 +635754,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -635844,12 +635763,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_check_schema.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -635873,7 +635790,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07255",
    "slug": "check-schema-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -637909,7 +637826,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -637917,12 +637835,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_crm_full_import.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -637946,7 +637862,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07283",
    "slug": "crm-full-import-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -639538,7 +639454,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -639546,12 +639463,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_diag_beneficiary.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -639575,7 +639490,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07305",
    "slug": "diag-beneficiary-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -641241,7 +641156,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -641249,12 +641165,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_dup_test.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -641278,7 +641192,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07328",
    "slug": "dup-test-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -642648,7 +642562,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -642656,12 +642571,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_find_blackstone.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -642685,7 +642598,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07347",
    "slug": "find-blackstone-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -644499,7 +644412,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -644507,12 +644421,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_fix_cins_token.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -644536,7 +644448,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07372",
    "slug": "fix-cins-token-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -661152,7 +661064,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -661160,12 +661073,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_query_master_balance.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -661189,7 +661100,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07597",
    "slug": "query-master-balance-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -665223,7 +665134,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -665231,12 +665143,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_run_pal.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -665260,7 +665170,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07652",
    "slug": "run-pal-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -665372,7 +665282,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -665380,12 +665291,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_run_qsl.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -665409,7 +665318,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07654",
    "slug": "run-qsl-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -665595,7 +665504,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -665603,12 +665513,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_run_sqgsl.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -665632,7 +665540,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07657",
    "slug": "run-sqgsl-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -667150,7 +667058,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -667158,12 +667067,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_seed_sync_tables.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -667187,7 +667094,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07678",
    "slug": "seed-sync-tables-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -669001,7 +668908,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -669009,12 +668917,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_test_beneficiary.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -669038,7 +668944,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07703",
    "slug": "test-beneficiary-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -669076,7 +668982,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -669084,12 +668991,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_test_beneficiary2.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -669113,7 +669018,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07704",
    "slug": "test-beneficiary2-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -671371,7 +671276,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -671379,12 +671285,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_verify_seed.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -671408,7 +671312,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07735",
    "slug": "verify-seed-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -672482,7 +672386,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -672490,12 +672395,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "_write03v2.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -672519,7 +672422,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07750",
    "slug": "write03v2-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -674635,7 +674538,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -674643,12 +674547,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "alternative_spectrocoin_endpoints.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -674672,7 +674574,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07779",
    "slug": "alternative-spectrocoin-endpoints-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -677456,7 +677358,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -677464,12 +677367,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "barclays_consolidated_drawdown_200m.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -677493,7 +677394,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07817",
    "slug": "barclays-consolidated-drawdown-200m-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -682051,7 +681952,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -682059,12 +681961,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "check_domain_status.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -682088,7 +681988,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07879",
    "slug": "check-domain-status-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -685239,7 +685139,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -685247,12 +685148,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "configure-absa-sovereign-kcsa-vault.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "compliance-enforcement-sovereignty",
@@ -685277,7 +685176,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07922",
    "slug": "configure-absa-sovereign-kcsa-vault-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -686804,7 +686703,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -686812,12 +686712,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "create-sovereign-collateral-pairing.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "compliance-enforcement-sovereignty",
@@ -686842,7 +686740,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07943",
    "slug": "create-sovereign-collateral-pairing-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -687102,7 +687000,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -687110,12 +687009,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "create_50m_usdt_escrow_marjorie_bingham_investec.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -687139,7 +687036,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07947",
    "slug": "create-50m-usdt-escrow-marjorie-bingham-investec-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -688004,7 +687901,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -688012,12 +687910,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "create_banking_circle_dual_vaults.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "custody-treasury",
@@ -688042,7 +687938,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07959",
    "slug": "create-banking-circle-dual-vaults-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -688677,7 +688573,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -688685,12 +688582,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "create_citibank_institutional_vault.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "custody-treasury",
@@ -688715,7 +688610,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07968",
    "slug": "create-citibank-institutional-vault-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -689125,7 +689020,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -689133,12 +689029,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "create_equity_uganda_10b_vault_escrow.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "custody-treasury"
@@ -689162,7 +689056,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07974",
    "slug": "create-equity-uganda-10b-vault-escrow-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -691733,7 +691627,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -691741,12 +691636,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "create_sovereign_perpetual_vaults.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "compliance-enforcement-sovereignty",
@@ -691771,7 +691664,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08009",
    "slug": "create-sovereign-perpetual-vaults-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -693675,7 +693568,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -693683,12 +693577,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "debug_jwt_validation.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -693712,7 +693604,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08035",
    "slug": "debug-jwt-validation-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -693750,7 +693642,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -693758,12 +693651,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "debug_payload_validation.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -693787,7 +693678,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08036",
    "slug": "debug-payload-validation-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -694639,7 +694530,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -694647,12 +694539,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "deploy-complete-blockchain-infrastructure.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -694676,7 +694566,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08048",
    "slug": "deploy-complete-blockchain-infrastructure-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -701475,7 +701365,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -701483,12 +701374,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-250b-infinity-withdrawal.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -701512,7 +701401,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08140",
    "slug": "execute-250b-infinity-withdrawal-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -701772,7 +701661,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -701780,12 +701670,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-50k-usdt-transfers.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -701809,7 +701697,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08144",
    "slug": "execute-50k-usdt-transfers-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -702293,7 +702181,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702301,12 +702190,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-comprehensive-bunker-transfers.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -702330,7 +702217,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08151",
    "slug": "execute-comprehensive-bunker-transfers-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -702368,7 +702255,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702376,12 +702264,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-deutsche-nostro-infinity-pairing.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -702405,7 +702291,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08152",
    "slug": "execute-deutsche-nostro-infinity-pairing-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -702517,7 +702403,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702525,12 +702412,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-final-250b-withdrawal.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -702554,7 +702439,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08154",
    "slug": "execute-final-250b-withdrawal-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -702740,7 +702625,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702748,12 +702634,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-groenewald-kweekkraal-bonds-production.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -702777,7 +702661,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08157",
    "slug": "execute-groenewald-kweekkraal-bonds-production-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -703111,7 +702995,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -703119,12 +703004,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-production-transfers-final.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -703148,7 +703031,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08162",
    "slug": "execute-production-transfers-final-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -703630,7 +703513,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -703638,12 +703522,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "execute-validator-blockchain-transfers.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -703667,7 +703549,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08169",
    "slug": "execute-validator-blockchain-transfers-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -814271,7 +814153,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -814279,12 +814162,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "final_eth_transfer_report.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -814308,7 +814189,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09660",
    "slug": "final-eth-transfer-report-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -816936,7 +816817,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -816944,12 +816826,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "fix_crypto_transfer_authentication.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "identity-signing-access"
@@ -816973,7 +816853,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09696",
    "slug": "fix-crypto-transfer-authentication-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -818639,7 +818519,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -818647,12 +818528,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "fix_ssl_and_execute_production_loads.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -818676,7 +818555,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09719",
    "slug": "fix-ssl-and-execute-production-loads-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -821018,7 +820897,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -821026,12 +820906,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "fund_wise_card_100m_with_pdf.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -821055,7 +820933,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09751",
    "slug": "fund-wise-card-100m-with-pdf-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -827463,7 +827341,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -827471,12 +827350,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "generate_absa_consolidated_payment_pdfs.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -827500,7 +827377,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09838",
    "slug": "generate-absa-consolidated-payment-pdfs-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -830428,7 +830305,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -830436,12 +830314,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "generate_azure_jwt_token.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -830465,7 +830341,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09878",
    "slug": "generate-azure-jwt-token-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -881157,7 +881033,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -881165,12 +881042,10 @@
       ".py": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "get-hamilton-mt103-trace.py",
-      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "python compile() \u2014 syntax verification"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -881194,7 +881069,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-10562",
    "slug": "get-hamilton-mt103-trace-py",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -881676,7 +881551,8 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED"
+    "SOURCE_VERIFIED",
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -881684,12 +881560,10 @@
       ".sh": 1
      }
     },
-    "SYNTAX_ERRORS": [
-     {
-      "file": "gfo_probe.sh",
-      "error": "gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'"
-     }
-    ],
+    "SYNTAX_VERIFIED": {
+     "compiledFiles": 1,
+     "checker": "bash -n / node --check / powershell parse"
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -881713,7 +881587,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-10569",
    "slug": "gfo-probe-sh",
-   "completionPct": 83.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",

@@ -122,7 +122,7 @@ namespace KoreNet.API.Services
                     await AddStepAsync(result, "generate_documentation", "in_progress", "Generating comprehensive documentation");
                     var documentIds = await GenerateDocumentationAsync(request, workflowId, ct);
                     result.DocumentsGenerated.AddRange(documentIds);
-                    await UpdateStepAsync(result, "generate_documentation", "completed", 
+                    await UpdateStepAsync(result, "generate_documentation", "completed",
                         $"Generated {documentIds.Count} documents");
                 }
 
@@ -153,7 +153,7 @@ namespace KoreNet.API.Services
 
         private async Task ReleaseFundsAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
         {
-            _logger.LogInformation("Releasing funds: {Amount} {Currency} from {TargetId}", 
+            _logger.LogInformation("Releasing funds: {Amount} {Currency} from {TargetId}",
                 request.Amount, request.Currency, request.TargetId);
 
             await _auditTrail.LogAsync("VaultFundsReleased", new
@@ -208,11 +208,11 @@ namespace KoreNet.API.Services
             var broadcastRequest = new UllBroadcastRequestModel
             {
                 KoreId = workflowId,
-                BroadcastSystems = new List<string> 
-                { 
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", 
-                    "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle", 
-                    "KoreOrchestrator", "ULL" 
+                BroadcastSystems = new List<string>
+                {
+                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
+                    "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle",
+                    "KoreOrchestrator", "ULL"
                 },
                 TransactionData = new
                 {
@@ -251,7 +251,7 @@ namespace KoreNet.API.Services
 
         private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)
         {
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
             _logger.LogInformation("Generating documentation for release workflow: {WorkflowId}", workflowId);
 
             var documentIds = new List<string>();

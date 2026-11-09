@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Fabric.Data.Entities;
 
-[Table("fabric_ledger_entries")]
+[Table("fabric_ledger_entries", Schema = "fabric")]
 [Index(nameof(EntryId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(AccountId), nameof(CreatedAt))]
@@ -76,7 +76,7 @@ public sealed class FabricLedgerEntryEntity
     public DateTime CreatedAt { get; set; }
 }
 
-[Table("fabric_ledger_transactions")]
+[Table("fabric_ledger_transactions", Schema = "fabric")]
 [Index(nameof(LogId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(TransactionId), nameof(CreatedAt))]
@@ -144,7 +144,7 @@ public sealed class FabricLedgerTransactionEntity
     public DateTime CreatedAt { get; set; }
 }
 
-[Table("fabric_ledger_audit_entries")]
+[Table("fabric_ledger_audit_entries", Schema = "fabric")]
 [Index(nameof(AuditId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(ResourceType), nameof(ResourceId), nameof(CreatedAt))]
@@ -199,7 +199,7 @@ public sealed class FabricLedgerAuditEntryEntity
     public DateTime CreatedAt { get; set; }
 }
 
-[Table("fabric_ledger_reconciliations")]
+[Table("fabric_ledger_reconciliations", Schema = "fabric")]
 [Index(nameof(ReconciliationId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(Status), nameof(StartedAt))]
@@ -257,7 +257,7 @@ public sealed class FabricLedgerReconciliationEntity
     public DateTime? CompletedAt { get; set; }
 }
 
-[Table("fabric_institution_topologies")]
+[Table("fabric_institution_topologies", Schema = "fabric")]
 [Index(nameof(InstitutionKey), IsUnique = true)]
 [Index(nameof(ExternalTrustStatus), nameof(FabricLedgerStatus))]
 public sealed class FabricInstitutionTopologyEntity

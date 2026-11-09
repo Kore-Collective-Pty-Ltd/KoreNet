@@ -153,7 +153,7 @@ variable "sql_database_collation" {
 }
 
 variable "sql_database_max_size_gb" {
-  description = "Per-database max size. The Basic SKU caps at 2 GB; raise this together with sql_database_sku_name."
+  description = "Per-database max size. Azure SQL Basic caps databases at 2 GB."
   type        = number
   default     = 2
 }

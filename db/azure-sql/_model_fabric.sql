@@ -11832,5 +11832,3 @@ GO
 
 ALTER TABLE [card_issuance].[card_stock_items] ADD CONSTRAINT [FK_card_stock_items_issued_cards_issued_card_id] FOREIGN KEY ([issued_card_id]) REFERENCES [card_issuance].[issued_cards] ([id]);
 GO
-
-
