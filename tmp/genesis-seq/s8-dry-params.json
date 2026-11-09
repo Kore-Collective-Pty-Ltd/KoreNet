@@ -1,0 +1,44 @@
+{
+  "registrations": [
+    {
+      "table": "instrument_registry",
+      "schema": "fabric",
+      "match": {
+        "smart_contract_address": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb"
+      },
+      "set": {
+        "smart_contract_address": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+      },
+      "expectedRows": 1
+    },
+    {
+      "table": "instrument_registry",
+      "schema": "fabric",
+      "match": {
+        "smart_contract_address": "0x589CD15CE41Cf2d91517317Ce37Ca1F7dD2A087b"
+      },
+      "set": {
+        "smart_contract_address": "0x0ABFa6Cc23f0A2151531Ec67aF94cf36E648E38F"
+      },
+      "expectedRows": 1
+    },
+    {
+      "table": "instrument_registry",
+      "schema": "fabric",
+      "match": {
+        "smart_contract_address": "0x7a1FEB0F2CD070521FAe48f0D09e0c1037a74b39"
+      },
+      "set": {
+        "smart_contract_address": "0x6DC817b0B5Cd9b1Df83b767ECF8F106B193727EA"
+      },
+      "expectedRows": 1
+    }
+  ],
+  "evidenceDir": "/var/lib/runbook-executor/evidence",
+  "execute": false,
+  "executionIntentObject": {
+    "runbookId": "RB-KORECHAIN-CONTRACT-REGISTRY-001",
+    "requestedAction": "REPOINT_CONTRACT_REGISTRY",
+    "verificationOnly": false
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "generatedAt": "2026-10-22T02:40:46Z",
+  "chainId": 1,
+  "verifier": "etherscan.io",
+  "total": 42,
+  "verified": 42,
+  "results": {
+    "KoreStableV2": {
+      "address": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+      "status": "verified",
+      "contractName": "KoreStableV2",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreSovereignV2": {
+      "address": "0x5b61f82e9d8495dd33957D449746780348e3F50b",
+      "status": "verified",
+      "contractName": "KoreSovereignV2",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "MonetaryLayerV2": {
+      "address": "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3",
+      "status": "verified",
+      "contractName": "MonetaryLayerV2",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreTimelock": {
+      "address": "0x618beba1bC37Aa5e05e2bc04Ba10f8FfaAaBE17f",
+      "status": "verified",
+      "contractName": "KoreTimelock",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "DissolutionClaimRegistry": {
+      "address": "0xB9815510cC074e69501083a64A8231df3253A206",
+      "status": "verified",
+      "contractName": "DissolutionClaimRegistry",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "ReserveAttestationRegistry": {
+      "address": "0x7E6382B65e6C799d9302881aE7643e52F2B89DCA",
+      "status": "verified",
+      "contractName": "ReserveAttestationRegistry",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KorePaymentMirror": {
+      "address": "0x70a1a9E065dD1389004b2F9591106C6E60364F92",
+      "status": "verified",
+      "contractName": "KorePaymentMirror",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreStableLegacy": {
+      "address": "0x698Ea730E3a92ec56ED9C0c6526843333509d85C",
+      "status": "verified",
+      "contractName": "KoreStable",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "AFRIToken": {
+      "address": "0xbee80e3A3c714f0376DE4f877e4Aca39e0b91852",
+      "status": "verified",
+      "contractName": "AFRIToken",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "AFRAToken": {
+      "address": "0x14c58cAB9680A4B735a5132c132cF00467Ec7A6f",
+      "status": "verified",
+      "contractName": "AFRAToken",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "FUXToken": {
+      "address": "0x1dA5c0eb6124C9e54f08e26Cbd05663cCC1eA8aA",
+      "status": "verified",
+      "contractName": "FUXToken",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "HELPToken": {
+      "address": "0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa",
+      "status": "verified",
+      "contractName": "HELPToken",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreCoin": {
+      "address": "0x3E927302025F2E1E1c639c469dE823275dCeCFc3",
+      "status": "verified",
+      "contractName": "KoreCoin",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreSilver": {
+      "address": "0xcafb558B1C59fDDF3875A5713F5e7F1014237027",
+      "status": "verified",
+      "contractName": "KoreSilver",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreSovereignCoin": {
+      "address": "0x5Eba237881033d4a985B3c577e94e0b6D1a76BBe",
+      "status": "verified",
+      "contractName": "KoreSovereignCoin",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreVault": {
+      "address": "0x29bb8e8D90be31Cf23357472c56d0B209F0F9A9f",
+      "status": "verified",
+      "contractName": "KoreVault",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreNow": {
+      "address": "0x4Efb297aFF59348562e443f5f425120706fb09C6",
+      "status": "verified",
+      "contractName": "KoreNow",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "MasterWallet": {
+      "address": "0xE428530DeE9925f697a2BF59A24cAB882AbA709e",
+      "status": "verified",
+      "contractName": "MasterWallet",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "SplitForwarder": {
+      "address": "0xFbdeD2b386461eCC2e80895176fed7Ce8764573d",
+      "status": "verified",
+      "contractName": "SplitForwarder",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "CentralBankEscrowSystem": {
+      "address": "0xF436285F050eF26edDb4775172078cE4fFa25d21",
+      "status": "verified",
+      "contractName": "CentralBankEscrowSystem",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "WrappedKoreBTC": {
+      "address": "0xF94A6edD74E36B9570394a302c8Fa085F79D3C5b",
+      "status": "verified",
+      "contractName": "WrappedKoreBTC",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "WrappedAsset": {
+      "address": "0x34f55e6Ab5cad63A6Bc54c7fc9009bfAB70e4810",
+      "status": "verified",
+      "contractName": "WrappedAsset",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "EscrowVault": {
+      "address": "0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f",
+      "status": "verified",
+      "contractName": "EscrowVault",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "LockMintBridge": {
+      "address": "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4",
+      "status": "verified",
+      "contractName": "LockMintBridge",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "PrivateKoreLiquidityFactory": {
+      "address": "0xD068a557776D1fD60E4b0aA15dE84776108515C3",
+      "status": "verified",
+      "contractName": "PrivateKoreLiquidityFactory",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreBond": {
+      "address": "0x3311047c0c3FF9e5649a0fcd1d7D81500e0C76A7",
+      "status": "verified",
+      "contractName": "KoreBond",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreCard": {
+      "address": "0x3c683a3516b0c863580ca1C8470ae915EF581C27",
+      "status": "verified",
+      "contractName": "KoreCard",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreUBI": {
+      "address": "0x649a0BD1E6d5210e6AA0D6D376F8c237FafFD678",
+      "status": "verified",
+      "contractName": "KoreUBI",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreNetProofOfFundsRegistry": {
+      "address": "0xdE69AE891dee2D9c15025f6e34bF55B4D01db70A",
+      "status": "verified",
+      "contractName": "KoreNetProofOfFundsRegistry",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "RegulatoryRegistrationSystem": {
+      "address": "0x0f08a079Ff7ba387c8609D5383Fc55c3C9e24C6d",
+      "status": "verified",
+      "contractName": "RegulatoryRegistrationSystem",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "LedgerSynchronizationSystem": {
+      "address": "0xafA62f1eB11F3287F696E94622AE5c42DF6c9e96",
+      "status": "verified",
+      "contractName": "LedgerSynchronizationSystem",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreDAO": {
+      "address": "0xA8C11672097653194EE390E192d9B76A1906abd4",
+      "status": "verified",
+      "contractName": "KoreDAO",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "BillOfLadingEntry": {
+      "address": "0xdeb7499cFB7A243987CF09D72a973f85A7aA5e23",
+      "status": "verified",
+      "contractName": "BillOfLading",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "GoldBackedTokenEntry": {
+      "address": "0xAC3702FeF47EE83653610E001ed88E84687829fd",
+      "status": "verified",
+      "contractName": "GoldBackedToken",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreChainNotaryEntry": {
+      "address": "0xDa819Fc91bE794D55B449B5865572A8BE1458254",
+      "status": "verified",
+      "contractName": "KoreChainNotary",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreEscrowEntry": {
+      "address": "0xB13468c2872C837B78ea91F2D7a587F619FC51ac",
+      "status": "verified",
+      "contractName": "KoreEscrow",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "OmniversalEscrowEntry": {
+      "address": "0x3156c3F9fc0C670a881a05B6a2a139216029f67C",
+      "status": "verified",
+      "contractName": "OmniversalEscrow",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "PaymentMirrorToken": {
+      "address": "0x9C30d133710259dFD9f174f1b3Dcc4A1aA2D9ABA",
+      "status": "verified",
+      "contractName": "PaymentMirrorToken",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreBTCBridge": {
+      "address": "0x788F61B9062d0E0A7ab5CcEb1542451A6E7dbe3D",
+      "status": "verified",
+      "contractName": "KoreBTCBridge",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "KoreNetIntegrated": {
+      "address": "0xDb2285EED5A7ddb9B0fa80B22CeeE597eA6F1488",
+      "status": "verified",
+      "contractName": "KoreNetIntegrated",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "ABSANostroConnector": {
+      "address": "0x8Ed785ad6df54673888f6073023F7Bc6Fb86B595",
+      "status": "verified",
+      "contractName": "ABSANostroConnector",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    },
+    "PrivateKoreLiquidityPair": {
+      "address": "0xF655502509fEC2D7D15bf7a361F990A037850a28",
+      "status": "verified",
+      "contractName": "PrivateKoreLiquidityPair",
+      "compiler": "v0.8.24+commit.e11b9ed9"
+    }
+  }
+}

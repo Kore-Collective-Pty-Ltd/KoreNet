@@ -28,19 +28,22 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BankBridgeController> _logger;
         private readonly BankBridgeAccountDetailsService _accountDetailsService;
+        private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
 
         public BankBridgeController(
             FabricDbContext dbContext,
             ILogger<BankBridgeController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
-            BankBridgeAccountDetailsService accountDetailsService)
+            BankBridgeAccountDetailsService accountDetailsService,
+            global::Common.Fabric.Services.IKoreIdService koreIdService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _dbContext = dbContext;
             _logger = logger;
             _accountDetailsService = accountDetailsService;
+            _koreIdService = koreIdService;
         }
 
         private sealed record BankProfile(
@@ -575,7 +578,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "BankBridge", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "BankBridge");
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -656,7 +659,7 @@ namespace KoreNet.API.Controllers
                 return SettlementNotVerified(request.Uetr, request.KoreId);
             }
 
-            var docId = $"KORE-DOC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var docId = _koreIdService.GenerateSpecialKoreId("DOC", Guid.NewGuid().ToString()[..8].ToUpper());
             var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
@@ -1137,7 +1140,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("payroll/mt910/retrieve")]
         public IActionResult RetrievePayrollMt910([FromBody] PayrollBankBridgeDocumentRequest request)
         {
-            request.ApplyDocumentDefaults();
+            request.ApplyDocumentDefaults(_koreIdService);
             _logger.LogInformation(
                 "Retrieving Payroll MT910 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
                 request.Uetr, request.EmployeeId, request.PayrollRunbookId);
@@ -1245,7 +1248,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("payroll/mt950/retrieve")]
         public IActionResult RetrievePayrollMt950([FromBody] PayrollBankBridgeDocumentRequest request)
         {
-            request.ApplyDocumentDefaults();
+            request.ApplyDocumentDefaults(_koreIdService);
             _logger.LogInformation(
                 "Retrieving Payroll MT950 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
                 request.Uetr, request.EmployeeId, request.PayrollRunbookId);
@@ -1891,10 +1894,10 @@ namespace KoreNet.API.Controllers
         /// <summary>sender or receiver — selects which bank API perspective to brand.</summary>
         public string BankSide { get; set; } = "receiver";
 
-        public void ApplyDocumentDefaults()
+        public void ApplyDocumentDefaults(global::Common.Fabric.Services.IKoreIdService koreIdService)
         {
             if (string.IsNullOrWhiteSpace(Uetr))
-                Uetr = $"KORE-INT-UETR-{Guid.NewGuid():N}";
+                Uetr = koreIdService.GenerateSpecialKoreId("INT-UETR", Guid.NewGuid().ToString("N"));
             if (string.IsNullOrWhiteSpace(KoreId))
                 KoreId = "SOVEREIGN_GLOBAL";
             if (string.IsNullOrWhiteSpace(TransactionRef))

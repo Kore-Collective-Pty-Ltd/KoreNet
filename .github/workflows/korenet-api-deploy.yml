@@ -45,6 +45,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
 
       - uses: actions/setup-python@v5
@@ -67,7 +71,7 @@ jobs:
           # declared in no requirements file. The self-hosted runners had them
           # installed ambiently, so collection only broke once CI moved to clean
           # ephemeral hosted runners.
-          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl
+          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1
 
       - name: Run tests
         shell: bash
@@ -110,6 +114,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Compute image tag
         id: tag
@@ -153,6 +162,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Azure Login
         uses: azure/login@v2

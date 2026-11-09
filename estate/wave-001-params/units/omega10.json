@@ -1,0 +1,27 @@
+{
+  "name": "omega10",
+  "kind": "service-app",
+  "registerPath": "services/omega10",
+  "manifestPath": "deploy/omega10",
+  "hasK8s": true,
+  "manifestSha256": "1b630a5f5efe3669f224562af95f4eb7a8336b9d854a9497d8c75460b5f1ebba",
+  "imageRef": [
+    "korenetsacr.azurecr.io/mcp-collective-intelligence-server:77.7.7@sha256:822f48c019bb21e007fe7be5ba8ff540f09ccad379c44faa09683ff3584fd829",
+    "korenetsacr.azurecr.io/mcp-compliance-mesh-server:77.7.7@sha256:666c1fd1b7c56285b153ad31f9558c4284bab398039a98694100adf0a74c3532",
+    "korenetsacr.azurecr.io/mcp-enterprise-kg-server:77.7.7@sha256:6060f362a6bebdeb1ac5aebf733a894f821d712ca9bbc255ce2c9c77b7720cb2",
+    "korenetsacr.azurecr.io/mcp-self-healing-server:77.7.7@sha256:3137163f8df5a952188b1b8793fb66e9d24ccfa03cfe5dbb670aa1463222f7d0",
+    "korenetsacr.azurecr.io/mcp-settlement-intelligence-server:77.7.7@sha256:71c5fd63c7e04d01023a1b0724dd47d3e74c9cbbd621ad57d2634506ea6cd98e",
+    "korenetsacr.azurecr.io/mcp-software-factory-server:77.7.7@sha256:4cecb281c78de5bbe6d2e27bb53114038ef5e4cbaa9715a6eb296335f584f7d6",
+    "korenetsacr.azurecr.io/mcp-treasury-os-server:77.7.7@sha256:23ed341c6eeac19d8866913daaa3840e509bacf2663a193c0df26442aeaa05a8",
+    "korenetsacr.azurecr.io/omega10-autonomous-software-factory:77.7.7@sha256:a9cfc48dce5881bbe9b8038e72f83e8887097002f0302876c670af7f53cebe28",
+    "korenetsacr.azurecr.io/omega10-collective-intelligence:77.7.7@sha256:1d4141a1d8659cbdcf56c0873ba3313ad1e8414e59651131b3800a6a05d3b95b",
+    "korenetsacr.azurecr.io/omega10-compliance-mesh:77.7.7@sha256:ff73da78d7cf658e4175230078c0de3710c17b8ddca0d4740bf1e7c1caea81f4",
+    "korenetsacr.azurecr.io/omega10-enterprise-knowledge-graph:77.7.7@sha256:e3ce283595f0ca28bc3804170a6ec0d72600a961035eb9312e093d684d1f3e46",
+    "korenetsacr.azurecr.io/omega10-self-healing:77.7.7@sha256:c9750b62038c0733f50f1067662bd41262be87f6f687de243c4739c647742ae4",
+    "korenetsacr.azurecr.io/omega10-settlement-intelligence:77.7.7@sha256:5903109d807e3fb9fb54d6788b8f187ccd7da11d4a175e4664f69bc7edba3a08",
+    "korenetsacr.azurecr.io/omega10-treasury-os:77.7.7@sha256:2302b3db635a7921391d135f613196d05607decbfa09bb760921b7a8a34417dd"
+  ],
+  "imageDigest": null,
+  "verdict": "WAVE-READY",
+  "notes": "16 k8s yamls (7 subservice Deployments omega10-*, digest-pinned, all repos in ACR); services/omega10 subservices incident-commander and planetary-observability have no manifests."
+}

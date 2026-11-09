@@ -1,0 +1,104 @@
+{
+  "runId": "M1-MAINNET-2026-10-06T042512819Z",
+  "dryRun": false,
+  "chainId": 1,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "admin": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+  "startBalanceEth": "0.002261722727177701",
+  "endBalanceEth": "0.001790281981054152",
+  "spentEth": "0.000471440746123549",
+  "m1Address": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+  "contracts": {
+    "KoreStableV2": {
+      "label": "KoreStableV2",
+      "address": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+      "deployTxHash": "0xd8cb51a357b5c5f19b5ac97d78b280410446e4c2296a1b5ccf41e8ffa23a97b0",
+      "runtimeCodeSha256": "e8d8b2391a5a4f221b237ea160475ae5a571f154d0c55a9cdf379ac3d3233cd9",
+      "predeployed": true
+    },
+    "KoreSovereignV2": {
+      "label": "KoreSovereignV2",
+      "address": "0x5b61f82e9d8495dd33957D449746780348e3F50b",
+      "deployTxHash": "0xe105e29c736515bf3568bbe32a26ef51cabbfd4bba5e57b88f6e4cde2bc20bcd",
+      "runtimeCodeSha256": "d9bfa58f01d1d4de745c5d86edade58b454e1caad0a3e433795c3b4e220874bb",
+      "predeployed": true
+    },
+    "MonetaryLayerV2": {
+      "label": "MonetaryLayerV2",
+      "address": "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3",
+      "deployTxHash": "0x0c5c09902336ad72d274fe2c3106b8a39d65b91c93d869a364832f550ec6ebee",
+      "runtimeCodeSha256": "6480c36c05b8c1f5668166ade177184bb5610d31b39f5a4f2dc357b6b0579311",
+      "predeployed": true
+    },
+    "KoreTimelock": {
+      "label": "KoreTimelock",
+      "address": "0x618beba1bC37Aa5e05e2bc04Ba10f8FfaAaBE17f",
+      "deployTxHash": "0x64051e38357d58c90178a89a8cd289dfea2794d50213446ddb4929219aff9860",
+      "runtimeCodeSha256": "3c2c28d7e435dab0823771f35e04398f4cef1dc1463a4527896a4f0f4f5c67ba",
+      "predeployed": true
+    },
+    "ReserveAttestationRegistry": {
+      "label": "ReserveAttestationRegistry",
+      "address": "0x7E6382B65e6C799d9302881aE7643e52F2B89DCA",
+      "deployTxHash": "0x670ac21d0f8f831d7adc6ba8e6258a48352447cecbb9da3d64506cce1f659820",
+      "runtimeCodeSha256": "a0668674009551ae025df1d367889b2df6e993948e0664dc103a370b3b0bee33",
+      "predeployed": true
+    },
+    "DissolutionClaimRegistry": {
+      "label": "DissolutionClaimRegistry",
+      "address": "0xB9815510cC074e69501083a64A8231df3253A206",
+      "deployTxHash": "0x4e03aa6f89130460faa0d465576a7289c7da3cf4095601ed58a7bd4898cdb1f8",
+      "runtimeCodeSha256": "2a1c4ea2d961f936a9669343b38359d9aef5a63d5dd042d2f4454317caf3de72",
+      "predeployed": true
+    },
+    "PrivateKoreLiquidityFactory": {
+      "label": "PrivateKoreLiquidityFactory",
+      "address": "0xD068a557776D1fD60E4b0aA15dE84776108515C3",
+      "deployTxHash": "0xda741cf65bd6f625a4445b7b00d10d1d9ea7f645481a19dfe7a6f149ea72c9e2",
+      "runtimeCodeSha256": "edbf04b5d5a9483db36f866e8e0634dfa5a787cf29fa6d6631529d784af67eb8",
+      "predeployed": true
+    }
+  },
+  "liquidityPair": {
+    "KUSDv2/KSOVv2": "0xF655502509fEC2D7D15bf7a361F990A037850a28"
+  },
+  "wiringCalls": [
+    {
+      "label": "createPair(KUSDv2/KSOVv2)",
+      "txHash": "0x294d06d3547dc74cd33157ec7b52419824cbd0265e28de7eb0b6d25338c2e547",
+      "gasUsed": "1984634"
+    },
+    {
+      "label": "KoreStableV2: deployer renounce 0x65d7a28e",
+      "txHash": "0x08428aafa37818b7b340b003975fdfb1abfc8327b7a220f5a59b8dfd1b55b92f",
+      "gasUsed": "25003"
+    },
+    {
+      "label": "KoreStableV2: deployer renounce 0x442a94f1",
+      "txHash": "0x11ae08ae71634afc5c8175d41c602028189cc4a191e5741b5a4500966c2b060c",
+      "gasUsed": "25003"
+    },
+    {
+      "label": "KoreStableV2: deployer renounce DEFAULT_ADMIN",
+      "txHash": "0x69c3a1ada2ac4fe8bc84f5cbc1086fe7e1eabfee306770737c15e23cfb697849",
+      "gasUsed": "24619"
+    },
+    {
+      "label": "KoreSovereignV2: deployer renounce 0x65d7a28e",
+      "txHash": "0xdd72f67170285cc2e6a9d20aa7bae6085404c757131af1315f31961604757207",
+      "gasUsed": "25003"
+    },
+    {
+      "label": "KoreSovereignV2: deployer renounce 0x442a94f1",
+      "txHash": "0x6178cbc744d155d52e05ccf716e1a34961b32169e205cd7975b3c0d96dad10a3",
+      "gasUsed": "25003"
+    },
+    {
+      "label": "KoreSovereignV2: deployer renounce DEFAULT_ADMIN",
+      "txHash": "0x278e9f224957038b643bd27c360bb7350ff01d19f47945378f59c03b163e9ff5",
+      "gasUsed": "24619"
+    }
+  ],
+  "completedAt": "2026-10-06T04:25:12.820Z"
+}

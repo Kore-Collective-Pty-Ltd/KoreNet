@@ -1,0 +1,80 @@
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Loading Sentinel config bundle from /app/config
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Sentinel config bundle loaded successfully. Hash: d8a094815228f6625dd81bd2210c1e07aa29b599d19d9e8eb7b7219f0c131796
+info: Common.Fabric.Services.SimulationGuardService[0]
+      SimulationGuard: Validating production mode configuration...
+info: Common.Fabric.Services.SimulationGuardService[0]
+      SimulationGuard: Production mode validated successfully. No simulation configurations detected.
+warn: Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[60]
+      Storing keys in a directory '/root/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+info: Yarp.ReverseProxy.Configuration.ConfigProvider.ConfigurationConfigProvider[1]
+      Loading proxy data from config.
+info: KoreNet.API.Messaging.ServiceBusEventPublisher[0]
+      ServiceBusClientFactory[signal]: using connection-string fallback (managed endpoint)
+info: KoreNet.API.Messaging.ServiceBusEventPublisher[0]
+      ServiceBusClientFactory[bond]: using connection-string fallback (managed endpoint)
+warn: KoreOps.PNR.Module.Services.FilePnrGoLiveStatePersistence[0]
+      PNR GO-LIVE state persistence is NOT configured (PNR_GOLIVE_STATE_PATH unset). Armed state will NOT survive a pod restart (fail-closed). Mount a durable volume and set PNR_GOLIVE_STATE_PATH to persist sovereign arming.
+EncryptionService: Found key in config, length: 18
+EncryptionService: Key is not valid Base64, generating new key
+EncryptionService: Final key size: 32 bytes
+info: Common.Fabric.Messaging.MessageBus[0]
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+info: Common.Fabric.Messaging.MessageBus[0]
+      MessageBus: Connected to Azure Service Bus
+info: KoreNet.API.Services.Fleet.JsonFleetRegistry[0]
+      Loaded 53 fleet agents from /app/fleet-registry.json
+info: KoreNet.API.Services.ServiceBusPdfJobQueue[0]
+      ServiceBusPdfJobQueue initialized with connection string
+info: KoreNet.API.Workers.MovementOrchestratorWorker[0]
+      MovementOrchestratorWorker started. Poller interval=30s, Lease=120s, MaxAttempts=5, MaxConcurrent=4
+info: KoreNet.API.Workers.MovementReconciliationWorker[0]
+      MovementReconciliationWorker started. Interval=60s, BatchSize=20, SettlementTimeout=48h
+info: Sentinel.LedgerFinality.Workers.SlaEvaluatorWorker[0]
+      SLA Evaluator Worker started. Evaluation interval: 60s
+info: Sentinel.LedgerFinality.Workers.ViolationProcessorWorker[0]
+      Violation Processor Worker started. Processing interval: 30s
+info: Sentinel.LedgerFinality.Workers.PatternAnalysisWorker[0]
+      Pattern Analysis Worker started. Analysis interval: 5m
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service started
+warn: KoreNet.API.Services.BicDirectoryPopulationService[0]
+      [BIC-POPULATION] BicDirectoryPopulation is DISABLED in configuration — skipping
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] ══════════════════════════════════════════════════════════════
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] Starting Global Payment Resync — PRODUCTION MODE
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] Parallel concurrency: 40
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] PHASE 1: Scanning all payment execution files
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] Found 0 payment records
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] PHASE 2: Categorizing SA vs International
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] Categorized: SA=0, International=0, Unknown=0
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] PHASE 3: Resyncing R98M Royal Sikhomo to new account
+warn: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] R98M Royal Sikhomo execution not found in scanned files
+crit: KoreNet.API.Services.GlobalPaymentResyncService[0]
+      [PAYMENT-RESYNC] PHASE 4: Enforcing PASA rail crossing for 0 SA payments
+crit: KoreNet.API.Services.CorePlatform.CredentialRegistryService[0]
+      [CREDENTIAL-REGISTRY] Starting credential registry population (background)
+info: KoreOps.PNR.Module.Services.PnrErrorBusConsumerService[0]
+      ServiceBusClientFactory[pnr-error-bus-consumer]: using connection-string fallback (managed endpoint)
+warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
+      No XML encryptor configured. Key {2fe12777-cdac-41a6-843b-40f89ad04ad6} may be persisted to storage in unencrypted form.
+warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+info: KoreOps.PNR.Module.Services.PnrExecutionAgentConsumerService[0]
+      ServiceBusClientFactory[pnr-execution-agent-sink]: using connection-string fallback (managed endpoint)
+info: KoreOps.PNR.Module.Services.PnrErrorBusConsumerService[0]
+      PnrErrorBusConsumerService subscribed to korenet-payment-errors/pnr-error-consumer
+info: KoreOps.PNR.Module.Services.PnrErrorBusConsumerService[0]
+      PnrErrorBusConsumerService subscribed to korenet-settlement-errors/pnr-error-consumer
+info: Common.Fabric.Messaging.MessageBus[0]
+      ServiceBusClientFactory[common-fabric-message-bus]: using Workload Identity (FQDN=korenet-servicebus.servicebus.windows.net)
+info: Common.Fabric.Messaging.MessageBus[0]

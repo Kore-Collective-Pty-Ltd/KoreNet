@@ -1,0 +1,37 @@
+{
+  "requestedAt": "2026-10-10T00:00:00Z",
+  "requestSource": "devin-agent",
+  "runbook": {
+    "runbookId": "RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001",
+    "title": "Standard Bank Intra-bank Book Transfer — BW Maiden ZAR 7,777,777.77 (live H2H pain.001)",
+    "bank": "Standard Bank of South Africa",
+    "rail": "H2H",
+    "paymentType": "INTRA",
+    "source": {
+      "entity": "Standard Bank Treasury",
+      "accountAlias": "STANDBANK_ZAR_CORRIDOR",
+      "accountNumberMasked": "*****8796",
+      "accountSha256": "48c67d60d97d04d6c97b5698e1f522ff7ebddd25476bfa748392d13fc15feb45",
+      "branchCode": "051001",
+      "accountType": "Treasury"
+    },
+    "settlement": {
+      "valueDate": "execution-supplied",
+      "currency": "ZAR",
+      "feeBearer": "OUR",
+      "senderPaysFees": true,
+      "accountType": "Signature",
+      "purpose": "KORE COLLECTIVE DIRECTOR PAYMENT"
+    },
+    "interpretationNote": "Single-leg Standard Bank intra-bank book transfer of ZAR 7,777,777.77 from treasury account *****8796 to BW Maiden Signature account *******5279, dispatched live via KoreNet API /standardbank/iso20022/h2h/liquidity-batch (ISO 20022 pain.001, PaymentType INTRA). This is a REAL bank submission — not an instruction record. Supersedes the 2026-10-10 manual-placement instruction (UETR b1cf07c1-c128-414f-8c36-430fd8dbe331), which must not also be placed.",
+    "notes": [
+      "Live dispatch requires STANDARD_BANK_ISO20022_LIVE=1 in the executor environment and StandardBankApi H2H credentials + Iso20022Live enabled on KoreNet.API.",
+      "Beneficiary account is hash-locked in the plan; the raw account number is supplied only at execution and verified by SHA-256.",
+      "Source account is hash-locked; parameters.sourceAccount must hash to the plan value.",
+      "Treasury reservation via sourceVaultId=STANDBANK_ZAR_CORRIDOR locks funds before transmission (STANDARD_BANK_RESERVATION_REQUIRED default true on the API).",
+      "Double-pay guard: parameters.acknowledgeSupersededManualInstruction must equal b1cf07c1-c128-414f-8c36-430fd8dbe331 before live dispatch.",
+      "Bank-side idempotency: leg IdempotencyKey is deterministic (runbookId-LEG01); a re-drive with the same runbook cannot double-submit at the bank.",
+      "Outcome is confirmed only by pain.002/pacs.002 bank acknowledgement — never by local assertion."
+    ]
+  }
+}

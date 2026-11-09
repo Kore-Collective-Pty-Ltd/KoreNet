@@ -50,6 +50,11 @@ jobs:
       image_tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Resolve tag
         id: tag
         run: |
@@ -85,6 +90,11 @@ jobs:
     environment: benjii-controlplane-production # <- protected: required reviewers
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:

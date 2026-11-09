@@ -1,0 +1,18 @@
+{
+ "internal": [
+  "KoreNet ledger",
+  "treasury ledger",
+  "audit ledger"
+ ],
+ "shadow": [
+  "bank shadow ledger",
+  "settlement shadow ledger"
+ ],
+ "states": [
+  "INTERNAL_SHADOW_STATE",
+  "BANK_CONFIRMED_STATE",
+  "SETTLEMENT_CONFIRMED_STATE",
+  "RECONCILED_STATE"
+ ],
+ "rule": "A shadow-ledger entry alone is not proof of external posting."
+}

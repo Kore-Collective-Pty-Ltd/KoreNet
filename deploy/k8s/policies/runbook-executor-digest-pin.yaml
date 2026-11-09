@@ -1,0 +1,58 @@
+# Hard admission guard for deployment/mcp-runbook-executor.
+#
+# Two deploy pipelines raced this deployment and one applied a truncated
+# digest (InvalidImageName) mid-rollout. Scripts/deploy/deploy_runbook_executor.py
+# enforces single-writer via a coordination Lease + ACR-proven digest pin —
+# but that is cooperative: a raw `kubectl set image` bypasses it.
+#
+# This ValidatingAdmissionPolicy (CEL, GA in k8s >= 1.30) is the API-server-
+# level backstop: ANY CREATE/UPDATE of the executor Deployment is rejected
+# unless every container image in the pod template is pinned to a complete
+# sha256 digest (64 hex chars). Mutable tags, truncated digests, and
+# undigested references are physically impossible once this is active.
+#
+# Scope: Deployment mcp-runbook-executor in namespace korenet-copilot only —
+# nothing else in the cluster is affected.
+#
+# Apply:  kubectl apply -f deploy/k8s/policies/runbook-executor-digest-pin.yaml
+# Verify: kubectl get validatingadmissionpolicy,binding
+#         kubectl set image deployment/mcp-runbook-executor \
+#           mcp-runbook-executor=img@sha256:bad -n korenet-copilot --dry-run=server
+#         # -> must fail with the policy message
+
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: runbook-executor-digest-pin
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        resources: ["deployments"]
+        operations: ["CREATE", "UPDATE"]
+  validations:
+    - expression: >-
+        object.metadata.name != 'mcp-runbook-executor' ||
+        object.metadata.namespace != 'korenet-copilot' ||
+        object.spec.template.spec.containers.all(c,
+          c.image.matches('^[a-z0-9]+([._-][a-z0-9]+)*([./][a-z0-9._-]+)*@sha256:[0-9a-f]{64}$'))
+      message: >-
+        deployment/mcp-runbook-executor must pin every container image to a
+        complete sha256 digest (name@sha256:<64-hex>). Mutable tags and
+        truncated digests are rejected. Deploy via
+        Scripts/deploy/deploy_runbook_executor.py, which also takes the
+        runbook-executor-deploy-lock Lease for single-writer safety.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: runbook-executor-digest-pin
+spec:
+  policyName: runbook-executor-digest-pin
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: korenet-copilot

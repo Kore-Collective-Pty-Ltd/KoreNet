@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "chainId": 7777,
+  "rpc": "https://rpc.korenet.cloud",
+  "verifiedAt": "2026-10-11T21:01:01.116Z",
+  "source": "onchain-verified (eth_call)",
+  "deployer": "0xdF5BB34815BEF0659B9934c11D14E612CaB65750",
+  "contracts": {
+    "KoreStableV2 (KUSDv2 M1)": {
+      "address": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+      "block": 984,
+      "totalSupplyUsd6": "5000000000000000000000000",
+      "verified": true
+    },
+    "KoreSovereignV2 (KSOVv2 M2)": {
+      "address": "0x572C02fdA78B51F6659c77A658f79E036171F74F",
+      "block": 984,
+      "totalSupplyUsd6": "0",
+      "verified": true
+    },
+    "MonetaryLayerV2": {
+      "address": "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79",
+      "verified": true
+    },
+    "ReserveAttestationRegistry": {
+      "address": "0xdD83410759485F0890D5F8b82093ae69700f69CE",
+      "totalActiveValueUsd6": "0",
+      "verified": true
+    }
+  },
+  "m1Holders": {
+    "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8": "2000000000000000",
+    "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De": "2000000000000000",
+    "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad": "500000000000000",
+    "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70": "499980000000000",
+    "0x22eb2EA3828C25Ad7AaBaC5A5b0698fa268Cb9DF": "10000000000",
+    "0xA1773235fF53DED0192C5405CD7DC4E73f62ea27": "10000000000"
+  },
+  "note": "Verified live on chain 7777 via eth_call. KUSDv2 5Q fully distributed to holder wallets. Prior korechain-* deployment records are hardhat-local and superseded."
+}

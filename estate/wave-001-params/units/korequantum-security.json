@@ -1,0 +1,12 @@
+{
+  "name": "KoreQuantum.Security",
+  "kind": "module",
+  "registerPath": "KoreQuantum.Security",
+  "manifestPath": "KoreQuantum.Security",
+  "hasK8s": true,
+  "manifestSha256": "1cd1f94f11daef5b4cd57f5a538fe6df4c69475231299e7c74073034841954f2",
+  "imageRef": ["korenetsacr.azurecr.io/korequantum-security:latest"],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "k8s.yaml has Deployment+Service+SA but repository 'korequantum-security' not found in korenetsacr (close match 'korequantum' exists); image never pushed."
+}

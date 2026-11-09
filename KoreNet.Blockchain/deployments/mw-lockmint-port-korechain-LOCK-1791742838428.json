@@ -1,0 +1,11 @@
+{
+  "network": "korechain",
+  "chainId": 7777,
+  "ts": "2026-10-11T18:20:27.903Z",
+  "txs": {
+    "approve": "0xcddaac0146f584b7e660debd686cd3e1c8c4c92cac389013cd77b22c15d6d039",
+    "lock": "0xe9722f65f537013c2518361c3224dcac1cde4d904609ad36410121bb29e55939",
+    "koreTranche": "0x8b267eb439ff671f9da4e7d794fd3780d7dd8db7e1d329d7a89d0854e9141a7e"
+  },
+  "lockId": "1"
+}

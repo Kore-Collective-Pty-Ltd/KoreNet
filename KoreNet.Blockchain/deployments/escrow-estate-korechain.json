@@ -1,0 +1,62 @@
+{
+  "network": {
+    "chainId": 7777,
+    "name": "korechain-mainnet",
+    "rpcService": "korechain-rpc.korechain-mainnet.svc:8545",
+    "consensus": "clique",
+    "zeroBaseFee": true
+  },
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "admin": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "oracle": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "deployedAt": "2026-09-28T07:02:15.904Z",
+  "contracts": {
+    "OmniversalEscrow": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
+    "KoreEscrow": "0x77420289454645f0d3f35DfD7102FBEC430B2999",
+    "EscrowVault": "0x8d38e41a5Ce2e61F4B5983EC31E502a0b126746F",
+    "CentralBankEscrowSystem": "0xd7A46CF7E975bb0b25CF1FFD6C451ABfbc2c3359",
+    "OmniversalEscrowGlobal": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+    "KoreEscrowITT": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"
+  },
+  "receipts": {
+    "OmniversalEscrow": {
+      "txHash": "0xa25fe8a52b3d4dc812a0cd4e2c13f16b58fc08d439ac5e8b8b28359195968965",
+      "blockNumber": 14,
+      "status": 1,
+      "codeBytes": 6340
+    },
+    "KoreEscrow": {
+      "txHash": "0x35b2123ca3f3cb5233fd9b61a5da450b9236a0a749668a1b2b82a562bd31bab5",
+      "blockNumber": 15,
+      "status": 1,
+      "codeBytes": 6329
+    },
+    "EscrowVault": {
+      "txHash": "0x3e7b15d14ff0930a2fc2f327f1cb27ee4cd59812755619af80f356a1cea3766c",
+      "blockNumber": 16,
+      "status": 1,
+      "codeBytes": 8840
+    },
+    "CentralBankEscrowSystem": {
+      "txHash": "0x300d85ee192df2f0b62d1a4addcd861db551980c2ee073aaf539b270b92989ff",
+      "blockNumber": 17,
+      "status": 1,
+      "codeBytes": 10593
+    },
+    "OmniversalEscrowGlobal": {
+      "txHash": "0xd3063b69d612c0f82bc74a3f787a2f44226e923867124d53d5430089602aa332",
+      "blockNumber": 18,
+      "status": 1,
+      "codeBytes": 6340
+    },
+    "KoreEscrowITT": {
+      "txHash": "0xf49da3ef6e2de15ccf146d44ec89808fa7dccf4d93fbb3874f1b91ac5eeef23b",
+      "blockNumber": 19,
+      "status": 1,
+      "codeBytes": 6329
+    }
+  },
+  "deploymentScope": "hardhat-local-simulated",
+  "liveOnChain7777": false,
+  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+}

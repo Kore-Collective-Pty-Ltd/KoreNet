@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SHADOW DRAFT — NOT SUBMITTABLE.
+     Runbook RB-EFG-LU-SWIFT-SUBMIT-001 is PENDING_IMPLEMENTATION. Required fields are
+     missing and appear as MISSING-REQUIRED-FIELD markers; any validator must reject
+     this document and any transport must refuse it. correlationId=KID-EFG-LU-20261009T131457-SHADOW -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>SHADOW-KID-EFG-LU-20261009T131457-SHADOW</MsgId>
+      <CreDtTm>2026-10-09T13:14:57+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+      <InstgAgt><FinInstnId><BICFI>MISSING-REQUIRED-FIELD</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>EFGBLULL</BICFI></FinInstnId></InstdAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>SHADOW-KID-EFG-LU-20261009T131457-SHADOW</InstrId>
+        <EndToEndId>KID-EFG-LU-20261009T131457-SHADOW</EndToEndId>
+        <UETR>1b009e6f-f39c-4b15-95a5-666081427709</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>MISSING-REQUIRED-FIELD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>MISSING-REQUIRED-FIELD</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>MISSING-REQUIRED-FIELD</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>EFGBLULL</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>BHIVARE DIPAK JAYSING</Nm>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>902441002004</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>MISSING-REQUIRED-FIELD</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

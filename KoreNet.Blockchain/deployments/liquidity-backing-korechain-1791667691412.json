@@ -1,0 +1,48 @@
+{
+  "network": "korechain",
+  "chainId": 7777,
+  "generatedAt": "2026-10-10T21:28:11.264Z",
+  "tokens": {
+    "KUSDv2": {
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "deployed": false
+    },
+    "KUSD_V1": {
+      "address": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+      "deployed": false
+    },
+    "KSOVv2": {
+      "address": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "deployed": false
+    }
+  },
+  "monetary": {
+    "address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+    "deployed": false
+  },
+  "native": {
+    "escrowVault": "0.0",
+    "koresafeTreasury": "0.0",
+    "treasuryMasterWallet": "0.0",
+    "cosignMultisig": "0.0",
+    "m1_lockedSovereignReserve": "0.0",
+    "m1_economyFloat": "0.0",
+    "m1_africaAllocation": "0.0",
+    "m1_bankVaultSeeding": "0.0",
+    "masterWallets": {
+      "0x838ed514cb404E5e08F130BFDb5498a31916d770": "0.0",
+      "0xDDCF75BCC161e134f1f59d0dd578bf68b67d24aF": "0.0"
+    },
+    "lockMintBridge": "0.0"
+  },
+  "holders": {
+    "escrowVault": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+    "koresafeTreasury": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+    "treasuryMasterWallet": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+    "cosignMultisig": "0xA1773235fF53DED0192C5405CD7DC4E73f62ea27",
+    "m1_lockedSovereignReserve": "0x82297A83a23dDD20D7bd39B66F1da4cd6aFEcaAb",
+    "m1_economyFloat": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
+    "m1_africaAllocation": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad",
+    "m1_bankVaultSeeding": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De"
+  }
+}

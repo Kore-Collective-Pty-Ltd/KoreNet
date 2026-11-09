@@ -1,0 +1,95 @@
+{
+  "schema": "korenet.pcf-handler-activation/v1",
+  "correlationId": "0e4d11af-c8ed-4d13-b244-a43860628752",
+  "causationId": "5cc191d8-d87d-49d5-b06e-534a30bf7a46",
+  "status": "HANDLER_LIVE_AND_VERIFIED",
+  "productionExecutorModified": true,
+  "schemaApplied": false,
+  "pcfDeployed": false,
+  "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+  "confirmationReceived": true,
+  "approvalAcceptedAtUtc": "2026-10-22T05:14:18.434Z",
+  "parametersSha256": "47f259fc180933fd4d416598c54932313507a6b3f283769a4af82d84938a7f1f",
+  "executorResponseStatus": "ACCEPTED",
+  "job": {
+    "name": "executor-rollout-0e4d11af-c8e",
+    "namespace": "korenet-copilot",
+    "uid": "1b8d8fe9-38db-43ad-a9b4-72b487f2a860",
+    "startedAtUtc": "2026-10-22T05:15:22Z",
+    "completedAtUtc": "2026-10-22T05:27:14Z",
+    "succeeded": 1,
+    "completeCondition": true,
+    "replayed": false
+  },
+  "deployment": {
+    "name": "mcp-runbook-executor",
+    "namespace": "korenet-copilot",
+    "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:adfddded28426b9d01653c90ac1d327f3b1c955b5d26ee22f0b494ede6d08f8b",
+    "previousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:42a277357d36dbbced07bb41050315e5d3df9336390075fc1352405470677cd8",
+    "generation": 1399,
+    "observedGeneration": 1399,
+    "desired": 6,
+    "updated": 6,
+    "ready": 6,
+    "available": 6,
+    "allServingPodDigestsVerified": true,
+    "environmentHashComparison": "PASS"
+  },
+  "liveCatalog": {
+    "pcfRunbookId": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+    "registered": true,
+    "executable": true,
+    "disabledForExecution": false,
+    "scriptPath": "Scripts/rb_pcf_state_schema_prepare_001.py",
+    "requiredParams": ["schemaSha256", "executionIntentObject"],
+    "approvalEnvelopeRequired": true,
+    "pnrPreflightRequired": true,
+    "baseCatalogRows": 414,
+    "currentCatalogRows": 416,
+    "registeredCount": 317,
+    "allPriorCatalogRowsPreserved": true,
+    "comparison": "Canonical complete-row multiset, preserving duplicate and pattern registrations"
+  },
+  "separationOfEffects": {
+    "writerGrantsIssued": false,
+    "humanCredentialRepurposed": false,
+    "schemaHandlerExecuted": false,
+    "operationalStateImported": false,
+    "pcfImageChanged": false,
+    "financialStateMutated": false,
+    "durableRunbookPhaseManuallyChanged": false,
+    "terminalRunbookPhaseInferredFromJob": false
+  },
+  "nextSchemaPreparation": {
+    "runbookId": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-PCF-STATE-SCHEMA-PREPARE-001",
+    "confirmationReceived": true,
+    "approvalMinted": true,
+    "executionAttempted": true,
+    "outcome": "FAILED_DURABLE_UNKNOWN_RETRY_BLOCKED",
+    "resultReceipt": "Receipts/health/20261022-pcf-schema-preflight-f0a13261.json",
+    "fixedTarget": {"server": "korenet-sql-san-prod.database.windows.net", "database": "KoreNetProd"},
+    "parameters": {
+      "schemaSha256": "b70798e3c0464674f1534d68284fc8dd06e402020145fefa447a77094b77ca09",
+      "execute": false,
+      "executionIntentObject": {
+        "runbookId": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+        "requestedAction": "PREPARE_PCF_OPERATIONAL_STATE_SCHEMA",
+        "movesMoney": false,
+        "setsCustomerVisible": false
+      }
+    },
+    "mode": "Preflight first; no SQL DDL in this prepared dry-run request",
+    "freshSignedEnvelopeAndPnrRequired": true
+  },
+  "remainingCutoverWork": [
+    "Separately confirmed schema preflight and approved fixed-hash schema apply",
+    "Approved noninteractive operational SQL writer and tenant binding",
+    "Replica-local state export and parity verification before PCF replacement",
+    "Separately governed PCF rollout and cross-replica/restart validation"
+  ],
+  "sourceReceiptRoot": "C:/Users/BryanMaiden/AppData/Local/Temp/pcf-registration-rollout-bb6ab8cc23bc449e92f670b68be54734",
+  "sourceReceipts": ["baseline.json", "parameters.json", "target-acr-image.json", "publication-job-outcome.json", "deployment-after.json", "pods-after.json", "publication-live-verification.json"],
+  "liveCatalogSource": "C:/Users/BryanMaiden/AppData/Roaming/Code - Insiders/User/workspaceStorage/11f4539fa511b06ae57434c0346efe17/GitHub.copilot-chat/chat-session-resources/33f43852-586a-448d-ba93-4b9765b3ebdc/call_wMVWP82H4VzfsAjlpC4cJPjH__vscode-1792607481986/content.json",
+  "publicationReceipt": "Receipts/health/20261022-pcf-handler-publication-5cc191d8.json"
+}

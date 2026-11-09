@@ -1,0 +1,100 @@
+{
+  "runbookId": "RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001",
+  "parameters": {
+    "image": "korenetsacr.azurecr.io/korenet-edge@sha256:78052476885ad4fea70a99ba65051f96ac320a9cc0184357d4deb37f154519a6",
+    "bankServerImage": "korenetsacr.azurecr.io/mcp/bank@sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b",
+    "gatewayImage": "korenetsacr.azurecr.io/korenet-edge-gateway@sha256:f71ac4f113fca1a96597e774865b604ec37b02fff9d86afc7399148f577698b7",
+    "serviceBusNamespaceFqdn": "korenet-servicebus.servicebus.windows.net",
+    "dnsZoneResourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Network/dnsZones/korenet.cloud",
+    "bindings": {
+      "absa": {
+        "workloadIdentityClientId": "a189c271-1f9d-47f9-a69c-f698f6c72654",
+        "bankServerWorkloadIdentityClientId": "968a0f0b-6b28-444a-a157-b810f8efb4d7",
+        "sarbLicenseReference": "SARB/PA/BL/2026/043394F77434",
+        "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+        "sqlUsername": "edge-absa-observer",
+        "mtlsClientCaSecret": "absa-client-ca",
+        "tlsSecret": "absa-edge-tls",
+        "bankApiTokenSecret": "absa-bank-api-token"
+      },
+      "standard_bank": {
+        "workloadIdentityClientId": "3de93599-1e86-4926-8619-a7b1fde4b523",
+        "bankServerWorkloadIdentityClientId": "2fa8364a-9a04-41d7-931f-78a4ce30e55b",
+        "sarbLicenseReference": "SARB/PA/BL/2026/043394F77434",
+        "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+        "sqlUsername": "edge-standard-bank-observer",
+        "mtlsClientCaSecret": "standard-bank-client-ca",
+        "tlsSecret": "standard-bank-edge-tls",
+        "bankApiTokenSecret": "standard-bank-bank-api-token"
+      },
+      "fnb": {
+        "workloadIdentityClientId": "d7b3afe8-021a-45ec-b8f8-0d02b22bb92d",
+        "bankServerWorkloadIdentityClientId": "e23502ae-d2b3-4c2b-9074-90527e2286b8",
+        "sarbLicenseReference": "SARB/PA/BL/2026/043394F77434",
+        "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+        "sqlUsername": "edge-fnb-observer",
+        "mtlsClientCaSecret": "fnb-client-ca",
+        "tlsSecret": "fnb-edge-tls",
+        "bankApiTokenSecret": "fnb-bank-api-token"
+      },
+      "capitec": {
+        "workloadIdentityClientId": "1766a1d7-aa3d-4e9c-bafe-f40654287996",
+        "bankServerWorkloadIdentityClientId": "d38e6b50-c2ec-41b6-8b83-da8d06f0af88",
+        "sarbLicenseReference": "SARB/PA/BL/2026/043394F77434",
+        "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+        "sqlUsername": "edge-capitec-observer",
+        "mtlsClientCaSecret": "capitec-client-ca",
+        "tlsSecret": "capitec-edge-tls",
+        "bankApiTokenSecret": "capitec-bank-api-token"
+      },
+      "investec": {
+        "workloadIdentityClientId": "cb237488-1f4c-4461-9a06-8820bbe413c7",
+        "bankServerWorkloadIdentityClientId": "d8d446b0-63ea-47d4-a1c7-8f0559bace47",
+        "sarbLicenseReference": "SARB/PA/BL/2026/043394F77434",
+        "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+        "sqlUsername": "edge-investec-observer",
+        "mtlsClientCaSecret": "investec-client-ca",
+        "tlsSecret": "investec-edge-tls",
+        "bankApiTokenSecret": "investec-bank-api-token"
+      },
+      "nedbank": {
+        "workloadIdentityClientId": "ee5ab210-86d3-47ca-ab98-6ec73d1e0656",
+        "bankServerWorkloadIdentityClientId": "8a6f2ba1-efe9-4c85-b743-05d9286ceed1",
+        "sarbLicenseReference": "SARB/PA/BL/2026/043394F77434",
+        "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+        "sqlUsername": "edge-nedbank-observer",
+        "mtlsClientCaSecret": "nedbank-client-ca",
+        "tlsSecret": "nedbank-edge-tls",
+        "bankApiTokenSecret": "nedbank-bank-api-token"
+      },
+      "bidvest": {
+        "workloadIdentityClientId": "3883f69b-42a9-4e45-804a-20264846516e",
+        "bankServerWorkloadIdentityClientId": "8c67938b-f91e-4583-ba95-0f110cc86277",
+        "sarbLicenseReference": "SARB/PA/BL/2026/043394F77434",
+        "sqlServerFqdn": "sql-sa-bank-observers-prod.database.windows.net",
+        "sqlUsername": "edge-bidvest-observer",
+        "mtlsClientCaSecret": "bidvest-client-ca",
+        "tlsSecret": "bidvest-edge-tls",
+        "bankApiTokenSecret": "bidvest-bank-api-token"
+      }
+    },
+    "execute": true
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001",
+  "correlationId": "8efb77be-cb23-4fe0-a7a8-70d909216c05",
+  "severity": "CRITICAL",
+  "approvalEnvelope": {
+    "version": 1,
+    "algorithm": "RS256",
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "sourceChannel": "sovereign-quorum-approvals",
+    "runbookId": "RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001",
+    "correlationId": "8efb77be-cb23-4fe0-a7a8-70d909216c05",
+    "parametersSha256": "8ed3adcf5a8205af738836e764c05b4f2db1bd5affc08a272d4198b35099ec8f",
+    "nonce": "wyEoPHUNRVYoYHOnFvx-acN4kPJ_GC0H5SjhjGDRYJ4",
+    "issuedAt": "2026-10-20T08:11:26Z",
+    "expiresAt": "2026-10-20T08:15:26Z",
+    "signature": "mi7ZPFYG0jy7ZGGR/OcebGdz1RdDS/SHQxHJWs7tDXzjsH2E0VGgg3KI5i22E+vu81++QPRiUEVBTJTMnWtudt3qH1ODRfnHb31V50QwwaDyLrZV4DTgAecnaZlwP4r16ly4CiIdnKkj6UF2YBA7jqYntQBQ8B4FdLOhJs4X6tI7p9YfvaEAQ2huo0IkdT8x+p2jHm0BlJrzO31fxwddXSAtWpk91v7HSOHQkuzdqKIeepdBs9HBcalwxOsy5wD1B4MqcluMdS1xaUJhtjlY4EQz8k7b0NGWLPTaAX2oC+2hlNCDMj7HP78ts3AOIV0xZlnkbTzlrA7ClQfLxOM/eeplL7gelNfRi8vbwfC/gAdFvrADeOaddanteUjgOW8Lpn/z53zos8R6udete0hscw2zKjB/WjCJNCSSgtkVuOOzy5YYzUcQg6U1x3eT2+g4dWO+Xabmi++yEd6GgJNXs5NZ1CT6s02AJH/AqwIWyzu+qxnxwdDEzqucOcGIFYPv"
+  }
+}

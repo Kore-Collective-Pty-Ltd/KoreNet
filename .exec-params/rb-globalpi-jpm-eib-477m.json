@@ -1,0 +1,25 @@
+{
+  "instructionId": "GLOBALPI-OUT-20261007-006",
+  "uetr": "b00e2331-7e98-5204-9198-1c6808059116",
+  "senderTreasuryId": "TREASURY-AMERICAS-USD-001",
+  "senderBic": "CHASUS33XXX",
+  "senderAccountSecretRef": "koreconfigsa/JPM-ACCOUNT-NUMBER",
+  "beneficiaryId": "BEN-MEBL-3708501517102",
+  "beneficiaryName": "Khadija Islam Perfume Trading L.L.C",
+  "beneficiaryBic": "MEBLAEADXXX",
+  "beneficiaryAccountNumber": "3708501517102",
+  "beneficiaryScreeningStatus": "CLEARED",
+  "amount": 477777777.77,
+  "currency": "USD",
+  "rail": "SWIFT_GPI",
+  "corridor": "JPM-EIB-AE",
+  "purpose": "OWNER_DIRECTED_TRANSFER",
+  "clearedFundsAttested": true,
+  "complianceCleared": true,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPI-JPM-EIB-SWIFT-USD477777777-001",
+    "requestedAction": "SUBMIT_GLOBALPI_OUTBOUND_PAYMENT",
+    "instructionId": "GLOBALPI-OUT-20261007-006",
+    "verificationOnly": false
+  }
+}

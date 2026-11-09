@@ -1,0 +1,37 @@
+{
+  "runbookId": "RB-SA-BANK-EDGE-MSSQL-INFRA-001",
+  "parameters": {
+    "terraformVariables": {
+      "subscription_id": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+      "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+      "aks_vnet_id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-southafricanorth",
+      "executor_vnet_id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenetprod_akskoreneet_eastus/providers/Microsoft.Network/virtualNetworks/aks-vnet-39606280",
+      "sql_server_name": "sql-sa-bank-observers-prod",
+      "sql_admin_object_id": "ae94bf14-03c8-40d9-ad82-8c3cbb2b310f",
+      "sql_admin_principal_name": "uami-mcp-eventbus-korenet-prod",
+      "runbook_executor_principal_id": "ae94bf14-03c8-40d9-ad82-8c3cbb2b310f"
+    },
+    "executionIntentObject": {
+      "runbookId": "RB-SA-BANK-EDGE-MSSQL-INFRA-001",
+      "requestedAction": "PROVISION_SA_BANK_EDGE_MSSQL_INFRA",
+      "verificationOnly": false
+    }
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-INFRA-001",
+  "correlationId": "0c98f33e-9e84-4364-8a7d-bfe15841dfed",
+  "severity": "CRITICAL",
+  "approvalEnvelope": {
+    "version": 1,
+    "algorithm": "RS256",
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "sourceChannel": "sovereign-quorum-approvals",
+    "runbookId": "RB-SA-BANK-EDGE-MSSQL-INFRA-001",
+    "correlationId": "0c98f33e-9e84-4364-8a7d-bfe15841dfed",
+    "parametersSha256": "4ddf6b3a13e46fda94f65265f746a60613f6ccfd986a9d236442c6e228459a5c",
+    "nonce": "9LPO-LM3W2v7lmau-SgxOvXTQMRspRqwLq6A2iXto-U",
+    "issuedAt": "2026-10-19T22:04:45Z",
+    "expiresAt": "2026-10-19T22:08:45Z",
+    "signature": "FjHwjO5eGk6Q7AgKUhG5bE4sGHNo9AGR7xzxKE4LUzn0yuyesV0Dyp9DDeJ13Rw/ITlKwa1ntFEdLR1kJvS8IqFXhROTZHvPRcynM+g0pAUVxLPE3IN7Rw+jf2+YViOZwRP8kcXO+iDfvwU1py/qCriPIc6qGt2Us3P6Mbh3bY6oyNNY7XQD1H8fn3O+UV0cTvv07xlo7CHOLUGb9OA0oJOvoyDB+lZWEcA/f8EVxVZEKPoTnXTweS7phemmA3XJaVmbu+A5ehbSmbP5OXhPSdyooRqBq20aVB3GadCizTZ/CeKBVn7TKrtp+nCc8cuIraugSxeuHloFsXxePpDC/wZ/83hcsDhl7jyck8yyR4h5V6O2JBKHNXvb73qrZsP+Taz2JlX1RIrPddHd/ujx9buEoZmAG7YEh/N1GeiUZWCdsXZKY+dOB77sGccGfvrF/J3iONfY9sZeLe14o9AcmOD3DbHwMc36wooAwVuUU8U0Ew8C57PiP0yhI4fw45B4"
+  }
+}

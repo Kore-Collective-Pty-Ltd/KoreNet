@@ -1,0 +1,12 @@
+{
+  "name": "omegafinal-training-director",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/omegafinal-training-director.agent.md",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Candidate support agent: lifecycle=candidate, identityRegistered=false in teams-integration runtime-registry configmap; no botAgents entry, no BotAgents__ env wiring, no bot secret, no identity bundle; intentionally undeployable per AGENTS.md candidate table (no provisioned live identity, not in 53-agent quorum)."
+}

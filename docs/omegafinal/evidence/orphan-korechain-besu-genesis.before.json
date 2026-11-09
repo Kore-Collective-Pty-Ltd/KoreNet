@@ -1,0 +1,27 @@
+{
+    "apiVersion": "v1",
+    "data": {
+        "genesis.json": "{\n  \"config\": {\n    \"chainId\": 7777,\n    \"homesteadBlock\": 0,\n    \"eip150Block\": 0,\n    \"eip155Block\": 0,\n    \"eip158Block\": 0,\n    \"byzantiumBlock\": 0,\n    \"constantinopleBlock\": 0,\n    \"petersburgBlock\": 0,\n    \"istanbulBlock\": 0,\n    \"berlinBlock\": 0,\n    \"londonBlock\": 0,\n    \"shanghaiTime\": 9.999999999e+09,\n    \"cancunTime\": 9.999999999e+09,\n    \"clique\": {\n      \"period\": 5,\n      \"epoch\": 30000,\n      \"createemptyblocks\": true\n    }\n  },\n  \"nonce\": \"0x0\",\n  \"timestamp\": \"0x0\",\n  \"gasLimit\": \"0x1C9C380\",\n  \"difficulty\": \"0x1\",\n  \"mixHash\": \"0x0000000000000000000000000000000000000000000000000000000000000000\",\n  \"coinbase\": \"0x0000000000000000000000000000000000000000\",\n  \"extraData\": \"0x0000000000000000000000000000000000000000000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\",\n  \"alloc\": {\"f39fd6e51aad88f6f4ce6ab8827279cfffb92266\":{\"balance\":\"0x21e19e0c9bab2400000\"}}\n}\n"
+    },
+    "kind": "ConfigMap",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"genesis.json\":\"{\\n  \\\"config\\\": {\\n    \\\"chainId\\\": 7777,\\n    \\\"homesteadBlock\\\": 0,\\n    \\\"eip150Block\\\": 0,\\n    \\\"eip155Block\\\": 0,\\n    \\\"eip158Block\\\": 0,\\n    \\\"byzantiumBlock\\\": 0,\\n    \\\"constantinopleBlock\\\": 0,\\n    \\\"petersburgBlock\\\": 0,\\n    \\\"istanbulBlock\\\": 0,\\n    \\\"berlinBlock\\\": 0,\\n    \\\"londonBlock\\\": 0,\\n    \\\"shanghaiTime\\\": 9.999999999e+09,\\n    \\\"cancunTime\\\": 9.999999999e+09,\\n    \\\"clique\\\": {\\n      \\\"period\\\": 5,\\n      \\\"epoch\\\": 30000,\\n      \\\"createemptyblocks\\\": true\\n    }\\n  },\\n  \\\"nonce\\\": \\\"0x0\\\",\\n  \\\"timestamp\\\": \\\"0x0\\\",\\n  \\\"gasLimit\\\": \\\"0x1C9C380\\\",\\n  \\\"difficulty\\\": \\\"0x1\\\",\\n  \\\"mixHash\\\": \\\"0x0000000000000000000000000000000000000000000000000000000000000000\\\",\\n  \\\"coinbase\\\": \\\"0x0000000000000000000000000000000000000000\\\",\\n  \\\"extraData\\\": \\\"0x0000000000000000000000000000000000000000000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\\\",\\n  \\\"alloc\\\": {\\\"f39fd6e51aad88f6f4ce6ab8827279cfffb92266\\\":{\\\"balance\\\":\\\"0x21e19e0c9bab2400000\\\"}}\\n}\\n\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/component\":\"evm-execution\",\"app.kubernetes.io/instance\":\"korenet-akskoreneet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"korechain-besu\",\"app.kubernetes.io/version\":\"25.5.0\",\"helm.sh/chart\":\"korechain-besu-7.7.7\",\"korenet.io/chain\":\"korechain\",\"korenet.io/chain-id\":\"7777\"},\"name\":\"korechain-besu-genesis\",\"namespace\":\"korenet\"}}\n"
+        },
+        "creationTimestamp": "2026-06-22T04:36:06Z",
+        "labels": {
+            "app.kubernetes.io/component": "evm-execution",
+            "app.kubernetes.io/instance": "korenet-akskoreneet",
+            "app.kubernetes.io/managed-by": "Helm",
+            "app.kubernetes.io/name": "korechain-besu",
+            "app.kubernetes.io/version": "25.5.0",
+            "helm.sh/chart": "korechain-besu-7.7.7",
+            "korenet.io/chain": "korechain",
+            "korenet.io/chain-id": "7777"
+        },
+        "name": "korechain-besu-genesis",
+        "namespace": "korenet",
+        "resourceVersion": "16709515",
+        "uid": "d683d023-2a95-4007-b920-f6aa6796e516"
+    }
+}

@@ -1,0 +1,160 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "global-restriction-revocation.fullname" . }}
+  labels: {{ include "global-restriction-revocation.labels" . | nindent 4 }}
+    orchestration: military
+    category: {{ .Values.category | default "general" }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels: {{ include "global-restriction-revocation.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{ include "global-restriction-revocation.selectorLabels" . | nindent 8 }}
+        orchestration: military
+        personas: enabled
+    spec:
+      containers:
+      - name: {{ .Chart.Name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        env:
+          {{- toYaml .Values.env | nindent 10 }}
+          - name: VECTOR_ZULU_JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_JWT_SECRET
+          - name: VECTOR_ZULU_LICK_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_LICK_KEY
+          - name: ConnectionStrings__Redis
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
+          - name: SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: SERVICEBUS_CONNECTION_STRING
+          - name: AZURE_SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: SERVICEBUS_CONNECTION_STRING
+          - name: AZURE_TENANT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: AZURE_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          {{- if .Values.workloadIdentity.enabled }}
+          # Workload identity: DefaultAzureCredential must not see a client secret.
+          {{- else }}
+          - name: AZURE_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: MicrosoftGraph__ClientSecret
+          {{- end }}
+          - name: ConnectionStrings__ServiceBus
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: SERVICEBUS_CONNECTION_STRING
+          - name: JWT__SecretKey
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: jwt-secret
+          - name: DATABASE_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__KoreNetDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+          - name: ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: encryption-key
+          - name: HMAC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
+          - name: AzureServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: SERVICEBUS_CONNECTION_STRING
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: MicrosoftGraph__TenantId
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: MicrosoftGraph__ClientId
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: MicrosoftGraph__ClientSecret
+        envFrom:
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
+          - secretRef:
+              name: korenet-servicebus-secret
+              optional: true
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

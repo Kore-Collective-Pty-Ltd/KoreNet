@@ -1,0 +1,14 @@
+{
+  "name": "automation-architect",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/automation-architect.agent.md",
+  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/teams-integration",
+  "hasK8s": true,
+  "manifestSha256": "0449b3f4bf3985895891515747f4679d5dd70404ffa7ebc429250ace75ef5615",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "NO-MANIFEST",
+  "notes": "Candidate support agent: lifecycle=candidate, identityProvisioned=false; exists only as a runtime-registry configmap entry in the shared teams-integration chart - no botAgents entry, no Teams manifest dir, no bot secret, no dedicated workload; no deployment authority per AGENTS.md. | Normalized: lifecycle=candidate/identityProvisioned=false is intentionally undeployable per AGENTS.md candidate tier \u2014 not a wave target."
+}

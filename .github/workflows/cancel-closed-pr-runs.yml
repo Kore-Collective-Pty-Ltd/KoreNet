@@ -1,0 +1,93 @@
+name: Cancel Closed PR Runs
+
+# When a pull request closes (merged or abandoned), every run still queued or
+# executing for its head branch is obsolete: merged code is re-validated by the
+# push to main, and abandoned code never ships. Those runs otherwise hold the
+# shared runner pool for hours (2026-10-24: 74 queued, most for merged PRs).
+#
+# Scope is deliberately narrow: only runs whose head branch is the closed PR's
+# own branch in this repository. Runs on main or any other branch are never
+# touched, and this workflow performs no deployment or state change beyond
+# cancelling CI runs, which can be re-run from the Actions UI.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cancel-closed-pr-runs-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  cancel-branch-runs:
+    name: Cancel obsolete runs for the closed PR branch
+    # Fork PRs receive a read-only token and their runs live in the fork.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Cancel queued and in-progress runs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          correlation_id="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          log() {
+            jq -cn --arg severity "$1" --arg message "$2" \
+              --arg correlationId "$correlation_id" \
+              --arg pr "$PR_NUMBER" --arg branch "$HEAD_REF" \
+              --argjson cancelled "${3:-0}" --argjson failed "${4:-0}" \
+              '{timestamp: (now | todate), source: "cancel-closed-pr-runs",
+                correlationId: $correlationId, severity: $severity,
+                message: $message, pullRequest: $pr, branch: $branch,
+                cancelled: $cancelled, failed: $failed}'
+          }
+
+          if [ -z "$HEAD_REF" ] || [ "$HEAD_REF" = "$DEFAULT_BRANCH" ]; then
+            log "MEDIUM" "refusing: head branch is empty or the default branch"
+            exit 0
+          fi
+
+          cancelled=0
+          failed=0
+          for status in queued waiting pending requested in_progress; do
+            ids=$(gh api --method GET --paginate \
+              "repos/${GH_REPO}/actions/runs" \
+              -f branch="$HEAD_REF" -f status="$status" -F per_page=100 \
+              --jq ".workflow_runs[]
+                    | select(.head_branch == env.HEAD_REF)
+                    | select(.id != (env.CURRENT_RUN_ID | tonumber))
+                    | .id")
+            for id in $ids; do
+              if gh api --method POST "repos/${GH_REPO}/actions/runs/${id}/cancel" >/dev/null 2>&1; then
+                cancelled=$((cancelled + 1))
+              elif gh api "repos/${GH_REPO}/actions/runs/${id}" --jq '.status' | grep -qx completed; then
+                : # finished between listing and cancelling
+              else
+                failed=$((failed + 1))
+                echo "::warning::could not cancel run ${id} on ${HEAD_REF}"
+              fi
+            done
+          done
+
+          log "LOW" "closed PR (merged=${PR_MERGED}) branch runs processed" "$cancelled" "$failed"
+          {
+            echo "### Obsolete runs for PR #${PR_NUMBER} (\`${HEAD_REF}\`)"
+            echo "- Cancelled: ${cancelled}"
+            echo "- Failed to cancel: ${failed}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$failed" -gt 0 ]; then
+            exit 1
+          fi

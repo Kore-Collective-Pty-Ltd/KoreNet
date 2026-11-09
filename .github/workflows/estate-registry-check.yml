@@ -1,0 +1,73 @@
+name: estate-registry-check
+
+# Continuous discovery wiring for the KoreNet Universal Estate (directive §23).
+# Regenerates estate/ manifests and fails when the committed artifacts drift
+# from what discovery actually finds — no silent staleness, no auto-mutation.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"          # nightly drift detection
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - "Scripts/build_universal_estate.py"
+      - "estate/**"
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install generator deps
+        run: pip install "pyyaml>=6.0"
+
+      - name: Regenerate estate manifests
+        run: python Scripts/build_universal_estate.py
+
+      - name: Validate manifest JSON
+        run: |
+          python - <<'EOF'
+          import json, glob, sys
+          bad = []
+          for f in glob.glob('estate/*.json'):
+              try:
+                  json.load(open(f))
+              except Exception as exc:
+                  bad.append((f, str(exc)))
+          if bad:
+              print('INVALID JSON:', bad); sys.exit(1)
+          print('all estate manifests valid')
+          EOF
+
+      - name: Drift check — manifests must match discovery
+        run: |
+          if [ -n "$(git status --porcelain estate/)" ]; then
+            echo "::error::estate/ manifests are stale vs live discovery."
+            echo "Run 'python Scripts/build_universal_estate.py' and commit the result."
+            git status --porcelain estate/ | head -50
+            echo "--- diff (bounded) ---"
+            git diff --stat estate/ | tail -15
+            git diff -- estate/korenet_module_registry.json | head -120
+            git diff -- 'estate/module_docs/*.md' | head -80
+            exit 1
+          fi
+          echo "estate manifests in sync with discovery"
+
+      - name: Upload estate artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: korenet-universal-estate
+          path: estate/
+          retention-days: 30

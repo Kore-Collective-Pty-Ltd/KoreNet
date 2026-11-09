@@ -1,0 +1,80 @@
+# KoreChain (chainId 7777) — Clique genesis bootstrap authority evidence.
+#
+# OBSERVED STATE, collected 2026-10-13 from the live akskoreneet cluster.
+# This file is evidence, not attestation: it records what was observed and how
+# to re-verify it. It does not, by itself, satisfy any Tier-1 gate — gate
+# acceptance requires independent verification (see tier1-gates/05-chain-admission.md).
+kind: GenesisBootstrapEvidence
+apiVersion: fleet.korenet.cloud/v1
+metadata:
+  name: korechain-genesis-bootstrap
+  collectedAt: "2026-10-13"
+  collector: "kubectl against akskoreneet"
+  chainId: 7777
+  consensus: clique
+
+observedState:
+  namespace: korechain-mainnet
+  statefulset:
+    name: korechain-validator
+    replicas: 3
+    ready: 3        # 3/3, running continuously for 18 days at collection time
+  genesisSource:
+    kind: ConfigMap
+    name: korechain-genesis          # 1 data key: genesis.json, age 18d
+  secretRefs:                        # names only — values never extracted
+    - korechain-genesis-deploy       # Opaque, 4 keys
+    - korechain-validator-keys       # Opaque, 6 keys
+
+genesis:
+  chainId: 7777
+  timestamp: "0x6ab6fc85"            # real bootstrap timestamp (not 0x0)
+  gasLimit: "0x1fffffffffffff"
+  zeroBaseFee: true
+  clique:
+    blockperiodseconds: 5
+    epochlength: 30000
+    createemptyblocks: false
+  genesisAuthorities:                # decoded from extraData (32B vanity + 3x20B + 65B seal)
+    - "0xfe0df97e10f04cb100065334cd2117f01baf6f90"
+    - "0xae8c8b9010f9937f1eecf0270453092b7d4c76b0"
+    - "0x8e0f8bcef57b4890b3d0d454c5c25365dbe0d68b"
+  alloc:
+    "0xfe0df97e10f04cb100065334cd2117f01baf6f90": { balance: "0xd3c21bcecceda1000000" }
+    "0xae8c8b9010f9937f1eecf0270453092b7d4c76b0": { balance: "0xd3c21bcecceda1000000" }
+    "0x8e0f8bcef57b4890b3d0d454c5c25365dbe0d68b": { balance: "0xd3c21bcecceda1000000" }
+    "0xb3a2783fc828eedd59dd5d547ab97019c4deeb2b": { balance: "0xd3c21bcecceda1000000" }
+    "0x703f3be1a79cd275fea740b134ce0f57f05329f5": { balance: "0xd3c21bcecceda1000000" }
+
+authorityNotes:
+  # Per chart values + comments: genesis extraData encodes the ORIGINAL signer set
+  # (fixed forever — changing it changes the genesis hash and breaks chain load).
+  # The live validator set lives in chain state and rotates via clique_propose.
+  # As of 2026-09-06 the sole live validator is 0xc031848fA5e72360b31eBbFD817a87C86409816A
+  # (KoreSafe-held, key material in koreconfigsa/KORECHAIN-SIGNER-KEY via AKV CSI).
+  - "Genesis authorities are the bootstrap-time signer set, not the live validator set."
+  - "Live signer truth: clique_getSigners on any korechain-validator pod."
+  - "Key custody: AKV (koreconfigsa) via CSI mount; no key material in this file."
+
+chartConvergence:
+  # charts/korechain-besu was diverged from live (stale Hardhat test signer in
+  # values, Besu-invalid clique field names in the genesis template).
+  # Fixed 2026-10-13: values + configmap-genesis.yaml now render a genesis
+  # semantically identical to the live korechain-genesis ConfigMap.
+  renderedMatchesLive: true
+  verifyCommand: |
+    helm template kore Infrastructure/helm/korenet-umbrella/charts/korechain-besu \
+      -n korechain-mainnet | \
+      python -c "import sys,yaml; [print(d['data']['genesis.json']) for d in yaml.safe_load_all(sys.stdin) if d and d.get('metadata',{}).get('name','').endswith('-genesis')]"
+    # Compare against:
+    kubectl get cm korechain-genesis -n korechain-mainnet -o jsonpath='{.data.genesis\.json}'
+
+reverifyCommands:
+  statefulset: kubectl get statefulset korechain-validator -n korechain-mainnet
+  genesis: kubectl get cm korechain-genesis -n korechain-mainnet -o "jsonpath={.data.genesis\.json}"
+  liveSigners: >-
+    kubectl exec -n korechain-mainnet korechain-validator-0 -- \
+    curl -s -X POST -H 'Content-Type: application/json' \
+    -d '{"jsonrpc":"2.0","method":"clique_getSigners","params":["latest"],"id":1}' http://127.0.0.1:8545
+
+status: OBSERVED_UNVERIFIED   # independent attestation still required
