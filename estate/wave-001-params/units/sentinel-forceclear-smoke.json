@@ -1,0 +1,12 @@
+{
+  "name": "Sentinel.ForceClear.Smoke",
+  "kind": "module",
+  "registerPath": "Sentinel.ForceClear.Smoke",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Smoke-test CLI (System.CommandLine case1/case2/case3 publishing Service Bus test events) referencing ../Sentinel.ForceClear; generated Dockerfile only; umbrella sentinel-forceclear chart deploys parent engine/service, not this unit."
+}

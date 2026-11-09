@@ -1,0 +1,12 @@
+{
+  "name": "dashboards",
+  "kind": "module",
+  "registerPath": "dashboards",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Stub dir: only ui.jsx, requirements.txt, tests/ and a GENERATED remediate_estate_gaps.py Dockerfile whose CMD 'python main.py' references a file that does not exist; no authored manifests and no chart maps to this unit (named dashboard charts are separate units)."
+}

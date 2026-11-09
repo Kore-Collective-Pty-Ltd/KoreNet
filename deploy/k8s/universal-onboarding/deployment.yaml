@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universal-onboarding
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: universal-onboarding
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/part-of: korenet-modules
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: universal-onboarding
+  template:
+    metadata:
+      labels:
+        app: universal-onboarding
+        app.kubernetes.io/name: universal-onboarding
+        azure.workload.identity/use: "true"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: universal-onboarding
+          image: "korenetsacr.azurecr.io/universal-onboarding:77.7.8@sha256:f1fcc040a349daf2e99755154865b2a9c014669b25ac8086518b0cbd9ea4447a"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            # The secret key name differs from the configuration key.
+            - name: ConnectionStrings__OnboardingSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: Onboarding__EnsureSchemaOnStartup
+              value: "true"
+            - name: Onboarding__UniversalLibrarySeedEnabled
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: korenet-sql-connection
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: universal-onboarding

@@ -1,0 +1,55 @@
+{
+  "schema": "korenet.arming.record/v1",
+  "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+  "correlationId": "bff7253c-c415-4e01-9390-6690d6c3e843",
+  "causationId": "bff7253c-c415-4e01-9390-6690d6c3e843",
+  "armed": true,
+  "mode": "armed",
+  "armedAtUtc": "2026-09-30T03:26:59.652641Z",
+  "parametersSha256": "9aed403e368f4fe1bf9388d401a0546f02343235b6443684c1f3fc95bab00216",
+  "gates": [
+    {
+      "id": "policy-parse",
+      "pass": true,
+      "detail": "armed(all)=[False, False] failClosed=True executeMode(all)=[False] shadowMode=True"
+    },
+    {
+      "id": "quorum",
+      "pass": true,
+      "detail": "distinctVerified=4 required=3 signers=['bryan-maiden', 'buddy', 'guy', 'millicent'] [bryan-maiden: VERIFIED | buddy: VERIFIED | guy: VERIFIED | millicent: VERIFIED]"
+    },
+    {
+      "id": "witness-roles",
+      "pass": true,
+      "detail": "verifiedRoles=['gbcc-chair', 'scribe', 'sentinel-witness'] missing=[] [millicent: VERIFIED | brett: VERIFIED | francis-vh: VERIFIED]"
+    },
+    {
+      "id": "shadow-evidence",
+      "pass": true,
+      "detail": "present: SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json"
+    },
+    {
+      "id": "golive-readiness",
+      "pass": true,
+      "detail": "exit=0 Control planes: 27/27 healthy; PNR preflight: GREEN (state=1, killSwitchArmed=False, configured=True)"
+    },
+    {
+      "id": "pnr-armed",
+      "pass": true,
+      "detail": "state=1 armed=True killSwitchArmed=False"
+    },
+    {
+      "id": "kill-switch",
+      "pass": true,
+      "detail": "killSwitchArmed=False"
+    }
+  ],
+  "quorumRef": "QUORUM-RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+  "witnessRef": "WITNESS-RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE-DECISION-LOG",
+  "disarmAuthority": [
+    "sovereign-signer",
+    "gbcc-chair"
+  ],
+  "killSwitch": "human-triggered, single action, always available",
+  "armingRecordSha256": "d9f5029d71a6b327fc0d8c6030b43418b2f79c322d9c561e0c0824630ef39068"
+}

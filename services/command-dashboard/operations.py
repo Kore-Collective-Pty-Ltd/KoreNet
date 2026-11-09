@@ -39,6 +39,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from flask import Flask, Response, g, jsonify, render_template_string, request
 
+from korenet_api_proxy import proxy_json
+
 log = logging.getLogger("command-dashboard.operations")
 
 _LOCK = threading.RLock()
@@ -369,6 +371,20 @@ def register_operations(app: Flask, store: Optional[_Store] = None) -> _Store:
         return Response(
             render_template_string(_UI_PAGE, features=_FEATURES), mimetype="text/html"
         )
+
+    # ---- 0. live reconciliation proxy --------------------------------
+    # Real upstream: KoreLedgerController.Reconcile at /api/koreledger/reconcile.
+    # Pass-through of the upstream response only — no synthetic fields.
+    @app.route("/api/v1/ops/reconcile", methods=["POST"])
+    def ops_reconcile() -> Response:  # noqa: ANN202
+        data = request.get_json(silent=True) or {}
+        scope = str(data.get("scope") or "ALL")
+        source, _, target = scope.partition(":")
+        body = {
+            "sourceLedger": source if target else "CORE",
+            "targetLedger": target if target else scope or "KORE",
+        }
+        return proxy_json("POST", "/api/koreledger/reconcile", body)
 
     # ---- 1. workflow orchestration -----------------------------------
     @app.route("/api/ops/workflows", methods=["POST"])

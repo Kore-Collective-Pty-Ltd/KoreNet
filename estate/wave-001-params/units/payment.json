@@ -1,0 +1,14 @@
+{
+  "name": "payment",
+  "kind": "service-app",
+  "registerPath": "services/payment",
+  "manifestPath": "services/payment",
+  "hasK8s": true,
+  "manifestSha256": "56fe6290f807ed03407a762d50cf76658c8063e01d0283756e773851e77c34ff",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet/payment-service:2024.1"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "sha256 over services/payment/payment-service-fix.yaml (Deployment payment + Service + HPA + ConfigMap); image repo korenet/payment-service not found in ACR so digest null; no chart named payment (payments/payments-sa are different units) | korenet/payment-service:2024.1 absent from korenetsacr (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
+}

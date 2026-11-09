@@ -115,11 +115,11 @@ catch (Exception ex)
 
 app.UseRouting();
 
-app.MapGrpcService<VaultGrpcService>();
-app.MapGrpcService<PaymentsGrpcService>();
-app.MapGrpcService<CardOperationsGrpcService>();
-app.MapGrpcService<DatabaseGrpcService>();
-app.MapGrpcService<OpsControlPlaneGrpcService>();
+app.MapGrpcService<VaultGrpcService>().AllowAnonymous();
+app.MapGrpcService<PaymentsGrpcService>().AllowAnonymous();
+app.MapGrpcService<CardOperationsGrpcService>().AllowAnonymous();
+// DatabaseService is served by the azure-sql data host (src/KoreNet.AzureSql), not Fabric.
+app.MapGrpcService<OpsControlPlaneGrpcService>().AllowAnonymous();
 app.MapGrpcReflectionService();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();

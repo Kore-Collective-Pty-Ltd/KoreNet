@@ -1,0 +1,822 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "KoreNet Continental Bridge",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/v1/bridge/health": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Health",
+    "operationId": "bridge_health_api_v1_bridge_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/topology": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Topology",
+    "operationId": "bridge_topology_api_v1_bridge_topology_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/regions": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Regions",
+    "operationId": "bridge_regions_api_v1_bridge_regions_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/regions/{region}": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Region",
+    "operationId": "bridge_region_api_v1_bridge_regions__region__get",
+    "parameters": [
+     {
+      "name": "region",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Region"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/countries": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Countries",
+    "operationId": "bridge_countries_api_v1_bridge_countries_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/banks": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Banks",
+    "operationId": "bridge_banks_api_v1_bridge_banks_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/banks/{bank_id}": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Bank",
+    "operationId": "bridge_bank_api_v1_bridge_banks__bank_id__get",
+    "parameters": [
+     {
+      "name": "bank_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Bank Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/nodes": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Nodes",
+    "operationId": "bridge_nodes_api_v1_bridge_nodes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/nodes/catalog": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Node Catalog",
+    "operationId": "bridge_node_catalog_api_v1_bridge_nodes_catalog_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/routes": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Routes",
+    "operationId": "bridge_routes_api_v1_bridge_routes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/routes/resolve": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Route Resolve",
+    "operationId": "bridge_route_resolve_api_v1_bridge_routes_resolve_get",
+    "parameters": [
+     {
+      "name": "source",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source"
+      }
+     },
+     {
+      "name": "destination",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Destination"
+      }
+     },
+     {
+      "name": "capability",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "title": "Capability"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/connectors": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Connectors",
+    "operationId": "bridge_connectors_api_v1_bridge_connectors_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/registry": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Registry Summary",
+    "operationId": "bridge_registry_summary_api_v1_bridge_registry_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/gaps": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Gaps",
+    "operationId": "bridge_gaps_api_v1_bridge_gaps_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/readiness": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Readiness",
+    "operationId": "bridge_readiness_api_v1_bridge_readiness_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/nodes/register": {
+   "post": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Node Register",
+    "description": "Gated \u2014 requires KORS envelope; always fails closed here.",
+    "operationId": "bridge_node_register_api_v1_bridge_nodes_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "title": "Node"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/routes/{route_id}/activate": {
+   "post": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Route Activate",
+    "operationId": "bridge_route_activate_api_v1_bridge_routes__route_id__activate_post",
+    "parameters": [
+     {
+      "name": "route_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Route Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/routes/decide": {
+   "post": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Route Decide",
+    "description": "Policy-based route decision. Decision-only \u2014 never submits.",
+    "operationId": "bridge_route_decide_api_v1_bridge_routes_decide_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "title": "Body"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/connectors/sdk": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Connector Sdk",
+    "operationId": "bridge_connector_sdk_api_v1_bridge_connectors_sdk_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/connectors/state": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Connector State",
+    "operationId": "bridge_connector_state_api_v1_bridge_connectors_state_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/connectors/{connector_id}/conformance": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Connector Conformance",
+    "operationId": "bridge_connector_conformance_api_v1_bridge_connectors__connector_id__conformance_get",
+    "parameters": [
+     {
+      "name": "connector_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Connector Id"
+      }
+     },
+     {
+      "name": "template",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Template"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/connectors/probe": {
+   "post": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Connector Probe",
+    "description": "Run health probes (read-only verb) and emit degraded/restored transitions.",
+    "operationId": "bridge_connector_probe_api_v1_bridge_connectors_probe_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/heartbeats": {
+   "post": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Heartbeat",
+    "description": "Node / agent heartbeat (telemetry, not a state change).",
+    "operationId": "bridge_heartbeat_api_v1_bridge_heartbeats_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "title": "Body"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/discovery": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Discovery",
+    "operationId": "bridge_discovery_api_v1_bridge_discovery_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/map": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Live Map",
+    "operationId": "bridge_live_map_api_v1_bridge_map_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/policy-packs": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Policy Packs",
+    "operationId": "bridge_policy_packs_api_v1_bridge_policy_packs_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/events": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Events",
+    "operationId": "bridge_events_api_v1_bridge_events_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bridge/status": {
+   "get": {
+    "tags": [
+     "Continental Bridge"
+    ],
+    "summary": "Bridge Status",
+    "operationId": "bridge_status_api_v1_bridge_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/readyz": {
+   "get": {
+    "summary": "Readyz",
+    "operationId": "readyz_readyz_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

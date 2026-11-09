@@ -1,0 +1,14 @@
+{
+  "name": "UniversalOnboarding.Module",
+  "kind": "module",
+  "registerPath": "UniversalOnboarding.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/onboarding-portal",
+  "hasK8s": true,
+  "manifestSha256": "343a95263138a42bd2f214198b02dd26ecbc52b03f606f8fdbaa4aefdfa019c0",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No k8s under module dir; umbrella chart 'onboarding-portal' is the match - chart desc 'Bank, Partner, Asset, Entity, Nation onboarding' mirrors the universal-onboarding scope (module has OnboardingEntities/BulkOnboarding/BankProfile controllers); bank-onboarding charts rejected as narrower; sha256 over 6 chart files; image from values.yaml; ACR digest lookup timed out. | korenet-api:77.7.7 digest resolved live from korenetsacr 2026-10-05 (sha256:fe6c8fa02bcf...)."
+}

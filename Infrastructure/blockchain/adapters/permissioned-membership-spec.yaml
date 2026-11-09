@@ -1,0 +1,45 @@
+# Permissioned-network adapter membership spec — quorum & hyperledger_besu.
+#
+# These chains have no public RPC. The catalogue endpoints
+# (quorum-adapter / besu-adapter .universal-core-mesh.svc.cluster.local:8545)
+# name the adapter Service that a real client node provides once network
+# membership exists. This file defines what "membership evidence" must be
+# supplied before either adapter may leave BOOTSTRAP_REQUIRED state.
+kind: PermissionedNetworkMembershipSpec
+apiVersion: fleet.korenet.cloud/v1
+metadata:
+  name: quorum-besu-adapter-membership
+  created: "2026-10-13"
+
+# What must be provided, per network — supplied by the network operator/owner,
+# never invented by an agent:
+requiredEvidence:
+  - field: genesis.json
+    source: network_operator
+    note: canonical genesis; extraData encodes the validator/authority set
+  - field: enodeAllowlist
+    source: network_operator
+    note: permissioned-nodes.json (quorum) / static-nodes.json (besu)
+  - field: membershipProof
+    source: network_operator
+    note: >-
+      evidence this node's enode is admitted by the network (operator sign-off,
+      on-chain permissioning tx, or network-member attestation document)
+  - field: rpcAuthContract
+    source: network_operator
+    note: authentication method + credential reference (AKV), if the peer
+      network's RPC requires auth
+
+adapters:
+  quorum-adapter:
+    image: quorumengineering/quorum@sha256:5e085d57d08c2bafb82036277bef216f8ee902f996a733a3cddd13a9af39309e
+    overlay: charts/native-chain-node/values-quorum.yaml
+    service: quorum-adapter.universal-core-mesh.svc.cluster.local:8545
+    bootstrapState: BOOTSTRAP_REQUIRED   # fails fast until evidence supplied
+  besu-adapter:
+    image: hyperledger/besu@sha256:607e5dd4c90bd4fcd6d0d8ff2e5da51c93079cc25c69b694287d88823476c43d
+    overlay: charts/native-chain-node/values-hyperledger-besu.yaml
+    service: besu-adapter.universal-core-mesh.svc.cluster.local:8545
+    bootstrapState: BOOTSTRAP_REQUIRED
+
+status: SPEC_ONLY   # no membership evidence on file for either network

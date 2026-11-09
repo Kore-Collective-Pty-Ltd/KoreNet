@@ -1,0 +1,12 @@
+{
+  "name": "the-jurist",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/the-jurist.agent.md",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/jurist",
+  "hasK8s": true,
+  "manifestSha256": "71e50b47b41620ac9a767979d29b274ef0249017596af6697d66c277667e4eee",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Dedicated jurist subchart of korenet-umbrella (Deployment renders as korenet-umbrella-jurist, host jurist.korenet.cloud); rendered umbrella uses korenetsacr.azurecr.io/jurist:77.7.7 digest sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603."
+}

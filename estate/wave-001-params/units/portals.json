@@ -1,0 +1,12 @@
+{
+  "name": "portals",
+  "kind": "module",
+  "registerPath": "portals",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "AMBIGUOUS",
+  "notes": "Aggregate dir of two portal frontends (card-pairing-portal, cards-portal) plus omniview config; deployable evidence maps to child units — umbrella charts exist at Infrastructure/helm/korenet-umbrella/charts/{card-pairing-portal,cards-portal} but none named 'portals'."
+}

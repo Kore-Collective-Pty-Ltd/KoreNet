@@ -1,0 +1,38 @@
+{
+  "certificateId": "SC-BB29FD29046B10DF",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korepulse",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/korepulse:77.7.7@sha256:50d4bb32fc08ec15e3ff82e122af59b731ff4acd5686dc911be24b045f228c3c"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:50d4bb32fc08ec15e3ff82e122af59b731ff4acd5686dc911be24b045f228c3c",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

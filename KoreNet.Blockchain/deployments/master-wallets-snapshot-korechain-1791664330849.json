@@ -1,0 +1,36 @@
+{
+  "network": "korechain",
+  "chainId": 7777,
+  "wallets": [
+    {
+      "name": "KoreNet Master Wallet - Tokenised Funds",
+      "symbol": "KORE-TF1",
+      "address": "0x838ed514cb404E5e08F130BFDb5498a31916d770",
+      "designation": "TOKENISED_FUNDS",
+      "owner": "0xA1773235fF53DED0192C5405CD7DC4E73f62ea27",
+      "totalSupply": "5000000000",
+      "maxSupply": "1",
+      "available": "-4999999999",
+      "paused": false,
+      "publicMint": true,
+      "mintingFee": "0.001",
+      "feeRecipient": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "totalWallets": "1"
+    },
+    {
+      "name": "KoreNet Master Wallet - M1 Ethereum",
+      "symbol": "KORE-M1E",
+      "address": "0xDDCF75BCC161e134f1f59d0dd578bf68b67d24aF",
+      "designation": "M1_ETHEREUM_TOKENS",
+      "owner": "0xA1773235fF53DED0192C5405CD7DC4E73f62ea27",
+      "totalSupply": "5000000000",
+      "maxSupply": "1",
+      "available": "-4999999999",
+      "paused": false,
+      "publicMint": true,
+      "mintingFee": "0.001",
+      "feeRecipient": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "totalWallets": "1"
+    }
+  ]
+}

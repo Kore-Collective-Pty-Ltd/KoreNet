@@ -1,0 +1,33 @@
+{
+  "certificateId": "SC-1C847672AB05632F",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "ethereum-core-2",
+    "namespace": "ethereum-core"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/ethereum-geth:1.17.7@sha256:ab1df117d5f3ca7256f5bede7d82b70feb39df04d05d65354801d780d8bb8e4e"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:ab1df117d5f3ca7256f5bede7d82b70feb39df04d05d65354801d780d8bb8e4e",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "ethereum-core-2",
+      "app.kubernetes.io/name": "ethereum-core"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

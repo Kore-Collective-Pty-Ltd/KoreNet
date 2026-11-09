@@ -1,0 +1,68 @@
+{
+ "schema": "korenet.master-quantum-sovereign-global-audit/v1",
+ "generated": "2026-11-09T00:42:16.107407+00:00",
+ "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
+ "reconciliation": {
+  "Existence": {
+   "checked": 11312,
+   "verified": 11311
+  },
+  "Source": 10673,
+  "Deployment": {
+   "deployConfigPresent": 515,
+   "deployedObservedK8s": 468,
+   "readyReplicasObserved": 459
+  },
+  "Integration": {
+   "connectedSignal": 1122
+  },
+  "Health": {
+   "readyReplicasObserved": 459
+  },
+  "Security": {
+   "securedSignal": 1706
+  },
+  "Testing": {
+   "testArtifactsPresent": 518
+  },
+  "Build": {
+   "buildableManifests": 531,
+   "syntaxVerified": 10653,
+   "pythonFilesChecked": 15148,
+   "pythonFilesFailed": 1
+  },
+  "Documentation": {
+   "documented": 10908,
+   "generatedModuleDocs": 904
+  },
+  "Academy": {
+   "academyCovered": 11312
+  },
+  "Certification": {
+   "certificationCovered": 11312
+  },
+  "OmegaFull": 11312,
+  "OmegaFinal": 11312
+ },
+ "integrityFindings": [
+  {
+   "moduleId": "KORE-MOD-00473",
+   "state": "DISCOVERED",
+   "ref": "global_sovereign_binder_output",
+   "note": "registry path missing on disk"
+  }
+ ],
+ "integrityFindingCount": 1,
+ "syntaxFailures": {
+  "deploy_korevault_full_scale.sh": "deploy_korevault_full_scale.sh: line 897: syntax error near unexpected token `|'"
+ },
+ "syntaxFailureCount": 1,
+ "coveragePct": {
+  "documentation": 96.4,
+  "academy": 100.0,
+  "tests": 4.6,
+  "deployedObserved": 4.1,
+  "auditIndexed": 8.3
+ },
+ "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-11-08). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."
+}

@@ -1,0 +1,27 @@
+# Rtn.Module — Rail Terminal Node fleet agent + ack watcher
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
+ENV DOTNET_ENVIRONMENT=Production
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "./"]
+COPY ["Rtn.Module/Rtn.Module.csproj", "Rtn.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+
+RUN dotnet restore "Rtn.Module/Rtn.Module.csproj"
+
+COPY . .
+
+WORKDIR "/src/Rtn.Module"
+RUN dotnet publish "Rtn.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:ErrorOnDuplicatePublishOutputFiles=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "Rtn.Module.dll"]

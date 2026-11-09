@@ -1,0 +1,5 @@
+: keepalive
+
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"status\":\"FAILED\",\"runbookId\":\"RB-KORECHAIN-MONETARY-REDEPLOY-001\",\"correlationId\":\"c2320497-785e-48a0-935c-67cd06ed5d06\",\"severity\":\"HIGH\",\"message\":\"[RUNBOOK] RB-KORECHAIN-MONETARY-REDEPLOY-001 failed: fetch failed\",\"error\":{\"name\":\"Error\",\"message\":\"[RUNBOOK] RB-KORECHAIN-MONETARY-REDEPLOY-001 failed: fetch failed\"},\"innerError\":null,\"innerExceptionChain\":[]}"}],"isError":true},"jsonrpc":"2.0","id":23}
+

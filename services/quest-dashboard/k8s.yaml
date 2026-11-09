@@ -83,7 +83,7 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: AZURE_CLIENT_ID
-            - name: AZURE_CLIENT_SECRET
+            - name: M365_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-portal-auth

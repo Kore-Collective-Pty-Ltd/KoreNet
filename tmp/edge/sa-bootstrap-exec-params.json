@@ -1,0 +1,41 @@
+{
+  "sqlServer": "sql-sa-bank-observers-prod.database.windows.net",
+  "identities": {
+    "absa": {
+      "database": "edge_ledger_absa",
+      "objectId": "c5dfec42-2a0d-47e0-b4b8-2de38136631f",
+      "roleName": "edge-absa-observer"
+    },
+    "bidvest": {
+      "database": "edge_ledger_bidvest",
+      "objectId": "87e380ec-d313-4464-b2b9-0d5ac220fbb1",
+      "roleName": "edge-bidvest-observer"
+    },
+    "capitec": {
+      "database": "edge_ledger_capitec",
+      "objectId": "795d74d3-cb4a-43ba-a46d-1095c5400fa8",
+      "roleName": "edge-capitec-observer"
+    },
+    "fnb": {
+      "database": "edge_ledger_fnb",
+      "objectId": "02793177-a63b-4f0f-a11b-1de63e7d9bb1",
+      "roleName": "edge-fnb-observer"
+    },
+    "investec": {
+      "database": "edge_ledger_investec",
+      "objectId": "cca20df5-40ee-4586-8287-196d5fb918ab",
+      "roleName": "edge-investec-observer"
+    },
+    "nedbank": {
+      "database": "edge_ledger_nedbank",
+      "objectId": "13cd37c0-ad1c-4d26-b7dc-1f5771bb3f74",
+      "roleName": "edge-nedbank-observer"
+    },
+    "standard_bank": {
+      "database": "edge_ledger_standard_bank",
+      "objectId": "478a85f7-5c57-4ffc-8a15-38d076218cc6",
+      "roleName": "edge-standard-bank-observer"
+    }
+  },
+  "execute": true
+}

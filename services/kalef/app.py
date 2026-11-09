@@ -1,0 +1,536 @@
+"""KALEF.ControlPlane + KALEF.Dashboard — FastAPI surface.
+
+Single deployable for the KoreNet Agent Learning and Evolution Fabric:
+agent/capability registry, universal feedback loop, verified outcome
+learning, knowledge + memory governance, improvement pipeline, model
+routing + champion/challenger, federated learning modes, predictions,
+release control and the MCP federation tool surface.
+
+Durable persistence: MSSQL via env (KALEF_*); in-memory for dev/test with
+KALEF_REQUIRE_MSSQL=1 to fail closed in production — the feedback loop
+must survive sessions, not depend on them (Omega-50 §4).
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import sys
+from typing import Any, Dict, Optional
+
+import adapters
+import approvals as approv
+import db as dbmod
+import evolution as evo
+import feedback as fb
+import knowledge as kn
+import learning as learn
+import models
+import predictive as pred
+import registry as reg
+import release as rel
+import routing as rt
+import store as storemod
+from events import EventPublisher, EventValidationError
+from fastapi import FastAPI, HTTPException, Query
+from mcp_tools import McpToolSurface
+from pydantic import BaseModel, Field
+
+VERSION = "0.1.1"
+SERVICE = "kalef"
+
+logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
+_log = logging.getLogger(SERVICE)
+
+_publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
+_store = storemod.get_store()
+
+_registry = reg.AgentRegistry(_store, _publisher)
+_capabilities = reg.CapabilityRegistry(_store, _publisher)
+_feedback = fb.FeedbackPipeline(_store, _publisher)
+_knowledge = kn.KnowledgeEngine(_store, _publisher)
+_memory = kn.MemoryGovernor(_store, _publisher)
+_evolution = evo.ImprovementPipeline(_store, _publisher)
+_models = rt.ModelRegistry(_store, _publisher)
+_router = rt.ModelRouter(_store)
+_experiments = rt.ExperimentManager(_store, _publisher)
+_learning = learn.MultiAgentLearning(_store, _publisher)
+_federated = learn.FederatedAdapters(_store)
+_predictive = pred.PredictiveEngine(_store, _publisher)
+_releases = rel.ReleaseController(_store, _publisher)
+_approvals = approv.ApprovalCards(_store, _publisher)
+
+_state = {
+    "registry": _registry, "feedback": _feedback, "approvals": _approvals,
+}
+_mcp = McpToolSurface(_store, _state)
+
+app = FastAPI(title="KoreNet K-ALEF", version=VERSION)
+
+
+# --------------------------------------------------------------- error map
+
+
+def _map(exc: Exception) -> HTTPException:
+    if isinstance(exc, reg.AgentNotFound):
+        return HTTPException(404, str(exc))
+    if isinstance(exc, storemod.NotFoundError):
+        return HTTPException(404, str(exc))
+    if isinstance(exc, storemod.DuplicateError):
+        return HTTPException(409, str(exc))
+    if isinstance(exc, (reg.RegistryError, fb.FeedbackError, kn.KnowledgeError,
+                        kn.MemoryError_, evo.EvolutionError, rt.RoutingError,
+                        learn.LearningError, pred.PredictiveError,
+                        rel.ReleaseError, approv.ApprovalError)):
+        return HTTPException(400, str(exc))
+    if isinstance(exc, EventValidationError):
+        return HTTPException(500, f"event validation failed: {exc}")
+    if isinstance(exc, storemod.StoreError):
+        return HTTPException(400, str(exc))
+    return HTTPException(500, "internal error")
+
+
+def _call(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise _map(exc)
+
+
+# -------------------------------------------------------------------- health
+
+
+@app.get("/health")
+def health() -> Dict[str, Any]:
+    backend = type(_store).__name__
+    required = bool(os.getenv("KALEF_REQUIRE_MSSQL"))
+    healthy = (backend == "MssqlStore") if required else True
+    return {
+        "service": SERVICE,
+        "version": VERSION,
+        "status": "healthy" if healthy else "degraded",
+        "backend": backend,
+        "mssqlConfigured": dbmod.mssql_configured(),
+        "mssqlConnected": dbmod.get_connection() is not None,
+        "requireMssql": required,
+        "durable": backend == "MssqlStore",
+        "eventBus": "service-bus" if _publisher._sb_sender else "stdout",
+    }
+
+
+# ------------------------------------------------------------------- agents
+
+
+@app.post("/api/v1/agents", status_code=201)
+def register_agent(req: models.AgentRegisterRequest) -> Dict[str, Any]:
+    return _call(_registry.register, req)
+
+
+@app.get("/api/v1/agents")
+def list_agents(status: Optional[str] = None, kind: Optional[str] = None,
+                domain: Optional[str] = None) -> Dict[str, Any]:
+    return {"agents": _call(_registry.list, status, kind, domain)}
+
+
+@app.get("/api/v1/agents/{agent_id}")
+def get_agent(agent_id: str) -> Dict[str, Any]:
+    return _call(_registry.get, agent_id)
+
+
+@app.post("/api/v1/agents/{agent_id}/activate")
+def activate_agent(agent_id: str, actor: str = "api") -> Dict[str, Any]:
+    return _call(_registry.activate, agent_id, actor)
+
+
+@app.post("/api/v1/agents/{agent_id}/suspend")
+def suspend_agent(agent_id: str, reason: str, actor: str = "api") -> Dict[str, Any]:
+    return _call(_registry.suspend, agent_id, actor, reason)
+
+
+@app.post("/api/v1/agents/{agent_id}/heartbeat")
+def agent_heartbeat(agent_id: str, actor: str = "agent") -> Dict[str, Any]:
+    return _call(_registry.heartbeat, agent_id, actor)
+
+
+@app.get("/api/v1/agents/{agent_id}/capabilities")
+def agent_capabilities(agent_id: str) -> Dict[str, Any]:
+    return _call(_capabilities.catalogue, agent_id)
+
+
+@app.get("/api/v1/registry/participation")
+def participation() -> Dict[str, Any]:
+    return _call(_registry.participation_matrix)
+
+
+@app.get("/api/v1/registry/match")
+def match(tags: str, domains: Optional[str] = None) -> Dict[str, Any]:
+    tag_list = [t for t in tags.split(",") if t]
+    domain_list = [d for d in (domains or "").split(",") if d]
+    return {"matches": _call(_registry.match_capabilities, tag_list, domain_list)}
+
+
+# ----------------------------------------------------------------- feedback
+
+
+@app.post("/api/v1/feedback", status_code=201)
+def submit_feedback(req: models.FeedbackSubmitRequest) -> Dict[str, Any]:
+    return _call(_feedback.submit_feedback, req)
+
+
+@app.post("/api/v1/outcomes", status_code=201)
+def report_outcome(req: models.OutcomeReportRequest) -> Dict[str, Any]:
+    return _call(_feedback.report_outcome, req)
+
+
+@app.get("/api/v1/agents/{agent_id}/learning-status")
+def learning_status(agent_id: str) -> Dict[str, Any]:
+    return _call(_feedback.learning_status, agent_id)
+
+
+@app.get("/api/v1/agents/{agent_id}/evaluation-status")
+def evaluation_status(agent_id: str) -> Dict[str, Any]:
+    return _call(_feedback.evaluation_status, agent_id)
+
+
+# ---------------------------------------------------------------- knowledge
+
+
+@app.post("/api/v1/knowledge", status_code=201)
+def submit_knowledge(req: models.KnowledgeSubmitRequest) -> Dict[str, Any]:
+    return _call(_knowledge.submit, req)
+
+
+@app.post("/api/v1/knowledge/{knowledge_id}/validate")
+def validate_knowledge(knowledge_id: str, actor: str = "api") -> Dict[str, Any]:
+    return _call(_knowledge.validate, knowledge_id, actor)
+
+
+@app.post("/api/v1/knowledge/{knowledge_id}/classify")
+def classify_knowledge(knowledge_id: str, actor: str = "api",
+                       classifications: Optional[str] = None) -> Dict[str, Any]:
+    cls = [c for c in (classifications or "").split(",") if c] or None
+    return _call(_knowledge.classify, knowledge_id, actor, cls)
+
+
+@app.post("/api/v1/knowledge/{knowledge_id}/index")
+def index_knowledge(knowledge_id: str, actor: str = "api") -> Dict[str, Any]:
+    return _call(_knowledge.index, knowledge_id, actor)
+
+
+@app.post("/api/v1/knowledge/freshness-sweep")
+def freshness_sweep() -> Dict[str, Any]:
+    return _call(_knowledge.freshness_sweep)
+
+
+@app.get("/api/v1/knowledge/search")
+def search_knowledge(q: Optional[str] = None,
+                     classifications: Optional[str] = None,
+                     tenantId: Optional[str] = None) -> Dict[str, Any]:
+    cls = [c for c in (classifications or "").split(",") if c] or None
+    return {"results": _call(_knowledge.search, q, cls, tenantId)}
+
+
+# ------------------------------------------------------------------- memory
+
+
+@app.post("/api/v1/memory", status_code=201)
+def write_memory(req: models.MemoryWriteRequest) -> Dict[str, Any]:
+    return _call(_memory.write, req)
+
+
+@app.get("/api/v1/agents/{agent_id}/memory")
+def read_memory(agent_id: str, tier: Optional[str] = None,
+                minRelevance: float = 0.0,
+                requesterTenant: Optional[str] = None) -> Dict[str, Any]:
+    return {"memory": _call(_memory.read, agent_id, tier, minRelevance,
+                            requesterTenant)}
+
+
+@app.post("/api/v1/memory/expire-sweep")
+def expire_sweep() -> Dict[str, Any]:
+    return _call(_memory.expire_sweep)
+
+
+@app.get("/api/v1/memory/contradictions")
+def contradictions() -> Dict[str, Any]:
+    return {"contradictions": _call(_memory.contradictions)}
+
+
+# ------------------------------------------------------------- improvements
+
+
+@app.post("/api/v1/improvements", status_code=201)
+def propose_improvement(req: models.ImprovementCandidateRequest) -> Dict[str, Any]:
+    return _call(_evolution.propose, req)
+
+
+@app.post("/api/v1/improvements/{improvement_id}/transition")
+def transition_improvement(improvement_id: str,
+                           req: models.ImprovementTransitionRequest) -> Dict[str, Any]:
+    return _call(_evolution.transition, improvement_id, req)
+
+
+@app.post("/api/v1/improvements/{improvement_id}/rollback")
+def rollback_improvement(improvement_id: str, reason: str,
+                         actor: str = "api") -> Dict[str, Any]:
+    return _call(_evolution.rollback, improvement_id, actor, reason)
+
+
+@app.get("/api/v1/improvements")
+def list_improvements(stage: Optional[str] = None,
+                      targetAgentId: Optional[str] = None) -> Dict[str, Any]:
+    return {"improvements": _call(_evolution.list, stage, targetAgentId)}
+
+
+# ------------------------------------------------------------- models/route
+
+
+@app.post("/api/v1/models", status_code=201)
+def register_model(req: models.ModelRegisterRequest) -> Dict[str, Any]:
+    return _call(_models.register, req)
+
+
+@app.get("/api/v1/models")
+def list_models(status: Optional[str] = None) -> Dict[str, Any]:
+    return {"models": _call(_models.list, status)}
+
+
+@app.post("/api/v1/models/{model_id}/evaluate")
+def evaluate_model(model_id: str, version: str, evalScore: float,
+                   driftScore: Optional[float] = None,
+                   actor: str = "api") -> Dict[str, Any]:
+    return _call(_models.record_evaluation, model_id, version, evalScore,
+                 driftScore, actor)
+
+
+@app.post("/api/v1/routing/route")
+def route(req: models.RouteRequest) -> Dict[str, Any]:
+    return _call(_router.route, req)
+
+
+# -------------------------------------------------------------- experiments
+
+
+@app.post("/api/v1/experiments", status_code=201)
+def create_experiment(req: models.ExperimentCreateRequest) -> Dict[str, Any]:
+    return _call(_experiments.create, req)
+
+
+@app.post("/api/v1/experiments/{exp_id}/metrics")
+def experiment_metrics(exp_id: str, arm: str,
+                       metrics: Dict[str, Any],
+                       actor: str = "api") -> Dict[str, Any]:
+    return _call(_experiments.record_metrics, exp_id, arm, metrics, actor)
+
+
+@app.post("/api/v1/experiments/{exp_id}/transition")
+def experiment_transition(exp_id: str, toStatus: str,
+                          approvalRef: Optional[str] = None,
+                          actor: str = "api") -> Dict[str, Any]:
+    return _call(_experiments.transition, exp_id, toStatus, actor, approvalRef)
+
+
+@app.get("/api/v1/experiments")
+def list_experiments(status: Optional[str] = None) -> Dict[str, Any]:
+    return {"experiments": _call(_experiments.list, status)}
+
+
+# ----------------------------------------------------------------- learning
+
+
+@app.post("/api/v1/learning/share")
+def share_knowledge(knowledgeId: str, fromAgent: str, toAgent: str,
+                    actor: str = "api") -> Dict[str, Any]:
+    return _call(_learning.share_knowledge, knowledgeId, fromAgent, toAgent, actor)
+
+
+@app.get("/api/v1/learning/collaboration")
+def collaboration() -> Dict[str, Any]:
+    return _call(_learning.collaboration_report)
+
+
+@app.get("/api/v1/learning/specialists")
+def specialists(tags: str, domains: Optional[str] = None) -> Dict[str, Any]:
+    return {"specialists": _call(
+        _learning.recommend_specialists,
+        [t for t in tags.split(",") if t],
+        [d for d in (domains or "").split(",") if d] or None,
+    )}
+
+
+@app.get("/api/v1/learning/training-eligibility/{agent_id}")
+def training_eligibility(agent_id: str, modelId: Optional[str] = None,
+                         version: Optional[str] = None) -> Dict[str, Any]:
+    return _call(_federated.training_eligibility, agent_id, modelId, version)
+
+
+@app.post("/api/v1/learning/aggregation-plan")
+def aggregation_plan(req: models.AggregationPlanRequest) -> Dict[str, Any]:
+    return _call(_federated.aggregation_plan, req.participantIds)
+
+
+# --------------------------------------------------------------- predictive
+
+
+@app.get("/api/v1/agents/{agent_id}/failure-risk")
+def failure_risk(agent_id: str) -> Dict[str, Any]:
+    return _call(_predictive.failure_risk, agent_id)
+
+
+class PredictionBody(BaseModel):
+    subject: str = Field(min_length=1)
+    subjectRef: str = Field(min_length=1)
+    risk: str = Field(min_length=1)
+    confidence: float = Field(ge=0, le=1)
+    evidenceRefs: list = Field(min_length=1)
+    simulated: bool = False
+    actor: str = Field(min_length=1)
+
+
+@app.post("/api/v1/predictions", status_code=201)
+def publish_prediction(req: PredictionBody) -> Dict[str, Any]:
+    return _call(_predictive.publish_prediction, req.subject, req.subjectRef,
+                 req.risk, req.confidence, req.evidenceRefs, req.actor,
+                 req.simulated)
+
+
+@app.get("/api/v1/predictions/drift")
+def drift_report() -> Dict[str, Any]:
+    return {"drift": _call(_predictive.drift_report)}
+
+
+@app.get("/api/v1/predictions/regressions")
+def regressions() -> Dict[str, Any]:
+    return {"regressions": _call(_predictive.regression_candidates)}
+
+
+@app.get("/api/v1/improvements/{improvement_id}/safety")
+def safety(improvement_id: str) -> Dict[str, Any]:
+    return _call(_predictive.safety_evaluation, improvement_id)
+
+
+# ----------------------------------------------------------------- releases
+
+
+@app.post("/api/v1/releases", status_code=201)
+def start_release(subjectKind: str, subjectId: str,
+                  actor: str = "api") -> Dict[str, Any]:
+    return _call(_releases.start_release, subject_kind, subject_id, actor)
+
+
+@app.post("/api/v1/releases/{release_id}/advance")
+def advance_release(release_id: str, toState: str,
+                    actor: str = "api") -> Dict[str, Any]:
+    return _call(_releases.advance, release_id, toState, actor)
+
+
+@app.post("/api/v1/releases/{release_id}/rollback")
+def rollback_release(release_id: str, reason: str,
+                     actor: str = "api") -> Dict[str, Any]:
+    return _call(_releases.rollback, release_id, actor, reason)
+
+
+@app.get("/api/v1/releases")
+def list_releases(state: Optional[str] = None) -> Dict[str, Any]:
+    return {"releases": _call(_releases.list, state)}
+
+
+# ---------------------------------------------------------------- approvals
+
+
+@app.post("/api/v1/approvals", status_code=201)
+def issue_approval(req: models.ApprovalIssueRequest) -> Dict[str, Any]:
+    return _call(_approvals.issue, req)
+
+
+@app.post("/api/v1/approvals/callback")
+def approval_callback(req: models.ApprovalCallbackRequest) -> Dict[str, Any]:
+    return _call(_approvals.callback, req)
+
+
+@app.get("/api/v1/approvals/inbox")
+def approval_inbox(state: str = "PENDING") -> Dict[str, Any]:
+    return {"inbox": _call(_approvals.inbox, state)}
+
+
+@app.get("/api/v1/approvals/{approval_id}/card")
+def approval_card(approval_id: str) -> Dict[str, Any]:
+    return _call(_approvals.render_card, approval_id)
+
+
+@app.get("/api/v1/agents/{agent_id}/feedback-card")
+def feedback_card(agent_id: str, subjectRef: str = "") -> Dict[str, Any]:
+    return _call(_approvals.render_feedback_card, agent_id, subjectRef)
+
+
+# ------------------------------------------------------------------ adapters
+
+
+@app.get("/api/v1/adapters")
+def adapter_catalog() -> Dict[str, Any]:
+    return adapters.adapter_catalog()
+
+
+@app.get("/api/v1/adapters/{provider}/participation")
+def adapter_participation(provider: str) -> Dict[str, Any]:
+    return adapters.participation_for(provider)
+
+
+# -------------------------------------------------------------- MCP surface
+
+
+@app.get("/mcp/tools")
+def mcp_tools() -> Dict[str, Any]:
+    return _call(_mcp.list_tools)
+
+
+@app.post("/mcp/invoke/{tool_name}")
+def mcp_invoke(tool_name: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    return _call(_mcp.invoke, tool_name, args)
+
+
+# ---------------------------------------------------------------- dashboard
+
+
+@app.get("/api/v1/dashboard")
+def dashboard() -> Dict[str, Any]:
+    agents = _store.find("agent")
+    imps = _store.find("improvement")
+    return {
+        "agents": {
+            "total": len(agents),
+            "active": len([a for a in agents if a.get("status") == "ACTIVE"]),
+            "learningEligible": len([
+                a for a in agents if a.get("trainingEligibility") != "NONE"
+            ]),
+        },
+        "feedback": {"count": len(_store.find("feedback"))},
+        "outcomes": {"count": len(_store.find("outcome"))},
+        "knowledge": {"indexed": len(_store.find("knowledge", status="INDEXED"))},
+        "memory": {"records": len(_store.find("memory")),
+                   "contradictions": len(_store.find("memory", contradictionFlag=True))},
+        "improvements": {
+            "total": len(imps),
+            "certified": len([i for i in imps if i.get("stage") == "CERTIFIED"]),
+            "inPipeline": len([i for i in imps
+                               if i.get("stage") not in models.IMPROVEMENT_TERMINAL]),
+        },
+        "models": {"registered": len(_store.find("model"))},
+        "experiments": {"total": len(_store.find("experiment"))},
+        "approvals": {"pending": len(_store.find("approval", state="PENDING"))},
+        "releases": {"active": len([
+            r for r in _store.find("release")
+            if r.get("state") in ("STAGING", "CANARY", "MEASURING")
+        ])},
+        "predictions": {"published": len(_store.find("prediction"))},
+        "participation": _registry.participation_matrix(),
+        "adapters": list(adapters.ADAPTERS.keys()),
+    }
+
+
+@app.get("/api/v1/audit")
+def audit(entity: Optional[str] = None,
+          entityId: Optional[str] = None) -> Dict[str, Any]:
+    return {"history": _call(_store.list_history, entity, entityId)}

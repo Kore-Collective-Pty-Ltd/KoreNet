@@ -1,0 +1,59 @@
+# Landhouse Agricultural Pty Ltd — FNB beneficiary
+# Owner instruction 2026-10-23, amended 2026-10-24: FNB ZAR nostro to the same
+# nostro, for further credit to FNB account 62907062442, ZAR 50,000.00,
+# ref REGISTRATION ANDRE, T+0 internal book transfer. No Investec leg.
+# DRAFT — screenings and verification outstanding; operator to complete KYC/AML/
+# sanctions evidence before status can move to ACTIVE.
+
+beneficiaryId: BEN-FNB-62907062442
+status: OWNER_ATTESTED
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+# Owner attestation — Bryan Maiden supplied the account number and beneficiary
+# name in chat on 2026-10-23 and instructed the payment (amended 2026-10-24:
+# FNB-nostro-to-same-nostro). Recorded as the owner's decision. This does NOT
+# constitute bank-side verification: BENEFICIARY_INDEPENDENTLY_VERIFIED still
+# requires bank-issued confirmation, or explicit owner waiver of that
+# precondition on the bound runbook.
+ownerAttestation:
+  attestedAt: "2026-10-23"
+  attestedBy: "Bryan Maiden (owner)"
+  statement: "send R50000 from the fnb nostro to the same nostro for further credit to fnb account 62907062442 Landhouse Agricultural Pty Ltd ref registration andre t+0"
+  bankSideVerification: OUTSTANDING
+
+accountHolder:
+  fullName: "Landhouse Agricultural Pty Ltd"
+  entity: "Landhouse Agricultural Pty Ltd"
+  kycStatus: UNVERIFIED
+  amlStatus: UNSCREENED
+  sanctionsScreening: UNSCREENED
+
+account:
+  accountNumber: "62907062442"
+  accountName: "Landhouse Agricultural Pty Ltd"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "First National Bank"
+  swiftCode: FIRNZAJJ
+  # FNB universal branch code; confirm against account documentation before arming.
+  branchCode: "250655"
+  country: ZA
+
+trustProfile:
+  # Not trusted until screening evidence lands; the payment proceeds only
+  # under the bound runbook's signed approval, not standing trust.
+  trusted: false
+  allowedRails: []
+
+vaultMapping:
+  # Live register bindings created by RB-FNB-ACCOUNT-ONBOARD-001 on
+  # 2026-10-24 (correlationId dba9589d-8d75-4af1-9d5b-0f844322d300).
+  vaultId: FNB-ZAR-VAULT-LANDHOUSE-629070
+  pairingId: PAIR-FNB-LANDHOUSE-62907062442
+  linkedAccountId: LINK-FNB-LANDHOUSE-62907062442
+  koreId: "24102605/05540001-3489-0a1b-03e8-000050000140"
+  registerState: ONBOARDED_ZERO_BALANCE
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED

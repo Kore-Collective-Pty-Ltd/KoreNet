@@ -205,7 +205,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Coinbase", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Coinbase");
     [HttpPost("lick/authenticate")]
     public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);

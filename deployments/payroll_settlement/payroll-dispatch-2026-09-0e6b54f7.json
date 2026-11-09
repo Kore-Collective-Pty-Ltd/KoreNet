@@ -1,0 +1,6538 @@
+{
+  "runbookId": "RB-PAYROLL-SETTLEMENT-DISPATCH-001",
+  "correlationId": "0e6b54f7-f9d1-4f8a-b279-ad8b3e033593",
+  "timestampUtc": "2026-09-30T07:34:51.006700+00:00",
+  "execute": true,
+  "payPeriod": "2026-09",
+  "currency": "ZAR",
+  "rosterSource": {
+    "source": "crm.korenet.cloud",
+    "status_filter": "ACTIVE",
+    "total_in_crm": 310,
+    "payable_count": 310,
+    "execution_count": 310
+  },
+  "rosterTotal": 310,
+  "payable": 310,
+  "toDispatch": 310,
+  "alreadyDispatched": [],
+  "totalAmount": 197200561.8,
+  "employees": [
+    {
+      "employeeId": "EMP-001",
+      "amount": 9530500.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank of South Africa Limited",
+      "accountTail": "5279"
+    },
+    {
+      "employeeId": "EMP-002",
+      "amount": 5350770.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "2292"
+    },
+    {
+      "employeeId": "EMP-003",
+      "amount": 215500.0,
+      "currency": "GBP",
+      "bank": "Wise (UK)",
+      "accountTail": "5951"
+    },
+    {
+      "employeeId": "EMP-004",
+      "amount": 154400.0,
+      "currency": "USD",
+      "bank": "JPMorgan Chase",
+      "accountTail": "7931"
+    },
+    {
+      "employeeId": "EMP-005",
+      "amount": 215501.0,
+      "currency": "GBP",
+      "bank": "Wise (UK)",
+      "accountTail": "5767"
+    },
+    {
+      "employeeId": "EMP-006",
+      "amount": 3573200.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "5991"
+    },
+    {
+      "employeeId": "EMP-007",
+      "amount": 3566734.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "6916"
+    },
+    {
+      "employeeId": "EMP-008",
+      "amount": 278787.0,
+      "currency": "USD",
+      "bank": "Wise US Inc",
+      "accountTail": "4268"
+    },
+    {
+      "employeeId": "EMP-009",
+      "amount": 1209300.0,
+      "currency": "ZAR",
+      "bank": "Zero Bank (SA)",
+      "accountTail": "8509"
+    },
+    {
+      "employeeId": "EMP-010",
+      "amount": 68955.0,
+      "currency": "USD",
+      "bank": "Wise (US)",
+      "accountTail": "2879"
+    },
+    {
+      "employeeId": "EMP-011",
+      "amount": 145676.0,
+      "currency": "USD",
+      "bank": "TD Bank Canada",
+      "accountTail": "6064"
+    },
+    {
+      "employeeId": "EMP-012",
+      "amount": 158787.0,
+      "currency": "USD",
+      "bank": "Community Federal",
+      "accountTail": "6447"
+    },
+    {
+      "employeeId": "EMP-013",
+      "amount": 76087.0,
+      "currency": "USD",
+      "bank": "Florence Bank",
+      "accountTail": "3413"
+    },
+    {
+      "employeeId": "EMP-014",
+      "amount": 75556.0,
+      "currency": "USD",
+      "bank": "ESL FCU",
+      "accountTail": "9858"
+    },
+    {
+      "employeeId": "EMP-015",
+      "amount": 75543.0,
+      "currency": "USD",
+      "bank": "Wise (US)",
+      "accountTail": "2943"
+    },
+    {
+      "employeeId": "EMP-104385",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "bank": "Discovery Bank",
+      "accountTail": "2120"
+    },
+    {
+      "employeeId": "EMP-106523",
+      "amount": 789050.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "1603"
+    },
+    {
+      "employeeId": "EMP-110028",
+      "amount": 756500.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "6286"
+    },
+    {
+      "employeeId": "EMP-110339",
+      "amount": 806000.0,
+      "currency": "ZAR",
+      "bank": "Investec",
+      "accountTail": "6544"
+    },
+    {
+      "employeeId": "EMP-110513",
+      "amount": 1650000.0,
+      "currency": "ZAR",
+      "bank": "Commercial Bank ZA",
+      "accountTail": "3917"
+    },
+    {
+      "employeeId": "EMP-117433",
+      "amount": 785599.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "9402"
+    },
+    {
+      "employeeId": "EMP-118522",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "6017"
+    },
+    {
+      "employeeId": "EMP-120067",
+      "amount": 48800.0,
+      "currency": "USD",
+      "bank": "JP MORGAN CHASE",
+      "accountTail": "2287"
+    },
+    {
+      "employeeId": "EMP-120321",
+      "amount": 1200000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "4303"
+    },
+    {
+      "employeeId": "EMP-120789",
+      "amount": 49599.99,
+      "currency": "USD",
+      "bank": "Wells Fargo",
+      "accountTail": "8999"
+    },
+    {
+      "employeeId": "EMP-128298",
+      "amount": 789000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7892"
+    },
+    {
+      "employeeId": "EMP-128622",
+      "amount": 823500.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "2760"
+    },
+    {
+      "employeeId": "EMP-130308",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "3020"
+    },
+    {
+      "employeeId": "EMP-130602",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "7112"
+    },
+    {
+      "employeeId": "EMP-135845",
+      "amount": 320120.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "8431"
+    },
+    {
+      "employeeId": "EMP-143105",
+      "amount": 252600.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "3702"
+    },
+    {
+      "employeeId": "EMP-145062",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "3272"
+    },
+    {
+      "employeeId": "EMP-159104",
+      "amount": 800765.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7886"
+    },
+    {
+      "employeeId": "EMP-159347",
+      "amount": 15556.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "1900"
+    },
+    {
+      "employeeId": "EMP-159585",
+      "amount": 812235.0,
+      "currency": "ZAR",
+      "bank": "ABSA",
+      "accountTail": "9421"
+    },
+    {
+      "employeeId": "EMP-160975",
+      "amount": 293151.0,
+      "currency": "EUR",
+      "bank": "Bank (REVO)",
+      "accountTail": "0696"
+    },
+    {
+      "employeeId": "EMP-161767",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "Bank (DISC)",
+      "accountTail": "4579"
+    },
+    {
+      "employeeId": "EMP-163536",
+      "amount": 50000.0,
+      "currency": "GBP",
+      "bank": "Bank (LOYD)",
+      "accountTail": "8668"
+    },
+    {
+      "employeeId": "EMP-163941",
+      "amount": 25120.0,
+      "currency": "EUR",
+      "bank": "Bank (REVO)",
+      "accountTail": "5980"
+    },
+    {
+      "employeeId": "EMP-165531",
+      "amount": 35000.0,
+      "currency": "USD",
+      "bank": "JP Morgan Chase Bank, N.A.",
+      "accountTail": "5582"
+    },
+    {
+      "employeeId": "EMP-167492",
+      "amount": 786000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "3371"
+    },
+    {
+      "employeeId": "EMP-167835",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "8441"
+    },
+    {
+      "employeeId": "EMP-170543",
+      "amount": 800590.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "6162"
+    },
+    {
+      "employeeId": "EMP-178437",
+      "amount": 177000.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "0019"
+    },
+    {
+      "employeeId": "EMP-179450",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "3876"
+    },
+    {
+      "employeeId": "EMP-180054",
+      "amount": 802155.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1087"
+    },
+    {
+      "employeeId": "EMP-181911",
+      "amount": 34275.72,
+      "currency": "CAD",
+      "bank": "Bank (ROYC)",
+      "accountTail": "0235"
+    },
+    {
+      "employeeId": "EMP-185581",
+      "amount": 765900.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "0902"
+    },
+    {
+      "employeeId": "EMP-190564",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "4830"
+    },
+    {
+      "employeeId": "EMP-191538",
+      "amount": 198899.0,
+      "currency": "GBP",
+      "bank": "Wise Payments Limited",
+      "accountTail": "7829"
+    },
+    {
+      "employeeId": "EMP-196515",
+      "amount": 49850.0,
+      "currency": "USD",
+      "bank": "Revolut Bank, S.A., Institucion de Banca Mulitple",
+      "accountTail": "5809"
+    },
+    {
+      "employeeId": "EMP-199932",
+      "amount": 832098.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "5943"
+    },
+    {
+      "employeeId": "EMP-201436",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1209"
+    },
+    {
+      "employeeId": "EMP-201495",
+      "amount": 830450.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "0420"
+    },
+    {
+      "employeeId": "EMP-204929",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "Commercial Bank ZA",
+      "accountTail": "4830"
+    },
+    {
+      "employeeId": "EMP-206049",
+      "amount": 833250.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1088"
+    },
+    {
+      "employeeId": "EMP-206771",
+      "amount": 799899.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "4480"
+    },
+    {
+      "employeeId": "EMP-209706",
+      "amount": 49999.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "0100"
+    },
+    {
+      "employeeId": "EMP-217511",
+      "amount": 821025.12,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7723"
+    },
+    {
+      "employeeId": "EMP-225297",
+      "amount": 799898.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "8868"
+    },
+    {
+      "employeeId": "EMP-231181",
+      "amount": 866454.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "8551"
+    },
+    {
+      "employeeId": "EMP-236355",
+      "amount": 795454.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "5448"
+    },
+    {
+      "employeeId": "EMP-237221",
+      "amount": 40075.0,
+      "currency": "GBP",
+      "bank": "Wise (UK)",
+      "accountTail": "9569"
+    },
+    {
+      "employeeId": "EMP-238490",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "2632"
+    },
+    {
+      "employeeId": "EMP-243160",
+      "amount": 48997.0,
+      "currency": "USD",
+      "bank": "Wells Fargo",
+      "accountTail": "2188"
+    },
+    {
+      "employeeId": "EMP-244653",
+      "amount": 15000.0,
+      "currency": "GBP",
+      "bank": "Bank (BUKB)",
+      "accountTail": "6257"
+    },
+    {
+      "employeeId": "EMP-255248",
+      "amount": 809000.0,
+      "currency": "ZAR",
+      "bank": "FIRST NATIONAL BANK",
+      "accountTail": "4442"
+    },
+    {
+      "employeeId": "EMP-258069",
+      "amount": 788650.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "1054"
+    },
+    {
+      "employeeId": "EMP-261152",
+      "amount": 420000.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "0799"
+    },
+    {
+      "employeeId": "EMP-264795",
+      "amount": 864300.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "3773"
+    },
+    {
+      "employeeId": "EMP-266203",
+      "amount": 802000.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "2275"
+    },
+    {
+      "employeeId": "EMP-267344",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "4091"
+    },
+    {
+      "employeeId": "EMP-268769",
+      "amount": 790409.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "0335"
+    },
+    {
+      "employeeId": "EMP-272299",
+      "amount": 15000.0,
+      "currency": "USD",
+      "bank": "Wise US Inc",
+      "accountTail": "6748"
+    },
+    {
+      "employeeId": "EMP-274248",
+      "amount": 501000.0,
+      "currency": "ZAR",
+      "bank": "Absa Bank",
+      "accountTail": "9569"
+    },
+    {
+      "employeeId": "EMP-276770",
+      "amount": 79300.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "9931"
+    },
+    {
+      "employeeId": "EMP-279075",
+      "amount": 76800.0,
+      "currency": "USD",
+      "bank": "Bank (BRRD)",
+      "accountTail": "1268"
+    },
+    {
+      "employeeId": "EMP-282783",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1332"
+    },
+    {
+      "employeeId": "EMP-284096",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "5062"
+    },
+    {
+      "employeeId": "EMP-288560",
+      "amount": 11500.0,
+      "currency": "USD",
+      "bank": "Wise US Inc",
+      "accountTail": "1007"
+    },
+    {
+      "employeeId": "EMP-290085",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "Bank (BARC)",
+      "accountTail": "0205"
+    },
+    {
+      "employeeId": "EMP-291442",
+      "amount": 721150.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1263"
+    },
+    {
+      "employeeId": "EMP-297096",
+      "amount": 49999.0,
+      "currency": "USD",
+      "bank": "Banque Nationale du Canada",
+      "accountTail": "7854"
+    },
+    {
+      "employeeId": "EMP-297745",
+      "amount": 797500.0,
+      "currency": "ZAR",
+      "bank": "BIDVEST BANK",
+      "accountTail": "5853"
+    },
+    {
+      "employeeId": "EMP-299451",
+      "amount": 803450.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "6819"
+    },
+    {
+      "employeeId": "EMP-308736",
+      "amount": 152350.0,
+      "currency": "USD",
+      "bank": "Wise (US)",
+      "accountTail": "3917"
+    },
+    {
+      "employeeId": "EMP-308924",
+      "amount": 72103.0,
+      "currency": "EUR",
+      "bank": "Wise (EU)",
+      "accountTail": "5691"
+    },
+    {
+      "employeeId": "EMP-310525",
+      "amount": 49998.0,
+      "currency": "USD",
+      "bank": "Bank (NFCU)",
+      "accountTail": "4164"
+    },
+    {
+      "employeeId": "EMP-310620",
+      "amount": 799800.0,
+      "currency": "ZAR",
+      "bank": "Discovery Bank",
+      "accountTail": "1408"
+    },
+    {
+      "employeeId": "EMP-311256",
+      "amount": 105220.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "3624"
+    },
+    {
+      "employeeId": "EMP-311660",
+      "amount": 766400.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1262"
+    },
+    {
+      "employeeId": "EMP-314663",
+      "amount": 825000.0,
+      "currency": "ZAR",
+      "bank": "Bank (FNBP)",
+      "accountTail": "3423"
+    },
+    {
+      "employeeId": "EMP-315487",
+      "amount": 802020.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "3392"
+    },
+    {
+      "employeeId": "EMP-321908",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "2448"
+    },
+    {
+      "employeeId": "EMP-322473",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "4130"
+    },
+    {
+      "employeeId": "EMP-325172",
+      "amount": 325600.5,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1531"
+    },
+    {
+      "employeeId": "EMP-328366",
+      "amount": 822350.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "7539"
+    },
+    {
+      "employeeId": "EMP-332930",
+      "amount": 52350.0,
+      "currency": "EUR",
+      "bank": "Bank (ABNA)",
+      "accountTail": "2649"
+    },
+    {
+      "employeeId": "EMP-333718",
+      "amount": 805670.0,
+      "currency": "ZAR",
+      "bank": "Discovery Bank",
+      "accountTail": "5620"
+    },
+    {
+      "employeeId": "EMP-333910",
+      "amount": 803400.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "0933"
+    },
+    {
+      "employeeId": "EMP-334202",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7735"
+    },
+    {
+      "employeeId": "EMP-335703",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "7544"
+    },
+    {
+      "employeeId": "EMP-339481",
+      "amount": 802000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "0784"
+    },
+    {
+      "employeeId": "EMP-340196",
+      "amount": 801000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "3017"
+    },
+    {
+      "employeeId": "EMP-342414",
+      "amount": 425000.0,
+      "currency": "ZAR",
+      "bank": "Capitec",
+      "accountTail": "2839"
+    },
+    {
+      "employeeId": "EMP-346154",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "Achieva",
+      "accountTail": "8880"
+    },
+    {
+      "employeeId": "EMP-355287",
+      "amount": 86500.0,
+      "currency": "USD",
+      "bank": "PNCC Bank",
+      "accountTail": "9498"
+    },
+    {
+      "employeeId": "EMP-361176",
+      "amount": 800099.99,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "8880"
+    },
+    {
+      "employeeId": "EMP-366705",
+      "amount": 49850.0,
+      "currency": "USD",
+      "bank": "Royal Bank of Canada",
+      "accountTail": "0384"
+    },
+    {
+      "employeeId": "EMP-367461",
+      "amount": 45000.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "7982"
+    },
+    {
+      "employeeId": "EMP-381933",
+      "amount": 55980.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "6973"
+    },
+    {
+      "employeeId": "EMP-382517",
+      "amount": 824400.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "5903"
+    },
+    {
+      "employeeId": "EMP-386428",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "4213"
+    },
+    {
+      "employeeId": "EMP-387406",
+      "amount": 839500.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "6779"
+    },
+    {
+      "employeeId": "EMP-387890",
+      "amount": 803350.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "0501"
+    },
+    {
+      "employeeId": "EMP-388448",
+      "amount": 799800.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "0601"
+    },
+    {
+      "employeeId": "EMP-388952",
+      "amount": 52700.0,
+      "currency": "USD",
+      "bank": "Bank (BRBT)",
+      "accountTail": "6426"
+    },
+    {
+      "employeeId": "EMP-396062",
+      "amount": 79871.0,
+      "currency": "USD",
+      "bank": "Capitec Bank",
+      "accountTail": "2990"
+    },
+    {
+      "employeeId": "EMP-396879",
+      "amount": 801899.0,
+      "currency": "ZAR",
+      "bank": "Investec",
+      "accountTail": "7567"
+    },
+    {
+      "employeeId": "EMP-398832",
+      "amount": 829900.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "6048"
+    },
+    {
+      "employeeId": "EMP-406077",
+      "amount": 68536.0,
+      "currency": "CAD",
+      "bank": "Bank (CIBC)",
+      "accountTail": "0597"
+    },
+    {
+      "employeeId": "EMP-408189",
+      "amount": 795000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "9359"
+    },
+    {
+      "employeeId": "EMP-412967",
+      "amount": 49989.0,
+      "currency": "USD",
+      "bank": "Bank (BOFM)",
+      "accountTail": "0198"
+    },
+    {
+      "employeeId": "EMP-420258",
+      "amount": 26455.0,
+      "currency": "USD",
+      "bank": "Bank (USBK)",
+      "accountTail": "8105"
+    },
+    {
+      "employeeId": "EMP-422417",
+      "amount": 801200.0,
+      "currency": "ZAR",
+      "bank": "iNVESTEC",
+      "accountTail": "4053"
+    },
+    {
+      "employeeId": "EMP-435922",
+      "amount": 798500.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "7016"
+    },
+    {
+      "employeeId": "EMP-436908",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1653"
+    },
+    {
+      "employeeId": "EMP-444615",
+      "amount": 1665590.0,
+      "currency": "ZAR",
+      "bank": "Commercial Bank ZA",
+      "accountTail": "1469"
+    },
+    {
+      "employeeId": "EMP-445421",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "bank": "ACCESS BANK",
+      "accountTail": "8775"
+    },
+    {
+      "employeeId": "EMP-445563",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "2244"
+    },
+    {
+      "employeeId": "EMP-447049",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "Investec",
+      "accountTail": "7546"
+    },
+    {
+      "employeeId": "EMP-451950",
+      "amount": 823240.0,
+      "currency": "ZAR",
+      "bank": "FNB",
+      "accountTail": "1979"
+    },
+    {
+      "employeeId": "EMP-455192",
+      "amount": 745300.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1145"
+    },
+    {
+      "employeeId": "EMP-457020",
+      "amount": 46556.0,
+      "currency": "USD",
+      "bank": "JPMorgan Chase",
+      "accountTail": "8873"
+    },
+    {
+      "employeeId": "EMP-457485",
+      "amount": 765300.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "7503"
+    },
+    {
+      "employeeId": "EMP-457552",
+      "amount": 803500.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7462"
+    },
+    {
+      "employeeId": "EMP-459452",
+      "amount": 148000.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "0823"
+    },
+    {
+      "employeeId": "EMP-466482",
+      "amount": 822100.0,
+      "currency": "ZAR",
+      "bank": "Investec",
+      "accountTail": "7567"
+    },
+    {
+      "employeeId": "EMP-480554",
+      "amount": 158000.0,
+      "currency": "USD",
+      "bank": "Hancok Whitney Bank",
+      "accountTail": "3438"
+    },
+    {
+      "employeeId": "EMP-483642",
+      "amount": 722670.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1553"
+    },
+    {
+      "employeeId": "EMP-484172",
+      "amount": 25120.0,
+      "currency": "EUR",
+      "bank": "Bank (ABNA)",
+      "accountTail": "3278"
+    },
+    {
+      "employeeId": "EMP-484554",
+      "amount": 802350.0,
+      "currency": "ZAR",
+      "bank": "Discovery Bank",
+      "accountTail": "9763"
+    },
+    {
+      "employeeId": "EMP-488431",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7196"
+    },
+    {
+      "employeeId": "EMP-489952",
+      "amount": 1200000.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "8533"
+    },
+    {
+      "employeeId": "EMP-494692",
+      "amount": 52300.0,
+      "currency": "USD",
+      "bank": "Bank (SBIC)",
+      "accountTail": "9428"
+    },
+    {
+      "employeeId": "EMP-496363",
+      "amount": 320000.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "6921"
+    },
+    {
+      "employeeId": "EMP-499416",
+      "amount": 320458.0,
+      "currency": "ZAR",
+      "bank": "ABSA",
+      "accountTail": "9753"
+    },
+    {
+      "employeeId": "EMP-500204",
+      "amount": 810090.0,
+      "currency": "ZAR",
+      "bank": "Zero Bank (SA)",
+      "accountTail": "2818"
+    },
+    {
+      "employeeId": "EMP-509203",
+      "amount": 275000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "9667"
+    },
+    {
+      "employeeId": "EMP-509702",
+      "amount": 151272.0,
+      "currency": "EUR",
+      "bank": "Bank (REVO)",
+      "accountTail": "5582"
+    },
+    {
+      "employeeId": "EMP-515044",
+      "amount": 812200.0,
+      "currency": "ZAR",
+      "bank": "Capitec",
+      "accountTail": "3941"
+    },
+    {
+      "employeeId": "EMP-516825",
+      "amount": 832400.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "6758"
+    },
+    {
+      "employeeId": "EMP-518112",
+      "amount": 724540.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "8043"
+    },
+    {
+      "employeeId": "EMP-518155",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "3898"
+    },
+    {
+      "employeeId": "EMP-518510",
+      "amount": 25447.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "8104"
+    },
+    {
+      "employeeId": "EMP-523141",
+      "amount": 822120.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "9192"
+    },
+    {
+      "employeeId": "EMP-523696",
+      "amount": 723570.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "7259"
+    },
+    {
+      "employeeId": "EMP-524811",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "bank": "Discovery Bank",
+      "accountTail": "1659"
+    },
+    {
+      "employeeId": "EMP-532273",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "9925"
+    },
+    {
+      "employeeId": "EMP-536072",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "Bank (FNBP)",
+      "accountTail": "9816"
+    },
+    {
+      "employeeId": "EMP-547289",
+      "amount": 801120.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1787"
+    },
+    {
+      "employeeId": "EMP-547711",
+      "amount": 755345.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1607"
+    },
+    {
+      "employeeId": "EMP-551423",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "5807"
+    },
+    {
+      "employeeId": "EMP-554665",
+      "amount": 49800.0,
+      "currency": "USD",
+      "bank": "Bank (DBSS)",
+      "accountTail": "8070"
+    },
+    {
+      "employeeId": "EMP-555654",
+      "amount": 801000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "6946"
+    },
+    {
+      "employeeId": "EMP-557505",
+      "amount": 300760.5,
+      "currency": "EUR",
+      "bank": "Bank (REVO)",
+      "accountTail": "5689"
+    },
+    {
+      "employeeId": "EMP-563527",
+      "amount": 49999.0,
+      "currency": "USD",
+      "bank": "JP Morgan Chase Bank",
+      "accountTail": "0605"
+    },
+    {
+      "employeeId": "EMP-565211",
+      "amount": 97500.0,
+      "currency": "USD",
+      "bank": "Regions Bank",
+      "accountTail": "3650"
+    },
+    {
+      "employeeId": "EMP-569101",
+      "amount": 834434.0,
+      "currency": "ZAR",
+      "bank": "Bank (FNBO)",
+      "accountTail": "6331"
+    },
+    {
+      "employeeId": "EMP-572547",
+      "amount": 802240.0,
+      "currency": "ZAR",
+      "bank": "BIDVEST BANK",
+      "accountTail": "7359"
+    },
+    {
+      "employeeId": "EMP-577877",
+      "amount": 784251.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank Limited",
+      "accountTail": "5322"
+    },
+    {
+      "employeeId": "EMP-580720",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "Bank (DISC)",
+      "accountTail": "4579"
+    },
+    {
+      "employeeId": "EMP-583352",
+      "amount": 802100.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "0538"
+    },
+    {
+      "employeeId": "EMP-589181",
+      "amount": 98775.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "7672"
+    },
+    {
+      "employeeId": "EMP-589457",
+      "amount": 68535.35,
+      "currency": "CAD",
+      "bank": "Bank (BOFM)",
+      "accountTail": "8244"
+    },
+    {
+      "employeeId": "EMP-600634",
+      "amount": 45116.0,
+      "currency": "CAD",
+      "bank": "Bank (BNDC)",
+      "accountTail": "9809"
+    },
+    {
+      "employeeId": "EMP-600813",
+      "amount": 784250.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "6428"
+    },
+    {
+      "employeeId": "EMP-605099",
+      "amount": 49999.0,
+      "currency": "USD",
+      "bank": "Regions Bank",
+      "accountTail": "5270"
+    },
+    {
+      "employeeId": "EMP-608725",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "7084"
+    },
+    {
+      "employeeId": "EMP-612512",
+      "amount": 825825.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "692J"
+    },
+    {
+      "employeeId": "EMP-618936",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "3135"
+    },
+    {
+      "employeeId": "EMP-622274",
+      "amount": 789000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "3128"
+    },
+    {
+      "employeeId": "EMP-623764",
+      "amount": 1077000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1004"
+    },
+    {
+      "employeeId": "EMP-623879",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "9356"
+    },
+    {
+      "employeeId": "EMP-630002",
+      "amount": 799899.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "4879"
+    },
+    {
+      "employeeId": "EMP-631061",
+      "amount": 49850.0,
+      "currency": "USD",
+      "bank": "Community Federal Savings Bank",
+      "accountTail": "0083"
+    },
+    {
+      "employeeId": "EMP-638081",
+      "amount": 837533.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "5516"
+    },
+    {
+      "employeeId": "EMP-640177",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1760"
+    },
+    {
+      "employeeId": "EMP-642619",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "1586"
+    },
+    {
+      "employeeId": "EMP-642968",
+      "amount": 800560.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "7106"
+    },
+    {
+      "employeeId": "EMP-644622",
+      "amount": 49950.0,
+      "currency": "USD",
+      "bank": "Regions Bank",
+      "accountTail": "3650"
+    },
+    {
+      "employeeId": "EMP-645880",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "7840"
+    },
+    {
+      "employeeId": "EMP-648425",
+      "amount": 49850.0,
+      "currency": "USD",
+      "bank": "Fifth Third Bank, N.A",
+      "accountTail": "4688"
+    },
+    {
+      "employeeId": "EMP-649117",
+      "amount": 821438.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "4830"
+    },
+    {
+      "employeeId": "EMP-651474",
+      "amount": 818675.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "7150"
+    },
+    {
+      "employeeId": "EMP-651744",
+      "amount": 835720.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "2046"
+    },
+    {
+      "employeeId": "EMP-653293",
+      "amount": 53450.0,
+      "currency": "USD",
+      "bank": "Wise (US)",
+      "accountTail": "3429"
+    },
+    {
+      "employeeId": "EMP-656468",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "bank": "Bank (DISC)",
+      "accountTail": "9983"
+    },
+    {
+      "employeeId": "EMP-659993",
+      "amount": 823400.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "4905"
+    },
+    {
+      "employeeId": "EMP-660774",
+      "amount": 49899.0,
+      "currency": "USD",
+      "bank": "Wells Fargo",
+      "accountTail": "1405"
+    },
+    {
+      "employeeId": "EMP-660782",
+      "amount": 829899.99,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "7304"
+    },
+    {
+      "employeeId": "EMP-660964",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "4786"
+    },
+    {
+      "employeeId": "EMP-663215",
+      "amount": 875650.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "4495"
+    },
+    {
+      "employeeId": "EMP-667955",
+      "amount": 800670.0,
+      "currency": "ZAR",
+      "bank": "NEDBANK",
+      "accountTail": "5284"
+    },
+    {
+      "employeeId": "EMP-668960",
+      "amount": 57000.0,
+      "currency": "USD",
+      "bank": "Bank (ROYC)",
+      "accountTail": "8764"
+    },
+    {
+      "employeeId": "EMP-669320",
+      "amount": 75500.0,
+      "currency": "USD",
+      "bank": "JPMorgan Chase",
+      "accountTail": "0565"
+    },
+    {
+      "employeeId": "EMP-669744",
+      "amount": 49998.0,
+      "currency": "GBP",
+      "bank": "Wise",
+      "accountTail": "7272"
+    },
+    {
+      "employeeId": "EMP-670742",
+      "amount": 52350.0,
+      "currency": "USD",
+      "bank": "Bank (ECOC)",
+      "accountTail": "0140"
+    },
+    {
+      "employeeId": "EMP-670858",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "6636"
+    },
+    {
+      "employeeId": "EMP-671624",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1503"
+    },
+    {
+      "employeeId": "EMP-673441",
+      "amount": 349860.0,
+      "currency": "EUR",
+      "bank": "Bank (RABO)",
+      "accountTail": "1649"
+    },
+    {
+      "employeeId": "EMP-674114",
+      "amount": 167916.0,
+      "currency": "GBP",
+      "bank": "Bank (REVO)",
+      "accountTail": "7671"
+    },
+    {
+      "employeeId": "EMP-674149",
+      "amount": 806700.0,
+      "currency": "ZAR",
+      "bank": "FIRST NATIONAL BANK",
+      "accountTail": "6259"
+    },
+    {
+      "employeeId": "EMP-682523",
+      "amount": 51600.0,
+      "currency": "USD",
+      "bank": "Bank (NBOM)",
+      "accountTail": "4017"
+    },
+    {
+      "employeeId": "EMP-685119",
+      "amount": 801100.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "5146"
+    },
+    {
+      "employeeId": "EMP-690582",
+      "amount": 797000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "8819"
+    },
+    {
+      "employeeId": "EMP-696386",
+      "amount": 799790.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "9541"
+    },
+    {
+      "employeeId": "EMP-696850",
+      "amount": 801330.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "8511"
+    },
+    {
+      "employeeId": "EMP-704462",
+      "amount": 49950.0,
+      "currency": "GBP",
+      "bank": "Wise (UK)",
+      "accountTail": "7517"
+    },
+    {
+      "employeeId": "EMP-715100",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "Bank (FNBP)",
+      "accountTail": "5109"
+    },
+    {
+      "employeeId": "EMP-715488",
+      "amount": 148000.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "5741"
+    },
+    {
+      "employeeId": "EMP-717931",
+      "amount": 444300.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "1492"
+    },
+    {
+      "employeeId": "EMP-720997",
+      "amount": 49998.0,
+      "currency": "USD",
+      "bank": "Bank (ABCJ)",
+      "accountTail": "0840"
+    },
+    {
+      "employeeId": "EMP-725504",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "2771"
+    },
+    {
+      "employeeId": "EMP-725665",
+      "amount": 49800.0,
+      "currency": "USD",
+      "bank": "JPMorgan Chase",
+      "accountTail": "4138"
+    },
+    {
+      "employeeId": "EMP-726869",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "3382"
+    },
+    {
+      "employeeId": "EMP-732172",
+      "amount": 291270.0,
+      "currency": "EUR",
+      "bank": "Bank (RABO)",
+      "accountTail": "2963"
+    },
+    {
+      "employeeId": "EMP-735074",
+      "amount": 803276.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "2528"
+    },
+    {
+      "employeeId": "EMP-748726",
+      "amount": 46989.0,
+      "currency": "USD",
+      "bank": "Bank (CBAF)",
+      "accountTail": "0023"
+    },
+    {
+      "employeeId": "EMP-752453",
+      "amount": 852100.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "2206"
+    },
+    {
+      "employeeId": "EMP-753139",
+      "amount": 65500.0,
+      "currency": "USD",
+      "bank": "Bank (NFCU)",
+      "accountTail": "4542"
+    },
+    {
+      "employeeId": "EMP-759150",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1336"
+    },
+    {
+      "employeeId": "EMP-761748",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "0748"
+    },
+    {
+      "employeeId": "EMP-761967",
+      "amount": 744098.0,
+      "currency": "ZAR",
+      "bank": "Investec",
+      "accountTail": "2869"
+    },
+    {
+      "employeeId": "EMP-762056",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "8733"
+    },
+    {
+      "employeeId": "EMP-772411",
+      "amount": 664930.0,
+      "currency": "EUR",
+      "bank": "Bank (RABO)",
+      "accountTail": "3867"
+    },
+    {
+      "employeeId": "EMP-775859",
+      "amount": 798000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1605"
+    },
+    {
+      "employeeId": "EMP-776165",
+      "amount": 314006.4,
+      "currency": "EUR",
+      "bank": "Bank (RABO)",
+      "accountTail": "1660"
+    },
+    {
+      "employeeId": "EMP-778718",
+      "amount": 51250.0,
+      "currency": "USD",
+      "bank": "Bank (ALFH)",
+      "accountTail": "7602"
+    },
+    {
+      "employeeId": "EMP-780478",
+      "amount": 765000.0,
+      "currency": "ZAR",
+      "bank": "Nedbank",
+      "accountTail": "2433"
+    },
+    {
+      "employeeId": "EMP-783484",
+      "amount": 65500.0,
+      "currency": "USD",
+      "bank": "Bank (NFCU)",
+      "accountTail": "8792"
+    },
+    {
+      "employeeId": "EMP-784656",
+      "amount": 159225.5,
+      "currency": "EUR",
+      "bank": "Bank (INGB)",
+      "accountTail": "7979"
+    },
+    {
+      "employeeId": "EMP-790746",
+      "amount": 86501.0,
+      "currency": "USD",
+      "bank": "Bank (BRBT)",
+      "accountTail": "5647"
+    },
+    {
+      "employeeId": "EMP-790816",
+      "amount": 416890.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "8726"
+    },
+    {
+      "employeeId": "EMP-797228",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "2368"
+    },
+    {
+      "employeeId": "EMP-805272",
+      "amount": 41350.0,
+      "currency": "GBP",
+      "bank": "Wise (UK)",
+      "accountTail": "1082"
+    },
+    {
+      "employeeId": "EMP-809316",
+      "amount": 732335.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "2958"
+    },
+    {
+      "employeeId": "EMP-810285",
+      "amount": 49670.0,
+      "currency": "USD",
+      "bank": "JPMorgan Chase",
+      "accountTail": "5982"
+    },
+    {
+      "employeeId": "EMP-810945",
+      "amount": 40540.0,
+      "currency": "GBP",
+      "bank": "Wise (UK)",
+      "accountTail": "0385"
+    },
+    {
+      "employeeId": "EMP-811549",
+      "amount": 776900.0,
+      "currency": "ZAR",
+      "bank": "INVESTEC BANK LTD",
+      "accountTail": "2214"
+    },
+    {
+      "employeeId": "EMP-816729",
+      "amount": 796890.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7763"
+    },
+    {
+      "employeeId": "EMP-817167",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "bank": "Commercial Bank ZA",
+      "accountTail": "6168"
+    },
+    {
+      "employeeId": "EMP-826071",
+      "amount": 801240.0,
+      "currency": "ZAR",
+      "bank": "Capitec",
+      "accountTail": "3317"
+    },
+    {
+      "employeeId": "EMP-829087",
+      "amount": 49987.0,
+      "currency": "USD",
+      "bank": "Bank (BKCH)",
+      "accountTail": "0776"
+    },
+    {
+      "employeeId": "EMP-839218",
+      "amount": 798056.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "5556"
+    },
+    {
+      "employeeId": "EMP-842947",
+      "amount": 771900.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "7986"
+    },
+    {
+      "employeeId": "EMP-844692",
+      "amount": 734344.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "4820"
+    },
+    {
+      "employeeId": "EMP-846649",
+      "amount": 62656.0,
+      "currency": "EUR",
+      "bank": "Bank (GRKB)",
+      "accountTail": "9101"
+    },
+    {
+      "employeeId": "EMP-852730",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "4522"
+    },
+    {
+      "employeeId": "EMP-854309",
+      "amount": 819880.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "9866"
+    },
+    {
+      "employeeId": "EMP-854424",
+      "amount": 798000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1525"
+    },
+    {
+      "employeeId": "EMP-855182",
+      "amount": 1560900.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "1114"
+    },
+    {
+      "employeeId": "EMP-856569",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "1669"
+    },
+    {
+      "employeeId": "EMP-863032",
+      "amount": 49800.0,
+      "currency": "USD",
+      "bank": "Bank (KAAS)",
+      "accountTail": "4065"
+    },
+    {
+      "employeeId": "EMP-866958",
+      "amount": 856400.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "9750"
+    },
+    {
+      "employeeId": "EMP-867624",
+      "amount": 799787.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "9816"
+    },
+    {
+      "employeeId": "EMP-868882",
+      "amount": 1240900.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "9898"
+    },
+    {
+      "employeeId": "EMP-882899",
+      "amount": 756659.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "1367"
+    },
+    {
+      "employeeId": "EMP-882972",
+      "amount": 47520.0,
+      "currency": "EUR",
+      "bank": "Bank (NAIA)",
+      "accountTail": "0997"
+    },
+    {
+      "employeeId": "EMP-883679",
+      "amount": 149999.0,
+      "currency": "EUR",
+      "bank": "Wise",
+      "accountTail": "5025"
+    },
+    {
+      "employeeId": "EMP-885239",
+      "amount": 1550000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "8528"
+    },
+    {
+      "employeeId": "EMP-885943",
+      "amount": 812500.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "5498"
+    },
+    {
+      "employeeId": "EMP-889662",
+      "amount": 1560080.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "2507"
+    },
+    {
+      "employeeId": "EMP-892579",
+      "amount": 49869.0,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "2692"
+    },
+    {
+      "employeeId": "EMP-893038",
+      "amount": 481198.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "0133"
+    },
+    {
+      "employeeId": "EMP-893130",
+      "amount": 843560.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7845"
+    },
+    {
+      "employeeId": "EMP-896610",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "3180"
+    },
+    {
+      "employeeId": "EMP-898345",
+      "amount": 806400.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "1960"
+    },
+    {
+      "employeeId": "EMP-902618",
+      "amount": 51210.0,
+      "currency": "USD",
+      "bank": "Bank (FMBZ)",
+      "accountTail": "7018"
+    },
+    {
+      "employeeId": "EMP-908049",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "bank": "Bank (FRIN)",
+      "accountTail": "4897"
+    },
+    {
+      "employeeId": "EMP-910412",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "3595"
+    },
+    {
+      "employeeId": "EMP-919906",
+      "amount": 815560.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "3146"
+    },
+    {
+      "employeeId": "EMP-921042",
+      "amount": 799000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "1039"
+    },
+    {
+      "employeeId": "EMP-922930",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "0896"
+    },
+    {
+      "employeeId": "EMP-923811",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "FNB Bank",
+      "accountTail": "3515"
+    },
+    {
+      "employeeId": "EMP-925835",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "6875"
+    },
+    {
+      "employeeId": "EMP-929401",
+      "amount": 30000.0,
+      "currency": "USD",
+      "bank": "Wise",
+      "accountTail": "4465"
+    },
+    {
+      "employeeId": "EMP-930764",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "bank": "Captec Bank",
+      "accountTail": "7840"
+    },
+    {
+      "employeeId": "EMP-937760",
+      "amount": 876090.0,
+      "currency": "ZAR",
+      "bank": "Bank (ABNG)",
+      "accountTail": "2041"
+    },
+    {
+      "employeeId": "EMP-940133",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "bank": "Absa Bank",
+      "accountTail": "8945"
+    },
+    {
+      "employeeId": "EMP-945150",
+      "amount": 853430.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "6403"
+    },
+    {
+      "employeeId": "EMP-951788",
+      "amount": 800090.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "3861"
+    },
+    {
+      "employeeId": "EMP-951812",
+      "amount": 375322.5,
+      "currency": "EUR",
+      "bank": "Bank (REVO)",
+      "accountTail": "4118"
+    },
+    {
+      "employeeId": "EMP-954948",
+      "amount": 798800.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "5676"
+    },
+    {
+      "employeeId": "EMP-958810",
+      "amount": 49998.0,
+      "currency": "GBP",
+      "bank": "Bank (REVO)",
+      "accountTail": "1790"
+    },
+    {
+      "employeeId": "EMP-964152",
+      "amount": 194626.44,
+      "currency": "USD",
+      "bank": "Bank of America",
+      "accountTail": "9851"
+    },
+    {
+      "employeeId": "EMP-967716",
+      "amount": 798700.0,
+      "currency": "ZAR",
+      "bank": "African Bank",
+      "accountTail": "8813"
+    },
+    {
+      "employeeId": "EMP-972025",
+      "amount": 802230.0,
+      "currency": "ZAR",
+      "bank": "ABSA Bank",
+      "accountTail": "5270"
+    },
+    {
+      "employeeId": "EMP-972306",
+      "amount": 799989.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "3690"
+    },
+    {
+      "employeeId": "EMP-982501",
+      "amount": 723554.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "6286"
+    },
+    {
+      "employeeId": "EMP-987497",
+      "amount": 821174.36,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "7196"
+    },
+    {
+      "employeeId": "EMP-988624",
+      "amount": 50998.0,
+      "currency": "USD",
+      "bank": "Lead Bank",
+      "accountTail": "2638"
+    },
+    {
+      "employeeId": "EMP-993518",
+      "amount": 600000.0,
+      "currency": "ZAR",
+      "bank": "First National Bank",
+      "accountTail": "0515"
+    },
+    {
+      "employeeId": "EMP-996444",
+      "amount": 21200.0,
+      "currency": "GBP",
+      "bank": "Barclays UK",
+      "accountTail": "1278"
+    },
+    {
+      "employeeId": "EMP-996445",
+      "amount": 789000.0,
+      "currency": "ZAR",
+      "bank": "Discovery Bank",
+      "accountTail": "0823"
+    },
+    {
+      "employeeId": "EMP-996446",
+      "amount": 312585.0,
+      "currency": "EUR",
+      "bank": "ING Bank",
+      "accountTail": "8106"
+    },
+    {
+      "employeeId": "EMP-996447",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "bank": "Capitec Bank",
+      "accountTail": "0283"
+    },
+    {
+      "employeeId": "EMP-996448",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "bank": "Standard Bank",
+      "accountTail": "3725"
+    },
+    {
+      "employeeId": "EMP-996449",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "bank": "RMB Private Bank",
+      "accountTail": "0546"
+    },
+    {
+      "employeeId": "EMP-996450",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "bank": "RMB Private Bank",
+      "accountTail": "4269"
+    }
+  ],
+  "status": "DISPATCHED_PENDING_SIGNOFF",
+  "dispatched": 310,
+  "failed": 0,
+  "results": [
+    {
+      "employeeId": "EMP-003",
+      "amount": 215500.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-003",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-002",
+      "amount": 5350770.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-002",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-004",
+      "amount": 154400.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-004",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-001",
+      "amount": 9530500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-001",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-008",
+      "amount": 278787.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-008",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-006",
+      "amount": 3573200.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-006",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-007",
+      "amount": 3566734.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-007",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-005",
+      "amount": 215501.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-005",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-012",
+      "amount": 158787.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-012",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-011",
+      "amount": 145676.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-011",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-009",
+      "amount": 1209300.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-009",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-010",
+      "amount": 68955.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-010",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-014",
+      "amount": 75556.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-014",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-013",
+      "amount": 76087.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-013",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-015",
+      "amount": 75543.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-015",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-104385",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-104385",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-106523",
+      "amount": 789050.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-106523",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-110028",
+      "amount": 756500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-110028",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-110513",
+      "amount": 1650000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-110513",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-110339",
+      "amount": 806000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-110339",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-117433",
+      "amount": 785599.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-117433",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-118522",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-118522",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-120321",
+      "amount": 1200000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-120321",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-120067",
+      "amount": 48800.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-120067",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-120789",
+      "amount": 49599.99,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-120789",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-128298",
+      "amount": 789000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-128298",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-128622",
+      "amount": 823500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-128622",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-130308",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-130308",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-145062",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-145062",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-130602",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-130602",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-135845",
+      "amount": 320120.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-135845",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-143105",
+      "amount": 252600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-143105",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-159585",
+      "amount": 812235.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-159585",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-160975",
+      "amount": 293151.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-160975",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-159104",
+      "amount": 800765.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-159104",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-159347",
+      "amount": 15556.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-159347",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-163536",
+      "amount": 50000.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-163536",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-163941",
+      "amount": 25120.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-163941",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-161767",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-161767",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-165531",
+      "amount": 35000.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-165531",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-170543",
+      "amount": 800590.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-170543",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-178437",
+      "amount": 177000.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-178437",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-167492",
+      "amount": 786000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-167492",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-167835",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-167835",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-179450",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-179450",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-181911",
+      "amount": 34275.72,
+      "currency": "CAD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-181911",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-185581",
+      "amount": 765900.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-185581",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-180054",
+      "amount": 802155.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-180054",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-190564",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-190564",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-199932",
+      "amount": 832098.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-199932",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-196515",
+      "amount": 49850.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-196515",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-191538",
+      "amount": 198899.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-191538",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-201436",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-201436",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-201495",
+      "amount": 830450.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-201495",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-204929",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-204929",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-206049",
+      "amount": 833250.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-206049",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-206771",
+      "amount": 799899.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-206771",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-209706",
+      "amount": 49999.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-209706",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-225297",
+      "amount": 799898.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-225297",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-217511",
+      "amount": 821025.12,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-217511",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-236355",
+      "amount": 795454.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-236355",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-237221",
+      "amount": 40075.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-237221",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-238490",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-238490",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-231181",
+      "amount": 866454.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-231181",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-243160",
+      "amount": 48997.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-243160",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-258069",
+      "amount": 788650.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-258069",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-244653",
+      "amount": 15000.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-244653",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-255248",
+      "amount": 809000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-255248",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-261152",
+      "amount": 420000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-261152",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-264795",
+      "amount": 864300.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-264795",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-266203",
+      "amount": 802000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-266203",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-267344",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-267344",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-274248",
+      "amount": 501000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-274248",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-268769",
+      "amount": 790409.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-268769",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-272299",
+      "amount": 15000.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-272299",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-276770",
+      "amount": 79300.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-276770",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-282783",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-282783",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-288560",
+      "amount": 11500.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-288560",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-279075",
+      "amount": 76800.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-279075",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-284096",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-284096",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-291442",
+      "amount": 721150.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-291442",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-290085",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-290085",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-297096",
+      "amount": 49999.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-297096",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-297745",
+      "amount": 797500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-297745",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-308736",
+      "amount": 152350.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-308736",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-308924",
+      "amount": 72103.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-308924",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-299451",
+      "amount": 803450.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-299451",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-310525",
+      "amount": 49998.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-310525",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-310620",
+      "amount": 799800.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-310620",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-311660",
+      "amount": 766400.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-311660",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-314663",
+      "amount": 825000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-314663",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-311256",
+      "amount": 105220.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-311256",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-315487",
+      "amount": 802020.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-315487",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-325172",
+      "amount": 325600.5,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-325172",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-321908",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-321908",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-322473",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-322473",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-328366",
+      "amount": 822350.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-328366",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-332930",
+      "amount": 52350.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-332930",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-333718",
+      "amount": 805670.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-333718",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-333910",
+      "amount": 803400.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-333910",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-334202",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-334202",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-339481",
+      "amount": 802000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-339481",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-340196",
+      "amount": 801000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-340196",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-335703",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-335703",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-342414",
+      "amount": 425000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-342414",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-361176",
+      "amount": 800099.99,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-361176",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-355287",
+      "amount": 86500.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-355287",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-346154",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-346154",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-367461",
+      "amount": 45000.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-367461",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-366705",
+      "amount": 49850.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-366705",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-381933",
+      "amount": 55980.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-381933",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-382517",
+      "amount": 824400.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-382517",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-387406",
+      "amount": 839500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-387406",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-388448",
+      "amount": 799800.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-388448",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-386428",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-386428",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-387890",
+      "amount": 803350.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-387890",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-388952",
+      "amount": 52700.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-388952",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-396879",
+      "amount": 801899.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-396879",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-396062",
+      "amount": 79871.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-396062",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-398832",
+      "amount": 829900.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-398832",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-406077",
+      "amount": 68536.0,
+      "currency": "CAD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-406077",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-408189",
+      "amount": 795000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-408189",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-412967",
+      "amount": 49989.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-412967",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-420258",
+      "amount": 26455.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-420258",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-422417",
+      "amount": 801200.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-422417",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-444615",
+      "amount": 1665590.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-444615",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-435922",
+      "amount": 798500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-435922",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-436908",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-436908",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-445421",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-445421",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-445563",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-445563",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-447049",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-447049",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-451950",
+      "amount": 823240.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-451950",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-455192",
+      "amount": 745300.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-455192",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-457485",
+      "amount": 765300.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-457485",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-457020",
+      "amount": 46556.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-457020",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-457552",
+      "amount": 803500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-457552",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-459452",
+      "amount": 148000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-459452",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-480554",
+      "amount": 158000.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-480554",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-466482",
+      "amount": 822100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-466482",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-483642",
+      "amount": 722670.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-483642",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-484172",
+      "amount": 25120.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-484172",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-488431",
+      "amount": 825820.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-488431",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-484554",
+      "amount": 802350.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-484554",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-489952",
+      "amount": 1200000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-489952",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-494692",
+      "amount": 52300.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-494692",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-499416",
+      "amount": 320458.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-499416",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-500204",
+      "amount": 810090.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-500204",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-496363",
+      "amount": 320000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-496363",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-509203",
+      "amount": 275000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-509203",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-516825",
+      "amount": 832400.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-516825",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-509702",
+      "amount": 151272.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-509702",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-515044",
+      "amount": 812200.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-515044",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-518112",
+      "amount": 724540.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-518112",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-518155",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-518155",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-523141",
+      "amount": 822120.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-523141",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-518510",
+      "amount": 25447.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-518510",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-536072",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-536072",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-524811",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-524811",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-523696",
+      "amount": 723570.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-523696",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-532273",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-532273",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-547289",
+      "amount": 801120.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-547289",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-547711",
+      "amount": 755345.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-547711",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-554665",
+      "amount": 49800.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-554665",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-551423",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-551423",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-563527",
+      "amount": 49999.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-563527",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-565211",
+      "amount": 97500.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-565211",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-555654",
+      "amount": 801000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-555654",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-557505",
+      "amount": 300760.5,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-557505",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-572547",
+      "amount": 802240.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-572547",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-577877",
+      "amount": 784251.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-577877",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-580720",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-580720",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-569101",
+      "amount": 834434.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-569101",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-600634",
+      "amount": 45116.0,
+      "currency": "CAD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-600634",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-583352",
+      "amount": 802100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-583352",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-589181",
+      "amount": 98775.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-589181",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-589457",
+      "amount": 68535.35,
+      "currency": "CAD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-589457",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-600813",
+      "amount": 784250.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-600813",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-605099",
+      "amount": 49999.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-605099",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-608725",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-608725",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-612512",
+      "amount": 825825.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-612512",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-618936",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-618936",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-622274",
+      "amount": 789000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-622274",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-623764",
+      "amount": 1077000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-623764",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-623879",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-623879",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-630002",
+      "amount": 799899.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-630002",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-640177",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-640177",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-631061",
+      "amount": 49850.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-631061",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-638081",
+      "amount": 837533.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-638081",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-642619",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-642619",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-642968",
+      "amount": 800560.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-642968",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-644622",
+      "amount": 49950.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-644622",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-645880",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-645880",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-649117",
+      "amount": 821438.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-649117",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-648425",
+      "amount": 49850.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-648425",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-651744",
+      "amount": 835720.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-651744",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-651474",
+      "amount": 818675.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-651474",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-653293",
+      "amount": 53450.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-653293",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-659993",
+      "amount": 823400.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-659993",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-656468",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-656468",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-660774",
+      "amount": 49899.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-660774",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-660782",
+      "amount": 829899.99,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-660782",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-663215",
+      "amount": 875650.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-663215",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-660964",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-660964",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-667955",
+      "amount": 800670.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-667955",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-668960",
+      "amount": 57000.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-668960",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-670742",
+      "amount": 52350.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-670742",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-669320",
+      "amount": 75500.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-669320",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-669744",
+      "amount": 49998.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-669744",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-670858",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-670858",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-674114",
+      "amount": 167916.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-674114",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-673441",
+      "amount": 349860.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-673441",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-671624",
+      "amount": 822200.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-671624",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-674149",
+      "amount": 806700.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-674149",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-682523",
+      "amount": 51600.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-682523",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-685119",
+      "amount": 801100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-685119",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-690582",
+      "amount": 797000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-690582",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-696386",
+      "amount": 799790.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-696386",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-696850",
+      "amount": 801330.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-696850",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-704462",
+      "amount": 49950.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-704462",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-715100",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-715100",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-715488",
+      "amount": 148000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-715488",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-717931",
+      "amount": 444300.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-717931",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-725504",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-725504",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-720997",
+      "amount": 49998.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-720997",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-725665",
+      "amount": 49800.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-725665",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-726869",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-726869",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-735074",
+      "amount": 803276.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-735074",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-732172",
+      "amount": 291270.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-732172",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-752453",
+      "amount": 852100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-752453",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-748726",
+      "amount": 46989.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-748726",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-759150",
+      "amount": 825725.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-759150",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-753139",
+      "amount": 65500.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-753139",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-761748",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-761748",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-762056",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-762056",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-761967",
+      "amount": 744098.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-761967",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-772411",
+      "amount": 664930.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-772411",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-775859",
+      "amount": 798000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-775859",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-776165",
+      "amount": 314006.4,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-776165",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-778718",
+      "amount": 51250.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-778718",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-780478",
+      "amount": 765000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-780478",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-784656",
+      "amount": 159225.5,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-784656",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-783484",
+      "amount": 65500.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-783484",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-790746",
+      "amount": 86501.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-790746",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-790816",
+      "amount": 416890.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-790816",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-797228",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-797228",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-805272",
+      "amount": 41350.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-805272",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-810285",
+      "amount": 49670.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-810285",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-809316",
+      "amount": 732335.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-809316",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-810945",
+      "amount": 40540.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-810945",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-811549",
+      "amount": 776900.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-811549",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-817167",
+      "amount": 818437.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-817167",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-816729",
+      "amount": 796890.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-816729",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-826071",
+      "amount": 801240.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-826071",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-829087",
+      "amount": 49987.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-829087",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-839218",
+      "amount": 798056.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-839218",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-842947",
+      "amount": 771900.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-842947",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-852730",
+      "amount": 810999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-852730",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-854309",
+      "amount": 819880.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-854309",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-844692",
+      "amount": 734344.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-844692",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-846649",
+      "amount": 62656.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-846649",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-854424",
+      "amount": 798000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-854424",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-856569",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-856569",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-855182",
+      "amount": 1560900.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-855182",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-863032",
+      "amount": 49800.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-863032",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-866958",
+      "amount": 856400.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-866958",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-868882",
+      "amount": 1240900.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-868882",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-867624",
+      "amount": 799787.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-867624",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-882899",
+      "amount": 756659.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-882899",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-882972",
+      "amount": 47520.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-882972",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-883679",
+      "amount": 149999.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-883679",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-885239",
+      "amount": 1550000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-885239",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-885943",
+      "amount": 812500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-885943",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-889662",
+      "amount": 1560080.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-889662",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-892579",
+      "amount": 49869.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-892579",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-893130",
+      "amount": 843560.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-893130",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-893038",
+      "amount": 481198.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-893038",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-896610",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-896610",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-898345",
+      "amount": 806400.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-898345",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-902618",
+      "amount": 51210.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-902618",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-908049",
+      "amount": 798600.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-908049",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-910412",
+      "amount": 801999.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-910412",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-919906",
+      "amount": 815560.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-919906",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-922930",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-922930",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-921042",
+      "amount": 799000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-921042",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-923811",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-923811",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-929401",
+      "amount": 30000.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-929401",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-925835",
+      "amount": 821395.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-925835",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-930764",
+      "amount": 800100.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-930764",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-937760",
+      "amount": 876090.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-937760",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-951788",
+      "amount": 800090.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-951788",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-945150",
+      "amount": 853430.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-945150",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-940133",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-940133",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-951812",
+      "amount": 375322.5,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-951812",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-954948",
+      "amount": 798800.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-954948",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-964152",
+      "amount": 194626.44,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-964152",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-958810",
+      "amount": 49998.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-958810",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-967716",
+      "amount": 798700.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-967716",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-972306",
+      "amount": 799989.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-972306",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-972025",
+      "amount": 802230.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-972025",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-982501",
+      "amount": 723554.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-982501",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-987497",
+      "amount": 821174.36,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-987497",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-993518",
+      "amount": 600000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-993518",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-988624",
+      "amount": 50998.0,
+      "currency": "USD",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-988624",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-996444",
+      "amount": 21200.0,
+      "currency": "GBP",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-996444",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-996445",
+      "amount": 789000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-996445",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-996446",
+      "amount": 312585.0,
+      "currency": "EUR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-996446",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-996448",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-996448",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-996447",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-996447",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-996449",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-996449",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    },
+    {
+      "employeeId": "EMP-996450",
+      "amount": 800000.0,
+      "currency": "ZAR",
+      "koreId": "KORE-PAYROLL-2026-09-EMP-996450",
+      "httpStatus": 200,
+      "dispatched": true,
+      "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+      "escrowResult": {
+        "success": true,
+        "escrowId": null,
+        "error": null
+      }
+    }
+  ],
+  "note": "All instructions are escrow-locked and PENDING the human dual sign-off gate (Treasury_Signer + Legal_Signer). No bank credit is claimed."
+}

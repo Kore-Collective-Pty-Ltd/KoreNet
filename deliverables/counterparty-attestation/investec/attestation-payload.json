@@ -1,0 +1,14 @@
+{
+  "attestation_type": "INVESTEC_NOSTRO_BLOCK07_GENESIS",
+  "institution": "Investec Bank Limited",
+  "jurisdiction": "ZA",
+  "block07_anchor": true,
+  "canonical_sha256_evidence": "6114a122c1d3a216b1dcdda4ab78a7515b0f4b6581d9ddb81f10f161e49abe0c",
+  "anchor_file": "deployments\\sovereign_evidence\\block07-sovereign-genesis-6114a122c1d3.json",
+  "anchor_file_sha256": "865cbe0e76a1d1b688c99411ad681a6fa720cc70b2b6597a2e73e105d7afa348",
+  "korenet_role": "SOVEREIGN_NOSTRO_ANCHOR",
+  "issued_for_signature_at": "2026-09-29T10:01:10.993052+00:00",
+  "signing_scheme": "EIP-191/personal_sign over keccak256(canonicalJSON(this payload, digest field excluded))",
+  "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "digest": "0x3db60eafc4af6cdeed81dac0eb45acb5d981e2a199e5dae19d011404d376d85e"
+}

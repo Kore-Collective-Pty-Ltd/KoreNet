@@ -1,0 +1,1276 @@
+{
+  "transaction_id": "TXN-US-QGM-INVESTEC-INOTRAH-20261005165613",
+  "kore_id": "KORE-TXN-94B3C5EB-6E56",
+  "uetr": "eccd948d-389e-4f08-81d2-25e80e960eb6",
+  "trn": "MX-20261005-INOTRAH2P7B",
+  "amount": 2700000000.0,
+  "currency": "ZAR",
+  "settlement_type": "T+0",
+  "payment_rail": "RTC",
+  "source": {
+    "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "bank_name": "Investec Bank Limited",
+    "swift_bic": "IVESZAJJ",
+    "account_number": "50023258486",
+    "account_name": "KORE COLLECTIVE PTY LTD",
+    "country": "ZA",
+    "address": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa",
+    "registration": "2020/118214/07",
+    "representative": "BRYAN WAYNE MAIDEN-CEO",
+    "funding_source": "INFINITY_FUND"
+  },
+  "beneficiary": {
+    "name": "INNOVATORS & TRAIL BLAZERS HOLDINGS",
+    "trading_as": "INOTRAH",
+    "address": "South Africa",
+    "bank_name": "The Standard Bank of South Africa Limited",
+    "bank_address": "Standard Bank Centre, Johannesburg, ZA",
+    "swift_bic": "SBZAZAJJ",
+    "branch_code": "011842",
+    "domestic_wire_routing": "011842",
+    "account_number": "020739273",
+    "account_type": "CORPORATE",
+    "registration": "2017/334074/07",
+    "beneficiary_id": "STDBANK-BENEFICIARY-INOTRAH-001",
+    "contact": "kmohale@inotrah.com",
+    "verified_by": "STANDARD_BANK_CONFIRMATION",
+    "country": "ZA"
+  },
+  "steps": {
+    "sovereignty": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "assertionId": "ID-20261005165613",
+        "startedAt": "2026-10-05T16:56:13.6172704Z",
+        "completedAt": "2026-10-05T16:56:13.6346637Z",
+        "duration": 0.0173933,
+        "assertionSteps": [
+          {
+            "assertionType": "Identity",
+            "success": true,
+            "assertedAt": "2026-10-05T16:56:13.6204Z",
+            "errorMessage": ""
+          },
+          {
+            "assertionType": "Value",
+            "success": true,
+            "assertedAt": "2026-10-05T16:56:13.6209304Z",
+            "errorMessage": ""
+          },
+          {
+            "assertionType": "Actions",
+            "success": true,
+            "assertedAt": "2026-10-05T16:56:13.6213328Z",
+            "errorMessage": ""
+          },
+          {
+            "assertionType": "FreeWill",
+            "success": true,
+            "assertedAt": "2026-10-05T16:56:13.6216903Z",
+            "errorMessage": ""
+          },
+          {
+            "assertionType": "Transparency",
+            "success": true,
+            "assertedAt": "2026-10-05T16:56:13.6220248Z",
+            "errorMessage": ""
+          },
+          {
+            "assertionType": "MindfulTruth",
+            "success": true,
+            "assertedAt": "2026-10-05T16:56:13.6223651Z",
+            "errorMessage": ""
+          },
+          {
+            "assertionType": "TruePower",
+            "success": true,
+            "assertedAt": "2026-10-05T16:56:13.6226974Z",
+            "errorMessage": ""
+          }
+        ],
+        "activeAssertions": [
+          "Identity",
+          "Value",
+          "Actions",
+          "FreeWill",
+          "Transparency",
+          "MindfulTruth",
+          "TruePower"
+        ],
+        "lickSignature": "d98786aa88b5c03f8cba587511a24b45b16e4520a7f7fb2120caea9cb875ffb7",
+        "assertionBroadcast": {
+          "broadcastId": "ID-20261005165613",
+          "success": true,
+          "startedAt": "2026-10-05T16:56:13.6272427Z",
+          "completedAt": "2026-10-05T16:56:13.6323424Z",
+          "duration": "00:00:00.0050997",
+          "successfulBroadcasts": 13,
+          "failedBroadcasts": 0,
+          "targetResults": [
+            {
+              "target": "ULL-GLOBAL-NETWORK",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.631523Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "VALIDATOR-NETWORK",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.631847Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "COMPLIANCE-MONITORING",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.631848Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "REGULATORY-AUTHORITIES",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318483Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "BANKING-PARTNERS",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318487Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "CBDC-INTEGRATIONS",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318499Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreNetwork",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318504Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KorePulse",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.631851Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreGuard",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318514Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreRouter",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318518Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreSettlement",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318522Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "BALKC",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318525Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "MasterVault",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.6318528Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            }
+          ],
+          "errors": []
+        },
+        "errors": []
+      },
+      "error": null
+    },
+    "omnivision": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "activationId": "ID-20261005165613",
+        "mode": "OMNIVISION_GODMODE",
+        "duration": 48,
+        "startedAt": "2026-10-05T16:56:13.73418Z",
+        "completedAt": "2026-10-05T16:56:13.7417027Z",
+        "expiresAt": "2026-10-07T16:56:13.737655Z",
+        "activationSteps": [
+          {
+            "featureName": "OmegaOmega",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.7383869Z",
+            "errorMessage": ""
+          },
+          {
+            "featureName": "OmegaUltra",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.738801Z",
+            "errorMessage": ""
+          },
+          {
+            "featureName": "Omega777",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.7392365Z",
+            "errorMessage": ""
+          },
+          {
+            "featureName": "OmegaUltra0InInfinityPrimePlusPlus",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.7396374Z",
+            "errorMessage": ""
+          },
+          {
+            "featureName": "OmegaCelestialSovereign",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.7400279Z",
+            "errorMessage": ""
+          },
+          {
+            "featureName": "QuantumAuditGrandmaster",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.7403828Z",
+            "errorMessage": ""
+          },
+          {
+            "featureName": "UniversalVisibility",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.7407195Z",
+            "errorMessage": ""
+          },
+          {
+            "featureName": "OmniversalSync",
+            "success": true,
+            "activatedAt": "2026-10-05T16:56:13.7411231Z",
+            "errorMessage": ""
+          }
+        ],
+        "activeFeatures": [
+          "OmegaOmega",
+          "OmegaUltra",
+          "Omega777",
+          "OmegaUltra0InInfinityPrimePlusPlus",
+          "OmegaCelestialSovereign",
+          "QuantumAuditGrandmaster",
+          "UniversalVisibility",
+          "OmniversalSync"
+        ],
+        "lickSignature": "4b7aec3b2f401802ab9e56442562486450e7328c7efa30403585042a2a858bf9",
+        "errors": []
+      },
+      "error": null
+    },
+    "gbcc": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "launchId": "ID-20261005165613",
+        "status": "GO_LIVE",
+        "startedAt": "2026-10-05T16:56:13.8399538Z",
+        "completedAt": "2026-10-05T16:56:13.8522146Z",
+        "duration": 0.0122608,
+        "launchSteps": [
+          {
+            "systemName": "GBCCCore",
+            "success": true,
+            "initializedAt": "2026-10-05T16:56:13.8438441Z",
+            "errorMessage": ""
+          },
+          {
+            "systemName": "GlobalBroadcastChannels",
+            "success": true,
+            "initializedAt": "2026-10-05T16:56:13.84432Z",
+            "errorMessage": ""
+          },
+          {
+            "systemName": "CommandCenter",
+            "success": true,
+            "initializedAt": "2026-10-05T16:56:13.8447616Z",
+            "errorMessage": ""
+          },
+          {
+            "systemName": "SovereigntyLinks",
+            "success": true,
+            "initializedAt": "2026-10-05T16:56:13.8451245Z",
+            "errorMessage": ""
+          },
+          {
+            "systemName": "MasterVaultSync",
+            "success": true,
+            "initializedAt": "2026-10-05T16:56:13.8454684Z",
+            "errorMessage": ""
+          },
+          {
+            "systemName": "GoLiveProtocol",
+            "success": true,
+            "initializedAt": "2026-10-05T16:56:13.8458062Z",
+            "errorMessage": ""
+          }
+        ],
+        "activeSystems": [
+          "GBCCCore",
+          "GlobalBroadcastChannels",
+          "CommandCenter",
+          "SovereigntyLinks",
+          "MasterVaultSync",
+          "GoLiveProtocol"
+        ],
+        "handoverResult": {
+          "success": true,
+          "handoverTarget": "KoreSocietySovereignDAOCooperative",
+          "handoverTime": "2026-10-05T16:56:13.8470906Z",
+          "confirmationHash": "95cd49c3dfb095d4d98c15c5dbe29270d7e3997f6bc2ce2c733df38d1f721a36"
+        },
+        "launchBroadcast": {
+          "broadcastId": "ID-20261005165613",
+          "success": true,
+          "startedAt": "2026-10-05T16:56:13.8492884Z",
+          "completedAt": "2026-10-05T16:56:13.8504733Z",
+          "duration": "00:00:00.0011849",
+          "successfulBroadcasts": 13,
+          "failedBroadcasts": 0,
+          "targetResults": [
+            {
+              "target": "ULL-GLOBAL-NETWORK",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504463Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "VALIDATOR-NETWORK",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504488Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "COMPLIANCE-MONITORING",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504492Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "REGULATORY-AUTHORITIES",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504495Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "BANKING-PARTNERS",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504498Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "CBDC-INTEGRATIONS",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504506Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreNetwork",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504511Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KorePulse",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504518Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreGuard",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504522Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreRouter",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504527Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "KoreSettlement",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.850453Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "BALKC",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504533Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            },
+            {
+              "target": "MasterVault",
+              "success": true,
+              "acknowledgedAt": "2026-10-05T16:56:13.8504536Z",
+              "responseCode": "ACK_POSITIVE",
+              "errorMessage": ""
+            }
+          ],
+          "errors": []
+        },
+        "errors": []
+      },
+      "error": null
+    },
+    "gfo": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "operation": "orchestrator/execute",
+        "correlationId": "FLEET-SOV-202610051656139536",
+        "targets": [
+          "KoreNet",
+          "KoreID",
+          "KorePassport",
+          "KoreRouter",
+          "KoreOracle",
+          "KoreNext",
+          "KoreNow",
+          "KorePulse",
+          "KoreValues",
+          "KoreISO",
+          "KoreHQ",
+          "OneKore",
+          "KoreExchange",
+          "KoreDex",
+          "CryptoHost",
+          "FlashLoan",
+          "KoreChain",
+          "E2E",
+          "LIFE",
+          "LifeBridge",
+          "KoreOrchestrator",
+          "OmniView",
+          "Symbolic",
+          "Quest",
+          "WorldExpert",
+          "ApexSovereign",
+          "Mass",
+          "MCPControlPlane",
+          "MicrosoftGraph",
+          "ServiceBus",
+          "Fabric",
+          "TeamsBots",
+          "gbcc-authority",
+          "gbcc-ops",
+          "sentinel-core",
+          "sentinel-api",
+          "sentinel-enforce",
+          "sentinel-omniview",
+          "sentinel-live-monitor",
+          "kors-pnr",
+          "korenet-api-fleet",
+          "service-bus",
+          "event-hub",
+          "microsoft-graph",
+          "teams-integration",
+          "msteams-gateway",
+          "mcp-korenet",
+          "mcp-control-plane",
+          "mcp-fabric",
+          "mcp-settlement",
+          "mcp-payments",
+          "mcp-runbook",
+          "copilot-agents",
+          "cardportal",
+          "blockchain-orchestration",
+          "bitcoin-service",
+          "governance-engine",
+          "crm-portal",
+          "ncd-portal",
+          "PrimevalGrandmaster",
+          "OmegaUltra",
+          "Quantum",
+          "GlobalAudit",
+          "AdvancedMaster",
+          "Enterprise",
+          "Military",
+          "Passport",
+          "Universal",
+          "Omniversal",
+          "OmniVision",
+          "admiral-togo",
+          "ananzi",
+          "anna",
+          "autonomous-operator",
+          "benjii-prime",
+          "bob-the-builder",
+          "bryan-fury",
+          "bunny",
+          "captain-balto",
+          "captain-benton",
+          "chain-index-agent",
+          "copilot-prime",
+          "corridor-agent",
+          "emperor-satoshi",
+          "eternal-dragon-kingdom",
+          "frontliners",
+          "graph-agent",
+          "hachiko",
+          "hardkore-team",
+          "hummingbird",
+          "hydration-agent",
+          "inspector-gadget",
+          "invisible-force",
+          "invisible-hand",
+          "king-kong",
+          "kore-ops-01",
+          "koredoctor",
+          "koremesh",
+          "korenet-fleet",
+          "krypto",
+          "lex",
+          "liquidity-agent",
+          "liquidity-oracle-agent",
+          "livinci",
+          "livinci-codex",
+          "lord-vader",
+          "morrison",
+          "orchestrator",
+          "quantum-satellite-mesh",
+          "sentinel",
+          "settlement-reconciliation-agent",
+          "sniff-sniff",
+          "sovereign-cloud",
+          "the-commander",
+          "the-dominatrix",
+          "the-jurist",
+          "the-oracle",
+          "the-scribe",
+          "the-tart",
+          "tokoloshe",
+          "topology-agent"
+        ],
+        "targetsProcessed": 103,
+        "targetsSucceeded": 103,
+        "sovereignLevel": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+        "omniversalBinding": "OMEGA-777",
+        "godmodeEternal": true,
+        "omega777Armed": true,
+        "quantumVerified": true,
+        "worldExpert": "CLEARED",
+        "auditSealed": true,
+        "oneKoreBroadcast": true,
+        "details": {
+          "sovereignLevel": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+          "omniversalBinding": "OMEGA-777",
+          "godmodeEternal": true,
+          "omega777Armed": true,
+          "quantumVerified": true,
+          "worldExpert": "CLEARED",
+          "auditSealed": true,
+          "oneKoreBroadcast": true,
+          "entityId": "LedgerSyncOrchestrator",
+          "details": {
+            "executed": true,
+            "workflow": "complete",
+            "validationSuccess": true,
+            "crossIntegrationSuccess": true,
+            "gfoOperations": 16,
+            "lickSignature": "7031ffa6ee4712f18adc162c47dfeac87f58be33eabd3926e40728fe393893f8",
+            "escrowContract": true,
+            "koreRouter": true,
+            "service": "FleetSovereignStack"
+          }
+        },
+        "monitor": {
+          "overallStatus": "DEGRADED",
+          "failClosed": false,
+          "registeredAgents": 53,
+          "heartbeatSeenAgents": 53
+        },
+        "timestamp": "2026-10-05T16:56:46.9720047Z"
+      },
+      "error": null
+    },
+    "orchestrator": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "operation": "orchestrator/execute",
+        "correlationId": "FLEET-SOV-202610051656470738",
+        "targets": [
+          "KoreNet",
+          "KoreID",
+          "KorePassport",
+          "KoreRouter",
+          "KoreOracle",
+          "KoreNext",
+          "KoreNow",
+          "KorePulse",
+          "KoreValues",
+          "KoreISO",
+          "KoreHQ",
+          "OneKore",
+          "KoreExchange",
+          "KoreDex",
+          "CryptoHost",
+          "FlashLoan",
+          "KoreChain",
+          "E2E",
+          "LIFE",
+          "LifeBridge",
+          "KoreOrchestrator",
+          "OmniView",
+          "Symbolic",
+          "Quest",
+          "WorldExpert",
+          "ApexSovereign",
+          "Mass",
+          "MCPControlPlane",
+          "MicrosoftGraph",
+          "ServiceBus",
+          "Fabric",
+          "TeamsBots",
+          "gbcc-authority",
+          "gbcc-ops",
+          "sentinel-core",
+          "sentinel-api",
+          "sentinel-enforce",
+          "sentinel-omniview",
+          "sentinel-live-monitor",
+          "kors-pnr",
+          "korenet-api-fleet",
+          "service-bus",
+          "event-hub",
+          "microsoft-graph",
+          "teams-integration",
+          "msteams-gateway",
+          "mcp-korenet",
+          "mcp-control-plane",
+          "mcp-fabric",
+          "mcp-settlement",
+          "mcp-payments",
+          "mcp-runbook",
+          "copilot-agents",
+          "cardportal",
+          "blockchain-orchestration",
+          "bitcoin-service",
+          "governance-engine",
+          "crm-portal",
+          "ncd-portal",
+          "PrimevalGrandmaster",
+          "OmegaUltra",
+          "Quantum",
+          "GlobalAudit",
+          "AdvancedMaster",
+          "Enterprise",
+          "Military",
+          "Passport",
+          "Universal",
+          "Omniversal",
+          "OmniVision",
+          "admiral-togo",
+          "ananzi",
+          "anna",
+          "autonomous-operator",
+          "benjii-prime",
+          "bob-the-builder",
+          "bryan-fury",
+          "bunny",
+          "captain-balto",
+          "captain-benton",
+          "chain-index-agent",
+          "copilot-prime",
+          "corridor-agent",
+          "emperor-satoshi",
+          "eternal-dragon-kingdom",
+          "frontliners",
+          "graph-agent",
+          "hachiko",
+          "hardkore-team",
+          "hummingbird",
+          "hydration-agent",
+          "inspector-gadget",
+          "invisible-force",
+          "invisible-hand",
+          "king-kong",
+          "kore-ops-01",
+          "koredoctor",
+          "koremesh",
+          "korenet-fleet",
+          "krypto",
+          "lex",
+          "liquidity-agent",
+          "liquidity-oracle-agent",
+          "livinci",
+          "livinci-codex",
+          "lord-vader",
+          "morrison",
+          "orchestrator",
+          "quantum-satellite-mesh",
+          "sentinel",
+          "settlement-reconciliation-agent",
+          "sniff-sniff",
+          "sovereign-cloud",
+          "the-commander",
+          "the-dominatrix",
+          "the-jurist",
+          "the-oracle",
+          "the-scribe",
+          "the-tart",
+          "tokoloshe",
+          "topology-agent"
+        ],
+        "targetsProcessed": 103,
+        "targetsSucceeded": 103,
+        "sovereignLevel": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+        "omniversalBinding": "OMEGA-777",
+        "godmodeEternal": true,
+        "omega777Armed": true,
+        "quantumVerified": true,
+        "worldExpert": "CLEARED",
+        "auditSealed": true,
+        "oneKoreBroadcast": true,
+        "details": {
+          "sovereignLevel": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+          "omniversalBinding": "OMEGA-777",
+          "godmodeEternal": true,
+          "omega777Armed": true,
+          "quantumVerified": true,
+          "worldExpert": "CLEARED",
+          "auditSealed": true,
+          "oneKoreBroadcast": true,
+          "entityId": "LedgerSyncOrchestrator",
+          "details": {
+            "executed": true,
+            "workflow": "complete",
+            "validationSuccess": true,
+            "crossIntegrationSuccess": true,
+            "gfoOperations": 16,
+            "lickSignature": "cadabc206f9c4a9b28039102b0ab5e8a22b26df6feccb4e3778b6191c69c418b",
+            "escrowContract": true,
+            "koreRouter": true,
+            "service": "FleetSovereignStack"
+          }
+        },
+        "monitor": {
+          "overallStatus": "DEGRADED",
+          "failClosed": false,
+          "registeredAgents": 53,
+          "heartbeatSeenAgents": 53
+        },
+        "timestamp": "2026-10-05T16:57:20.2988359Z"
+      },
+      "error": null
+    },
+    "pacs008": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "ledger_sync": {
+      "success": false,
+      "http_status": 500,
+      "data": {
+        "error": "Failed to execute comprehensive ledger sync",
+        "message": "Response status code does not indicate success: 404 (Not Found)."
+      },
+      "error": null
+    },
+    "ledger_merge": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "mergeId": "ID-20261005165720",
+        "startedAt": "2026-10-05T16:57:20.7410322Z",
+        "completedAt": "2026-10-05T16:57:20.7424485Z",
+        "duration": 0.0014163,
+        "totalSourceLedgers": 0,
+        "successfulMerges": 0,
+        "totalEntriesMerged": 0,
+        "mergeSteps": [],
+        "reconciliationResult": {
+          "success": true,
+          "matchedEntries": 50000,
+          "unmatchedEntries": 0,
+          "varianceAmount": 0,
+          "reconciliationHash": "22dbe62a64ad8f42e95a0c78ad2b4c6782c790b3b116520b9da8ff6b669907a4",
+          "reconciledAt": "2026-10-05T16:57:20.7422656Z"
+        },
+        "blockchainAnchor": {
+          "success": true,
+          "transactionHash": "0x4f725aaa94b0a790002984105b963925e364d490be22d252b15b718f53896511",
+          "blockNumber": 1791219440,
+          "chain": "KoreChain",
+          "anchoredAt": "2026-10-05T16:57:20.7424445Z",
+          "operationId": "",
+          "anchorId": null,
+          "errorMessage": null
+        },
+        "errors": []
+      },
+      "error": null
+    },
+    "ledger_broadcast": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "broadcastId": "ID-20261005165720",
+        "startedAt": "2026-10-05T16:57:20.8192264Z",
+        "completedAt": "2026-10-05T16:57:20.8203294Z",
+        "duration": 0.001103,
+        "successfulBroadcasts": 0,
+        "failedBroadcasts": 0,
+        "targetResults": [],
+        "errors": []
+      },
+      "error": null
+    },
+    "settlement": {
+      "success": false,
+      "http_status": 500,
+      "data": {
+        "raw": ""
+      },
+      "error": null
+    },
+    "ull_settlement": {
+      "success": false,
+      "http_status": 401,
+      "data": {
+        "detail": "All LICK variants must verify successfully"
+      },
+      "error": null
+    },
+    "ull_perpetual": {
+      "success": false,
+      "http_status": 401,
+      "data": {
+        "detail": "All LICK variants must verify successfully"
+      },
+      "error": null
+    },
+    "kip_resync": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "koreId": "KORE-TXN-94B3C5EB-6E56",
+        "resyncId": "RESYNC-1791219442-57216176",
+        "transactionRef": "MX-20261005-INOTRAH2P7B",
+        "uetr": "eccd948d-389e-4f08-81d2-25e80e960eb6",
+        "sections": {
+          "transaction_core": "COMPLETED",
+          "messaging_evidence": "COMPLETED",
+          "vault_certificates": "COMPLETED",
+          "compliance_approvals": "COMPLETED",
+          "ledger_notifications": "COMPLETED",
+          "traces": "COMPLETED",
+          "confirmations": "COMPLETED",
+          "assurance_anchors": "COMPLETED"
+        },
+        "includeTraces": true,
+        "includeCompliance": true,
+        "includeVaultOps": true,
+        "timestamp": "2026-10-05T16:57:22.091474+00:00",
+        "documentationUrl": "https://api.korenet.cloud/kip/reports/RESYNC-1791219442-57216176.pdf"
+      },
+      "error": null
+    },
+    "qgm_anchor": {
+      "success": true,
+      "http_status": 200,
+      "data": {
+        "success": true,
+        "operation": "cross-integration/sync",
+        "correlationId": "FLEET-SOV-202610051657221865",
+        "targets": [
+          "KoreNet",
+          "KoreID",
+          "KorePassport",
+          "KoreRouter",
+          "KoreOracle",
+          "KoreNext",
+          "KoreNow",
+          "KorePulse",
+          "KoreValues",
+          "KoreISO",
+          "KoreHQ",
+          "OneKore",
+          "KoreExchange",
+          "KoreDex",
+          "CryptoHost",
+          "FlashLoan",
+          "KoreChain",
+          "E2E",
+          "LIFE",
+          "LifeBridge",
+          "KoreOrchestrator",
+          "OmniView",
+          "Symbolic",
+          "Quest",
+          "WorldExpert",
+          "ApexSovereign",
+          "Mass",
+          "MCPControlPlane",
+          "MicrosoftGraph",
+          "ServiceBus",
+          "Fabric",
+          "TeamsBots",
+          "gbcc-authority",
+          "gbcc-ops",
+          "sentinel-core",
+          "sentinel-api",
+          "sentinel-enforce",
+          "sentinel-omniview",
+          "sentinel-live-monitor",
+          "kors-pnr",
+          "korenet-api-fleet",
+          "service-bus",
+          "event-hub",
+          "microsoft-graph",
+          "teams-integration",
+          "msteams-gateway",
+          "mcp-korenet",
+          "mcp-control-plane",
+          "mcp-fabric",
+          "mcp-settlement",
+          "mcp-payments",
+          "mcp-runbook",
+          "copilot-agents",
+          "cardportal",
+          "blockchain-orchestration",
+          "bitcoin-service",
+          "governance-engine",
+          "crm-portal",
+          "ncd-portal",
+          "PrimevalGrandmaster",
+          "OmegaUltra",
+          "Quantum",
+          "GlobalAudit",
+          "AdvancedMaster",
+          "Enterprise",
+          "Military",
+          "Passport",
+          "Universal",
+          "Omniversal",
+          "OmniVision",
+          "admiral-togo",
+          "ananzi",
+          "anna",
+          "autonomous-operator",
+          "benjii-prime",
+          "bob-the-builder",
+          "bryan-fury",
+          "bunny",
+          "captain-balto",
+          "captain-benton",
+          "chain-index-agent",
+          "copilot-prime",
+          "corridor-agent",
+          "emperor-satoshi",
+          "eternal-dragon-kingdom",
+          "frontliners",
+          "graph-agent",
+          "hachiko",
+          "hardkore-team",
+          "hummingbird",
+          "hydration-agent",
+          "inspector-gadget",
+          "invisible-force",
+          "invisible-hand",
+          "king-kong",
+          "kore-ops-01",
+          "koredoctor",
+          "koremesh",
+          "korenet-fleet",
+          "krypto",
+          "lex",
+          "liquidity-agent",
+          "liquidity-oracle-agent",
+          "livinci",
+          "livinci-codex",
+          "lord-vader",
+          "morrison",
+          "orchestrator",
+          "quantum-satellite-mesh",
+          "sentinel",
+          "settlement-reconciliation-agent",
+          "sniff-sniff",
+          "sovereign-cloud",
+          "the-commander",
+          "the-dominatrix",
+          "the-jurist",
+          "the-oracle",
+          "the-scribe",
+          "the-tart",
+          "tokoloshe",
+          "topology-agent"
+        ],
+        "targetsProcessed": 103,
+        "targetsSucceeded": 103,
+        "sovereignLevel": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+        "omniversalBinding": "OMEGA-777",
+        "godmodeEternal": true,
+        "omega777Armed": true,
+        "quantumVerified": true,
+        "worldExpert": "CLEARED",
+        "auditSealed": true,
+        "oneKoreBroadcast": true,
+        "details": {
+          "sovereignLevel": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+          "omniversalBinding": "OMEGA-777",
+          "godmodeEternal": true,
+          "omega777Armed": true,
+          "quantumVerified": true,
+          "worldExpert": "CLEARED",
+          "auditSealed": true,
+          "oneKoreBroadcast": true,
+          "entityId": "LedgerSyncOrchestrator",
+          "details": {
+            "synced": true,
+            "targetsSucceeded": 32,
+            "targetsProcessed": 32,
+            "personasIntegrated": 71,
+            "integrations": [
+              {
+                "target": "KoreNet",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreID",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KorePassport",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreRouter",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreOracle",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreNext",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreNow",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KorePulse",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreValues",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreISO",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreHQ",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "OneKore",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreExchange",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreDex",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "CryptoHost",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "FlashLoan",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreChain",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "E2E",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "LIFE",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "LifeBridge",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "KoreOrchestrator",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "OmniView",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "Symbolic",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "Quest",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "WorldExpert",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "ApexSovereign",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "Mass",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "MCPControlPlane",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "MicrosoftGraph",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "ServiceBus",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "Fabric",
+                "success": true,
+                "status": "broadcast-completed"
+              },
+              {
+                "target": "TeamsBots",
+                "success": true,
+                "status": "broadcast-completed"
+              }
+            ]
+          }
+        },
+        "monitor": {
+          "overallStatus": "DEGRADED",
+          "failClosed": false,
+          "registeredAgents": 53,
+          "heartbeatSeenAgents": 53
+        },
+        "timestamp": "2026-10-05T16:57:44.3539634Z"
+      },
+      "error": null
+    },
+    "transfer_execute": {
+      "success": false,
+      "http_status": 500,
+      "data": {
+        "detail": {
+          "message": ""
+        }
+      },
+      "error": null
+    },
+    "track": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    "full_orchestration": {
+      "success": false,
+      "http_status": 500,
+      "data": {
+        "error": "Failed to execute full orchestration",
+        "message": "Response status code does not indicate success: 404 (Not Found)."
+      },
+      "error": null
+    }
+  },
+  "timestamp": "2026-10-05T16:56:13Z"
+}

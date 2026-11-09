@@ -94,11 +94,7 @@ public static class OmegaEngineServiceCollectionExtensions
         // services AddCommonFabric registers (FinancialTruthCascadeHandler).
         services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
         services.AddSingleton<Cascades.DomainCascadeHandler>();
-        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>(sp => new Cascades.FinancialTruthCascadeHandler(
-            sp.GetRequiredService<Cascades.DomainCascadeHandler>(),
-            sp,
-            sp.GetService<TruthMesh.TruthGraph>()));
-        services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
+        services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.DomainCascadeHandler>());
 
         // The engine resolves ICascadeStore at activation — fail closed if the
         // host never wired durable persistence rather than silently run on memory.
@@ -106,24 +102,15 @@ public static class OmegaEngineServiceCollectionExtensions
             sp.GetRequiredService<Cascades.ICascadeStore>(),
             sp.GetRequiredService<Cascades.ICascadeStageHandler>()));
 
-        // QUEST Hyperledger Quantum — spec-backed registry, diagnostics,
-        // declared-feed converter and sealed settlement-slip artifacts.
-        // Fail-closed on a missing/invalid spec; no fabricated registries.
-        services.AddSingleton<Services.QuestHyperledgerQuantumService>();
-
         // OMEGAOMEGA end-state evaluator — stateless; evaluates the canonical
         // catalogue (OmegaCapabilityCatalogue) against presented evidence and
         // never declares convergence on incomplete criteria.
         services.AddSingleton<EndState.OmegaOmegaEvaluator>();
 
-        // Desired State Manifest subsystem — the real implementation behind
-        // the "desired-state-manifest" dependency declared by Ω01 and Ω07.
-        // Deliberately NOT in the IOmegaCapabilityService enumerable: the
-        // certified registry is exactly Ω01–Ω20 and the DSM is a dependency
-        // those capabilities consume, not a numbered capability itself. It
-        // still honours the IOmegaCapabilityService probe contract so it can
-        // self-verify wherever it is resolved.
-        services.AddSingleton<DesiredState.DesiredStateEvaluator>();
+        // QUEST Hyperledger Quantum — spec-backed registry, diagnostics,
+        // declared-feed converter and sealed settlement-slip artifacts.
+        // Fail-closed on a missing/invalid spec; no fabricated registries.
+        services.AddSingleton<Services.QuestHyperledgerQuantumService>();
 
         return services;
     }

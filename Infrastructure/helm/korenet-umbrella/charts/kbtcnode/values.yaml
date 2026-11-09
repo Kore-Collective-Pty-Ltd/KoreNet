@@ -105,3 +105,17 @@ namespaceOverride: "korebtc"
 ## Bitcoin.conf ConfigMap — set enabled: true to mount bitcoin.conf from this chart
 config:
   enabled: false
+
+# Guard defaults restored — templates reference these keys; disabled by default.
+watcher:
+  enabled: false
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "77.7.7"
+    pullPolicy: Always
+  rpcHost: ""
+  httpPort: 8080
+  replicas: 1
+  pollSeconds: 30
+  federationAddress: ""
+  resources: {}

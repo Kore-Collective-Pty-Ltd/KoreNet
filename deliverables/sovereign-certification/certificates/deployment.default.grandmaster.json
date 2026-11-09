@@ -1,0 +1,42 @@
+{
+  "certificateId": "SC-29D822F2E295F6EA",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "grandmaster",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/grandmaster:77.7.7@sha256:6d33fd3c074b40148dbf1672b454290922411468a85df7b5b9367b10547b2de6"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:6d33fd3c074b40148dbf1672b454290922411468a85df7b5b9367b10547b2de6",
+    "replicasDesired": 10,
+    "replicasReady": 10,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "grandmaster",
+      "app.kubernetes.io/part-of": "korenet",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

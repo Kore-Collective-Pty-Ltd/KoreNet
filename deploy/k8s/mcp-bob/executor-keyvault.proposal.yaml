@@ -1,0 +1,31 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: mcp-bob-executor-keyvault
+  namespace: korenet-copilot
+  annotations:
+    korenet.cloud/review-status: proposal-not-applied
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "fa3e9230-7400-47f2-8026-4588331f4689"
+    keyvaultName: koreconfigsa
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    objects: |
+      array:
+        - |
+          objectName: fleet-bob-the-builder-mtls-cert
+          objectType: secret
+          objectAlias: tls.crt
+          filePermission: "0440"
+        - |
+          objectName: fleet-bob-the-builder-mtls-key
+          objectType: secret
+          objectAlias: tls.key
+          filePermission: "0440"
+        - |
+          objectName: fleet-bob-the-builder-jwt-superadmin
+          objectType: secret
+          objectAlias: token
+          filePermission: "0440"

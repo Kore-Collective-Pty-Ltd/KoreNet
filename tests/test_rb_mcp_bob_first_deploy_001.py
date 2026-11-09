@@ -42,7 +42,9 @@ def test_rejects_unknown_parameter(monkeypatch):
 
 
 def test_rejects_wrong_intent(monkeypatch):
-    configure(monkeypatch, parameters(executionIntentObject={"runbookId": runbook.RUNBOOK_ID}))
+    configure(
+        monkeypatch, parameters(executionIntentObject={"runbookId": runbook.RUNBOOK_ID})
+    )
     assert runbook.main() == 6
 
 
@@ -53,11 +55,32 @@ def test_confirmation_phrase_is_mandatory(monkeypatch):
 
 
 def test_manifest_and_workflow_are_fixed_and_fail_closed():
-    deployment = (ROOT / "deploy/k8s/mcp-bob/deployment.yaml").read_text(encoding="utf-8")
-    workflow = (ROOT / ".github/workflows/mcp-bob-first-deploy.yml").read_text(encoding="utf-8")
-    assert "mcp/bob@sha256:8df77cecd40512ca1216ce6a38f46ec6b054f04dea5a27936a7f69f67d2fc9f2" in deployment
-    assert "EXPECTED_IMAGE: korenetsacr.azurecr.io/mcp/bob@sha256:58442e76c5ad7a9760dfd394a4589192a0cc0c03a3a28710b91176c7638d2c38" in workflow
-    assert "auth-tls-verify-client: \"on\"" in (ROOT / "deploy/k8s/mcp-bob/ingress.yaml").read_text(encoding="utf-8")
-    for required in ["Verify PNR", "rollback", "rollout status", "bob_listVerificationTools", "azure/login@v2"]:
+    deployment = (ROOT / "deploy/k8s/mcp-bob/deployment.yaml").read_text(
+        encoding="utf-8"
+    )
+    workflow = (ROOT / ".github/workflows/mcp-bob-first-deploy.yml").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        "mcp/bob@sha256:8df77cecd40512ca1216ce6a38f46ec6b054f04dea5a27936a7f69f67d2fc9f2"
+        in deployment
+    )
+    assert (
+        "EXPECTED_IMAGE: korenetsacr.azurecr.io/mcp/bob@sha256:58442e76c5ad7a9760dfd394a4589192a0cc0c03a3a28710b91176c7638d2c38"
+        in workflow
+    )
+    assert 'auth-tls-verify-client: "on"' in (
+        ROOT / "deploy/k8s/mcp-bob/ingress.yaml"
+    ).read_text(encoding="utf-8")
+    for required in [
+        "Verify PNR",
+        "rollback",
+        "rollout status",
+        "bob_listVerificationTools",
+        "azure/login@v2",
+    ]:
         assert required in workflow
-    assert "AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}" in workflow
+    assert (
+        "AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}"
+        in workflow
+    )

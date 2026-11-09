@@ -1,0 +1,30 @@
+# fnb-bank-node
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-06949 |
+| Kind | service-app |
+| Category | node |
+| Family | unclassified |
+| Path | `services/fnb-bank-node` |
+| Files / size | 6 / 36826 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
+| Dependencies | none detected |
+| Academy families | settlement-card-rails |
+| OmegaFinal mechanism | k8s workload (observed) |
+| Completion | 100.0% |
+
+## Purpose
+
+Service App in the **node** domain of the
+KoreNet estate.
+Implementation lives at `services/fnb-bank-node`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-06949` for the full
+evidence map backing every truth state above.

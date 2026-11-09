@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/initiate")]
-        [AllowAnonymous]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
         [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -111,30 +111,114 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/release/{escrowId}")]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
         [ProducesResponseType(typeof(MultisigReleaseRequest), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
         public async Task<IActionResult> ExecuteMultisigRelease(
             string escrowId,
-            [FromBody] BankCreditConfirmation bankConfirmation,
+            [FromBody] PostingAcceptanceAck postingAcceptance,
             CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", escrowId);
 
-                if (!bankConfirmation.CreditConfirmed)
+                // Escrow release is gated on ACK_POSTING_ACCEPTED — authoritative
+                // bank-agent acceptance of the posting instruction — verified
+                // server-side against recorded RTN evidence. Beneficiary-credit
+                // proof (MT910/camt.054) cannot exist until after release + posting,
+                // so it is not and must not be a release precondition.
+                if (postingAcceptance is null
+                    || (string.IsNullOrWhiteSpace(postingAcceptance.Uetr)
+                        && string.IsNullOrWhiteSpace(postingAcceptance.InstructionId)
+                        && string.IsNullOrWhiteSpace(postingAcceptance.AcceptanceReference)
+                        && string.IsNullOrWhiteSpace(postingAcceptance.UpstreamDigest)))
                 {
-                    return BadRequest(new { error = "Bank credit must be confirmed before release" });
+                    return BadRequest(new { error = "A posting acceptance acknowledgement (ACK_POSTING_ACCEPTED) is required before release" });
                 }
 
                 var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
-                    escrowId, bankConfirmation, ct);
+                    escrowId, postingAcceptance, ct);
 
                 return Ok(releaseRequest);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing multisig release");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Body-based release for escrow ids that cannot be expressed as a single
+        /// route segment (server-side ids contain '/').
+        /// </summary>
+        [HttpPost("settlement/release")]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
+        [ProducesResponseType(typeof(MultisigReleaseRequest), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> ExecuteMultisigReleaseByBody(
+            [FromBody] ExecuteReleaseRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.EscrowId))
+                {
+                    return BadRequest(new { error = "escrowId is required" });
+                }
+                if (request.PostingAcceptance == null
+                    || (string.IsNullOrWhiteSpace(request.PostingAcceptance.Uetr)
+                        && string.IsNullOrWhiteSpace(request.PostingAcceptance.InstructionId)
+                        && string.IsNullOrWhiteSpace(request.PostingAcceptance.AcceptanceReference)
+                        && string.IsNullOrWhiteSpace(request.PostingAcceptance.UpstreamDigest)))
+                {
+                    return BadRequest(new { error = "A posting acceptance acknowledgement (ACK_POSTING_ACCEPTED) is required before release" });
+                }
+
+                _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", request.EscrowId);
+
+                var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
+                    request.EscrowId, request.PostingAcceptance, ct);
+
+                return Ok(releaseRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing multisig release");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Deliver the settlement leg for a dual-signed escrow that was locked
+        /// without a payment instruction. The leg runs through universal settlement
+        /// (ledger sync + ULL broadcast — no external rail). Idempotent on
+        /// SETTLED_INTERNAL. Body-based escrowId — server-side ids contain '/'.
+        /// </summary>
+        [HttpPost("settlement/dispatch-bank-leg")]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
+        [ProducesResponseType(typeof(BankLegDispatchResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> DispatchBankLeg(
+            [FromBody] BankLegDispatchRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.EscrowId))
+                {
+                    return BadRequest(new { error = "escrowId is required" });
+                }
+
+                _logger.LogInformation("Dispatching bank leg for escrow: {EscrowId}", request.EscrowId);
+                var result = await _escrowService.DispatchBankLegAsync(request.EscrowId, ct);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error dispatching bank leg");
                 return StatusCode(500, new { error = ex.Message });
             }
         }
@@ -166,9 +250,10 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/sign-off")]
-        [AllowAnonymous]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
         [ProducesResponseType(typeof(SignOffResult), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
         public async Task<IActionResult> ExecuteSignOff(
             [FromBody] SignOffRequest request,
             CancellationToken ct = default)

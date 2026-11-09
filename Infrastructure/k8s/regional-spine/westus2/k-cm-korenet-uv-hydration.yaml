@@ -1,0 +1,33 @@
+apiVersion: v1
+data:
+  LICK_VARIANT_UV_ENABLED: 'true'
+  UV_CELESTIAL_ENDPOINT: https://celestial-uv.korenet.cloud/api/v1
+  UV_ENABLED: 'true'
+  UV_ENDPOINT: http://uv.korenet-umbrella.svc:80
+  UV_EVENT_TOPIC: korenet.uv.events
+  UV_MODE_ENHANCED: 'true'
+  UV_MODE_ENTERPRISE: 'true'
+  UV_MODE_EXPERT: 'true'
+  UV_MODE_MILITARY: 'true'
+  UV_MODE_QUANTUM: 'true'
+  UV_MODE_SOVEREIGN: 'true'
+  UV_MODE_STANDARD: 'true'
+  UV_MODE_WORLD: 'true'
+  UV_PERPETUAL_SYNC_ENABLED: 'true'
+  UV_PERPETUAL_SYNC_INTERVAL_SECONDS: '30'
+  UV_QUANTUM_ENDPOINT: https://quantum-uv.korenet.cloud/api/v1
+  UV_SOVEREIGN_ENDPOINT: https://sovereign-uv.korenet.cloud/api/v1
+  UV_UNIVERSAL_ENDPOINT: https://uv.korenet.cloud/api/v1
+kind: ConfigMap
+metadata:
+  annotations:
+    meta.helm.sh/release-name: korenet
+    meta.helm.sh/release-namespace: default
+  labels:
+    app.kubernetes.io/component: uv-hydration
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: korenet-uv-hydration
+    app.kubernetes.io/part-of: korenet
+    tier: uv-hydration
+  name: korenet-uv-hydration
+  namespace: korenet

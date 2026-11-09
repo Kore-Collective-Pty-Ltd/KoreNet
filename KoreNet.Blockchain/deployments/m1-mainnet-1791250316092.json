@@ -1,0 +1,98 @@
+{
+  "runId": "M1-MAINNET-2026-10-06T013156091Z",
+  "dryRun": true,
+  "chainId": 1,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "admin": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+  "startBalanceEth": "0.002176422090097073",
+  "endBalanceEth": "0.002176422090097073",
+  "spentEth": "0.0",
+  "m1Address": "0x0000000000000000000000000000000000000001",
+  "contracts": {
+    "KoreStableV2": {
+      "label": "KoreStableV2",
+      "address": "0x0000000000000000000000000000000000000001",
+      "estGas": "1696117",
+      "dryRun": true
+    },
+    "KoreSovereignV2": {
+      "label": "KoreSovereignV2",
+      "address": "0x0000000000000000000000000000000000000001",
+      "estGas": "1784655",
+      "dryRun": true
+    },
+    "MonetaryLayerV2": {
+      "label": "MonetaryLayerV2",
+      "address": "0x0000000000000000000000000000000000000001",
+      "estGas": "2317002",
+      "dryRun": true
+    },
+    "KoreTimelock": {
+      "label": "KoreTimelock",
+      "address": "0x0000000000000000000000000000000000000001",
+      "estGas": "1934647",
+      "dryRun": true
+    },
+    "ReserveAttestationRegistry": {
+      "label": "ReserveAttestationRegistry",
+      "address": "0x0000000000000000000000000000000000000001",
+      "estGas": "1515299",
+      "dryRun": true
+    },
+    "DissolutionClaimRegistry": {
+      "label": "DissolutionClaimRegistry",
+      "address": "0x0000000000000000000000000000000000000001",
+      "estGas": "1524923",
+      "dryRun": true
+    },
+    "PrivateKoreLiquidityFactory": {
+      "label": "PrivateKoreLiquidityFactory",
+      "address": "0x0000000000000000000000000000000000000001",
+      "estGas": "3254073",
+      "dryRun": true
+    }
+  },
+  "liquidityPair": {
+    "KUSDv2/KSOVv2": null
+  },
+  "wiringCalls": [
+    {
+      "label": "KoreStableV2: grant CONTROLLER_ROLE -> MonetaryLayerV2",
+      "dryRun": true
+    },
+    {
+      "label": "KoreStableV2: admin grant role DEFAULT_ADMIN",
+      "dryRun": true
+    },
+    {
+      "label": "KoreStableV2: admin grant role 0x65d7a28e",
+      "dryRun": true
+    },
+    {
+      "label": "KoreStableV2: admin grant role 0x442a94f1",
+      "dryRun": true
+    },
+    {
+      "label": "KoreSovereignV2: grant CONTROLLER_ROLE -> MonetaryLayerV2",
+      "dryRun": true
+    },
+    {
+      "label": "KoreSovereignV2: admin grant role DEFAULT_ADMIN",
+      "dryRun": true
+    },
+    {
+      "label": "KoreSovereignV2: admin grant role 0x65d7a28e",
+      "dryRun": true
+    },
+    {
+      "label": "KoreSovereignV2: admin grant role 0x442a94f1",
+      "dryRun": true
+    },
+    {
+      "label": "createPair(KUSDv2,KSOVv2)",
+      "dryRun": true
+    }
+  ],
+  "completedAt": "2026-10-06T01:31:56.092Z"
+}

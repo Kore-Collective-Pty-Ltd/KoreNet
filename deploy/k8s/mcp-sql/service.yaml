@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-sql
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sql
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  selector:
+    app: mcp-sql
+  type: ClusterIP
+  ports:
+    - name: health
+      port: 8080
+      targetPort: health
+      protocol: TCP

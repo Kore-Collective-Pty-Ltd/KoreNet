@@ -1,0 +1,964 @@
+{
+ "generated": "2026-10-06T15:52:07.360549+00:00",
+ "agents": [
+  {
+   "Agent": "admiral-togo",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "ananzi",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "anna",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "automation-architect",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "autonomous-operator",
+   "toolCount": 148,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "benjii-prime",
+   "toolCount": 0,
+   "toolClasses": [],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": false,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "bob-the-builder",
+   "toolCount": 143,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "bryan-fury",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "builder-agent",
+   "toolCount": 13,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": false,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "bunny",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "captain-balto",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "captain-benton",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "chain-index-agent",
+   "toolCount": 24,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "copilot-prime",
+   "toolCount": 79,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "corridor-agent",
+   "toolCount": 23,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "csob-sk-bank",
+   "toolCount": 24,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "csob-sk-edge",
+   "toolCount": 19,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "csob-sk-rail",
+   "toolCount": 22,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "deployer-agent",
+   "toolCount": 10,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "emperor-satoshi",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "eternal-dragon-kingdom",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "frontliners",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "graph-agent",
+   "toolCount": 24,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "hachiko",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "hardkore-team",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "hummingbird",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "hydration-agent",
+   "toolCount": 21,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "inspector-gadget",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "invisible-force",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "invisible-hand",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "king-kong",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "kore-ops-01",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "koredoctor",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "korehq",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "koremesh",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "korenet-fleet",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "krypto",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "lex",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "liquidity-agent",
+   "toolCount": 25,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "liquidity-oracle-agent",
+   "toolCount": 25,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "livinci-codex",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "livinci",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "lord-vader",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "mass",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "morrison",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "omegafinal-certification-authority",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "omegafinal-librarian",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "omegafinal-training-director",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "orchestrator",
+   "toolCount": 23,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "quantum-satellite-mesh",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "sentinel",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "settlement-reconciliation-agent",
+   "toolCount": 25,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "smart-contract-auditor",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "sniff-sniff",
+   "toolCount": 25,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "sovereign-cloud",
+   "toolCount": 0,
+   "toolClasses": [],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": false,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "the-commander",
+   "toolCount": 148,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "the-dominatrix",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "the-jurist",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "the-oracle",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "the-scribe",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "the-tart",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "tokoloshe",
+   "toolCount": 147,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "FINANCIAL",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY",
+    "SECURITY_CRITICAL"
+   ],
+   "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "topology-agent",
+   "toolCount": 23,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "DESTRUCTIVE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "worker-swarm",
+   "toolCount": 11,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": false,
+   "certification": "UNASSESSED"
+  }
+ ]
+}
