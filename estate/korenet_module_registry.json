@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-11-08T23:35:52.089279+00:00",
+ "generated": "2026-11-09T00:24:44.624280+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -44699,7 +44699,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 3076,
-   "sizeBytes": 20405146,
+   "sizeBytes": 20405156,
    "sourceExtCounts": {
     ".yaml": 2619,
     ".exe": 1,
@@ -52068,10 +52068,10 @@
    "path": "Common.Fabric",
    "category": "mesh-fabric",
    "family": null,
-   "files": 709,
-   "sizeBytes": 15066538,
+   "files": 708,
+   "sizeBytes": 15064433,
    "sourceExtCounts": {
-    ".cs": 659,
+    ".cs": 658,
     ".yaml": 7,
     ".json": 14,
     ".md": 17,
@@ -52122,7 +52122,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 659,
+      ".cs": 658,
       ".proto": 5
      }
     },
@@ -52189,7 +52189,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 664,
+   "realSrc": 663,
    "contractLib": false,
    "contractFiles": [
     "Common.Fabric/ALIE/AlieV1GrpcServices.cs",
@@ -52221,7 +52221,6 @@
     "Common.Fabric/Audit/IAuditPersistence.cs",
     "Common.Fabric/Audit/IAuditTrail.cs",
     "Common.Fabric/Audit/ITripleAuditService.cs",
-    "Common.Fabric/Audit/NpgsqlAuditPersistence.cs",
     "Common.Fabric/Audit/SqlAuditPersistence.cs",
     "Common.Fabric/Audit/TripleAuditService.cs",
     "Common.Fabric/Auth/JwtAuthenticationExtensions.cs",
@@ -56772,7 +56771,7 @@
    "category": "mesh-fabric",
    "family": null,
    "files": 447,
-   "sizeBytes": 26704362,
+   "sizeBytes": 26704859,
    "sourceExtCounts": {
     ".cs": 342,
     "": 1,
@@ -57415,7 +57414,7 @@
    "category": "edge",
    "family": null,
    "files": 10,
-   "sizeBytes": 96744,
+   "sizeBytes": 100028,
    "sourceExtCounts": {
     "": 1,
     ".cs": 7,
@@ -68768,13 +68767,13 @@
    "path": "KoreNet.API",
    "category": "api",
    "family": "KoreNet",
-   "files": 1448,
-   "sizeBytes": 21033145,
+   "files": 1430,
+   "sizeBytes": 20822187,
    "sourceExtCounts": {
     ".txt": 7,
     ".json": 9,
     ".svg": 3,
-    ".cs": 1376,
+    ".cs": 1358,
     ".md": 4,
     "": 1,
     ".acquisitionbond": 1,
@@ -68819,7 +68818,7 @@
     "korenet.messaging",
     "korenet.omegaengine",
     "korenet.payments.sa.application",
-    "korenet.persistence.postgres",
+    "korenet.persistence.sqlserver",
     "korenet.pregenesisreadiness.application",
     "korenet.pregenesisreadiness.core",
     "korenet.pregenesisreadiness.host",
@@ -68889,7 +68888,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 1376,
+      ".cs": 1358,
       ".proto": 1,
       ".sh": 1,
       ".js": 2
@@ -68975,7 +68974,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1341,
+   "realSrc": 1323,
    "contractLib": false,
    "contractFiles": [
     "KoreNet.API/Auth/AgentApiKeyAuthenticationHandler.cs",
@@ -69474,13 +69473,9 @@
     "KoreNet.API/Data/EscrowSettlementEntity.cs",
     "KoreNet.API/Data/IDbConnectionSource.cs",
     "KoreNet.API/Data/KoreNetDbContext.cs",
-    "KoreNet.API/Data/Migrations/20251123014000_AddBankConsentAndAccountTables.cs",
-    "KoreNet.API/Data/Migrations/20260217034747_WorldExpertEnhancement.Designer.cs",
-    "KoreNet.API/Data/Migrations/20260217034747_WorldExpertEnhancement.cs",
-    "KoreNet.API/Data/Migrations/20260312073500_AddBicDirectoryWithAllOverlaysAndInstitutionalRegistrations.cs",
-    "KoreNet.API/Data/Migrations/20260403095614_PendingModelSync.Designer.cs",
-    "KoreNet.API/Data/Migrations/20260403095614_PendingModelSync.cs",
+    "KoreNet.API/Data/SqlServerAnomalyRepository.cs",
     "KoreNet.API/Data/SqlServerAuditPersistence.cs",
+    "KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs",
     "KoreNet.API/Data/SurvivableDataAccess.cs",
     "KoreNet.API/Filters/ProductionOperationalActionFilter.cs",
     "KoreNet.API/Handlers/BankRegistrationHandler.cs",
@@ -69516,23 +69511,9 @@
     "KoreNet.API/Middleware/RequestTimingMiddleware.cs",
     "KoreNet.API/Middleware/SecurityHeadersMiddleware.cs",
     "KoreNet.API/Middleware/VectorZuluFlowCompatibilityMiddleware.cs",
-    "KoreNet.API/Migrations/20260217033924_ProductionSync_20260217033736.Designer.cs",
-    "KoreNet.API/Migrations/20260217033924_ProductionSync_20260217033736.cs",
+    "KoreNet.API/Migrations/20261005065017_SqlServerBaseline.Designer.cs",
     "KoreNet.API/Migrations/20261005065017_SqlServerBaseline.cs",
-    "KoreNet.API/Migrations/KoreNet/20251108045027_InitialKoreNetEscrow.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20251108045027_InitialKoreNetEscrow.cs",
-    "KoreNet.API/Migrations/KoreNet/20251123120900_AddCreditLinesTable.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214204007_SyncAllPendingModelChanges.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214204007_SyncAllPendingModelChanges.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214214808_EFSyncUpdate.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260214214808_EFSyncUpdate.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034045_AzurePostgreSQLUpdate.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034045_AzurePostgreSQLUpdate.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034440_ProductionSync_20260217.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260217034440_ProductionSync_20260217.cs",
-    "KoreNet.API/Migrations/KoreNet/20260425043639_PendingModelSync_OpenBankingPayments.Designer.cs",
-    "KoreNet.API/Migrations/KoreNet/20260425043639_PendingModelSync_OpenBankingPayments.cs",
-    "KoreNet.API/Migrations/KoreNet/KoreNetDbContextModelSnapshot.cs",
+    "KoreNet.API/Migrations/KoreNetDbContextModelSnapshot.cs",
     "KoreNet.API/Models/AccountLinkingModels.cs",
     "KoreNet.API/Models/AcquisitionSuretyBondModels.cs",
     "KoreNet.API/Models/ApprovalWorkflow.cs",
@@ -71394,7 +71375,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 248,
-   "sizeBytes": 1483247,
+   "sizeBytes": 1483237,
    "sourceExtCounts": {
     ".cs": 243,
     ".csproj": 1,
@@ -72580,7 +72561,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 26,
-   "sizeBytes": 130109,
+   "sizeBytes": 132614,
    "sourceExtCounts": {
     ".cs": 23,
     ".csproj": 1,
@@ -72655,10 +72636,10 @@
     },
     "AUDIT_INDEXED": {
      "paths": [
-      "KoreNet.Governance/Audit/PostgresGovernanceAuditPersistence.cs",
       "KoreNet.Governance/Contracts/IBankingLayer.cs",
       "KoreNet.Governance/Contracts/IGovernanceAuditPersistence.cs",
-      "KoreNet.Governance/Contracts/IOmegaLayer.cs"
+      "KoreNet.Governance/Contracts/IOmegaLayer.cs",
+      "KoreNet.Governance/Contracts/ISettlementReleaseGate.cs"
      ]
     },
     "DOCUMENTED": {
@@ -72670,7 +72651,7 @@
    "realSrc": 24,
    "contractLib": false,
    "contractFiles": [
-    "KoreNet.Governance/Audit/PostgresGovernanceAuditPersistence.cs",
+    "KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs",
     "KoreNet.Governance/Contracts/IBankingLayer.cs",
     "KoreNet.Governance/Contracts/IGovernanceAuditPersistence.cs",
     "KoreNet.Governance/Contracts/IOmegaLayer.cs",
@@ -72691,7 +72672,7 @@
     "KoreNet.Governance/Models/LayerEvaluation.cs",
     "KoreNet.Governance/Models/TransactionContext.cs",
     "KoreNet.Governance/Providers/ILiquidityProvider.cs",
-    "KoreNet.Governance/Providers/PostgresGovernanceProviders.cs",
+    "KoreNet.Governance/Providers/SqlGovernanceProviders.cs",
     "KoreNet.Governance/Telemetry/GovernanceTelemetry.cs"
    ],
    "extra": {},
@@ -90898,7 +90879,7 @@
    "category": "utility",
    "family": null,
    "files": 1394,
-   "sizeBytes": 18816989,
+   "sizeBytes": 18795207,
    "sourceExtCounts": {
     ".ps1": 189,
     "": 3,
@@ -92374,7 +92355,7 @@
    "category": "security",
    "family": null,
    "files": 402,
-   "sizeBytes": 13939530,
+   "sizeBytes": 13953929,
    "sourceExtCounts": {
     ".cs": 286,
     "": 6,
@@ -92860,7 +92841,7 @@
    "category": "security",
    "family": null,
    "files": 93,
-   "sizeBytes": 1061645,
+   "sizeBytes": 1070920,
    "sourceExtCounts": {
     ".json": 3,
     ".yaml": 1,
@@ -95483,7 +95464,7 @@
    "category": "security",
    "family": null,
    "files": 69,
-   "sizeBytes": 341173,
+   "sizeBytes": 341134,
    "sourceExtCounts": {
     ".xaml": 16,
     ".cs": 41,
@@ -95661,7 +95642,7 @@
    "category": "security",
    "family": null,
    "files": 97,
-   "sizeBytes": 10552708,
+   "sizeBytes": 10556432,
    "sourceExtCounts": {
     ".cs": 47,
     "": 2,
@@ -95862,7 +95843,7 @@
    "category": "security",
    "family": null,
    "files": 46,
-   "sizeBytes": 1359023,
+   "sizeBytes": 1360126,
    "sourceExtCounts": {
     ".razor": 28,
     "": 1,
@@ -114335,7 +114316,7 @@
    "category": "platform",
    "family": null,
    "files": 1165,
-   "sizeBytes": 93746698,
+   "sizeBytes": 48727094,
    "sourceExtCounts": {
     "": 1,
     ".md": 970,
@@ -120148,7 +120129,7 @@
    "category": "workflow-automation",
    "family": null,
    "files": 16,
-   "sizeBytes": 111934,
+   "sizeBytes": 111939,
    "sourceExtCounts": {
     ".md": 1,
     ".yml": 14,
@@ -121383,17 +121364,17 @@
    "path": "src",
    "category": "platform",
    "family": null,
-   "files": 1490,
-   "sizeBytes": 9781018,
+   "files": 1459,
+   "sizeBytes": 9688055,
    "sourceExtCounts": {
-    ".csproj": 126,
-    ".cs": 1136,
-    ".json": 116,
+    ".csproj": 125,
+    ".cs": 1108,
+    ".json": 115,
     "": 40,
     ".v7": 1,
     ".yaml": 7,
     ".proto": 1,
-    ".lscache": 24,
+    ".lscache": 23,
     ".sql": 4,
     ".md": 2,
     ".ts": 15,
@@ -121524,7 +121505,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 1136,
+      ".cs": 1108,
       ".proto": 1,
       ".sql": 4,
       ".ts": 15,
@@ -121586,7 +121567,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1171,
+   "realSrc": 1143,
    "contractLib": false,
    "contractFiles": [
     "src/Common.Eventing.Tests/NoSilentErrorsTests.cs",
@@ -122035,33 +122016,6 @@
     "src/KoreNet.Ops.Workers/InstructionProcessorWorker.cs",
     "src/KoreNet.Ops.Workers/Program.cs",
     "src/KoreNet.Ops.Workers/UvReconcilerWorker.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/BaseEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IAppendOnlyEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IAuditableEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IDomainEvent.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/ITenantEntity.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/IdempotencyRecord.cs",
-    "src/KoreNet.Persistence.Postgres/Abstractions/OutboxMessage.cs",
-    "src/KoreNet.Persistence.Postgres/Configuration/IdempotencyRecordConfiguration.cs",
-    "src/KoreNet.Persistence.Postgres/Configuration/OutboxMessageConfiguration.cs",
-    "src/KoreNet.Persistence.Postgres/Conventions/SnakeCaseNamingConvention.cs",
-    "src/KoreNet.Persistence.Postgres/DbMigratorHostedService.cs",
-    "src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs",
-    "src/KoreNet.Persistence.Postgres/FinancialSchemaGuard.cs",
-    "src/KoreNet.Persistence.Postgres/ITenantContext.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/AuditInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/AuditStampingInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/DomainEventInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/Interceptors/TenantEnforcementInterceptor.cs",
-    "src/KoreNet.Persistence.Postgres/KoreNetPostgresExtensions.cs",
-    "src/KoreNet.Persistence.Postgres/Krpt/PostgresKrptAuditOutbox.cs",
-    "src/KoreNet.Persistence.Postgres/Krpt/PostgresKrptNonceStore.cs",
-    "src/KoreNet.Persistence.Postgres/Krpt/PostgresKrptVersionDeployedReceiptSource.cs",
-    "src/KoreNet.Persistence.Postgres/MultiTenancy/TenantContextAccessor.cs",
-    "src/KoreNet.Persistence.Postgres/PartitionMaintenanceService.cs",
-    "src/KoreNet.Persistence.Postgres/PostgresDbContextBase.cs",
-    "src/KoreNet.Persistence.Postgres/PostgresHealthCheck.cs",
-    "src/KoreNet.Persistence.Postgres/PostgresOptions.cs",
     "src/KoreNet.Persistence.SqlServer.Tests/ApiConnectionSourceTests.cs",
     "src/KoreNet.Persistence.SqlServer.Tests/AuditInterceptorTests.cs",
     "src/KoreNet.Persistence.SqlServer.Tests/ContractBindingTests.cs",
@@ -122158,7 +122112,6 @@
     "src/KoreNet.Sentinel/Services/ISentinelModeService.cs",
     "src/KoreNet.Sentinel/Services/InMemoryAnomalyRepository.cs",
     "src/KoreNet.Sentinel/Services/OpsPackGeneratorService.cs",
-    "src/KoreNet.Sentinel/Services/PostgresAnomalyRepository.cs",
     "src/KoreNet.Sentinel/Services/SentinelModeService.cs",
     "src/KoreNet.Sentinel/Services/SqlAnomalyRepository.cs",
     "src/KoreNet.SentinelEnforce/Program.cs",
@@ -597478,7 +597431,7 @@
    "category": "platform",
    "family": null,
    "files": 18,
-   "sizeBytes": 136134,
+   "sizeBytes": 136139,
    "sourceExtCounts": {
     "": 1,
     ".py": 14,
@@ -613374,7 +613327,7 @@
    "category": "payment",
    "family": null,
    "files": 60,
-   "sizeBytes": 756286,
+   "sizeBytes": 756288,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -618597,7 +618550,7 @@
    "category": "edge",
    "family": null,
    "files": 5,
-   "sizeBytes": 97084,
+   "sizeBytes": 99240,
    "sourceExtCounts": {
     ".csproj": 1,
     ".cs": 3,
@@ -619831,7 +619784,7 @@
    "category": "api",
    "family": "KoreNet",
    "files": 2,
-   "sizeBytes": 148327,
+   "sizeBytes": 151664,
    "sourceExtCounts": {
     ".csproj": 1,
     ".json": 1
@@ -619926,7 +619879,7 @@
    "category": "compliance",
    "family": "KoreNet",
    "files": 2,
-   "sizeBytes": 147386,
+   "sizeBytes": 150944,
    "sourceExtCounts": {
     ".csproj": 1,
     ".json": 1
@@ -620219,7 +620172,7 @@
    "category": "api",
    "family": "KoreNet",
    "files": 56,
-   "sizeBytes": 579076,
+   "sizeBytes": 581001,
    "sourceExtCounts": {
     ".cs": 54,
     ".csproj": 1,
@@ -620590,10 +620543,10 @@
    "path": "KoreNet.Krpt.Tests",
    "category": "test",
    "family": "KRPT",
-   "files": 148,
-   "sizeBytes": 104379078,
+   "files": 144,
+   "sizeBytes": 104377474,
    "sourceExtCounts": {
-    ".cs": 133,
+    ".cs": 129,
     ".csproj": 1,
     ".trx": 13,
     ".json": 1
@@ -620604,7 +620557,7 @@
    "projectRefs": [
     "kore.iso20022",
     "korenet.common",
-    "korenet.persistence.postgres",
+    "korenet.persistence.sqlserver",
     "korereconcile.core"
    ],
    "signals": [
@@ -620634,7 +620587,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 133
+      ".cs": 129
      }
     },
     "BUILDABLE": {
@@ -620668,7 +620621,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": false,
-   "realSrc": 133,
+   "realSrc": 129,
    "contractLib": false,
    "contractFiles": [
     "KoreNet.Krpt.Tests/GenesisMerkleProofTests.cs",
@@ -620735,9 +620688,6 @@
     "KoreNet.Krpt.Tests/KrptPaymentHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptPiiClassificationTests.cs",
     "KoreNet.Krpt.Tests/KrptPiiTests.cs",
-    "KoreNet.Krpt.Tests/KrptPostgresFixture.cs",
-    "KoreNet.Krpt.Tests/KrptPostgresNonceTests.cs",
-    "KoreNet.Krpt.Tests/KrptPostgresOutboxTests.cs",
     "KoreNet.Krpt.Tests/KrptRailsHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptReconHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptReconLifecycleHandlerTests.cs",
@@ -620765,8 +620715,7 @@
     "KoreNet.Krpt.Tests/KrptSettlementHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptSignatureFailureRuntimeTests.cs",
     "KoreNet.Krpt.Tests/KrptSloBreachHandlerTests.cs",
-    "KoreNet.Krpt.Tests/KrptSqlServerFixture.cs",
-    "KoreNet.Krpt.Tests/KrptSqlServerNonceTests.cs",
+    "KoreNet.Krpt.Tests/KrptSqlServerOutboxTests.cs",
     "KoreNet.Krpt.Tests/KrptSwapHandlerTests.cs",
     "KoreNet.Krpt.Tests/KrptSystemDegradedWorker07RegressionTests.cs",
     "KoreNet.Krpt.Tests/KrptSystemEmergencyStopHandlerTests.cs",
@@ -624781,7 +624730,7 @@
    "category": "test",
    "family": null,
    "files": 842,
-   "sizeBytes": 11366128,
+   "sizeBytes": 11404949,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
