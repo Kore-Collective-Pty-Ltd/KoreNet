@@ -18,6 +18,7 @@ WORKFLOW = ROOT / ".github/workflows/korepulse-rbac-apply.yml"
 BOOTSTRAP = ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml"
 INDEX = ROOT / "Tools/runbook-executor/src/index.ts"
 DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 
 
 def load_script():
@@ -124,6 +125,7 @@ def test_registry_packaging_workflow_and_rbac_are_consistent():
     bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
     index = INDEX.read_text(encoding="utf-8")
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    payload = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
 
     assert spec["contract"]["pnrPreflightRequired"] is True
     assert spec["contract"]["approvalEnvelopeRequired"] is True
@@ -134,5 +136,10 @@ def test_registry_packaging_workflow_and_rbac_are_consistent():
     assert 'patchScopeSentinel": False' in workflow
     assert "rbac-korepulse-rollout.yaml" in bootstrap
     assert "RB-KOREPULSE-RBAC-APPLY-001" in index
-    assert "rb_korepulse_rbac_apply_001.py" in dockerfile
-    assert "RB-KOREPULSE-RBAC-APPLY-001.yaml" in dockerfile
+    # The image copies its runtime payload from the manifest, not per-file COPYs.
+    assert "runtime-payload-manifest.txt" in dockerfile
+    for asset in (
+        "Scripts/rb_korepulse_rbac_apply_001.py",
+        "config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml",
+    ):
+        assert f"{asset}|{asset}" in payload
