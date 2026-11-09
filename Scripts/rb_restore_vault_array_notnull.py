@@ -11,7 +11,14 @@ Dry-run by default: --execute is required to write. Idempotent - re-running afte
 successful apply is a no-op.
 """
 
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+
+
 from __future__ import annotations
+
+raise RuntimeError(
+    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
+)
 
 import argparse
 import json
