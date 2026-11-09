@@ -24,8 +24,28 @@ def test_live_issuance_requires_durable_sql(monkeypatch):
     _configure(monkeypatch, execute=True)
     monkeypatch.delenv("KORENET_DEV_VOLATILE", raising=False)
     monkeypatch.delenv("KOREID_ALLOW_DEV_KEY", raising=False)
-    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
+    for name in (
+        "KORENET_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+        "ConnectionStrings__SqlConnection",
+        "ConnectionStrings__FabricSqlDb",
+        "ConnectionStrings__KoreNetDb",
+        "SQL_SERVER",
+    ):
+        monkeypatch.delenv(name, raising=False)
     assert runbook.main() == 7
+
+
+def test_live_issuance_accepts_resolver_sql_fallback(monkeypatch):
+    _configure(monkeypatch, execute=True)
+    monkeypatch.delenv("KORENET_DEV_VOLATILE", raising=False)
+    monkeypatch.delenv("KOREID_ALLOW_DEV_KEY", raising=False)
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("SQL_CONNECTION_STRING", "mssql://metadata-only-test")
+    for name in ("KORE_LICK_HMAC_KEY", "KORENET_SIGNING_KEY", "LICK_HMAC_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    # Durable-store gate passes; the LICK gate is the next to reject.
+    assert runbook.main() == 8
 
 
 def test_live_issuance_requires_production_lick_signing(monkeypatch):
@@ -84,9 +104,7 @@ def test_live_issuance_rejects_signing_key_that_koreid_never_reads(monkeypatch):
     _configure(monkeypatch, execute=True)
     monkeypatch.delenv("KORENET_DEV_VOLATILE", raising=False)
     monkeypatch.delenv("KOREID_ALLOW_DEV_KEY", raising=False)
-    monkeypatch.setenv(
-        "KORENET_SQL_CONNECTION_STRING", "mssql://metadata-only-test"
-    )
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "mssql://metadata-only-test")
     monkeypatch.delenv("LICK_HMAC_KEY", raising=False)
     monkeypatch.delenv("KORE_LICK_HMAC_KEY", raising=False)
     monkeypatch.setenv("KORENET_SIGNING_KEY", "unrelated-signing-key")

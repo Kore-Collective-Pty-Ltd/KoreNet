@@ -113,13 +113,13 @@ def test_runbook_preserves_exact_nine_allocation_matrix_and_totals() -> None:
 def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> None:
     registration = json.loads(REGISTRATION_PATH.read_text(encoding="utf-8"))
     index_source = EXECUTOR_INDEX_PATH.read_text(encoding="utf-8")
-    inert_start = index_source.index(
-        "const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = ["
+    pending_start = index_source.index(
+        "const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = ["
     )
-    inert_end = index_source.index(
-        "const PENDING_SPEC_RUNBOOKS: RunbookRegistration[]", inert_start
+    pending_end = index_source.index(
+        "const PIPELINE_PROJECT_INDEX_RUNBOOKS", pending_start
     )
-    inert_registry = index_source[inert_start:inert_end]
+    pending_registry = index_source[pending_start:pending_end]
 
     assert registration["runbookId"] == load_runbook()["runbookId"]
     assert registration["moneyMovement"] is True
@@ -134,15 +134,17 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
         "executorBound": False,
         "executionAuthorized": False,
     }
-    registration_start = inert_registry.index(
-        "runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001'"
-    )
-    registration_end = inert_registry.index("\n  },", registration_start)
-    registration_block = inert_registry[registration_start:registration_end]
-    assert "disabledForExecution: true" in registration_block
-    assert "executable: false" in registration_block
-    assert "directExecutionSupported: false" in registration_block
-    assert "implementationStatus: 'AUTHORED_INERT'" in registration_block
+    assert (
+        "['RB-MULTI-VAULT-CURRENCY-ALLOCATION-001', "
+        "'Cards, Insurance, and Escrow Multi-Currency Allocation', 'CRITICAL', "
+        "'config/runbooks/rb-multi-vault-currency-allocation-001.yaml']"
+    ) in pending_registry
+    # Every pending-spec entry is mapped onto one forced fail-closed shape.
+    mapped_shape = pending_registry[pending_registry.index("].map(") :]
+    assert "disabledForExecution: true" in mapped_shape
+    assert "executable: false" in mapped_shape
+    assert "directExecutionSupported: false" in mapped_shape
+    assert "implementationStatus: 'PENDING'" in mapped_shape
 
 
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:
