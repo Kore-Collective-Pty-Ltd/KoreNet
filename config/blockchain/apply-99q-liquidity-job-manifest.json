@@ -1,0 +1,114 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "korechain-apply-99q-liquidity",
+    "namespace": "korechain-mainnet",
+    "labels": {
+      "app.kubernetes.io/part-of": "korechain-monetary-redeploy"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 900,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "korechain-monetary-redeploy",
+          "job-name": "korechain-apply-99q-liquidity"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "estate-deployer",
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "deployer",
+            "image": "korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "sh",
+              "-c",
+              "cp /payload/apply-99q-liquidity.js /tmp/apply-99q-liquidity.js && cd /app && NODE_PATH=/app/node_modules node /tmp/apply-99q-liquidity.js"
+            ],
+            "env": [
+              {
+                "name": "KORECHAIN_RPC_URL",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "rpcUrl"
+                  }
+                }
+              },
+              {
+                "name": "MLV2_KEY",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "deployerKey"
+                  }
+                }
+              },
+              {
+                "name": "POOL_KEY",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "korechain-genesis-deploy",
+                    "key": "deployerKey"
+                  }
+                }
+              },
+              {
+                "name": "MONETARY_LAYER_ADDRESS",
+                "value": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f"
+              },
+              {
+                "name": "M1_TOKEN_ADDRESS",
+                "value": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+              },
+              {
+                "name": "KSOV_ADDRESS",
+                "value": "0x3f32D6a4142AEB910e7c2B915080d0CA5A3b4fa6"
+              },
+              {
+                "name": "POOL_C_ADDRESS",
+                "value": "0xa5ab4c65b3ea6401b9176ea87c3abcd9e14e34e8"
+              },
+              {
+                "name": "TIMELOCK_ADDRESS",
+                "value": "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad"
+              }
+            ],
+            "volumeMounts": [
+              {
+                "name": "script",
+                "mountPath": "/payload",
+                "readOnly": true
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "1Gi"
+              }
+            }
+          }
+        ],
+        "volumes": [
+          {
+            "name": "script",
+            "configMap": {
+              "name": "apply-99q-liquidity-script"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
