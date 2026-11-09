@@ -14,7 +14,6 @@ charts/korenet-bank-overlay/values.yaml::api.standardbank.co.za
 config/banking/sa-bank-supernode-wiring.v1.yaml::api.standardbank.co.za
 config/runbooks/rb-stb-pain001-innovators-2720m-zar-001.yaml::api.standardbank.co.za
 config/runbooks/rb-stb-pain001-innovators-2720m-zar-001.yaml::identity.standardbank.co.za
-deploy/k8s/api/korenet-infrastructure-fastapi-unified-image.yaml::api.standardbank.co.za
 deploy/staging/prod-ns-korenet.yaml::identity.standardbank.co.za
 docs/standard_bank/generate_standard_bank_manual.py::identity.standardbank.co.za
 docs/standard_bank_ops/account_numbers_20260428_194203.json::api.standardbank.co.za
