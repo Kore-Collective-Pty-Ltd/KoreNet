@@ -39,6 +39,7 @@ const ERC20_ABI = [
   "function mint(address to, uint256 amount, string reason) external",
   "function approve(address spender, uint256 amount) returns (bool)",
   "function balanceOf(address) view returns (uint256)",
+  "function totalSupply() view returns (uint256)",
 ];
 const PAIR_ABI = [
   "function addLiquidity(uint256 amount0, uint256 amount1) external",
