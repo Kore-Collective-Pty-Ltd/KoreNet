@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
+using Fabric.Data.Gates;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Utilities;
 using Microsoft.EntityFrameworkCore;
@@ -687,6 +688,9 @@ namespace KoreNet.API.Services
         protected virtual async Task PostReversalLegsCoreAsync(
             ReversalPlan plan, CancellationToken ct)
         {
+            // Read before the raw transaction opens: the latch reads on the EF ambient
+            // transaction, which this connection-level transaction is not.
+            await AutonomyLatch.RequireAutonomyAsync(_context, "settlement_post_reversal_legs", ct);
             var conn = _context.Database.GetDbConnection();
             var openedHere = conn.State != ConnectionState.Open;
             if (openedHere) await conn.OpenAsync(ct);
