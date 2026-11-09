@@ -30,7 +30,7 @@ ALLOWED_PREFIXES = (
     "config/certification/evidence/",      # certification evidence + SBOMs
     "deliverables/",                       # generated deliverable packs
     "Receipts/",                           # signed receipts/evidence
-    "estate/",                             # generated estate catalog (lists file paths)
+    "estate/korenet_module_registry.json", # generated catalog of tracked file paths
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
