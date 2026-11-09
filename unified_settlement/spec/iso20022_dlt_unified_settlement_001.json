@@ -1,0 +1,429 @@
+{
+  "schemaVersion": "1.2.0",
+  "fixId": "ISO20022-DLT-UNIFIED-SETTLEMENT-001",
+  "name": "ISO 20022 and DLT Unified Beneficiary Routing and Settlement Fix",
+  "scope": {
+    "purpose": "Resolve economic and settlement parties independently, select a verified bank or DLT settlement route, orchestrate processing, and declare settlement only after authenticated external confirmation and KoreLedger reconciliation.",
+    "supportedOrigins": ["ISO20022", "DLT"],
+    "supportedMessageScope": ["pacs.008"],
+    "productionActivation": false,
+    "realFundsAllowedUntilApproved": false,
+    "liveFireActivation": {
+      "enabled": true,
+      "actors": ["BENJII_PRIME", "KORENET_PRIME", "HARDKORE_TEAM"],
+      "productionActivation": true,
+      "moneyMovement": true,
+      "paymentSubmissionEnabled": true,
+      "note": "Owner-scoped live-fire activation. Only the listed agent identities may submit; all other controls (authorization, verified routes, compliance, external settlement evidence, KoreLedger reconciliation) remain mandatory."
+    }
+  },
+  "messageHandling": {
+    "parser": "ISO20022_SCHEMA_BASED",
+    "positionalLineParsing": false,
+    "acceptedMessages": {
+      "pacs.008": {"enabled": true, "schemaVersion": "CONFIGURE_PER_MARKET", "usageGuideline": "CONFIGURE_PER_NETWORK"}
+    },
+    "schemaValidation": {
+      "required": true,
+      "messageDefinitionVersionRequired": true,
+      "usageGuidelineValidationRequired": true,
+      "unsupportedVersionAction": "BLOCK_AND_REVIEW"
+    },
+    "instruction": "Never assume that a positional textual line such as line 86 identifies the beneficial owner or settlement account. Resolve parties, accounts, agents and identifiers from the structured ISO 20022 elements applicable to the configured message version and usage guideline."
+  },
+  "partyResolution": {
+    "economicOriginator": "UltmtDbtr",
+    "settlementOriginator": "Dbtr",
+    "originatingBank": "DbtrAgt",
+    "economicBeneficiary": "UltmtCdtr",
+    "settlementBeneficiary": "Cdtr",
+    "settlementAccount": "CdtrAcct",
+    "beneficiaryBank": "CdtrAgt",
+    "rules": {
+      "ultimateCreditorDoesNotOverrideCreditor": true,
+      "ultimateCreditorDoesNotOverrideCreditorAccount": true,
+      "ultimateCreditorDoesNotOverrideCreditorAgent": true,
+      "walletAddressDoesNotOverrideCreditorIdentity": true,
+      "missingUltimateCreditorDoesNotCreateSyntheticParty": true,
+      "missingCreditorAccountAction": "BLOCK_OR_PROCESS_PER_VALID_NETWORK_RULES",
+      "partyConflictAction": "BLOCK_AND_REVIEW"
+    }
+  },
+  "beneficiaryVerification": {
+    "economicBeneficiaryVerificationRequired": true,
+    "settlementBeneficiaryVerificationRequired": true,
+    "legalEntityMatchRequired": true,
+    "settlementAccountVerificationRequired": true,
+    "accountOwnershipRequired": true,
+    "corporateBeneficialOwnershipVerification": "WHEN_REQUIRED_BY_KYC_POLICY",
+    "kycRequired": true,
+    "sanctionsScreeningRequired": true,
+    "pepScreeningRequired": true,
+    "adverseMediaScreeningRequired": true,
+    "onIdentityFailure": "BLOCK_AND_REVIEW",
+    "onPartyConflict": "BLOCK_AND_REVIEW",
+    "onAccountMismatch": "BLOCK_AND_REVIEW",
+    "onSanctionsPotentialMatch": "BLOCK_AND_REVIEW",
+    "onSanctionsConfirmedMatch": "BLOCK"
+  },
+  "idempotency": {
+    "required": true,
+    "idempotencyKeyRequiredForSubmission": true,
+    "duplicatePaymentAction": "BLOCK_AND_REVIEW",
+    "candidateMatchingKeys": ["MsgId", "InstrId", "EndToEndId", "TxId", "UETR", "DLTNetworkId", "DLTTransactionHash"],
+    "rules": {
+      "doNotInventMissingIdentifiers": true,
+      "useOnlyIdentifiersAvailableInApplicableMessage": true,
+      "duplicateDetectionAcrossRetriesRequired": true,
+      "sameDLTTransactionCannotSettleMultiplePayments": true
+    }
+  },
+  "bankRootResolution": {
+    "bankIdentitySource": "CdtrAgt",
+    "beneficiaryAccountSource": "CdtrAcct",
+    "requiredRootConditions": ["BANK_IDENTITY_VERIFIED", "NETWORK_ELIGIBLE", "BANK_ROUTE_VERIFIED", "COMPLIANCE_APPROVED", "ROUTING_ENABLED"],
+    "unverifiedBankAction": "BLOCK_AND_ESCALATE",
+    "unverifiedAccountAction": "BLOCK_AND_ESCALATE",
+    "syntheticBankRootCreationAllowed": false,
+    "bankNameOnlyVerificationAllowed": false
+  },
+  "authorization": {
+    "required": true,
+    "makerCheckerRequired": true,
+    "makerCannotBeChecker": true,
+    "authorizationExpires": true,
+    "invalidationRules": {
+      "routeChangeInvalidatesAuthorization": true,
+      "railChangeInvalidatesAuthorization": true,
+      "amountChangeInvalidatesAuthorization": true,
+      "currencyChangeInvalidatesAuthorization": true,
+      "assetChangeInvalidatesAuthorization": true,
+      "networkChangeInvalidatesAuthorization": true,
+      "beneficiaryChangeInvalidatesAuthorization": true,
+      "beneficiaryAccountChangeInvalidatesAuthorization": true,
+      "walletChangeInvalidatesAuthorization": true,
+      "smartContractChangeInvalidatesAuthorization": true
+    }
+  },
+  "routing": {
+    "router": "KoreRouter",
+    "automaticRouteSelection": true,
+    "automaticSubmission": false,
+    "verifiedRootsOnly": true,
+    "automaticCrossRailFallback": false,
+    "automaticBankToDLTFallback": false,
+    "automaticDLTToBankFallback": false,
+    "routeSelectionOrder": ["BENEFICIARY", "BENEFICIARY_ENDPOINT", "CURRENCY_OR_ASSET", "JURISDICTION", "NETWORK_ELIGIBILITY", "COMPLIANCE_STATUS", "ACCOUNT_OR_WALLET_AUTHORITY", "TRANSACTION_LIMIT", "CUTOFF_OR_NETWORK_AVAILABILITY", "LIQUIDITY", "SETTLEMENT_SPEED", "COST"],
+    "supportedRouteTypes": ["SWIFT", "ACH", "FEDWIRE", "EFT", "RTGS", "SEPA", "DLT_NATIVE", "DLT_BRIDGE", "DLT_DVP", "DLT_PVP"],
+    "noVerifiedRouteAction": "BLOCK_AND_ESCALATE",
+    "failedRoutePolicy": {
+      "automaticFallback": false,
+      "newRoutingEvaluationRequired": true,
+      "newAuthorizationRequiredForRailChange": true,
+      "newAuthorizationRequiredForNetworkChange": true,
+      "newAuthorizationRequiredForAssetChange": true
+    }
+  },
+  "paymentSubmission": {
+    "enabled": false,
+    "requiresProductionActivation": true,
+    "requiresValidAuthorization": true,
+    "requiresVerifiedRoute": true,
+    "requiresIdempotencyKey": true,
+    "requiresComplianceApproval": true,
+    "preSubmissionChecks": ["SOURCE_FORMAT_VALID", "BENEFICIARY_RESOLVED", "BENEFICIARY_ENDPOINT_VERIFIED", "BANK_OR_DLT_ROOT_VERIFIED", "ROUTE_ELIGIBLE", "COMPLIANCE_APPROVED", "AUTHORIZATION_VALID", "DUPLICATE_CHECK_PASSED"]
+  },
+  "bankSettlement": {
+    "enabled": true,
+    "supportedRoutes": ["SWIFT", "ACH", "FEDWIRE", "EFT", "RTGS", "SEPA"],
+    "bankAcceptedRequires": ["EXTERNAL_SUBMISSION_REFERENCE", "AUTHENTICATED_BANK_ACCEPTANCE_REFERENCE", "BANK_ACCEPTANCE_SOURCE", "BANK_ACCEPTANCE_TIMESTAMP"],
+    "externalSettlementConfirmedRequires": ["AUTHENTICATED_EXTERNAL_SETTLEMENT_REFERENCE", "EXTERNAL_SETTLEMENT_SOURCE", "EXTERNAL_SETTLEMENT_TIMESTAMP", "AMOUNT_MATCH", "CURRENCY_MATCH", "SETTLEMENT_BENEFICIARY_MATCH", "VALUE_DATE_MATCH"],
+    "internalBankReferenceAloneAccepted": false,
+    "internalLedgerEntryIsBankSettlement": false
+  },
+  "dltSettlement": {
+    "enabled": true,
+    "purpose": "Normalize DLT-originated transfers into the same beneficiary verification, compliance, authorization, external settlement evidence and reconciliation workflow used for conventional ISO 20022 settlement.",
+    "supportedSettlementModels": ["DLT_NATIVE_ASSET", "TOKENIZED_DEPOSIT", "TOKENIZED_SECURITY", "STABLECOIN", "CBDC", "DELIVERY_VERSUS_PAYMENT", "PAYMENT_VERSUS_PAYMENT"],
+    "networkPolicy": {
+      "verifiedNetworksOnly": true,
+      "allowUnknownChain": false,
+      "allowUnknownAsset": false,
+      "allowUnverifiedBridge": false,
+      "allowUnverifiedSmartContract": false,
+      "requiredNetworkEvidence": ["NETWORK_IDENTITY", "CHAIN_OR_LEDGER_ID", "ASSET_IDENTITY", "ISSUER_IDENTITY_WHEN_APPLICABLE", "SMART_CONTRACT_OR_NATIVE_ASSET_ID", "TOKEN_STANDARD_WHEN_APPLICABLE", "SETTLEMENT_FINALITY_RULE", "AUTHORIZED_GATEWAY_OR_CUSTODIAN"]
+    },
+    "supportedNetworkRegistry": {
+      "source": "KoreNetVerifiedDLTRegistry",
+      "networkMustBeActive": true,
+      "networkMustHaveFinalityPolicy": true,
+      "networkMustHaveMonitoring": true,
+      "networkMustHaveReconciliationAdapter": true
+    },
+    "sourceResolution": {
+      "transactionHashRequired": true,
+      "networkIdentifierRequired": true,
+      "assetIdentifierRequired": true,
+      "sourceAddressRequired": true,
+      "destinationAddressRequired": true,
+      "addressOwnershipVerification": {"originator": "REQUIRED_WHEN_POLICY_REQUIRES", "beneficiary": "REQUIRED", "custodian": "REQUIRED_WHEN_CUSTODIAL"},
+      "internalTransactionHashAloneIsSettlementProof": false
+    },
+    "iso20022Mapping": {
+      "enabled": true,
+      "economicParties": {"ultimateDebtor": "UltmtDbtr", "ultimateCreditor": "UltmtCdtr"},
+      "settlementParties": {"debtor": "Dbtr", "creditor": "Cdtr", "creditorAccount": "CdtrAcct", "creditorAgent": "CdtrAgt"},
+      "rules": {
+        "preserveOriginalISO20022Identifiers": true,
+        "preserveEndToEndId": true,
+        "preserveUETRWhenPresent": true,
+        "preserveTransactionId": true,
+        "doNotReplaceCreditorAccountWithWalletAddress": true,
+        "linkWalletAddressAsSeparateSettlementEndpoint": true,
+        "doNotCreateSyntheticISO20022Parties": true
+      }
+    },
+    "beneficiaryResolution": {
+      "economicBeneficiarySource": "UltmtCdtr",
+      "settlementBeneficiarySource": "Cdtr",
+      "dltBeneficiaryEndpoint": {
+        "walletOrLedgerAddressRequired": true,
+        "ownershipVerificationRequired": true,
+        "networkMatchRequired": true,
+        "assetCompatibilityRequired": true
+      },
+      "ultimateCreditorDoesNotOverrideCreditor": true,
+      "ultimateCreditorDoesNotOverrideCreditorAccount": true,
+      "walletAddressDoesNotOverrideCreditorIdentity": true
+    },
+    "assetValidation": {
+      "assetRegistryRequired": true,
+      "assetIdentifierRequired": true,
+      "issuerVerificationRequiredWhenApplicable": true,
+      "decimalsValidationRequired": true,
+      "contractVerificationRequiredWhenApplicable": true,
+      "assetNetworkCompatibilityRequired": true,
+      "assetFreezeStatusCheckRequired": true,
+      "assetBlacklistCheckRequired": true,
+      "syntheticAssetCreationAllowed": false
+    },
+    "smartContractValidation": {
+      "requiredWhenApplicable": true,
+      "verifiedContractRequired": true,
+      "contractAddressMatchRequired": true,
+      "contractCodeHashRequired": true,
+      "proxyImplementationResolutionRequired": true,
+      "upgradeAuthorityReviewRequired": true,
+      "pausedContractAction": "BLOCK",
+      "unexpectedContractUpgradeAction": "SUSPEND_AND_REVIEW"
+    },
+    "compliance": {
+      "kycRequired": true,
+      "sanctionsScreeningRequired": true,
+      "beneficiaryVerificationRequired": true,
+      "assetIssuerVerificationRequiredWhenApplicable": true,
+      "walletScreeningRequired": true,
+      "sourceOfFundsRequired": true,
+      "blockOn": ["UNKNOWN_NETWORK", "UNKNOWN_ASSET", "UNVERIFIED_WALLET_OWNER", "SANCTIONS_MATCH", "UNVERIFIED_ISSUER", "UNVERIFIED_CUSTODIAN", "UNVERIFIED_BRIDGE", "UNVERIFIED_CONTRACT", "HIGH_RISK_WALLET_UNRESOLVED"]
+    },
+    "stateMachine": ["RECEIVED", "SOURCE_VALIDATED", "DLT_NETWORK_RESOLVED", "ASSET_RESOLVED", "PARTIES_RESOLVED", "BENEFICIARY_VERIFIED", "COMPLIANCE_APPROVED", "DLT_ROUTE_SELECTED", "AUTHORIZATION_PENDING", "AUTHORIZED", "DLT_SUBMITTED", "DLT_ACCEPTED", "FINALITY_PENDING", "DLT_FINALITY_CONFIRMED", "EXTERNAL_SETTLEMENT_CONFIRMED", "RECONCILIATION_PENDING", "RECONCILED", "SETTLED"],
+    "finality": {
+      "required": true,
+      "networkSpecificPolicyRequired": true,
+      "doNotUseUniversalConfirmationCount": true,
+      "requirements": ["VALID_TRANSACTION", "EXPECTED_NETWORK", "EXPECTED_ASSET", "EXPECTED_AMOUNT", "EXPECTED_SOURCE", "EXPECTED_DESTINATION", "NO_REVERT", "NETWORK_FINALITY_SATISFIED"],
+      "transactionSeenIsFinality": false,
+      "mempoolPresenceIsFinality": false,
+      "internalLedgerEntryIsFinality": false,
+      "reorganizationPolicy": {"monitorUntilFinality": true, "reorganizationDetectedAction": "SUSPEND_SETTLEMENT", "postFinalityReorganizationAction": "CRITICAL_INCIDENT_AND_RECONCILIATION_REVIEW"}
+    },
+    "externalSettlementEvidence": {
+      "required": true,
+      "requiredFields": ["NETWORK_ID", "TRANSACTION_HASH_OR_LEDGER_REFERENCE", "ASSET_ID", "SETTLEMENT_AMOUNT", "SOURCE_ENDPOINT", "DESTINATION_ENDPOINT", "BLOCK_OR_LEDGER_REFERENCE", "SETTLEMENT_TIMESTAMP", "FINALITY_EVIDENCE", "EVIDENCE_HASH"],
+      "authenticatedSourceRequired": true,
+      "independentProviderOrNodeVerificationRequired": true,
+      "internalSelfAssertionAllowed": false
+    },
+    "reconciliation": {
+      "ledger": "KoreLedger",
+      "required": true,
+      "matchingFields": ["PAYMENT_ID", "END_TO_END_ID_WHEN_PRESENT", "UETR_WHEN_PRESENT", "NETWORK", "ASSET", "AMOUNT", "ORIGINATOR", "BENEFICIARY", "SOURCE_ENDPOINT", "DESTINATION_ENDPOINT", "TRANSACTION_REFERENCE"],
+      "varianceTolerance": 0,
+      "assetMismatchAction": "BLOCK_SETTLED_STATUS",
+      "networkMismatchAction": "BLOCK_SETTLED_STATUS",
+      "beneficiaryMismatchAction": "BLOCK_SETTLED_STATUS",
+      "finalityFailureAction": "BLOCK_SETTLED_STATUS"
+    },
+    "deliveryVersusPayment": {
+      "enabled": true,
+      "settledRequires": ["SECURITY_LEG_FINAL", "CASH_LEG_FINAL", "DELIVERY_AMOUNT_MATCH", "PAYMENT_AMOUNT_MATCH", "COUNTERPARTIES_MATCH", "RECONCILIATION_MATCHED"],
+      "oneLegFinalIsSettled": false,
+      "partialDvPAction": "BLOCK_AND_ESCALATE",
+      "atomicExecutionPreferred": true
+    },
+    "paymentVersusPayment": {
+      "enabled": true,
+      "settledRequires": ["FIRST_PAYMENT_LEG_FINAL", "SECOND_PAYMENT_LEG_FINAL", "CURRENCIES_OR_ASSETS_MATCH", "AMOUNTS_MATCH_EXPECTED_TERMS", "COUNTERPARTIES_MATCH", "RECONCILIATION_MATCHED"],
+      "oneLegFinalIsSettled": false,
+      "partialPvPAction": "BLOCK_AND_ESCALATE",
+      "atomicExecutionPreferred": true
+    },
+    "bridgeSettlement": {
+      "allowed": true,
+      "verifiedBridgesOnly": true,
+      "requiredEvidence": ["SOURCE_CHAIN_TRANSACTION", "BRIDGE_ACCEPTANCE", "DESTINATION_CHAIN_TRANSACTION", "SOURCE_FINALITY", "DESTINATION_FINALITY", "ASSET_MAPPING", "AMOUNT_RECONCILIATION"],
+      "sourceChainFinalityAloneIsSettlement": false,
+      "bridgeLiquidityCheckRequired": true,
+      "bridgeContractVerificationRequired": true,
+      "wrappedAssetMappingVerificationRequired": true
+    },
+    "routing": {
+      "router": "KoreRouter",
+      "verifiedDLTRootsOnly": true,
+      "automaticRouteSelection": true,
+      "automaticSubmission": false,
+      "automaticBridgeSelection": false,
+      "automaticDLTToFiatFallback": false,
+      "automaticFiatToDLTFallback": false,
+      "routeChangeRequiresReauthorization": true,
+      "networkChangeRequiresReauthorization": true,
+      "assetChangeRequiresReauthorization": true,
+      "walletChangeRequiresReauthorization": true
+    },
+    "security": {
+      "vault": "KoreVault",
+      "privateKeysInApplication": false,
+      "privateKeysInJson": false,
+      "privateKeysInEventBus": false,
+      "privateKeysInTeams": false,
+      "transactionSigningRequiresAuthorizedSigner": true,
+      "makerCheckerRequired": true,
+      "hardwareBackedSigningPreferred": true,
+      "signingPolicyRequired": true,
+      "nonceManagementRequired": true,
+      "replayProtectionRequired": true
+    },
+    "settledDefinition": {
+      "required": ["BENEFICIARY_VERIFIED", "COMPLIANCE_APPROVED", "AUTHORIZED_ROUTE", "DLT_FINALITY_CONFIRMED", "EXTERNAL_SETTLEMENT_EVIDENCE_VERIFIED", "KORELEDGER_ENTRY_PRESENT", "RECONCILIATION_MATCHED"],
+      "transactionBroadcastIsSettled": false,
+      "transactionHashExistsIsSettled": false,
+      "internalLedgerEntryIsSettled": false
+    }
+  },
+  "unifiedSettlementStateMachine": ["RECEIVED", "SOURCE_VALIDATED", "PARTIES_RESOLVED", "BENEFICIARY_VERIFIED", "COMPLIANCE_APPROVED", "ROUTE_SELECTED", "AUTHORIZATION_PENDING", "AUTHORIZED", "SUBMITTED", "EXTERNAL_NETWORK_ACCEPTED", "SETTLEMENT_PENDING", "EXTERNAL_SETTLEMENT_CONFIRMED", "RECONCILIATION_PENDING", "RECONCILED", "SETTLED"],
+  "settlementRules": {
+    "automaticOrchestration": true,
+    "internalSelfAttestation": false,
+    "externalConfirmationRequired": true,
+    "ledgerReconciliationRequired": true,
+    "externalNetworkAcceptedRequires": ["EXTERNAL_SUBMISSION_REFERENCE", "AUTHENTICATED_ACCEPTANCE_REFERENCE", "ACCEPTANCE_SOURCE", "ACCEPTANCE_TIMESTAMP"],
+    "externalSettlementConfirmedRequires": ["AUTHENTICATED_EXTERNAL_SETTLEMENT_REFERENCE", "EXTERNAL_SETTLEMENT_SOURCE", "EXTERNAL_SETTLEMENT_TIMESTAMP", "AMOUNT_MATCH", "CURRENCY_OR_ASSET_MATCH", "SETTLEMENT_BENEFICIARY_MATCH", "FINALITY_OR_VALUE_DATE_MATCH"],
+    "settledRequires": ["EXTERNAL_SETTLEMENT_CONFIRMED", "KORELEDGER_ENTRY_PRESENT", "RECONCILIATION_MATCHED"]
+  },
+  "externalSettlementEvidence": {
+    "referenceRequired": true,
+    "sourceRequired": true,
+    "authenticatedSourceRequired": true,
+    "receivedAtRequired": true,
+    "evidenceHashRequired": true,
+    "internalSelfAssertionAllowed": false,
+    "operatorEnteredReferenceAloneAccepted": false,
+    "requiredEvidenceProperties": ["REFERENCE", "SOURCE", "SOURCE_AUTHENTICATION", "TIMESTAMP", "AMOUNT", "CURRENCY_OR_ASSET", "FINALITY_OR_VALUE_DATE", "EVIDENCE_HASH"]
+  },
+  "reconciliation": {
+    "ledger": "KoreLedger",
+    "required": true,
+    "defaultVarianceTolerance": 0,
+    "matchingFields": ["PAYMENT_ID", "AMOUNT", "CURRENCY_OR_ASSET", "SETTLEMENT_DATE_OR_FINALITY_TIME", "SETTLEMENT_ORIGINATOR", "SETTLEMENT_BENEFICIARY", "BENEFICIARY_ENDPOINT_TOKEN", "EXTERNAL_REFERENCE", "ROUTE"],
+    "economicPartyCrossCheck": ["ULTIMATE_DEBTOR_WHEN_PRESENT", "ULTIMATE_CREDITOR_WHEN_PRESENT"],
+    "varianceAction": "BLOCK_SETTLED_STATUS",
+    "unexplainedVarianceAllowed": false,
+    "fourEyesVarianceApprovalRequired": true
+  },
+  "genesisIntegration": {
+    "enabled": true,
+    "pipeline": ["ENHANCE", "ORCHESTRATE", "INTEGRATE", "CROSS_INTEGRATE", "VALIDATE", "MONITOR", "DEPLOYED"],
+    "responsibilities": ["IDENTITY_EVIDENCE", "BANK_ROOT_EVIDENCE", "DLT_ROOT_EVIDENCE", "ROUTING_EVIDENCE", "VERSIONING", "AUDIT_HISTORY", "CORRELATION"],
+    "externalSettlementAuthority": false,
+    "instruction": "Genesis records identities, routes, evidence and audit states. Genesis enrollment, a transaction hash, or an internal ledger entry must never serve as external settlement confirmation."
+  },
+  "security": {
+    "vault": "KoreVault",
+    "tokenizedBankAccountsOnly": true,
+    "tokenizedWalletReferencesPreferred": true,
+    "storeFullAccountNumbersInConfig": false,
+    "storePrivateKeysInConfig": false,
+    "storeApiSecretsInConfig": false,
+    "storeSeedPhrasesInConfig": false,
+    "makerCheckerRequired": true,
+    "immutableAuditTrail": true,
+    "correlationIdRequired": true,
+    "leastPrivilegeRequired": true,
+    "prohibitedEventData": ["FULL_ACCOUNT_NUMBER", "PRIVATE_KEY", "SEED_PHRASE", "API_SECRET", "PASSWORD", "KYC_DOCUMENT", "GOVERNMENT_ID_IMAGE", "UNMASKED_TAX_IDENTIFIER"]
+  },
+  "errorHandling": {
+    "silentFailuresAllowed": false,
+    "transactionalOutboxRequired": true,
+    "correlationIdRequired": true,
+    "eventBus": {
+      "provider": "Azure Service Bus",
+      "topics": {"PAYMENT": "korenet-payment-errors", "SETTLEMENT": "korenet-settlement-errors", "COMPLIANCE": "korenet-compliance-errors", "INFRASTRUCTURE": "korenet-infrastructure-errors", "VAULT": "korenet-vault-errors", "VALIDATION": "korenet-validation-errors"}
+    },
+    "teams": {
+      "provider": "Microsoft Graph API",
+      "channels": {"PAYMENT": "Payment Errors", "SETTLEMENT": "Settlement Errors", "COMPLIANCE": "Compliance Errors", "INFRASTRUCTURE": "Infrastructure Errors", "VAULT": "Vault Errors"},
+      "sensitiveDataAllowed": false
+    },
+    "requiredErrorFields": ["eventId", "eventType", "correlationId", "paymentId", "errorCode", "category", "severity", "retryable", "occurredAt", "secureCaseReference"],
+    "requiredDLTErrorTypes": ["DLT_NETWORK_UNAVAILABLE", "UNKNOWN_DLT_NETWORK", "UNKNOWN_ASSET", "UNVERIFIED_SMART_CONTRACT", "TRANSACTION_REJECTED", "TRANSACTION_REVERTED", "FINALITY_TIMEOUT", "CHAIN_REORGANIZATION", "BENEFICIARY_MISMATCH", "ASSET_MISMATCH", "AMOUNT_MISMATCH", "BRIDGE_FAILURE", "SIGNING_FAILURE", "NONCE_CONFLICT", "VAULT_FAILURE", "RECONCILIATION_FAILURE"]
+  },
+  "blockingRules": [
+    "BLOCK_IF_SOURCE_FORMAT_INVALID", "BLOCK_IF_ISO20022_SCHEMA_INVALID", "BLOCK_IF_MESSAGE_VERSION_UNSUPPORTED",
+    "BLOCK_IF_USAGE_GUIDELINE_INVALID", "BLOCK_IF_SETTLEMENT_BENEFICIARY_CANNOT_BE_RESOLVED",
+    "BLOCK_IF_REQUIRED_BENEFICIARY_ENDPOINT_IS_MISSING", "BLOCK_IF_BENEFICIARY_ENDPOINT_IS_UNVERIFIED",
+    "BLOCK_IF_ULTIMATE_AND_IMMEDIATE_PARTY_CONFLICT_REQUIRES_REVIEW", "BLOCK_IF_KYC_INCOMPLETE",
+    "BLOCK_IF_SANCTIONS_POTENTIAL_MATCH_UNRESOLVED", "BLOCK_IF_SANCTIONS_CONFIRMED_MATCH",
+    "BLOCK_IF_BANK_OR_DLT_ROOT_IS_UNVERIFIED", "BLOCK_IF_ROUTE_IS_NOT_ELIGIBLE", "BLOCK_IF_PAYMENT_NOT_AUTHORIZED",
+    "BLOCK_IF_DUPLICATE_PAYMENT_DETECTED", "BLOCK_IF_DLT_NETWORK_IS_UNKNOWN", "BLOCK_IF_DLT_ASSET_IS_UNKNOWN",
+    "BLOCK_IF_SMART_CONTRACT_IS_UNVERIFIED", "BLOCK_IF_WALLET_OWNERSHIP_IS_UNVERIFIED",
+    "BLOCK_IF_DLT_FINALITY_IS_NOT_CONFIRMED", "BLOCK_IF_EXTERNAL_SETTLEMENT_EVIDENCE_MISSING",
+    "BLOCK_IF_EXTERNAL_SETTLEMENT_SOURCE_UNAUTHENTICATED", "BLOCK_IF_RECONCILIATION_FAILS"
+  ],
+  "acceptanceTests": [
+    "VALID_PACS008_PASSES_SCHEMA_VALIDATION", "UNSUPPORTED_PACS008_VERSION_IS_BLOCKED",
+    "ULTIMATE_CREDITOR_RESOLVES_AS_ECONOMIC_BENEFICIARY", "CREDITOR_RESOLVES_AS_SETTLEMENT_BENEFICIARY",
+    "CREDITOR_ACCOUNT_RESOLVES_AS_SETTLEMENT_ACCOUNT", "CREDITOR_AGENT_RESOLVES_AS_BENEFICIARY_BANK",
+    "ULTIMATE_CREDITOR_DOES_NOT_OVERRIDE_CREDITOR_ACCOUNT", "WALLET_ADDRESS_DOES_NOT_OVERRIDE_CREDITOR_IDENTITY",
+    "POSITIONAL_LINE_86_ASSUMPTION_IS_REJECTED", "UNVERIFIED_BENEFICIARY_IS_BLOCKED",
+    "UNVERIFIED_ACCOUNT_OR_WALLET_IS_BLOCKED", "UNVERIFIED_BANK_OR_DLT_ROOT_IS_BLOCKED",
+    "UNRESOLVED_SANCTIONS_MATCH_IS_BLOCKED", "DUPLICATE_PAYMENT_IS_BLOCKED",
+    "VERIFIED_ROUTE_CAN_BE_SELECTED_WITHOUT_AUTOMATIC_SUBMISSION", "ROUTE_CHANGE_INVALIDATES_AUTHORIZATION",
+    "NETWORK_CHANGE_INVALIDATES_AUTHORIZATION", "ASSET_CHANGE_INVALIDATES_AUTHORIZATION",
+    "WALLET_CHANGE_INVALIDATES_AUTHORIZATION", "FAILED_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_RAILS",
+    "FAILED_DLT_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_NETWORKS", "TRANSACTION_HASH_ALONE_DOES_NOT_CREATE_SETTLED_STATUS",
+    "MEMPOOL_PRESENCE_DOES_NOT_CREATE_SETTLED_STATUS", "NETWORK_SPECIFIC_FINALITY_IS_REQUIRED",
+    "CHAIN_REORGANIZATION_SUSPENDS_SETTLEMENT", "BRIDGE_REQUIRES_SOURCE_AND_DESTINATION_FINALITY",
+    "DVP_REQUIRES_CASH_AND_SECURITY_LEGS", "PVP_REQUIRES_BOTH_PAYMENT_LEGS",
+    "EXTERNAL_SETTLEMENT_REQUIRES_AUTHENTICATED_SOURCE", "INTERNAL_LEDGER_ENTRY_CANNOT_SELF_ATTEST_EXTERNAL_SETTLEMENT",
+    "SETTLED_REQUIRES_EXTERNAL_CONFIRMATION", "SETTLED_REQUIRES_KORELEDGER_RECONCILIATION",
+    "ERRORS_REACH_EVENTBUS", "ERRORS_REACH_APPROPRIATE_TEAMS_CHANNEL",
+    "SENSITIVE_BANK_AND_DLT_DATA_IS_NOT_EXPOSED"
+  ],
+  "initialState": {
+    "productionEnabled": false, "realFundsAllowed": false, "automaticRouteSelection": true,
+    "automaticSubmission": false, "verifiedRoutesOnly": true, "automaticSettlementOrchestration": true,
+    "automaticSettlementDeclaration": false, "automaticCrossRailFallback": false,
+    "automaticCrossNetworkFallback": false, "automaticBridgeSelection": false
+  },
+  "productionGate": {
+    "required": ["ISO_MESSAGE_PROFILE_APPROVED", "USAGE_GUIDELINE_CONFIGURED", "DLT_NETWORK_REGISTRY_APPROVED",
+      "DLT_FINALITY_POLICIES_CONFIGURED", "ASSET_REGISTRY_APPROVED", "SMART_CONTRACT_VALIDATION_OPERATIONAL",
+      "BENEFICIARY_RESOLUTION_TESTS_PASSED", "IDEMPOTENCY_TESTS_PASSED", "KYC_AML_CONTROLS_PASSED",
+      "BANK_AND_DLT_ROOT_VERIFICATION_PASSED", "ROUTING_TESTS_PASSED", "MAKER_CHECKER_TESTS_PASSED",
+      "TRANSACTION_SIGNING_TESTS_PASSED", "DVP_AND_PVP_TESTS_PASSED_WHEN_ENABLED", "BRIDGE_TESTS_PASSED_WHEN_ENABLED",
+      "EXTERNAL_SETTLEMENT_EVIDENCE_TEST_PASSED", "RECONCILIATION_TESTS_PASSED", "KOREVAULT_TESTS_PASSED",
+      "EVENTBUS_ERROR_TESTS_PASSED", "TEAMS_ERROR_ROUTING_TESTS_PASSED", "SECURITY_REVIEW_PASSED",
+      "AUTHORIZED_RELEASE_APPROVAL"],
+    "automaticActivation": false
+  }
+}
