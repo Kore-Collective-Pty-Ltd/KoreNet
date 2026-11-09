@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-11-09T00:24:24.929431+00:00",
+ "generated": "2026-11-09T00:24:44.624280+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -166,7 +166,7 @@
    "REGISTERED": 11312,
    "SECURED": 1706,
    "SOURCE_VERIFIED": 10673,
-   "SYNTAX_VERIFIED": 10654,
+   "SYNTAX_VERIFIED": 10606,
    "TEST_ARTIFACTS_PRESENT": 518
   }
  },
@@ -52068,10 +52068,10 @@
    "path": "Common.Fabric",
    "category": "mesh-fabric",
    "family": null,
-   "files": 709,
-   "sizeBytes": 15066552,
+   "files": 708,
+   "sizeBytes": 15064433,
    "sourceExtCounts": {
-    ".cs": 659,
+    ".cs": 658,
     ".yaml": 7,
     ".json": 14,
     ".md": 17,
@@ -52122,7 +52122,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 659,
+      ".cs": 658,
       ".proto": 5
      }
     },
@@ -52189,7 +52189,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 664,
+   "realSrc": 663,
    "contractLib": false,
    "contractFiles": [
     "Common.Fabric/ALIE/AlieV1GrpcServices.cs",
@@ -52221,7 +52221,6 @@
     "Common.Fabric/Audit/IAuditPersistence.cs",
     "Common.Fabric/Audit/IAuditTrail.cs",
     "Common.Fabric/Audit/ITripleAuditService.cs",
-    "Common.Fabric/Audit/NpgsqlAuditPersistence.cs",
     "Common.Fabric/Audit/SqlAuditPersistence.cs",
     "Common.Fabric/Audit/TripleAuditService.cs",
     "Common.Fabric/Auth/JwtAuthenticationExtensions.cs",
@@ -68769,7 +68768,7 @@
    "category": "api",
    "family": "KoreNet",
    "files": 1430,
-   "sizeBytes": 20822208,
+   "sizeBytes": 20822187,
    "sourceExtCounts": {
     ".txt": 7,
     ".json": 9,
@@ -90880,7 +90879,7 @@
    "category": "utility",
    "family": null,
    "files": 1394,
-   "sizeBytes": 18797221,
+   "sizeBytes": 18795207,
    "sourceExtCounts": {
     ".ps1": 189,
     "": 3,
@@ -90924,8 +90923,7 @@
     "OMEGA_FULL",
     "REGISTERED",
     "SECURED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -90942,10 +90940,12 @@
       "Scripts/requirements.txt"
      ]
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1087,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "Scripts/create_bsuki_wise_vault.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "DEPLOY_CONFIG_PRESENT": {
      "dockerfile": true,
      "k8s": false,
@@ -113431,7 +113431,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 851,
-   "sizeBytes": 32121102,
+   "sizeBytes": 32121145,
    "sourceExtCounts": {
     ".yaml": 490,
     "": 5,
@@ -114316,7 +114316,7 @@
    "category": "platform",
    "family": null,
    "files": 1165,
-   "sizeBytes": 48727147,
+   "sizeBytes": 48727094,
    "sourceExtCounts": {
     "": 1,
     ".md": 970,
@@ -632349,8 +632349,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -632358,10 +632357,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_bond_constraints_check.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -632385,7 +632386,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07209",
    "slug": "bond-constraints-check-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -634273,8 +634274,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -634282,10 +634282,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_check_crm.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -634309,7 +634311,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07235",
    "slug": "check-crm-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -635755,8 +635757,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -635764,10 +635765,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_check_schema.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -635791,7 +635794,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07255",
    "slug": "check-schema-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -637827,8 +637830,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -637836,10 +637838,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_crm_full_import.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -637863,7 +637867,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07283",
    "slug": "crm-full-import-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -639455,8 +639459,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -639464,10 +639467,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_diag_beneficiary.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -639491,7 +639496,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07305",
    "slug": "diag-beneficiary-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -641157,8 +641162,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -641166,10 +641170,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_dup_test.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -641193,7 +641199,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07328",
    "slug": "dup-test-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -642563,8 +642569,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -642572,10 +642577,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_find_blackstone.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -642599,7 +642606,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07347",
    "slug": "find-blackstone-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -644413,8 +644420,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -644422,10 +644428,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_fix_cins_token.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -644449,7 +644457,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07372",
    "slug": "fix-cins-token-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -661065,8 +661073,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -661074,10 +661081,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_query_master_balance.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -661101,7 +661110,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07597",
    "slug": "query-master-balance-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -665135,8 +665144,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -665144,10 +665152,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_run_pal.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -665171,7 +665181,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07652",
    "slug": "run-pal-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -665283,8 +665293,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -665292,10 +665301,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_run_qsl.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -665319,7 +665330,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07654",
    "slug": "run-qsl-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -665505,8 +665516,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -665514,10 +665524,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_run_sqgsl.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -665541,7 +665553,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07657",
    "slug": "run-sqgsl-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -667059,8 +667071,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -667068,10 +667079,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_seed_sync_tables.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -667095,7 +667108,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07678",
    "slug": "seed-sync-tables-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -668909,8 +668922,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -668918,10 +668930,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_test_beneficiary.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -668945,7 +668959,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07703",
    "slug": "test-beneficiary-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -668983,8 +668997,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -668992,10 +669005,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_test_beneficiary2.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -669019,7 +669034,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07704",
    "slug": "test-beneficiary2-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -671277,8 +671292,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -671286,10 +671300,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_verify_seed.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -671313,7 +671329,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07735",
    "slug": "verify-seed-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -672387,8 +672403,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -672396,10 +672411,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "_write03v2.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -672423,7 +672440,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07750",
    "slug": "write03v2-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -674539,8 +674556,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -674548,10 +674564,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "alternative_spectrocoin_endpoints.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -674575,7 +674593,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07779",
    "slug": "alternative-spectrocoin-endpoints-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -677359,8 +677377,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -677368,10 +677385,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "barclays_consolidated_drawdown_200m.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -677395,7 +677414,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07817",
    "slug": "barclays-consolidated-drawdown-200m-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -681953,8 +681972,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -681962,10 +681980,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "check_domain_status.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -681989,7 +682009,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07879",
    "slug": "check-domain-status-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -685140,8 +685160,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -685149,10 +685168,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "configure-absa-sovereign-kcsa-vault.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "compliance-enforcement-sovereignty",
@@ -685177,7 +685198,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07922",
    "slug": "configure-absa-sovereign-kcsa-vault-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -686704,8 +686725,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -686713,10 +686733,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "create-sovereign-collateral-pairing.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "compliance-enforcement-sovereignty",
@@ -686741,7 +686763,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07943",
    "slug": "create-sovereign-collateral-pairing-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -687001,8 +687023,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -687010,10 +687031,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "create_50m_usdt_escrow_marjorie_bingham_investec.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -687037,7 +687060,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07947",
    "slug": "create-50m-usdt-escrow-marjorie-bingham-investec-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -687902,8 +687925,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -687911,10 +687933,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "create_banking_circle_dual_vaults.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "custody-treasury",
@@ -687939,7 +687963,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07959",
    "slug": "create-banking-circle-dual-vaults-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -688574,8 +688598,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -688583,10 +688606,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "create_citibank_institutional_vault.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "custody-treasury",
@@ -688611,7 +688636,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07968",
    "slug": "create-citibank-institutional-vault-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -689021,8 +689046,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -689030,10 +689054,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "create_equity_uganda_10b_vault_escrow.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "custody-treasury"
@@ -689057,7 +689083,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-07974",
    "slug": "create-equity-uganda-10b-vault-escrow-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -691628,8 +691654,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -691637,10 +691662,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "create_sovereign_perpetual_vaults.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "compliance-enforcement-sovereignty",
@@ -691665,7 +691692,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08009",
    "slug": "create-sovereign-perpetual-vaults-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -693569,8 +693596,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -693578,10 +693604,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "debug_jwt_validation.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -693605,7 +693633,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08035",
    "slug": "debug-jwt-validation-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -693643,8 +693671,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -693652,10 +693679,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "debug_payload_validation.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -693679,7 +693708,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08036",
    "slug": "debug-payload-validation-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -694531,8 +694560,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -694540,10 +694568,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "deploy-complete-blockchain-infrastructure.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -694567,7 +694597,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08048",
    "slug": "deploy-complete-blockchain-infrastructure-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -697575,8 +697605,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -697584,10 +697613,12 @@
       ".sh": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "bash -n / node --check / powershell parse"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "deploy_korevault_full_scale.sh",
+      "error": "deploy_korevault_full_scale.sh: line 897: syntax error near unexpected token `|'"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "custody-treasury"
@@ -697611,7 +697642,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08089",
    "slug": "deploy-korevault-full-scale-sh",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -701365,8 +701396,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -701374,10 +701404,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-250b-infinity-withdrawal.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -701401,7 +701433,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08140",
    "slug": "execute-250b-infinity-withdrawal-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -701661,8 +701693,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -701670,10 +701701,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-50k-usdt-transfers.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -701697,7 +701730,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08144",
    "slug": "execute-50k-usdt-transfers-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -702181,8 +702214,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702190,10 +702222,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-comprehensive-bunker-transfers.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -702217,7 +702251,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08151",
    "slug": "execute-comprehensive-bunker-transfers-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -702255,8 +702289,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702264,10 +702297,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-deutsche-nostro-infinity-pairing.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -702291,7 +702326,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08152",
    "slug": "execute-deutsche-nostro-infinity-pairing-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -702403,8 +702438,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702412,10 +702446,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-final-250b-withdrawal.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -702439,7 +702475,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08154",
    "slug": "execute-final-250b-withdrawal-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -702625,8 +702661,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -702634,10 +702669,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-groenewald-kweekkraal-bonds-production.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -702661,7 +702698,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08157",
    "slug": "execute-groenewald-kweekkraal-bonds-production-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -702995,8 +703032,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -703004,10 +703040,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-production-transfers-final.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -703031,7 +703069,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08162",
    "slug": "execute-production-transfers-final-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -703513,8 +703551,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -703522,10 +703559,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "execute-validator-blockchain-transfers.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -703549,7 +703588,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-08169",
    "slug": "execute-validator-blockchain-transfers-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -814153,8 +814192,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -814162,10 +814200,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "final_eth_transfer_report.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -814189,7 +814229,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09660",
    "slug": "final-eth-transfer-report-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -816817,8 +816857,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -816826,10 +816865,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "fix_crypto_transfer_authentication.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "identity-signing-access"
@@ -816853,7 +816894,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09696",
    "slug": "fix-crypto-transfer-authentication-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -818519,8 +818560,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -818528,10 +818568,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "fix_ssl_and_execute_production_loads.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -818555,7 +818597,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09719",
    "slug": "fix-ssl-and-execute-production-loads-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -820897,8 +820939,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -820906,10 +820947,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "fund_wise_card_100m_with_pdf.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -820933,7 +820976,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09751",
    "slug": "fund-wise-card-100m-with-pdf-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -827341,8 +827384,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -827350,10 +827392,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "generate_absa_consolidated_payment_pdfs.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "settlement-card-rails"
@@ -827377,7 +827421,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09838",
    "slug": "generate-absa-consolidated-payment-pdfs-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -830305,8 +830349,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -830314,10 +830357,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "generate_azure_jwt_token.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "ledger-chain-bridge"
@@ -830341,7 +830386,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-09878",
    "slug": "generate-azure-jwt-token-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -881033,8 +881078,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -881042,10 +881086,12 @@
       ".py": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "python compile() \u2014 syntax verification"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "get-hamilton-mt103-trace.py",
+      "error": "SyntaxError: invalid non-printable character U+FEFF line 1"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -881069,7 +881115,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-10562",
    "slug": "get-hamilton-mt103-trace-py",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
@@ -881551,8 +881597,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
-    "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED"
+    "SOURCE_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -881560,10 +881605,12 @@
       ".sh": 1
      }
     },
-    "SYNTAX_VERIFIED": {
-     "compiledFiles": 1,
-     "checker": "bash -n / node --check / powershell parse"
-    },
+    "SYNTAX_ERRORS": [
+     {
+      "file": "gfo_probe.sh",
+      "error": "gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'"
+     }
+    ],
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -881587,7 +881634,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-10569",
    "slug": "gfo-probe-sh",
-   "completionPct": 100.0,
+   "completionPct": 83.3,
    "matrixApplicable": [
     "source",
     "build",
