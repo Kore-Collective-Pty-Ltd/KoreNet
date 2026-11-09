@@ -1061,7 +1061,7 @@ def _source_signals(text_low):
 
 def _syntax_check(rel):
     try:
-        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as f:
+        with open(os.path.join(ROOT, rel), encoding="utf-8-sig", errors="replace") as f:
             src = f.read()
         sigs = _source_signals(src.lower()[:200_000])
         with warnings.catch_warnings():
