@@ -187,6 +187,7 @@ import {
   PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID,
 } from './paylockxSiteDeployRunbook';
 import { dispatchApiDeploymentRolloutRunbook } from './apiDeploymentRolloutRunbook';
+import { dispatchInfrastructureFastApiRolloutRunbook, INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID } from './infrastructureFastApiRolloutRunbook';
 import {
   DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
   dispatchDefaultKoreNetApiRolloutRunbook,
@@ -281,6 +282,7 @@ import {
 import {
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
@@ -510,6 +512,7 @@ const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRI
 const EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID = 'RB-EMERGENCY-PAYRUN-FINAL-001';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
+const ONE_KORE_GOLIVE_RUNBOOK_ID = 'RB-ONE-KORE-GOLIVE-100-1-1';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 // Verification-only EMP-001 payroll runbook. CANNOT move money or set
 // customer-visible state. Always dispatched with forced dry-run.
@@ -3252,6 +3255,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Hash-bound DNS-01 Certificate and exact-host Ingress deployment with Ready issuer/backend checks, scoped rollback, TLS Secret verification, public SNI verification, signed approval, exact confirmation, PNR Armed and kill-switch-clear gates.',
   },
   {
+    runbookId: 'RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001',
+    title: 'Standard Bank Sovereign Treasury to Same-Bank Beneficiary T.M. Mokoena ZAR 50,000.00 (internal book transfer)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STDBANK_TREASURY_MOKOENA_ZAR50000', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-stdbank-treasury-mokoena-zar50000-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Sealed-register disbursement: verifies pairing + beneficiary in the live ledger, reserves STANDBANK_ZAR_CORRIDOR, records railsync.canonical_payment (INSTRUCTION_RECORDED, bankInstructionSent=false). Transmits no bank instruction; credit is recognised only on Standard Bank evidence. Dual approval, RS256 envelope, exact confirmation, PNR Armed and kill-switch-clear gates. Idempotent; retries=0.',
+  },
+  {
     runbookId: STB_PAIN001_INNOVATORS_RUNBOOK_ID,
     title: 'Standard Bank ZAR 2,720,007,000 pain.001 Initiation to Innovators & Trail Blazers Holdings',
     registered: true,
@@ -4498,6 +4522,32 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Exact target default/korenet-infrastructure-fastapi only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, autonomy READY evidence, and automatic rollback.',
   },
   {
+    runbookId: KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreNet-Namespace FastAPI Immutable Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_KORENET_NS_FASTAPI_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet/korenet-infrastructure-fastapi only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, cluster health check, and automatic rollback.',
+  },
+  {
     runbookId: MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
     title: 'MCP Go-Live Entra Scope Immutable Rollout',
     registered: true,
@@ -5265,6 +5315,13 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PNR_GOLIVE_ROUTE_REPAIR_20260612', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+    executable: true,
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    note: 'Bootstrap repair of the public PNR status route (default/koreops-pnr-xref + default/ingress/pnr-korenet-cloud). Requires PNR_PREFLIGHT_TOKEN and PNR_INGRESS_BEARER on the executor. Does not arm PNR or touch settlement state.',
   },
   {
     runbookId: PNR_GOLIVE_ARM_RUNBOOK_ID,
@@ -5273,6 +5330,54 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PNR_GOLIVE_ARM_20260612', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+    executable: true,
+    requiredParams: ['signedByName', 'signedByRole', 'signature', 'signedDate', 'confirmShadowAttestation', 'executionIntentObject'],
+    optionalParams: ['attestationPromptHash', 'apiBaseUrl', 'ensureSignerConfig', 'tokenSecretNamespace', 'tokenSecretName', 'tokenSecretKey'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'CRITICAL',
+    note: 'Bootstrap sovereign PNR GO-LIVE arming. Ensures PNR signer env refs then POSTs /api/v1/pnr/go-live/arm with the signed arming payload. Preflight-bootstrap exempt by design; exact phrase, signed approval and audit gates still apply.',
+  },
+  {
+    runbookId: INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
+    title: 'Default KoreNet Infrastructure FastAPI Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DEFAULT_KORENET_INFRA_FASTAPI_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    requiredParams: ['image', 'rollbackImage', 'executionIntentObject'],
+    optionalParams: ['rollbackOnFailure', 'proposedHealthTimeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target default/korenet-infrastructure-fastapi. Requires immutable digest image + rollbackImage attested by a Ready pod, verifies the in-cluster /api/v1/health endpoint, and restores the attested rollback image on failure.',
+  },
+  {
+    runbookId: ONE_KORE_GOLIVE_RUNBOOK_ID,
+    title: 'KoreNet Fleet + Sovereign Identity Go-Live (v100.1.1)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONE_KORE_GOLIVE_100_1_1', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_generic_spec_handler.py',
+    specPath: 'config/runbooks/RB-ONE-KORE-GOLIVE-100-1-1.yaml',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'dryRun'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'CRITICAL',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ONE-KORE-GOLIVE-100-1-1',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Consolidated go-live spec bound to the generic spec-driven handler: validation + evidence by default; any live step fails closed pending a reviewed bespoke adapter. Spec steps still require their declared gates (phrase, PNR preflight, graphAdminAuth, raiClassifier, biometricUv).',
   },
   {
     runbookId: MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID,
@@ -11800,6 +11905,7 @@ function createMcpServer(): McpServer {
       }
     } else if (
       runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_BOB_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
@@ -12277,6 +12383,65 @@ function createMcpServer(): McpServer {
           throw new Error(
             `[RUNBOOK] ${PNR_GOLIVE_ARM_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
               `stdoutTail=${dispatched.stdoutTail.slice(-3000)} stderrTail=${dispatched.stderrTail.slice(-1000)}`
+          );
+        }
+      } else if (runbookId === INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID) {
+        const dispatched = await dispatchInfrastructureFastApiRolloutRunbook(
+          corrId,
+          confirmationPhrase,
+          runbookId,
+          parameters
+        );
+        result = {
+          status: dispatched.status,
+          message: buildRunbookExecutionMessage(INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID, dispatched),
+          runbookId,
+          correlationId: corrId,
+          executedAt: new Date().toISOString(),
+          script: dispatched,
+        };
+
+        if (dispatched.status !== 'COMPLETED') {
+          await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+            event: 'RUNBOOK_EXECUTION_FAILED',
+            runbookId,
+            severity,
+            status: dispatched.status,
+            script: dispatched,
+          });
+          throw new Error(
+            `[RUNBOOK] ${INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+              `Review kubectl rollout, health probe, and rollback output in stdout/stderr tails.`
+          );
+        }
+      } else if (runbookId === ONE_KORE_GOLIVE_RUNBOOK_ID) {
+        const dispatched = dispatchSimplePythonRunbook(
+          'Scripts/rb_generic_spec_handler.py',
+          corrId,
+          confirmationPhrase,
+          runbookId,
+          parameters
+        );
+        result = {
+          status: dispatched.status,
+          message: buildRunbookExecutionMessage(ONE_KORE_GOLIVE_RUNBOOK_ID, dispatched),
+          runbookId,
+          correlationId: corrId,
+          executedAt: new Date().toISOString(),
+          script: dispatched,
+        };
+
+        if (dispatched.status !== 'COMPLETED') {
+          await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+            event: 'RUNBOOK_EXECUTION_FAILED',
+            runbookId,
+            severity,
+            status: dispatched.status,
+            script: dispatched,
+          });
+          throw new Error(
+            `[RUNBOOK] ${ONE_KORE_GOLIVE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+              `Review spec-handler stdout/stderr and one_kore evidence.`
           );
         }
     } else if (runbookId === MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID) {
