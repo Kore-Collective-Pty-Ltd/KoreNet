@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp-sovereign-gateway
-          image: "korenetsacr.azurecr.io/mcp/sovereign-gateway:77.7.7@sha256:9f32ff920c82a27fcaefca0faa7c38e5bdc9891f9df0e5751ed8cfe6d6354ce8"
+          image: "korenetsacr.azurecr.io/mcp/sovereign-gateway:77.7.7@sha256:d0bb8abab4bb916a2fcaac77232f1fed369229f0070d6bc0ecc4c7a5daa983c7"
           imagePullPolicy: Always
           ports:
             - name: health
@@ -94,6 +94,21 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: CHATGPT_CERT_THUMBPRINT
+            # OAuth 2.1 — Microsoft Entra delegated-token acceptance.
+            # App reg: "KoreNet Sovereign Intelligence (ChatGPT)"; tokens are
+            # JWKS-validated (iss/aud/exp/RS256). Bearer remains as fallback.
+            - name: ENTRA_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: ENTRA_TENANT_ID
+            - name: ENTRA_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: ENTRA_CLIENT_ID
+            - name: PUBLIC_BASE_URL
+              value: "https://mcp-sovereign.korenet.cloud"
             # GLOBAL_BENJII_FEDERATION_URL stays unset until a verified
             # external authoritative endpoint exists (Omega777 §2.2).
           securityContext:
