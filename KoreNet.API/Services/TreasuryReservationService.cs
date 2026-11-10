@@ -194,6 +194,7 @@ namespace KoreNet.API.Services
             {
                 await using var tx = await _context.Database.BeginTransactionAsync(
                     IsolationLevel.ReadCommitted, ct);
+                var committed = false;
                 try
                 {
                     // Pessimistic lock on the reservation row — prevents double-commit races.
@@ -238,6 +239,7 @@ namespace KoreNet.API.Services
                         await ExpireReservationCoreAsync(reservation, ct);
                         await _context.SaveChangesAsync(ct);
                         await tx.CommitAsync(ct);
+                        committed = true;
 
                         throw new ReservationExpiredException(reservationId, reservation.ExpiresAt);
                     }
@@ -257,6 +259,7 @@ namespace KoreNet.API.Services
 
                     await _context.SaveChangesAsync(ct);
                     await tx.CommitAsync(ct);
+                    committed = true;
 
                     _logger.LogInformation(
                         "COMMIT_SUCCESS reservationId={ReservationId} vaultId={VaultId} amount={Amount} correlationId={CorrelationId}",
@@ -276,7 +279,8 @@ namespace KoreNet.API.Services
                 }
                 catch
                 {
-                    await tx.RollbackAsync(ct);
+                    if (!committed)
+                        await tx.RollbackAsync(ct);
                     throw;
                 }
             });
@@ -294,6 +298,7 @@ namespace KoreNet.API.Services
             {
                 await using var tx = await _context.Database.BeginTransactionAsync(
                     IsolationLevel.ReadCommitted, ct);
+                var committed = false;
                 try
                 {
                     var reservation = await LockReservationAsync(reservationId, ct);
@@ -330,6 +335,7 @@ namespace KoreNet.API.Services
 
                     await _context.SaveChangesAsync(ct);
                     await tx.CommitAsync(ct);
+                    committed = true;
 
                     _logger.LogInformation(
                         "RELEASE_SUCCESS reservationId={ReservationId} vaultId={VaultId} amount={Amount} correlationId={CorrelationId}",
@@ -349,7 +355,8 @@ namespace KoreNet.API.Services
                 }
                 catch
                 {
-                    await tx.RollbackAsync(ct);
+                    if (!committed)
+                        await tx.RollbackAsync(ct);
                     throw;
                 }
             });
