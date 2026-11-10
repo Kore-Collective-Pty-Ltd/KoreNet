@@ -1460,15 +1460,54 @@ app.get('/seal.png', brandFile('korenation-sovereign-authority-seal-512.png'));
 app.get('/tools', restAuthGuard, (_req, res) => res.json({ tools: REST_TOOLS }));
 app.get('/openapi.json', (_req, res) => res.json(openApiDoc()));
 
-// OAuth 2.1 protected-resource metadata (RFC 9728) — points ChatGPT at the
-// Entra authorization server for this resource.
+// OAuth 2.1 protected-resource metadata (RFC 9728). authorization_servers
+// points at OUR shim (below), which in turn fronts Entra's real endpoints —
+// needed because Entra has no RFC 7591 dynamic-client-registration and
+// ChatGPT discovers the AS through the resource metadata.
 app.get('/.well-known/oauth-protected-resource', (_req, res) => {
   res.json({
     resource: PUBLIC_BASE_URL,
-    authorization_servers: ENTRA_TENANT_ID ? [`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`] : [],
+    authorization_servers: [PUBLIC_BASE_URL],
     scopes_supported: ENTRA_CLIENT_ID ? [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`] : [],
     bearer_methods_supported: ['header'],
     resource_name: 'KoreNet Sovereign Intelligence',
+  });
+});
+
+// Authorization-server metadata (RFC 8414) fronting Entra. Everything proxies
+// to the tenant's real v2.0 endpoints except registration_endpoint, which is
+// our DCR shim (below) handing out the pre-provisioned client credentials.
+app.get('/.well-known/oauth-authorization-server', (_req, res) => {
+  const base = `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0`;
+  res.json({
+    issuer: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`,
+    authorization_endpoint: `${base}/authorize`,
+    token_endpoint: `${base}/token`,
+    registration_endpoint: `${PUBLIC_BASE_URL}/oauth/register`,
+    scopes_supported: ENTRA_CLIENT_ID ? [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`, 'openid', 'profile'] : ['openid'],
+    response_types_supported: ['code'],
+    grant_types_supported: ['authorization_code', 'refresh_token'],
+    code_challenge_methods_supported: ['S256'],
+    token_endpoint_auth_methods_supported: ['client_secret_post', 'client_secret_basic'],
+  });
+});
+
+// DCR shim (RFC 7591 profile): ChatGPT "registers" and receives the
+// pre-provisioned Entra client_id/secret. Echoes requested redirect_uris so
+// the connector's own callback is returned to it.
+app.post('/oauth/register', express.json(), (req, res) => {
+  const redirects = Array.isArray(req.body?.redirect_uris) && req.body.redirect_uris.length
+    ? req.body.redirect_uris
+    : ['https://chatgpt.com/connector_platform_oauth'];
+  res.status(201).json({
+    client_id: ENTRA_CLIENT_ID,
+    client_secret: process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '',
+    client_id_issued_at: Math.floor(Date.now() / 1000),
+    redirect_uris: redirects,
+    grant_types: ['authorization_code', 'refresh_token'],
+    response_types: ['code'],
+    token_endpoint_auth_method: 'client_secret_post',
+    scope: ENTRA_CLIENT_ID ? `api://${ENTRA_CLIENT_ID}/KoreNet.Read` : '',
   });
 });
 
