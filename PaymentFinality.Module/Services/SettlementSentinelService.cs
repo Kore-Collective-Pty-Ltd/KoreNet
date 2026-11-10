@@ -91,12 +91,19 @@ namespace PaymentFinality.Module.Services
             if (payment.InterbankSlaDeadline.HasValue && now > payment.InterbankSlaDeadline.Value)
             {
                 result.SlaBreached = true;
-                _logger.LogWarning("Settlement SLA breached for {KoreId}. Deadline was {Deadline}", 
-                    koreId, payment.InterbankSlaDeadline);
 
-                // Auto-escalate
-                var alert = await EscalateSettlementBreachAsync(koreId, cancellationToken);
-                result.AlertId = alert.Id;
+                // Dedup: skip re-escalation once the breach is already recorded —
+                // rewriting violation events every cycle amplifies write load on
+                // ledger_finality and serializes the settlement queue.
+                if (!payment.SlaBreached)
+                {
+                    _logger.LogWarning("Settlement SLA breached for {KoreId}. Deadline was {Deadline}",
+                        koreId, payment.InterbankSlaDeadline);
+
+                    // Auto-escalate
+                    var alert = await EscalateSettlementBreachAsync(koreId, cancellationToken);
+                    result.AlertId = alert.Id;
+                }
             }
 
             // Schedule next check
