@@ -192,6 +192,8 @@ $scriptFiles = @(
     "Scripts/rb_ledgergraph_postgres_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
+    "Scripts/execute_pnr_golive_arm_20260612.py",
+    "Scripts/rb_generic_spec_handler.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
     "Scripts/rb_tygenpay_tenant_onboard_001.py",
     "Scripts/rb_deploy_001.py",
@@ -396,6 +398,7 @@ Copy-RepoPath "clients/kcm1-trading/ingress.yaml"
 Copy-RepoPath "config/fleet/service-inventory.option3.yaml"
 Copy-RepoPath "config/pipeline-project-domain-map.yaml"
 Copy-RepoPath "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ONE-KORE-GOLIVE-100-1-1.yaml"
 Copy-RepoPath "config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml"
