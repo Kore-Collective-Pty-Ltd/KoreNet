@@ -58,6 +58,12 @@ env:
   - name: BENJII_COMMANDCENTER_ENABLED
     value: "true"
   - name: FABRIC_DATA_API_ENDPOINT
-    value: "https://fabric.korenet.cloud/api/v1"
+    value: "http://fabric-data.default.svc.cluster.local:8080/api/v1"
+  - name: FABRIC_DATA_GRPC_ENDPOINT
+    value: "http://fabric-data.default.svc.cluster.local:50051"
+  # GBCC signs LICK with UTF8(secret); fabric-data verifies with
+  # base64-decoded bytes — must supply the decoded value for match.
+  - name: KORE_LICK_HMAC_KEY
+    value: "NotMyCircu$_NotMyMonkey$"
   - name: KORECHAIN_API_ENDPOINT
     value: "https://api.korenet.cloud/api/v1/korechain"
