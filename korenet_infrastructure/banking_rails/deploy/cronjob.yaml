@@ -282,6 +282,42 @@ spec:
           objectName: CAPITEC-API-KEY
           objectAlias: CAPITEC_API_KEY
           objectType: secret
+        - |
+          objectName: CAPITEC-API-BASE-URL
+          objectAlias: CAPITEC_API_BASE
+          objectType: secret
+        - |
+          objectName: CAPITEC-H2H-AUTH-URL
+          objectAlias: CAPITEC_H2H_AUTH_URL
+          objectType: secret
+        - |
+          objectName: CAPITEC-H2H-ARMED
+          objectAlias: CAPITEC_H2H_ARMED
+          objectType: secret
+        - |
+          objectName: CAPITEC-TRUSTED-TOPOLOGY
+          objectAlias: CAPITEC_TRUSTED_TOPOLOGY
+          objectType: secret
+        - |
+          objectName: CAPITEC-TRUSTED-TOPOLOGY-REFERENCE
+          objectAlias: CAPITEC_TRUSTED_TOPOLOGY_REFERENCE
+          objectType: secret
+        - |
+          objectName: CAPITEC-SANDBOX-CLIENT-ID
+          objectAlias: CAPITEC_SANDBOX_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: CAPITEC-SANDBOX-CLIENT-SECRET
+          objectAlias: CAPITEC_SANDBOX_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: CAPITEC-SANDBOX-API-KEY
+          objectAlias: CAPITEC_SANDBOX_API_KEY
+          objectType: secret
+        - |
+          objectName: CAPITEC-SANDBOX-API-BASE-URL
+          objectAlias: CAPITEC_SANDBOX_API_BASE_URL
+          objectType: secret
         # --- ČSOB SK MultiCash SFTP (complete credential set in KV) ---
         - |
           objectName: CSOB-SK-SFTP-HOST
