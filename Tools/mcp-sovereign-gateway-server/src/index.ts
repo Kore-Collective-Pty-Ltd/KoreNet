@@ -141,13 +141,14 @@ function mintFleetJwt(nowSec: number): string {
   return `${header}.${payload}.${sig}`;
 }
 
-/** JWT for GeneralBenjii.CommandCenter — iss korenet / aud korenet-api per its JwtValidationOptions. */
+/** JWT for GeneralBenjii.CommandCenter — iss korenet.cloud / aud api.korenet.cloud
+ *  per Common.Fabric JwtValidationOptions defaults (verified live: 401→200 boundary). */
 function mintGeneralBenjiiJwt(nowSec: number): string {
   const header = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const payload = b64u(JSON.stringify({
-    iss: 'korenet',
-    aud: 'korenet-api',
-    sub: `agent:${BENJII_AGENT_ID}`,
+    iss: 'korenet.cloud',
+    aud: 'api.korenet.cloud',
+    sub: `agent:${BENJII_AGENT_ID}@korenet.cloud`,
     iat: nowSec,
     exp: nowSec + 300,
   }));
