@@ -1,5 +1,4 @@
 using Common.Fabric.Security;
-using KoreNet.API.Services.Fabric;
 using KoreNet.API.Services.Fleet;
 using KoreNet.API.Services.Gateway;
 using Microsoft.AspNetCore.Authorization;
