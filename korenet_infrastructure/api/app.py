@@ -2755,6 +2755,14 @@ def create_app(
 
     app.include_router(bank_root_raci_router)
 
+    # OmegaFinal internal read — bounded named-query mirror read for the
+    # Stage-A daily verdict + vault demote runbook (allowlist, SELECT-only).
+    from korenet_infrastructure.api.omegafinal_read_router import (
+        router as omegafinal_read_router,
+    )
+
+    app.include_router(omegafinal_read_router)
+
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
