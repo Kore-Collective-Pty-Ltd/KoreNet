@@ -1,4 +1,5 @@
 using Common.Fabric.Security;
+using KoreNet.API.Services.Fabric;
 using KoreNet.API.Services.Fleet;
 using KoreNet.API.Services.Gateway;
 using Microsoft.AspNetCore.Authorization;
@@ -17,15 +18,18 @@ public class InternalFabricController : ControllerBase
     private readonly ILogger<InternalFabricController> _logger;
     private readonly IFabricFleetRouteStore _routeStore;
     private readonly IFabricTransactionStoreQueryService _queryService;
+    private readonly IFabricExecutionService _executionService;
 
     public InternalFabricController(
         ILogger<InternalFabricController> logger,
         IFabricFleetRouteStore routeStore,
-        IFabricTransactionStoreQueryService queryService)
+        IFabricTransactionStoreQueryService queryService,
+        IFabricExecutionService executionService)
     {
         _logger = logger;
         _routeStore = routeStore;
         _queryService = queryService;
+        _executionService = executionService;
     }
 
     [HttpPost("uv/transition")]
@@ -121,18 +125,66 @@ public class InternalFabricController : ControllerBase
             request.AgentId,
             correlationId);
 
-        return Accepted(new
+        FabricExecutionResult result;
+        try
+        {
+            result = await _executionService.ExecuteAsync(
+                request.Operation, request.Payload, HttpContext.RequestAborted);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "[InternalFabric] Execution failed {Operation} entity={EntityId} correlation={CorrelationId}",
+                request.Operation, request.EntityId, correlationId);
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                success = false,
+                failGated = true,
+                accepted = false,
+                executionId,
+                operation = request.Operation,
+                entityId = request.EntityId,
+                agentId = request.AgentId,
+                correlationId,
+                routedVia = "fabric-gateway",
+                error = "execution_plane_error",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        if (!result.Success)
+        {
+            return UnprocessableEntity(new
+            {
+                success = false,
+                failGated = true,
+                accepted = false,
+                executionId,
+                operation = request.Operation,
+                entityId = request.EntityId,
+                agentId = request.AgentId,
+                correlationId,
+                routedVia = "fabric-gateway",
+                error = result.Error,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        return Ok(new
         {
             success = true,
             failGated = true,
             accepted = true,
+            executed = true,
             executionId,
             operation = request.Operation,
             entityId = request.EntityId,
             agentId = request.AgentId,
             correlationId,
             routedVia = "fabric-gateway",
-            note = "Write accepted for Fabric execution plane; downstream worker applies mutation.",
+            statementKind = result.StatementKind,
+            rowsAffected = result.RowsAffected,
+            rows = result.Rows,
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
