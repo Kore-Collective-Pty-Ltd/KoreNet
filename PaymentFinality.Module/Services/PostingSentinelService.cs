@@ -38,6 +38,7 @@ namespace PaymentFinality.Module.Services
     {
         private readonly PaymentFinalityDbContext _dbContext;
         private readonly IServiceProvider _serviceProvider;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<PostingSentinelService> _logger;
         private readonly IEscalationService _escalationService;
         private readonly IFinalityNotificationService _notificationService;
@@ -46,6 +47,7 @@ namespace PaymentFinality.Module.Services
         public PostingSentinelService(
             PaymentFinalityDbContext dbContext,
             IServiceProvider serviceProvider,
+            IServiceScopeFactory scopeFactory,
             ILogger<PostingSentinelService> logger,
             IEscalationService escalationService,
             IFinalityNotificationService notificationService,
@@ -53,6 +55,7 @@ namespace PaymentFinality.Module.Services
         {
             _dbContext = dbContext;
             _serviceProvider = serviceProvider;
+            _scopeFactory = scopeFactory;
             _logger = logger;
             _escalationService = escalationService;
             _notificationService = notificationService;
@@ -208,7 +211,8 @@ namespace PaymentFinality.Module.Services
                     }
                 };
 
-                return await _serviceProvider.GetRequiredService<IPaymentFinalityService>()
+                await using var glScope = _scopeFactory.CreateAsyncScope();
+                return await glScope.ServiceProvider.GetRequiredService<IPaymentFinalityService>()
                     .RecordGLPostingAsync(message.KoreId, eventData, cancellationToken);
             }
             else if (message.PostingType == "SUBLEDGER")
@@ -228,7 +232,8 @@ namespace PaymentFinality.Module.Services
                     }
                 };
 
-                return await _serviceProvider.GetRequiredService<IPaymentFinalityService>()
+                await using var subScope = _scopeFactory.CreateAsyncScope();
+                return await subScope.ServiceProvider.GetRequiredService<IPaymentFinalityService>()
                     .RecordSubledgerPostingAsync(message.KoreId, eventData, cancellationToken);
             }
 
