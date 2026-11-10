@@ -10,6 +10,15 @@ on:
       - 'korenet_infrastructure/**'
       - 'deploy/korenet-api/**'
       - '.github/workflows/korenet-api-deploy.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'KoreNet.API/**'
+      - 'Common.Fabric/**'
+      - 'Fabric.Data/**'
+      - 'korenet_infrastructure/**'
+      - 'deploy/korenet-api/**'
+      - '.github/workflows/korenet-api-deploy.yml'
   workflow_dispatch:
     inputs:
       environment:
@@ -41,6 +50,8 @@ jobs:
   test:
     name: Test Suite
     needs: governance-gate
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
