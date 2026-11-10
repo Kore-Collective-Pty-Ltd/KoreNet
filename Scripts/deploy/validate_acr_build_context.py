@@ -8,9 +8,17 @@ import glob
 from pathlib import Path
 
 try:
-    from .stage_runbook_executor_context import StagingError, copy_sources, safe_relative_path
+    from .stage_runbook_executor_context import (
+        StagingError,
+        copy_sources,
+        safe_relative_path,
+    )
 except ImportError:
-    from stage_runbook_executor_context import StagingError, copy_sources, safe_relative_path
+    from stage_runbook_executor_context import (
+        StagingError,
+        copy_sources,
+        safe_relative_path,
+    )
 
 
 def main() -> int:
