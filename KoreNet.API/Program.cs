@@ -728,7 +728,7 @@ builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
 builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
-builder.Services.AddScoped<KoreNet.API.Services.Fabric.IFabricExecutionService, KoreNet.API.Services.Fabric.FabricExecutionService>();
+builder.Services.AddScoped<KoreNet.API.Services.Gateway.IFabricExecutionService, KoreNet.API.Services.Gateway.FabricExecutionService>();
 
 builder.Services.AddScoped<IISO20022ValidationService, ISO20022ValidationService>();
 builder.Services.AddScoped<IISO20022DataEnrichmentService, ISO20022DataEnrichmentService>();
