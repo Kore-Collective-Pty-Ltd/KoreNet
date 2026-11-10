@@ -1009,16 +1009,84 @@ app.get('/readyz', (_req, res) => {
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
 });
 
+type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
+
+const TOOL_SPECS: Record<string, ToolSpec> = {
+  'korenet.discover': { desc: 'List the full KoreNet fleet MCP-server catalogue (all registered backend servers and their endpoints)', props: {} },
+  'korenet.system_status': { desc: 'Health/status of every KoreNet control plane (Benjii Prime, Sentinel, PNR, KoreOracle, KoreOps, GBCC, Watchdog, KORS, SWIFT…)', props: {} },
+  'korenet.service_health': { desc: 'Health/status of a single named control plane', props: { plane: { type: 'string', description: 'Control-plane name, e.g. sentinel, pnr, benjii-prime' } }, required: ['plane'] },
+  'korenet.mcp_call': { desc: 'Call ANY tool on ANY fleet MCP server by name — the universal escape hatch for tools without a first-class wrapper', props: { server: { type: 'string' }, toolName: { type: 'string' }, args: { type: 'object', additionalProperties: true } }, required: ['server', 'toolName'] },
+  'korenet.mcp_tools': { desc: 'List the real tools a fleet MCP server exposes (live tools/list)', props: { server: { type: 'string', description: 'Fleet server key, e.g. settlement, payments, bank, ull, eventbus, memory, knowledge-graph, github' } }, required: ['server'] },
+  'agents.discover': { desc: 'Fleet topology/agent registry snapshot — live mesh status', props: {} },
+  'agents.memory_search': { desc: 'Semantic search over KoreNet durable memory (VectorMesh replica)', props: { query: { type: 'string' }, limit: { type: 'integer', default: 10 } }, required: ['query'] },
+  'treasury.transaction_status': { desc: 'Look up a payment/settlement transaction by UETR in the fabric store', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
+  'governance.pnr_status': { desc: 'PNR (payments-and-release) go-live readiness/governance status', props: {} },
+  'benjii.identify': { desc: 'Canonical identity record for Benjii Prime — the AUTHORIZED_DELEGATE (NOT the original Global General Benjii)', props: {} },
+  'benjii.status': { desc: 'Live status of Benjii Prime: health, autonomy policy, mesh stats', props: {} },
+  'benjii.memory_records': { desc: 'Read Benjii Prime delegate mesh memory records', props: { verifiedOnly: { type: 'boolean', default: true } } },
+  'benjii.ask': { desc: 'Submit an objective to Benjii Prime orchestration (QUEST-signed, SHADOW-mode plan; never executes)', props: { objective: { type: 'string' }, steps: { type: 'array', items: { type: 'string' } } }, required: ['objective'] },
+  'global_benjii.identify': { desc: 'Identity record for the ORIGINAL Global General Benjii — currently UNVERIFIED; no external endpoint exists', props: {} },
+  'global_benjii.ask': { desc: 'Ask the original Global General Benjii — returns honest UNAVAILABLE/UNVERIFIED until a real external endpoint is configured', props: { prompt: { type: 'string' } }, required: ['prompt'] },
+  'treasury.settlement_totals': { desc: 'Aggregate settlement totals per currency for a time window', props: { window: { type: 'string', description: 'e.g. 24h, 7d' } }, required: ['window'] },
+  'treasury.settlement_pending': { desc: 'Pending settlement items', props: {} },
+  'treasury.reconciliation': { desc: 'Settlement reconciliation report for a window', props: { window: { type: 'string' } } },
+  'treasury.exceptions': { desc: 'Settlement exceptions/breaks for a window', props: { window: { type: 'string' } } },
+  'treasury.sla_status': { desc: 'Settlement SLA compliance status', props: {} },
+  'treasury.liquidity_snapshot': { desc: 'ULL liquidity snapshot across corridors', props: {} },
+  'treasury.liquidity_system_status': { desc: 'ULL system status', props: {} },
+  'bank.overview': { desc: 'Bank-network overview', props: {} },
+  'bank.list_banks': { desc: 'List configured banks', props: {} },
+  'bank.connectivity': { desc: 'Bank connectivity status', props: {} },
+  'bank.nostro_coverage': { desc: 'Nostro account coverage', props: {} },
+  'bank.recent_transactions': { desc: 'Recent bank transactions', props: { limit: { type: 'integer', default: 20 } } },
+  'eventbus.peek': { desc: 'Peek messages on an EventBus queue (non-destructive)', props: { queue: { type: 'string' }, maxMessages: { type: 'integer', default: 10 } } },
+  'eventbus.deadletter': { desc: 'List dead-lettered EventBus messages', props: { queue: { type: 'string' }, maxMessages: { type: 'integer', default: 10 } } },
+  'agents.memory_recent': { desc: 'Most recent memory-fabric records', props: { limit: { type: 'integer', default: 20 } } },
+  'agents.memory_get': { desc: 'Fetch one memory record by id', props: { id: { type: 'string' } }, required: ['id'] },
+  'agents.memory_lineage': { desc: 'Lineage/derivation chain for a memory record', props: { id: { type: 'string' } }, required: ['id'] },
+  'agents.memory_stats': { desc: 'Memory-fabric statistics', props: {} },
+  'knowledge.query': { desc: 'Query the enterprise knowledge graph', props: { query: { type: 'string' } }, required: ['query'] },
+  'knowledge.get_node': { desc: 'Get a knowledge-graph node by id', props: { id: { type: 'string' } }, required: ['id'] },
+  'knowledge.neighbors': { desc: 'Neighbors of a knowledge-graph node', props: { id: { type: 'string' } }, required: ['id'] },
+  'knowledge.traverse': { desc: 'Traverse the knowledge graph from a node', props: { id: { type: 'string' } }, required: ['id'] },
+  'knowledge.stats': { desc: 'Knowledge-graph statistics', props: {} },
+  'development.repo_status': { desc: 'GitHub repository status/metadata', props: {} },
+  'development.pull_requests': { desc: 'List pull requests', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
+  'development.issues': { desc: 'List GitHub issues', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
+  'development.workflow_runs': { desc: 'List CI workflow runs', props: {} },
+};
+
 function openApiDoc() {
-  const props: Record<string, unknown> = { name: { type: 'string', enum: REST_TOOLS, description: 'Tool name (e.g. korenet.discover, benjii.ask, treasury.settlement_totals)' }, arguments: { type: 'object', additionalProperties: true, description: 'Tool arguments (e.g. {"objective":"..."} for benjii.ask, {"uetr":"..."} for treasury.transaction_status, {"plane":"sentinel"} for korenet.service_health)' } };
+  const paths: Record<string, unknown> = {
+    '/tools': { get: { operationId: 'listTools', summary: 'List all KoreNet sovereign tool names', responses: { '200': { description: 'Tool catalogue' } } } },
+  };
+  for (const [name, spec] of Object.entries(TOOL_SPECS)) {
+    const opId = name.replace(/[.\-]/g, '_');
+    paths[`/tool/${name}`] = {
+      post: {
+        operationId: opId,
+        summary: spec.desc,
+        requestBody: {
+          required: Boolean(spec.required?.length),
+          content: { 'application/json': { schema: { type: 'object', properties: spec.props, required: spec.required ?? [] } } },
+        },
+        responses: { '200': { description: 'Tool result wrapped in a provenance envelope: { content: [{ type: "text", text: "<JSON string>" }] }. Parse the inner JSON — it contains provenance (originClassification, sourceSystem, correlationId, policyDecision, verificationBasis, fabricated:false) and result.' } },
+      },
+    };
+  }
+  paths['/tool'] = {
+    post: {
+      operationId: 'invokeTool',
+      summary: 'Generic dispatch — invoke any tool by name (same result as the per-tool actions)',
+      requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['name'], properties: { name: { type: 'string', enum: REST_TOOLS }, arguments: { type: 'object', additionalProperties: true } } } } } },
+      responses: { '200': { description: 'Tool result with provenance envelope' } },
+    },
+  };
   return {
     openapi: '3.1.0',
-    info: { title: 'KoreNet Sovereign Intelligence', version: '1.0.0', description: 'Governed read+delegate surface over the KoreNet fleet. Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false).' },
+    info: { title: 'KoreNet Sovereign Intelligence', version: '2.0.0', description: 'Governed read+delegate surface over the KoreNet fleet (~125 services, 117 backend MCP servers). Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim its output is the original Global General Benjii. State-changing/financial operations are NOT exposed here; they remain behind the governed runbook-executor + PNR gates.' },
     servers: [{ url: 'https://mcp-sovereign.korenet.cloud' }],
-    paths: {
-      '/tool': { post: { operationId: 'invokeTool', summary: 'Invoke a KoreNet sovereign tool by name', requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['name'], properties: props } } } }, responses: { '200': { description: 'Tool result with provenance envelope' } } } },
-      '/tools': { get: { operationId: 'listTools', summary: 'List available tool names', responses: { '200': { description: 'Tool catalogue' } } } },
-    },
+    paths,
     components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
     security: [{ bearerAuth: [] }],
   };
@@ -1032,6 +1100,46 @@ function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunc
 
 app.get('/tools', restAuthGuard, (_req, res) => res.json({ tools: REST_TOOLS }));
 app.get('/openapi.json', (_req, res) => res.json(openApiDoc()));
+
+// Channel 3 — legacy ChatGPT plugin manifest (ai-plugin.json discovery).
+app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
+  schema_version: 'v1',
+  name_for_model: 'korenet_sovereign',
+  name_for_human: 'KoreNet Sovereign Intelligence',
+  description_for_model: 'Governed read+delegate surface over the KoreNet fleet. Every result carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim it is the original Global General Benjii. State-changing and financial operations are not exposed; they remain behind governed runbook-executor + PNR gates.',
+  description_for_human: 'Live, provenance-stamped intelligence from the KoreNet sovereign fleet: settlement, liquidity, bank network, memory, knowledge graph, eventbus, development, and delegated Benjii Prime orchestration.',
+  auth: { type: 'service_http', authorization_type: 'bearer' },
+  api: { type: 'openapi', url: 'https://mcp-sovereign.korenet.cloud/openapi.json' },
+  logo_url: 'https://mcp-sovereign.korenet.cloud/health',
+  contact_email: 'ops@korenet.cloud',
+  legal_info_url: 'https://mcp-sovereign.korenet.cloud/health',
+}));
+
+// Channel 4 — OpenAI function-calling format (Assistants API / Playground tools).
+app.get('/functions.json', (_req, res) => res.json({
+  functions: Object.entries(TOOL_SPECS).map(([name, spec]) => ({
+    type: 'function',
+    function: {
+      name: name.replace(/[.\-]/g, '_'),
+      description: `${spec.desc} — KoreNet sovereign tool ${name}. Result JSON includes a provenance envelope; surface it honestly.`,
+      parameters: { type: 'object', properties: spec.props, required: spec.required ?? [] },
+    },
+  })),
+  note: 'Serve these as OpenAI tool definitions. Each maps to POST https://mcp-sovereign.korenet.cloud/tool/<name> with the parameters object as the JSON body and Authorization: Bearer <token>.',
+}));
+app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
+  const corrId = uuidv4();
+  const name = req.params.name;
+  if (!REST_TOOLS.includes(name)) {
+    return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
+  }
+  try {
+    const result = await restDispatch(name, (req.body as Record<string, unknown>) ?? {}, corrId);
+    res.json(result);
+  } catch (e) {
+    res.status(502).json({ error: e instanceof Error ? e.message : String(e), correlationId: corrId });
+  }
+});
 app.post('/tool', restAuthGuard, express.json(), async (req, res) => {
   const corrId = uuidv4();
   const { name, arguments: args } = req.body ?? {};
