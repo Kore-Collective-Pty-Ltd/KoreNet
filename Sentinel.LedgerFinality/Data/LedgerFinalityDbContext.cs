@@ -19,6 +19,13 @@ public class LedgerFinalityDbContext : FabricDbContext
     {
     }
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+        optionsBuilder.ConfigureWarnings(w =>
+            w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+    }
+
     public DbSet<LedgerFinalityTransaction> Transactions => Set<LedgerFinalityTransaction>();
     public new DbSet<LedgerStateTransition> StateTransitions => Set<LedgerStateTransition>();
     public DbSet<PostingAttestation> PostingAttestations => Set<PostingAttestation>();
