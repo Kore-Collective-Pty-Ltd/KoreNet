@@ -34,6 +34,7 @@ def is_production() -> bool:
     return (
         os.getenv(_PROD_ENV_VAR, "").strip().lower() in {"1", "true", "yes", "on"}
         or os.getenv("ASPNETCORE_ENVIRONMENT", "").strip().lower() == "production"
+        or os.getenv("KORE_ENVIRONMENT", "").strip().lower() == "production"
     )
 
 

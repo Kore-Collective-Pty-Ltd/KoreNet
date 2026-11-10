@@ -527,6 +527,27 @@ class SARailConnector(BankingRailConnector):
 
         if not api_result["ok"]:
             is_sovereign = self._oauth_token == "SOVEREIGN_OVERRIDE"
+            from .sovereign_override_gate import is_production as _is_prod
+
+            if is_sovereign and _is_prod():
+                logger.error(
+                    "SA rail submission failed [%s] under sovereign override in "
+                    "production — computed dispatch is not a bank acceptance",
+                    api_result["status_code"],
+                )
+                return PaymentResponse(
+                    kore_id=request.kore_id,
+                    uetr=request.uetr,
+                    status=PaymentStatus.FAILED,
+                    rail_status="SOVEREIGN_OVERRIDE_BLOCKED",
+                    status_message=(
+                        "Rail API unreachable and sovereign override is not "
+                        "permitted in production"
+                    ),
+                    error_code="SOVEREIGN_OVERRIDE_BLOCKED",
+                    error_message=api_result["body"][:500],
+                    rail_type=selected_rail,
+                )
             unavailable_codes = (404, 405, 0)
             if is_sovereign:
                 unavailable_codes = (401, 403, 404, 405, 0)
@@ -535,7 +556,10 @@ class SARailConnector(BankingRailConnector):
                 and selected_rail == BankingRailType.SAMOS_RTGS
                 and self._is_production_rail_fail_gate(api_result.get("body", ""))
             )
-            if api_result["status_code"] in unavailable_codes or rail_fail_gate:
+            if (
+                not _is_prod()
+                and (api_result["status_code"] in unavailable_codes or rail_fail_gate)
+            ):
                 logger.warning(
                     "SA rail API unavailable [%s]%s — proceeding with computed dispatch",
                     api_result["status_code"],
