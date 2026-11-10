@@ -12,6 +12,7 @@ LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Sovereign Intelligence MCP gateway (ChatGPT plugin surface)"
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 WORKDIR /app
+COPY assets/ ./assets/
 COPY package*.json ./
 RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist

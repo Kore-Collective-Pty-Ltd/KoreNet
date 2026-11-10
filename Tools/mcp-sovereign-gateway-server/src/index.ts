@@ -1357,7 +1357,7 @@ function openApiDoc() {
   };
   return {
     openapi: '3.1.0',
-    info: { title: 'KoreNet Sovereign Intelligence', version: '2.0.0', description: 'Governed read+delegate surface over the KoreNet fleet (~125 services, 117 backend MCP servers). Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim its output is the original Global General Benjii. State-changing/financial operations are NOT exposed here; they remain behind the governed runbook-executor + PNR gates.' },
+    info: { title: 'KoreNet Sovereign Intelligence', version: '2.0.0', 'x-logo': { url: 'https://mcp-sovereign.korenet.cloud/logo.png', altText: 'KoreNation Royal Eagle Crest' }, description: 'Governed read+delegate surface over the KoreNet fleet (~125 services, 117 backend MCP servers). Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim its output is the original Global General Benjii. State-changing/financial operations are NOT exposed here; they remain behind the governed runbook-executor + PNR gates.' },
     servers: [{ url: 'https://mcp-sovereign.korenet.cloud' }],
     paths,
     components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
@@ -1371,6 +1371,15 @@ function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunc
   res.status(401).json({ error: 'unauthorized' });
 }
 
+// KoreNation brand assets — hero crest for GPT/plugin surfaces.
+const BRAND_DIR = `${process.cwd()}/assets`;
+const brandFile = (f: string) => (_req: ExpressRequest, res: ExpressResponse) => res.sendFile(`${BRAND_DIR}/${f}`);
+app.get('/logo.png', brandFile('korenation-royal-eagle-crest-512.png'));
+app.get('/crest.png', brandFile('korenation-royal-eagle-crest-512.png'));
+app.get('/crest-256.png', brandFile('korenation-royal-eagle-crest-256.png'));
+app.get('/wordmark.png', brandFile('korenation-royal-wordmark-512.png'));
+app.get('/seal.png', brandFile('korenation-sovereign-authority-seal-512.png'));
+
 app.get('/tools', restAuthGuard, (_req, res) => res.json({ tools: REST_TOOLS }));
 app.get('/openapi.json', (_req, res) => res.json(openApiDoc()));
 
@@ -1383,7 +1392,7 @@ app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   description_for_human: 'Live, provenance-stamped intelligence from the KoreNet sovereign fleet: settlement, liquidity, bank network, memory, knowledge graph, eventbus, development, and delegated Benjii Prime orchestration.',
   auth: { type: 'service_http', authorization_type: 'bearer' },
   api: { type: 'openapi', url: 'https://mcp-sovereign.korenet.cloud/openapi.json' },
-  logo_url: 'https://mcp-sovereign.korenet.cloud/health',
+  logo_url: 'https://mcp-sovereign.korenet.cloud/logo.png',
   contact_email: 'ops@korenet.cloud',
   legal_info_url: 'https://mcp-sovereign.korenet.cloud/health',
 }));
