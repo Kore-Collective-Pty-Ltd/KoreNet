@@ -1493,17 +1493,65 @@ app.get('/.well-known/oauth-authorization-server', (_req, res) => {
 });
 
 // DCR shim (RFC 7591 profile): ChatGPT "registers" and receives the
-// pre-provisioned Entra client_id/secret. Echoes requested redirect_uris so
-// the connector's own callback is returned to it.
-app.post('/oauth/register', express.json(), (req, res) => {
+// pre-provisioned Entra client_id/secret. Each install generates a unique
+// /connector/oauth/<id> callback, so the shim ALSO patches those URIs onto
+// the app registration via Microsoft Graph — self-service for every install.
+let graphToken: { token: string; expiresAt: number } | null = null;
+async function graphAccessToken(): Promise<string> {
+  if (graphToken && Date.now() < graphToken.expiresAt - 60_000) return graphToken.token;
+  const cid = process.env['AZURE_SP_CLIENT_ID'] ?? '';
+  const sec = process.env['AZURE_SP_CLIENT_SECRET'] ?? '';
+  if (!cid || !sec) throw new Error('Graph SP credentials not configured');
+  const res = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `client_id=${encodeURIComponent(cid)}&client_secret=${encodeURIComponent(sec)}&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials`,
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await res.text()) as { access_token?: string; expires_in?: number };
+  if (!body.access_token) throw new Error('Graph token request failed');
+  graphToken = { token: body.access_token, expiresAt: Date.now() + (body.expires_in ?? 3600) * 1000 };
+  return graphToken.token;
+}
+
+async function ensureRedirectUris(uris: string[]): Promise<string[]> {
+  const token = await graphAccessToken();
+  const appUrl = `https://graph.microsoft.com/v1.0/applications(appId='${ENTRA_CLIENT_ID}')`;
+  const getRes = (await fetch(`${appUrl}?$select=web`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) })) as unknown as FetchResponse;
+  const current = (JSON.parse(await getRes.text()) as { web?: { redirectUris?: string[] } })?.web?.redirectUris ?? [];
+  const merged = [...new Set([...current, ...uris])];
+  if (merged.length !== current.length) {
+    const patch = (await fetch(appUrl, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ web: { redirectUris: merged } }),
+      signal: AbortSignal.timeout(15000),
+    })) as unknown as FetchResponse;
+    if (!patch.ok && patch.status !== 204) throw new Error(`Graph PATCH failed: ${patch.status}`);
+  }
+  return merged;
+}
+
+app.post('/oauth/register', express.json(), async (req, res) => {
   const redirects = Array.isArray(req.body?.redirect_uris) && req.body.redirect_uris.length
     ? req.body.redirect_uris
     : ['https://chatgpt.com/connector_platform_oauth'];
+  let registered = redirects;
+  let autoRegistered = false;
+  let warning: string | undefined;
+  try {
+    registered = await ensureRedirectUris(redirects);
+    autoRegistered = true;
+  } catch (e) {
+    warning = `Redirect auto-registration failed: ${(e as Error).message}. Add the callback to the app registration manually.`;
+  }
   res.status(201).json({
     client_id: ENTRA_CLIENT_ID,
     client_secret: process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '',
     client_id_issued_at: Math.floor(Date.now() / 1000),
-    redirect_uris: redirects,
+    redirect_uris: registered,
+    redirect_auto_registered: autoRegistered,
+    ...(warning ? { warning } : {}),
     grant_types: ['authorization_code', 'refresh_token'],
     response_types: ['code'],
     token_endpoint_auth_method: 'client_secret_post',
