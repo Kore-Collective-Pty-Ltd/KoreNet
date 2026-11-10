@@ -123,8 +123,8 @@ async function isValidEntraToken(token: string): Promise<boolean> {
   const nowSec = Math.floor(Date.now() / 1000);
   if (typeof p['exp'] !== 'number' || p['exp'] < nowSec) return false;
   if (!ENTRA_ISSUERS.includes(String(p['iss'] ?? ''))) return false;
-  // aud can be the client id or the identifier URI.
-  const audOk = [ENTRA_CLIENT_ID, `api://${ENTRA_CLIENT_ID}`].includes(String(p['aud'] ?? ''));
+  // aud can be the client id, the api:// URI, or the resource URL identifier URI.
+  const audOk = [ENTRA_CLIENT_ID, `api://${ENTRA_CLIENT_ID}`, PUBLIC_BASE_URL].includes(String(p['aud'] ?? ''));
   if (!audOk) return false;
   const kid = String(parts.header['kid'] ?? '');
   for (const jwk of await entraJwksKeys()) {
@@ -1468,7 +1468,7 @@ app.get('/.well-known/oauth-protected-resource', (_req, res) => {
   res.json({
     resource: PUBLIC_BASE_URL,
     authorization_servers: [PUBLIC_BASE_URL],
-    scopes_supported: ENTRA_CLIENT_ID ? [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`] : [],
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`] : [],
     bearer_methods_supported: ['header'],
     resource_name: 'KoreNet Sovereign Intelligence',
   });
@@ -1484,7 +1484,7 @@ app.get('/.well-known/oauth-authorization-server', (_req, res) => {
     authorization_endpoint: `${base}/authorize`,
     token_endpoint: `${base}/token`,
     registration_endpoint: `${PUBLIC_BASE_URL}/oauth/register`,
-    scopes_supported: ENTRA_CLIENT_ID ? [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`, 'openid', 'profile'] : ['openid'],
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, 'openid', 'profile'] : ['openid'],
     response_types_supported: ['code'],
     grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'],
@@ -1555,7 +1555,7 @@ app.post('/oauth/register', express.json(), async (req, res) => {
     grant_types: ['authorization_code', 'refresh_token'],
     response_types: ['code'],
     token_endpoint_auth_method: 'client_secret_post',
-    scope: ENTRA_CLIENT_ID ? `api://${ENTRA_CLIENT_ID}/KoreNet.Read` : '',
+    scope: ENTRA_CLIENT_ID ? `${PUBLIC_BASE_URL}/KoreNet.Read` : '',
   });
 });
 
