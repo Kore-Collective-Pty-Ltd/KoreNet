@@ -110,7 +110,7 @@ public class InternalFabricController : ControllerBase
     }
 
     [HttpPost("fabric/execute")]
-    public IActionResult FabricExecute([FromBody] FabricExecuteRequest? request)
+    public async Task<IActionResult> FabricExecute([FromBody] FabricExecuteRequest? request)
     {
         if (request == null || string.IsNullOrWhiteSpace(request.Operation) || string.IsNullOrWhiteSpace(request.EntityId))
             return BadRequest(new { success = false, error = "missing_operation_or_entity" });
