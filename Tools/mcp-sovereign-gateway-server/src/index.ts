@@ -37,7 +37,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
-import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, randomBytes, verify as cryptoVerify } from 'node:crypto';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -73,6 +73,69 @@ const GATEWAY_API_KEY = process.env['SOVEREIGN_GATEWAY_API_KEY'] ?? '';
 const GATEWAY_BEARER = process.env['SOVEREIGN_GATEWAY_TOKEN'] ?? '';
 const GATEWAY_TIMEOUT_MS = parseInt(process.env['SOVEREIGN_GATEWAY_TIMEOUT_MS'] ?? '30000', 10);
 const INBOUND_AUTH_TOKEN = process.env['SOVEREIGN_MCP_AUTH_TOKEN'] ?? '';
+
+// ---------------------------------------------------------------------------
+// OAuth 2.1 — Microsoft Entra ID acceptance (§4.2 path). When ENTRA_TENANT_ID +
+// ENTRA_CLIENT_ID are set, inbound calls may present EITHER the shared bearer
+// OR an Entra delegated access token (RS256, JWKS-validated, iss checked,
+// aud == client id, exp enforced). ChatGPT's connector does auth-code + PKCE
+// against the registered app; we validate the resulting token here.
+// ---------------------------------------------------------------------------
+const ENTRA_TENANT_ID = process.env['ENTRA_TENANT_ID'] ?? '';
+const ENTRA_CLIENT_ID = process.env['ENTRA_CLIENT_ID'] ?? '';
+const ENTRA_ISSUERS = ENTRA_TENANT_ID
+  ? [`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`, `https://sts.windows.net/${ENTRA_TENANT_ID}/`]
+  : [];
+const ENTRA_JWKS_URI = ENTRA_TENANT_ID ? `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/discovery/v2.0/keys` : '';
+const PUBLIC_BASE_URL = (process.env['PUBLIC_BASE_URL'] ?? 'https://mcp-sovereign.korenet.cloud').replace(/\/+$/, '');
+
+interface Jwk { kty: string; kid?: string; x5c?: string[]; n?: string; e?: string }
+let entraJwks: { keys: Jwk[]; fetchedAt: number } | null = null;
+
+async function entraJwksKeys(): Promise<Jwk[]> {
+  const now = Date.now();
+  if (entraJwks && now - entraJwks.fetchedAt < 3600_000) return entraJwks.keys;
+  const res = (await fetch(ENTRA_JWKS_URI, { signal: AbortSignal.timeout(10000) })) as unknown as FetchResponse;
+  const body = JSON.parse(await res.text()) as { keys?: Jwk[] };
+  entraJwks = { keys: body.keys ?? [], fetchedAt: now };
+  return entraJwks.keys;
+}
+
+function decodeJwtParts(token: string): { header: Record<string, unknown>; payload: Record<string, unknown>; signingInput: string; signature: Buffer } | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    return {
+      header: JSON.parse(Buffer.from(parts[0], 'base64url').toString()),
+      payload: JSON.parse(Buffer.from(parts[1], 'base64url').toString()),
+      signingInput: `${parts[0]}.${parts[1]}`,
+      signature: Buffer.from(parts[2], 'base64url'),
+    };
+  } catch { return null; }
+}
+
+/** Validates an Entra-issued access token. Throws never — returns bool. */
+async function isValidEntraToken(token: string): Promise<boolean> {
+  if (!ENTRA_TENANT_ID || !ENTRA_CLIENT_ID) return false;
+  const parts = decodeJwtParts(token);
+  if (!parts || parts.header['alg'] !== 'RS256') return false;
+  const p = parts.payload;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (typeof p['exp'] !== 'number' || p['exp'] < nowSec) return false;
+  if (!ENTRA_ISSUERS.includes(String(p['iss'] ?? ''))) return false;
+  // aud can be the client id or the identifier URI.
+  const audOk = [ENTRA_CLIENT_ID, `api://${ENTRA_CLIENT_ID}`].includes(String(p['aud'] ?? ''));
+  if (!audOk) return false;
+  const kid = String(parts.header['kid'] ?? '');
+  for (const jwk of await entraJwksKeys()) {
+    if (jwk.kid !== kid) continue;
+    try {
+      const key = createPublicKey({ key: jwk as import('node:crypto').JsonWebKey, format: 'jwk' });
+      if (cryptoVerify('RSA-SHA256', Buffer.from(parts.signingInput), key, parts.signature)) return true;
+    } catch { /* try next key */ }
+  }
+  return false;
+}
 
 // The authoritative "original Global General Benjii" federation endpoint.
 // Configured ONLY once a verified external identity/endpoint exists (§2.2).
@@ -1046,15 +1109,21 @@ function isInitializeRequestBody(body: unknown): boolean {
 }
 
 /**
- * Interim inbound-auth guard: when SOVEREIGN_MCP_AUTH_TOKEN is configured the
- * /mcp endpoint requires `Authorization: Bearer <token>`. OAuth 2.1 + PKCE via
- * Entra ID replaces this when the plugin is registered publicly (§4.2); until
- * then the surface is private-network / shared-secret only.
+ * Inbound-auth guard: accepts the shared bearer token OR a valid Entra
+ * delegated access token (OAuth 2.1 + PKCE path, §4.2). When neither is
+ * configured the guard is open (private-network mode).
  */
 function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
-  if (!INBOUND_AUTH_TOKEN) return next();
   const presented = req.header('authorization') ?? '';
+  if (!INBOUND_AUTH_TOKEN && !ENTRA_TENANT_ID) return next();
   if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
+  if (token && ENTRA_TENANT_ID) {
+    isValidEntraToken(token)
+      .then(ok => (ok ? next() : res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' }, id: null })))
+      .catch(() => res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' }, id: null }));
+    return;
+  }
   res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' }, id: null });
 }
 
@@ -1366,8 +1435,16 @@ function openApiDoc() {
 }
 
 function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
-  if (!INBOUND_AUTH_TOKEN) return next();
-  if ((req.header('authorization') ?? '') === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  const presented = req.header('authorization') ?? '';
+  if (!INBOUND_AUTH_TOKEN && !ENTRA_TENANT_ID) return next();
+  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
+  if (token && ENTRA_TENANT_ID) {
+    isValidEntraToken(token)
+      .then(ok => (ok ? next() : res.status(401).json({ error: 'unauthorized' })))
+      .catch(() => res.status(401).json({ error: 'unauthorized' }));
+    return;
+  }
   res.status(401).json({ error: 'unauthorized' });
 }
 
@@ -1382,6 +1459,18 @@ app.get('/seal.png', brandFile('korenation-sovereign-authority-seal-512.png'));
 
 app.get('/tools', restAuthGuard, (_req, res) => res.json({ tools: REST_TOOLS }));
 app.get('/openapi.json', (_req, res) => res.json(openApiDoc()));
+
+// OAuth 2.1 protected-resource metadata (RFC 9728) — points ChatGPT at the
+// Entra authorization server for this resource.
+app.get('/.well-known/oauth-protected-resource', (_req, res) => {
+  res.json({
+    resource: PUBLIC_BASE_URL,
+    authorization_servers: ENTRA_TENANT_ID ? [`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`] : [],
+    scopes_supported: ENTRA_CLIENT_ID ? [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`] : [],
+    bearer_methods_supported: ['header'],
+    resource_name: 'KoreNet Sovereign Intelligence',
+  });
+});
 
 // Channel 3 — legacy ChatGPT plugin manifest (ai-plugin.json discovery).
 app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
