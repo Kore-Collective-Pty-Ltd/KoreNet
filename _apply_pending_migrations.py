@@ -71,7 +71,6 @@ MIGRATION_IDS = [
 # Everything held back is listed in DEFERRED_MIGRATIONS below, each with its reason.
 STRUCTURAL_BACKFILL = [
     "20260107_AddDashboardSchema",
-    "20260115_AddTeamsIntegrationSchema",
     "20260613000001_AddFabricCryptoRelayWithdrawals",
     "20260723021000_AddKoreIdForcedSettlementAttempts",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
@@ -85,17 +84,6 @@ STRUCTURAL_BACKFILL = [
     "CreateStagedTransactionsTable",
     "CreateULLSnapshotsTable",
     "CreateVaultForcedCreditsTable",
-    "20261031_AddM365UniversalApprovalSchema",
-    "20261101000001_AddCrmSchema",
-    "20261101000002_AddQuestAttestationStore",
-    "20261101000003_AddKmaDurableStore",
-    "20261101000004_AddQgmIdentityRegistry",
-    "20261101000005_AddSovereignGovernance",
-    "20261101000006_AddTerritorialGovernance",
-    "20261101000007_AddTreasuryGrantStores",
-    "20261101000008_AddRecognitionStores",
-    "20261101000009_AddIfichStateStores",
-    "20261101000010_AddLiquidityRegistry",
 ]
 
 MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
@@ -104,6 +92,7 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # back. Nothing may sit outside both lists: assert_migration_coverage() fails when a
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
+    "20260115_AddTeamsIntegrationSchema": "PostgreSQL reference only; use the governed Teams R1 release for the SQL Server counterpart",
     "20260115_AddTeamsIntegrationSchema.mssql": "Teams R1 release schema prerequisite; verify through the governed Teams release runbook, outside the generic runner",
     "20260914_TeamsApprovalDurability.mssql": "Teams R1 release migration; requires the checksum-pinned artifact, backup evidence and approval through the governed Teams release runbook",
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
