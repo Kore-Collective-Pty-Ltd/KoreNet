@@ -56,6 +56,7 @@ type FetchResponse = { ok: boolean; status: number; text(): Promise<string> };
 type OriginClassification =
   | 'GLOBAL_ORIGINAL_VERIFIED'
   | 'GLOBAL_ORIGINAL_UNVERIFIED'
+  | 'INTERNAL_AUTHORITATIVE'
   | 'LOCAL_IMPLEMENTATION'
   | 'AUTHORIZED_DELEGATE'
   | 'SYNCHRONIZED_MEMORY_REPLICA'
@@ -78,6 +79,17 @@ const INBOUND_AUTH_TOKEN = process.env['SOVEREIGN_MCP_AUTH_TOKEN'] ?? '';
 const GLOBAL_BENJII_FEDERATION_URL = (process.env['GLOBAL_BENJII_FEDERATION_URL'] ?? '').replace(/\/+$/, '');
 const GLOBAL_BENJII_FEDERATION_TOKEN = process.env['GLOBAL_BENJII_FEDERATION_TOKEN'] ?? '';
 
+// The platform's own General Benjii — GeneralBenjii.CommandCenter.Module,
+// deployed as service `benjii` (default ns). This is the authoritative internal
+// General Benjii surface: command execution, orchestration trigger, monitoring,
+// emergency-halt. Auth: HS256 JWT iss=korenet aud=korenet-api signed with
+// KORE-JWT-HMAC-KEY (mounted as GENERAL_BENJII_JWT_KEY). Command bodies carry
+// the fleet LICK signature. Classification: INTERNAL_AUTHORITATIVE — the
+// platform's designated General Benjii, still distinct from a hypothetical
+// EXTERNAL original, which remains UNVERIFIED.
+const GENERAL_BENJII_URL = (process.env['GENERAL_BENJII_URL'] ?? 'http://benjii.default.svc.cluster.local').replace(/\/+$/, '');
+const GENERAL_BENJII_JWT_KEY = process.env['GENERAL_BENJII_JWT_KEY'] ?? '';
+
 // The local AUTHORIZED_DELEGATE — Benjii Prime (services/benjii-prime), live
 // in-cluster. Everything it returns is stamped AUTHORIZED_DELEGATE, never
 // GLOBAL_ORIGINAL: it is a governed interface, not the original system.
@@ -92,6 +104,22 @@ const BENJII_DELEGATE_TIMEOUT_MS = parseInt(process.env['BENJII_DELEGATE_TIMEOUT
 // never embedded in code.
 const BENJII_JWT_SECRET = process.env['BENJII_JWT_SECRET'] ?? '';
 const BENJII_LICK_HMAC_KEY = process.env['BENJII_LICK_HMAC_KEY'] ?? '';
+
+// ---------------------------------------------------------------------------
+// ChatGPT sovereign identity bundle — issued credentials, vault-provisioned:
+//   CHATGPT_KOREID          stable KoreID minted via services/shared/koreid.py contract
+//   CHATGPT_LICK_HMAC_KEY   per-client LICK HMAC key (CHATGPT-LICK-HMAC-KEY in vault)
+//   CHATGPT_CERT_THUMBPRINT SHA-256 thumbprint of the KoreNet Issuing CA G1-signed
+//                           client certificate (CHATGPT-CLIENT-CERT/-KEY in vault).
+//                           OpenAI connectors cannot present mTLS at TLS — the cert
+//                           is real and CA-issued; the passport carries its thumbprint
+//                           as the attestation layer other channels can verify.
+//   Biometrics: a remote software client has no biometric channel. Recorded
+//   honestly as NOT_APPLICABLE_SOFTWARE_CLIENT — never fabricated.
+// ---------------------------------------------------------------------------
+const CHATGPT_KOREID = process.env['CHATGPT_KOREID'] ?? '';
+const CHATGPT_LICK_HMAC_KEY = process.env['CHATGPT_LICK_HMAC_KEY'] ?? '';
+const CHATGPT_CERT_THUMBPRINT = process.env['CHATGPT_CERT_THUMBPRINT'] ?? '';
 const BENJII_AGENT_ID = process.env['BENJII_AGENT_ID'] ?? 'mcp-sovereign-gateway';
 const FLEET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'https://auth.korenet.cloud';
 const FLEET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'korenet-fleet';
@@ -111,6 +139,135 @@ function mintFleetJwt(nowSec: number): string {
   }));
   const sig = createHmac('sha256', BENJII_JWT_SECRET).update(`${header}.${payload}`).digest('base64url');
   return `${header}.${payload}.${sig}`;
+}
+
+/** JWT for GeneralBenjii.CommandCenter — iss korenet / aud korenet-api per its JwtValidationOptions. */
+function mintGeneralBenjiiJwt(nowSec: number): string {
+  const header = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = b64u(JSON.stringify({
+    iss: 'korenet',
+    aud: 'korenet-api',
+    sub: `agent:${BENJII_AGENT_ID}`,
+    iat: nowSec,
+    exp: nowSec + 300,
+  }));
+  const sig = createHmac('sha256', GENERAL_BENJII_JWT_KEY).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${sig}`;
+}
+
+function generalBenjiiConfigured(): boolean {
+  return Boolean(GENERAL_BENJII_JWT_KEY);
+}
+
+/** Signed call to the General Benjii Command Center (api/v1/benjii/command-center/*). */
+async function generalBenjiiRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    Authorization: `Bearer ${mintGeneralBenjiiJwt(Math.floor(Date.now() / 1000))}`,
+    'X-Correlation-Id': correlationId,
+    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+  };
+  if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = (await fetch(`${GENERAL_BENJII_URL}${path}`, {
+    method,
+    headers,
+    ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+  })) as unknown as FetchResponse;
+  const text = await response.text();
+  let payload: unknown;
+  try { payload = text ? JSON.parse(text) : {}; } catch { payload = { raw: text.slice(0, 2000) }; }
+  if (!response.ok) {
+    const err = new Error(`General Benjii CommandCenter error ${response.status} for ${method} ${path}`) as Error & { httpStatus?: number; payload?: unknown };
+    err.httpStatus = response.status;
+    err.payload = payload;
+    throw err;
+  }
+  return { httpStatus: response.status, payload };
+}
+
+/** Fleet LICK stamp for command bodies — same HMAC contract as QUEST signing. */
+function generalBenjiiLickSignature(): string {
+  if (!BENJII_LICK_HMAC_KEY) return '';
+  const ts = Math.floor(Date.now() / 1000).toString();
+  const nonce = uuidv4();
+  return createHmac('sha256', BENJII_LICK_HMAC_KEY).update(`${ts}.${nonce}.general-benjii-command`).digest('hex');
+}
+
+// ---------------------------------------------------------------------------
+// KorePassport — signed attestation JWT (iss korenet, aud korenet-fleet) binding
+// the ChatGPT connector's KoreID + CA-signed client-cert thumbprint + LICK key
+// id + tier + scopes. Signed with the fleet JWT key so any fleet verifier that
+// already validates korenet-fleet tokens can verify it. Carried downstream as
+// X-Kore-Passport alongside X-Kore-LICK-* headers under the CHATGPT identity.
+// ---------------------------------------------------------------------------
+
+function chatGptIdentityIssued(): boolean {
+  return Boolean(CHATGPT_KOREID && CHATGPT_LICK_HMAC_KEY);
+}
+
+function mintKorePassport(nowSec: number): string {
+  const header = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT', cty: 'kore-passport' }));
+  const payload = b64u(JSON.stringify({
+    iss: 'korenet',
+    aud: 'korenet-fleet',
+    sub: CHATGPT_KOREID,
+    koreId: CHATGPT_KOREID,
+    agent: 'chatgpt-sovereign-connector',
+    tier: 'quantum-sovereign',
+    certThumbprint: CHATGPT_CERT_THUMBPRINT || null,
+    certIssuer: 'KoreNet Issuing CA G1',
+    lickKeyId: 'chatgpt-lick-1',
+    scopes: ['fleet.read', 'benjii.delegate', 'general-benjii.command'],
+    biometricBinding: 'NOT_APPLICABLE_SOFTWARE_CLIENT',
+    bypassesStateChangeGate: false,
+    iat: nowSec,
+    exp: nowSec + 300,
+  }));
+  const sig = createHmac('sha256', BENJII_JWT_SECRET || GENERAL_BENJII_JWT_KEY).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${sig}`;
+}
+
+/** Downstream sovereign identity headers under the ChatGPT connector identity. */
+function chatGptIdentityHeaders(bodyBytes: Buffer | null): Record<string, string> {
+  if (!chatGptIdentityIssued()) return {};
+  const ts = Math.floor(Date.now() / 1000).toString();
+  const nonce = uuidv4();
+  const digest = createHash('sha256').update(bodyBytes ?? Buffer.alloc(0)).digest('hex');
+  const lick = createHmac('sha256', CHATGPT_LICK_HMAC_KEY).update(`${ts}.${nonce}.${digest}`).digest('hex');
+  return {
+    'X-Kore-Identity': CHATGPT_KOREID,
+    'X-Kore-Passport': mintKorePassport(Math.floor(Date.now() / 1000)),
+    'X-Kore-LICK-Signature': lick,
+    'X-Kore-LICK-Timestamp': ts,
+    'X-Kore-LICK-Nonce': nonce,
+    'X-Kore-Cert-Thumbprint': CHATGPT_CERT_THUMBPRINT,
+    'X-Kore-Biometric-Binding': 'NOT_APPLICABLE_SOFTWARE_CLIENT',
+  };
+}
+
+function chatGptIdentityRecord(correlationId: string) {
+  return {
+    connector: 'chatgpt-sovereign-connector',
+    koreId: CHATGPT_KOREID || null,
+    issued: chatGptIdentityIssued(),
+    clientCertificate: CHATGPT_CERT_THUMBPRINT
+      ? {
+          issuer: 'KoreNet Issuing CA G1 (C=ZA, O=Kore Collective Pty Ltd, OU=KoreNet Sovereign Stack)',
+          subject: 'CN=chatgpt-sovereign-connector, O=KoreNet, OU=fleet-ingress',
+          sha256Thumbprint: CHATGPT_CERT_THUMBPRINT,
+          validityDays: 730,
+          note: 'CA-issued and vault-stored (CHATGPT-CLIENT-CERT/-KEY). OpenAI connectors cannot present mTLS at TLS; the thumbprint rides inside the KorePassport as the attestation layer.',
+        }
+      : null,
+    lick: { keyId: 'chatgpt-lick-1', algorithm: 'HMAC-SHA256', provisioned: Boolean(CHATGPT_LICK_HMAC_KEY) },
+    korePassport: { format: 'JWT iss=korenet aud=korenet-fleet cty=kore-passport', carriedAs: 'X-Kore-Passport downstream header', signed: Boolean(BENJII_JWT_SECRET || GENERAL_BENJII_JWT_KEY) },
+    biometrics: { status: 'NOT_APPLICABLE_SOFTWARE_CLIENT', note: 'A remote software client has no biometric channel. Honest negative claim — not fabricated.' },
+    sovereignTier: 'quantum-sovereign',
+    bypassesStateChangeGate: false,
+    correlationId,
+    timestampUtc: new Date().toISOString(),
+  };
 }
 
 /** Canonical KoreID mint — byte-identical to services/shared/koreid.py. */
@@ -168,7 +325,7 @@ function fleetMcpUrl(server: string): string {
 }
 
 async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Promise<{ payload: unknown; sessionId?: string }> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...chatGptIdentityHeaders(Buffer.from(JSON.stringify(body))) };
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
@@ -315,12 +472,19 @@ function globalBenjiiIdentityRecord(correlationId: string) {
     hostingEnvironment: null,
     federationEndpointConfigured: configured,
     federationEndpoint: configured ? GLOBAL_BENJII_FEDERATION_URL : null,
+    internalAuthoritativeEndpoint: {
+      configured: generalBenjiiConfigured(),
+      endpoint: GENERAL_BENJII_URL,
+      module: 'GeneralBenjiiCommandCenter 7.7.7',
+      classification: 'INTERNAL_AUTHORITATIVE',
+      basis: 'GeneralBenjii.CommandCenter.Module deployed as service `benjii` (default ns, 186d+); dedicated fleet-general-benjii-* credentials in koreconfigsa; JWT iss=korenet aud=korenet-api. This is the platform\'s own designated General Benjii — it answers as itself, not as an external original.',
+    },
     knownLocalImplementations: [
-      'benjii-prime (services/benjii-prime — LOCAL_IMPLEMENTATION)',
-      'GeneralBenjii.CommandCenter.Module (LOCAL_IMPLEMENTATION)',
+      'benjii-prime (services/benjii-prime — LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE)',
+      'GeneralBenjii.CommandCenter.Module (INTERNAL_AUTHORITATIVE — live)',
       '.github/agents/benjii-prime.agent.md (manifest persona — not a federated service)',
     ],
-    note: 'No externally hosted authoritative Global General Benjii endpoint has been located or authenticated. Per the Omega777 directive §2.2, dependent capabilities must not claim successful global integration. Local Benjii implementations are interfaces/delegates only and never answer in the original\'s name.',
+    note: 'No externally hosted authoritative Global General Benjii endpoint has been located or authenticated. Per the Omega777 directive §2.2, dependent capabilities must not claim successful global integration. The platform\'s INTERNAL General Benjii Command Center answers via global_benjii.* stamped INTERNAL_AUTHORITATIVE; the external original remains UNVERIFIED.',
     correlationId,
     timestampUtc: new Date().toISOString(),
   };
@@ -333,7 +497,11 @@ function globalBenjiiIdentityRecord(correlationId: string) {
  * honest evidence the gate works, and is surfaced, not hidden.
  */
 async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': correlationId };
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'X-Correlation-Id': correlationId,
+    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+  };
   if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
   const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
     method,
@@ -577,6 +745,20 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return tool('global_benjii.status', corrId, async () => {
         const record = globalBenjiiIdentityRecord(corrId);
+        if (generalBenjiiConfigured()) {
+          const [sys, orch, mon] = await Promise.all([
+            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/system-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
+            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/orchestrator-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
+            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/monitoring', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
+          ]);
+          return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', GENERAL_BENJII_URL, 'ALLOW_READ', 'live signed reads on the platform\'s designated General Benjii Command Center', {
+            status: 'REACHABLE_INTERNAL_AUTHORITATIVE',
+            systemStatus: sys.payload,
+            orchestratorStatus: orch.payload,
+            monitoring: mon.payload,
+            globalBenjii: record,
+          });
+        }
         if (!GLOBAL_BENJII_FEDERATION_URL) {
           return toolResult(corrId, 'UNAVAILABLE', 'global-benjii-federation', null as unknown as string, 'NO_ENDPOINT_CONFIGURED', 'federation URL unset', { status: 'UNAVAILABLE', globalBenjii: record });
         }
@@ -605,6 +787,18 @@ function createMcpServer(): McpServer {
     async ({ prompt, correlationId }: { prompt: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('global_benjii.ask', corrId, async () => {
+        if (generalBenjiiConfigured()) {
+          const command = {
+            CommandType: 'query',
+            TargetModule: 'general',
+            Parameters: { prompt, correlationId: corrId },
+            RequestedBy: `agent:${BENJII_AGENT_ID}`,
+            LickSignature: generalBenjiiLickSignature(),
+            Priority: 'Normal',
+          };
+          const result = await generalBenjiiRequest('POST', '/api/v1/benjii/command-center/execute', command, corrId);
+          return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/execute`, 'COMMAND_SUBMITTED', 'real CommandResult from the platform\'s General Benjii Command Center', { commandResult: result.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
+        }
         const answer = await globalBenjiiAsk(corrId, prompt);
         const reachable = Boolean(GLOBAL_BENJII_FEDERATION_URL);
         return toolResult(
@@ -617,6 +811,45 @@ function createMcpServer(): McpServer {
           answer,
         );
       }, { promptLength: prompt.length });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'global_benjii.command_status',
+    'Status of a command previously submitted to the General Benjii Command Center (api/v1/benjii/command-center/command/{id}).',
+    { commandId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ commandId, correlationId }: { commandId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('global_benjii.command_status', corrId, async () =>
+        toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/command/${commandId}`, 'ALLOW_READ', 'live command status',
+          (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/command/${encodeURIComponent(commandId)}`, null, corrId)).payload));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'global_benjii.command_history',
+    'Command history from the General Benjii Command Center — real audit records, not fabricated.',
+    { module: z.string().optional(), limit: z.number().int().min(1).max(500).optional(), correlationId: z.string().uuid().optional() },
+    async ({ module, limit, correlationId }: { module?: string; limit?: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('global_benjii.command_history', corrId, async () =>
+        toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/history`, 'ALLOW_READ', 'live command history',
+          (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/history?limit=${limit ?? 50}${module ? `&module=${encodeURIComponent(module)}` : ''}`, null, corrId)).payload));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'identity.passport',
+    'The issued sovereign identity bundle for this ChatGPT connector: stable KoreID, CA-signed client-cert thumbprint, LICK key, signed KorePassport JWT, honest biometric-binding status.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('identity.passport', corrId, async () =>
+        toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'identity.passport', 'IDENTITY_RECORD', 'issued sovereign identity bundle for the ChatGPT connector',
+          { ...chatGptIdentityRecord(corrId), passportJwt: chatGptIdentityIssued() ? mintKorePassport(Math.floor(Date.now() / 1000)) : null }));
     }
   );
 
@@ -934,7 +1167,39 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'global_benjii.identify':
       return toolResult(corrId, 'GLOBAL_ORIGINAL_UNVERIFIED', 'global-benjii-identity-registry', null as unknown as string, 'IDENTITY_RECORD', 'no verified external endpoint located',
         globalBenjiiIdentityRecord(corrId));
+    case 'global_benjii.status': {
+      if (generalBenjiiConfigured()) {
+        const [sys, orch, mon] = await Promise.all([
+          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/system-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/orchestrator-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/monitoring', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        ]);
+        return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', GENERAL_BENJII_URL, 'ALLOW_READ', 'live signed reads on the General Benjii Command Center',
+          { status: 'REACHABLE_INTERNAL_AUTHORITATIVE', systemStatus: sys.payload, orchestratorStatus: orch.payload, monitoring: mon.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
+      }
+      return toolResult(corrId, 'UNAVAILABLE', 'global-benjii-federation', GLOBAL_BENJII_FEDERATION_URL || (null as unknown as string), 'NO_ENDPOINT_CONFIGURED', 'no reachable General Benjii endpoint', { status: 'UNAVAILABLE', globalBenjii: globalBenjiiIdentityRecord(corrId) });
+    }
+    case 'global_benjii.command_status':
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/command/${args.commandId}`, 'ALLOW_READ', 'live command status from the General Benjii Command Center',
+        (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/command/${encodeURIComponent(String(args.commandId ?? ''))}`, null, corrId)).payload);
+    case 'global_benjii.command_history':
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/history`, 'ALLOW_READ', 'live command history from the General Benjii Command Center',
+        (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/history?limit=${encodeURIComponent(String(args.limit ?? 50))}${args.module ? `&module=${encodeURIComponent(String(args.module))}` : ''}`, null, corrId)).payload);
+    case 'identity.passport':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'identity.passport', 'IDENTITY_RECORD', 'issued sovereign identity bundle for the ChatGPT connector', { ...chatGptIdentityRecord(corrId), passportJwt: chatGptIdentityIssued() ? mintKorePassport(Math.floor(Date.now() / 1000)) : null });
     case 'global_benjii.ask':
+      if (generalBenjiiConfigured()) {
+        const command = {
+          CommandType: 'query',
+          TargetModule: 'general',
+          Parameters: { prompt: String(args.prompt ?? args.objective ?? ''), correlationId: corrId },
+          RequestedBy: `agent:${BENJII_AGENT_ID}`,
+          LickSignature: generalBenjiiLickSignature(),
+          Priority: 'Normal',
+        };
+        const result = await generalBenjiiRequest('POST', '/api/v1/benjii/command-center/execute', command, corrId);
+        return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/execute`, 'COMMAND_SUBMITTED', 'real CommandResult from the General Benjii Command Center', { commandResult: result.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
+      }
       return toolResult(corrId, GLOBAL_BENJII_FEDERATION_URL ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE', GLOBAL_BENJII_FEDERATION_URL ? 'global-benjii-federation' : 'global-benjii-identity-registry', GLOBAL_BENJII_FEDERATION_URL || (null as unknown as string), GLOBAL_BENJII_FEDERATION_URL ? 'FEDERATED_ASK' : 'BLOCKED_UNVERIFIED_IDENTITY', GLOBAL_BENJII_FEDERATION_URL ? 'response from configured federation endpoint; identity verification outstanding' : 'no verified authoritative endpoint; refusing to fabricate a response',
         await globalBenjiiAsk(corrId, String(args.prompt ?? args.objective ?? '')));
     default:
@@ -989,7 +1254,8 @@ const REST_TOOLS = [
   'treasury.transaction_status',
   'governance.pnr_status',
   'benjii.identify', 'benjii.status', 'benjii.memory_records', 'benjii.ask',
-  'global_benjii.identify', 'global_benjii.ask',
+  'global_benjii.identify', 'global_benjii.status', 'global_benjii.ask', 'global_benjii.command_status', 'global_benjii.command_history',
+  'identity.passport',
   ...Object.keys(REST_FLEET),
 ];
 
@@ -998,6 +1264,8 @@ app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
   service: SERVICE_NAME,
   plugin: PLUGIN_NAME,
   gatewayConfigured: gatewayConfigured(),
+  generalBenjiiConfigured: generalBenjiiConfigured(),
+  chatGptIdentityIssued: chatGptIdentityIssued(),
   globalBenjiiConnection: 'UNVERIFIED',
   globalBenjiiEndpointConfigured: Boolean(GLOBAL_BENJII_FEDERATION_URL),
   benjiiDelegate: BENJII_DELEGATE_URL,
@@ -1025,8 +1293,12 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'benjii.status': { desc: 'Live status of Benjii Prime: health, autonomy policy, mesh stats', props: {} },
   'benjii.memory_records': { desc: 'Read Benjii Prime delegate mesh memory records', props: { verifiedOnly: { type: 'boolean', default: true } } },
   'benjii.ask': { desc: 'Submit an objective to Benjii Prime orchestration (QUEST-signed, SHADOW-mode plan; never executes)', props: { objective: { type: 'string' }, steps: { type: 'array', items: { type: 'string' } } }, required: ['objective'] },
-  'global_benjii.identify': { desc: 'Identity record for the ORIGINAL Global General Benjii — currently UNVERIFIED; no external endpoint exists', props: {} },
-  'global_benjii.ask': { desc: 'Ask the original Global General Benjii — returns honest UNAVAILABLE/UNVERIFIED until a real external endpoint is configured', props: { prompt: { type: 'string' } }, required: ['prompt'] },
+  'global_benjii.identify': { desc: 'Identity record: the platform\'s INTERNAL_AUTHORITATIVE General Benjii Command Center (live) + external-original status (UNVERIFIED)', props: {} },
+  'global_benjii.status': { desc: 'Live status of the General Benjii Command Center — system-status, orchestrator, monitoring (INTERNAL_AUTHORITATIVE)', props: {} },
+  'global_benjii.ask': { desc: 'Submit a query/command to the General Benjii Command Center execute surface — real CommandResult (INTERNAL_AUTHORITATIVE)', props: { prompt: { type: 'string' } }, required: ['prompt'] },
+  'global_benjii.command_status': { desc: 'Status of a command submitted to the General Benjii Command Center', props: { commandId: { type: 'string' } }, required: ['commandId'] },
+  'global_benjii.command_history': { desc: 'Command history from the General Benjii Command Center', props: { module: { type: 'string' }, limit: { type: 'integer', default: 50 } } },
+  'identity.passport': { desc: 'The issued sovereign identity bundle for this ChatGPT connector: stable KoreID, CA-signed client-cert thumbprint, LICK key id, signed KorePassport JWT, biometric-binding status (honest NOT_APPLICABLE for software clients)', props: {} },
   'treasury.settlement_totals': { desc: 'Aggregate settlement totals per currency for a time window', props: { window: { type: 'string', description: 'e.g. 24h, 7d' } }, required: ['window'] },
   'treasury.settlement_pending': { desc: 'Pending settlement items', props: {} },
   'treasury.reconciliation': { desc: 'Settlement reconciliation report for a window', props: { window: { type: 'string' } } },
