@@ -5,7 +5,11 @@
 
 bankCode: CSCH_US
 bankName: "Charles Schwab & Co., Inc."
-swiftCode: CSCHUS33
+# CSCHUS6S is the BIC of Charles Schwab & Co., Inc. (matches bankName and
+# live SCHWAB_NY payment instructions on charles-schwab-ny-ledger-sync).
+# CSCHUS33 is Charles Schwab Bank, a distinct legal entity - previously
+# recorded here in error (corrected 2026-11-11).
+swiftCode: CSCHUS6S
 
 jurisdiction:
   country: "US"
