@@ -73,7 +73,13 @@ public sealed record AutonomyLatch(
         try
         {
             await using var command = connection.CreateCommand();
-            command.CommandText = ReadSql;
+            command.CommandText = context.Database.IsSqlServer()
+                ? """
+                    SELECT state, changed_at_utc, changed_by, reason
+                    FROM kore_control.autonomy_latch WITH (UPDLOCK, HOLDLOCK)
+                    WHERE id = 1
+                    """
+                : ReadSql;
             if (context.Database.CurrentTransaction is IDbContextTransaction ambient)
             {
                 command.Transaction = ambient.GetDbTransaction();
