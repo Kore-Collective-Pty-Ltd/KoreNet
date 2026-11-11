@@ -43,6 +43,12 @@ else
 builder.Services.AddSingleton<IFinalityEvaluator, RailFinalityEvaluator>();
 builder.Services.AddSingleton<IPaymentConfirmationEngine, PaymentConfirmationEngine>();
 
+// Optional observer-tier mirror: accepted evidence is forwarded to the shared
+// observer registry for cross-source corroboration, provenance preserved.
+// Forward failures never block ingest — PCF's own store is the record of
+// truth; the mirror is corroboration tier. OBS_EVIDENCE_URL unset = no mirror.
+builder.Services.AddHttpClient();
+
 var app = builder.Build();
 
 // Fail closed: a configured durable store that cannot create its tables must
@@ -101,6 +107,39 @@ app.MapPost("/payments/evidence",
                 error = result.RejectionReason,
                 state = result.Confirmation?.CurrentState.ToString(),
             });
+
+        // Mirror accepted evidence into the shared observer registry when
+        // configured. Fire-and-forget on a background task — the HTTP POST is
+        // off the ingest path, and a registry outage must never fail an
+        // already-accepted observation. The record keeps its original
+        // provenance class; the observer stores it as-received.
+        var obsUrl = builder.Configuration["OBS_EVIDENCE_URL"]
+            ?? Environment.GetEnvironmentVariable("OBS_EVIDENCE_URL");
+        if (!string.IsNullOrWhiteSpace(obsUrl))
+        {
+            var http = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient();
+            var logger = app.Services.GetRequiredService<ILogger<Program>>();
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var req = new HttpRequestMessage(HttpMethod.Post, obsUrl)
+                    {
+                        Content = JsonContent.Create(observation),
+                    };
+                    using var resp = await http.SendAsync(req);
+                    if (!resp.IsSuccessStatusCode)
+                        logger.LogWarning(
+                            "Observer mirror returned {Status} for {Id}",
+                            (int)resp.StatusCode, observation.ObservationId);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex,
+                        "Observer mirror failed for {Id}", observation.ObservationId);
+                }
+            });
+        }
 
         return Results.Ok(new
         {
