@@ -41,7 +41,7 @@
    "bank-zermzajj",
    "bank-cschus6s"
   ],
-  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
   "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
  },
  "Components": [
@@ -56,7 +56,7 @@
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -113,7 +113,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -128,7 +128,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
     "note": "renamed 2026-11-07: live state is absa-uganda-agent-node (BIC BARCUGKX = ABSA Uganda); barclays name was stale pre-RBAC-loss inventory"
    }
   },
@@ -143,7 +143,7 @@
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -199,7 +199,7 @@
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -256,7 +256,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -271,7 +271,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -286,7 +286,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -301,7 +301,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -316,7 +316,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -331,7 +331,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -387,7 +387,7 @@
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -402,7 +402,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -417,7 +417,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -431,7 +431,7 @@
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -488,7 +488,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -544,7 +544,7 @@
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -559,7 +559,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -574,7 +574,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -589,7 +589,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -604,7 +604,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -619,7 +619,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -675,7 +675,7 @@
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -690,7 +690,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -705,7 +705,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -720,7 +720,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -735,7 +735,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -750,7 +750,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-07T11:35Z, verified, BIC-corrected (ZERMZAJJ) and image-normalized to 1.1.7 on 2026-11-09",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -765,7 +765,7 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-09 to consume charles-schwab-ny-ledger-sync (4 DLQ PAYMENT_INSTRUCTIONs drained with evidence); env mirrors event claims: SCHWAB_NY/CSCHUS6S",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   }
  ]
