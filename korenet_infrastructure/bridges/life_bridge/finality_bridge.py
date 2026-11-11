@@ -280,3 +280,119 @@ def record_bridge_settled(receipt: Any, request: Any) -> Optional[Dict[str, Any]
             },
         )
         return None
+
+
+def _relay_kore_id(result: Any) -> str:
+    return (
+        f"LOCKMINT-{int(result.origin_chain_id)}-{int(result.dest_chain_id)}"
+        f"-{str(result.action).upper()}-{int(result.key_id)}"
+    )
+
+
+def _record_relay_settled(result: Any, event: Any) -> Dict[str, Any]:
+    """Walk a confirmed lockmint relay to INTERBANK_SETTLED on the shared
+    boundary. Source tx hash comes from the chain event; destination tx hash
+    is the confirmed relay receipt — source-chain finality alone is never
+    treated as settlement."""
+    kore_id = _relay_kore_id(result)
+    action = str(result.action).upper()
+    state = _current_state(kore_id)
+    transitions = []
+
+    if state is None:
+        initiate = {
+            "koreId": kore_id,
+            "rail": "CRYPTO",
+            "amount": str(getattr(event, "amount", "")),
+            "currency": str(getattr(event, "asset", getattr(event, "wrapped", ""))),
+            "senderInstitution": "KORENET",
+            "receiverInstitution": "LOCKMINT_RELAYER",
+            "beneficiaryName": "",
+            "beneficiaryAccount": "",
+            "createdBy": "LockMintRelayer.FinalityBridge",
+            "metadata": {
+                "transferId": kore_id,
+                "settlementModel": "LOCKMINT_RELAYER",
+                "action": action,
+                "originChainId": int(result.origin_chain_id),
+                "destChainId": int(result.dest_chain_id),
+                "keyId": int(result.key_id),
+                # DLT endpoints live in metadata only — never in the ISO
+                # 20022 creditor fields above.
+                "walletEndpoint": str(
+                    getattr(result, "evidence", {}).get("recipient", "")
+                ),
+            },
+        }
+        r = _call("POST", "/api/payment/initiate", initiate)
+        if not r.get("success", True):
+            raise RuntimeError(f"initiate refused for {kore_id}: {r.get('errorMessage')}")
+        state = "INITIATED"
+        transitions.append("INITIATED")
+
+    if state == "INITIATED":
+        r = _call("POST", f"/api/payment/{kore_id}/instruction-accepted", {
+            "processorReference": f"{action}-{int(result.key_id)}",
+            "processorName": "LOCKMINT_RELAYER",
+            "evidence": {"sourceTxHash": str(getattr(event, "tx_hash", ""))},
+        })
+        if not r.get("success", True):
+            raise RuntimeError(f"instruction-accepted refused for {kore_id}: {r.get('errorMessage')}")
+        state = "INSTRUCTION_ACCEPTED"
+        transitions.append("INSTRUCTION_ACCEPTED")
+
+    if state == "INSTRUCTION_ACCEPTED":
+        r = _call("POST", f"/api/payment/{kore_id}/interbank-settled", {
+            "settlementReference": str(result.tx_hash),
+            "settlementSystem": "LOCKMINT_BRIDGE",
+            "artifactType": "DLT_TX",
+            "settlementAmount": str(getattr(event, "amount", "")),
+            "settlementCurrency": str(getattr(event, "asset", getattr(event, "wrapped", ""))),
+            "evidence": {
+                "sourceTxHash": str(getattr(event, "tx_hash", "")),
+                "destinationTxHash": str(result.tx_hash),
+                "blockNumber": int(result.block_number),
+                "sigsCollected": int(result.sigs_collected),
+                "relayEvidence": dict(getattr(result, "evidence", {}) or {}),
+            },
+        })
+        if not r.get("success", True):
+            raise RuntimeError(f"interbank-settled refused for {kore_id}: {r.get('errorMessage')}")
+        state = "INTERBANK_SETTLED"
+        transitions.append("INTERBANK_SETTLED")
+
+    return {"koreId": kore_id, "state": state, "transitions": transitions}
+
+
+def record_relay_settled(result: Any, event: Any) -> Optional[Dict[str, Any]]:
+    """Project a confirmed lockmint relay (mintFromLock / releaseFromBurn)
+    into the PaymentFinality boundary so relayer settlements share the same
+    final-settlement surface as bank and bridge transfers.
+
+    Fail-visible, never blocking: the on-chain receipt already carries the
+    settled truth, so a projection failure is routed through the outbox →
+    Service Bus → Teams path instead of being dropped.
+    """
+    try:
+        out = _record_relay_settled(result, event)
+        logger.info(
+            "Lockmint relay %s projected into PaymentFinality (koreId=%s state=%s)",
+            str(result.action), out["koreId"], out["state"],
+        )
+        return out
+    except Exception as exc:  # noqa: BLE001 - fail-visible, never blocking
+        emit_error_event(
+            code="FINALITY_BOUNDARY_SYNC_FAILED",
+            message=(
+                f"Lockmint relay {getattr(result, 'action', '?')}"
+                f"(keyId={getattr(result, 'key_id', '?')}) confirmed on-chain "
+                f"but could not be projected into the PaymentFinality boundary: {exc}"
+            ),
+            category="settlement",
+            correlation_id=_relay_kore_id(result),
+            source="LockMintRelayer.FinalityBridge",
+            severity="CRITICAL",
+            context={"koreId": _relay_kore_id(result),
+                     "txHash": str(getattr(result, "tx_hash", ""))},
+        )
+        return None
