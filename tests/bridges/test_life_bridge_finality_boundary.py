@@ -267,3 +267,82 @@ def test_projection_failure_routes_error_event(monkeypatch):
     assert emitted["category"] == "settlement"
     assert emitted["severity"] == "CRITICAL"
     assert "connection refused" in emitted["message"]
+
+
+# ── Lockmint relayer projection ────────────────────────────────────────────
+
+
+class _RelayResult:
+    def __init__(self, action="mint"):
+        self.action = action
+        self.origin_chain_id = 777
+        self.dest_chain_id = 888
+        self.key_id = 42
+        self.tx_hash = "0xrelaydest"
+        self.block_number = 555
+        self.gas_used = 21000
+        self.sigs_collected = 2
+        self.evidence = {"recipient": ETH_ADDR_B, "digest": "0xabc"}
+
+
+class _RelayEvent:
+    def __init__(self):
+        self.tx_hash = "0xsource"
+        self.amount = 1000
+        self.asset = ETH_ADDR_A
+
+
+def test_relay_settled_projects_full_walk(monkeypatch):
+    calls = _calls(monkeypatch, [None])
+    result = finality_bridge.record_relay_settled(_RelayResult(), _RelayEvent())
+
+    assert result is not None
+    assert result["koreId"] == "LOCKMINT-777-888-MINT-42"
+    assert result["transitions"] == [
+        "INITIATED",
+        "INSTRUCTION_ACCEPTED",
+        "INTERBANK_SETTLED",
+    ]
+    initiate_body = next(b for m, p, b in calls if p == "/api/payment/initiate")
+    # DLT wallet never lands in ISO 20022 creditor fields.
+    assert initiate_body["beneficiaryAccount"] == ""
+    assert initiate_body["metadata"]["walletEndpoint"] == ETH_ADDR_B
+    settled_body = next(b for m, p, b in calls if "interbank-settled" in p)
+    assert settled_body["evidence"]["sourceTxHash"] == "0xsource"
+    assert settled_body["evidence"]["destinationTxHash"] == "0xrelaydest"
+    assert settled_body["artifactType"] == "DLT_TX"
+
+
+def test_relay_release_action_kore_id(monkeypatch):
+    _calls(monkeypatch, [None])
+    result = finality_bridge.record_relay_settled(
+        _RelayResult(action="release"), _RelayEvent()
+    )
+    assert result["koreId"] == "LOCKMINT-777-888-RELEASE-42"
+
+
+def test_relay_already_settled_is_noop(monkeypatch):
+    calls = _calls(monkeypatch, ["INTERBANK_SETTLED"])
+    result = finality_bridge.record_relay_settled(_RelayResult(), _RelayEvent())
+    assert result is not None
+    assert result["transitions"] == []
+    assert len(calls) == 1
+
+
+def test_relay_projection_failure_routes_error_event(monkeypatch):
+    monkeypatch.setattr(
+        finality_bridge,
+        "_call",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("timeout")),
+    )
+    emitted = {}
+    monkeypatch.setattr(
+        finality_bridge, "emit_error_event", lambda **kw: emitted.update(kw)
+    )
+    result = finality_bridge.record_relay_settled(_RelayResult(), _RelayEvent())
+
+    assert result is None
+    assert emitted["code"] == "FINALITY_BOUNDARY_SYNC_FAILED"
+    assert emitted["category"] == "settlement"
+    assert emitted["severity"] == "CRITICAL"
+    assert "LOCKMINT-777-888-MINT-42" in emitted["context"]["koreId"]
