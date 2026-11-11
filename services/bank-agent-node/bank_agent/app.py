@@ -38,6 +38,7 @@ from bank_agent.forward import post_statement  # noqa: E402
 from bank_agent.pairing import PairingGuard  # noqa: E402
 from bank_agent import rtn  # noqa: E402
 from bank_agent import e2e  # noqa: E402
+from bank_agent import heartbeat  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("bank-agent")
@@ -676,6 +677,11 @@ async def _startup() -> None:
             name="sb-consumer",
             daemon=True,
         ).start()
+
+    # Observer-tier self-report: emits NodeHeartbeat evidence to
+    # OBS_EVIDENCE_URL when configured — no-op otherwise. The agent's own
+    # claim of liveness, correctly AgentSelfReport-provenanced.
+    heartbeat.schedule_from_environment(__version__)
 
 
 if __name__ == "__main__":

@@ -35,7 +35,7 @@
       "Metadata": {},
       "Baseline": {
         "role": "payment-finality-vector",
-        "observedImage": "korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.0@sha256:b589c4742c5310f9f083f517c1c792ce5b4fa16c39947a6bec1bdf3d3e7af3ae",
+        "observedImage": "korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.3@sha256:ff76d8c54de2403d47d4980c772e0399b91217f83b34bb5c3b48dc905b46c87f",
         "observedReplicas": "2/2"
       }
     },
@@ -101,7 +101,7 @@
       "Metadata": {},
       "Baseline": {
         "role": "bank-acceptance-lifecycle",
-        "observedImage": "korenetsacr.azurecr.io/bank-acceptance-fabric:1.0.0@sha256:c300dcf64277b8b1e4e9f470c0056b11d9ea9d8066540a505dedaa41af01e21a",
+        "observedImage": "korenetsacr.azurecr.io/bank-acceptance-fabric:1.0.1@sha256:233d473af2ca444841610122bd7479714c0e048f77a2ff38c84d146bc7b40d86",
         "observedReplicas": "2/2"
       }
     },
@@ -115,7 +115,7 @@
       "Metadata": {},
       "Baseline": {
         "role": "observer-evidence-tier",
-        "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.0@sha256:23b74e48fa4ceb7b60a9e9a6af33ed9f6e30db1e010a23821d8f1124130b00c0",
+        "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.2@sha256:e336155660e4e1fec153c40963f76888e4e7d78f78c12711dec87a53e6218fe8",
         "observedReplicas": "2/2"
       }
     }
