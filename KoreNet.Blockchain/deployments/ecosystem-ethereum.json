@@ -1,0 +1,25 @@
+{
+  "network": {
+    "chainId": 1,
+    "name": "ethereum"
+  },
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "deployedAt": "2026-11-11T12:43:10Z",
+  "tokens": {
+    "FUX": "0x1fB2b86e4D4F59817e5C843E95a4B4070Cf9b897",
+    "HELP": "0x562b0E80951904EEE19dfa32835a96DeE2Fb3740",
+    "KoreSilver": "0xaF576A3FDED89Bb2cc2f4A22dDa97F2Bf3eb07eC",
+    "KoreSovereignCoin": "0x36F1F93Ce5335E104f86B8fBF59169c13B6DfbbF",
+    "KoreStable_kUSD": "0x800eff4b2849D637A02136d3fE8bb968f540481D",
+    "PMIR": "0x2cc708b1dc8a0c323bfd30fc8b1e4a335919deb4"
+  },
+  "controllers": {
+    "KorePaymentMirror": "0xDeDC4e0C22aa1FD8AaBe27d4F90CAFE10477656b"
+  },
+  "instruments": {
+    "KoreBond": "0x1E094f5a0839E39DBB87CbeDC48CbFFEAA22161b",
+    "KoreUBI": "0xDc7Da1BBbd692e4dDE3C7906ECa38e70F22fC165",
+    "KoreCard": "0xdc400044f3e46a6784a4b57f241437c37f472753"
+  },
+  "notes": "Canonical KoreCard=0xdc400044 (nonce165); 0x4b4d95C9 is an accidental duplicate (replacement tx). AFRIToken/KoreCoin/KoreTimelock/KoreDAO artifacts absent from repo. KUSDv2/KSOVv2/MonetaryLayerV2 already live via M1 run: KUSDv2=0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"
+}

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render and validate the governed tiered per-chain validator/core manifests.
 
-Model: 109 chains in three tiers (10 critical / 30 important / 69 standard).
-Validators: 7/5/3 per chain -> 427 total, split across eastus2/japaneast/
+Model: 110 chains in three tiers (10 critical / 30 important / 70 standard).
+Validators: 7/5/3 per chain -> 430 total, split across eastus2/japaneast/
 australiaeast as 3-2-2 / 2-2-1 / 1-1-1. Core nodes: 3/2/1 per chain per region
--> 477 total. Tier-1 validators are planned signing quorums rendered with
+-> 480 total. Tier-1 validators are planned signing quorums rendered with
 consensusSigning DISABLED; admission stays gated on
 config/blockchain/supersonic-validator-fleet.v1.yaml mandatoryGates.
 
@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
+CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-110.yaml"
 TIERS_PATH = ROOT / "config/fleet/universal-chain-tiers.omegafinal.yaml"
 VALIDATOR_ALLOCATION_PATH = ROOT / "config/fleet/per-chain-validator-allocation.omegafinal.yaml"
 CORE_ALLOCATION_PATH = ROOT / "config/fleet/per-chain-core-allocation.omegafinal.yaml"
@@ -39,9 +39,9 @@ IMAGE_REFERENCE_PATTERN = re.compile(
 )
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 
-REQUESTED_MAINNETS = 109
+REQUESTED_MAINNETS = 110
 TIER_ORDER = ("tier1", "tier2", "tier3")
-EXPECTED_TIER_SIZES = {"tier1": 10, "tier2": 30, "tier3": 69}
+EXPECTED_TIER_SIZES = {"tier1": 10, "tier2": 30, "tier3": 70}
 EXPECTED_VALIDATORS_PER_CHAIN = {"tier1": 7, "tier2": 5, "tier3": 3}
 EXPECTED_CORES_PER_REGION = {"tier1": 3, "tier2": 2, "tier3": 1}
 EXPECTED_VALIDATOR_SPLIT = {
@@ -49,8 +49,8 @@ EXPECTED_VALIDATOR_SPLIT = {
     "tier2": {"eastus2": 2, "japaneast": 2, "australiaeast": 1},
     "tier3": {"eastus2": 1, "japaneast": 1, "australiaeast": 1},
 }
-EXPECTED_TOTAL_VALIDATORS = 427
-EXPECTED_TOTAL_CORE_NODES = 477
+EXPECTED_TOTAL_VALIDATORS = 430
+EXPECTED_TOTAL_CORE_NODES = 480
 CORE_REGIONS = ("eastus2", "japaneast", "australiaeast")
 VALIDATOR_NAMESPACE = "universal-validators"
 CORE_NAMESPACE = "universal-core-mesh"
@@ -63,20 +63,13 @@ STORAGE_TIB_KNOWN = {
 }
 STORAGE_TIB_BY_TIER = {"tier1": 4, "tier2": 2, "tier3": 1}
 
-# Rightsized 2026-10-19: the 4.5CPU/9Gi request shape left 82 of ~190
-# universal-core-mesh pods permanently Pending — westus2's universal-core
-# nodes carry ~250 allocatable vCPU total and regional quota is exhausted.
-# Measured usage across all running core pods is <500m CPU / <2Gi.
 CORE_POD_RESOURCES = {
-    "requests": {"cpu": "250m", "memory": "512Mi"},
+    "requests": {"cpu": "4.5", "memory": "9Gi"},
     "limits": {"cpu": "8", "memory": "16Gi"},
 }
-# Rightsized 2026-10-20 (RB-AKS-POOL-CONSOLIDATION-001 W2): validators are
-# dormant placeholders — measured ~1m CPU / ~150Mi across all replicas.
-# The 500m/1Gi request shape wedged pool drains in quota-capped regions.
 VALIDATOR_POD_RESOURCES = {
-    "tier1": {"requests": {"cpu": "100m", "memory": "256Mi"}, "limits": {"cpu": "4", "memory": "8Gi"}},
-    "default": {"requests": {"cpu": "100m", "memory": "256Mi"}, "limits": {"cpu": "2", "memory": "4Gi"}},
+    "tier1": {"requests": {"cpu": "1", "memory": "2Gi"}, "limits": {"cpu": "4", "memory": "8Gi"}},
+    "default": {"requests": {"cpu": "500m", "memory": "1Gi"}, "limits": {"cpu": "2", "memory": "4Gi"}},
 }
 
 
@@ -163,9 +156,9 @@ def validate_tiers(tiers: dict[str, Any], catalogue_names: list[str]) -> list[st
         if len(seen) != len(set(seen)):
             blockers.append("a chain appears in more than one tier")
     if (tiers.get("totals") or {}).get("validators") != EXPECTED_TOTAL_VALIDATORS:
-        blockers.append("tier totals.validators is not 427")
+        blockers.append("tier totals.validators is not 430")
     if (tiers.get("totals") or {}).get("coreNodes") != EXPECTED_TOTAL_CORE_NODES:
-        blockers.append("tier totals.coreNodes is not 477")
+        blockers.append("tier totals.coreNodes is not 480")
     split = (tiers.get("regions") or {}).get("validatorReplicaSplit", {})
     if split != EXPECTED_VALIDATOR_SPLIT:
         blockers.append("validatorReplicaSplit does not match the approved 3-2-2/2-2-1/1-1-1 matrix")
@@ -187,7 +180,7 @@ def validate_validator_allocation(allocation: dict[str, Any], tiers: dict[str, A
     for region, spec in regions.items():
         validators = spec.get("validators", {})
         if set(validators) != set(catalogue_names):
-            blockers.append(f"region {region} validator set does not cover all 109 chains")
+            blockers.append(f"region {region} validator set does not cover all 110 chains")
             continue
         for chain, replicas in validators.items():
             expected = EXPECTED_VALIDATOR_SPLIT[tier_map[chain]][region]
@@ -223,7 +216,7 @@ def validate_core_allocation(allocation: dict[str, Any], tiers: dict[str, Any], 
             blockers.append(f"core region {region} lacks Premium ZRS FileStorage")
         nodes = entry.get("coreNodes", {})
         if set(nodes) != set(catalogue_names):
-            blockers.append(f"region {region} core set does not cover all 109 chains")
+            blockers.append(f"region {region} core set does not cover all 110 chains")
             continue
         for chain, count in nodes.items():
             expected = EXPECTED_CORES_PER_REGION[tier_map[chain]]
@@ -256,7 +249,7 @@ def catalogue_configmap(namespace: str, catalogue_text: str) -> dict[str, Any]:
             "namespace": namespace,
             "labels": {"app.kubernetes.io/part-of": "universal-node-mesh"},
         },
-        "data": {"mainnets-109.yaml": catalogue_text},
+        "data": {"mainnets-110.yaml": catalogue_text},
     }
 
 

@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Render and validate the governed universal node/validator release manifests."""
 
-# Tests assert on exact source lines in this renderer; keep its layout.
-# fmt: off
-
 from __future__ import annotations
 
 import argparse
@@ -13,15 +10,16 @@ import re
 import shutil
 import subprocess
 import sys
+from urllib.parse import urlparse
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 import yaml
 
+
 ROOT = Path(__file__).resolve().parents[3]
 ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
-CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
+CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-110.yaml"
 RUNTIME_CONFIG_PATH = ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml"
 CHAIN_SERVICES_PATH = ROOT / "config/fleet/universal-chain-services.omegafinal.yaml"
 CENTRAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
@@ -35,7 +33,7 @@ IMAGE_REFERENCE_PATTERN = re.compile(
     r"^(?P<registry>[a-z0-9][a-z0-9.-]*\.[a-z]{2,})/(?P<repository>universal-core|universal-node|universal-validator)@sha256:[a-f0-9]{64}$"
 )
 EXPECTED_VALIDATORS = 77
-REQUESTED_MAINNETS = 109
+REQUESTED_MAINNETS = 110
 REQUIRED_NATIVE_SERVICES = {
     "bitcoin", "ethereum", "korechain", "binance_smart_chain",
     "polygon", "tron", "avalanche", "arbitrum_one",
@@ -213,7 +211,7 @@ def catalogue_configmap(namespace: str, catalogue_text: str) -> str:
             "namespace": namespace,
             "labels": {"app.kubernetes.io/part-of": "universal-node-mesh"},
         },
-        "data": {"mainnets-109.yaml": catalogue_text},
+        "data": {"mainnets-110.yaml": catalogue_text},
     }
     return yaml.safe_dump(document, sort_keys=False).rstrip()
 
@@ -520,6 +518,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--validator-image", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--live-discovery", action="store_true")
+    parser.add_argument("--tiered", action="store_true",
+                        help="also render the per-chain tiered fleet (430 validators / 480 core nodes)")
     args = parser.parse_args()
     if not CLIENT_ID_PATTERN.fullmatch(args.client_id):
         parser.error("--client-id must be a GUID")
@@ -542,11 +542,18 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    report = render(parse_args())
+    args = parse_args()
+    report = render(args)
+    if args.tiered:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from render_tiered_fleet import render as render_tiered
+        tiered_report = render_tiered(args)
+        report["tieredFleet"] = tiered_report
+        if tiered_report["status"] == "BLOCKED":
+            report["status"] = "BLOCKED"
     print(json.dumps(report, indent=2))
     return 2 if report["status"] == "BLOCKED" else 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
-# fmt: on

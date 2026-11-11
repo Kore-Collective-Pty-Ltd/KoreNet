@@ -208,12 +208,12 @@ ledger_transitions:
   on_ledger:
     - type: "fiat_to_crypto"
       supported_fiats: ["USD", "EUR", "GBP", "JPY", "CNY", "CHF", "CAD", "AUD", "ZAR", "INR", "BRL", "RUB", "KRW", "MXN", "SGD"]
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
       settlement_time: "T+0"
       
   off_ledger:
     - type: "crypto_to_fiat"
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
       supported_fiats: ["USD", "EUR", "GBP", "JPY", "CNY", "CHF", "CAD", "AUD", "ZAR", "INR", "BRL", "RUB", "KRW", "MXN", "SGD"]
       settlement_time: "T+0"
 
@@ -222,7 +222,7 @@ fiat_ramps:
     - name: "KoreNet_Vale_Bridge"
       type: "proprietary"
       supported_fiats: "all_sovereign_fiat"
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
       fees: "0.1%"
       
     - name: "SWIFT_Gateway"
@@ -238,24 +238,24 @@ fiat_ramps:
     - name: "CBDC_Gateway"
       type: "digital_currency"
       supported_cbdcs: "all_cbdcs"
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
 
 liquidity_pools:
   - name: "USD_Omniversal_Pool"
     base_currency: USD
-    supported_chains: "all_109_mainnets"
+    supported_chains: "all_110_mainnets"
     total_liquidity: "10000000000"  # $10B
     rebalance_threshold: "0.2"
     
   - name: "EUR_Omniversal_Pool"
     base_currency: EUR
-    supported_chains: "all_109_mainnets"
+    supported_chains: "all_110_mainnets"
     total_liquidity: "5000000000"  # €5B
     rebalance_threshold: "0.2"
     
   - name: "Multi_Fiat_Pool"
     base_currencies: ["GBP", "JPY", "CNY", "CHF", "CAD", "AUD", "ZAR"]
-    supported_chains: "all_109_mainnets"
+    supported_chains: "all_110_mainnets"
     total_liquidity: "3000000000"  # $3B equivalent
     rebalance_threshold: "0.25"
 
@@ -304,8 +304,8 @@ state:
     db: 3
     
   postgresql:
-    host: "korenetprog.postgres.database.azure.com"
-    port: 5432
+    host: "korenet-sql-san-prod.database.windows.net"
+    port: 1433
     database: "vale_liquidity"
     
 monitoring:

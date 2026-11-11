@@ -64,6 +64,13 @@ omniversal_bridge:
       grpc_url: http://korechain-validator:50052
       confirmations_required: 2
       gas_multiplier: 1.0
+
+    amitis:
+      chain_id: "amitis-network"
+      rpc_url: https://rpc.amitis.network
+      rest_url: https://rest.amitis.network
+      confirmations_required: 1
+      gas_multiplier: 1.0
   
   routing:
     enabled: true
@@ -100,6 +107,14 @@ omniversal_bridge:
       - [avalanche, arbitrum]
       - [avalanche, korechain]
       - [arbitrum, korechain]
+      - [bitcoin, amitis]
+      - [ethereum, amitis]
+      - [bsc, amitis]
+      - [polygon, amitis]
+      - [tron, amitis]
+      - [avalanche, amitis]
+      - [arbitrum, amitis]
+      - [korechain, amitis]
   
   features:
     simultaneous_bridging: true
@@ -119,7 +134,7 @@ omniversal_bridge:
     
   state:
     redis_url: rediss://korenet-redis.redis.cache.windows.net:6380
-    postgres_url: postgresql://${DB_USERNAME}:${DB_PASSWORD}@korenetprog.postgres.database.azure.com:5432/omniversal_bridge?sslmode=require
+    postgres_url: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False
     checkpoint_interval_seconds: 60
     
   monitoring:
