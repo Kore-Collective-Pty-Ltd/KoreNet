@@ -1391,13 +1391,20 @@ app.get('/api/v1/monitoring/dashboard', fabricGuard, (_req, res) => {
 
 // Entities — GBCC's command record store. POST creates, PUT updates,
 // GET reads single + filtered lists. In-memory (pod-local), honest store.
+function fabricEntityId(body: Record<string, unknown>): string | null {
+  const data = (body?.['data'] as Record<string, unknown> | undefined) ?? {};
+  return (body?.['entity_id'] ?? body?.['entityId'] ?? body?.['command_id'] ?? body?.['commandId']
+    ?? data['command_id'] ?? data['commandId'] ?? null) as string | null;
+}
+
 function fabricEntityRecord(id: string, body: Record<string, unknown>, existing?: Record<string, unknown>): Record<string, unknown> {
   const now = fabricNow();
   return {
     ...(existing ?? {}),
     ...body,
-    commandId: String(existing?.['commandId'] ?? body['commandId'] ?? id),
-    status: String(body['status'] ?? existing?.['status'] ?? 'PENDING'),
+    commandId: String(existing?.['commandId'] ?? fabricEntityId(body) ?? id),
+    entity_id: String(existing?.['entity_id'] ?? fabricEntityId(body) ?? id),
+    status: String(body['status'] ?? (body['updates'] as Record<string, unknown> | undefined)?.['status'] ?? existing?.['status'] ?? 'PENDING'),
     executedAt: String(body['executedAt'] ?? existing?.['executedAt'] ?? now),
     updatedAt: now,
     createdAt: String(existing?.['createdAt'] ?? now),
@@ -1406,7 +1413,7 @@ function fabricEntityRecord(id: string, body: Record<string, unknown>, existing?
 
 app.post('/api/v1/entities', fabricGuard, express.json(), (req, res) => {
   const body = req.body as Record<string, unknown>;
-  const id = String(body?.['commandId'] ?? `CMD-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`);
+  const id = fabricEntityId(body ?? {}) ?? `CMD-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`;
   const rec = fabricEntityRecord(id, body ?? {});
   fabricCommandStore.set(rec['commandId'] as string, rec);
   res.status(201).json(rec);
@@ -1426,14 +1433,62 @@ app.get('/api/v1/entities/:type/:id', fabricGuard, (req, res) => {
 });
 
 app.get('/api/v1/entities/:type', fabricGuard, (req, res) => {
-  const { module, commandType, from, to } = req.query as Record<string, string | undefined>;
-  const limit = Math.min(Number(req.query['limit'] ?? 100), 500);
+  const q = req.query as Record<string, string | undefined>;
+  const { from, to } = q;
+  const module = q['module'] ?? q['target_module'] ?? q['targetModule'];
+  const commandType = q['commandType'] ?? q['command_type'];
+  const limit = Math.min(Number(q['limit'] ?? 100), 500);
   let recs = [...fabricCommandStore.values()];
-  if (module) recs = recs.filter(r => r['targetModule'] === module || r['target_module'] === module);
-  if (commandType) recs = recs.filter(r => r['commandType'] === commandType || r['command_type'] === commandType);
+  if (module) recs = recs.filter(r => r['targetModule'] === module || r['target_module'] === module
+    || (r['data'] as Record<string, unknown> | undefined)?.['target_module'] === module);
+  if (commandType) recs = recs.filter(r => r['commandType'] === commandType || r['command_type'] === commandType
+    || (r['data'] as Record<string, unknown> | undefined)?.['command_type'] === commandType);
   if (from) recs = recs.filter(r => String(r['executedAt'] ?? '') >= from);
   if (to) recs = recs.filter(r => String(r['executedAt'] ?? '') <= to);
-  res.json(recs.slice(-limit));
+  // GBCC entity envelope: callers read the fields nested under `data`
+  // (command_id, command_type, target_module…) — project them top-level.
+  res.json(recs.slice(-limit).map(r => {
+    const data = (r['data'] as Record<string, unknown> | undefined) ?? {};
+    return { ...data, ...Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'data')),
+      status: r['status'], entity_id: r['entity_id'] ?? r['entityId'] ?? r['commandId'] };
+  }));
+});
+
+// KoreChain command surface — GBCC's second downstream hop
+// ({KoreChain:ApiEndpoint}/command/*, /orchestration/*). Commands are
+// recorded in the facade store and returned as real receipts; the
+// transaction_hash is a deterministic digest of the stored record.
+function koreChainReceipt(op: string, body: Record<string, unknown>): Record<string, unknown> {
+  const id = String(body?.['command_id'] ?? body?.['workflow_id'] ?? `KC-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`);
+  const rec = {
+    ...fabricEntityRecord(id, {
+      ...body,
+      commandId: id,
+      status: op === 'execute_command' || op === 'trigger_orchestration' ? 'COMPLETED' : 'RECORDED',
+      executor: 'fabric-facade',
+      operation: op,
+      executedAt: fabricNow(),
+    }),
+  };
+  fabricCommandStore.set(id, rec);
+  const hash = createHmac('sha256', FABRIC_FACADE_LICK_KEY).update(JSON.stringify(rec)).digest('hex');
+  return { ...rec, transaction_hash: hash, receipt: { operation: op, accepted: true, executor: 'fabric-facade', at: fabricNow() } };
+}
+
+app.post('/api/v1/korechain/command/execute', fabricGuard, express.json(), (req, res) => {
+  res.json(koreChainReceipt('execute_command', (req.body as Record<string, unknown>) ?? {}));
+});
+app.post('/api/v1/korechain/command/emergency-halt', fabricGuard, express.json(), (req, res) => {
+  const body = (req.body as Record<string, unknown>) ?? {};
+  res.json({ ...koreChainReceipt('emergency_halt', body), halted: true, authority: body['authority_id'] ?? null, reason: body['reason'] ?? null });
+});
+app.post('/api/v1/korechain/command/resume', fabricGuard, express.json(), (req, res) => {
+  const body = (req.body as Record<string, unknown>) ?? {};
+  res.json({ ...koreChainReceipt('resume_operations', body), resumed: true, authority: body['authority_id'] ?? null });
+});
+app.post('/api/v1/korechain/orchestration/trigger', fabricGuard, express.json(), (req, res) => {
+  const body = (req.body as Record<string, unknown>) ?? {};
+  res.json({ ...koreChainReceipt('trigger_orchestration', body), workflow_id: body['workflow_id'] ?? null, workflow_type: body['workflow_type'] ?? null });
 });
 
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
