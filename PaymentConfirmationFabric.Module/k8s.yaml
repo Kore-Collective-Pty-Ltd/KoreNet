@@ -46,7 +46,7 @@ spec:
               app: payment-confirmation-fabric
       containers:
         - name: payment-confirmation-fabric
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.2
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -64,6 +64,8 @@ spec:
               value: "8080"
             - name: PCF_EVIDENCE_STORE
               value: "sql"
+            - name: OBS_EVIDENCE_URL
+              value: "http://observer-node:8080/observations"
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
