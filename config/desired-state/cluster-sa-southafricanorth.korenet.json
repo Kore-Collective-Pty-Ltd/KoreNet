@@ -3020,7 +3020,7 @@
       "Metadata": {},
       "Baseline": {
         "role": "observer-evidence-tier",
-        "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.2@sha256:e336155660e4e1fec153c40963f76888e4e7d78f78c12711dec87a53e6218fe8",
+        "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.3@sha256:2efdaa96819406ad4976f1cbace8b6232977a4abb572fccdedf0591de9da989c",
         "observedReplicas": "2/2"
       }
     }
