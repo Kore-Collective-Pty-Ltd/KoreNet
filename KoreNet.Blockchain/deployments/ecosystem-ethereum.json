@@ -11,7 +11,28 @@
     "KoreSilver": "0xaF576A3FDED89Bb2cc2f4A22dDa97F2Bf3eb07eC",
     "KoreSovereignCoin": "0x36F1F93Ce5335E104f86B8fBF59169c13B6DfbbF",
     "KoreStable_kUSD": "0x800eff4b2849D637A02136d3fE8bb968f540481D",
-    "PMIR": "0x2cc708b1dc8a0c323bfd30fc8b1e4a335919deb4"
+    "PMIR": "0x2cc708b1dc8a0c323bfd30fc8b1e4a335919deb4",
+    "AFRIToken": {
+      "address": "0x784001B8A5112BC4b201b76707759205bF41cA5A"
+    },
+    "KoreCoin": {
+      "address": "0x7b48825EDc8478e5367627D2181738B967370BeC"
+    },
+    "KoreTimelock": {
+      "address": "0x0E05aE091D74E922f55c32b071757471E5CD9299"
+    },
+    "KoreDAO": {
+      "address": "0xe8b88C83573f09b4b1a8E522EF1304735526AF31"
+    },
+    "KoreCard": {
+      "address": "0xdc400044f3e46a6784a4b57f241437c37f472753"
+    },
+    "KoreBond": {
+      "address": "0x1E094f5a0839E39DBB87CbeDC48CbFFEAA22161b"
+    },
+    "KoreUBI": {
+      "address": "0xDc7Da1BBbd692e4dDE3C7906ECa38e70F22fC165"
+    }
   },
   "controllers": {
     "KorePaymentMirror": "0xDeDC4e0C22aa1FD8AaBe27d4F90CAFE10477656b"
