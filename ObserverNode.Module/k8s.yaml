@@ -46,7 +46,7 @@ spec:
               app: observer-node
       containers:
         - name: observer-node
-          image: korenetsacr.azurecr.io/observer-node:1.0.2
+          image: korenetsacr.azurecr.io/observer-node:1.0.3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
