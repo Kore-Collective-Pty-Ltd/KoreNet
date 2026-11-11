@@ -1,0 +1,67 @@
+{
+  "ManifestId": "dsm-bank-sea-southeastasia-v1",
+  "Scope": "Bank",
+  "ScopeKey": "aks-korenet-banks-southeastasia",
+  "Version": 1,
+  "IssuedAtUtc": "2026-11-11T03:00:00Z",
+  "IssuedBy": "Devin-DSM-authoring",
+  "Baseline": {
+    "capturedAtUtc": "2026-11-11",
+    "source": "live kubectl inventory — 3 bank-* namespaces on aks-korenet-banks-southeastasia (per-bank <bank>-agent-node, no edge trios); bank-modbddh added 2026-11-10 after Modhumoti OBU onboarding (modhumoti-agent-node on fleet tag 1.1.7, KORENET_BANK_BIC=MODHBDDH, subscription modhumoti-ledger-sync); BDO/Metrobank normalized to 1.1.7 on 2026-11-11 to close pre-filter bankId misattribution window",
+    "edgeNamespaces": [],
+    "edgeAbsentNamespaces": [
+      "bank-bnorphmm",
+      "bank-mbtcphmm",
+      "bank-modbddh"
+    ],
+    "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"
+  },
+  "Components": [
+    {
+      "Name": "bdo-agent-node",
+      "Kind": "Deployment",
+      "Namespace": "bank-bnorphmm",
+      "MinReplicas": 1,
+      "MaxReplicas": 1,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "edgeDeployment": "absent",
+        "role": "bank-agent-node",
+        "baselineSource": "live-inventory-2026-11-11; BDO Unibank (BNORPHMM)",
+        "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+      }
+    },
+    {
+      "Name": "metrobank-agent-node",
+      "Kind": "Deployment",
+      "Namespace": "bank-mbtcphmm",
+      "MinReplicas": 1,
+      "MaxReplicas": 1,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "edgeDeployment": "absent",
+        "role": "bank-agent-node",
+        "baselineSource": "live-inventory-2026-11-11; Metropolitan Bank & Trust (MBTCPHMM)",
+        "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+      }
+    },
+    {
+      "Name": "modhumoti-agent-node",
+      "Kind": "Deployment",
+      "Namespace": "bank-modbddh",
+      "MinReplicas": 1,
+      "MaxReplicas": 1,
+      "Required": true,
+      "Metadata": {},
+      "Baseline": {
+        "edgeDeployment": "absent",
+        "role": "bank-agent-node",
+        "baselineSource": "live-inventory-2026-11-11; onboarded 2026-11-10 under RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001 (MODHUMOTI/MODHBDDH, shadow mode — vault 0 balance, ledger sync/STP/escrow off)",
+        "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+      }
+    }
+  ]
+}
