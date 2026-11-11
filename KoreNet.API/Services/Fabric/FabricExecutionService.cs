@@ -189,10 +189,39 @@ public sealed class FabricExecutionService : IFabricExecutionService
         return firstKeyword;
     }
 
-    private string ResolveConnectionString() =>
-        _configuration.GetConnectionString("FabricDb")
-        ?? _configuration.GetConnectionString("KoreNetDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
-        ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-        ?? string.Empty;
+    /// <summary>
+    /// FabricDb resolves to SQL Server in this deployment; the execution plane
+    /// needs the real korenet_fabric Postgres conn. Walk candidates and keep
+    /// only Npgsql-shaped strings (Host=/postgres host), never a tcp: SQL conn.
+    /// </summary>
+    private string ResolveConnectionString()
+    {
+        string?[] candidates =
+        {
+            Environment.GetEnvironmentVariable("FABRIC_PG_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
+            Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
+            _configuration["Postgres:ConnectionString"],
+            _configuration["FabricDb:PostgresConnectionString"],
+            _configuration.GetConnectionString("PostgresConnection"),
+            _configuration.GetConnectionString("FabricDb"),
+            _configuration.GetConnectionString("KoreNetDb"),
+        };
+
+        foreach (var candidate in candidates)
+        {
+            if (LooksLikePostgres(candidate))
+            {
+                return candidate!;
+            }
+        }
+        return string.Empty;
+    }
+
+    private static bool LooksLikePostgres(string? cs) =>
+        !string.IsNullOrWhiteSpace(cs)
+        && (cs.Contains("Host=", StringComparison.OrdinalIgnoreCase)
+            || cs.Contains(".postgres.", StringComparison.OrdinalIgnoreCase))
+        && !cs.Contains("Server=tcp:", StringComparison.OrdinalIgnoreCase);
 }
