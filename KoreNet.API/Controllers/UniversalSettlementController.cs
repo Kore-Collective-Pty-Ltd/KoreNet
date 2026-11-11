@@ -395,6 +395,16 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Inbound RTN callback endpoint — accepts agent-node status returns.
+        /// Route: POST /api/settlement/callback/rtn
+        /// </summary>
+        [HttpPost("/api/settlement/callback/rtn")]
+        public IActionResult ReceiveRtnCallback([FromBody] object payload)
+        {
+            return Ok(new { received = true, timestamp = DateTimeOffset.UtcNow });
+        }
+
     }
 
     #region Request/Response Models
@@ -510,13 +520,3 @@ namespace KoreNet.API.Controllers
     }
 #endregion
 }
-
-        /// <summary>
-        /// Inbound RTN callback endpoint — accepts agent-node status returns.
-        /// Route: POST /api/settlement/callback/rtn
-        /// </summary>
-        [HttpPost("/api/settlement/callback/rtn")]
-        public IActionResult ReceiveRtnCallback([FromBody] object payload)
-        {
-            return Ok(new { received = true, timestamp = DateTimeOffset.UtcNow });
-        }
