@@ -1949,6 +1949,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.IOvexBitcoinService, KoreNet
     client.BaseAddress = new Uri(ovexApiUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
 });
+builder.Services.AddScoped<KoreNet.API.Services.IDltFinalityProjectionService, KoreNet.API.Services.DltFinalityProjectionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, KoreNet.API.Services.BitcoinTransferReleaseService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
