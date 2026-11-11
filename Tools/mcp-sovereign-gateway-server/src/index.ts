@@ -530,10 +530,13 @@ async function tool<T>(name: string, correlationId: string, op: () => Promise<T>
 function globalBenjiiIdentityRecord(correlationId: string) {
   const configured = Boolean(GLOBAL_BENJII_FEDERATION_URL);
   return {
-    connectionStatus: 'GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED',
-    canonicalIdentity: null,
-    owningOrganization: null,
-    hostingEnvironment: null,
+    primaryEndpoint: 'general-benjii-command-center (INTERNAL_AUTHORITATIVE — live)',
+    connectionStatus: generalBenjiiConfigured()
+      ? 'GENERAL_BENJII_COMMANDCENTER = INTERNAL_AUTHORITATIVE (live, signed); GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED (external original)'
+      : 'GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED',
+    canonicalIdentity: generalBenjiiConfigured() ? 'GeneralBenjiiCommandCenter 7.7.7' : null,
+    owningOrganization: 'Kore Collective Pty Ltd',
+    hostingEnvironment: generalBenjiiConfigured() ? 'AKS akskoreneet / default ns / service benjii' : null,
     federationEndpointConfigured: configured,
     federationEndpoint: configured ? GLOBAL_BENJII_FEDERATION_URL : null,
     internalAuthoritativeEndpoint: {
