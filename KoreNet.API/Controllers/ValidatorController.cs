@@ -23,10 +23,14 @@ namespace KoreNet.API.Controllers
 
         private readonly IConfiguration _configuration;
         private readonly IProductionBlockchainService _blockchainService;
+        private readonly PaymentFinality.Module.Services.IPaymentFinalityService _paymentFinality;
+        private readonly KoreNet.API.Messaging.IEventPublisher _eventPublisher;
 
         public ValidatorController(IConfiguration configuration, IProductionBlockchainService blockchainService, ILogger<ValidatorController> logger,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            PaymentFinality.Module.Services.IPaymentFinalityService paymentFinality,
+            KoreNet.API.Messaging.IEventPublisher eventPublisher)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
@@ -35,6 +39,105 @@ namespace KoreNet.API.Controllers
 
             _configuration = configuration;
             _blockchainService = blockchainService;
+            _paymentFinality = paymentFinality;
+            _eventPublisher = eventPublisher;
+        }
+
+        /// <summary>
+        /// Project a confirmed on-chain transfer into the shared PaymentFinality
+        /// boundary. Deterministic koreId makes replays no-ops; wallet addresses
+        /// stay in Metadata — never in ISO 20022 creditor fields.
+        /// </summary>
+        private async Task ProjectIntoFinalityBoundaryAsync(
+            string network, string asset, double amount, string destination, string txHash, string transactionId)
+        {
+            var suffix = txHash.StartsWith("0x") ? txHash.Substring(2) : txHash;
+            var koreId = $"DLT-{network.ToUpperInvariant()}-{suffix.Substring(0, Math.Min(16, suffix.Length)).ToUpperInvariant()}";
+            try
+            {
+                var existing = await _paymentFinality.GetFinalityStatusAsync(koreId);
+                var state = existing?.CurrentState;
+
+                if (state == null)
+                {
+                    await _paymentFinality.InitiatePaymentAsync(new PaymentFinality.Module.Models.InitiatePaymentRequest
+                    {
+                        KoreId = koreId,
+                        Rail = PaymentFinality.Module.Entities.PaymentRails.CRYPTO,
+                        Amount = (decimal)amount,
+                        Currency = asset,
+                        SenderInstitution = "KORENET",
+                        ReceiverInstitution = $"DLT_{network.ToUpperInvariant()}",
+                        CreatedBy = "ValidatorController.FinalityProjection",
+                        Metadata = new Dictionary<string, object>
+                        {
+                            ["transferId"] = transactionId ?? string.Empty,
+                            ["settlementModel"] = "DLT_DIRECT",
+                            ["network"] = network,
+                            ["txHash"] = txHash,
+                            ["walletEndpoint"] = destination ?? string.Empty,
+                        },
+                    });
+                    state = PaymentFinality.Module.Entities.PaymentFinalityStates.INITIATED;
+                }
+
+                if (state == PaymentFinality.Module.Entities.PaymentFinalityStates.INITIATED)
+                {
+                    await _paymentFinality.RecordInstructionAcceptedAsync(koreId, new PaymentFinality.Module.Models.InstructionAcceptedEvent
+                    {
+                        ProcessorReference = transactionId ?? txHash,
+                        ProcessorName = "BLOCKCHAIN_RPC",
+                        Evidence = new Dictionary<string, object>
+                        {
+                            ["network"] = network,
+                            ["txHash"] = txHash,
+                        },
+                    });
+                    state = PaymentFinality.Module.Entities.PaymentFinalityStates.INSTRUCTION_ACCEPTED;
+                }
+
+                if (state == PaymentFinality.Module.Entities.PaymentFinalityStates.INSTRUCTION_ACCEPTED)
+                {
+                    await _paymentFinality.RecordInterbankSettlementAsync(koreId, new PaymentFinality.Module.Models.InterbankSettlementEvent
+                    {
+                        SettlementReference = txHash,
+                        SettlementSystem = $"DLT_{network.ToUpperInvariant()}",
+                        ArtifactType = "DLT_TX",
+                        SettlementAmount = (decimal)amount,
+                        SettlementCurrency = asset,
+                        Evidence = new Dictionary<string, object>
+                        {
+                            ["network"] = network,
+                            ["txHash"] = txHash,
+                            ["destinationTxHash"] = txHash,
+                            ["walletEndpoint"] = destination ?? string.Empty,
+                        },
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "FINALITY_BOUNDARY_SYNC_FAILED for {KoreId} (txHash={TxHash}) — transfer confirmed on-chain but could not be projected into PaymentFinality",
+                    koreId, txHash);
+                try
+                {
+                    await _eventPublisher.PublishAsync("korenet-payment-errors", new
+                    {
+                        code = "FINALITY_BOUNDARY_SYNC_FAILED",
+                        category = "settlement",
+                        severity = "CRITICAL",
+                        source = "ValidatorController.FinalityProjection",
+                        correlationId = koreId,
+                        message = $"DLT transfer {koreId} confirmed on-chain ({txHash}) but could not be projected into the PaymentFinality boundary: {ex.Message}",
+                        context = new { koreId, txHash, network, transactionId },
+                    });
+                }
+                catch (Exception pubEx)
+                {
+                    _logger.LogError(pubEx, "Error-event publication itself failed for {KoreId}", koreId);
+                }
+            }
         }
         /// <summary>
         /// Get Validator Health.
@@ -271,6 +374,7 @@ namespace KoreNet.API.Controllers
 
                         if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
                         {
+                            await ProjectIntoFinalityBoundaryAsync("tron", request.Currency ?? "USDT", request.Amount, request.ToAddress, txHash, null);
                             return Ok(new
                             {
                                 success = true,
@@ -419,6 +523,7 @@ namespace KoreNet.API.Controllers
                             if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
                             {
                                 var transactionId = $"ETH-{DateTime.UtcNow:yyyyMMddHHmmss}-{txHash.Substring(2, 8).ToUpper()}";
+                                await ProjectIntoFinalityBoundaryAsync("ethereum", request.Currency ?? "USDT", request.Amount, request.ToAddress, txHash, transactionId);
                                 return Ok(new
                                 {
                                     success = true,
