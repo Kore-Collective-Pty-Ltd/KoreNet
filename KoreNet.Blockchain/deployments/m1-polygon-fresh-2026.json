@@ -1,0 +1,30 @@
+{
+  "chainId": 137,
+  "rpc": "https://polygon-bor-rpc.publicnode.com",
+  "deployer": "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
+  "contracts": {
+    "KoreStableV2": {
+      "address": "0xbE918f27e54055b716B46B9e29e9F747cd7F8a4d"
+    },
+    "KoreSovereignV2": {
+      "address": "0x4f884B91d03476DD17091E333c96D02b33aB6256"
+    },
+    "MonetaryLayerV2": {
+      "address": "0x3157e749268d5c454076A7B89921B7A6D41fb388"
+    },
+    "KoreTimelock": {
+      "address": "0x765A63c5C38c0b32B0dD5Cc096deEaCd40658C37"
+    },
+    "ReserveAttestationRegistry": {
+      "address": "0xA77487CDB6d8895b21F8106EE5CccAde33dCed18"
+    },
+    "DissolutionClaimRegistry": {
+      "address": "0x723dfBC024Ea2574D4cFFb5Fd8eA0bb824a5ceAc"
+    },
+    "PrivateKoreLiquidityFactory": {
+      "address": "0xA16348e7b7F92A737830AaF463DacdEa018496c0"
+    }
+  },
+  "pairKUSDv2_KSOVv2": "0x028889e23de4fab5e860e3a463c6b98745713cbe",
+  "wiringComplete": true
+}
