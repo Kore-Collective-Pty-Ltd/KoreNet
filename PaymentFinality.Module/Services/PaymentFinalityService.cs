@@ -3,7 +3,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -23,14 +24,14 @@ namespace PaymentFinality.Module.Services
     /// </summary>
     public class PaymentFinalityService : IPaymentFinalityService
     {
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly IPostingSentinelService _postingSentinel;
         private readonly IBookingClassificationService _bookingClassification;
         private readonly IReconciliationEngineService _reconciliationEngine;
         private readonly ILogger<PaymentFinalityService> _logger;
 
         public PaymentFinalityService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             IPostingSentinelService postingSentinel,
             IBookingClassificationService bookingClassification,
             IReconciliationEngineService reconciliationEngine,
@@ -522,7 +523,7 @@ namespace PaymentFinality.Module.Services
 
         public async Task<IEnumerable<ReconciliationRecordEntity>> GetReconciliationRecordsAsync(string koreId, CancellationToken cancellationToken = default)
         {
-            return await _dbContext.ReconciliationRecords
+            return await _dbContext.FinalityReconciliationRecords
                 .AsNoTracking()
                 .Where(r => r.KoreId == koreId)
                 .OrderByDescending(r => r.CreatedAt)
@@ -531,7 +532,7 @@ namespace PaymentFinality.Module.Services
 
         public async Task<IEnumerable<ReconciliationRecordEntity>> GetReconciliationExceptionsAsync(int limit = 100, CancellationToken cancellationToken = default)
         {
-            return await _dbContext.ReconciliationRecords
+            return await _dbContext.FinalityReconciliationRecords
                 .AsNoTracking()
                 .Where(r => r.HasMismatch && !r.Resolved)
                 .OrderByDescending(r => r.CreatedAt)

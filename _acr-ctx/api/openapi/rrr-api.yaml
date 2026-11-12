@@ -1,0 +1,2316 @@
+openapi: 3.0.3
+info:
+  title: RRR API
+  description: |
+    KoreNet RRR (Rapid Response & Recovery) API - Emergency Financial Response Platform
+    
+    The RRR API provides comprehensive emergency response and recovery capabilities for financial institutions and trading networks:
+    
+    ## Core Features
+    - **Rapid Response**: Immediate crisis detection and automated response protocols
+    - **Recovery Operations**: Systematic restoration of services and data integrity
+    - **Risk Mitigation**: Real-time risk assessment and emergency containment
+    - **Business Continuity**: Seamless failover and disaster recovery mechanisms
+    - **Emergency Protocols**: Pre-configured response plans for various crisis scenarios
+    - **Multi-tier Recovery**: Graduated recovery strategies based on crisis severity
+    
+    ## Advanced Capabilities
+    - **AI-powered Crisis Detection**: Machine learning based anomaly detection and threat analysis
+    - **Automated Failover**: Intelligent switching to backup systems and redundant infrastructure
+    - **Real-time Coordination**: Cross-system coordination during emergency responses
+    - **Predictive Recovery**: Proactive recovery planning based on threat intelligence
+    - **Quantum-Safe Continuity**: Post-quantum cryptographic emergency protocols
+    
+    ## Emergency Types
+    - **System Outages**: Infrastructure failures and service disruptions
+    - **Cyber Attacks**: Security breaches and malicious activity response
+    - **Market Disruptions**: Financial market volatility and liquidity crises
+    - **Natural Disasters**: Environmental events affecting operations
+    - **Regulatory Emergencies**: Compliance violations and regulatory actions
+  version: 4.2.7
+  contact:
+    name: KoreNet RRR Emergency Response
+    url: https://rrr.korenet.cloud/emergency
+    email: emergency@korenet.cloud
+
+servers:
+  - url: https://rrr.korenet.cloud/api/v4
+    description: Production RRR server
+  - url: https://backup-rrr.korenet.cloud/api/v4
+    description: Backup RRR environment
+
+security:
+  - emergencyAuth: []
+
+tags:
+  - name: Crisis Detection
+    description: Real-time crisis monitoring and detection
+  - name: Response Protocols
+    description: Emergency response protocol management
+  - name: Recovery Operations
+    description: System and data recovery procedures
+  - name: Business Continuity
+    description: Continuity planning and execution
+  - name: Risk Assessment
+    description: Emergency risk analysis and mitigation
+  - name: Communication
+    description: Emergency communication and notifications
+  - name: Forensics
+    description: Post-incident analysis and investigation
+
+paths:
+  # Crisis Detection
+  /detection/status:
+    get:
+      tags: [Crisis Detection]
+      summary: Get crisis detection status
+      description: Retrieve current crisis detection system status
+      operationId: getCrisisDetectionStatus
+      responses:
+        '200':
+          description: Crisis detection status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrisisDetectionStatusResponse'
+
+  /detection/alerts:
+    get:
+      tags: [Crisis Detection]
+      summary: Get active alerts
+      description: Retrieve all active crisis alerts and warnings
+      operationId: getActiveAlerts
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical, emergency]
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [system, security, market, environmental, regulatory]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [new, acknowledged, investigating, resolved]
+        - name: time_window
+          in: query
+          schema:
+            type: string
+            enum: [1h, 6h, 24h, 7d, 30d]
+      responses:
+        '200':
+          description: Active alerts retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveAlertsResponse'
+
+  /detection/thresholds:
+    get:
+      tags: [Crisis Detection]
+      summary: Get detection thresholds
+      description: Retrieve current crisis detection thresholds and parameters
+      operationId: getDetectionThresholds
+      parameters:
+        - name: system_type
+          in: query
+          schema:
+            type: string
+        - name: metric_type
+          in: query
+          schema:
+            type: string
+            enum: [performance, security, volume, error_rate, latency]
+      responses:
+        '200':
+          description: Detection thresholds retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetectionThresholdsResponse'
+
+    put:
+      tags: [Crisis Detection]
+      summary: Update detection thresholds
+      description: Update crisis detection thresholds and sensitivity
+      operationId: updateDetectionThresholds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateThresholdsRequest'
+      responses:
+        '200':
+          description: Detection thresholds updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThresholdUpdateResponse'
+
+  /detection/scan:
+    post:
+      tags: [Crisis Detection]
+      summary: Trigger emergency scan
+      description: Initiate comprehensive emergency detection scan
+      operationId: triggerEmergencyScan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmergencyScanRequest'
+      responses:
+        '202':
+          description: Emergency scan initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyScanResponse'
+
+  # Response Protocols
+  /protocols:
+    get:
+      tags: [Response Protocols]
+      summary: Get response protocols
+      description: Retrieve available emergency response protocols
+      operationId: getResponseProtocols
+      parameters:
+        - name: crisis_type
+          in: query
+          schema:
+            type: string
+        - name: severity_level
+          in: query
+          schema:
+            type: string
+        - name: system_scope
+          in: query
+          schema:
+            type: string
+            enum: [single_system, multi_system, network_wide, global]
+      responses:
+        '200':
+          description: Response protocols retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseProtocolsResponse'
+
+  /protocols/{protocol_id}/activate:
+    post:
+      tags: [Response Protocols]
+      summary: Activate response protocol
+      description: Activate specific emergency response protocol
+      operationId: activateResponseProtocol
+      parameters:
+        - name: protocol_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProtocolActivationRequest'
+      responses:
+        '202':
+          description: Protocol activation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProtocolActivationResponse'
+
+  /protocols/execution/{execution_id}:
+    get:
+      tags: [Response Protocols]
+      summary: Get protocol execution status
+      description: Get status of protocol execution
+      operationId: getProtocolExecutionStatus
+      parameters:
+        - name: execution_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Protocol execution status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProtocolExecutionStatusResponse'
+
+  /protocols/custom:
+    post:
+      tags: [Response Protocols]
+      summary: Create custom protocol
+      description: Create custom emergency response protocol
+      operationId: createCustomProtocol
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomProtocolRequest'
+      responses:
+        '201':
+          description: Custom protocol created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomProtocolResponse'
+
+  # Recovery Operations
+  /recovery/plans:
+    get:
+      tags: [Recovery Operations]
+      summary: Get recovery plans
+      description: Retrieve available recovery plans for different scenarios
+      operationId: getRecoveryPlans
+      parameters:
+        - name: recovery_scope
+          in: query
+          schema:
+            type: string
+            enum: [data, system, network, full_restoration]
+        - name: priority_level
+          in: query
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+        - name: recovery_time_objective
+          in: query
+          schema:
+            type: string
+            description: Maximum acceptable recovery time
+      responses:
+        '200':
+          description: Recovery plans retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryPlansResponse'
+
+  /recovery/execute:
+    post:
+      tags: [Recovery Operations]
+      summary: Execute recovery plan
+      description: Execute specific recovery plan
+      operationId: executeRecoveryPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryExecutionRequest'
+      responses:
+        '202':
+          description: Recovery execution initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryExecutionResponse'
+
+  /recovery/status/{recovery_id}:
+    get:
+      tags: [Recovery Operations]
+      summary: Get recovery status
+      description: Get status of ongoing recovery operation
+      operationId: getRecoveryStatus
+      parameters:
+        - name: recovery_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Recovery status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryStatusResponse'
+
+  /recovery/rollback:
+    post:
+      tags: [Recovery Operations]
+      summary: Rollback recovery
+      description: Rollback recovery operation if needed
+      operationId: rollbackRecovery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryRollbackRequest'
+      responses:
+        '202':
+          description: Recovery rollback initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryRollbackResponse'
+
+  /recovery/validation:
+    post:
+      tags: [Recovery Operations]
+      summary: Validate recovery
+      description: Validate integrity of recovered systems and data
+      operationId: validateRecovery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryValidationRequest'
+      responses:
+        '200':
+          description: Recovery validation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryValidationResponse'
+
+  # Business Continuity
+  /continuity/assessment:
+    get:
+      tags: [Business Continuity]
+      summary: Get continuity assessment
+      description: Get current business continuity assessment
+      operationId: getContinuityAssessment
+      parameters:
+        - name: assessment_type
+          in: query
+          schema:
+            type: string
+            enum: [operational, financial, technical, regulatory]
+        - name: time_horizon
+          in: query
+          schema:
+            type: string
+            enum: [immediate, short_term, medium_term, long_term]
+      responses:
+        '200':
+          description: Continuity assessment retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContinuityAssessmentResponse'
+
+  /continuity/activate:
+    post:
+      tags: [Business Continuity]
+      summary: Activate continuity plan
+      description: Activate business continuity plan
+      operationId: activateContinuityPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContinuityActivationRequest'
+      responses:
+        '202':
+          description: Continuity plan activation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContinuityActivationResponse'
+
+  /continuity/failover:
+    post:
+      tags: [Business Continuity]
+      summary: Execute failover
+      description: Execute system failover to backup infrastructure
+      operationId: executeFailover
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FailoverRequest'
+      responses:
+        '202':
+          description: Failover execution initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FailoverResponse'
+
+  /continuity/rehearsal:
+    post:
+      tags: [Business Continuity]
+      summary: Conduct continuity rehearsal
+      description: Conduct business continuity plan rehearsal
+      operationId: conductContinuityRehearsal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContinuityRehearsalRequest'
+      responses:
+        '202':
+          description: Continuity rehearsal initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContinuityRehearsalResponse'
+
+  # Risk Assessment
+  /risk/analysis:
+    get:
+      tags: [Risk Assessment]
+      summary: Get emergency risk analysis
+      description: Get comprehensive emergency risk analysis
+      operationId: getEmergencyRiskAnalysis
+      parameters:
+        - name: risk_category
+          in: query
+          schema:
+            type: string
+            enum: [operational, cyber, financial, environmental, regulatory]
+        - name: time_horizon
+          in: query
+          schema:
+            type: string
+            enum: [immediate, 24h, 7d, 30d, 90d]
+        - name: scenario_type
+          in: query
+          schema:
+            type: string
+            enum: [best_case, likely_case, worst_case, stress_test]
+      responses:
+        '200':
+          description: Emergency risk analysis retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyRiskAnalysisResponse'
+
+  /risk/scenarios:
+    get:
+      tags: [Risk Assessment]
+      summary: Get risk scenarios
+      description: Get predefined emergency risk scenarios
+      operationId: getRiskScenarios
+      parameters:
+        - name: scenario_category
+          in: query
+          schema:
+            type: string
+        - name: probability_threshold
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 1
+      responses:
+        '200':
+          description: Risk scenarios retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskScenariosResponse'
+
+    post:
+      tags: [Risk Assessment]
+      summary: Run scenario simulation
+      description: Run emergency scenario simulation
+      operationId: runScenarioSimulation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScenarioSimulationRequest'
+      responses:
+        '202':
+          description: Scenario simulation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenarioSimulationResponse'
+
+  /risk/mitigation:
+    get:
+      tags: [Risk Assessment]
+      summary: Get mitigation strategies
+      description: Get available risk mitigation strategies
+      operationId: getRiskMitigationStrategies
+      parameters:
+        - name: risk_type
+          in: query
+          schema:
+            type: string
+        - name: effectiveness_threshold
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 1
+      responses:
+        '200':
+          description: Mitigation strategies retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MitigationStrategiesResponse'
+
+    post:
+      tags: [Risk Assessment]
+      summary: Implement mitigation
+      description: Implement risk mitigation strategy
+      operationId: implementRiskMitigation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MitigationImplementationRequest'
+      responses:
+        '202':
+          description: Mitigation implementation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MitigationImplementationResponse'
+
+  # Communication
+  /communication/channels:
+    get:
+      tags: [Communication]
+      summary: Get communication channels
+      description: Get available emergency communication channels
+      operationId: getCommunicationChannels
+      parameters:
+        - name: channel_type
+          in: query
+          schema:
+            type: string
+            enum: [email, sms, voice, push, webhook, teams]
+        - name: priority_level
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical, emergency]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, testing, maintenance]
+      responses:
+        '200':
+          description: Communication channels retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunicationChannelsResponse'
+
+  /communication/notify:
+    post:
+      tags: [Communication]
+      summary: Send emergency notification
+      description: Send emergency notification through specified channels
+      operationId: sendEmergencyNotification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmergencyNotificationRequest'
+      responses:
+        '202':
+          description: Emergency notification sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyNotificationResponse'
+
+  /communication/broadcast:
+    post:
+      tags: [Communication]
+      summary: Broadcast emergency alert
+      description: Broadcast emergency alert to all stakeholders
+      operationId: broadcastEmergencyAlert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmergencyBroadcastRequest'
+      responses:
+        '202':
+          description: Emergency broadcast initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyBroadcastResponse'
+
+  /communication/status:
+    get:
+      tags: [Communication]
+      summary: Get communication status
+      description: Get status of emergency communications
+      operationId: getCommunicationStatus
+      parameters:
+        - name: notification_id
+          in: query
+          schema:
+            type: string
+        - name: time_window
+          in: query
+          schema:
+            type: string
+            enum: [1h, 6h, 24h, 7d]
+      responses:
+        '200':
+          description: Communication status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunicationStatusResponse'
+
+  # Forensics
+  /forensics/incidents:
+    get:
+      tags: [Forensics]
+      summary: Get incident records
+      description: Retrieve emergency incident records for analysis
+      operationId: getIncidentRecords
+      parameters:
+        - name: incident_type
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical, emergency]
+        - name: resolution_status
+          in: query
+          schema:
+            type: string
+            enum: [resolved, unresolved, ongoing]
+      responses:
+        '200':
+          description: Incident records retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentRecordsResponse'
+
+  /forensics/analysis:
+    post:
+      tags: [Forensics]
+      summary: Conduct forensic analysis
+      description: Conduct detailed forensic analysis of incident
+      operationId: conductForensicAnalysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForensicAnalysisRequest'
+      responses:
+        '202':
+          description: Forensic analysis initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForensicAnalysisResponse'
+
+  /forensics/timeline:
+    get:
+      tags: [Forensics]
+      summary: Get incident timeline
+      description: Get detailed timeline of incident events
+      operationId: getIncidentTimeline
+      parameters:
+        - name: incident_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: granularity
+          in: query
+          schema:
+            type: string
+            enum: [second, minute, hour, day]
+            default: minute
+      responses:
+        '200':
+          description: Incident timeline retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentTimelineResponse'
+
+  /forensics/evidence:
+    get:
+      tags: [Forensics]
+      summary: Get evidence collection
+      description: Get collected evidence for incident investigation
+      operationId: getEvidenceCollection
+      parameters:
+        - name: incident_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: evidence_type
+          in: query
+          schema:
+            type: string
+            enum: [logs, transactions, communications, system_state, network_traces]
+      responses:
+        '200':
+          description: Evidence collection retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceCollectionResponse'
+
+  /forensics/report:
+    post:
+      tags: [Forensics]
+      summary: Generate forensic report
+      description: Generate comprehensive forensic investigation report
+      operationId: generateForensicReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForensicReportRequest'
+      responses:
+        '201':
+          description: Forensic report generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForensicReportResponse'
+
+components:
+  securitySchemes:
+    emergencyAuth:
+      type: apiKey
+      in: header
+      name: X-Emergency-Token
+
+  schemas:
+    # Crisis Detection Schemas
+    CrisisDetectionStatusResponse:
+      type: object
+      properties:
+        overall_status:
+          type: string
+          enum: [normal, warning, critical, emergency]
+        detection_systems:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetectionSystem'
+        last_scan_time:
+          type: string
+          format: date-time
+        next_scan_time:
+          type: string
+          format: date-time
+        active_monitors:
+          type: integer
+        alert_count:
+          $ref: '#/components/schemas/AlertCount'
+
+    DetectionSystem:
+      type: object
+      properties:
+        system_id:
+          type: string
+        system_name:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, maintenance, error]
+        last_check:
+          type: string
+          format: date-time
+        sensitivity_level:
+          type: string
+          enum: [low, medium, high, maximum]
+        monitored_metrics:
+          type: array
+          items:
+            type: string
+
+    AlertCount:
+      type: object
+      properties:
+        total:
+          type: integer
+        critical:
+          type: integer
+        high:
+          type: integer
+        medium:
+          type: integer
+        low:
+          type: integer
+
+    ActiveAlertsResponse:
+      type: object
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrisisAlert'
+        total_count:
+          type: integer
+        severity_breakdown:
+          $ref: '#/components/schemas/AlertCount'
+
+    CrisisAlert:
+      type: object
+      properties:
+        alert_id:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical, emergency]
+        category:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        source_system:
+          type: string
+        triggered_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [new, acknowledged, investigating, resolved]
+        assigned_to:
+          type: string
+        estimated_impact:
+          $ref: '#/components/schemas/ImpactAssessment'
+        recommended_actions:
+          type: array
+          items:
+            type: string
+
+    ImpactAssessment:
+      type: object
+      properties:
+        affected_systems:
+          type: array
+          items:
+            type: string
+        user_impact:
+          type: string
+          enum: [none, minimal, moderate, severe, critical]
+        financial_impact:
+          type: number
+        reputation_risk:
+          type: string
+          enum: [low, medium, high, critical]
+
+    DetectionThresholdsResponse:
+      type: object
+      properties:
+        thresholds:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetectionThreshold'
+        default_sensitivity:
+          type: string
+        last_updated:
+          type: string
+          format: date-time
+
+    DetectionThreshold:
+      type: object
+      properties:
+        metric_name:
+          type: string
+        system_type:
+          type: string
+        warning_threshold:
+          type: number
+        critical_threshold:
+          type: number
+        emergency_threshold:
+          type: number
+        measurement_unit:
+          type: string
+        evaluation_window:
+          type: string
+
+    UpdateThresholdsRequest:
+      type: object
+      required:
+        - thresholds
+      properties:
+        thresholds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThresholdUpdate'
+        apply_immediately:
+          type: boolean
+          default: true
+
+    ThresholdUpdate:
+      type: object
+      properties:
+        metric_name:
+          type: string
+        system_type:
+          type: string
+        warning_threshold:
+          type: number
+        critical_threshold:
+          type: number
+        emergency_threshold:
+          type: number
+
+    ThresholdUpdateResponse:
+      type: object
+      properties:
+        update_id:
+          type: string
+        updated_thresholds:
+          type: integer
+        status:
+          type: string
+        applied_at:
+          type: string
+          format: date-time
+
+    EmergencyScanRequest:
+      type: object
+      properties:
+        scan_scope:
+          type: string
+          enum: [full_system, specific_systems, network_only, security_focused]
+        target_systems:
+          type: array
+          items:
+            type: string
+        priority:
+          type: string
+          enum: [normal, high, emergency]
+        scan_depth:
+          type: string
+          enum: [surface, detailed, comprehensive]
+
+    EmergencyScanResponse:
+      type: object
+      properties:
+        scan_id:
+          type: string
+        status:
+          type: string
+        estimated_completion:
+          type: string
+          format: date-time
+        scan_scope:
+          type: string
+        progress_webhook:
+          type: string
+
+    # Response Protocol Schemas
+    ResponseProtocolsResponse:
+      type: object
+      properties:
+        protocols:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponseProtocol'
+        recommended_protocol:
+          type: string
+
+    ResponseProtocol:
+      type: object
+      properties:
+        protocol_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        crisis_types:
+          type: array
+          items:
+            type: string
+        severity_levels:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProtocolStep'
+        estimated_duration:
+          type: string
+        success_rate:
+          type: number
+        resource_requirements:
+          type: array
+          items:
+            type: string
+
+    ProtocolStep:
+      type: object
+      properties:
+        step_id:
+          type: string
+        sequence:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        automated:
+          type: boolean
+        estimated_duration:
+          type: string
+        dependencies:
+          type: array
+          items:
+            type: string
+        success_criteria:
+          type: string
+
+    ProtocolActivationRequest:
+      type: object
+      required:
+        - crisis_context
+      properties:
+        crisis_context:
+          $ref: '#/components/schemas/CrisisContext'
+        custom_parameters:
+          type: object
+        notification_preferences:
+          $ref: '#/components/schemas/NotificationPreferences'
+        auto_execute:
+          type: boolean
+          default: false
+
+    CrisisContext:
+      type: object
+      properties:
+        crisis_type:
+          type: string
+        severity:
+          type: string
+        affected_systems:
+          type: array
+          items:
+            type: string
+        trigger_event:
+          type: string
+        detected_at:
+          type: string
+          format: date-time
+
+    NotificationPreferences:
+      type: object
+      properties:
+        channels:
+          type: array
+          items:
+            type: string
+        stakeholder_groups:
+          type: array
+          items:
+            type: string
+        escalation_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/EscalationRule'
+
+    EscalationRule:
+      type: object
+      properties:
+        condition:
+          type: string
+        delay_minutes:
+          type: integer
+        escalate_to:
+          type: string
+        notification_method:
+          type: string
+
+    ProtocolActivationResponse:
+      type: object
+      properties:
+        execution_id:
+          type: string
+        protocol_id:
+          type: string
+        status:
+          type: string
+        initiated_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+        tracking_url:
+          type: string
+
+    ProtocolExecutionStatusResponse:
+      type: object
+      properties:
+        execution_id:
+          type: string
+        protocol_id:
+          type: string
+        overall_status:
+          type: string
+          enum: [initiated, in_progress, paused, completed, failed, cancelled]
+        progress:
+          type: number
+          minimum: 0
+          maximum: 1
+        current_step:
+          $ref: '#/components/schemas/CurrentStep'
+        completed_steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompletedStep'
+        pending_steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PendingStep'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExecutionIssue'
+
+    CurrentStep:
+      type: object
+      properties:
+        step_id:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+        progress:
+          type: number
+
+    CompletedStep:
+      type: object
+      properties:
+        step_id:
+          type: string
+        title:
+          type: string
+        completed_at:
+          type: string
+          format: date-time
+        duration:
+          type: string
+        result:
+          type: string
+        output:
+          type: object
+
+    PendingStep:
+      type: object
+      properties:
+        step_id:
+          type: string
+        title:
+          type: string
+        estimated_start:
+          type: string
+          format: date-time
+        dependencies_met:
+          type: boolean
+
+    ExecutionIssue:
+      type: object
+      properties:
+        issue_id:
+          type: string
+        severity:
+          type: string
+        description:
+          type: string
+        step_id:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        resolution_status:
+          type: string
+
+    CustomProtocolRequest:
+      type: object
+      required:
+        - name
+        - steps
+        - crisis_types
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        crisis_types:
+          type: array
+          items:
+            type: string
+        severity_levels:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomProtocolStep'
+
+    CustomProtocolStep:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        automated:
+          type: boolean
+        script_reference:
+          type: string
+        success_criteria:
+          type: string
+        failure_actions:
+          type: array
+          items:
+            type: string
+
+    CustomProtocolResponse:
+      type: object
+      properties:
+        protocol_id:
+          type: string
+        status:
+          type: string
+        validation_results:
+          $ref: '#/components/schemas/ProtocolValidation'
+        created_at:
+          type: string
+          format: date-time
+
+    ProtocolValidation:
+      type: object
+      properties:
+        is_valid:
+          type: boolean
+        warnings:
+          type: array
+          items:
+            type: string
+        errors:
+          type: array
+          items:
+            type: string
+
+    # Recovery Operations Schemas
+    RecoveryPlansResponse:
+      type: object
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecoveryPlan'
+        recommended_plan:
+          type: string
+
+    RecoveryPlan:
+      type: object
+      properties:
+        plan_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        recovery_scope:
+          type: string
+        recovery_time_objective:
+          type: string
+        recovery_point_objective:
+          type: string
+        phases:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecoveryPhase'
+        prerequisites:
+          type: array
+          items:
+            type: string
+        success_rate:
+          type: number
+
+    RecoveryPhase:
+      type: object
+      properties:
+        phase_id:
+          type: string
+        name:
+          type: string
+        sequence:
+          type: integer
+        estimated_duration:
+          type: string
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecoveryActivity'
+
+    RecoveryActivity:
+      type: object
+      properties:
+        activity_id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        automated:
+          type: boolean
+        estimated_duration:
+          type: string
+        resources_required:
+          type: array
+          items:
+            type: string
+
+    RecoveryExecutionRequest:
+      type: object
+      required:
+        - plan_id
+      properties:
+        plan_id:
+          type: string
+        customizations:
+          type: object
+        priority:
+          type: string
+          enum: [normal, high, critical]
+        notification_settings:
+          $ref: '#/components/schemas/NotificationPreferences'
+
+    RecoveryExecutionResponse:
+      type: object
+      properties:
+        recovery_id:
+          type: string
+        plan_id:
+          type: string
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+
+    RecoveryStatusResponse:
+      type: object
+      properties:
+        recovery_id:
+          type: string
+        plan_id:
+          type: string
+        overall_status:
+          type: string
+          enum: [initiated, in_progress, validation, completed, failed, cancelled]
+        progress:
+          type: number
+        current_phase:
+          $ref: '#/components/schemas/CurrentPhase'
+        completed_phases:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompletedPhase'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecoveryIssue'
+
+    CurrentPhase:
+      type: object
+      properties:
+        phase_id:
+          type: string
+        name:
+          type: string
+        progress:
+          type: number
+        started_at:
+          type: string
+          format: date-time
+        current_activity:
+          type: string
+
+    CompletedPhase:
+      type: object
+      properties:
+        phase_id:
+          type: string
+        name:
+          type: string
+        completed_at:
+          type: string
+          format: date-time
+        duration:
+          type: string
+        success:
+          type: boolean
+
+    RecoveryIssue:
+      type: object
+      properties:
+        issue_id:
+          type: string
+        severity:
+          type: string
+        description:
+          type: string
+        phase_id:
+          type: string
+        resolution_options:
+          type: array
+          items:
+            type: string
+
+    RecoveryRollbackRequest:
+      type: object
+      required:
+        - recovery_id
+        - rollback_reason
+      properties:
+        recovery_id:
+          type: string
+        rollback_reason:
+          type: string
+        rollback_to_phase:
+          type: string
+        force_rollback:
+          type: boolean
+
+    RecoveryRollbackResponse:
+      type: object
+      properties:
+        rollback_id:
+          type: string
+        status:
+          type: string
+        estimated_completion:
+          type: string
+          format: date-time
+
+    RecoveryValidationRequest:
+      type: object
+      required:
+        - recovery_id
+      properties:
+        recovery_id:
+          type: string
+        validation_scope:
+          type: string
+          enum: [basic, comprehensive, full_integrity]
+        validation_tests:
+          type: array
+          items:
+            type: string
+
+    RecoveryValidationResponse:
+      type: object
+      properties:
+        validation_id:
+          type: string
+        overall_result:
+          type: string
+          enum: [passed, failed, partial, in_progress]
+        test_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationTestResult'
+        integrity_score:
+          type: number
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    ValidationTestResult:
+      type: object
+      properties:
+        test_name:
+          type: string
+        result:
+          type: string
+          enum: [passed, failed, warning, skipped]
+        details:
+          type: string
+        execution_time:
+          type: number
+
+    # Business Continuity Schemas
+    ContinuityAssessmentResponse:
+      type: object
+      properties:
+        assessment_id:
+          type: string
+        overall_score:
+          type: number
+        readiness_level:
+          type: string
+          enum: [excellent, good, adequate, needs_improvement, critical]
+        assessments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContinuityAssessment'
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    ContinuityAssessment:
+      type: object
+      properties:
+        assessment_type:
+          type: string
+        score:
+          type: number
+        status:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        weaknesses:
+          type: array
+          items:
+            type: string
+        action_items:
+          type: array
+          items:
+            type: string
+
+    ContinuityActivationRequest:
+      type: object
+      required:
+        - plan_type
+        - activation_scope
+      properties:
+        plan_type:
+          type: string
+          enum: [full_activation, partial_activation, test_activation]
+        activation_scope:
+          type: string
+          enum: [enterprise_wide, division_specific, system_specific]
+        target_systems:
+          type: array
+          items:
+            type: string
+        duration:
+          type: string
+
+    ContinuityActivationResponse:
+      type: object
+      properties:
+        activation_id:
+          type: string
+        status:
+          type: string
+        activated_systems:
+          type: array
+          items:
+            type: string
+        estimated_full_activation:
+          type: string
+          format: date-time
+
+    FailoverRequest:
+      type: object
+      required:
+        - source_system
+        - target_system
+      properties:
+        source_system:
+          type: string
+        target_system:
+          type: string
+        failover_type:
+          type: string
+          enum: [automatic, manual, planned, emergency]
+        data_synchronization:
+          type: boolean
+        rollback_plan:
+          type: string
+
+    FailoverResponse:
+      type: object
+      properties:
+        failover_id:
+          type: string
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+        affected_services:
+          type: array
+          items:
+            type: string
+
+    ContinuityRehearsalRequest:
+      type: object
+      required:
+        - rehearsal_type
+        - scenarios
+      properties:
+        rehearsal_type:
+          type: string
+          enum: [tabletop, simulation, full_test]
+        scenarios:
+          type: array
+          items:
+            type: string
+        participants:
+          type: array
+          items:
+            type: string
+        duration:
+          type: string
+
+    ContinuityRehearsalResponse:
+      type: object
+      properties:
+        rehearsal_id:
+          type: string
+        status:
+          type: string
+        scheduled_time:
+          type: string
+          format: date-time
+        participant_count:
+          type: integer
+
+    # Risk Assessment Schemas
+    EmergencyRiskAnalysisResponse:
+      type: object
+      properties:
+        analysis_id:
+          type: string
+        overall_risk_score:
+          type: number
+        risk_level:
+          type: string
+          enum: [low, medium, high, critical, extreme]
+        risk_factors:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFactor'
+        scenario_analysis:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScenarioRiskAnalysis'
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    RiskFactor:
+      type: object
+      properties:
+        factor_id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        probability:
+          type: number
+        impact:
+          type: number
+        risk_score:
+          type: number
+        trend:
+          type: string
+          enum: [increasing, stable, decreasing]
+
+    ScenarioRiskAnalysis:
+      type: object
+      properties:
+        scenario_name:
+          type: string
+        probability:
+          type: number
+        impact_score:
+          type: number
+        financial_impact:
+          type: number
+        operational_impact:
+          type: string
+        recovery_time:
+          type: string
+
+    RiskScenariosResponse:
+      type: object
+      properties:
+        scenarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskScenario'
+        scenario_categories:
+          type: array
+          items:
+            type: string
+
+    RiskScenario:
+      type: object
+      properties:
+        scenario_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        probability:
+          type: number
+        severity:
+          type: string
+        triggers:
+          type: array
+          items:
+            type: string
+        potential_impacts:
+          type: array
+          items:
+            type: string
+
+    ScenarioSimulationRequest:
+      type: object
+      required:
+        - scenario_id
+      properties:
+        scenario_id:
+          type: string
+        simulation_parameters:
+          type: object
+        duration:
+          type: string
+        affected_systems:
+          type: array
+          items:
+            type: string
+
+    ScenarioSimulationResponse:
+      type: object
+      properties:
+        simulation_id:
+          type: string
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+
+    MitigationStrategiesResponse:
+      type: object
+      properties:
+        strategies:
+          type: array
+          items:
+            $ref: '#/components/schemas/MitigationStrategy'
+
+    MitigationStrategy:
+      type: object
+      properties:
+        strategy_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        applicable_risks:
+          type: array
+          items:
+            type: string
+        effectiveness:
+          type: number
+        implementation_time:
+          type: string
+        cost:
+          type: string
+        resource_requirements:
+          type: array
+          items:
+            type: string
+
+    MitigationImplementationRequest:
+      type: object
+      required:
+        - strategy_id
+      properties:
+        strategy_id:
+          type: string
+        implementation_scope:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        target_completion:
+          type: string
+          format: date
+
+    MitigationImplementationResponse:
+      type: object
+      properties:
+        implementation_id:
+          type: string
+        status:
+          type: string
+        estimated_completion:
+          type: string
+          format: date-time
+        resource_allocation:
+          type: array
+          items:
+            type: string
+
+    # Communication Schemas
+    CommunicationChannelsResponse:
+      type: object
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunicationChannel'
+        default_channels:
+          type: array
+          items:
+            type: string
+
+    CommunicationChannel:
+      type: object
+      properties:
+        channel_id:
+          type: string
+        channel_type:
+          type: string
+        status:
+          type: string
+        priority_support:
+          type: array
+          items:
+            type: string
+        delivery_rate:
+          type: number
+        average_delivery_time:
+          type: number
+        configuration:
+          type: object
+
+    EmergencyNotificationRequest:
+      type: object
+      required:
+        - message
+        - recipients
+        - priority
+      properties:
+        message:
+          type: string
+        subject:
+          type: string
+        recipients:
+          type: array
+          items:
+            type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical, emergency]
+        channels:
+          type: array
+          items:
+            type: string
+        delivery_schedule:
+          type: string
+
+    EmergencyNotificationResponse:
+      type: object
+      properties:
+        notification_id:
+          type: string
+        status:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        delivery_summary:
+          $ref: '#/components/schemas/DeliverySummary'
+
+    DeliverySummary:
+      type: object
+      properties:
+        total_recipients:
+          type: integer
+        successful_deliveries:
+          type: integer
+        failed_deliveries:
+          type: integer
+        pending_deliveries:
+          type: integer
+
+    EmergencyBroadcastRequest:
+      type: object
+      required:
+        - message
+        - stakeholder_groups
+        - priority
+      properties:
+        message:
+          type: string
+        subject:
+          type: string
+        stakeholder_groups:
+          type: array
+          items:
+            type: string
+        priority:
+          type: string
+        broadcast_type:
+          type: string
+          enum: [immediate, scheduled, phased]
+        message_template:
+          type: string
+
+    EmergencyBroadcastResponse:
+      type: object
+      properties:
+        broadcast_id:
+          type: string
+        status:
+          type: string
+        initiated_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+        recipient_count:
+          type: integer
+
+    CommunicationStatusResponse:
+      type: object
+      properties:
+        communications:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunicationStatus'
+
+    CommunicationStatus:
+      type: object
+      properties:
+        notification_id:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        delivery_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryDetail'
+
+    DeliveryDetail:
+      type: object
+      properties:
+        channel:
+          type: string
+        recipient:
+          type: string
+        status:
+          type: string
+        delivered_at:
+          type: string
+          format: date-time
+        failure_reason:
+          type: string
+
+    # Forensics Schemas
+    IncidentRecordsResponse:
+      type: object
+      properties:
+        incidents:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncidentRecord'
+        total_count:
+          type: integer
+        summary_statistics:
+          $ref: '#/components/schemas/IncidentStatistics'
+
+    IncidentRecord:
+      type: object
+      properties:
+        incident_id:
+          type: string
+        incident_type:
+          type: string
+        severity:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        detected_at:
+          type: string
+          format: date-time
+        resolved_at:
+          type: string
+          format: date-time
+        duration:
+          type: string
+        affected_systems:
+          type: array
+          items:
+            type: string
+        root_cause:
+          type: string
+        resolution_summary:
+          type: string
+
+    IncidentStatistics:
+      type: object
+      properties:
+        total_incidents:
+          type: integer
+        resolved_incidents:
+          type: integer
+        average_resolution_time:
+          type: string
+        most_common_types:
+          type: array
+          items:
+            type: object
+        severity_distribution:
+          type: object
+
+    ForensicAnalysisRequest:
+      type: object
+      required:
+        - incident_id
+        - analysis_type
+      properties:
+        incident_id:
+          type: string
+        analysis_type:
+          type: string
+          enum: [root_cause, impact_assessment, timeline_reconstruction, evidence_collection]
+        analysis_scope:
+          type: string
+          enum: [basic, detailed, comprehensive]
+        include_recommendations:
+          type: boolean
+
+    ForensicAnalysisResponse:
+      type: object
+      properties:
+        analysis_id:
+          type: string
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+
+    IncidentTimelineResponse:
+      type: object
+      properties:
+        incident_id:
+          type: string
+        timeline_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEvent'
+        analysis_period:
+          $ref: '#/components/schemas/AnalysisPeriod'
+
+    TimelineEvent:
+      type: object
+      properties:
+        event_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        event_type:
+          type: string
+        source:
+          type: string
+        description:
+          type: string
+        impact_level:
+          type: string
+        related_events:
+          type: array
+          items:
+            type: string
+
+    AnalysisPeriod:
+      type: object
+      properties:
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        total_events:
+          type: integer
+        event_density:
+          type: number
+
+    EvidenceCollectionResponse:
+      type: object
+      properties:
+        evidence_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceItem'
+        collection_status:
+          type: string
+        chain_of_custody:
+          $ref: '#/components/schemas/ChainOfCustody'
+
+    EvidenceItem:
+      type: object
+      properties:
+        evidence_id:
+          type: string
+        type:
+          type: string
+        source:
+          type: string
+        collected_at:
+          type: string
+          format: date-time
+        size:
+          type: number
+        hash:
+          type: string
+        description:
+          type: string
+        integrity_verified:
+          type: boolean
+
+    ChainOfCustody:
+      type: object
+      properties:
+        custody_log:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustodyEntry'
+        current_custodian:
+          type: string
+
+    CustodyEntry:
+      type: object
+      properties:
+        custodian:
+          type: string
+        action:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        notes:
+          type: string
+
+    ForensicReportRequest:
+      type: object
+      required:
+        - incident_id
+        - report_type
+      properties:
+        incident_id:
+          type: string
+        report_type:
+          type: string
+          enum: [summary, detailed, comprehensive, legal]
+        include_recommendations:
+          type: boolean
+        audience:
+          type: string
+          enum: [technical, management, legal, regulatory]
+        format:
+          type: string
+          enum: [pdf, html, json]
+
+    ForensicReportResponse:
+      type: object
+      properties:
+        report_id:
+          type: string
+        status:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+        report_url:
+          type: string
+        executive_summary:
+          type: string
+        key_findings:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            type: string

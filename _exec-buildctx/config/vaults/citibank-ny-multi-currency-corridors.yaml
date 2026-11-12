@@ -1,0 +1,98 @@
+# Citibank New York - sovereign corridors (BIC CITIUS33), USD/ZAR/EUR/GBP
+version: "1.0.0"
+pairingId: CITIBANK-NY-SOVEREIGN-001
+bic: CITIUS33
+bank: Citibank, N.A.
+jurisdictionLabel: NAM
+edgeNodeId: edge-citibank-ny-eastus
+azureRegion: eastus
+hubVaultId: FNB_ZAR_NOMFC_PRIMARY
+hubBic: FIRNZAJJ
+vaultPairingConfig: config/vaults/citibank-ny-vault-pairing.yaml
+accountProfile: config/accounts/citibank.yaml
+bankAccountsRef: config/accounts/_bank_accounts_citibank.yaml
+
+corridors:
+  - currency: USD
+    vault_id: CITIUS33_USD_CORRIDOR
+    legacy_vault_id: CITIUS33_CORRIDOR
+    account_ref: "10958274"
+    treasury_account_id: SOV-CITIUS33-USD-TREASURY
+    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-10958274
+    vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+    posting_ref: KORE-CITI-POSTING-USD-001
+    queue_ref: KORE-CITI-QUEUE-USD-001
+    nostro_ref: NOSTRO-CITI-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+    liquidity_pool_id: POOL-CITIUS33-USD
+    bank_pairing_id: PAIR-CITIUS33-USD
+    rtgs: Fedwire
+    state: ACTIVE
+    peer_edge_id: edge-usa-eastus
+
+  - currency: ZAR
+    vault_id: CITIUS33_ZAR_CORRIDOR
+    account_ref: "1095827501"
+    treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
+    settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-ZAR-1095827501
+    vostro_account_id: SOV-CITIUS33-ZAR-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-ZAR-001
+    settlement_ref: KORE-CITI-SETTLEMENT-ZAR-001
+    posting_ref: KORE-CITI-POSTING-ZAR-001
+    queue_ref: KORE-CITI-QUEUE-ZAR-001
+    nostro_ref: NOSTRO-CITI-ZAR-001
+    vostro_ref: KORE-CITI-VOSTRO-ZAR-001
+    ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
+    liquidity_pool_id: POOL-CITIUS33-ZAR
+    bank_pairing_id: PAIR-CITIUS33-ZAR
+    counterparty_vault_id: FIRNZAJJ_CORRIDOR
+    rtgs: SWIFT
+    state: ACTIVE
+    peer_edge_id: edge-usa-eastus
+
+  - currency: EUR
+    vault_id: CITIUS33_EUR_CORRIDOR
+    account_ref: "1095827502"
+    treasury_account_id: SOV-CITIUS33-EUR-TREASURY
+    settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-EUR-1095827502
+    vostro_account_id: SOV-CITIUS33-EUR-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-EUR-001
+    settlement_ref: KORE-CITI-SETTLEMENT-EUR-001
+    posting_ref: KORE-CITI-POSTING-EUR-001
+    queue_ref: KORE-CITI-QUEUE-EUR-001
+    nostro_ref: NOSTRO-CITI-EUR-001
+    vostro_ref: KORE-CITI-VOSTRO-EUR-001
+    ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
+    liquidity_pool_id: POOL-CITIUS33-EUR
+    bank_pairing_id: PAIR-CITIUS33-EUR
+    counterparty_vault_id: BPMOIT22_CORRIDOR
+    rtgs: SWIFT
+    state: ACTIVE
+    peer_edge_id: edge-usa-eastus
+
+  - currency: GBP
+    vault_id: CITIUS33_GBP_CORRIDOR
+    account_ref: "1095827503"
+    treasury_account_id: SOV-CITIUS33-GBP-TREASURY
+    settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-GBP-1095827503
+    vostro_account_id: SOV-CITIUS33-GBP-VOSTRO
+    treasury_ref: KORE-CITI-TREASURY-GBP-001
+    settlement_ref: KORE-CITI-SETTLEMENT-GBP-001
+    posting_ref: KORE-CITI-POSTING-GBP-001
+    queue_ref: KORE-CITI-QUEUE-GBP-001
+    nostro_ref: NOSTRO-CITI-GBP-001
+    vostro_ref: KORE-CITI-VOSTRO-GBP-001
+    ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
+    liquidity_pool_id: POOL-CITIUS33-GBP
+    bank_pairing_id: PAIR-CITIUS33-GBP
+    counterparty_vault_id: BARCGB22_CORRIDOR
+    rtgs: SWIFT
+    state: ACTIVE
+    peer_edge_id: edge-usa-eastus

@@ -1,0 +1,20 @@
+# Inspector Gadget rollout — gated executor-bound runbook
+runbookId: RB-INSPECTORGADGET-ROLLOUT-001
+title: Inspector Gadget Rollout
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INSPECTORGADGET-ROLLOUT-001"
+implementation:
+  scriptPath: Scripts/rb_inspectorgadget_rollout_001.py
+contract:
+  dryRunByDefault: true
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+target:
+  deployment: inspectorgadget
+  namespace: default
+execution:
+  gated: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true

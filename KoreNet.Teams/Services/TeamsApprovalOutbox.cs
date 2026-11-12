@@ -1,3 +1,5 @@
+using Fabric.Data.Data;
+
 using System.Text.Json;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
@@ -11,8 +13,8 @@ namespace KoreNet.Teams.Services;
 
 public interface ITeamsApprovalNotificationSink
 {
-    Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
-    Task SendTeamsAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
+    Task SendBusAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
+    Task SendTeamsAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
 }
 
 public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSink, IAsyncDisposable
@@ -41,7 +43,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
     }
 
-    public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
+    public Task SendBusAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
         (entry.IsError ? _errors : _sender).SendMessageAsync(new ServiceBusMessage(JsonSerializer.Serialize(new
         {
             eventId = entry.Id, correlationId = entry.CorrelationId, causationId = entry.Id,
@@ -49,7 +51,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         })) { MessageId = entry.Id.ToString(), CorrelationId = entry.CorrelationId.ToString(),
             Subject = entry.EventType, ContentType = "application/json" }, cancellationToken);
 
-    public async Task SendTeamsAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
+    public async Task SendTeamsAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, _webhook)
         {
@@ -70,14 +72,14 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
     }
 }
 
-public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext database,
+public sealed class TeamsApprovalOutboxDispatcher(FabricDbContext database,
     ITeamsApprovalNotificationSink sink, ILogger<TeamsApprovalOutboxDispatcher> logger)
 {
     public async Task<bool> DispatchOneAsync(CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.ChangeTracker.Clear();
-        var entries = await database.Outbox.FromSqlRaw("""
+        var entries = await database.TeamsApprovalOutbox.FromSqlRaw("""
             SELECT * FROM teams.teams_approval_outbox
             WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
             ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
@@ -95,7 +97,7 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
     }
 
     private async Task<bool> DeliverAsync(string destination,
-        Func<TeamsApprovalOutboxEntry, CancellationToken, Task> send, TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
+        Func<Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry, CancellationToken, Task> send, Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
     {
         try
         {
