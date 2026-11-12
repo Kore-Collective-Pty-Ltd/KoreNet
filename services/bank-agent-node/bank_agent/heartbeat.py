@@ -42,12 +42,13 @@ def _payload_hash(facts: Dict[str, str]) -> str:
 
 def build_evidence(observer_id: str, subject_ref: str, version: str) -> Dict[str, Any]:
     now = datetime.now(timezone.utc)
-    uptime_s = int((now - _started_at).total_seconds())
+    # Facts are normative assertions — the corroboration service treats
+    # differing values for the same key as conflicts. Only stable claims
+    # belong here: a volatile counter like uptimeSeconds would make every
+    # heartbeat pair "conflict". Pod identity rides in observerId/rawRef.
     facts = {
         "alive": "true",
         "version": version,
-        "uptimeSeconds": str(uptime_s),
-        "pod": socket.gethostname(),
     }
     return {
         "observationId": f"hb-{observer_id}-{now:%Y%m%d%H%M%S}",
