@@ -1,0 +1,90 @@
+runbookId: RB-M1-LIQUIDITY-VISIBILITY-001
+version: "1.0.0"
+status: DRAFT
+title: M1 Token On-Chain Liquidity Pool Seeding (Liveness Signal)
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-M1-LIQUIDITY-VISIBILITY-001"
+
+contract:
+  movesMoney: true
+  setsCustomerVisible: true
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  failClosed: true
+  autoRollbackOnFailure: false   # LP positions cannot be auto-reverted; abort before signing instead
+
+purpose: >
+  Seed a small, real liquidity pool for the M1 token so public on-chain trackers
+  show liveness and price discovery. The pool is a SIGNAL ONLY — it never
+  represents token backing. Verified bank reserves (config/attestations/
+  m1-reserves.v1.json) remain the sole source of truth for proof-of-funds and
+  are displayed via GET /api/m1/reserves + m1-liquidity-dashboard.html.
+
+nonGoals:
+  - Representing pool depth as reserves or backing
+  - Deploying or minting M1 supply
+  - Any fiat money movement
+
+parameters:
+  chain:
+    allowed: [ethereum, korechain, polygon, gnosis]
+    required: true
+  dex:
+    allowed: [koredex, uniswap-v3]
+    required: true
+  pairToken:
+    allowed: [USDT, USDC, KUSD, WETH]
+    required: true
+  seedAmountM1:
+    type: decimal
+    required: true
+    maxBandNote: "Operator-set; expected $10k–$50k equivalent liveness seed"
+  seedAmountCounter:
+    type: decimal
+    required: true
+  treasuryWallet:
+    type: address
+    required: true
+    note: "Must be the governed treasury wallet; private key never handled by agents"
+
+preflight:
+  - Verify m1-reserves.v1.json attestation is current (asOf within 30 days)
+  - Verify M1 contract address on target chain matches deployment registry
+  - Verify treasury wallet has sufficient M1 + counterparty token + gas
+  - Simulate the add-liquidity call and capture expected LP tokens + price band
+  - Confirm dashboard displays pool as 'liveness signal only' before going live
+
+execution:
+  - step: 1
+    actor: operator
+    action: "Approve runbook via approval envelope + confirmation phrase"
+  - step: 2
+    actor: operator
+    action: "Sign add-liquidity transaction from treasury wallet (hardware/KMS path; no raw keys in scripts)"
+  - step: 3
+    actor: agent
+    action: "Verify pair contract creation; verify contract source on explorer"
+  - step: 4
+    actor: agent
+    action: "Publish pair address to m1-liquidity-dashboard.html data config; label 'liquidity pool — liveness signal only'"
+  - step: 5
+    actor: agent
+    action: "Submit pair to Dexscreener/GeckoTerminal listing endpoints"
+  - step: 6
+    actor: agent
+    action: "Emit EventBus event m1.liquidity.pool-seeded.v1 with correlationId, chain, pair address, amounts, txHash"
+
+evidence:
+  - txHash of add-liquidity
+  - pair/pool contract address
+  - explorer verification link
+  - dashboard screenshot tile state
+  - EventBus event id
+
+audit:
+  eventBusTopic: korenet-liquidity-visibility
+  teamsChannel: approvals
+  category: liquidity
