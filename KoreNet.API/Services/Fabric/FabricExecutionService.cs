@@ -124,11 +124,11 @@ public sealed class FabricExecutionService : IFabricExecutionService
             return;
         }
 
-        var index = 0;
+        // Unnamed parameters bind positionally to $1..$N in declaration
+        // order (the payload contract uses PostgreSQL-style placeholders).
         foreach (var element in pEl.EnumerateArray())
         {
-            index++;
-            command.Parameters.AddWithValue($"p{index}", ToNpgsqlValue(element));
+            command.Parameters.Add(new NpgsqlParameter { Value = ToNpgsqlValue(element) });
         }
     }
 

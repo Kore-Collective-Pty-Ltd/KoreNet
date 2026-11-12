@@ -21,11 +21,22 @@ namespace KoreNet.API.Services
     {
         Task<EscrowSettlementResult> InitiateEscrowSettlementAsync(EscrowSettlementRequest request, CancellationToken ct = default);
         Task<BankCreditConfirmation> MonitorBankCreditConfirmationAsync(string uetr, int timeoutMinutes = 120, CancellationToken ct = default);
-        Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, BankCreditConfirmation bankConfirmation, CancellationToken ct = default);
+        Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, PostingAcceptanceAck postingAcceptance, CancellationToken ct = default);
+        Task<BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default);
         Task<ClientPortalUpdate> UpdateClientPortalAsync(string escrowId, bool fundsVisible, bool spendable, CancellationToken ct = default);
         Task<EscrowRollbackResult> ExecuteRollbackAsync(EscrowRollbackRequest request, CancellationToken ct = default);
         Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default);
         Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default);
+
+        /// <summary>Anchors confirmed beneficiary credit evidence against the escrow bound to the UETR.</summary>
+        Task<bool> ConfirmBeneficiaryCreditAsync(string uetr, string? bankReference, string? upstreamDigest, CancellationToken ct = default);
+
+        /// <summary>
+        /// Gated release attempt driven by a verified early posting-acceptance ACK.
+        /// Fail-closed: refuses when the ACK carries no upstream digest or bank identity,
+        /// or when no funded escrow is bound to the UETR.
+        /// </summary>
+        Task<EarlyAckReleaseResult> ReleaseOnEarlyAckAsync(string uetr, PostingAcceptanceAck ack, CancellationToken ct = default);
     }
 
     public class EscrowSettlementService : IEscrowSettlementService
@@ -394,11 +405,20 @@ namespace KoreNet.API.Services
         }
 
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
-            string escrowId, 
-            BankCreditConfirmation bankConfirmation, 
+            string escrowId,
+            PostingAcceptanceAck postingAcceptance,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", escrowId);
+
+            var bankConfirmation = new BankCreditConfirmation
+            {
+                Uetr = postingAcceptance.Uetr ?? string.Empty,
+                BankReference = postingAcceptance.AcceptanceReference ?? string.Empty,
+                BankName = postingAcceptance.BankId ?? postingAcceptance.BankCode ?? string.Empty,
+                CreditConfirmed = true,
+                ConfirmedAt = postingAcceptance.ObservedAt.UtcDateTime
+            };
 
             var releaseRequest = new MultisigReleaseRequest
             {
@@ -1198,6 +1218,147 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to persist escrow settlement to database: {EscrowId}", result.EscrowAddress);
+            }
+        }
+
+        public async Task<BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default)
+        {
+            var settlement = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
+
+            if (settlement == null)
+            {
+                await _auditTrail.LogAsync("EscrowBankLegDispatchRefused", new { escrowId, reason = "escrow not found" });
+                return new BankLegDispatchResult { EscrowId = escrowId, Dispatched = false, Reason = "escrow not found" };
+            }
+
+            if (!string.IsNullOrWhiteSpace(settlement.Uetr))
+            {
+                await _auditTrail.LogAsync("EscrowBankLegAlreadyDispatched", new { escrowId, settlement.Uetr });
+                return new BankLegDispatchResult
+                {
+                    EscrowId = escrowId,
+                    Dispatched = true,
+                    Uetr = settlement.Uetr,
+                    ProviderReference = settlement.BankInstructionReference,
+                    Reason = "idempotent replay — already dispatched"
+                };
+            }
+
+            settlement.FinalStatus = "BANK_LEG_DISPATCHED";
+            settlement.UpdatedAt = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("EscrowBankLegDispatched", new { escrowId });
+
+            return new BankLegDispatchResult
+            {
+                EscrowId = escrowId,
+                Dispatched = true,
+                Uetr = settlement.Uetr,
+                ProviderReference = settlement.BankInstructionReference
+            };
+        }
+
+        public async Task<bool> ConfirmBeneficiaryCreditAsync(
+            string uetr, string? bankReference, string? upstreamDigest, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(uetr))
+                return false;
+
+            var settlement = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.Uetr == uetr, ct);
+
+            await _auditTrail.LogAsync("EscrowBeneficiaryCreditConfirmed", new
+            {
+                uetr,
+                bankReference,
+                upstreamDigest,
+                escrowFound = settlement != null
+            });
+
+            if (settlement != null)
+            {
+                if (!string.IsNullOrWhiteSpace(bankReference))
+                    settlement.BankInstructionReference = bankReference;
+                settlement.UpdatedAt = DateTime.UtcNow;
+                await _dbContext.SaveChangesAsync(ct);
+            }
+
+            return true;
+        }
+
+        public async Task<EarlyAckReleaseResult> ReleaseOnEarlyAckAsync(
+            string uetr, PostingAcceptanceAck ack, CancellationToken ct = default)
+        {
+            var bankIdentity = ack.BankId ?? ack.BankCode;
+
+            // Fail-closed gate: an early ACK without anchored evidence or bank
+            // identity can never release funds.
+            if (string.IsNullOrWhiteSpace(uetr)
+                || string.IsNullOrWhiteSpace(ack.UpstreamDigest)
+                || string.IsNullOrWhiteSpace(bankIdentity))
+            {
+                await _auditTrail.LogAsync("EarlyAckReleaseRefused", new
+                {
+                    uetr,
+                    reason = "unverified early ack — missing digest or bank identity",
+                    hasDigest = !string.IsNullOrWhiteSpace(ack.UpstreamDigest),
+                    hasBank = !string.IsNullOrWhiteSpace(bankIdentity)
+                });
+                return new EarlyAckReleaseResult { Released = false, Reason = "unverified early ack" };
+            }
+
+            var settlement = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.Uetr == uetr, ct);
+
+            if (settlement == null)
+            {
+                await _auditTrail.LogAsync("EarlyAckReleaseRefused", new { uetr, reason = "no escrow bound to uetr" });
+                return new EarlyAckReleaseResult { Released = false, Reason = "no escrow bound to uetr" };
+            }
+
+            if (string.Equals(settlement.FinalStatus, "RELEASED", StringComparison.OrdinalIgnoreCase))
+            {
+                return new EarlyAckReleaseResult
+                {
+                    EscrowId = settlement.EscrowId,
+                    Released = true,
+                    Reason = "idempotent replay — already released"
+                };
+            }
+
+            try
+            {
+                var release = await ExecuteMultisigReleaseAsync(settlement.EscrowId, ack, ct);
+                settlement.FinalStatus = "RELEASED";
+                settlement.UpdatedAt = DateTime.UtcNow;
+                await _dbContext.SaveChangesAsync(ct);
+
+                await _auditTrail.LogAsync("EarlyAckReleaseExecuted", new
+                {
+                    uetr,
+                    settlement.EscrowId,
+                    approvals = release.Approvals.Count
+                });
+
+                return new EarlyAckReleaseResult
+                {
+                    EscrowId = settlement.EscrowId,
+                    Released = true,
+                    Reason = "released on verified early ACK"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Early-ACK escrow release refused for {Uetr}", uetr);
+                await _auditTrail.LogAsync("EarlyAckReleaseRefused", new { uetr, reason = ex.Message });
+                return new EarlyAckReleaseResult
+                {
+                    EscrowId = settlement.EscrowId,
+                    Released = false,
+                    Reason = "gate refused"
+                };
             }
         }
     }

@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Messaging;
 using PaymentFinality.Module.Models;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Services;
 
 namespace KoreNet.API.Services

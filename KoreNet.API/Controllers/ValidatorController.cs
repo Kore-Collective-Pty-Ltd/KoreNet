@@ -63,7 +63,7 @@ namespace KoreNet.API.Controllers
                     await _paymentFinality.InitiatePaymentAsync(new PaymentFinality.Module.Models.InitiatePaymentRequest
                     {
                         KoreId = koreId,
-                        Rail = PaymentFinality.Module.Entities.PaymentRails.CRYPTO,
+                        Rail = Fabric.Data.Data.Models.PaymentRails.CRYPTO,
                         Amount = (decimal)amount,
                         Currency = asset,
                         SenderInstitution = "KORENET",
@@ -78,10 +78,10 @@ namespace KoreNet.API.Controllers
                             ["walletEndpoint"] = destination ?? string.Empty,
                         },
                     });
-                    state = PaymentFinality.Module.Entities.PaymentFinalityStates.INITIATED;
+                    state = Fabric.Data.Data.Models.PaymentFinalityStates.INITIATED;
                 }
 
-                if (state == PaymentFinality.Module.Entities.PaymentFinalityStates.INITIATED)
+                if (state == Fabric.Data.Data.Models.PaymentFinalityStates.INITIATED)
                 {
                     await _paymentFinality.RecordInstructionAcceptedAsync(koreId, new PaymentFinality.Module.Models.InstructionAcceptedEvent
                     {
@@ -93,10 +93,10 @@ namespace KoreNet.API.Controllers
                             ["txHash"] = txHash,
                         },
                     });
-                    state = PaymentFinality.Module.Entities.PaymentFinalityStates.INSTRUCTION_ACCEPTED;
+                    state = Fabric.Data.Data.Models.PaymentFinalityStates.INSTRUCTION_ACCEPTED;
                 }
 
-                if (state == PaymentFinality.Module.Entities.PaymentFinalityStates.INSTRUCTION_ACCEPTED)
+                if (state == Fabric.Data.Data.Models.PaymentFinalityStates.INSTRUCTION_ACCEPTED)
                 {
                     await _paymentFinality.RecordInterbankSettlementAsync(koreId, new PaymentFinality.Module.Models.InterbankSettlementEvent
                     {

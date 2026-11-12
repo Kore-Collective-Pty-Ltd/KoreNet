@@ -294,10 +294,10 @@
       "Polly": {
         "type": "Direct",
         "requested": "[8.*, )",
-        "resolved": "8.9.0",
-        "contentHash": "k/gux3e2R/kmXXVBPmaPi/MWMEsCu6gvWfKwWYRiOtEbDljg91iP8zH5LGPpiTNyoGrmw3hrK8wY1s9rs9nluA==",
+        "resolved": "8.9.1",
+        "contentHash": "2a+6qssytViSYiLuvUb7KeFXRcJQyTf0dWLpvtZLNBohF28oXKVExeKdU2aXXVZlVO0swuEtkhhuCK3gFaJmrw==",
         "dependencies": {
-          "Polly.Core": "8.9.0"
+          "Polly.Core": "8.9.1"
         }
       },
       "Polly.Extensions.Http": {
@@ -741,8 +741,8 @@
       },
       "Microsoft.Azure.Cosmos": {
         "type": "Transitive",
-        "resolved": "3.46.1",
-        "contentHash": "fVM/FwOlMKMSzs9TaPpB8IHA59lpiwOnhnTq2zPAZeHAn+Mg69u7Sv0S2eC7AxRrIXtJmFdLDAoIXFzL21kCpw==",
+        "resolved": "3.47.2",
+        "contentHash": "lRHh/lifbcJnHsUjCYJEzD8DuVrl9/bZSvvOJD0minP16Waj20DImVrillZGvXuY8opDgFvFtQMc7W7Pln1oGA==",
         "dependencies": {
           "Azure.Core": "1.44.1",
           "Microsoft.Bcl.AsyncInterfaces": "6.0.0",
@@ -1609,8 +1609,8 @@
       },
       "Polly.Core": {
         "type": "Transitive",
-        "resolved": "8.9.0",
-        "contentHash": "Imm3q+XvH+8fiOdCkp+GggDQuxN3e4VznbRxODjjJxCurmAIfUEO4dKcPx8RCwocTkvP6Udw2DyXtC+45tu3jA=="
+        "resolved": "8.9.1",
+        "contentHash": "L0vfggkkI2nDAW9lCFYSqX9g/+3TkVXhAq+sh6owBq656X9XW0kE2NG+dPYGNQGeK66HS1rKHRPWMm1bMv91kw=="
       },
       "Polly.Extensions": {
         "type": "Transitive",
@@ -2226,6 +2226,16 @@
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
+      "korenet.ksscp": {
+        "type": "Project",
+        "dependencies": {
+          "Azure.Messaging.ServiceBus": "[7.20.1, )",
+          "KoreNet.Common": "[7.7.7, )",
+          "Microsoft.Azure.Cosmos": "[3.47.2, )",
+          "Newtonsoft.Json": "[13.0.3, )",
+          "SSH.NET": "[2026.0.0, )"
+        }
+      },
       "korenet.ledger.core": {
         "type": "Project",
         "dependencies": {
@@ -2365,6 +2375,13 @@
           "KoreNet.PreGenesisReadiness.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
+        }
+      },
+      "korenet.qgm": {
+        "type": "Project",
+        "dependencies": {
+          "Fabric.Data": "[1.0.0, )",
+          "KoreNet.Ksscp": "[7.7.7, )"
         }
       },
       "korenet.sentinel": {
@@ -2781,11 +2798,11 @@
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Common.Fabric": "[1.0.0, )",
+          "Fabric.Data": "[1.0.0, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.InMemory": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
           "StackExchange.Redis": "[2.8.16, )"
         }
       },

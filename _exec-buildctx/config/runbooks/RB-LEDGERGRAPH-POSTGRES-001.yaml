@@ -1,0 +1,44 @@
+runbookId: RB-LEDGERGRAPH-POSTGRES-001
+version: "1.0.0"
+status: ACTIVE
+title: Deploy deterministic read-only LedgerGraph views to PostgreSQL
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  expectSchemaAbsent: true
+
+requiredParameters:
+  - migrationSha256
+  - expectSchemaAbsent
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_ledgergraph_postgres_001.py
+  migrationPath: db/migrations/2026_02_21_ledger_graph_materialization.sql
+  connectionBinding: KORENET_PG_CONNECTION_STRING
+  authentication: existing governed executor PostgreSQL binding
+  mutationScope:
+    - create schema korenet_graph
+    - create immutable stable_uuid function
+    - create or replace five read-only views
+  rollback: drop korenet_graph only when absent before execution and verification fails
+
+verification:
+  - ledger.ledger_accounts and ledger.ledger_entries match the reviewed column contract
+  - five expected views exist
+  - view definitions exclude owner, vault, KoreID, metadata, description, and reference fields
+  - graph views are queryable

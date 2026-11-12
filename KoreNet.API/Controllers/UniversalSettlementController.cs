@@ -396,14 +396,12 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Inbound RTN callback endpoint — accepts agent-node status returns.
-        /// Route: POST /api/settlement/callback/rtn
+        /// Inbound RTN evidence callbacks are handled by
+        /// <see cref="SettlementCallbacksController.RtnEvidence"/> at
+        /// POST /api/settlement/callback/rtn — evidence is correlated,
+        /// projected into the unified PaymentFinality boundary, and audited.
+        /// This controller intentionally does not register a duplicate route.
         /// </summary>
-        [HttpPost("/api/settlement/callback/rtn")]
-        public IActionResult ReceiveRtnCallback([FromBody] object payload)
-        {
-            return Ok(new { received = true, timestamp = DateTimeOffset.UtcNow });
-        }
 
     }
 
