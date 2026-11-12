@@ -203,7 +203,75 @@ namespace KoreNet.API.Controllers
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-            return await CustomerLedgerScopeUnavailableAsync("transactions", correlationId);
+
+            try
+            {
+                await using var conn = OpenFabricConnection();
+                var sql = """
+                    SELECT * FROM (
+                        SELECT lt.id,
+                               lt.transaction_id,
+                               lt.transaction_type,
+                               lt.source_account,
+                               lt.destination_account,
+                               lt.amount,
+                               lt.currency,
+                               lt.status,
+                               CAST(NULL AS nvarchar(200)) AS beneficiary_name,
+                               lt.created_at AS posted_at,
+                               'fabric_ledger' AS source
+                        FROM fabric.fabric_ledger_transactions lt
+                        WHERE lt.source_account IN (SELECT account_number FROM linked_bank_accounts
+                                                     WHERE lower(linked_by) = @email OR lower(kore_id) = @email)
+                           OR lt.destination_account IN (SELECT account_number FROM linked_bank_accounts
+                                                          WHERE lower(linked_by) = @email OR lower(kore_id) = @email)
+
+                        UNION ALL
+
+                        SELECT t.id,
+                               t.payment_id AS transaction_id,
+                               COALESCE(t.current_state, 'SETTLEMENT') AS transaction_type,
+                               t.sender_bic AS source_account,
+                               t.beneficiary_account AS destination_account,
+                               t.amount,
+                               t.currency,
+                               t.status,
+                               t.beneficiary_name,
+                               COALESCE(t.posted_at, t.created_at) AS posted_at,
+                               'settlement' AS source
+                        FROM fabric.transactions t
+                        WHERE lower(t.kore_id) = @email
+                    ) tx
+                    ORDER BY posted_at DESC
+                    OFFSET 0 ROWS FETCH NEXT @limit ROWS ONLY
+                    """;
+
+                var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail, limit }, commandTimeout: 30)).AsList();
+
+                return Ok(new
+                {
+                    status = "success",
+                    source = "FabricDb",
+                    correlationId,
+                    email = normalizedEmail,
+                    transactions = rows,
+                    items = rows,
+                    count = rows.Count,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "{CorrelationId} banking transactions unavailable email={Email}", correlationId, normalizedEmail);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    error = "transactions_unavailable",
+                    correlationId,
+                    email = normalizedEmail,
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
 
         // ??? Cards ????????????????????????????????????????????????????????????
