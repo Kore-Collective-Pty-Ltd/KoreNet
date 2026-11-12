@@ -3,7 +3,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services.External;
 
@@ -34,7 +35,7 @@ namespace PaymentFinality.Module.Services
     /// </summary>
     public class ReconciliationEngineService : IReconciliationEngineService
     {
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ILogger<ReconciliationEngineService> _logger;
         private readonly INostroBalanceService _nostroBalanceService;
         private readonly IGLBalanceService _glBalanceService;
@@ -46,7 +47,7 @@ namespace PaymentFinality.Module.Services
         private const int DefaultBreakSlaHours = 24;
 
         public ReconciliationEngineService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             ILogger<ReconciliationEngineService> logger,
             INostroBalanceService nostroBalanceService,
             IGLBalanceService glBalanceService,
@@ -182,7 +183,7 @@ namespace PaymentFinality.Module.Services
             // Generate audit hash
             record.AuditHash = GenerateAuditHash(record);
 
-            _dbContext.ReconciliationRecords.Add(record);
+            _dbContext.FinalityReconciliationRecords.Add(record);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return record;
@@ -245,7 +246,7 @@ namespace PaymentFinality.Module.Services
 
             record.AuditHash = GenerateAuditHash(record);
 
-            _dbContext.ReconciliationRecords.Add(record);
+            _dbContext.FinalityReconciliationRecords.Add(record);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return record;
@@ -306,7 +307,7 @@ namespace PaymentFinality.Module.Services
 
             record.AuditHash = GenerateAuditHash(record);
 
-            _dbContext.ReconciliationRecords.Add(record);
+            _dbContext.FinalityReconciliationRecords.Add(record);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return record;
@@ -316,7 +317,7 @@ namespace PaymentFinality.Module.Services
         {
             var cutoff = DateTime.UtcNow - maxAge;
 
-            return await _dbContext.ReconciliationRecords
+            return await _dbContext.FinalityReconciliationRecords
                 .AsNoTracking()
                 .Where(r => r.HasMismatch && !r.Resolved && r.ExceptionAgingStart < cutoff)
                 .OrderBy(r => r.ExceptionAgingStart)
@@ -326,7 +327,7 @@ namespace PaymentFinality.Module.Services
 
         public async Task<ReconciliationRecordEntity> ResolveExceptionAsync(Guid reconciliationId, ResolveExceptionRequest request, CancellationToken cancellationToken = default)
         {
-            var record = await _dbContext.ReconciliationRecords
+            var record = await _dbContext.FinalityReconciliationRecords
                 .FirstOrDefaultAsync(r => r.Id == reconciliationId, cancellationToken)
                 ?? throw new KeyNotFoundException($"Reconciliation record {reconciliationId} not found");
 

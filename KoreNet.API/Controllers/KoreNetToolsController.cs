@@ -410,6 +410,7 @@ namespace KoreNet.API.Controllers
             // overdraft_facilities, ncd_instruments, crm_entities), which live in
             // the CRM schema of the shared Fabric SQL Server database.
             var cs = _config["ConnectionStrings:Crm"]
+                ?? _config.GetConnectionString("FabricSqlDb")
                 ?? _config.GetConnectionString("FabricDb")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")

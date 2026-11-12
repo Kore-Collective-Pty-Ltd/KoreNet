@@ -12,7 +12,7 @@ using KoreNet.API.Services;
 using KoreNet.API.Services.KoreChain;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Models;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 namespace KoreNet.API.Controllers
 {
     [ApiController]

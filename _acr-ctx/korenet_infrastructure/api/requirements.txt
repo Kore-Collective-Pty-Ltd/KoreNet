@@ -1,0 +1,20 @@
+# Pinned runtime requirements for the KoreNet Infrastructure FastAPI service
+# (korenet_infrastructure/api/app.py). Built by Infrastructure/k8s/korenet-infrastructure-fastapi.yaml
+# into the image korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi
+# and mounted on api.korenet.cloud via YARP fall-through in KoreNet.API/Program.cs.
+
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.10.3
+httpx==0.28.1
+requests==2.32.3
+redis>=5.0.0,<7
+pyodbc==5.3.0
+PyJWT==2.10.1
+reportlab==4.2.5
+fpdf2==2.8.1
+azure-cli==2.64.0
+azure-identity==1.16.1
+azure-servicebus>=7.12.1
+web3>=6.15,<8
+eth-account>=0.13.7,<0.14

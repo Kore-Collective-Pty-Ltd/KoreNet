@@ -55,7 +55,7 @@ data:
     VERDICTS_FILE = EVIDENCE_DIR / "omegafinal-stage-a-daily-verdicts.json"
     READ_URL = os.getenv(
         "OMEGAFINAL_READ_URL",
-        "http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read")
+        "http://korenet-infrastructure-fastapi.default:8000/internal/omegafinal/read")
 
 
     def omegafinal_read(query: str, parameters: dict, correlation_id: str):
@@ -194,7 +194,7 @@ spec:
                 - name: KORENET_SOVEREIGN_EVIDENCE_DIR
                   value: /var/lib/runbook-executor/evidence
                 - name: OMEGAFINAL_READ_URL
-                  value: http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read
+                  value: http://korenet-infrastructure-fastapi.default:8000/internal/omegafinal/read
               volumeMounts:
                 - name: script
                   mountPath: /cm

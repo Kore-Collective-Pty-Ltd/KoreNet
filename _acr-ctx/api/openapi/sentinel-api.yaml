@@ -1,0 +1,1154 @@
+openapi: 3.0.3
+info:
+  title: Sentinel API
+  description: |
+    KoreNet Sentinel - Advanced Security Monitoring and Threat Detection API
+    
+    Sentinel provides real-time security monitoring, threat detection, and incident response for financial systems:
+    
+    ## Core Capabilities
+    - Real-time transaction monitoring
+    - Machine learning-based fraud detection
+    - Behavioral analytics and anomaly detection
+    - Compliance monitoring and reporting
+    - Automated incident response
+    - Risk scoring and assessment
+    
+    ## Security Features
+    - AI-powered threat intelligence
+    - Zero-day exploit detection
+    - Quantum-safe cryptographic analysis
+    - Blockchain transaction monitoring
+    - Cross-platform correlation
+    
+    ## Integration
+    Compatible with all KoreNet services and external security platforms.
+    
+    ## Authentication
+    Requires high-privilege security tokens for access to sensitive monitoring data.
+  version: 4.1.0
+  contact:
+    name: KoreNet Sentinel Security Team
+    url: https://sentinel.korenet.cloud/support
+    email: security@korenet.cloud
+
+servers:
+  - url: https://sentinel.korenet.cloud/api/v4
+    description: Production security monitoring
+  - url: https://staging-sentinel.korenet.cloud/api/v4
+    description: Staging security environment
+
+security:
+  - sentinelToken: []
+  - bearerAuth: []
+
+tags:
+  - name: Monitoring
+    description: Real-time security monitoring
+  - name: Threats
+    description: Threat detection and analysis
+  - name: Incidents
+    description: Security incident management
+  - name: Risk
+    description: Risk assessment and scoring
+  - name: Compliance
+    description: Regulatory compliance monitoring
+  - name: Intelligence
+    description: Threat intelligence and feeds
+
+paths:
+  # Real-time Monitoring
+  /monitoring/status:
+    get:
+      tags: [Monitoring]
+      summary: Get monitoring status
+      description: Get current status of all monitoring systems
+      operationId: getMonitoringStatus
+      responses:
+        '200':
+          description: Monitoring status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitoringStatusResponse'
+
+  /monitoring/alerts:
+    get:
+      tags: [Monitoring]
+      summary: Get active alerts
+      description: Retrieve all active security alerts
+      operationId: getActiveAlerts
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [fraud, intrusion, malware, compliance, operational]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        '200':
+          description: Active alerts retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertsResponse'
+
+  /monitoring/events:
+    get:
+      tags: [Monitoring]
+      summary: Get security events
+      description: Retrieve security events for analysis
+      operationId: getSecurityEvents
+      parameters:
+        - name: start_time
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: end_time
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: event_type
+          in: query
+          schema:
+            type: string
+        - name: source_ip
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Security events retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEventsResponse'
+
+  /monitoring/metrics:
+    get:
+      tags: [Monitoring]
+      summary: Get security metrics
+      description: Get real-time security metrics and KPIs
+      operationId: getSecurityMetrics
+      responses:
+        '200':
+          description: Security metrics retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityMetricsResponse'
+
+  # Threat Detection
+  /threats/scan:
+    post:
+      tags: [Threats]
+      summary: Scan for threats
+      description: Perform threat scan on specified target
+      operationId: scanForThreats
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreatScanRequest'
+      responses:
+        '200':
+          description: Threat scan completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreatScanResponse'
+
+  /threats/analyze:
+    post:
+      tags: [Threats]
+      summary: Analyze potential threat
+      description: Deep analysis of suspicious activity or transaction
+      operationId: analyzeThreat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreatAnalysisRequest'
+      responses:
+        '200':
+          description: Threat analysis completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreatAnalysisResponse'
+
+  /threats/{threatId}:
+    get:
+      tags: [Threats]
+      summary: Get threat details
+      description: Get detailed information about a specific threat
+      operationId: getThreatDetails
+      parameters:
+        - name: threatId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Threat details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreatDetailsResponse'
+
+  /threats/{threatId}/mitigate:
+    post:
+      tags: [Threats]
+      summary: Mitigate threat
+      description: Take action to mitigate identified threat
+      operationId: mitigateThreat
+      parameters:
+        - name: threatId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MitigateThreatRequest'
+      responses:
+        '200':
+          description: Threat mitigation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MitigationResponse'
+
+  # Incident Management
+  /incidents:
+    get:
+      tags: [Incidents]
+      summary: List security incidents
+      description: Get list of security incidents
+      operationId: listIncidents
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, investigating, resolved, closed]
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+      responses:
+        '200':
+          description: Incidents retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentsResponse'
+
+    post:
+      tags: [Incidents]
+      summary: Create incident
+      description: Create new security incident
+      operationId: createIncident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentRequest'
+      responses:
+        '201':
+          description: Incident created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentResponse'
+
+  /incidents/{incidentId}:
+    get:
+      tags: [Incidents]
+      summary: Get incident details
+      description: Get detailed information about specific incident
+      operationId: getIncidentDetails
+      parameters:
+        - name: incidentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Incident details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentResponse'
+
+    put:
+      tags: [Incidents]
+      summary: Update incident
+      description: Update incident status and details
+      operationId: updateIncident
+      parameters:
+        - name: incidentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIncidentRequest'
+      responses:
+        '200':
+          description: Incident updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentResponse'
+
+  # Risk Assessment
+  /risk/score:
+    post:
+      tags: [Risk]
+      summary: Calculate risk score
+      description: Calculate risk score for transaction or entity
+      operationId: calculateRiskScore
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiskScoreRequest'
+      responses:
+        '200':
+          description: Risk score calculated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskScoreResponse'
+
+  /risk/assessment:
+    post:
+      tags: [Risk]
+      summary: Perform risk assessment
+      description: Comprehensive risk assessment of system or transaction
+      operationId: performRiskAssessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiskAssessmentRequest'
+      responses:
+        '200':
+          description: Risk assessment completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskAssessmentResponse'
+
+  /risk/profiles/{entityId}:
+    get:
+      tags: [Risk]
+      summary: Get risk profile
+      description: Get risk profile for specific entity
+      operationId: getRiskProfile
+      parameters:
+        - name: entityId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Risk profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskProfileResponse'
+
+  # Compliance Monitoring
+  /compliance/check:
+    post:
+      tags: [Compliance]
+      summary: Compliance check
+      description: Perform compliance check on transaction or operation
+      operationId: complianceCheck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplianceCheckRequest'
+      responses:
+        '200':
+          description: Compliance check completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceCheckResponse'
+
+  /compliance/violations:
+    get:
+      tags: [Compliance]
+      summary: Get compliance violations
+      description: Retrieve recent compliance violations
+      operationId: getComplianceViolations
+      parameters:
+        - name: regulation
+          in: query
+          schema:
+            type: string
+            enum: [AML, KYC, PCI_DSS, SOX, GDPR, PSD2]
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+      responses:
+        '200':
+          description: Compliance violations retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceViolationsResponse'
+
+  # Threat Intelligence
+  /intelligence/feeds:
+    get:
+      tags: [Intelligence]
+      summary: Get threat intelligence feeds
+      description: Retrieve current threat intelligence feeds
+      operationId: getThreatIntelligenceFeeds
+      responses:
+        '200':
+          description: Threat intelligence feeds retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreatIntelligenceFeedsResponse'
+
+  /intelligence/iocs:
+    get:
+      tags: [Intelligence]
+      summary: Get indicators of compromise
+      description: Retrieve current indicators of compromise (IoCs)
+      operationId: getIndicatorsOfCompromise
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [ip, domain, hash, email, url]
+      responses:
+        '200':
+          description: Indicators of compromise retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IndicatorsOfCompromiseResponse'
+
+components:
+  securitySchemes:
+    sentinelToken:
+      type: apiKey
+      in: header
+      name: X-Sentinel-Token
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Monitoring Schemas
+    MonitoringStatusResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [operational, degraded, critical, maintenance]
+        systems:
+          type: array
+          items:
+            $ref: '#/components/schemas/SystemStatus'
+        last_updated:
+          type: string
+          format: date-time
+
+    SystemStatus:
+      type: object
+      properties:
+        system_name:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, degraded]
+        response_time:
+          type: number
+        uptime_percentage:
+          type: number
+        last_check:
+          type: string
+          format: date-time
+
+    AlertsResponse:
+      type: object
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityAlert'
+        total_count:
+          type: integer
+        active_count:
+          type: integer
+
+    SecurityAlert:
+      type: object
+      properties:
+        alert_id:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        category:
+          type: string
+          enum: [fraud, intrusion, malware, compliance, operational]
+        description:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        source:
+          type: string
+        affected_systems:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [new, acknowledged, investigating, resolved]
+
+    SecurityEventsResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityEvent'
+        total_count:
+          type: integer
+        page:
+          type: integer
+
+    SecurityEvent:
+      type: object
+      properties:
+        event_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        event_type:
+          type: string
+        source_ip:
+          type: string
+        user_id:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+        raw_data:
+          type: object
+
+    SecurityMetricsResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        threats_detected:
+          type: integer
+        incidents_active:
+          type: integer
+        risk_score_average:
+          type: number
+        compliance_score:
+          type: number
+        false_positive_rate:
+          type: number
+        system_uptime:
+          type: number
+
+    # Threat Detection Schemas
+    ThreatScanRequest:
+      type: object
+      required:
+        - target
+        - scan_type
+      properties:
+        target:
+          type: string
+          description: Target to scan (IP, domain, transaction ID, etc.)
+        scan_type:
+          type: string
+          enum: [network, transaction, behavioral, comprehensive]
+        deep_scan:
+          type: boolean
+          default: false
+
+    ThreatScanResponse:
+      type: object
+      properties:
+        scan_id:
+          type: string
+        status:
+          type: string
+          enum: [completed, in_progress, failed]
+        threats_found:
+          type: integer
+        scan_duration:
+          type: number
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreatResult'
+
+    ThreatResult:
+      type: object
+      properties:
+        threat_type:
+          type: string
+        severity:
+          type: string
+        confidence:
+          type: number
+        description:
+          type: string
+        indicators:
+          type: array
+          items:
+            type: string
+
+    ThreatAnalysisRequest:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: object
+          description: Data to analyze for threats
+        analysis_type:
+          type: string
+          enum: [transaction, behavioral, pattern, anomaly]
+        context:
+          type: object
+
+    ThreatAnalysisResponse:
+      type: object
+      properties:
+        analysis_id:
+          type: string
+        risk_score:
+          type: number
+        threat_probability:
+          type: number
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreatFinding'
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    ThreatFinding:
+      type: object
+      properties:
+        finding_type:
+          type: string
+        severity:
+          type: string
+        confidence:
+          type: number
+        description:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: object
+
+    ThreatDetailsResponse:
+      type: object
+      properties:
+        threat_id:
+          type: string
+        threat_type:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+        first_seen:
+          type: string
+          format: date-time
+        last_seen:
+          type: string
+          format: date-time
+        attack_vector:
+          type: string
+        affected_systems:
+          type: array
+          items:
+            type: string
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreatTimelineEntry'
+
+    ThreatTimelineEntry:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        event:
+          type: string
+        details:
+          type: string
+
+    MitigateThreatRequest:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum: [block, quarantine, alert, monitor, investigate]
+        automatic:
+          type: boolean
+          default: false
+        reason:
+          type: string
+
+    MitigationResponse:
+      type: object
+      properties:
+        mitigation_id:
+          type: string
+        action_taken:
+          type: string
+        status:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        effectiveness:
+          type: string
+
+    # Incident Management Schemas
+    IncidentsResponse:
+      type: object
+      properties:
+        incidents:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncidentSummary'
+        total_count:
+          type: integer
+
+    IncidentSummary:
+      type: object
+      properties:
+        incident_id:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        assigned_to:
+          type: string
+
+    CreateIncidentRequest:
+      type: object
+      required:
+        - title
+        - severity
+        - description
+      properties:
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        description:
+          type: string
+        category:
+          type: string
+        assigned_to:
+          type: string
+
+    UpdateIncidentRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        assigned_to:
+          type: string
+        notes:
+          type: string
+        resolution:
+          type: string
+
+    IncidentResponse:
+      type: object
+      properties:
+        incident_id:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        assigned_to:
+          type: string
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncidentNote'
+        resolution:
+          type: string
+
+    IncidentNote:
+      type: object
+      properties:
+        note_id:
+          type: string
+        author:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        content:
+          type: string
+
+    # Risk Assessment Schemas
+    RiskScoreRequest:
+      type: object
+      required:
+        - entity_type
+        - entity_id
+      properties:
+        entity_type:
+          type: string
+          enum: [transaction, user, account, system]
+        entity_id:
+          type: string
+        context:
+          type: object
+
+    RiskScoreResponse:
+      type: object
+      properties:
+        entity_id:
+          type: string
+        risk_score:
+          type: number
+        risk_level:
+          type: string
+          enum: [very_low, low, medium, high, very_high]
+        factors:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFactor'
+        calculated_at:
+          type: string
+          format: date-time
+
+    RiskFactor:
+      type: object
+      properties:
+        factor_name:
+          type: string
+        weight:
+          type: number
+        score:
+          type: number
+        description:
+          type: string
+
+    RiskAssessmentRequest:
+      type: object
+      required:
+        - assessment_type
+      properties:
+        assessment_type:
+          type: string
+          enum: [transaction, system, user, comprehensive]
+        target:
+          type: object
+        scope:
+          type: array
+          items:
+            type: string
+
+    RiskAssessmentResponse:
+      type: object
+      properties:
+        assessment_id:
+          type: string
+        overall_risk:
+          type: string
+        risk_score:
+          type: number
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskCategory'
+        recommendations:
+          type: array
+          items:
+            type: string
+        assessed_at:
+          type: string
+          format: date-time
+
+    RiskCategory:
+      type: object
+      properties:
+        category:
+          type: string
+        risk_level:
+          type: string
+        score:
+          type: number
+        findings:
+          type: array
+          items:
+            type: string
+
+    RiskProfileResponse:
+      type: object
+      properties:
+        entity_id:
+          type: string
+        profile:
+          $ref: '#/components/schemas/RiskProfile'
+
+    RiskProfile:
+      type: object
+      properties:
+        baseline_risk:
+          type: number
+        current_risk:
+          type: number
+        trend:
+          type: string
+          enum: [increasing, stable, decreasing]
+        historical_scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoricalRiskScore'
+        risk_factors:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFactor'
+
+    HistoricalRiskScore:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        score:
+          type: number
+
+    # Compliance Schemas
+    ComplianceCheckRequest:
+      type: object
+      required:
+        - regulation
+        - data
+      properties:
+        regulation:
+          type: string
+          enum: [AML, KYC, PCI_DSS, SOX, GDPR, PSD2]
+        data:
+          type: object
+        check_type:
+          type: string
+          enum: [transaction, customer, system, process]
+
+    ComplianceCheckResponse:
+      type: object
+      properties:
+        check_id:
+          type: string
+        regulation:
+          type: string
+        status:
+          type: string
+          enum: [compliant, non_compliant, warning]
+        score:
+          type: number
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplianceViolation'
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    ComplianceViolation:
+      type: object
+      properties:
+        violation_id:
+          type: string
+        regulation:
+          type: string
+        severity:
+          type: string
+        description:
+          type: string
+        requirement:
+          type: string
+
+    ComplianceViolationsResponse:
+      type: object
+      properties:
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplianceViolationDetails'
+        total_count:
+          type: integer
+
+    ComplianceViolationDetails:
+      type: object
+      properties:
+        violation_id:
+          type: string
+        regulation:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+        detected_at:
+          type: string
+          format: date-time
+        description:
+          type: string
+        affected_entity:
+          type: string
+        remediation_actions:
+          type: array
+          items:
+            type: string
+
+    # Threat Intelligence Schemas
+    ThreatIntelligenceFeedsResponse:
+      type: object
+      properties:
+        feeds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreatIntelligenceFeed'
+        last_updated:
+          type: string
+          format: date-time
+
+    ThreatIntelligenceFeed:
+      type: object
+      properties:
+        feed_id:
+          type: string
+        name:
+          type: string
+        source:
+          type: string
+        type:
+          type: string
+        confidence:
+          type: number
+        last_updated:
+          type: string
+          format: date-time
+        indicators_count:
+          type: integer
+
+    IndicatorsOfCompromiseResponse:
+      type: object
+      properties:
+        indicators:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndicatorOfCompromise'
+        total_count:
+          type: integer
+
+    IndicatorOfCompromise:
+      type: object
+      properties:
+        ioc_id:
+          type: string
+        type:
+          type: string
+          enum: [ip, domain, hash, email, url]
+        value:
+          type: string
+        threat_type:
+          type: string
+        confidence:
+          type: number
+        first_seen:
+          type: string
+          format: date-time
+        last_seen:
+          type: string
+          format: date-time
+        source:
+          type: string

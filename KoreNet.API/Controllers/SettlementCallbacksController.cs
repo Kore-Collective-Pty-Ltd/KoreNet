@@ -32,6 +32,10 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly ITreasuryTransferService _treasuryTransferService;
         private readonly IHubContext<UnifiedChatHub> _hubContext;
+        private readonly IEscrowSettlementService _escrowSettlementService;
+        private readonly global::PaymentFinality.Module.Services.IRtnFinalityProjectionService _rtnProjection;
+        private readonly global::KoreNet.Qgm.Truth.IBankTruthRoot? _bankTruth;
+        private readonly global::Common.Fabric.Messaging.IMessageBus? _messageBus;
 
         public SettlementCallbacksController(
             ILogger<SettlementCallbacksController> logger,
@@ -39,7 +43,11 @@ namespace KoreNet.API.Controllers
             ITreasuryTransferService treasuryTransferService,
             IHubContext<UnifiedChatHub> hubContext,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            IEscrowSettlementService escrowSettlementService,
+            global::PaymentFinality.Module.Services.IRtnFinalityProjectionService rtnProjection,
+            global::KoreNet.Qgm.Truth.IBankTruthRoot? bankTruth = null,
+            global::Common.Fabric.Messaging.IMessageBus? messageBus = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -47,6 +55,10 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _treasuryTransferService = treasuryTransferService;
             _hubContext = hubContext;
+            _escrowSettlementService = escrowSettlementService;
+            _rtnProjection = rtnProjection;
+            _bankTruth = bankTruth;
+            _messageBus = messageBus;
         }
         /// <summary>
         /// Logic Apps Callback.

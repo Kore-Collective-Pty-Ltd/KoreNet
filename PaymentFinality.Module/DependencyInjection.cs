@@ -1,3 +1,4 @@
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,23 +31,11 @@ namespace PaymentFinality.Module
         /// </summary>
         public static IServiceCollection AddPaymentFinalityModule(this IServiceCollection services, IConfiguration configuration)
         {
-            // Configure database context with Azure PostgreSQL (never in-cluster pods)
-            var dbConnectionString = configuration.GetConnectionString("PaymentFinalityDb")
-                ?? configuration["PAYMENT_FINALITY_DB_CONNECTION_STRING"]
-                ?? configuration.GetConnectionString("FabricDb")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: PaymentFinality database connection string must be configured.");
-
-            services.AddDbContext<PaymentFinalityDbContext>(options =>
-            {
-                options.UseNpgsql(dbConnectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                });
-            });
+            // Data access is via the shared Fabric store (SQL Server). The
+            // module's private PaymentFinalityDbContext was folded into
+            // FabricDbContext (finality schema); AddFabricData resolves the
+            // FabricDb connection string and fails closed when it is absent.
+            services.AddFabricData(configuration);
 
             // Configure Azure Cache for Redis (never in-cluster Redis pods)
             var redisConnectionString = configuration.GetConnectionString("Redis")

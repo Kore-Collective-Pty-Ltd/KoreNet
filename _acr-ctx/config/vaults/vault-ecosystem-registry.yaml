@@ -1,0 +1,89 @@
+# Vault Ecosystem Registry - Royal Dragon, Corporate, Crypto + KoreChain bridge
+version: "1.0.0"
+mode: FAIL_CLOSED
+tag: VAULT_ECOSYSTEM_SOVEREIGN_STACK
+updatedAt: 2026-06-15T00:00:00Z
+
+governance:
+  fleetAgents:
+    - eternal-dragon-kingdom
+    - emperor-satoshi
+    - lord-vader
+    - krypto
+    - sentinel
+    - korehq
+  settlementTopics:
+    vault: korenet-vault-errors
+    settlement: korenet-settlement-errors
+    infra: korenet-infrastructure-errors
+
+korechain:
+  chainId: "7777"
+  rpcUrl: https://rpc.korenet.cloud
+  apiEndpoint: https://api.korenet.cloud/api/korechain
+  contracts:
+    escrowVault: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"
+    lockMintBridge: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"
+    kusdContract: "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1"
+    kusdV2Contract: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
+
+families:
+  royal_dragon:
+    configRef: config/vaults/royal-dragon-vault-cluster.yaml
+    fleetAgent: eternal-dragon-kingdom
+    vaultCount: 13
+    mandates: [Liquidity, Settlement, ZNCD, Corporate, Sovereign Banks, Bonds, Bunker BTC, Bunker ETH, Bunker Stable, Escrow, Insurance, Proof, Contingency]
+    cryptoMandates: [ROYAL-DRAGON-VAULT-VII, ROYAL-DRAGON-VAULT-VIII, ROYAL-DRAGON-VAULT-IX]
+
+  corporate:
+    seedIds:
+      - KV-USD-CORPORATE-002
+      - ROYAL-DRAGON-VAULT-IV
+      - CITIBANK-KORE-CORPORATE-VAULT
+      - NEDBANK-CORPORATE-VAULT-10B
+    type: corporate
+    owner: corporate
+
+  crypto:
+    seedPrefix: KV-CRY-
+    reserveId: KV-CRYPTO-90B
+    type: 5
+    owner: crypto
+    currencies: [BTC, ETH, USDT, USDC, BNB, SOL, XRP, ADA, DOT, AVAX, MATIC, LINK]
+
+crossIntegrationTargets:
+  - KoreChain
+  - KoreBridge
+  - KoreOracle
+  - MasterVault
+  - ULL
+  - KoreNetwork
+  - KorePulse
+  - KoreGuard
+  - KoreRouter
+  - KoreSettlement
+  - Omega777
+  - OmegaUltra
+  - Sentinel
+  - KoreMesh
+  - KoreHQ
+  - KESF
+  - ESC
+  - QUEST
+  - InfinitePrime
+
+ecosystemModules:
+  portals: [vaults, banking, cards, superadmin]
+  cryptoChain: [korechain, korebridge, kbtcnode, crypto, cryptohost, smartcontracts, atomicswap]
+  routingBridges: [korebridge, omega777, escrow, atomic-settlement]
+  telemetry: [korepulse, koreoracle, sentinel]
+
+healthProbes:
+  - id: vaults
+    url: https://vaults.korenet.cloud/health
+  - id: korechain-api
+    url: https://korechain-api.korenet.cloud/health
+  - id: api-vault-ecosystem
+    path: /api/v1/vault-ecosystem/health
+  - id: sovereign-stack
+    path: /api/v1/sovereign/stack/health
