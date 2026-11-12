@@ -140,6 +140,7 @@
     <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <ProjectReference Include="../KoreOrchestrator.Module/KoreOrchestrator.Module.csproj" />
     <ProjectReference Include="../PaymentFinality.Module/PaymentFinality.Module.csproj" />
+    <ProjectReference Include="../src/KoreNet.Qgm/KoreNet.Qgm.csproj" />
     <ProjectReference Include="../Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj" />
     <ProjectReference Include="../OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj" />
     <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />

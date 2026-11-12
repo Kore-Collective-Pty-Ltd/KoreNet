@@ -68,7 +68,8 @@ namespace KoreNet.API.Controllers
         public EntitiesController(ILogger<EntitiesController> logger, IConfiguration configuration)
         {
             _logger = logger;
-            _connectionString = configuration.GetConnectionString("FabricDb")
+            _connectionString = configuration.GetConnectionString("FabricSqlDb")
+                ?? configuration.GetConnectionString("FabricDb")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")

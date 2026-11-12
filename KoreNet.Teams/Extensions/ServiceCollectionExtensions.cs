@@ -1,3 +1,4 @@
+using Fabric.Data.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using KoreNet.Config.Options;
@@ -69,7 +70,7 @@ public static class ServiceCollectionExtensions
 
     private static void AddApprovalPersistence(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<TeamsApprovalDbContext>(options => ConfigureApprovalDatabase(options, configuration));
+        services.AddDbContext<FabricDbContext>(options => ConfigureApprovalDatabase(options, configuration));
         AddApprovalNotifications(services, ApprovalPersistenceIsConfigured(configuration));
     }
 
@@ -85,13 +86,14 @@ public static class ServiceCollectionExtensions
     }
 
     private static string? ApprovalConnectionString(IConfiguration configuration)
-        => configuration.GetConnectionString("FabricDb")
+        => configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration.GetConnectionString("FabricDb")
             ?? configuration["FABRIC_DB_CONNECTION_STRING"]
-            ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"];
 
     private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured)
     {
-        services.AddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
+        services.AddSingleton<ITeamsCardNonceStore, SqlCardNonceStore>();
         services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
@@ -107,10 +109,7 @@ public static class ServiceCollectionExtensions
         if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
             throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb connection");
         TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
-        if (TeamsApprovalDatabaseTarget.IsSqlServerFormat(connection))
-            options.UseSqlServer(connection);
-        else
-            options.UseNpgsql(connection);
+        options.UseSqlServer(connection);
     }
 
     /// <summary>
@@ -126,7 +125,7 @@ public static class ServiceCollectionExtensions
         // Register configuration options
         services.Configure(configureOptions);
         services.Configure<TeamsRbacOptions>(_ => { });
-        services.AddDbContext<TeamsApprovalDbContext>((provider, options) =>
+        services.AddDbContext<FabricDbContext>((provider, options) =>
             ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
         // This overload carries no configuration to inspect, so keep the stricter gate.
         AddApprovalNotifications(services, persistenceConfigured: true);

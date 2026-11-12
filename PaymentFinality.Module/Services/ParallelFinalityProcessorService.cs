@@ -6,7 +6,8 @@ using System.Threading.Channels;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -42,7 +43,7 @@ namespace PaymentFinality.Module.Services
 
     public class ParallelFinalityProcessorService : IParallelFinalityProcessorService
     {
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ISettlementSentinelService _settlementSentinel;
         private readonly IPostingSentinelService _postingSentinel;
         private readonly IReconciliationEngineService _reconciliationEngine;
@@ -55,7 +56,7 @@ namespace PaymentFinality.Module.Services
         private const int MaxParallelism = 30;
 
         public ParallelFinalityProcessorService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             ISettlementSentinelService settlementSentinel,
             IPostingSentinelService postingSentinel,
             IReconciliationEngineService reconciliationEngine,
@@ -298,7 +299,7 @@ namespace PaymentFinality.Module.Services
                 async (koreId, ct) =>
                 {
                     var result = await _reconciliationEngine.PerformFullChainReconciliationAsync(koreId, ct);
-                    var isReconciled = result.Status == Entities.ReconciliationStatus.MATCHED && !result.HasMismatch;
+                    var isReconciled = result.Status == ReconciliationStatus.MATCHED && !result.HasMismatch;
                     return new PaymentFinalityResult
                     {
                         Success = isReconciled,

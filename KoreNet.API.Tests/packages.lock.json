@@ -754,8 +754,8 @@
       },
       "Microsoft.Azure.Cosmos": {
         "type": "Transitive",
-        "resolved": "3.46.1",
-        "contentHash": "fVM/FwOlMKMSzs9TaPpB8IHA59lpiwOnhnTq2zPAZeHAn+Mg69u7Sv0S2eC7AxRrIXtJmFdLDAoIXFzL21kCpw==",
+        "resolved": "3.47.2",
+        "contentHash": "lRHh/lifbcJnHsUjCYJEzD8DuVrl9/bZSvvOJD0minP16Waj20DImVrillZGvXuY8opDgFvFtQMc7W7Pln1oGA==",
         "dependencies": {
           "Azure.Core": "1.44.1",
           "Microsoft.Bcl.AsyncInterfaces": "6.0.0",
@@ -2592,6 +2592,7 @@
           "KoreNet.PreGenesisReadiness.Core": "[7.7.7, )",
           "KoreNet.PreGenesisReadiness.Host": "[7.7.7, )",
           "KoreNet.PreGenesisReadiness.Infrastructure": "[7.7.7, )",
+          "KoreNet.Qgm": "[7.7.7, )",
           "KoreNet.Sentinel": "[7.7.7, )",
           "KoreNet.Shared": "[7.7.7, )",
           "KoreNet.Teams": "[8.8.8, )",
@@ -2816,6 +2817,18 @@
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
+      "korenet.ksscp": {
+        "type": "Project",
+        "dependencies": {
+          "Azure.Messaging.ServiceBus": "[7.20.1, )",
+          "KoreNet.Common": "[7.7.7, )",
+          "Microsoft.Azure.Cosmos": "[3.47.2, )",
+          "Microsoft.Extensions.DependencyInjection": "[10.0.3, )",
+          "Microsoft.Extensions.Logging": "[10.0.3, )",
+          "Newtonsoft.Json": "[13.0.3, )",
+          "SSH.NET": "[2026.0.0, )"
+        }
+      },
       "korenet.ledger.core": {
         "type": "Project",
         "dependencies": {
@@ -2987,6 +3000,15 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
+      "korenet.qgm": {
+        "type": "Project",
+        "dependencies": {
+          "Fabric.Data": "[1.0.0, )",
+          "KoreNet.Ksscp": "[7.7.7, )",
+          "Microsoft.Extensions.DependencyInjection": "[10.0.3, )",
+          "Microsoft.Extensions.Logging": "[10.0.3, )"
+        }
+      },
       "korenet.sentinel": {
         "type": "Project",
         "dependencies": {
@@ -3047,8 +3069,7 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.3, )",
-          "Microsoft.Graph": "[5.56.0, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.Graph": "[5.56.0, )"
         }
       },
       "korenet.topology": {
@@ -3429,6 +3450,7 @@
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Common.Fabric": "[1.0.0, )",
+          "Fabric.Data": "[1.0.0, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Mvc.Core": "[2.2.5, )",
@@ -3437,7 +3459,6 @@
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
           "StackExchange.Redis": "[2.8.16, )"
         }
       },

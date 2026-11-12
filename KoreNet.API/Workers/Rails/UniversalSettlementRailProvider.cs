@@ -2,7 +2,6 @@ using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Messaging;
 using Microsoft.EntityFrameworkCore;
-using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services;
 using Microsoft.Extensions.Logging;

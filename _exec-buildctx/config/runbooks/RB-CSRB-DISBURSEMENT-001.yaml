@@ -1,0 +1,64 @@
+runbookId: RB-CSRB-DISBURSEMENT-001
+title: CSRB Allocation Register Disbursement
+version: "1.0.0"
+status: IMPLEMENTED
+risk: CRITICAL
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: true
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: >-
+    Disburses vault credits per the sealed csrb-allocation-register v1.0.
+    Requires sealed Block 07 anchor + signed approval envelope + per-entry
+    receiving vault IDs. Fail-closed on register hash mismatch.
+implementation:
+  script: Scripts/rb_csrb_disbursement_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - config/blockchain/csrb-allocation-register.v1.json sealed and hash-verified
+    - GENESIS_ANCHOR bound to sealed Block 07 evidence
+    - PAYROLL_ROSTER_EXTRACT for ALLOC-108 computed amount
+    - KORENET_EVIDENCE_DIR on the mounted evidence volume
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: true
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    execute:
+      type: boolean
+      default: false
+    genesisAnchor:
+      type: string
+      description: sha256 of the sealed Block 07 evidence pack - binds disbursement to genesis
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, movesMoney]
+      properties:
+        runbookId:
+          const: RB-CSRB-DISBURSEMENT-001
+        requestedAction:
+          const: EXECUTE_CSRB_ALLOCATION_REGISTER
+        movesMoney:
+          const: true
+notes: >-
+  Executes the sealed CSRB allocation register (162 allocations, sha256-pinned).
+  Emits vault-credit instructions + paired-wallet funding records per entry.
+  Skips unresolved entries (MERGED/COMPUTED/BENJII-DETERMINED/%-based) with
+  explicit reasons - never guesses amounts. Payroll is URGENT priority and
+  first in queue. Post-ceremony only.
