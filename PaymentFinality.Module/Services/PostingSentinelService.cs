@@ -2,7 +2,8 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
@@ -36,7 +37,7 @@ namespace PaymentFinality.Module.Services
     /// </summary>
     public class PostingSentinelService : IPostingSentinelService
     {
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly IServiceProvider _serviceProvider;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<PostingSentinelService> _logger;
@@ -45,7 +46,7 @@ namespace PaymentFinality.Module.Services
         private readonly ICustomerPortalService _customerPortalService;
 
         public PostingSentinelService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             IServiceProvider serviceProvider,
             IServiceScopeFactory scopeFactory,
             ILogger<PostingSentinelService> logger,
@@ -245,7 +246,7 @@ namespace PaymentFinality.Module.Services
             };
         }
 
-        public async Task<SentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default)
+        public async Task<FinalitySentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default)
         {
             var payment = await _dbContext.PaymentFinalities
                 .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken)
@@ -265,7 +266,7 @@ namespace PaymentFinality.Module.Services
                 : 0;
 
             var escalationLevel = DetermineEscalationLevel(slaBreachMinutes);
-            var escalationTarget = EscalationTargets.GetTargetForLevel(escalationLevel);
+            var escalationTarget = FinalityEscalationTargets.GetTargetForLevel(escalationLevel);
 
             var alertType = breachType switch
             {
@@ -281,7 +282,7 @@ namespace PaymentFinality.Module.Services
                 _ => PaymentFinalityStates.GL_POSTED
             };
 
-            var alert = new SentinelAlertEntity
+            var alert = new FinalitySentinelAlertEntity
             {
                 Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
@@ -289,7 +290,7 @@ namespace PaymentFinality.Module.Services
                 CorrelationId = payment.CorrelationId,
                 SentinelType = SentinelTypes.POSTING,
                 AlertType = alertType,
-                Severity = escalationLevel >= 3 ? Entities.AlertSeverity.CRITICAL : Entities.AlertSeverity.HIGH,
+                Severity = escalationLevel >= 3 ? FinalityAlertSeverity.CRITICAL : FinalityAlertSeverity.HIGH,
                 Title = $"Posting SLA Breach ({breachType}): {koreId}",
                 Description = $"{breachType} not confirmed within SLA. Payment has been waiting for {slaBreachMinutes} minutes past deadline.",
                 ExpectedState = expectedState,
@@ -317,7 +318,7 @@ namespace PaymentFinality.Module.Services
                 CreatedBy = "POSTING_SENTINEL"
             };
 
-            _dbContext.SentinelAlerts.Add(alert);
+            _dbContext.FinalitySentinelAlerts.Add(alert);
 
             // Update payment with SLA breach info
             payment.SlaBreached = true;

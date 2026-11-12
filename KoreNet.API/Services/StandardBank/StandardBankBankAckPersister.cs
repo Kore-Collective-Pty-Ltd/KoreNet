@@ -60,6 +60,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
         _logger = logger;
 
         var cs = configuration.GetConnectionString("DefaultConnection")
+            ?? configuration.GetConnectionString("FabricSqlDb")
             ?? configuration.GetConnectionString("FabricDb");
         if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
         {

@@ -356,6 +356,79 @@ namespace KoreNet.API.Services
 
             return transfer;
         }
+
+        public async Task RecordPostingAcceptanceAsync(
+            string transferId, string? koreId, string? uetr, string? nodeId,
+            string? acceptanceReference, string? upstreamDigest,
+            string? bankId = null, CancellationToken ct = default)
+        {
+            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
+                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
+
+            MergeEvidence(transfer, "postingAcceptance", new
+            {
+                koreId,
+                uetr,
+                nodeId,
+                acceptanceReference,
+                upstreamDigest,
+                bankId,
+                observedAt = DateTime.UtcNow
+            });
+            if (!string.IsNullOrWhiteSpace(uetr) && string.IsNullOrWhiteSpace(transfer.Uetr))
+                transfer.Uetr = uetr;
+            if (!string.IsNullOrWhiteSpace(acceptanceReference) && string.IsNullOrWhiteSpace(transfer.ProviderReference))
+                transfer.ProviderReference = acceptanceReference;
+
+            await _context.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("TransferPostingAcceptance", new
+            {
+                transferId,
+                koreId,
+                nodeId,
+                bankId,
+                acceptanceReference = LogSanitizer.SanitizeForLog(acceptanceReference ?? "")
+            });
+        }
+
+        public async Task RecordBeneficiaryCreditAsync(
+            string transferId, string? koreId, string? uetr,
+            string? bankReference, string? upstreamDigest, CancellationToken ct = default)
+        {
+            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
+                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
+
+            MergeEvidence(transfer, "beneficiaryCredit", new
+            {
+                koreId,
+                uetr,
+                bankReference,
+                upstreamDigest,
+                observedAt = DateTime.UtcNow
+            });
+            if (!string.IsNullOrWhiteSpace(bankReference))
+                transfer.ProviderReference = bankReference;
+
+            await _context.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("TransferBeneficiaryCredit", new
+            {
+                transferId,
+                koreId,
+                bankReference = LogSanitizer.SanitizeForLog(bankReference ?? "")
+            });
+        }
+
+        private static void MergeEvidence(TreasuryTransfer transfer, string key, object evidence)
+        {
+            var doc = string.IsNullOrWhiteSpace(transfer.Metadata)
+                ? new Dictionary<string, object?>()
+                : (JsonSerializer.Deserialize<Dictionary<string, object?>>(transfer.Metadata)
+                   ?? new Dictionary<string, object?>());
+            doc[key] = evidence;
+            transfer.Metadata = JsonSerializer.Serialize(doc);
+        }
     }
 }
 

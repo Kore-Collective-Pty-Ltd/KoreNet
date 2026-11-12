@@ -27,11 +27,9 @@ namespace KoreNet.API.Controllers
 
         private SqlConnection OpenFabricConnection()
         {
-            var cs = _configuration.GetConnectionString("FabricDb")
-                     ?? _configuration["ConnectionStrings:FabricDb"]
-                     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+            // FabricDb is contractually PostgreSQL in this deployment; SQL Server
+            // consumers must resolve via the shared helper which prefers FabricSqlDb.
+            var cs = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(_configuration)
                      ?? _configuration.GetConnectionString("Default")
                      ?? _configuration["ConnectionStrings:Default"]
                      ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
