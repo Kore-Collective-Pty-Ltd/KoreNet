@@ -24,6 +24,7 @@
     <Compile Include="..\KoreNet.API.HealthProbe\Program.cs" Link="HealthProbe\Program.cs" />
     <Compile Include="..\umbrella-services\api\ReadBackend.cs" Link="Umbrella\ReadBackend.cs" />
     <Compile Include="..\umbrella-services\api\FailureAudit.cs" Link="Umbrella\FailureAudit.cs" />
+    <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\BitcoinOnchainRailProviderTests.cs" Link="Tests\BitcoinOnchainRailProviderTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\CapitecApiCredentialResolverTests.cs" Link="Tests\CapitecApiCredentialResolverTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\LazyUniversalVisibilityServiceTests.cs" Link="Tests\LazyUniversalVisibilityServiceTests.cs" />

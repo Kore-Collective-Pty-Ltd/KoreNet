@@ -1,0 +1,682 @@
+"""KoreNet bank-agent-node — generic per-bank observation node.
+
+One image, deployed once per bank (env selects the bank). Two input paths:
+
+1. Push: POST /api/v1/bank/event — universal-settlement (or the corridor
+   upstream) pushes an instruction/status event for this bank's node.
+2. Pull: if EDGE_INSTRUCTION_BUS_URL holds a Service Bus connection string,
+   a background loop consumes the bank's subscription on the rail-events topic.
+
+Either way, the accepted observation is canonicalised and forwarded to the
+inward-confirmation-ingestor as a BANK_API statement (HMAC-signed), so the
+confirmation layer sees the same observation the bank reported.
+
+Doctrine: a conduit, never a simulator. No bank response is ever fabricated;
+an ingestor rejection is surfaced, not swallowed.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import sys
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, Optional
+
+import uvicorn
+from fastapi import FastAPI, Header, Request
+from fastapi.responses import JSONResponse
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bank_agent import __version__  # noqa: E402
+from bank_agent.config import NodeConfig, load_config  # noqa: E402
+from bank_agent.forward import post_statement  # noqa: E402
+from bank_agent.pairing import PairingGuard  # noqa: E402
+from bank_agent import rtn  # noqa: E402
+from bank_agent import e2e  # noqa: E402
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("bank-agent")
+
+SERVICE = "bank-agent-node"
+_config: Optional[NodeConfig] = None
+_pairing_guard: Optional[PairingGuard] = None
+
+
+def _cfg() -> NodeConfig:
+    global _config
+    if _config is None:
+        _config = load_config()
+    return _config
+
+
+def _guard() -> PairingGuard:
+    global _pairing_guard
+    if _pairing_guard is None:
+        _pairing_guard = PairingGuard.from_environment()
+        if _pairing_guard.state == "invalid":
+            logger.error(
+                "pairing manifest invalid: %s", _pairing_guard.describe()
+            )
+    return _pairing_guard
+
+
+class _State:
+    def __init__(self) -> None:
+        self.started_at = datetime.now(timezone.utc).isoformat()
+        self.events_received = 0
+        self.events_forwarded = 0
+        self.events_rejected = 0
+        self.last_event_at: Optional[str] = None
+        self.last_error: Optional[str] = None
+        self.sb_connected = False
+        # RTN (rail-termination-node) surface — classification + callback truth.
+        self.rtn_by_class: Dict[str, int] = {}
+        self.rtn_callbacks_ok = 0
+        self.rtn_callbacks_failed = 0
+        self.rtn_last_callback_at: Optional[str] = None
+        self.rtn_last_callback_error: Optional[str] = None
+        # early-ACK surface — acceptance-for-settlement envelopes emitted to the
+        # same callback surface for the escrow-release path
+        self.rtn_early_acks_emitted = 0
+        self.rtn_early_acks_failed = 0
+        # instructionId/endToEndId -> latest observed RTN class
+        self.instructions: Dict[str, Dict[str, str]] = {}
+
+
+_state = _State()
+app = FastAPI(title="KoreNet Bank Agent Node", version=__version__)
+
+
+def _emit_rtn_evidence(
+    cfg: NodeConfig, event: Dict[str, Any], cid: str
+) -> Optional[Dict[str, Any]]:
+    """Classify the observation and, when it is evidence, emit the typed RTN
+    envelope to universal-settlement. Returns the classification plus the
+    callback result (or failure) — never raises, never fabricates."""
+    rtn_class, basis = rtn.classify_event(event)
+    _state.rtn_by_class[rtn_class] = _state.rtn_by_class.get(rtn_class, 0) + 1
+    provenance = _guard().provenance()
+    envelope = rtn.build_evidence_envelope(
+        event, rtn_class, basis,
+        cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
+        provenance=provenance,
+    )
+    instruction_key = (
+        envelope["instructionId"] or envelope["endToEndId"]
+        or envelope["uetr"] or ""
+    )
+    if instruction_key:
+        _state.instructions[instruction_key] = {
+            "class": rtn_class,
+            "observedAt": envelope["observedAt"],
+            "correlationId": cid,
+        }
+    outcome: Dict[str, Any] = {
+        "rtnClass": rtn_class,
+        "classificationBasis": basis,
+        "instructionId": instruction_key or None,
+        "callback": "SKIPPED_NOT_EVIDENCE",
+    }
+    if rtn_class not in rtn.EVIDENCE_CLASSES:
+        return outcome
+    if not cfg.rtn_callback_enabled or not cfg.universal_settlement_url:
+        outcome["callback"] = "DISABLED"
+        return outcome
+    try:
+        result = rtn.post_rtn_evidence(
+            cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope
+        )
+    except Exception as exc:
+        _state.rtn_callbacks_failed += 1
+        _state.rtn_last_callback_error = f"{type(exc).__name__}: {exc}"
+        logger.error("rtn callback failed cid=%s err=%s", cid, exc)
+        outcome["callback"] = "FAILED"
+        outcome["callbackError"] = str(exc)
+        return outcome
+    _state.rtn_last_callback_at = datetime.now(timezone.utc).isoformat()
+    if result["httpStatus"] in (200, 201, 202):
+        _state.rtn_callbacks_ok += 1
+        outcome["callback"] = "DELIVERED"
+    else:
+        _state.rtn_callbacks_failed += 1
+        _state.rtn_last_callback_error = (
+            f"universal-settlement {result['httpStatus']}: "
+            f"{result['callbackResponse'][:120]}"
+        )
+        outcome["callback"] = "REJECTED"
+        outcome["callbackHttpStatus"] = result["httpStatus"]
+
+    # Early ACK — a second, distinctly-typed envelope when the observation is
+    # beneficiary-side acceptance-for-settlement. Drives escrow release ahead
+    # of posting; CREDIT_EVIDENCE remains the finality trigger. An untrusted
+    # observation must never reach the release path: acceptance that no bank
+    # authenticated is suppressed, not merely marked.
+    acked, ack_basis = rtn.detect_early_ack(event)
+    if acked:
+        if not provenance.get("trusted"):
+            outcome["earlyAck"] = "SUPPRESSED_UNTRUSTED"
+        else:
+            outcome["earlyAck"] = (
+                "DISABLED" if not cfg.rtn_early_ack_enabled else "PENDING"
+            )
+        if cfg.rtn_early_ack_enabled and provenance.get("trusted"):
+            ack_env = rtn.build_early_ack_envelope(
+                event, ack_basis,
+                cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
+                provenance=provenance,
+            )
+            try:
+                result = rtn.post_rtn_evidence(
+                    cfg.universal_settlement_url, cfg.rtn_evidence_path, ack_env
+                )
+            except Exception as exc:
+                _state.rtn_early_acks_failed += 1
+                _state.rtn_last_callback_error = (
+                    f"early-ack {type(exc).__name__}: {exc}"
+                )
+                logger.error("rtn early-ack callback failed cid=%s err=%s", cid, exc)
+                outcome["earlyAck"] = "FAILED"
+                outcome["earlyAckError"] = str(exc)
+                return outcome
+            _state.rtn_last_callback_at = (
+                datetime.now(timezone.utc).isoformat()
+            )
+            if result["httpStatus"] in (200, 201, 202):
+                _state.rtn_early_acks_emitted += 1
+                outcome["earlyAck"] = "DELIVERED"
+            else:
+                _state.rtn_early_acks_failed += 1
+                _state.rtn_last_callback_error = (
+                    f"early-ack universal-settlement {result['httpStatus']}: "
+                    f"{result['callbackResponse'][:120]}"
+                )
+                outcome["earlyAck"] = "REJECTED"
+                outcome["earlyAckHttpStatus"] = result["httpStatus"]
+    return outcome
+
+
+@app.get("/health")
+@app.get("/health/live")
+def health() -> Dict[str, Any]:
+    cfg = _cfg()
+    return {
+        "status": "ok",
+        "service": SERVICE,
+        "version": __version__,
+        "bank": cfg.bank_key,
+        "bankSlug": cfg.bank_slug,
+        "bic": cfg.bank_bic,
+        "nodeId": cfg.node_id,
+        "startedAt": _state.started_at,
+    }
+
+
+@app.get("/readyz")
+@app.get("/health/ready")
+def readyz() -> JSONResponse:
+    """Local wiring only — never does outbound I/O on a probe path."""
+    cfg = _cfg()
+    gaps = cfg.unmet_requirements()
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "ready" if not gaps else "degraded",
+            "degraded": bool(gaps),
+            "unmetRequirements": gaps,
+            "serviceBusConnected": _state.sb_connected,
+            # Audit health dimensions — this node type is an internal conduit
+            # (no bank credentials by design), so counterpartAuth is explicitly
+            # not-applicable rather than implied.
+            "healthDimensions": {
+                "process": "up",
+                "internalRegistration": "not-applicable (no registry write)",
+                "counterpartAuthConfigured": "not-applicable (conduit, no bank credentials)",
+                "sessionReadiness": "not-applicable",
+                "inboundChannel": "connected" if _state.sb_connected else "not-connected",
+                "syncFreshness": "not-applicable",
+                "externalConnectivity": "not-applicable",
+            },
+        },
+    )
+
+
+@app.get("/api/v1/bank/status")
+def status() -> Dict[str, Any]:
+    cfg = _cfg()
+    return {
+        "service": SERVICE,
+        "version": __version__,
+        "bank": {
+            "key": cfg.bank_key,
+            "slug": cfg.bank_slug,
+            "bic": cfg.bank_bic,
+            "name": cfg.bank_name,
+        },
+        "forwarding": {
+            "ingestorUrl": cfg.ingestor_url,
+            "webhookSecretConfigured": cfg.webhook_secret_present,
+        },
+        "pairing": _guard().describe(),
+        "instructions": {
+            "serviceBusConfigured": cfg.sb_connection_present,
+            "topic": cfg.sb_topic,
+            "subscription": cfg.sb_subscription,
+            "universalSettlementUrl": cfg.universal_settlement_url,
+        },
+        "rtn": {
+            "callbackEnabled": cfg.rtn_callback_enabled,
+            "evidencePath": cfg.rtn_evidence_path,
+            "byClass": dict(_state.rtn_by_class),
+            "callbacksOk": _state.rtn_callbacks_ok,
+            "callbacksFailed": _state.rtn_callbacks_failed,
+            "lastCallbackAt": _state.rtn_last_callback_at,
+            "lastCallbackError": _state.rtn_last_callback_error,
+            "earlyAckEnabled": cfg.rtn_early_ack_enabled,
+            "earlyAcksEmitted": _state.rtn_early_acks_emitted,
+            "earlyAcksFailed": _state.rtn_early_acks_failed,
+            "trackedInstructions": len(_state.instructions),
+        },
+        "counters": {
+            "eventsReceived": _state.events_received,
+            "eventsForwarded": _state.events_forwarded,
+            "eventsRejected": _state.events_rejected,
+            "lastEventAt": _state.last_event_at,
+            "lastError": _state.last_error,
+        },
+    }
+
+
+@app.post("/api/v1/bank/event")
+async def receive_event(
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    """Receive a pushed bank instruction/observation; forward to the ingestor."""
+    cfg = _cfg()
+    cid = x_correlation_id or str(uuid.uuid4())
+    guard = _guard()
+    decision = guard.check(
+        cfg.node_id,
+        claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
+        operation="payment_receive",
+        message_class=request.headers.get("X-KoreNet-Message-Class"),
+    )
+    if not decision.allowed:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=403,
+            content={"error": "PAIRING_DENIED", "reason": decision.reason,
+                     "correlationId": cid},
+        )
+    raw = await request.body()
+    try:
+        event = json.loads(raw)
+    except json.JSONDecodeError:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "body must be JSON", "correlationId": cid},
+        )
+    if isinstance(event, dict):
+        event["pairing"] = guard.provenance()
+    _state.events_received += 1
+    _state.last_event_at = datetime.now(timezone.utc).isoformat()
+    try:
+        result = await asyncio.to_thread(
+            post_statement,
+            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
+        )
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        logger.error("forward failed cid=%s err=%s", cid, exc)
+        return JSONResponse(
+            status_code=502,
+            content={
+                "error": "INGESTOR_FORWARD_FAILED",
+                "message": str(exc),
+                "correlationId": cid,
+            },
+        )
+    ok = result["httpStatus"] in (200, 201)
+    if ok:
+        _state.events_forwarded += 1
+    else:
+        _state.events_rejected += 1
+        _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
+    rtn_outcome = (
+        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        if ok else None
+    )
+    return JSONResponse(
+        status_code=200 if ok else 502,
+        content={"correlationId": cid, "forwarded": ok, "rtn": rtn_outcome,
+                 **result},
+    )
+
+
+@app.post("/api/v1/{bank_slug}/agent/ledger-event")
+@app.post("/api/v1/bank/ledger-event")
+async def ingest_ledger_event(
+    request: Request,
+    bank_slug: str = "",
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    """Ingest a bank-observed ledger entry forwarded by bank-ledger-ingestion.
+
+    Observation intake only: the entry is forwarded to the ingestor as a
+    BANK_API statement under this node's bank identity. No funds move, no
+    ledger is written, and a slug that is not this bank's is refused.
+    """
+    cfg = _cfg()
+    cid = x_correlation_id or str(uuid.uuid4())
+    decision = _guard().check(
+        cfg.node_id,
+        claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
+        operation="ledger_observation",
+        message_class=request.headers.get("X-KoreNet-Message-Class"),
+    )
+    if not decision.allowed:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=403,
+            content={"accepted": False, "correlationId": cid,
+                     "reason": decision.reason},
+        )
+    if bank_slug and bank_slug != cfg.bank_slug:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=409,
+            content={
+                "accepted": False,
+                "correlationId": cid,
+                "reason": f"slug '{bank_slug}' does not match this node ({cfg.bank_slug})",
+            },
+        )
+    raw = await request.body()
+    try:
+        entry = json.loads(raw)
+    except json.JSONDecodeError:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=422,
+            content={"accepted": False, "correlationId": cid, "reason": "body must be JSON"},
+        )
+    _state.events_received += 1
+    _state.last_event_at = datetime.now(timezone.utc).isoformat()
+    event = {
+        "messageType": "LEDGER_ENTRY_OBSERVED",
+        "bank": cfg.bank_key,
+        "bankBic": cfg.bank_bic,
+        "nodeId": cfg.node_id,
+        "correlationId": cid,
+        "entry": entry,
+        "observedAt": _state.last_event_at,
+        "pairing": _guard().provenance(),
+    }
+    try:
+        result = await asyncio.to_thread(
+            post_statement, cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
+        )
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        return JSONResponse(
+            status_code=502,
+            content={"accepted": False, "correlationId": cid, "reason": str(exc)},
+        )
+    ok = result["httpStatus"] in (200, 201)
+    if ok:
+        _state.events_forwarded += 1
+    else:
+        _state.events_rejected += 1
+        _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
+    rtn_outcome = (
+        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        if ok else None
+    )
+    return JSONResponse(
+        status_code=200 if ok else 502,
+        content={"accepted": ok, "correlationId": cid, "rtn": rtn_outcome,
+                 **result},
+    )
+
+
+@app.post("/api/v1/e2e/envelope")
+async def receive_e2e(
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+    x_korenet_e2e_signature: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    """Edge-to-edge ingress: a peer bank node (or the QSM relay) delivers an
+    instruction/evidence envelope. The HMAC signature over the raw body is
+    verified first — an unsigned or mis-signed envelope is refused outright,
+    never processed."""
+    cfg = _cfg()
+    cid = x_correlation_id or str(uuid.uuid4())
+    raw = await request.body()
+    if not e2e.verify_body(raw, x_korenet_e2e_signature or ""):
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=401,
+            content={"error": "E2E_SIGNATURE_INVALID", "correlationId": cid},
+        )
+    try:
+        doc = json.loads(raw)
+    except json.JSONDecodeError:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "body must be JSON", "correlationId": cid},
+        )
+    if doc.get("schema") != "korenet.edge-to-edge.v1" or not isinstance(
+            doc.get("envelope"), dict):
+        return JSONResponse(
+            status_code=422,
+            content={"error": "not an edge-to-edge envelope",
+                     "correlationId": cid},
+        )
+    # An envelope addressed to another bank must never be processed here.
+    target = str(doc.get("targetBic") or "").strip().upper()
+    if target and cfg.bank_bic and target != cfg.bank_bic.upper():
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=409,
+            content={"error": "E2E_TARGET_MISMATCH",
+                     "reason": f"envelope targets {target}, this node is "
+                               f"{cfg.bank_bic}",
+                     "correlationId": cid},
+        )
+    event = dict(doc["envelope"])
+    event["e2e"] = {
+        "transport": "edge-to-edge",
+        "sourceNode": doc.get("sourceNode"),
+        "sourceBic": doc.get("sourceBic"),
+        "sentAt": doc.get("sentAt"),
+        "signatureVerified": True,
+    }
+    _state.events_received += 1
+    _state.last_event_at = datetime.now(timezone.utc).isoformat()
+    try:
+        result = await asyncio.to_thread(
+            post_statement,
+            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
+        )
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        logger.error("e2e forward failed cid=%s err=%s", cid, exc)
+        return JSONResponse(
+            status_code=502,
+            content={"error": "INGESTOR_FORWARD_FAILED", "message": str(exc),
+                     "correlationId": cid},
+        )
+    ok = result["httpStatus"] in (200, 201)
+    if ok:
+        _state.events_forwarded += 1
+    else:
+        _state.events_rejected += 1
+        _state.last_error = (
+            f"ingestor {result['httpStatus']}: "
+            f"{result['ingestorResponse'][:120]}")
+    rtn_outcome = (
+        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        if ok else None
+    )
+    return JSONResponse(
+        status_code=200 if ok else 502,
+        content={"correlationId": cid, "forwarded": ok, "rtn": rtn_outcome,
+                 "e2eSource": doc.get("sourceNode"), **result},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Service Bus consumer — instructions arrive on the bank's subscription.
+# ---------------------------------------------------------------------------
+
+_SB_BACKOFF_MIN_S = 2
+_SB_BACKOFF_MAX_S = 300
+# Matches the subscription maxDeliveryCount convention used by the ledger
+# sync worker: after this many deliveries the message is dead-lettered rather
+# than abandoned into an infinite redelivery loop.
+_SB_MAX_DELIVERY_ATTEMPTS = 5
+
+
+async def _sb_loop(cfg: NodeConfig) -> None:
+    try:
+        from azure.servicebus.aio import ServiceBusClient  # type: ignore
+    except ImportError:
+        logger.warning("azure-servicebus not installed; SB pull disabled")
+        return
+    conn = os.environ.get("EDGE_INSTRUCTION_BUS_URL", "")
+    if not conn:
+        return
+    backoff = _SB_BACKOFF_MIN_S
+    while True:
+        try:
+            client = ServiceBusClient.from_connection_string(conn)
+            async with client:
+                receiver = client.get_subscription_receiver(
+                    cfg.sb_topic, cfg.sb_subscription
+                )
+                async with receiver:
+                    _state.sb_connected = True
+                    backoff = _SB_BACKOFF_MIN_S
+                    async for msg in receiver:
+                        try:
+                            event = json.loads(
+                                bytes(b"".join(msg.body)).decode()
+                            )
+                            # bankId scope guard: subscriptions are unfiltered
+                            # broadcasts, so every bank's agent sees every
+                            # event. An event claiming another bank must never
+                            # be forwarded as this bank's observation — and an
+                            # event with no bankId cannot be attributed at all.
+                            # Both complete here; nothing is misfiled.
+                            claimed = str(
+                                event.get("bankId") or ""
+                            ).strip().upper()
+                            if claimed and claimed != cfg.bank_key.upper():
+                                _state.events_received += 1
+                                await receiver.complete_message(msg)
+                                continue
+                            if not claimed:
+                                _state.events_received += 1
+                                _state.last_error = (
+                                    "event missing bankId; completed without "
+                                    "forwarding (unattributable)"
+                                )
+                                await receiver.complete_message(msg)
+                                continue
+                            event["pairing"] = _guard().provenance()
+                            result = await asyncio.to_thread(
+                                post_statement,
+                                cfg.ingestor_url, event,
+                                cfg.bank_key, cfg.node_id,
+                            )
+                            _state.events_received += 1
+                            if result["httpStatus"] in (200, 201):
+                                await asyncio.to_thread(
+                                    _emit_rtn_evidence, cfg, event,
+                                    str(uuid.uuid4()),
+                                )
+                                _state.events_forwarded += 1
+                                _state.last_event_at = datetime.now(
+                                    timezone.utc
+                                ).isoformat()
+                                await receiver.complete_message(msg)
+                            elif (
+                                getattr(msg, "delivery_count", 1)
+                                >= _SB_MAX_DELIVERY_ATTEMPTS
+                            ):
+                                # Terminal rejection: the ingestor keeps
+                                # refusing — dead-letter instead of cycling.
+                                _state.events_rejected += 1
+                                _state.last_error = (
+                                    f"ingestor {result['httpStatus']}; "
+                                    "delivery budget exhausted, dead-lettered"
+                                )
+                                await receiver.dead_letter_message(
+                                    msg,
+                                    reason="IngestorRejected",
+                                    error_description=(
+                                        "inward-confirmation-ingestor "
+                                        f"returned {result['httpStatus']}"
+                                    ),
+                                )
+                            else:
+                                # Counterpart refused or errored: abandon so
+                                # the message is redelivered. Never count a
+                                # non-accepted event as forwarded.
+                                _state.events_rejected += 1
+                                _state.last_error = (
+                                    f"ingestor {result['httpStatus']}: "
+                                    + str(result.get("ingestorResponse"))[:120]
+                                )
+                                await receiver.abandon_message(msg)
+                        except Exception as exc:
+                            _state.events_rejected += 1
+                            _state.last_error = (
+                                f"{type(exc).__name__}: {exc}"
+                            )
+                            try:
+                                await receiver.abandon_message(msg)
+                            except Exception:
+                                raise
+        except Exception as exc:
+            _state.sb_connected = False
+            _state.last_error = f"ServiceBus: {exc}"
+            logger.error(
+                "sb loop dropped, reconnecting in %ss: %s", backoff, exc
+            )
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, _SB_BACKOFF_MAX_S)
+
+
+@app.on_event("startup")
+async def _startup() -> None:
+    cfg = _cfg()
+    logger.info(
+        "bank-agent-node starting bank=%s sb=%s ingestor=%s",
+        cfg.bank_key,
+        cfg.sb_connection_present,
+        cfg.ingestor_url,
+    )
+    if cfg.sb_connection_present:
+        # The AMQP consumer runs on its own thread + event loop. The azure
+        # servicebus client performs long blocking handshakes/churn that
+        # would starve uvicorn's loop and trip the health probes.
+        import threading
+
+        threading.Thread(
+            target=lambda: asyncio.run(_sb_loop(cfg)),
+            name="sb-consumer",
+            daemon=True,
+        ).start()
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8080)

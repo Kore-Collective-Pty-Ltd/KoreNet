@@ -437,6 +437,11 @@ namespace Fabric.Data.Data
 
         // ── Escrow domain (migrated from Escrow.Module private schema) ────────
         public DbSet<EscrowEntity> Escrows { get; set; }
+
+        // QGM durable identity — canonical KoreIDs, scoped facets, pseudonymous
+        // aliases (spec §2/§3/§29). Entities carry [Table] attributes.
+        public DbSet<Entities.QgmKoreIdFacetEntity> QgmKoreIdFacets { get; set; }
+        public DbSet<Entities.QgmKoreIdAliasEntity> QgmKoreIdAliases { get; set; }
         public DbSet<ConditionEntity> Conditions { get; set; }
         public DbSet<SignatureEntity> Signatures { get; set; }
         public DbSet<DisputeEntity> Disputes { get; set; }

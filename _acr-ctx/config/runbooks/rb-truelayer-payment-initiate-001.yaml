@@ -1,0 +1,105 @@
+runbookId: RB-TRUELAYER-PAYMENT-INITIATE-001
+title: TrueLayer Payments v3 Initiation (GBP/EUR bank transfer)
+version: 1
+risk: CRITICAL
+corridor: truelayer-psd2
+provider: TrueLayer
+
+registration:
+  registered: false
+  registrationStatus: NOT_REGISTERED
+  # Verified 2026-08-04. TrueLayerPaymentService performs a real signed POST to
+  # /v3/payments and returns only what TrueLayer reports; it never synthesises a
+  # created payment.
+  #
+  # UPDATED 2026-08-11:
+  #   1. RESOLVED - TRUELAYER-SIGNING-KEY-ID IS now provisioned in koreconfigsa
+  #      (verified by secret-name listing; all 7 TRUELAYER-* secrets present).
+  #      TrueLayerRequestSigner resolves it via the "TRUELAYER-SIGNING-KEY-ID" key,
+  #      which matches the vault entry.
+  #   2. PARTIALLY ADDRESSED - KoreNet.API/Controllers/TrueLayerPaymentsController.cs
+  #      now exposes GET /api/v1/truelayer/payments/{paymentId} (status lookup) and
+  #      GET /api/v1/truelayer/readiness. Both are READ-ONLY by design.
+  #      Initiation is deliberately NOT exposed over HTTP: CreatePaymentAsync requires
+  #      a TrueLayerPaymentAuthorization issued by the approval gate, so initiation
+  #      remains runbook-only. An HTTP initiate action would create an ungated
+  #      money-movement path.
+  #
+  # REMAINING to make this runbook executable: a runbook handler that constructs the
+  # TrueLayerPaymentAuthorization from the confirmed execution intent and calls
+  # ITrueLayerPaymentService.CreatePaymentAsync. Until then executable stays false.
+  #
+  # NOTE: koreconfigsa also holds TRUELAYER-CLIENT-SECRETd (trailing 'd'), which looks
+  # like a typo'd duplicate of TRUELAYER-CLIENT-SECRET. Reconcile which is live before
+  # go-live; a near-identical secret name is a known source of intermittent auth failure.
+  implementationStatus: BLOCKED_NO_RUNBOOK_HANDLER
+  executable: false
+  directExecutionSupported: false
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TRUELAYER-PAYMENT-INITIATE-001"
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE
+
+outputContract:
+  executionStatus: NOT_EXECUTED
+  instructionStatus: NOT_SUBMITTED
+  bankInstructionSent: false
+  paymentOrSettlementTriggered: false
+
+channel:
+  service: KoreNet.API/Services/TrueLayerPaymentService.cs::CreatePaymentAsync
+  signer: KoreNet.API/Services/TrueLayerRequestSigner.cs::Sign
+  path: /v3/payments
+  # Host is derived from the client id prefix; a sandbox credential is rejected by the
+  # production host and vice versa, so this is not separately configurable and cannot drift.
+  baseUrlResolver: Program.cs AddHttpClient<ITrueLayerPaymentService> factory
+  resolvedBaseUrl: https://api.truelayer.com
+  authBaseUrl: https://auth.truelayer.com
+  environmentDerivedFrom: OpenBanking:TrueLayer:ClientId
+
+# The service refuses to transmit unless all four are present. They are carried, not
+# evaluated, by the service: the approval gate issues them and the service records them.
+authorizationContract:
+  required:
+    - authorizationReference
+    - runbookId
+    - approvedBy
+    - correlationId
+  selfIssuanceProhibited: true
+
+credentials:
+  vault: koreconfigsa
+  required:
+    - name: TRUELAYER-CLIENT-ID
+      provisioned: true
+    - name: TRUELAYER-CLIENT-SECRET
+      provisioned: true
+      note: Exposed via terminal argument 2026-08-04; rotation recommended.
+    - name: TRUELAYER-SIGNING-PRIVATE-KEY-PEM
+      provisioned: true
+      note: EC P-521 (ES512), generated 2026-08-04, verified from vault.
+    - name: TRUELAYER-SIGNING-KEY-ID
+      provisioned: false
+      note: Console-issued kid. Absent -> signing raises -> this runbook cannot execute.
+    - name: TRUELAYER-REDIRECT-URI
+      provisioned: true
+
+safety:
+  idempotencyKeyRequired: true
+  idempotencyKeySource: caller
+  # Money is integer minor units end to end; no floating-point amount reaches the rail.
+  amountRepresentation: integer_minor_units
+  # A non-2xx, a 2xx without an id, and an unparseable body are all treated as UNKNOWN.
+  # No path infers success from the absence of an error.
+  successInferenceProhibited: true
+
+openQuestions:
+  - TrueLayer is a PSD2 provider (UK/EU). Coverage of South African banks is unconfirmed;
+    korenet_infrastructure/banking_rails/base.py separates OPEN_BANKING_SA (Stitch,
+    TymeBank) from OPEN_BANKING_PSD2. Confirm with TrueLayer before relying on this rail.
+  - Production TrueLayer payments generally require regulated TPP status (PISP) or agent
+    status under another firm's permission. Confirm before first live use.

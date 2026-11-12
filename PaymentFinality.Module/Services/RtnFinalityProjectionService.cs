@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -126,14 +127,14 @@ namespace PaymentFinality.Module.Services
         /// </summary>
         public static string ReferenceKoreId(string reference) => $"KORE-US-{reference}";
 
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly IPaymentFinalityService _finality;
         private readonly IReconciliationEngineService _reconciliation;
         private readonly IBookingClassificationService _booking;
         private readonly ILogger<RtnFinalityProjectionService> _logger;
 
         public RtnFinalityProjectionService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             IPaymentFinalityService finality,
             IReconciliationEngineService reconciliation,
             IBookingClassificationService booking,

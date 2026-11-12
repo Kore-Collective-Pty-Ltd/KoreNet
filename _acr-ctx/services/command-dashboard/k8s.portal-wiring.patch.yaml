@@ -1,0 +1,50 @@
+# Strategic-merge patch applied by pipelines/deploy-command-dashboard.yml.
+# env entries merge by name, so env already on the live Deployment is kept.
+# Desks without a LICK key keep reporting activation_required.
+spec:
+  # 10 replicas with slow cold starts: surge 3 at a time and allow 30 min.
+  progressDeadlineSeconds: 1800
+  strategy:
+    rollingUpdate:
+      maxSurge: 3
+      maxUnavailable: 0
+  template:
+    spec:
+      containers:
+      - name: command-dashboard
+        env:
+        - name: WORKFLOW_FABRIC_URL
+          value: "http://korewf-fabric.default.svc.cluster.local:8080"
+        - name: WORKFLOW_FABRIC_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korewf-fabric-secrets
+              key: lickHmacKey
+              optional: true
+        - name: KORENEXT_URL
+          value: "http://korenext.default.svc.cluster.local"
+        - name: KORENEXT_DESK_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
+        - name: GENESIS_BLOCK07_URL
+          value: "http://genesisblock07.default.svc.cluster.local"
+        - name: GENESIS_BLOCK07_DESK_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
+        - name: OMEGA777_URL
+          value: "http://omega777-api.default.svc.cluster.local:8777"
+        - name: OMEGA777_DESK_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
+        resources:
+          limits:
+            memory: 512Mi

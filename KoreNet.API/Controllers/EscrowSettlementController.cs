@@ -115,20 +115,21 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         public async Task<IActionResult> ExecuteMultisigRelease(
             string escrowId,
-            [FromBody] BankCreditConfirmation bankConfirmation,
+            [FromBody] PostingAcceptanceAck postingAcceptance,
             CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", escrowId);
 
-                if (!bankConfirmation.CreditConfirmed)
+                if (string.IsNullOrWhiteSpace(postingAcceptance.UpstreamDigest)
+                    || string.IsNullOrWhiteSpace(postingAcceptance.BankId ?? postingAcceptance.BankCode))
                 {
-                    return BadRequest(new { error = "Bank credit must be confirmed before release" });
+                    return BadRequest(new { error = "Verified posting acceptance (digest + bank identity) required before release" });
                 }
 
                 var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
-                    escrowId, bankConfirmation, ct);
+                    escrowId, postingAcceptance, ct);
 
                 return Ok(releaseRequest);
             }

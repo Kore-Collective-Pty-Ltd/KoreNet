@@ -1,0 +1,72 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "eastus"
+    },
+    "apiManagementName": {
+      "value": "apim-korenet-prod"
+    },
+    "publisherName": {
+      "value": "KoreNet Operations"
+    },
+    "publisherEmail": {
+      "value": "bryan@korenet.cloud"
+    },
+    "skuName": {
+      "value": "StandardV2"
+    },
+    "skuCapacity": {
+      "value": 1
+    },
+    "unifiedBackendUrl": {
+      "value": "https://api-origin.korenet.cloud"
+    },
+    "apiPath": {
+      "value": "korenet"
+    },
+    "apiVersion": {
+      "value": "v1"
+    },
+    "v13BackendUrl": {
+      "value": "https://v13api.korenet.cloud"
+    },
+    "v13ApiPath": {
+      "value": "v13"
+    },
+    "openIdConfigurationUrl": {
+      "value": "https://auth.korenet.cloud/.well-known/openid-configuration"
+    },
+    "jwtAudience": {
+      "value": "korenet-fleet"
+    },
+    "jwtIssuer": {
+      "value": "https://auth.korenet.cloud"
+    },
+    "rateLimitCalls": {
+      "value": 300
+    },
+    "rateLimitRenewalPeriod": {
+      "value": 60
+    },
+    "dotnetRuntimeVersion": {
+      "value": "10.0"
+    },
+    "pythonRuntimeVersion": {
+      "value": "3.11"
+    },
+    "appInsightsSubscriptionId": {
+      "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+    },
+    "appInsightsResourceGroupName": {
+      "value": "KoreNet"
+    },
+    "appInsightsName": {
+      "value": "korenetai"
+    },
+    "diagnosticSamplingPercentage": {
+      "value": 25
+    }
+  }
+}

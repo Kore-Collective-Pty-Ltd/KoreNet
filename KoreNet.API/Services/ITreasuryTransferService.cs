@@ -63,5 +63,19 @@ namespace KoreNet.API.Services
         /// confirmed provider failure during reconciliation.
         /// </summary>
         Task<TreasuryTransfer> MarkSettlementFailedAsync(string transferId, string reason, CancellationToken ct = default);
+
+        /// <summary>
+        /// Anchors early authority evidence (posting acceptance / early ACK) on the transfer.
+        /// Never mutates Status — acceptance is not finality.
+        /// </summary>
+        Task RecordPostingAcceptanceAsync(string transferId, string? koreId, string? uetr,
+            string? nodeId, string? acceptanceReference, string? upstreamDigest,
+            string? bankId = null, CancellationToken ct = default);
+
+        /// <summary>
+        /// Anchors beneficiary credit evidence (MT910/pacs.002 credit confirmation) on the transfer.
+        /// </summary>
+        Task RecordBeneficiaryCreditAsync(string transferId, string? koreId, string? uetr,
+            string? bankReference, string? upstreamDigest, CancellationToken ct = default);
     }
 }
