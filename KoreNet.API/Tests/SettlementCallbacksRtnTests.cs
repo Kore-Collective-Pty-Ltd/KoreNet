@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Common.Fabric.Services;
-using Fabric.Data.Data.Models;
+using TransferStatus = Fabric.Data.Data.Models.TransferStatus;
+using TreasuryTransfer = Fabric.Data.Data.Models.TreasuryTransfer;
 using KoreNet.API.Controllers;
 using KoreNet.API.Hubs;
+using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -37,7 +39,7 @@ namespace KoreNet.API.Tests
             clientProxy = proxy;
             var escrowStub = new StubEscrowSettlement();
             escrow = escrowStub;
-            return new SettlementCallbacksController(
+            var sut = new SettlementCallbacksController(
                 NullLogger<SettlementCallbacksController>.Instance,
                 audit,
                 transfers,
@@ -46,6 +48,11 @@ namespace KoreNet.API.Tests
                 new StubVisibility(),
                 escrowStub,
                 new StubRtnFinalityProjection());
+            sut.ControllerContext = new ControllerContext
+            {
+                HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext()
+            };
+            return sut;
         }
 
         private static TreasuryTransfer Transfer(string id, string status = TransferStatus.Dispatched)
