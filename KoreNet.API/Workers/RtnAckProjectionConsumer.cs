@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,6 +21,9 @@ namespace KoreNet.API.Workers
     /// </summary>
     public sealed class RtnAckProjectionConsumer : BackgroundService
     {
+        /// <summary>Service Bus subscription name owned by this consumer.</summary>
+        public const string SubscriptionName = "korenet-api-rtn-projection";
+
         private readonly IMessageBus _bus;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<RtnAckProjectionConsumer> _logger;
@@ -36,34 +40,54 @@ namespace KoreNet.API.Workers
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            while (!stoppingToken.IsCancellationRequested)
+            // Each topic gets its own subscription attempt so one missing entity
+            // never starves the others, and retries never double-subscribe.
+            var subscriptions = new Dictionary<string, Func<Task>>
             {
-                try
-                {
-                    await _bus.SubscribeAsync<RtnAckEvent>("rtn.ack.observed",
-                        evt => OnAckAsync(evt, isRejection: false));
-                    await _bus.SubscribeAsync<RtnAckEvent>("rtn.ack.rejected",
-                        evt => OnAckAsync(evt, isRejection: true));
-                    await _bus.SubscribeAsync<QgmTruthVerdictEvent>("qgm.banktruth.candidate",
-                        evt => OnTruthVerdictAsync(evt, isCandidate: true));
-                    await _bus.SubscribeAsync<QgmTruthVerdictEvent>("qgm.banktruth.contradicted",
-                        evt => OnTruthVerdictAsync(evt, isCandidate: false));
+                ["rtn.ack.observed"] = () => _bus.SubscribeToTopicAsync<RtnAckEvent>(
+                    "rtn.ack.observed", SubscriptionName, evt => OnAckAsync(evt, isRejection: false)),
+                ["rtn.ack.rejected"] = () => _bus.SubscribeToTopicAsync<RtnAckEvent>(
+                    "rtn.ack.rejected", SubscriptionName, evt => OnAckAsync(evt, isRejection: true)),
+                ["qgm.banktruth.candidate"] = () => _bus.SubscribeToTopicAsync<QgmTruthVerdictEvent>(
+                    "qgm.banktruth.candidate", SubscriptionName, evt => OnTruthVerdictAsync(evt, isCandidate: true)),
+                ["qgm.banktruth.contradicted"] = () => _bus.SubscribeToTopicAsync<QgmTruthVerdictEvent>(
+                    "qgm.banktruth.contradicted", SubscriptionName, evt => OnTruthVerdictAsync(evt, isCandidate: false)),
+            };
+            var active = new HashSet<string>(StringComparer.Ordinal);
 
-                    _logger.LogInformation("RTN/QGM finality projection consumer subscribed");
-                    await Task.Delay(Timeout.Infinite, stoppingToken);
-                }
-                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            while (!stoppingToken.IsCancellationRequested && active.Count < subscriptions.Count)
+            {
+                foreach (var (topic, subscribe) in subscriptions)
                 {
-                    return;
+                    if (active.Contains(topic))
+                        continue;
+                    try
+                    {
+                        await subscribe();
+                        active.Add(topic);
+                        _logger.LogInformation("RTN/QGM projection consumer subscribed to {Topic}", topic);
+                    }
+                    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                    {
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        // Offline/degraded bus or missing entity — retry rather
+                        // than die silently; the gap stays visible in the logs.
+                        _logger.LogError(ex, "RTN/QGM projection subscription to {Topic} failed; retrying in 60s", topic);
+                    }
                 }
-                catch (Exception ex)
+
+                if (active.Count < subscriptions.Count)
                 {
-                    // Offline/degraded bus — retry rather than die silently.
-                    _logger.LogError(ex, "RTN/QGM projection consumer subscription failed; retrying in 60s");
                     try { await Task.Delay(TimeSpan.FromSeconds(60), stoppingToken); }
                     catch (OperationCanceledException) { return; }
                 }
             }
+
+            try { await Task.Delay(Timeout.Infinite, stoppingToken); }
+            catch (OperationCanceledException) { }
         }
 
         private async Task OnAckAsync(RtnAckEvent evt, bool isRejection)
