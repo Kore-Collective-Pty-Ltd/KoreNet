@@ -16,7 +16,7 @@ namespace PaymentFinality.Module.Services.External
     /// Version 7.7.7 - Production Ready
     
     /// </summary>
-    public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable
+    public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable, IDisposable
     {
         private readonly ILogger<FinalityNotificationService> _logger;
         private readonly ServiceBusClient? _serviceBusClient;
@@ -270,6 +270,11 @@ namespace PaymentFinality.Module.Services.External
             if (_statusSender != null) await _statusSender.DisposeAsync();
             if (_complianceSender != null) await _complianceSender.DisposeAsync();
             if (_serviceBusClient != null) await _serviceBusClient.DisposeAsync();
+        }
+
+        public void Dispose()
+        {
+            DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
     }
 }

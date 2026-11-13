@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Models;
@@ -36,7 +37,7 @@ namespace PaymentFinality.Module.Services
     public class PostingSentinelService : IPostingSentinelService
     {
         private readonly PaymentFinalityDbContext _dbContext;
-        private readonly IPaymentFinalityService _paymentFinalityService;
+        private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<PostingSentinelService> _logger;
         private readonly IEscalationService _escalationService;
         private readonly IFinalityNotificationService _notificationService;
@@ -44,14 +45,14 @@ namespace PaymentFinality.Module.Services
 
         public PostingSentinelService(
             PaymentFinalityDbContext dbContext,
-            IPaymentFinalityService paymentFinalityService,
+            IServiceProvider serviceProvider,
             ILogger<PostingSentinelService> logger,
             IEscalationService escalationService,
             IFinalityNotificationService notificationService,
             ICustomerPortalService customerPortalService)
         {
             _dbContext = dbContext;
-            _paymentFinalityService = paymentFinalityService;
+            _serviceProvider = serviceProvider;
             _logger = logger;
             _escalationService = escalationService;
             _notificationService = notificationService;
@@ -207,7 +208,7 @@ namespace PaymentFinality.Module.Services
                     }
                 };
 
-                return await _paymentFinalityService.RecordGLPostingAsync(message.KoreId, eventData, cancellationToken);
+                return await _serviceProvider.GetRequiredService<IPaymentFinalityService>().RecordGLPostingAsync(message.KoreId, eventData, cancellationToken);
             }
             else if (message.PostingType == "SUBLEDGER")
             {
@@ -226,7 +227,7 @@ namespace PaymentFinality.Module.Services
                     }
                 };
 
-                return await _paymentFinalityService.RecordSubledgerPostingAsync(message.KoreId, eventData, cancellationToken);
+                return await _serviceProvider.GetRequiredService<IPaymentFinalityService>().RecordSubledgerPostingAsync(message.KoreId, eventData, cancellationToken);
             }
 
             return new PaymentFinalityResult
