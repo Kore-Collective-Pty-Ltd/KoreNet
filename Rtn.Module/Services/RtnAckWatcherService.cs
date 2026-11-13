@@ -173,8 +173,10 @@ namespace Rtn.Module.Services
 
             if (_watched.Count == 0) return;
 
-            // 2. scan inbound surfaces
-            var since = DateTimeOffset.UtcNow - TimeSpan.FromDays(30);
+            // 2. scan inbound surfaces — lookback is configurable so governed
+            // replays can widen the window without code changes.
+            var since = DateTimeOffset.UtcNow - TimeSpan.FromDays(
+                double.TryParse(_configuration["Rtn:AckWatch:LookbackDays"], out var lb) && lb > 0 ? lb : 30);
             foreach (var (name, sql) in AckSurfaces)
             {
                 var parts = name.Split('.');
