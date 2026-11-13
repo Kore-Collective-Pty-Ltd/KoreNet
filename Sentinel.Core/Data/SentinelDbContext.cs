@@ -36,6 +36,7 @@ public class SentinelDbContext : FabricDbContext
     public DbSet<Services.RemediationExecution> RemediationExecutions => Set<Services.RemediationExecution>();
     public DbSet<Models.EmergencyPaymentRequest> EmergencyPaymentRequests => Set<Models.EmergencyPaymentRequest>();
     public DbSet<Models.ProductionTraceRecord> ProductionTraceRecords => Set<Models.ProductionTraceRecord>();
-    public DbSet<Models.SentinelOperator> SentinelOperators => Set<Models.SentinelOperator>();
-    public DbSet<Models.AuditSentinelOperator> AuditSentinelOperators => Set<Models.AuditSentinelOperator>();
+    // SentinelOperators / AuditSentinelOperators intentionally not redeclared:
+    // FabricDbContext owns SentinelOperatorEntity / AuditSentinelOperatorEntity
+    // under those names.
 }
