@@ -75,6 +75,9 @@ namespace Common.Fabric.Messaging
         public Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
             => _inner.SubscribeAsync<T>(topic, handler);
 
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler)
+            => _inner.SubscribeToTopicAsync<T>(topic, subscription, handler);
+
         public async Task PublishVaultOperationAsync(string vaultId, string operation, object data)
         {
             await _inner.PublishVaultOperationAsync(vaultId, operation, data).ConfigureAwait(false);
