@@ -13815,21 +13815,6 @@ kore-jpm-simulator-multiverse:
       secretKeyRef:
         key: ConnectionStrings__SentinelDb
         name: korenet-secrets
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        key: ConnectionStrings__PostgresConnection
-        name: korenet-secrets
-  resources:
-    limits:
-      cpu: '2'
-      memory: 8Gi
-    requests:
-      cpu: 250m
-      memory: 1Gi
-kore-praetor:
-  enabled: true
-  env:
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
