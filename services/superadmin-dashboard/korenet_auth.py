@@ -399,6 +399,8 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
             token,
             secret,
             algorithms=["HS256"],
+            audience=os.environ.get("KORENET_JWT_AUDIENCE"),
+            issuer=os.environ.get("KORENET_JWT_ISSUER"),
             options={"verify_exp": True},
         )
         return claims
