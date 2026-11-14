@@ -125,7 +125,7 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
         {
             try
             {
-                using var scope = scopes.CreateScope();
+                await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
                 for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }

@@ -87,10 +87,43 @@ class _State:
         self.rtn_early_acks_failed = 0
         # instructionId/endToEndId -> latest observed RTN class
         self.instructions: Dict[str, Dict[str, str]] = {}
+        # outbound blocking calls currently holding a worker thread
+        self.forwards_in_flight = 0
 
 
 _state = _State()
 app = FastAPI(title="KoreNet Bank Agent Node", version=__version__)
+
+# Bound on simultaneous blocking outbound HTTP work. A push burst must not
+# pile an unbounded number of stalled forwards (upstream timeout × retries)
+# onto worker threads — each holds request memory and CPU-quota share until
+# it resolves. Excess requests wait cheaply on the event loop instead of
+# starving it, which is what tripped the 1s liveness probe.
+_FORWARD_MAX_CONCURRENT = max(
+    1, int(os.environ.get("FORWARD_MAX_CONCURRENT", "8"))
+)
+_outbound_sem: Optional[asyncio.Semaphore] = None
+
+
+def _outbound_sem_get() -> asyncio.Semaphore:
+    """Lazily create the semaphore on the serving loop. Never call this from
+    the SB consumer thread — it owns a different event loop (and is serial
+    anyway, so it needs no bound)."""
+    global _outbound_sem
+    if _outbound_sem is None:
+        _outbound_sem = asyncio.Semaphore(_FORWARD_MAX_CONCURRENT)
+    return _outbound_sem
+
+
+async def _run_outbound(fn, *args):
+    """Run a blocking outbound call (ingestor forward / RTN callback) under
+    the concurrency bound, off the serving loop."""
+    async with _outbound_sem_get():
+        _state.forwards_in_flight += 1
+        try:
+            return await asyncio.to_thread(fn, *args)
+        finally:
+            _state.forwards_in_flight -= 1
 
 
 def _emit_rtn_evidence(
@@ -203,7 +236,7 @@ def _emit_rtn_evidence(
 
 @app.get("/health")
 @app.get("/health/live")
-def health() -> Dict[str, Any]:
+async def health() -> Dict[str, Any]:
     cfg = _cfg()
     return {
         "status": "ok",
@@ -219,7 +252,7 @@ def health() -> Dict[str, Any]:
 
 @app.get("/readyz")
 @app.get("/health/ready")
-def readyz() -> JSONResponse:
+async def readyz() -> JSONResponse:
     """Local wiring only — never does outbound I/O on a probe path."""
     cfg = _cfg()
     gaps = cfg.unmet_requirements()
@@ -286,6 +319,8 @@ def status() -> Dict[str, Any]:
             "eventsReceived": _state.events_received,
             "eventsForwarded": _state.events_forwarded,
             "eventsRejected": _state.events_rejected,
+            "forwardsInFlight": _state.forwards_in_flight,
+            "forwardMaxConcurrent": _FORWARD_MAX_CONCURRENT,
             "lastEventAt": _state.last_event_at,
             "lastError": _state.last_error,
         },
@@ -327,7 +362,7 @@ async def receive_event(
     _state.events_received += 1
     _state.last_event_at = datetime.now(timezone.utc).isoformat()
     try:
-        result = await asyncio.to_thread(
+        result = await _run_outbound(
             post_statement,
             cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
         )
@@ -350,7 +385,7 @@ async def receive_event(
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
     rtn_outcome = (
-        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        await _run_outbound(_emit_rtn_evidence, cfg, event, cid)
         if ok else None
     )
     return JSONResponse(
@@ -420,7 +455,7 @@ async def ingest_ledger_event(
         "pairing": _guard().provenance(),
     }
     try:
-        result = await asyncio.to_thread(
+        result = await _run_outbound(
             post_statement, cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
         )
     except Exception as exc:
@@ -437,7 +472,7 @@ async def ingest_ledger_event(
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
     rtn_outcome = (
-        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        await _run_outbound(_emit_rtn_evidence, cfg, event, cid)
         if ok else None
     )
     return JSONResponse(
@@ -502,7 +537,7 @@ async def receive_e2e(
     _state.events_received += 1
     _state.last_event_at = datetime.now(timezone.utc).isoformat()
     try:
-        result = await asyncio.to_thread(
+        result = await _run_outbound(
             post_statement,
             cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
         )
@@ -524,7 +559,7 @@ async def receive_e2e(
             f"ingestor {result['httpStatus']}: "
             f"{result['ingestorResponse'][:120]}")
     rtn_outcome = (
-        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        await _run_outbound(_emit_rtn_evidence, cfg, event, cid)
         if ok else None
     )
     return JSONResponse(

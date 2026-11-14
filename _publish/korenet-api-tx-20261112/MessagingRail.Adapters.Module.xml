@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MessagingRail.Adapters.Module</name>
+    </assembly>
+    <members>
+        <member name="T:MessagingRail.Adapters.Module.Abstractions.IMessagingRailAdapter">
+            <summary>
+            Universal interface for all messaging rail adapters.
+            Every adapter must support message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction. All operations are LICK-signed and audit-anchored.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Abstractions.MessagingRailAdapterBase">
+            <summary>
+            Base class for all messaging rail adapters.
+            Provides audit trail, logging, and LICK integration.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.ACHAdapter">
+            <summary>
+            ACH Clearing Network adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for ACH Clearing Network.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.CardSettlementAdapter">
+            <summary>
+            Card Settlement Rails (Visa/Mastercard/UnionPay) adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for Card Settlement Rails (Visa/Mastercard/UnionPay).
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.CHAPSAdapter">
+            <summary>
+            CHAPS (UK RTGS, Clearing House Automated Payment System) adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for CHAPS.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.FedwireAdapter">
+            <summary>
+            Fedwire Funds Service adapter (US RTGS).
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for Fedwire.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.FIXAdapter">
+            <summary>
+            FIX Protocol (Financial Information eXchange) adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for FIX Protocol (Financial Information eXchange).
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.FpMLAdapter">
+            <summary>
+            FpML (Financial products Markup Language) adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for FpML (Financial products Markup Language).
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.PASAAdapter">
+            <summary>
+            PASA (Payments Association of South Africa) adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for PASA universal settlement.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.PayShapAdapter">
+            <summary>
+            PayShap (South African low-value real-time clearing, BankservAfrica RPP) adapter.
+            Supports proxy-resolved instant payments, settlement confirmation detection,
+            UETR correlation, and artifact extraction for PayShap.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.RTGSAdapter">
+            <summary>
+            SARB RTGS (South African Reserve Bank Real-Time Gross Settlement) adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for SARB RTGS.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Adapters.SEPAAdapter">
+            <summary>
+            SEPA Credit Transfer (SCT / SCT Inst) adapter.
+            Supports message ingestion, settlement confirmation detection,
+            UETR correlation, and artifact extraction for the SEPA scheme.
+            </summary>
+        </member>
+        <member name="T:MessagingRail.Adapters.Module.Controllers.MessagingRailObApiGatewayController">
+            <summary>
+            Vendor-neutral messaging rail gateway surface expected by rail adapter clients.
+            Base URL per rail: /api/v1/gateway/messaging-rail/{railKey}
+            </summary>
+        </member>
+        <member name="F:MessagingRail.Adapters.Module.DependencyInjection.AdapterSettings">
+            <summary>
+            Every messaging rail adapter, paired with the settings that must be present for
+            it to be constructible. Each adapter's constructor throws when its gateway URL is
+            absent, and one unconfigured adapter breaks resolution of the whole
+            IEnumerable&lt;IMessagingRailAdapter&gt;, so registration is gated on configuration.
+            </summary>
+        </member>
+        <member name="M:MessagingRail.Adapters.Module.DependencyInjection.GetConfiguredRailSettings(Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Reports which rail gateways are configured, so callers can distinguish a rail that
+            is genuinely unhealthy from one that was never wired up.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

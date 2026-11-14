@@ -26,6 +26,8 @@ import hmac
 import json
 import logging
 import os
+import random
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Tuple
@@ -33,6 +35,13 @@ from typing import Any, Dict, Optional, Tuple
 import httpx
 
 logger = logging.getLogger("bank-agent.rtn")
+
+# Callback resilience: transient transport failures are retried a bounded
+# number of times with jittered backoff; a real HTTP response (incl. 404 for
+# an undeployed endpoint) is returned, never retried, never hidden.
+_CALLBACK_TIMEOUT_S = float(os.environ.get("RTN_CALLBACK_TIMEOUT_S", "15"))
+_CALLBACK_ATTEMPTS = max(1, int(os.environ.get("RTN_CALLBACK_ATTEMPTS", "2")))
+_CALLBACK_BACKOFF_S = float(os.environ.get("RTN_CALLBACK_BACKOFF_S", "0.75"))
 
 # RTN observation classes — the universalSettlement contract's evidence types.
 CLASS_INSTRUCTION = "INSTRUCTION"          # dispatch leg seen by the RTN
@@ -260,12 +269,14 @@ def post_rtn_evidence(
     universal_settlement_url: str,
     evidence_path: str,
     envelope: Dict[str, Any],
-    timeout: float = 30.0,
+    timeout: Optional[float] = None,
 ) -> Dict[str, Any]:
-    """POST the envelope to universal-settlement. Raises on transport error;
-    a non-2xx is returned, not raised, so the caller can surface the real
-    status (a 404 means the endpoint is not deployed — that is reported, not
-    hidden)."""
+    """POST the envelope to universal-settlement. Transient transport errors
+    are retried a bounded number of times then raised; a non-2xx is returned,
+    not raised, so the caller can surface the real status (a 404 means the
+    endpoint is not deployed — that is reported, not hidden)."""
+    if timeout is None:
+        timeout = _CALLBACK_TIMEOUT_S
     secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
     body = json.dumps(envelope, separators=(",", ":"), sort_keys=True,
                       default=str).encode("utf-8")
@@ -281,7 +292,26 @@ def post_rtn_evidence(
     if token:
         headers["Authorization"] = f"Bearer {token}"
     url = universal_settlement_url.rstrip("/") + evidence_path
-    resp = httpx.post(url, content=body, headers=headers, timeout=timeout)
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, _CALLBACK_ATTEMPTS + 1):
+        try:
+            resp = httpx.post(url, content=body, headers=headers,
+                              timeout=timeout)
+            break
+        except httpx.TransportError as exc:
+            last_exc = exc
+            if attempt >= _CALLBACK_ATTEMPTS:
+                raise
+            delay = _CALLBACK_BACKOFF_S * (2 ** (attempt - 1)) + random.uniform(
+                0, _CALLBACK_BACKOFF_S
+            )
+            logger.warning(
+                "rtn callback attempt %d/%d failed (%s); retrying in %.2fs",
+                attempt, _CALLBACK_ATTEMPTS, exc, delay,
+            )
+            time.sleep(delay)
+    else:
+        raise last_exc  # type: ignore[misc]
     return {
         "httpStatus": resp.status_code,
         "correlationId": envelope["correlationId"],
