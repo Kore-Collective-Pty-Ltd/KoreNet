@@ -23,3 +23,13 @@ spec:
                 secretKeyRef:
                   name: korenet-postgres-conn-host
                   key: ConnectionStrings__FabricDb
+            - name: ConnectionStrings__SentinelDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-postgres-conn-host
+                  key: ConnectionStrings__SentinelDb
+            - name: CONNECTIONSTRINGS__SENTINELDB
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-postgres-conn-host
+                  key: ConnectionStrings__SentinelDb
