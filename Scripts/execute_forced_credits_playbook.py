@@ -1323,7 +1323,7 @@ def _build_mt103_message(fc: ForcedCreditRecord, bank_info: Dict) -> str:
 :23B:CRED
 :32A:{value_date}{fc.currency}{fc.amount:.2f}
 :50K:KORE COLLECTIVE PTY LTD
-:52A:{bank_info.get('swift', 'KOREZAJJ')}
+:52A:{bank_info.get('swift', 'LISAZAJJ')}
 :57A:{bank_info.get('swift', 'UNKNOWN')}
 :59:/{fc.beneficiary_account_number or 'N/A'}
 {fc.beneficiary_name or 'BENEFICIARY'}
