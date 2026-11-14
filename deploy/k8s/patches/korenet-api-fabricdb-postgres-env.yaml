@@ -1,11 +1,16 @@
-# Strategic merge patch: restore managed-PostgreSQL value on ConnectionStrings:FabricDb.
+# Strategic merge patch: restore managed-PostgreSQL values on the PG connection-
+# string env entries.
 # Design split (Fabric.Data/DependencyInjection.cs): provider=sqlserver consumers
 # resolve ConnectionStrings:FabricSqlDb; ConnectionStrings:FabricDb must carry the
 # managed-PostgreSQL string for the Sentinel anomaly-repository production check
 # (PostgresManagedServicePolicy rejects non-*.postgres.database.azure.com hosts).
-# A duplicate uppercase env entry (CONNECTIONSTRINGS__FABRICDB -> korenet-secrets,
-# SQL Server) overrides the intended secret — last-defined wins. Both case variants
-# are repointed to the PG host secret.
+# SentinelDb additionally feeds the Npgsql-backed SettlementSentinel/EF contexts;
+# the korenet-secrets value for it is a SQL Server string (GUID user, KoreNetProd
+# catalog) and must not win .NET key resolution for the PG context.
+# A duplicate uppercase env entry (CONNECTIONSTRINGS__*) overrides the intended
+# secret — last-defined wins. All case variants are repointed to the PG host
+# secret, which was verified to authenticate against
+# korenetprog.postgres.database.azure.com (user bryanadmin) on 2026-11-13.
 # Apply: kubectl patch deployment korenet-api -n default --patch-file deploy/k8s/patches/korenet-api-fabricdb-postgres-env.yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -28,3 +33,13 @@ spec:
                 secretKeyRef:
                   name: korenet-postgres-conn-host
                   key: ConnectionStrings__FabricDb
+            - name: ConnectionStrings__SentinelDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-postgres-conn-host
+                  key: ConnectionStrings__SentinelDb
+            - name: CONNECTIONSTRINGS__SENTINELDB
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-postgres-conn-host
+                  key: ConnectionStrings__SentinelDb

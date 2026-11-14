@@ -1,0 +1,258 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreRouter.Module</name>
+    </assembly>
+    <members>
+        <member name="M:KoreRouter.Module.Controllers.AITriageController.GetTriage">
+            <summary>
+            Get Triage.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreRouter.Module.Controllers.MLPredictionsController.GetPredictions">
+            <summary>
+            Get Predictions.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreRouter.Module.Controllers.NvidiaFoundryController.GetFoundryStatus">
+            <summary>
+            Get Foundry Status.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreRouter.Module.Controllers.PersonasController.GetPersonas">
+            <summary>
+            Get Personas.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="T:KoreRouter.Module.Services.KoreRouterUetrSearchService">
+            <summary>
+            PRODUCTION KoreRouter UETR Search Service
+            Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+            No stubs, no simulations, no fallbacks
+            </summary>
+        </member>
+        <member name="T:KoreRouter.Module.Protos.KorerouterReflection">
+            <summary>Holder for reflection information generated from Protos/korerouter.proto</summary>
+        </member>
+        <member name="P:KoreRouter.Module.Protos.KorerouterReflection.Descriptor">
+            <summary>File descriptor for Protos/korerouter.proto</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.HealthResponse.IsHealthyFieldNumber">
+            <summary>Field number for the "is_healthy" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.HealthResponse.VersionFieldNumber">
+            <summary>Field number for the "version" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.HealthResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteRequest.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteRequest.SourceCurrencyFieldNumber">
+            <summary>Field number for the "source_currency" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteRequest.TargetCurrencyFieldNumber">
+            <summary>Field number for the "target_currency" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteRequest.PriorityFieldNumber">
+            <summary>Field number for the "priority" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteRequest.PreferredRailsFieldNumber">
+            <summary>Field number for the "preferred_rails" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteResponse.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteResponse.SelectedRailFieldNumber">
+            <summary>Field number for the "selected_rail" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteResponse.TotalCostFieldNumber">
+            <summary>Field number for the "total_cost" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteResponse.EstimatedTimeSecondsFieldNumber">
+            <summary>Field number for the "estimated_time_seconds" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteResponse.OptimizationReasonFieldNumber">
+            <summary>Field number for the "optimization_reason" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteResponse.StepsFieldNumber">
+            <summary>Field number for the "steps" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteStep.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteStep.RailTypeFieldNumber">
+            <summary>Field number for the "rail_type" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteStep.ProviderFieldNumber">
+            <summary>Field number for the "provider" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteStep.CostFieldNumber">
+            <summary>Field number for the "cost" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteStep.TimeSecondsFieldNumber">
+            <summary>Field number for the "time_seconds" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteStep.DescriptionFieldNumber">
+            <summary>Field number for the "description" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostRequest.CurrencyFieldNumber">
+            <summary>Field number for the "currency" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostRequest.RailTypeFieldNumber">
+            <summary>Field number for the "rail_type" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostRequest.ProviderFieldNumber">
+            <summary>Field number for the "provider" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostResponse.FixedFeeFieldNumber">
+            <summary>Field number for the "fixed_fee" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostResponse.LiquidityCostFieldNumber">
+            <summary>Field number for the "liquidity_cost" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostResponse.RegulatoryCostFieldNumber">
+            <summary>Field number for the "regulatory_cost" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.CostResponse.TotalCostFieldNumber">
+            <summary>Field number for the "total_cost" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.AvailableRoutesRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.AvailableRoutesRequest.SourceCurrencyFieldNumber">
+            <summary>Field number for the "source_currency" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.AvailableRoutesRequest.TargetCurrencyFieldNumber">
+            <summary>Field number for the "target_currency" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.AvailableRoutesResponse.RoutesFieldNumber">
+            <summary>Field number for the "routes" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteOption.RailTypeFieldNumber">
+            <summary>Field number for the "rail_type" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteOption.ProviderFieldNumber">
+            <summary>Field number for the "provider" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteOption.CostFieldNumber">
+            <summary>Field number for the "cost" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteOption.TimeSecondsFieldNumber">
+            <summary>Field number for the "time_seconds" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.RouteOption.AvailableFieldNumber">
+            <summary>Field number for the "available" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.ValidateRouteRequest.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.ValidateRouteRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.ValidateRouteRequest.RailTypeFieldNumber">
+            <summary>Field number for the "rail_type" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.ValidateRouteResponse.IsValidFieldNumber">
+            <summary>Field number for the "is_valid" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.ValidateRouteResponse.ValidationMessageFieldNumber">
+            <summary>Field number for the "validation_message" field.</summary>
+        </member>
+        <member name="F:KoreRouter.Module.Protos.ValidateRouteResponse.ComplianceChecksFieldNumber">
+            <summary>Field number for the "compliance_checks" field.</summary>
+        </member>
+        <member name="P:KoreRouter.Module.Protos.KoreRouterService.Descriptor">
+            <summary>Service descriptor</summary>
+        </member>
+        <member name="T:KoreRouter.Module.Protos.KoreRouterService.KoreRouterServiceBase">
+            <summary>Base class for server-side implementations of KoreRouterService</summary>
+        </member>
+        <member name="M:KoreRouter.Module.Protos.KoreRouterService.BindService(KoreRouter.Module.Protos.KoreRouterService.KoreRouterServiceBase)">
+            <summary>Creates service definition that can be registered with a server</summary>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:KoreRouter.Module.Protos.KoreRouterService.BindService(Grpc.Core.ServiceBinderBase,KoreRouter.Module.Protos.KoreRouterService.KoreRouterServiceBase)">
+            <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
+            Note: this method is part of an experimental API that can change or be removed without any prior notice.</summary>
+            <param name="serviceBinder">Service methods will be bound by calling <c>AddMethod</c> on this object.</param>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>
