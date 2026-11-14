@@ -188,6 +188,7 @@ if (!string.Equals(Environment.GetEnvironmentVariable("RTN_ACK_WATCHER_ONLY"), "
     builder.Services.AddSingleton<IPQKeyProvider, MlDsaProvider>();
     builder.Services.AddSingleton<ILICKKeyService, LICKKeyService>();
     builder.Services.AddSingleton<IBridgeEvidenceSource, CompositeBridgeEvidenceSource>();
+    builder.Services.AddHostedService<RtnHealthEndpointService>();
     builder.Services.AddHostedService<RtnAgentService>();
 }
 builder.Services.AddHostedService<RtnAckWatcherService>();
