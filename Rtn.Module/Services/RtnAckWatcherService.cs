@@ -66,14 +66,10 @@ namespace Rtn.Module.Services
                 FROM settlement.bank_ack
                 WHERE ack_at > @since
                 """),
-            ("invariants.acknowledgement_events", """
-                SELECT CONVERT(nvarchar(40), id),
-                       ISNULL(CONVERT(nvarchar(40), uetr),''), ISNULL(ack_id,''), ISNULL(ack_type,''),
-                       ISNULL(CONVERT(nvarchar(40), correlation_id),''), ISNULL(CONVERT(nvarchar(40), kore_id),''),
-                       CONVERT(nvarchar(33), acknowledged_at, 127), ISNULL(LEFT(raw_payload_json,4000),'')
-                FROM invariants.acknowledgement_events
-                WHERE acknowledged_at > @since
-                """),
+            // NOTE: invariants.acknowledgement_events is intentionally NOT an
+            // input surface — it is this watcher's own canonical output table.
+            // Scanning it re-observes every row under a fresh dedupe key and
+            // self-amplifies inserts+publishes each sweep.
         };
 
         private sealed record WatchedRef(string Ref, string Uetr, string ReceiverBic,
