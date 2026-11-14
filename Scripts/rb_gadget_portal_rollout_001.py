@@ -26,7 +26,7 @@ ORIGIN = f"https://{HOST}"
 APP_ROOT = "nginx.ingress.kubernetes.io/app-root"
 APPROVED_IMAGE = (
     "korenetsacr.azurecr.io/gadget-portal@sha256:"
-    "4ae30e7d5af92ac157efeb79ac341de7ff7990cc88b6572b7f8e925be3d18f03"
+    "7e703fa08b94437067ba63c7898fd0f0f3f831fe3beb977ffd509b20a8d9ef26"
 )
 HASH_PATTERN = re.compile(r"[a-f0-9]{64}")
 ROLLBACK_IMAGE_PATTERN = re.compile(
