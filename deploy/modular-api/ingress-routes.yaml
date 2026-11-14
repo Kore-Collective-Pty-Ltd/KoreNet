@@ -1,0 +1,57 @@
+# Phase 2+ modular API: path-based routing to satellite API services.
+# Today everything routes to the monolith; as controller groups split into
+# their own deployments, only the `service.name` on each rule changes —
+# external paths stay stable, which is the whole point of the boundary.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-modular-api
+  namespace: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "16m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          # Settlement boundary — the fail-closed finality gate. Splits LAST.
+          - path: /api/settlement
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-settlement
+                port: { number: 8080 }
+          - path: /api/escrow
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-settlement
+                port: { number: 8080 }
+          # Ledger truth / read-heavy — splits EARLY (phase 2).
+          - path: /api/ledger
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-ledger
+                port: { number: 8080 }
+          - path: /api/banking
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-banking-bff
+                port: { number: 8080 }
+          # Chain evidence / DLT surface.
+          - path: /api/blockchain
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-dlt
+                port: { number: 8080 }
+          # Everything else stays on the monolith until carved.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port: { number: 8080 }

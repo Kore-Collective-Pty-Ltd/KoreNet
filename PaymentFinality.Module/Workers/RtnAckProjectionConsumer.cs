@@ -10,7 +10,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Services;
 
-namespace KoreNet.API.Workers
+namespace PaymentFinality.Module.Workers
 {
     /// <summary>
     /// Live consumer for the unified settlement boundary: subscribes to the
@@ -52,6 +52,8 @@ namespace KoreNet.API.Workers
                     "qgm.banktruth.candidate", SubscriptionName, evt => OnTruthVerdictAsync(evt, isCandidate: true)),
                 ["qgm.banktruth.contradicted"] = () => _bus.SubscribeToTopicAsync<QgmTruthVerdictEvent>(
                     "qgm.banktruth.contradicted", SubscriptionName, evt => OnTruthVerdictAsync(evt, isCandidate: false)),
+                ["rtn.ack.overdue"] = () => _bus.SubscribeToTopicAsync<RtnAckEvent>(
+                    "rtn.ack.overdue", SubscriptionName, OnOverdueAsync),
             };
             var active = new HashSet<string>(StringComparer.Ordinal);
 
@@ -134,6 +136,38 @@ namespace KoreNet.API.Workers
             }
         }
 
+        /// <summary>SLA breach on an outbound ref that never got an ack.
+        /// Anchored at Tracked level with an ACK_OVERDUE class so the breach
+        /// is queryable in the boundary — never promotes, never settles.</summary>
+        private async Task OnOverdueAsync(RtnAckEvent evt)
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var projection = scope.ServiceProvider.GetRequiredService<IRtnFinalityProjectionService>();
+            var audit = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+
+            var input = new RtnFinalityProjectionInput
+            {
+                Uetr = evt.Uetr,
+                InstructionId = evt.WatchedRef,
+                ProviderReference = evt.OutboundMessageId,
+                BankCode = evt.OutboundReceiverBic ?? evt.ReceiverBic,
+                NodeId = evt.Watcher,
+                RtnClass = "ACK_OVERDUE",
+                CorrelationId = evt.OutboundMessageId,
+                ObservedAt = evt.ObservedAt?.UtcDateTime ?? DateTime.UtcNow
+            };
+
+            try
+            {
+                await projection.EnsureTrackedAsync(input);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RTN overdue projection failed for {Ref} uetr {Uetr}", evt.WatchedRef, evt.Uetr);
+                await audit.LogAsync("RtnOverdueProjectionFailed", new { evt.WatchedRef, evt.Uetr, error = ex.Message });
+            }
+        }
+
         private async Task OnTruthVerdictAsync(QgmTruthVerdictEvent evt, bool isCandidate)
         {
             using var scope = _scopeFactory.CreateScope();
@@ -190,6 +224,11 @@ namespace KoreNet.API.Workers
             [JsonPropertyName("evidenceHash")] public string? EvidenceHash { get; set; }
             [JsonPropertyName("watcher")] public string? Watcher { get; set; }
             [JsonPropertyName("receivedAt")] public DateTimeOffset? ReceivedAt { get; set; }
+            // overdue-event fields (rtn.ack.overdue payload)
+            [JsonPropertyName("receiverBic")] public string? ReceiverBic { get; set; }
+            [JsonPropertyName("sentAt")] public DateTimeOffset? SentAt { get; set; }
+            [JsonPropertyName("slaHours")] public double? SlaHours { get; set; }
+            [JsonPropertyName("observedAt")] public DateTimeOffset? ObservedAt { get; set; }
         }
 
         private sealed class QgmTruthVerdictEvent

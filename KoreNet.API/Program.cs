@@ -1300,7 +1300,7 @@ builder.Services.AddSingleton<global::KoreNet.Qgm.Truth.IBankTruthRoot>(
 
 // Live consumer: rtn.ack.observed/rejected + qgm.banktruth.* topics feed the
 // same PaymentFinality boundary as the HTTP callback path.
-builder.Services.AddHostedService<KoreNet.API.Workers.RtnAckProjectionConsumer>();
+builder.Services.AddHostedService<PaymentFinality.Module.Workers.RtnAckProjectionConsumer>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,
