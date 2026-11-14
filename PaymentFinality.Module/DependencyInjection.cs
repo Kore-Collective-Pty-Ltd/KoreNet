@@ -85,6 +85,7 @@ namespace PaymentFinality.Module
             services.AddScoped<IPostingSentinelService, PostingSentinelService>();
             services.AddScoped<IBookingClassificationService, BookingClassificationService>();
             services.AddScoped<IReconciliationEngineService, ReconciliationEngineService>();
+            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
 
             // Register parallel processor service - "paralel 30" implementation
             services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();
