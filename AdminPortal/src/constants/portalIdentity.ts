@@ -24,6 +24,15 @@ export function getPortalIdentity(hostname = window.location.hostname): PortalId
     };
   }
 
+  if (host === 'superadmin.korenet.cloud') {
+    return {
+      brand: 'KoreNet Super Admin',
+      subtitle: 'Platform administration',
+      defaultAuthenticatedPath: '/dashboard',
+      directLogin: true,
+    };
+  }
+
   if (host === 'control.korenet.cloud' || host === 'controlcenter.korenet.cloud') {
     return {
       brand: 'KoreNet Control Center',
