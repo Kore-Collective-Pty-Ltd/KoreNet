@@ -311,7 +311,8 @@ def verify_dependencies() -> None:
             or backends[scope] in ("", "InMemoryBackend")
             for scope in ("agent", "org")
         )
-        or backends.get("session") not in ("InMemoryBackend", "RedisBackend", "SqlBackend")
+        or backends.get("session")
+        not in ("InMemoryBackend", "RedisBackend", "SqlBackend")
         or prime.get("memoryDegraded")
     ):
         raise RunbookError("Agent OS memory persistence is degraded")
