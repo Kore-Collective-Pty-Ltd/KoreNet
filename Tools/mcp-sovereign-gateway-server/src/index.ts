@@ -37,6 +37,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify as cryptoVerify } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -117,27 +118,50 @@ function decodeJwtParts(token: string): { header: Record<string, unknown>; paylo
 }
 
 /** Validates an Entra-issued access token. Throws never — returns bool. */
-async function isValidEntraToken(token: string): Promise<boolean> {
-  if (!ENTRA_TENANT_ID || !ENTRA_CLIENT_ID) return false;
+// Returns the verified token payload on success, null otherwise — the
+// claims (sub/oid/upn/scp) are the caller's real identity and ride into
+// the provenance envelope via callerContext.
+async function entraTokenClaims(token: string): Promise<Record<string, unknown> | null> {
+  if (!ENTRA_TENANT_ID || !ENTRA_CLIENT_ID) return null;
   const parts = decodeJwtParts(token);
-  if (!parts || parts.header['alg'] !== 'RS256') return false;
+  if (!parts || parts.header['alg'] !== 'RS256') return null;
   const p = parts.payload;
   const nowSec = Math.floor(Date.now() / 1000);
-  if (typeof p['exp'] !== 'number' || p['exp'] < nowSec) return false;
-  if (!ENTRA_ISSUERS.includes(String(p['iss'] ?? ''))) return false;
+  if (typeof p['exp'] !== 'number' || p['exp'] < nowSec) return null;
+  if (!ENTRA_ISSUERS.includes(String(p['iss'] ?? ''))) return null;
   // aud can be the client id, the api:// URI, or the resource URL identifier URI.
   const audOk = [ENTRA_CLIENT_ID, `api://${ENTRA_CLIENT_ID}`, PUBLIC_BASE_URL].includes(String(p['aud'] ?? ''));
-  if (!audOk) return false;
+  if (!audOk) return null;
   const kid = String(parts.header['kid'] ?? '');
   for (const jwk of await entraJwksKeys()) {
     if (jwk.kid !== kid) continue;
     try {
       const key = createPublicKey({ key: jwk as import('node:crypto').JsonWebKey, format: 'jwk' });
-      if (cryptoVerify('RSA-SHA256', Buffer.from(parts.signingInput), key, parts.signature)) return true;
+      if (cryptoVerify('RSA-SHA256', Buffer.from(parts.signingInput), key, parts.signature)) return p;
     } catch { /* try next key */ }
   }
-  return false;
+  return null;
 }
+
+// Per-request caller identity — the bearer identifies the INSTALLATION,
+// the Entra token identifies the PERSON. Provenance stamps which it got.
+type CallerIdentity = { authenticatedPrincipal: string; authenticationMethod: 'entra-oauth' | 'shared-bearer' | 'none' };
+const callerContext = new AsyncLocalStorage<CallerIdentity>();
+
+function callerIdentityFromClaims(claims: Record<string, unknown>): CallerIdentity {
+  const upn = String(claims['preferred_username'] ?? claims['upn'] ?? claims['email'] ?? '');
+  const oid = String(claims['oid'] ?? claims['sub'] ?? '');
+  const scp = String(claims['scp'] ?? '');
+  return {
+    authenticatedPrincipal: `${upn || oid}${oid ? ` (oid:${oid})` : ''}${scp ? ` scp:${scp}` : ''}`,
+    authenticationMethod: 'entra-oauth',
+  };
+}
+
+const SHARED_BEARER_IDENTITY: CallerIdentity = {
+  authenticatedPrincipal: 'chatgpt-plugin (shared bearer — identifies the installation, not the user)',
+  authenticationMethod: 'shared-bearer',
+};
 
 // The authoritative "original Global General Benjii" federation endpoint.
 // Configured ONLY once a verified external identity/endpoint exists (§2.2).
@@ -459,6 +483,7 @@ async function routeError(correlationId: string, errorCode: string, message: str
 }
 
 function provenance(correlationId: string, classification: OriginClassification, sourceSystem: string, endpoint: string, policyDecision: string, verificationBasis: string) {
+  const caller = callerContext.getStore();
   return {
     originClassification: classification,
     sourceSystem,
@@ -467,6 +492,8 @@ function provenance(correlationId: string, classification: OriginClassification,
     timestampUtc: new Date().toISOString(),
     policyDecision,
     verificationBasis,
+    authenticatedPrincipal: caller?.authenticatedPrincipal ?? 'unauthenticated',
+    authenticationMethod: caller?.authenticationMethod ?? 'none',
     fabricated: false,
   };
 }
@@ -1381,11 +1408,11 @@ function unauthorizedJsonRpc(res: ExpressResponse): void {
 function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
   const presented = req.header('authorization') ?? '';
   if (!INBOUND_AUTH_TOKEN && !ENTRA_TENANT_ID) return next();
-  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return callerContext.run(SHARED_BEARER_IDENTITY, next);
   const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
   if (token && ENTRA_TENANT_ID) {
-    isValidEntraToken(token)
-      .then(ok => (ok ? next() : unauthorizedJsonRpc(res)))
+    entraTokenClaims(token)
+      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJsonRpc(res)))
       .catch(() => unauthorizedJsonRpc(res));
     return;
   }
@@ -1907,11 +1934,11 @@ function unauthorizedJson(res: ExpressResponse): void {
 function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
   const presented = req.header('authorization') ?? '';
   if (!INBOUND_AUTH_TOKEN && !ENTRA_TENANT_ID) return next();
-  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return callerContext.run(SHARED_BEARER_IDENTITY, next);
   const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
   if (token && ENTRA_TENANT_ID) {
-    isValidEntraToken(token)
-      .then(ok => (ok ? next() : unauthorizedJson(res)))
+    entraTokenClaims(token)
+      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJson(res)))
       .catch(() => unauthorizedJson(res));
     return;
   }
