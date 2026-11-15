@@ -848,3 +848,14 @@ On all payments going forward:
 1. **Book the reservation first** — the source vault reservation must succeed before any dispatch (see `reserveBeforeInstruction` in the Mokoena runbook contract).
 2. **Send via whatever method is selected** — bank rail or DLT/bridge route, no silent fallback.
 3. **Settle via Satoshi settlement** — EmperorSatoshi.Module settlement semantics; `SETTLED` only on authenticated evidence + reconciliation, per the unified PaymentFinality boundary.
+
+---
+
+## Operational Notes — Service Bus / Projection Pipeline (learned 2026-11-15)
+
+- **Shared encryption key is mandatory.** `Common.Fabric.Security.EncryptionService` reads `Encryption:Key` (env `Encryption__Key` / `ENCRYPTION_KEY`, from `korenet-secrets/encryption-key`). A service without it generates an ephemeral key — its published messages are undecryptable to the fleet and dead-letter as "Padding is invalid". Every publisher AND consumer must carry the env.
+- **Topic consumption uses durable subscriptions** via `IMessageBus.SubscribeToTopicAsync` — never `SubscribeAsync` on a topic path (that opens a receiver on the topic itself and cannot receive).
+- **`korenet-api-rtn-projection` is a shared subscription** consumed by both `korenet-api` pods and the `korenet-workers` host (competing consumers, idempotent by design). `EnsureTrackedAsync` tolerates the duplicate-key mint race — do not "fix" this by deduplicating subscriptions.
+- **Fleet patching:** most deployments run the `korenet-api` image under a container named after the service, not `korenet-api` — `kubectl set image` must use the actual container name per deployment.
+- **ACR builds:** stage a filtered context (`.acr-*-ctx`), pass the Dockerfile explicitly (`-f Dockerfile.korenet-api` / `Dockerfile.workers` / `Dockerfile.rtn`) — the repo-root `Dockerfile` is a Python service, not the API.
+- **SQL access:** `korenet-secrets/sql-connection-string` (SQL user auth) is current; `korenet-sql-connection` carries a stale AAD-SP string that throttles/times out in-pod.
