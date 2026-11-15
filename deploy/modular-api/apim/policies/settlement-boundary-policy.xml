@@ -1,25 +1,51 @@
 <policies>
   <inbound>
     <base />
-    <!-- Fleet identity: unified JWT contract (RS256, korenet-fleet audience)
-         is INTENDED here via validate-jwt + openid-config — but
-         auth.korenet.cloud does not publish /.well-known/openid-configuration
-         or a JWKS endpoint yet (verified 2026-11-15). APIM requires a
-         reachable metadata doc or inline keys; keys must never be inlined.
-         Add validate-jwt once the auth service exposes OIDC metadata. -->
-    <!-- LICK signature: per-partner HMAC-SHA256, required on every call. -->
-    <check-header name="X-Kore-LICK-Signature" failed-check-httpcode="401"
-                  failed-check-error-message="Missing LICK signature" ignore-case="true">
-      <value>*</value>
-    </check-header>
-    <check-header name="X-Kore-LICK-Timestamp" failed-check-httpcode="401"
-                  failed-check-error-message="Missing LICK timestamp" ignore-case="true">
-      <value>*</value>
-    </check-header>
-    <check-header name="X-Kore-LICK-Nonce" failed-check-httpcode="401"
-                  failed-check-error-message="Missing LICK nonce" ignore-case="true">
-      <value>*</value>
-    </check-header>
+    <!-- Fleet identity: HS256 symmetric key (Common.Fabric JwtValidationOptions —
+         raw UTF-8 bytes of JWT-SECRET-KEY). Key material lives ONLY in Key Vault:
+         {{jwt-signing-key}} is an APIM named value backed by
+         koreconfigsa/apim-jwt-signing-key-b64 (secret, managed-identity read).
+         Issuer 'korenet.cloud'; audiences accepted: api.korenet.cloud (current
+         fleet tokens) and korenet-fleet (contract target). -->
+    <validate-jwt header-name="Authorization" failed-validation-httpcode="401"
+                  failed-validation-error-message="Missing or invalid fleet JWT"
+                  require-scheme="Bearer" require-signed-tokens="true">
+      <issuer-signing-keys>
+        <key>{{jwt-signing-key}}</key>
+      </issuer-signing-keys>
+      <issuers>
+        <issuer>korenet.cloud</issuer>
+      </issuers>
+      <required-claims>
+        <claim name="aud" match="any" separator=" ">
+          <value>api.korenet.cloud</value>
+          <value>korenet-fleet</value>
+        </claim>
+      </required-claims>
+    </validate-jwt>
+    <!-- LICK signature: per-partner HMAC-SHA256, required on every call
+         (signature/timestamp/nonce must all be present; the backend verifies
+         the signature value against the partner's Key Vault-derived key). -->
+    <choose>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Signature&quot;) == null)">
+        <return-response>
+          <set-status code="401" reason="Missing LICK signature" />
+          <set-body>{ "statusCode": 401, "message": "Missing LICK signature" }</set-body>
+        </return-response>
+      </when>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Timestamp&quot;) == null)">
+        <return-response>
+          <set-status code="401" reason="Missing LICK timestamp" />
+          <set-body>{ "statusCode": 401, "message": "Missing LICK timestamp" }</set-body>
+        </return-response>
+      </when>
+      <when condition="@(context.Request.Headers.GetValueOrDefault(&quot;X-Kore-LICK-Nonce&quot;) == null)">
+        <return-response>
+          <set-status code="401" reason="Missing LICK nonce" />
+          <set-body>{ "statusCode": 401, "message": "Missing LICK nonce" }</set-body>
+        </return-response>
+      </when>
+    </choose>
     <!-- Partner rate limit: 120 calls/min per subscription key. -->
     <rate-limit-by-key calls="120" renewal-period="60"
                        counter-key="@(context.Subscription.Id)" />
