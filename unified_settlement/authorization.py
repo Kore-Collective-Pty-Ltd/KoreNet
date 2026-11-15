@@ -22,6 +22,11 @@ INVALIDATION_FIELDS = [
 
 def fingerprint(fields: Dict[str, Any]) -> str:
     canonical = "|".join(f"{k}={fields.get(k, '')}" for k in sorted(INVALIDATION_FIELDS))
+    if fields.get("bank_route"):
+        import json
+
+        on_us = ("bank_route", "debit_account", "payment_reference", "payment_purpose")
+        canonical += "|" + json.dumps([fields[k] for k in on_us])
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
