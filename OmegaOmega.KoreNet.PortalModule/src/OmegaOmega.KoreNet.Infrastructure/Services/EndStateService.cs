@@ -63,6 +63,10 @@ public sealed class EndStateService : IEndStateService
 
     public string PersistenceMode => _store.PersistenceMode;
 
+    /// <summary>Provenance of the last runtime-integration measurement pass.</summary>
+    public IReadOnlyDictionary<string, string> LastIntegrationSources =>
+        _integrationProbe.LastSources;
+
     public IReadOnlyList<OmegaCatalogueEntry> GetCatalogue() => OmegaCapabilityCatalogue.All();
 
     public async Task<OmegaConvergenceReport> GetConvergenceAsync(CancellationToken cancellationToken = default)
