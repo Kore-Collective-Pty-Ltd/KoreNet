@@ -19,8 +19,8 @@ const DEPLOYMENT = 'kcm1-frontend';
 const CONTAINER = 'kcm1-frontend';
 const SELECTOR = 'app=kcm1-frontend';
 const PUBLIC_ORIGIN = 'https://kcm1.korenet.cloud';
-const REQUIRED_SOURCE_COMMIT = '9def2cfa92114dd1dc5742f44d26c081fc43a882';
-const REQUIRED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:b539a1da92a6025fa3242fba7148887ecedc1c0f02af9d3cc4808440fe602689';
+const REQUIRED_SOURCE_COMMIT = 'ed66cfbb8ddadf29b4f2782014f2458ab6967a05';
+const REQUIRED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:a4a2ad688194986875ce828d72b92b5a802983d7657dd81d725350e271bee0b3';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet\/kcm1-frontend@sha256:[a-f0-9]{64}$/;
 const REQUIRED_SIGNALS = [
   'payroll-readiness',

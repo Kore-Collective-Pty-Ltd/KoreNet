@@ -6,12 +6,12 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 
-const targetImage = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:b539a1da92a6025fa3242fba7148887ecedc1c0f02af9d3cc4808440fe602689';
+const targetImage = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:a4a2ad688194986875ce828d72b92b5a802983d7657dd81d725350e271bee0b3';
 const rollbackImage = `korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:${'b'.repeat(64)}`;
 const parameters = {
   image: targetImage,
   rollbackImage,
-  sourceCommit: '9def2cfa92114dd1dc5742f44d26c081fc43a882',
+  sourceCommit: 'ed66cfbb8ddadf29b4f2782014f2458ab6967a05',
   autoRollbackOnFailure: true,
   execute: true,
   executionIntentObject: {

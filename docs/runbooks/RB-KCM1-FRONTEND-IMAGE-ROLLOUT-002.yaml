@@ -24,7 +24,7 @@ spec:
     namespace: default
     deployment: kcm1-frontend
     container: kcm1-frontend
-    sourceCommit: 9def2cfa92114dd1dc5742f44d26c081fc43a882
+    sourceCommit: ed66cfbb8ddadf29b4f2782014f2458ab6967a05
     imageRepository: korenetsacr.azurecr.io/korenet/kcm1-frontend
     replicas: 2
   validation:
