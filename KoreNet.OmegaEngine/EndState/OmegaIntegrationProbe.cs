@@ -38,6 +38,10 @@ public sealed class OmegaIntegrationProbe
     private DateTimeOffset _collectedAt = DateTimeOffset.MinValue;
     private IReadOnlyDictionary<string, OmegaEndStateEvidence>? _cache;
 
+    /// <summary>Provenance of the last measurement pass, keyed by criterion.</summary>
+    public IReadOnlyDictionary<string, string> LastSources { get; private set; } =
+        new Dictionary<string, string>();
+
     public OmegaIntegrationProbe(HttpClient http, ICascadeStore? events, string selfBase = "http://localhost:8080",
         string publicBase = "https://omega-portal.korenet.cloud")
     {
@@ -57,11 +61,18 @@ public sealed class OmegaIntegrationProbe
         var permissions = await PermissionsProbeAsync(cancellationToken);
         var events = await EventsProbeAsync(cancellationToken);
         var deployment = await DeploymentProbeAsync(cancellationToken);
+        var sources = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["permissions"] = permissions.Source,
+            ["events"] = events.Source,
+            ["deployment"] = deployment.Source,
+        };
 
         var evidence = new Dictionary<string, OmegaEndStateEvidence>(StringComparer.Ordinal);
         foreach (var entry in catalogue)
         {
             var api = await ApiProbeAsync(entry.CatalogueId, cancellationToken);
+            sources[$"api:{entry.CatalogueId}"] = api.Source;
             evidence[entry.CatalogueId] = new OmegaEndStateEvidence(
                 entry.CatalogueId, Assessed: true, OmegaImplementationStatus.None,
                 OmegaAcceptance.None with
@@ -78,6 +89,7 @@ public sealed class OmegaIntegrationProbe
                 Verification = OmegaEvidenceVerification.Verified,
             };
         }
+        LastSources = sources;
         _cache = evidence;
         _collectedAt = DateTimeOffset.UtcNow;
         return evidence;
