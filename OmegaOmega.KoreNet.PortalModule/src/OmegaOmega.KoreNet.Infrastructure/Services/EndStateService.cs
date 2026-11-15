@@ -250,6 +250,8 @@ public sealed class EndStateService : IEndStateService
                         WorkflowsExecute = baseEvidence.Acceptance.WorkflowsExecute || i.Acceptance.WorkflowsExecute,
                         PermissionsEnforced = baseEvidence.Acceptance.PermissionsEnforced || i.Acceptance.PermissionsEnforced,
                         DeploymentConfirmed = baseEvidence.Acceptance.DeploymentConfirmed || i.Acceptance.DeploymentConfirmed,
+                        MonitoringOperational = baseEvidence.Acceptance.MonitoringOperational || i.Acceptance.MonitoringOperational,
+                        HumanAdministrationWorks = baseEvidence.Acceptance.HumanAdministrationWorks || i.Acceptance.HumanAdministrationWorks,
                     },
                 }
                 : i;

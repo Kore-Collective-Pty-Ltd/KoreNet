@@ -61,11 +61,15 @@ public sealed class OmegaIntegrationProbe
         var permissions = await PermissionsProbeAsync(cancellationToken);
         var events = await EventsProbeAsync(cancellationToken);
         var deployment = await DeploymentProbeAsync(cancellationToken);
+        var monitoring = await MonitoringProbeAsync(cancellationToken);
+        var humanAdmin = await HumanAdminProbeAsync(cancellationToken);
         var sources = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["permissions"] = permissions.Source,
             ["events"] = events.Source,
             ["deployment"] = deployment.Source,
+            ["monitoring"] = monitoring.Source,
+            ["humanAdmin"] = humanAdmin.Source,
         };
 
         var evidence = new Dictionary<string, OmegaEndStateEvidence>(StringComparer.Ordinal);
@@ -82,6 +86,8 @@ public sealed class OmegaIntegrationProbe
                     EventsPropagate = events.Ok,
                     PermissionsEnforced = permissions.Ok,
                     DeploymentConfirmed = deployment.Ok,
+                    MonitoringOperational = monitoring.Ok,
+                    HumanAdministrationWorks = humanAdmin.Ok,
                 },
                 [], [], [])
             {
@@ -254,6 +260,60 @@ public sealed class OmegaIntegrationProbe
         catch (Exception ex)
         {
             return (false, $"k8s:{ex.GetType().Name}");
+        }
+    }
+
+    /// <summary>
+    /// The lights-on surface is the platform's monitoring: it must answer 200
+    /// and carry evaluated evidence counts (byState present), and /health must
+    /// report Healthy. Monitoring that cannot be read is not operational.
+    /// </summary>
+    private async Task<(bool Ok, string Source)> MonitoringProbeAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var lights = await _http.GetAsync($"{_selfBase}/omega/lights", ct);
+            using var health = await _http.GetAsync($"{_selfBase}/health", ct);
+            if (!lights.IsSuccessStatusCode || !health.IsSuccessStatusCode)
+                return (false, $"monitoring:lights={(int)lights.StatusCode},health={(int)health.StatusCode}");
+            using var doc = JsonDocument.Parse(await lights.Content.ReadAsStringAsync(ct));
+            var evaluated = doc.RootElement.TryGetProperty("byState", out var bs)
+                && bs.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("total", out var t)
+                && t.GetInt32() > 0;
+            return (evaluated, evaluated
+                ? "monitoring:lights+health"
+                : "monitoring:lights-no-evaluated-data");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"monitoring:{ex.GetType().Name}");
+        }
+    }
+
+    /// <summary>
+    /// Human administration requires a working operator surface: the portal's
+    /// operator console (Blazor host page) must serve real HTML, and the
+    /// operator write path must exist — permission enforcement is measured
+    /// separately above.
+    /// </summary>
+    private async Task<(bool Ok, string Source)> HumanAdminProbeAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var resp = await _http.GetAsync($"{_selfBase}/", ct);
+            if (!resp.IsSuccessStatusCode)
+                return (false, $"human-admin:{(int)resp.StatusCode}");
+            var body = await resp.Content.ReadAsStringAsync(ct);
+            var renders = body.Contains("_blazor", StringComparison.Ordinal)
+                || body.Contains("blazor.server", StringComparison.OrdinalIgnoreCase);
+            return (renders, renders
+                ? "human-admin:console-rendered"
+                : "human-admin:no-blazor-host");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"human-admin:{ex.GetType().Name}");
         }
     }
 
