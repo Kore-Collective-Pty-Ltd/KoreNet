@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
 using KoreNet.OmegaEngine.Cascades;
 
 namespace KoreNet.OmegaEngine.EndState;
@@ -29,15 +32,19 @@ public sealed class OmegaIntegrationProbe
     private readonly HttpClient _http;
     private readonly ICascadeStore? _events;
     private readonly string _selfBase;
+    private readonly string _publicBase;
+    private HttpClient? _k8s;
 
     private DateTimeOffset _collectedAt = DateTimeOffset.MinValue;
     private IReadOnlyDictionary<string, OmegaEndStateEvidence>? _cache;
 
-    public OmegaIntegrationProbe(HttpClient http, ICascadeStore? events, string selfBase = "http://localhost:8080")
+    public OmegaIntegrationProbe(HttpClient http, ICascadeStore? events, string selfBase = "http://localhost:8080",
+        string publicBase = "https://omega-portal.korenet.cloud")
     {
         _http = http;
         _events = events;
         _selfBase = selfBase.TrimEnd('/');
+        _publicBase = publicBase.TrimEnd('/');
     }
 
     public async Task<IReadOnlyDictionary<string, OmegaEndStateEvidence>> CollectAsync(
@@ -49,6 +56,7 @@ public sealed class OmegaIntegrationProbe
 
         var permissions = await PermissionsProbeAsync(cancellationToken);
         var events = await EventsProbeAsync(cancellationToken);
+        var deployment = await DeploymentProbeAsync(cancellationToken);
 
         var evidence = new Dictionary<string, OmegaEndStateEvidence>(StringComparer.Ordinal);
         foreach (var entry in catalogue)
@@ -62,10 +70,11 @@ public sealed class OmegaIntegrationProbe
                     WorkflowsExecute = api.Ok,
                     EventsPropagate = events.Ok,
                     PermissionsEnforced = permissions.Ok,
+                    DeploymentConfirmed = deployment.Ok,
                 },
                 [], [], [])
             {
-                Source = $"integration-probe:{api.Source}",
+                Source = $"integration-probe:{api.Source}|{deployment.Source}",
                 Verification = OmegaEvidenceVerification.Verified,
             };
         }
@@ -146,6 +155,122 @@ public sealed class OmegaIntegrationProbe
         {
             return (false, $"events:{ex.GetType().Name}");
         }
+    }
+
+    /// <summary>
+    /// Deployment evidence is measured from real Kubernetes state: this pod's
+    /// ownerReference chain (pod → ReplicaSet → Deployment) is resolved through
+    /// the in-cluster API and the deployment must report ready replicas and a
+    /// current observedGeneration. When the API is unreachable or RBAC denies
+    /// the read, falls back to a public-ingress observation of the catalogue —
+    /// a 200 through TLS + ingress + service endpoints is still a measured
+    /// deployment signal, reported with its own source. Neither path passing
+    /// means unmet.
+    /// </summary>
+    private async Task<(bool Ok, string Source)> DeploymentProbeAsync(CancellationToken ct)
+    {
+        var k8s = await K8sDeploymentAsync(ct);
+        if (k8s.Ok) return k8s;
+
+        // Fallback: public ingress round-trip proves the runtime is deployed
+        // and reachable end-to-end (DNS → TLS → ingress → service → pod).
+        try
+        {
+            using var resp = await _http.GetAsync($"{_publicBase}/omega/catalogue", ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+                if (doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.GetArrayLength() > 0)
+                    return (true, $"deployment:ingress:{_publicBase}");
+            }
+            return (false, $"deployment:ingress:{(int)resp.StatusCode}|k8s:{k8s.Source}");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"deployment:ingress:{ex.GetType().Name}|k8s:{k8s.Source}");
+        }
+    }
+
+    private async Task<(bool Ok, string Source)> K8sDeploymentAsync(CancellationToken ct)
+    {
+        const string saDir = "/var/run/secrets/kubernetes.io/serviceaccount";
+        if (Environment.GetEnvironmentVariable("KUBERNETES_SERVICE_HOST") is null
+            || !File.Exists($"{saDir}/token") || !File.Exists($"{saDir}/namespace"))
+            return (false, "not-in-k8s");
+
+        try
+        {
+            var ns = (await File.ReadAllTextAsync($"{saDir}/namespace", ct)).Trim();
+            var podName = Environment.GetEnvironmentVariable("HOSTNAME") ?? "";
+            var client = K8sClient();
+            using var podResp = await client.GetAsync($"/api/v1/namespaces/{ns}/pods/{podName}", ct);
+            if (podResp.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+                return (false, $"rbac:{(int)podResp.StatusCode}");
+            if (!podResp.IsSuccessStatusCode)
+                return (false, $"pod:{(int)podResp.StatusCode}");
+
+            using var pod = JsonDocument.Parse(await podResp.Content.ReadAsStringAsync(ct));
+            var phase = pod.RootElement.GetProperty("status").GetProperty("phase").GetString();
+            if (phase != "Running")
+                return (false, $"pod-phase:{phase}");
+
+            // Walk pod → ReplicaSet → Deployment.
+            var owner = pod.RootElement.GetProperty("metadata").GetProperty("ownerReferences")[0];
+            var rsName = owner.GetProperty("name").GetString();
+            using var rsResp = await client.GetAsync(
+                $"/apis/apps/v1/namespaces/{ns}/replicasets/{rsName}", ct);
+            if (!rsResp.IsSuccessStatusCode)
+                return (false, $"rs:{(int)rsResp.StatusCode}");
+            using var rs = JsonDocument.Parse(await rsResp.Content.ReadAsStringAsync(ct));
+            var deployName = rs.RootElement.GetProperty("metadata")
+                .GetProperty("ownerReferences")[0].GetProperty("name").GetString();
+
+            using var depResp = await client.GetAsync(
+                $"/apis/apps/v1/namespaces/{ns}/deployments/{deployName}", ct);
+            if (!depResp.IsSuccessStatusCode)
+                return (false, $"deploy:{(int)depResp.StatusCode}");
+            using var dep = JsonDocument.Parse(await depResp.Content.ReadAsStringAsync(ct));
+            var status = dep.RootElement.GetProperty("status");
+            var ready = status.TryGetProperty("readyReplicas", out var rr) ? rr.GetInt32() : 0;
+            var generation = dep.RootElement.GetProperty("metadata").GetProperty("generation").GetInt64();
+            var observed = status.TryGetProperty("observedGeneration", out var og) ? og.GetInt64() : 0;
+            var image = dep.RootElement.GetProperty("spec").GetProperty("template")
+                .GetProperty("spec").GetProperty("containers")[0].GetProperty("image").GetString();
+            var confirmed = ready >= 1 && observed >= generation;
+            return (confirmed, $"deployment:k8s:{ns}/{deployName}:ready={ready},gen={observed}/{generation},img={image?[..Math.Min(60, image.Length)]}");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"k8s:{ex.GetType().Name}");
+        }
+    }
+
+    /// <summary>Lazily builds the in-cluster client trusting the mounted CA.</summary>
+    private HttpClient K8sClient()
+    {
+        if (_k8s is not null) return _k8s;
+        const string saDir = "/var/run/secrets/kubernetes.io/serviceaccount";
+        var ca = new X509Certificate2($"{saDir}/ca.crt");
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (_, cert, _, errors) =>
+            {
+                if (errors == SslPolicyErrors.None) return true;
+                using var chain = new X509Chain();
+                chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+                chain.ChainPolicy.CustomTrustStore.Add(ca);
+                return chain.Build(cert!);
+            },
+        };
+        _k8s = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://kubernetes.default.svc"),
+            Timeout = TimeSpan.FromSeconds(10),
+        };
+        _k8s.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer", File.ReadAllText($"{saDir}/token").Trim());
+        return _k8s;
     }
 
     private sealed record ProbeResponse(bool Operational, string? EvidenceDigest);
