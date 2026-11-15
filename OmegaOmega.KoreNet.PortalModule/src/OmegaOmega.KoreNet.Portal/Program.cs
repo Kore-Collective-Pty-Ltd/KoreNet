@@ -190,7 +190,12 @@ app.MapGet("/omega/capabilities/{id}/probe", async (string id, IEnumerable<KoreN
 app.MapGet("/omega/endstate", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetConvergenceAsync(ct)));
 app.MapGet("/omega/endstate/meta", (IEndStateService svc) =>
-    Results.Ok(new { persistenceMode = svc.PersistenceMode, catalogueCount = svc.GetCatalogue().Count }));
+    Results.Ok(new
+    {
+        persistenceMode = svc.PersistenceMode,
+        catalogueCount = svc.GetCatalogue().Count,
+        integration = svc.LastIntegrationSources,
+    }));
 app.MapGet("/omega/remediation", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetRemediationQueueAsync(ct)));
 app.MapGet("/omega/evidence", async (IEndStateService svc, CancellationToken ct) =>
