@@ -2002,6 +2002,9 @@ async function ensureRedirectUris(uris: string[]): Promise<string[]> {
 }
 
 app.post('/oauth/register', express.json(), async (req, res) => {
+  if (req.body && typeof req.body['grant_type'] === 'string') {
+    return oauthTokenProxy(req, res);
+  }
   const redirects = Array.isArray(req.body?.redirect_uris) && req.body.redirect_uris.length
     ? req.body.redirect_uris
     : ['https://chatgpt.com/connector_platform_oauth'];
@@ -2027,6 +2030,58 @@ app.post('/oauth/register', express.json(), async (req, res) => {
     scope: ENTRA_CLIENT_ID ? `${PUBLIC_BASE_URL}/KoreNet.Read` : '',
   });
 });
+
+// ---------------------------------------------------------------------------
+// Plugin-OAuth shims (legacy ai-plugin + GPT "Connect" button contract).
+// The plugin spec requires the auth URLs to live on the API host, so these
+// bounce to Entra: /oauth/authorize forwards every client param (state,
+// redirect_uri, PKCE challenge) and opportunistically self-registers the
+// caller's redirect_uri on the app registration; /oauth/token proxies the
+// code/refresh exchange, injecting the confidential client secret.
+// /oauth/register also accepts grant_type posts (some clients exchange there).
+// ---------------------------------------------------------------------------
+const OAUTH_SCOPE_DEFAULT = `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read`;
+
+app.get('/oauth/authorize', async (req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) return res.status(503).json({ error: 'entra not configured' });
+  const q = req.query as Record<string, string>;
+  const redirectUri = String(q['redirect_uri'] ?? '');
+  if (redirectUri) {
+    try { await ensureRedirectUris([redirectUri]); }
+    catch (e) { log('auth', 'MEDIUM', `plugin redirect auto-registration skipped: ${(e as Error).message}`); }
+  }
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  params.set('response_type', q['response_type'] || 'code');
+  params.set('redirect_uri', redirectUri || AUTH_CALLBACK_URI);
+  params.set('response_mode', q['response_mode'] || 'query');
+  params.set('scope', q['scope'] || OAUTH_SCOPE_DEFAULT);
+  params.set('prompt', q['prompt'] || 'select_account');
+  for (const k of ['state', 'nonce', 'code_challenge', 'code_challenge_method', 'login_hint', 'domain_hint']) {
+    if (q[k]) params.set(k, String(q[k]));
+  }
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+async function oauthTokenProxy(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  const secret = process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '';
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  if (secret) params.set('client_secret', secret);
+  for (const k of ['grant_type', 'code', 'redirect_uri', 'code_verifier', 'refresh_token', 'scope', 'assertion']) {
+    if (b[k]) params.set(k, String(b[k]));
+  }
+  if (!params.get('grant_type')) params.set('grant_type', 'authorization_code');
+  const tokenRes = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString(), signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await tokenRes.text()) as Record<string, unknown>;
+  res.status(tokenRes.status).json(body);
+}
+
+app.post('/oauth/token', express.urlencoded({ extended: true }), express.json(), oauthTokenProxy);
 
 // ---------------------------------------------------------------------------
 // Interactive Entra login surface — real M365 sign-in served by the gateway.
@@ -2156,7 +2211,13 @@ app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   name_for_human: 'KoreNet Sovereign Intelligence',
   description_for_model: 'Governed read+delegate surface over the KoreNet fleet. Every result carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim it is the original Global General Benjii. State-changing and financial operations are not exposed; they remain behind governed runbook-executor + PNR gates.',
   description_for_human: 'Live, provenance-stamped intelligence from the KoreNet sovereign fleet: settlement, liquidity, bank network, memory, knowledge graph, eventbus, development, and delegated Benjii Prime orchestration.',
-  auth: { type: 'service_http', authorization_type: 'bearer' },
+  auth: {
+    type: 'oauth',
+    client_url: 'https://mcp-sovereign.korenet.cloud/oauth/register',
+    scope: 'openid profile email offline_access https://mcp-sovereign.korenet.cloud/KoreNet.Read',
+    authorization_url: 'https://mcp-sovereign.korenet.cloud/oauth/authorize',
+    authorization_content_type: 'application/json',
+  },
   api: { type: 'openapi', url: 'https://mcp-sovereign.korenet.cloud/openapi.json' },
   logo_url: 'https://mcp-sovereign.korenet.cloud/logo.png',
   contact_email: 'ops@korenet.cloud',
