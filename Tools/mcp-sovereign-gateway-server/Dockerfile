@@ -13,6 +13,7 @@ LABEL org.opencontainers.image.description="KoreNet Sovereign Intelligence MCP g
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 WORKDIR /app
 COPY assets/ ./assets/
+COPY config/ ./config/
 COPY package*.json ./
 RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist
