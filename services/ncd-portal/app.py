@@ -3837,6 +3837,18 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 .modal-close:hover{color:#f85149}
 .ncd-analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
 .ncd-analytics-grid>div{min-width:0;overflow-x:auto}
+tr:has(.ncd-detail-button){cursor:pointer}
+.ncd-detail-button{border:0;background:transparent;color:#8ec4ff;font:inherit;font-weight:700;
+  text-decoration:underline;text-underline-offset:3px;text-align:left;cursor:pointer;padding:4px 0;overflow-wrap:anywhere}
+.ncd-detail-button:focus-visible,#ncd-detail-close:focus-visible{outline:2px solid #ffd700;outline-offset:3px}
+#ncd-detail{width:min(92vw,620px);max-height:85dvh;overflow:auto;margin:auto;padding:20px;
+  background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:12px}
+#ncd-detail::backdrop{background:rgba(0,0,0,.72)}
+.ncd-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#ncd-detail-title{overflow-wrap:anywhere}
+#ncd-detail-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:16px}
+#ncd-detail-fields dt{color:#aab8c8;font-size:12px}
+#ncd-detail-fields dd{margin:4px 0 0;overflow-wrap:anywhere}
 #kpi-notional{overflow-wrap:anywhere}
 .ncd-registry-toolbar,.ncd-registry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .ncd-registry-toolbar{justify-content:space-between;margin-bottom:16px}
@@ -4258,6 +4270,73 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'KBOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
+var instrumentDetailRows = [];
+var analyticsDetailRows = [];
+
+function detailButton(kind, index, label) {
+  return '<button type="button" class="ncd-detail-button" data-detail-kind="' + kind
+    + '" data-detail-index="' + index + '" aria-haspopup="dialog">' + escHtml(label) + '</button>';
+}
+
+function instrumentDetail(instrument) {
+  var type = instrument.instrument_type;
+  return {
+    title: instrument.ncd_id || instrument.instrument_kore_id || 'Instrument details',
+    fields: [
+      ['KoreID', instrument.instrument_kore_id], ['Instrument ID', instrument.ncd_id],
+      ['Instrument type', _instrTypeLabels[type] || type], ['Issuer', instrument.bank_name],
+      ['Beneficiary', instrument.beneficiary_name], ['Status', instrument.status],
+      ['Registry amount', formatNotional(notionalByCurrency([instrument])).join(', ')],
+      ['Issue date', instrument.issue_date], ['Maturity date', instrument.maturity_date || instrument.expiry_date],
+      ['ISIN', instrument.isin], ['CUSIP', instrument.cusip], ['CINS', instrument.cins],
+      ['UETR', instrument.uetr], ['Escrow reference', instrument.escrow_id],
+      ['Delivery method', instrument.delivery_method], ['Transmission status', instrument.transmission_status]
+    ]
+  };
+}
+
+function bindGridDetails() {
+  var dialog = document.getElementById('ncd-detail');
+  var title = document.getElementById('ncd-detail-title');
+  var fields = document.getElementById('ncd-detail-fields');
+  var opener;
+  ['registry-content', 'analytics-content'].forEach(function(id) {
+    document.getElementById(id).addEventListener('click', function(event) {
+      var button = event.target.closest('.ncd-detail-button');
+      if (!button) {
+        if (event.target.closest('a,button,input,select,textarea,label,[contenteditable]') ||
+            window.getSelection()?.type === 'Range') return;
+        var row = event.target.closest('tr');
+        button = row && row.querySelector('.ncd-detail-button');
+      }
+      if (!button) return;
+      var index = Number(button.dataset.detailIndex);
+      var isInstrument = button.dataset.detailKind === 'instrument';
+      var instrument = isInstrument && instrumentDetailRows[index];
+      var details = isInstrument ? (instrument && instrumentDetail(instrument)) : analyticsDetailRows[index];
+      if (!details || dialog.open) return;
+      opener = button;
+      title.textContent = details.title;
+      fields.textContent = '';
+      details.fields.forEach(function(field) {
+        var group = document.createElement('div');
+        var label = document.createElement('dt');
+        var value = document.createElement('dd');
+        label.textContent = field[0];
+        value.textContent = field[1] === null || field[1] === undefined || field[1] === ''
+          ? '—' : field[1];
+        group.append(label, value);
+        fields.appendChild(group);
+      });
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('close', function() {
+    if (opener?.isConnected) opener.focus();
+    else document.getElementById('ncd-main').focus();
+  });
+}
+
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
 // multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
 var _registryLoaded = false;
@@ -4499,6 +4578,11 @@ async function loadAnalytics() {
     var fv = notionalByCurrency(instruments);
     var rr = s.registry_registrations || {};
     var sc = s.status_breakdown || {};
+    var details = [];
+    function analyticsButton(label, title, fields) {
+      var index = details.push({title: title, fields: fields}) - 1;
+      return detailButton('analytics', index, label);
+    }
 
     /* ── Issuer breakdown ── */
     var issuerMap = Object.create(null);
@@ -4514,7 +4598,13 @@ async function loadAnalytics() {
       var certPct = Math.round(iss.certified / iss.records.length * 100);
       var barColor = certPct >= 80 ? '#3fb950' : certPct >= 50 ? '#d29922' : '#f85149';
       return '<tr>'
-        + '<td style="padding:6px 10px;font-weight:600;color:#e6edf3">' + escHtml(k) + '</td>'
+        + '<td style="padding:6px 10px;font-weight:600;color:#e6edf3">' + analyticsButton(k, 'Issuer: ' + k, [
+          ['Instruments', iss.records.length], ['Certified', iss.certified], ['Certification rate', certPct + '%'],
+          ['Face value by currency', formatNotional(notionalByCurrency(iss.records, true)).join(', ')],
+          ['Instrument types', Array.from(new Set(iss.records.map(function(instrument) {
+            return _instrTypeLabels[instrument.instrument_type] || instrument.instrument_type;
+          }).filter(Boolean))).join(', ')]
+        ]) + '</td>'
         + '<td style="padding:6px 10px;text-align:right;color:#ffd700">' + iss.records.length + '</td>'
         + '<td style="padding:6px 10px;text-align:right;color:#00d4ff;font-family:monospace">' + formatNotional(notionalByCurrency(iss.records, true)).map(escHtml).join('<br>') + '</td>'
         + '<td style="padding:6px 10px;min-width:100px">'
@@ -4544,14 +4634,31 @@ async function loadAnalytics() {
     var maxRate = rates.length ? Math.max.apply(null,rates).toFixed(2) : 'N/A';
     var minRate = rates.length ? Math.min.apply(null,rates).toFixed(2) : 'N/A';
 
-    var fvRows = formatNotional(fv).map(function(line) {
-      return '<tr><td style="padding:6px 12px;font-family:monospace">' + escHtml(line) + '</td></tr>';
+    var fvRows = Array.from(fv.totals).sort(function(a, b) { return a[0].localeCompare(b[0]); }).map(function(entry) {
+      var currency = entry[0];
+      var line = formatNotional({totals: new Map([entry]), omitted: 0})[0];
+      var records = instruments.filter(function(instrument) {
+        return String(instrument.currency || '').trim().toUpperCase() === currency;
+      });
+      var missing = notionalByCurrency(records).omitted;
+      return '<tr><td style="padding:6px 12px;font-family:monospace">' + analyticsButton(line, 'Registry amounts: ' + currency, [
+        ['Registry amount', line], ['Instruments with a usable amount', records.length - missing],
+        ['Instruments without a usable amount', missing]
+      ]) + '</td></tr>';
     }).join('');
+    if (fv.omitted) {
+      var omittedLabel = fv.omitted + ' without a usable amount or currency';
+      fvRows += '<tr><td style="padding:6px 12px">' + analyticsButton(omittedLabel, 'Incomplete registry amounts', [
+        ['Instruments omitted from currency totals', fv.omitted]
+      ]) + '</td></tr>';
+    }
     var scRows = Object.keys(sc).map(function(k){
       var total = Object.values(sc).reduce(function(a,b){return a+b;},0);
       var pct = total ? Math.round(sc[k]/total*100) : 0;
       var c = k==='CERTIFIED'||k==='ACTIVE' ? '#3fb950' : k==='PENDING'||k==='DRAFT' ? '#d29922' : k==='CANCELLED'||k==='MATURED' ? '#8b949e' : '#e6edf3';
-      return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(k) + '</td>'
+      return '<tr><td style="color:#8b949e;padding:6px 12px">' + analyticsButton(k, 'Registry status: ' + k, [
+        ['Report count', sc[k]], ['Share of reported instruments', pct + '%']
+      ]) + '</td>'
         + '<td style="padding:6px 12px;text-align:right;color:' + c + ';font-weight:700">' + escHtml(sc[k]) + '</td>'
         + '<td style="padding:6px 12px;min-width:80px"><div style="background:#161b22;border-radius:3px;height:4px"><div style="width:' + pct + '%;height:4px;background:' + c + ';border-radius:3px"></div></div></td>'
         + '</tr>';
@@ -4594,6 +4701,7 @@ async function loadAnalytics() {
       + '</div>'
       + '</div>'
       + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
+    analyticsDetailRows = details;
     enhanceAllGrids(wrap);
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" role="alert">Analytics unavailable. Try Refresh or sign in again.</div>';
@@ -4646,6 +4754,7 @@ function _regOnclick(fn, eid) {
 }
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
+  instrumentDetailRows = [];
   if (!instruments || instruments.length === 0) {
     wrap.innerHTML = '<div class="empty-registry">' + (_registryData.length ? 'No instruments match your search.' : 'No instruments in registry yet.') + '</div>';
     return;
@@ -4703,9 +4812,10 @@ function renderRegistry(instruments) {
       var koreStr = m.instrument_kore_id
         ? '<span class="mono" style="color:#ffd700;font-size:11px">' + escHtml(m.instrument_kore_id) + '</span>'
         : '<span style="color:#f85149">MISSING</span>';
+      var detailIndex = instrumentDetailRows.push(m) - 1;
       html += '<tr>'
         + '<td class="mono">' + koreStr + '</td>'
-        + '<td class="mono gold">' + escHtml(m.ncd_id||'-') + uetStr + '</td>'
+        + '<td class="mono gold">' + detailButton('instrument', detailIndex, m.ncd_id || m.instrument_kore_id || 'View details') + uetStr + '</td>'
         + '<td class="mono">' + escHtml(m.isin||'-') + exchStr + walletBadge + '</td>'
         + '<td class="mono">' + escHtml(m.cusip||'-') + cinsStr + '</td>'
         + '<td>' + escHtml(m.bank_name||'-') + escrowBadge + txBadge + cancelBadge + '</td>'
@@ -5871,6 +5981,7 @@ async function updateCrmKPIs() {
   } catch(e) { /* CRM unreachable — tiles stay as — */ }
 }
 window.addEventListener('DOMContentLoaded', function() {
+  bindGridDetails();
   applyIdentifierLocks();
   updateCrmKPIs();
   showTab('registry');
@@ -5994,6 +6105,13 @@ async function unarchiveInstrument(encodedId) {
   <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
 </main>
+<dialog id="ncd-detail" aria-labelledby="ncd-detail-title">
+  <div class="ncd-detail-heading">
+    <h2 id="ncd-detail-title">Details</h2>
+    <form method="dialog"><button type="submit" id="ncd-detail-close" class="btn btn-secondary" autofocus>Close</button></form>
+  </div>
+  <dl id="ncd-detail-fields"></dl>
+</dialog>
 <footer>
     <img class="korenation-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="88" height="88" loading="lazy">
     KoreNation -- NCD Issuance Portal -- Powered by KoreNet<br>
