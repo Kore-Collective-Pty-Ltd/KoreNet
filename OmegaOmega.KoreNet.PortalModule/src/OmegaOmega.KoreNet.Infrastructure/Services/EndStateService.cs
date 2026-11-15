@@ -249,6 +249,7 @@ public sealed class EndStateService : IEndStateService
                         EventsPropagate = baseEvidence.Acceptance.EventsPropagate || i.Acceptance.EventsPropagate,
                         WorkflowsExecute = baseEvidence.Acceptance.WorkflowsExecute || i.Acceptance.WorkflowsExecute,
                         PermissionsEnforced = baseEvidence.Acceptance.PermissionsEnforced || i.Acceptance.PermissionsEnforced,
+                        DeploymentConfirmed = baseEvidence.Acceptance.DeploymentConfirmed || i.Acceptance.DeploymentConfirmed,
                     },
                 }
                 : i;
