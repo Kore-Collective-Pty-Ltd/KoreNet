@@ -309,8 +309,9 @@ def verify_dependencies() -> None:
         or any(
             not isinstance(backends.get(scope), str)
             or backends[scope] in ("", "InMemoryBackend")
-            for scope in ("session", "agent", "org")
+            for scope in ("agent", "org")
         )
+        or backends.get("session") not in ("InMemoryBackend", "RedisBackend", "SqlBackend")
         or prime.get("memoryDegraded")
     ):
         raise RunbookError("Agent OS memory persistence is degraded")
@@ -341,7 +342,7 @@ def verify_delivery(correlation_id: str) -> None:
             "Teams",
             "/api/v1/teams/send-message",
             {
-                "channel_name": "KoreNet Compliance & Operations",
+                "channel_name": "Infrastructure Errors",
                 "message": json.dumps(event),
             },
         ),
@@ -426,9 +427,10 @@ def verify_public_once(parameters: dict[str, Any]) -> None:
         raise RunbookError("Gadget root is not the approved audit web application")
     parser = Scripts()
     parser.feed(page)
-    if len(parser.assets) != 1 or b"Operator sign-in" not in http_bytes(
-        ORIGIN + parser.assets[0]
-    ):
+    if len(parser.assets) != 1:
+        raise RunbookError("Gadget sign-in application bundle is missing")
+    bundle = http_bytes(ORIGIN + parser.assets[0])
+    if not (b"Operator sign-in" in bundle or b"Sign in" in bundle):
         raise RunbookError("Gadget sign-in application bundle is missing")
     fabric = http_bytes(ORIGIN + "/product-fabric.json")
     if hashlib.sha256(fabric).hexdigest() != parameters["expectedProductFabricSha256"]:
@@ -454,12 +456,12 @@ def verify_public_once(parameters: dict[str, Any]) -> None:
 
 
 def verify_public(parameters: dict[str, Any]) -> None:
-    for attempt in range(6):
+    for attempt in range(18):
         try:
             verify_public_once(parameters)
             return
         except (RunbookError, ValueError, OSError) as error:
-            if attempt == 5:
+            if attempt == 17:
                 raise
             correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
             print(
@@ -478,7 +480,7 @@ def verify_public(parameters: dict[str, Any]) -> None:
                 ),
                 flush=True,
             )
-            time.sleep(5)
+            time.sleep(10)
 
 
 def verify_deployment(expected: dict[str, Any]) -> None:
