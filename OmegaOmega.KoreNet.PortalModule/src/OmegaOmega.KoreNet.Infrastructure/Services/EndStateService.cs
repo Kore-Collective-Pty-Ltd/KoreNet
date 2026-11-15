@@ -27,6 +27,7 @@ public sealed class EndStateService : IEndStateService
     private readonly IReadOnlyDictionary<string, string> _healthProbes;
     private readonly HttpClient _http;
     private readonly OmegaProbeEvidenceFeed _feed = new();
+    private readonly OmegaIntegrationProbe _integrationProbe;
     private readonly OmegaOmegaEvaluator _evaluator = new();
     private readonly OmegaEvidenceVerifier _verifier = new();
     private readonly MqsgaAuditEngine _auditEngine = new();
@@ -40,7 +41,9 @@ public sealed class EndStateService : IEndStateService
         IEnumerable<IOmegaCapabilityService> capabilities,
         IReadOnlyDictionary<string, string>? healthProbes = null,
         HttpClient? http = null,
-        string? repoRoot = null)
+        string? repoRoot = null,
+        global::KoreNet.OmegaEngine.Cascades.ICascadeStore? cascadeStore = null,
+        string? selfBaseUrl = null)
     {
         _store = store;
         _audits = audits;
@@ -49,6 +52,7 @@ public sealed class EndStateService : IEndStateService
         _healthProbes = healthProbes ?? new Dictionary<string, string>();
         _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
         _repoRoot = repoRoot ?? ".";
+        _integrationProbe = new OmegaIntegrationProbe(_http, cascadeStore, selfBaseUrl ?? "http://localhost:8080");
     }
 
     private readonly string _repoRoot;
@@ -109,6 +113,7 @@ public sealed class EndStateService : IEndStateService
 
     public async Task<int> RefreshEvidenceAsync(CancellationToken cancellationToken = default)
     {
+        _integrationProbe.Invalidate();
         var feed = await _feed.CollectAsync(_capabilities, OmegaCapabilityCatalogue.All(), cancellationToken);
         var stored = await _store.LoadAsync(cancellationToken);
 
@@ -189,6 +194,8 @@ public sealed class EndStateService : IEndStateService
         var stored = await _store.LoadAsync(cancellationToken);
         var feed = await _feed.CollectAsync(_capabilities, OmegaCapabilityCatalogue.All(), cancellationToken);
         var health = await HealthEvidenceAsync(cancellationToken);
+        var integration = await _integrationProbe.CollectAsync(
+            OmegaCapabilityCatalogue.All(), cancellationToken);
         var repo = _repoFeed.Collect(OmegaCapabilityCatalogue.All(), _repoRoot);
 
         var merged = new Dictionary<string, OmegaEndStateEvidence>(feed, StringComparer.Ordinal);
@@ -220,6 +227,24 @@ public sealed class EndStateService : IEndStateService
                     FailureFindings = baseEvidence.FailureFindings.Concat(h.FailureFindings).ToList(),
                 }
                 : h;
+        }
+        // Runtime integration measurements (API invocation, event
+        // round-trip, permission enforcement, workflow run) merge per-field —
+        // measured against the live host, never assumed.
+        foreach (var (id, i) in integration)
+        {
+            merged[id] = merged.TryGetValue(id, out var baseEvidence)
+                ? baseEvidence with
+                {
+                    Acceptance = baseEvidence.Acceptance with
+                    {
+                        ApisFunctional = baseEvidence.Acceptance.ApisFunctional || i.Acceptance.ApisFunctional,
+                        EventsPropagate = baseEvidence.Acceptance.EventsPropagate || i.Acceptance.EventsPropagate,
+                        WorkflowsExecute = baseEvidence.Acceptance.WorkflowsExecute || i.Acceptance.WorkflowsExecute,
+                        PermissionsEnforced = baseEvidence.Acceptance.PermissionsEnforced || i.Acceptance.PermissionsEnforced,
+                    },
+                }
+                : i;
         }
         foreach (var kv in stored)
         {
