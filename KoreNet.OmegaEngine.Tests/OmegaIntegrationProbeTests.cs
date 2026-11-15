@@ -116,6 +116,28 @@ public class OmegaIntegrationProbeTests
             a.EventId == store.RecordedEventIds[0] && a.Action == "emit");
     }
 
+    [Fact]
+    public async Task CollectAsync_lights_health_and_console_earn_operational_flags()
+    {
+        var http = new HttpClient(new StubHandler(
+            ("/omega/capabilities/OMEGA-07/probe", HttpStatusCode.OK,
+                $"{{\"capabilityId\":\"OMEGA-07\",\"operational\":true,\"dataPoints\":{{}},\"findings\":[],\"evidenceDigest\":\"{new string('f', 64)}\"}}"),
+            ("/omega/endstate/refresh", HttpStatusCode.Unauthorized, ""),
+            ("/omega/lights", HttpStatusCode.OK,
+                "{\"converged\":false,\"total\":76,\"certified\":0,\"byState\":{\"Integrated\":76}}"),
+            ("/health", HttpStatusCode.OK, "{\"status\":\"Healthy\"}"),
+            ("/", HttpStatusCode.OK, "<html><script src=\"_framework/blazor.server.js\"></script></html>")));
+
+        var probe = new OmegaIntegrationProbe(http, new InMemoryCascadeStore());
+        var evidence = await probe.CollectAsync([Entry("OMEGA-07")]);
+
+        var ev = evidence["OMEGA-07"];
+        Assert.True(ev.Acceptance.MonitoringOperational);
+        Assert.True(ev.Acceptance.HumanAdministrationWorks);
+        Assert.Equal("monitoring:lights+health", probe.LastSources["monitoring"]);
+        Assert.Equal("human-admin:console-rendered", probe.LastSources["humanAdmin"]);
+    }
+
     /// <summary>Delegates to the real in-memory store while capturing calls.</summary>
     private sealed class RecordingCascadeStore : ICascadeStore
     {
