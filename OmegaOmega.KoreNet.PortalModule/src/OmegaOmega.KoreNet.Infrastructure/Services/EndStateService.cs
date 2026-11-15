@@ -43,7 +43,8 @@ public sealed class EndStateService : IEndStateService
         HttpClient? http = null,
         string? repoRoot = null,
         global::KoreNet.OmegaEngine.Cascades.ICascadeStore? cascadeStore = null,
-        string? selfBaseUrl = null)
+        string? selfBaseUrl = null,
+        string? publicBaseUrl = null)
     {
         _store = store;
         _audits = audits;
@@ -52,7 +53,9 @@ public sealed class EndStateService : IEndStateService
         _healthProbes = healthProbes ?? new Dictionary<string, string>();
         _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
         _repoRoot = repoRoot ?? ".";
-        _integrationProbe = new OmegaIntegrationProbe(_http, cascadeStore, selfBaseUrl ?? "http://localhost:8080");
+        _integrationProbe = new OmegaIntegrationProbe(_http, cascadeStore,
+            selfBaseUrl ?? "http://localhost:8080",
+            publicBaseUrl ?? "https://omega-portal.korenet.cloud");
     }
 
     private readonly string _repoRoot;
