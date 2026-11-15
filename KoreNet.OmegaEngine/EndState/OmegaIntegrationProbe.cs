@@ -37,6 +37,7 @@ public sealed class OmegaIntegrationProbe
 
     private DateTimeOffset _collectedAt = DateTimeOffset.MinValue;
     private IReadOnlyDictionary<string, OmegaEndStateEvidence>? _cache;
+    private int _collecting;
 
     /// <summary>Provenance of the last measurement pass, keyed by criterion.</summary>
     public IReadOnlyDictionary<string, string> LastSources { get; private set; } =
@@ -58,6 +59,24 @@ public sealed class OmegaIntegrationProbe
         if (_cache is not null && DateTimeOffset.UtcNow - _collectedAt < CacheTtl)
             return _cache;
 
+        // Probes call back into this same service (e.g. /omega/lights
+        // recomputes convergence -> this collect). A re-entrant call must not
+        // block the outer pass — it gets the previous cache (or empty).
+        if (Interlocked.Exchange(ref _collecting, 1) == 1)
+            return _cache ?? new Dictionary<string, OmegaEndStateEvidence>();
+        try
+        {
+            return await CollectCoreAsync(catalogue, cancellationToken);
+        }
+        finally
+        {
+            Volatile.Write(ref _collecting, 0);
+        }
+    }
+
+    private async Task<IReadOnlyDictionary<string, OmegaEndStateEvidence>> CollectCoreAsync(
+        IReadOnlyList<OmegaCatalogueEntry> catalogue, CancellationToken cancellationToken)
+    {
         var permissions = await PermissionsProbeAsync(cancellationToken);
         var events = await EventsProbeAsync(cancellationToken);
         var deployment = await DeploymentProbeAsync(cancellationToken);
