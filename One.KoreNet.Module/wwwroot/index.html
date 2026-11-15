@@ -31,6 +31,19 @@
   :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .notice{border:1px solid #63502b;border-radius:12px;background:#1d180e;color:#f3db9d;
     font-size:14px;line-height:1.5;padding:12px 16px;margin-bottom:16px}
+  .section-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 16px}
+  .section-links a{color:var(--cyan);padding:5px 0;text-underline-offset:3px;font-size:13px}
+  .card[id]{scroll-margin-top:100px}
+  .detail-trigger{background:none;border:0;color:var(--cyan);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
+  .detail-row{cursor:pointer}
+  .detail-row:hover{background:rgba(65,224,208,.06)}
+  .detail-dialog{width:min(32rem,calc(100% - 24px));max-height:85vh;margin:auto;padding:20px;background:var(--panel2);color:var(--txt);border:1px solid var(--edge);border-radius:16px}
+  .detail-dialog::backdrop{background:#05060abf}
+  .detail-dialog form{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .detail-dialog button{background:var(--edge);color:var(--txt);border:0;border-radius:6px;padding:8px 12px;cursor:pointer}
+  .detail-dialog dl div{display:grid;grid-template-columns:minmax(6rem,1fr) 2fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--edge)}
+  .detail-dialog dt{color:var(--mut)}
+  .detail-dialog dd{overflow-wrap:anywhere}
   .table-scroll{overflow:auto;max-width:100%}
   #txTable th,#txTable td{white-space:nowrap}
   #txTable td:nth-child(5){white-space:normal;min-width:8rem;overflow-wrap:anywhere}
@@ -93,7 +106,7 @@
 <header>
   <div class="brand">
     <div class="logo" aria-hidden="true">1</div>
-    <div><h1>ONE.KoreNet</h1><small>Quantum Sovereign Command</small></div>
+    <div><h1 id="portalName">ONE.KoreNet</h1><small>Quantum Sovereign Command</small></div>
   </div>
   <div class="tier">
     <span class="badge" id="tierBadge" hidden></span>
@@ -103,17 +116,23 @@
 
 <main class="wrap">
   <p class="notice"><strong>Sample data</strong> · This dashboard shows example transactions, balances and metrics.</p>
+  <nav class="section-links" aria-label="Dashboard sections">
+    <a href="#transactions">Transactions</a>
+    <a href="#active-alerts">Alerts</a>
+    <a href="#module-health">Module health</a>
+    <a href="#vault-overview">Vaults</a>
+  </nav>
   <div class="grid kpis" id="kpis"></div>
 
   <div class="grid cols">
-    <div class="card">
+    <div class="card" id="transactions" tabindex="-1">
       <div class="panel-title"><h2 id="txTitle">Recent Transactions</h2><span class="hint" id="txHint">—</span></div>
       <div class="table-scroll" role="region" aria-labelledby="txTitle" tabindex="0"><table id="txTable"><thead><tr>
         <th>Kore ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Beneficiary</th><th>Time</th>
       </tr></thead><tbody><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="active-alerts" tabindex="-1">
       <div class="panel-title"><h2>Active Alerts</h2><span class="hint" id="alertHint">—</span></div>
       <div id="alerts"><div class="muted">Loading…</div></div>
     </div>
@@ -124,7 +143,7 @@
       <div class="panel-title"><h2>System Metrics</h2></div>
       <div id="metrics"><div class="muted">Loading…</div></div>
     </div>
-    <div class="card">
+    <div class="card" id="module-health" tabindex="-1">
       <div class="panel-title"><h2 id="modTitle">Module Health</h2><span class="hint" id="modHint">—</span></div>
       <div class="table-scroll" role="region" aria-labelledby="modTitle" tabindex="0"><table id="modTable"><thead><tr>
         <th>Module</th><th>Status</th><th>Ver</th><th>Latency</th>
@@ -133,7 +152,7 @@
   </div>
 
   <div class="grid row2" style="margin-top:16px">
-    <div class="card">
+    <div class="card" id="vault-overview" tabindex="-1">
       <div class="panel-title"><h2>Vault Overview</h2></div>
       <div id="vault"><div class="muted">Loading…</div></div>
     </div>
@@ -144,10 +163,19 @@
   </div>
 </main>
 
+<dialog class="detail-dialog" id="dashboardDetail" aria-labelledby="detailTitle" aria-describedby="detailSource">
+  <form method="dialog"><h2 id="detailTitle"></h2><button>Close</button></form>
+  <p class="muted" id="detailSource">Sample data</p>
+  <dl id="detailFields"></dl>
+</dialog>
 <footer class="foot" id="foot">Loading dashboard…</footer>
 
 <script>
 const $ = s => document.querySelector(s);
+if (window.location.hostname === 'unified.korenet.cloud') {
+  $('#portalName').textContent = 'KoreNet Unified';
+  document.title = 'KoreNet Unified — Quantum Sovereign Command Dashboard';
+}
 const missing = '—';
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
@@ -176,6 +204,38 @@ const statusPill = status => {
     : /^(healthy|ok|active|completed|success|passed)$/.test(normalized) ? 'ok' : 'neutral';
   return `<span class="pill ${tone}">${escapeHtml(status || missing)}</span>`;
 };
+
+const displayDate = value => {
+  const date = value ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? date.toLocaleString('en-ZA') : missing;
+};
+const detailGroups = {
+  transaction: { items: [], title: 'Transaction details', values: t => [
+    ['Kore ID', t.koreId], ['Transaction reference', t.transactionId], ['Type', t.type],
+    ['Amount', fmtMoney(t.amount, t.currency)], ['Currency', t.currency], ['Status', t.status],
+    ['Originator', t.originatorName], ['Beneficiary', t.beneficiaryName], ['Timestamp', displayDate(t.timestamp)]
+  ] },
+  module: { items: [], title: 'Module details', values: m => [
+    ['Module', m.moduleName], ['Status', m.status], ['Version', m.version],
+    ['Latency', ms(m.averageLatencyMs)], ['Last check', displayDate(m.lastHealthCheck ?? m.lastChecked)]
+  ] },
+  alert: { items: [], title: 'Alert details', values: a => [
+    ['Title', a.title], ['Severity', a.severity], ['Description', a.description], ['Source', a.source],
+    ['Timestamp', displayDate(a.timestamp)]
+  ] },
+};
+const detailDialog = $('#dashboardDetail');
+document.addEventListener('click', event => {
+  const trigger = event.target.closest?.('[data-detail]');
+  if (!trigger) return;
+  const group = detailGroups[trigger.dataset.detail];
+  const item = group?.items[Number(trigger.dataset.index)];
+  if (!item || detailDialog.open) return;
+  $('#detailTitle').textContent = group.title;
+  $('#detailFields').innerHTML = group.values(item)
+    .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value ?? missing)}</dd></div>`).join('');
+  detailDialog.showModal();
+});
 
 async function api(path) {
   const response = await fetch(path, {headers:{'Accept':'application/json'}, cache:'no-store',
@@ -230,9 +290,10 @@ async function loadTx(){
   const tb = $('#txTable tbody');
   try{
     const list = await api('/api/dashboard/transactions?count=12');
+    detailGroups.transaction.items = list;
     $('#txHint').textContent = list.length+' latest';
-    tb.innerHTML = list.length ? list.map(t=>`<tr>
-      <td>${escapeHtml(t.koreId || t.transactionId || missing)}</td><td>${escapeHtml(t.type || missing)}</td>
+    tb.innerHTML = list.length ? list.map((t,index)=>`<tr class="detail-row" data-detail="transaction" data-index="${index}">
+      <td><button type="button" class="detail-trigger">${escapeHtml(t.koreId || t.transactionId || 'View transaction')}</button></td><td>${escapeHtml(t.type || missing)}</td>
       <td>${fmtMoney(t.amount,t.currency)}</td><td>${statusPill(t.status)}</td>
       <td>${escapeHtml(t.beneficiaryName || missing)}</td><td class="muted">${timeAgo(t.timestamp)}</td></tr>`).join('')
       : `<tr><td colspan="6" class="muted">No recent transactions</td></tr>`;
@@ -244,10 +305,11 @@ async function loadAlerts(){
   const el = $('#alerts');
   try{
     const list = await api('/api/dashboard/alerts');
+    detailGroups.alert.items = list;
     $('#alertHint').textContent = list.length+' active';
-    el.innerHTML = list.length ? list.slice(0,8).map(a=>`<div class="alert">
+    el.innerHTML = list.length ? list.slice(0,8).map((a,index)=>`<div class="alert detail-row" data-detail="alert" data-index="${index}">
       <span class="sev ${escapeHtml(String(a.severity || 'Low').toUpperCase())}">${escapeHtml(a.severity || 'Low')}</span>
-      <div><div style="font-weight:600">${escapeHtml(a.title || 'Alert')}</div>
+      <div><button type="button" class="detail-trigger">${escapeHtml(a.title || 'View alert')}</button>
       <div class="muted" style="font-size:12px">${[a.description, a.source, timeAgo(a.timestamp)].filter(Boolean).map(escapeHtml).join(' · ')}</div></div></div>`).join('')
       : `<div class="muted">No active alerts</div>`;
     return true;
@@ -274,9 +336,10 @@ async function loadModules(){
   const tb = $('#modTable tbody');
   try{
     const list = await api('/api/dashboard/modules');
+    detailGroups.module.items = list;
     $('#modHint').textContent = list.length+' modules';
-    tb.innerHTML = list.length ? list.slice(0,12).map(m=>`<tr>
-      <td>${escapeHtml(m.moduleName || missing)}</td><td>${statusPill(m.status)}</td>
+    tb.innerHTML = list.length ? list.slice(0,12).map((m,index)=>`<tr class="detail-row" data-detail="module" data-index="${index}">
+      <td><button type="button" class="detail-trigger">${escapeHtml(m.moduleName || 'View module')}</button></td><td>${statusPill(m.status)}</td>
       <td class="muted">${escapeHtml(m.version || missing)}</td><td class="muted">${ms(m.averageLatencyMs)}</td></tr>`).join('')
       : `<tr><td colspan="4" class="muted">No modules</td></tr>`;
     return true;
