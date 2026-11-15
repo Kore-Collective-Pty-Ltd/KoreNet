@@ -1,0 +1,43 @@
+<policies>
+  <inbound>
+    <base />
+    <!-- Fleet identity: unified JWT contract (RS256, korenet-fleet audience). -->
+    <validate-jwt header-name="Authorization" failed-validation-httpcode="401"
+                  failed-validation-error-message="Missing or invalid fleet JWT"
+                  require-scheme="Bearer">
+      <openid-config url="https://auth.korenet.cloud/.well-known/openid-configuration" />
+      <issuers>
+        <issuer>https://auth.korenet.cloud</issuer>
+      </issuers>
+      <audiences>
+        <audience>korenet-fleet</audience>
+      </audiences>
+    </validate-jwt>
+    <!-- LICK signature: per-partner HMAC-SHA256, required on every call. -->
+    <check-header name="X-Kore-LICK-Signature" failed-check-httpcode="401"
+                  failed-check-error-message="Missing LICK signature" ignore-case="true">
+      <value>*</value>
+    </check-header>
+    <check-header name="X-Kore-LICK-Timestamp" failed-check-httpcode="401"
+                  failed-check-error-message="Missing LICK timestamp" ignore-case="true">
+      <value>*</value>
+    </check-header>
+    <check-header name="X-Kore-LICK-Nonce" failed-check-httpcode="401"
+                  failed-check-error-message="Missing LICK nonce" ignore-case="true">
+      <value>*</value>
+    </check-header>
+    <!-- Partner rate limit: 120 calls/min per subscription key. -->
+    <rate-limit-by-key calls="120" renewal-period="60"
+                       counter-key="@(context.Subscription.Id)" />
+    <set-backend-service base-url="https://api.korenet.cloud" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>
