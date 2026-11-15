@@ -3835,6 +3835,11 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 .modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .modal-close{background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1}
 .modal-close:hover{color:#f85149}
+.ncd-analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.ncd-analytics-grid>div{min-width:0;overflow-x:auto}
+#kpi-notional{overflow-wrap:anywhere}
+.ncd-registry-toolbar,.ncd-registry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ncd-registry-toolbar{justify-content:space-between;margin-bottom:16px}
 @media(max-width:700px){.topbar{flex-direction:column}.container{padding:16px}.form-row{grid-template-columns:1fr}.btn-row{flex-direction:column}.analytics-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -3856,7 +3861,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 <div style="background:linear-gradient(90deg,#ffd700,#a78bfa,#667eea,#00d4ff,#3fb950,#ffd700);height:3px;opacity:.8"></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:16px 28px;background:#0a0d14;border-bottom:1px solid #21262d">
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">NCD Instruments</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-total">{{ registry_count }}</div><div style="font-size:10px;color:#8b949e">Registry total</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">$0</div><div style="font-size:10px;color:#8b949e">Issued value</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">—</div><div style="font-size:10px;color:#8b949e">Registry amounts by currency</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Nostro Accounts</div><div style="font-size:22px;font-weight:700;color:#58a6ff" id="kpi-nostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Vostro Accounts</div><div style="font-size:22px;font-weight:700;color:#a78bfa" id="kpi-vostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
@@ -3865,6 +3870,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-apex-grade">{{ apex_grade_short }}</div><div style="font-size:10px;color:#8b949e">{{ apex_grade_sub }}</div></div>
 </div>
 {{ sovereign_banner_html }}
+<main id="ncd-main" tabindex="-1">
 <div class="tab-nav">
   <button class="tab-btn" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
   <button class="tab-btn active" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">{{ registry_count }}</span></button>
@@ -4415,31 +4421,65 @@ function setRegistryKpiAvailability() {
         if (element) element.textContent = 'Unavailable';
     });
 }
+function notionalByCurrency(instruments, useFaceValue) {
+  var totals = new Map();
+  var omitted = 0;
+  instruments.forEach(function(instrument) {
+    var currency = String(instrument.currency || '').trim().toUpperCase();
+    var rawAmount = useFaceValue ? (instrument.face_value ?? instrument.amount) : instrument.amount;
+    var isAmount = typeof rawAmount === 'number' ||
+      (typeof rawAmount === 'string' && rawAmount.trim() !== '');
+    var amount = Number(rawAmount);
+    if (!/^[A-Z]{3}$/.test(currency) || !isAmount || !Number.isFinite(amount)) {
+      omitted++;
+      return;
+    }
+    totals.set(currency, (totals.get(currency) || 0) + amount);
+  });
+  return {totals: totals, omitted: omitted};
+}
+function formatNotional(summary) {
+  var parts = Array.from(summary.totals).sort(function(a, b) {
+    return a[0].localeCompare(b[0]);
+  }).map(function(entry) {
+    return entry[0] + ' ' + entry[1].toLocaleString(undefined, {maximumFractionDigits: 3});
+  });
+  if (summary.omitted) parts.push(summary.omitted + ' without a usable amount or currency');
+  return parts.length ? parts : ['—'];
+}
+function updateRegistryKPIs(instruments) {
+  var kpiTotal = document.getElementById('kpi-total');
+  var kpiNotional = document.getElementById('kpi-notional');
+  var regBadge = document.getElementById('reg-badge');
+  if (kpiTotal) kpiTotal.textContent = instruments.length;
+  if (regBadge) regBadge.textContent = instruments.length;
+  if (kpiNotional) {
+    kpiNotional.textContent = '';
+    formatNotional(notionalByCurrency(instruments)).forEach(function(part) {
+      var line = document.createElement('div');
+      line.textContent = part;
+      kpiNotional.appendChild(line);
+    });
+  }
+}
+var registryRequestId = 0;
 async function loadRegistry() {
+  var requestId = ++registryRequestId;
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
   try {
-    var url = '/api/instruments' + (window._showArchive ? '?include_archived=true' : '');
-    var resp = await fetch(url);
-    if (!resp.ok) {
-      throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
-    }
-        _registryData = await readRegistryResponse(resp);
-    // Update header KPIs
-    var kpiTotal = document.getElementById('kpi-total');
-    var kpiNotional = document.getElementById('kpi-notional');
-    if (kpiTotal) kpiTotal.textContent = _registryData.length;
-    var regBadge = document.getElementById('reg-badge');
-    if (regBadge) regBadge.textContent = _registryData.length;
-    if (kpiNotional) {
-      var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
-    }
+    var url = '/api/instruments?include_archived=' + _showArchive;
+    var instruments = await readRegistryResponse(await fetch(url, {cache: 'no-store'}));
+    if (requestId !== registryRequestId) return;
+    _registryData = instruments;
     _registryLoaded = true;
+    updateRegistryKPIs(instruments);
     applyRegistryView();
   } catch(err) {
-    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
-        setRegistryKpiAvailability();
+    if (requestId !== registryRequestId) return;
+    _registryLoaded = false;
+    wrap.innerHTML = '<div class="empty-registry" role="alert">Failed to load registry. Try Refresh or sign in again.</div>';
+    setRegistryKpiAvailability();
   }
 }
 async function loadAnalytics() {
@@ -4451,32 +4491,32 @@ async function loadAnalytics() {
       fetch('/api/sovereign/apex-report'),
       fetch('/api/instruments')
     ]);
+    if (!apexResp.ok) throw new Error('Analytics unavailable');
     var d = await apexResp.json();
-    var instrData = await instrResp.json();
-    var instruments = instrData.instruments || instrData || [];
-    var s = d.summary || {};
-    var fv = s.total_face_value_by_currency || {};
+    if (!d || !d.summary || typeof d.summary !== 'object') throw new Error('Analytics unavailable');
+    var instruments = await readRegistryResponse(instrResp);
+    var s = d.summary;
+    var fv = notionalByCurrency(instruments);
     var rr = s.registry_registrations || {};
     var sc = s.status_breakdown || {};
 
     /* ── Issuer breakdown ── */
-    var issuerMap = {};
+    var issuerMap = Object.create(null);
     instruments.forEach(function(m) {
       var k = m.bank_name || 'Unknown';
-      if (!issuerMap[k]) issuerMap[k] = {count:0, fv:0, certified:0};
-      issuerMap[k].count++;
-      issuerMap[k].fv += parseFloat(m.face_value || m.amount || 0);
+      if (!issuerMap[k]) issuerMap[k] = {records:[], certified:0};
+      issuerMap[k].records.push(m);
       if (m.sovereign_certified || m.status === 'CERTIFIED') issuerMap[k].certified++;
     });
-    var issuerKeys = Object.keys(issuerMap).sort(function(a,b){return issuerMap[b].count - issuerMap[a].count;});
+    var issuerKeys = Object.keys(issuerMap).sort(function(a,b){return issuerMap[b].records.length - issuerMap[a].records.length;});
     var issuerRows = issuerKeys.map(function(k) {
       var iss = issuerMap[k];
-      var certPct = iss.count ? Math.round(iss.certified/iss.count*100) : 0;
+      var certPct = Math.round(iss.certified / iss.records.length * 100);
       var barColor = certPct >= 80 ? '#3fb950' : certPct >= 50 ? '#d29922' : '#f85149';
       return '<tr>'
         + '<td style="padding:6px 10px;font-weight:600;color:#e6edf3">' + escHtml(k) + '</td>'
-        + '<td style="padding:6px 10px;text-align:right;color:#ffd700">' + iss.count + '</td>'
-        + '<td style="padding:6px 10px;text-align:right;color:#00d4ff;font-family:monospace">' + iss.fv.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#ffd700">' + iss.records.length + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#00d4ff;font-family:monospace">' + formatNotional(notionalByCurrency(iss.records, true)).map(escHtml).join('<br>') + '</td>'
         + '<td style="padding:6px 10px;min-width:100px">'
           + '<div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden">'
           + '<div style="width:' + certPct + '%;height:5px;background:' + barColor + ';border-radius:3px"></div></div>'
@@ -4504,13 +4544,15 @@ async function loadAnalytics() {
     var maxRate = rates.length ? Math.max.apply(null,rates).toFixed(2) : 'N/A';
     var minRate = rates.length ? Math.min.apply(null,rates).toFixed(2) : 'N/A';
 
-    var fvRows = Object.keys(fv).map(function(c){ return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(c) + '</td><td style="color:#e6edf3;padding:6px 12px;text-align:right;font-family:monospace">' + parseFloat(fv[c]).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td></tr>'; }).join('');
+    var fvRows = formatNotional(fv).map(function(line) {
+      return '<tr><td style="padding:6px 12px;font-family:monospace">' + escHtml(line) + '</td></tr>';
+    }).join('');
     var scRows = Object.keys(sc).map(function(k){
       var total = Object.values(sc).reduce(function(a,b){return a+b;},0);
       var pct = total ? Math.round(sc[k]/total*100) : 0;
       var c = k==='CERTIFIED'||k==='ACTIVE' ? '#3fb950' : k==='PENDING'||k==='DRAFT' ? '#d29922' : k==='CANCELLED'||k==='MATURED' ? '#8b949e' : '#e6edf3';
       return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(k) + '</td>'
-        + '<td style="padding:6px 12px;text-align:right;color:' + c + ';font-weight:700">' + sc[k] + '</td>'
+        + '<td style="padding:6px 12px;text-align:right;color:' + c + ';font-weight:700">' + escHtml(sc[k]) + '</td>'
         + '<td style="padding:6px 12px;min-width:80px"><div style="background:#161b22;border-radius:3px;height:4px"><div style="width:' + pct + '%;height:4px;background:' + c + ';border-radius:3px"></div></div></td>'
         + '</tr>';
     }).join('');
@@ -4538,15 +4580,15 @@ async function loadAnalytics() {
       + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Range</div><div style="font-size:14px;font-weight:700;color:#8b949e">' + minRate + '% – ' + maxRate + '%</div></div>'
       + '</div>'
       /* 3-column bottom grid */
-      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">'
+      + '<div class="ncd-analytics-grid">'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127974; NOTIONAL BY CURRENCY</h3>'
-      + (fvRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>CCY</th><th style="text-align:right">Notional</th></tr></thead><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + (fvRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>Registry amount</th></tr></thead><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
       + '</div>'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#9989; STATUS BREAKDOWN</h3>'
       + (scRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>Status</th><th style="text-align:right">Count</th><th>Share</th></tr></thead><tbody>' + scRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
       + '</div>'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127968; ISSUER BREAKDOWN</h3>'
-      + (issuerRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
+      + (issuerRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face value by currency</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
          : '<p style="color:#8b949e;font-size:13px">No issuers</p>')
       + '<div style="margin-top:12px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button><a class="btn btn-secondary" href="/api/sovereign/apex-report.pdf" download style="padding:6px 18px;font-size:11px;font-weight:700">&#8659; Export Apex Report (PDF)</a></div>'
       + '</div>'
@@ -4554,7 +4596,7 @@ async function loadAnalytics() {
       + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
     enhanceAllGrids(wrap);
   } catch(err) {
-    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
+    wrap.innerHTML = '<div class="empty-registry" role="alert">Analytics unavailable. Try Refresh or sign in again.</div>';
   }
 }
 async function certifyAll() {
@@ -5817,25 +5859,7 @@ async function saveTransmit() {
     alert('Update failed: ' + err.message);
   }
 }
-// Populate header KPIs on initial page load without rendering the full registry tab
-async function updateKPIsOnly() {
-  try {
-    var resp = await fetch('/api/instruments');
-        var instruments = await readRegistryResponse(resp);
-    _registryData = instruments;
-    var kpiTotal = document.getElementById('kpi-total');
-    var kpiNotional = document.getElementById('kpi-notional');
-    var regBadge = document.getElementById('reg-badge');
-    if (kpiTotal) kpiTotal.textContent = instruments.length;
-    if (regBadge) regBadge.textContent = instruments.length;
-    if (kpiNotional) {
-      var total = instruments.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e12 ? '$' + (total/1e12).toFixed(2) + 'T'
-        : total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B'
-        : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
-        : '$' + total.toLocaleString();
-    }
-    } catch(e) { setRegistryKpiAvailability(); }
+async function updateCrmKPIs() {
   // Load CRM nostro/vostro summary (best-effort)
   try {
     var crmResp = await fetch('/api/crm/summary');
@@ -5848,7 +5872,7 @@ async function updateKPIsOnly() {
 }
 window.addEventListener('DOMContentLoaded', function() {
   applyIdentifierLocks();
-  updateKPIsOnly();
+  updateCrmKPIs();
   showTab('registry');
 });
 // Intentionally no live preview: removed the dead no-op handler; the
@@ -5946,16 +5970,16 @@ async function unarchiveInstrument(encodedId) {
 </script>
 </div><!-- end tab-issue -->
 <div id="tab-registry" class="container">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+  <div class="ncd-registry-toolbar">
     <h2 style="margin:0">Instrument Registry</h2>
-    <div style="display:flex;gap:8px;align-items:center">
+    <div class="ncd-registry-actions">
     <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#58a6ff;color:#58a6ff">&#128451; Show Active Only</button>
     <button class="btn btn-secondary" onclick="archiveUnitValueNcds()">&#128451; Archive R1 / USD1</button>
       <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
     </div>
   </div>
   <div style="margin-bottom:16px">
-    <input type="text" id="registry-search" placeholder="Search all columns (KoreID, ISIN, CUSIP, NCD ID, bank, beneficiary, currency…) — use column headers below each table to sort and filter" oninput="filterRegistry()" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
+    <input type="text" id="registry-search" aria-label="Search instruments" placeholder="Search all columns (KoreID, ISIN, CUSIP, NCD ID, bank, beneficiary, currency…) — use column headers below each table to sort and filter" oninput="filterRegistry()" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
     <div style="display:flex;justify-content:flex-end;margin-top:8px">
       <button type="button" class="btn btn-secondary" onclick="clearRegistryFilters()" style="padding:8px 14px;font-size:11px">Clear filters</button>
     </div>
@@ -5969,6 +5993,7 @@ async function unarchiveInstrument(encodedId) {
   </div>
   <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
+</main>
 <footer>
     <img class="korenation-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="88" height="88" loading="lazy">
     KoreNation -- NCD Issuance Portal -- Powered by KoreNet<br>
