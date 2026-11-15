@@ -19,6 +19,7 @@ import { ApprovalsHub } from './components/ApprovalsHub';
 import { InstrumentSearchability } from './components/InstrumentSearchability';
 import { OnboardingBundleDashboard } from './components/OnboardingBundleDashboard';
 import { OmegaCertificationMatrix } from './components/OmegaCertificationMatrix';
+import { getPortalIdentity } from './constants/portalIdentity';
 import { dashboards } from './dashboards';
 import './App.css';
 
@@ -94,9 +95,7 @@ const App: React.FC = () => {
     bootstrapAuth();
   }, []);
 
-  const defaultAuthenticatedPath = typeof window !== 'undefined' && window.location.hostname === 'approvals.korenet.cloud'
-    ? '/dash/approvals'
-    : '/dashboard';
+  const defaultAuthenticatedPath = getPortalIdentity().defaultAuthenticatedPath;
 
   useEffect(() => {
     if (!authState.isAuthenticated || !authState.token) return;
@@ -243,8 +242,8 @@ const App: React.FC = () => {
   return (
     <Router>
       <div className="admin-app">
+        <a className="portal-skip-link" href="#portal-main">Skip to main content</a>
         <Navigation 
-          currentPage={currentPage} 
           onPageChange={setCurrentPage}
           user={authState.user!}
           onLogout={handleLogout}
@@ -259,7 +258,7 @@ const App: React.FC = () => {
           user={authState.user!}
         />
         
-        <main className="admin-main-content">
+        <main className="admin-main-content" id="portal-main" tabIndex={-1}>
           <Routes>
             <Route 
               path="/dashboard" 
