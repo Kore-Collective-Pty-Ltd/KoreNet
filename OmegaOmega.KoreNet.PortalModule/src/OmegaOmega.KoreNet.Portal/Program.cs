@@ -105,7 +105,8 @@ builder.Services.AddSingleton<IEndStateService>(sp => new EndStateService(
     sp.GetRequiredService<IReadOnlyDictionary<string, string>>(),
     repoRoot: omegaRepoRoot,
     cascadeStore: sp.GetRequiredService<KoreNet.OmegaEngine.Cascades.ICascadeStore>(),
-    selfBaseUrl: omegaSelfUrl));
+    selfBaseUrl: omegaSelfUrl,
+    publicBaseUrl: builder.Configuration["Omega:PublicUrl"]));
 builder.Services.AddSingleton<IMqsgaService, MqsgaAuditService>();
 
 // §9 identity: Entra JWT bearer when Entra:TenantId + Entra:Audience are
