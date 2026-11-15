@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Data;
@@ -177,7 +178,20 @@ namespace PaymentFinality.Module.Services
                 // pre-date the rail-provider lifecycle hook. Minting creates
                 // only the INITIATED tracking row; every subsequent transition
                 // still requires real evidence below.
-                var minted = await MintEntityAsync(input, ct);
+                PaymentFinalityEntity? minted;
+                try
+                {
+                    minted = await MintEntityAsync(input, ct);
+                }
+                catch (DbUpdateException ex) when (IsDuplicateKey(ex))
+                {
+                    // Competing consumer minted the same kore_id first — the row
+                    // now exists, so re-resolve and continue the walk.
+                    _logger.LogInformation(
+                        "RTN finality mint raced a competing consumer for KoreId={KoreId}; re-resolving",
+                        input.KoreId);
+                    minted = await ResolveEntityAsync(input, ct);
+                }
                 if (minted is null)
                 {
                     result.BlockReason = "no payment_finalities row matched KoreId/UETR/InstructionId and mint failed";
@@ -438,6 +452,9 @@ namespace PaymentFinality.Module.Services
         private Task<PaymentFinalityEntity?> ReloadAsync(string koreId, CancellationToken ct) =>
             _dbContext.PaymentFinalities.AsNoTracking()
                 .FirstOrDefaultAsync(p => p.KoreId == koreId, ct);
+
+        private static bool IsDuplicateKey(DbUpdateException ex) =>
+            ex.InnerException is SqlException { Number: 2601 or 2627 };
 
         private async Task<PaymentFinalityEntity?> ResolveEntityAsync(
             RtnFinalityProjectionInput input, CancellationToken ct)
