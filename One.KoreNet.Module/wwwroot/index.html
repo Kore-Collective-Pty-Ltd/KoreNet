@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ONE.KoreNet ΓÇö Quantum Sovereign Command Dashboard</title>
+<title>ONE.KoreNet — Quantum Sovereign Command Dashboard</title>
 <style>
   :root{
     --bg:#05060a; --panel:#0d1018; --panel2:#111726; --edge:#1e2740;
     --gold:#e8c66a; --gold2:#b9902f; --cyan:#41e0d0; --violet:#8a7bff;
-    --green:#39d98a; --amber:#ffb454; --red:#ff5c72; --txt:#dfe6f5; --mut:#7f8aa8;
+    --green:#39d98a; --amber:#ffb454; --red:#ff5c72; --txt:#dfe6f5; --mut:#9ba8c5;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:
@@ -18,17 +18,35 @@
   header{display:flex;align-items:center;justify-content:space-between;gap:16px;
     padding:18px 28px;border-bottom:1px solid var(--edge);
     background:linear-gradient(180deg,rgba(13,16,24,.9),rgba(13,16,24,.55));position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
-  .brand{display:flex;align-items:center;gap:14px}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
   .logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:800;
     background:linear-gradient(145deg,var(--gold),var(--gold2));color:#161009;font-size:18px;
     box-shadow:0 0 22px rgba(232,198,106,.35)}
   .brand h1{font-size:18px;letter-spacing:.5px}
   .brand small{color:var(--mut);font-size:11px;letter-spacing:2px;text-transform:uppercase}
-  .tier{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut)}
+  .tier{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;font-size:11px;color:var(--mut)}
+  .account{display:flex;align-items:center;gap:8px;font-size:13px;overflow-wrap:anywhere}
+  .account a{color:#9edafd;text-decoration:none;border:1px solid #3c5270;padding:6px 10px;border-radius:6px}
+  .account a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .notice{border:1px solid #63502b;border-radius:12px;background:#1d180e;color:#f3db9d;
+    font-size:14px;line-height:1.5;padding:12px 16px;margin-bottom:16px}
+  .table-scroll{overflow:auto;max-width:100%}
+  #txTable th,#txTable td{white-space:nowrap}
+  #txTable td:nth-child(5){white-space:normal;min-width:8rem;overflow-wrap:anywhere}
+  #modTable td:first-child{overflow-wrap:anywhere}
+  .pill.neutral{color:var(--mut);background:rgba(155,168,197,.12)}
+  .sev.WARNING{background:rgba(255,180,84,.2);color:var(--amber)}
+  .sev.INFO{background:rgba(65,224,208,.15);color:var(--cyan)}
+  @media(max-width:680px){
+    header{align-items:flex-start;flex-direction:column;gap:12px;padding:14px 16px;position:static}
+    .tier{justify-content:flex-start}
+    .wrap{padding:16px}
+    .card{padding:14px 16px}
+    .kpi .val{font-size:25px}
+  }
   .badge{padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.6px;
     border:1px solid var(--gold2);color:var(--gold);background:rgba(232,198,106,.07)}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-  .dot.stale{background:var(--amber);box-shadow:0 0 10px var(--amber)}
   .wrap{padding:24px 28px;max-width:1500px;margin:0 auto}
   .grid{display:grid;gap:16px}
   .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:18px}
@@ -39,8 +57,8 @@
   .kpi .label{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1.5px}
   .kpi .val{font-size:30px;font-weight:800;margin-top:8px;letter-spacing:.5px}
   .kpi .sub{color:var(--mut);font-size:12px;margin-top:4px}
-  .cols{grid-template-columns:2fr 1fr;align-items:start}
-  @media(max-width:1000px){.cols{grid-template-columns:1fr}}
+  .cols{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+  @media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
   .panel-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
   .panel-title h2{font-size:14px;letter-spacing:.5px;color:var(--txt)}
   .panel-title .hint{color:var(--mut);font-size:11px}
@@ -53,8 +71,8 @@
   .pill.ok{color:var(--green);background:rgba(57,217,138,.12)}
   .pill.warn{color:var(--amber);background:rgba(255,180,84,.12)}
   .pill.bad{color:var(--red);background:rgba(255,92,114,.12)}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:700px){.row2{grid-template-columns:1fr}}
+  .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media(max-width:700px){.row2{grid-template-columns:minmax(0,1fr)}}
   .metric{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(30,39,64,.5);font-size:13px}
   .metric:last-child{border-bottom:none}
   .metric b{color:var(--cyan);font-variant-numeric:tabular-nums}
@@ -74,93 +92,123 @@
 <body>
 <header>
   <div class="brand">
-    <div class="logo">1</div>
+    <div class="logo" aria-hidden="true">1</div>
     <div><h1>ONE.KoreNet</h1><small>Quantum Sovereign Command</small></div>
   </div>
   <div class="tier">
-    <span class="badge" id="tierBadge">QUANTUM SOVEREIGN ┬╖ APEX ELITE</span>
-    <span class="dot" id="liveDot"></span>
-    <span id="liveTxt">live</span>
-    <span id="authBox" style="margin-left:14px;font-size:13px"></span>
+    <span class="badge" id="tierBadge" hidden></span>
+    <span class="account" id="authBox"><a href="/auth/login">Sign in with Microsoft</a></span>
   </div>
 </header>
 
-<div class="wrap">
+<main class="wrap">
+  <p class="notice"><strong>Sample data</strong> · This dashboard shows example transactions, balances and metrics.</p>
   <div class="grid kpis" id="kpis"></div>
 
   <div class="grid cols">
     <div class="card">
-      <div class="panel-title"><h2>Recent Transactions</h2><span class="hint" id="txHint">ΓÇö</span></div>
-      <div style="overflow:auto"><table id="txTable"><thead><tr>
+      <div class="panel-title"><h2 id="txTitle">Recent Transactions</h2><span class="hint" id="txHint">—</span></div>
+      <div class="table-scroll" role="region" aria-labelledby="txTitle" tabindex="0"><table id="txTable"><thead><tr>
         <th>Kore ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Beneficiary</th><th>Time</th>
-      </tr></thead><tbody><tr><td colspan="6" class="muted">LoadingΓÇª</td></tr></tbody></table></div>
+      </tr></thead><tbody><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table></div>
     </div>
 
     <div class="card">
-      <div class="panel-title"><h2>Active Alerts</h2><span class="hint" id="alertHint">ΓÇö</span></div>
-      <div id="alerts"><div class="muted">LoadingΓÇª</div></div>
+      <div class="panel-title"><h2>Active Alerts</h2><span class="hint" id="alertHint">—</span></div>
+      <div id="alerts"><div class="muted">Loading…</div></div>
     </div>
   </div>
 
   <div class="grid row2" style="margin-top:16px">
     <div class="card">
       <div class="panel-title"><h2>System Metrics</h2></div>
-      <div id="metrics"><div class="muted">LoadingΓÇª</div></div>
+      <div id="metrics"><div class="muted">Loading…</div></div>
     </div>
     <div class="card">
-      <div class="panel-title"><h2>Module Health</h2><span class="hint" id="modHint">ΓÇö</span></div>
-      <div style="overflow:auto"><table id="modTable"><thead><tr>
+      <div class="panel-title"><h2 id="modTitle">Module Health</h2><span class="hint" id="modHint">—</span></div>
+      <div class="table-scroll" role="region" aria-labelledby="modTitle" tabindex="0"><table id="modTable"><thead><tr>
         <th>Module</th><th>Status</th><th>Ver</th><th>Latency</th>
-      </tr></thead><tbody><tr><td colspan="4" class="muted">LoadingΓÇª</td></tr></tbody></table></div>
+      </tr></thead><tbody><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table></div>
     </div>
   </div>
 
   <div class="grid row2" style="margin-top:16px">
     <div class="card">
       <div class="panel-title"><h2>Vault Overview</h2></div>
-      <div id="vault"><div class="muted">LoadingΓÇª</div></div>
+      <div id="vault"><div class="muted">Loading…</div></div>
     </div>
     <div class="card">
       <div class="panel-title"><h2>Compliance &amp; Blockchain</h2></div>
-      <div id="compliance"><div class="muted">LoadingΓÇª</div></div>
+      <div id="compliance"><div class="muted">Loading…</div></div>
     </div>
   </div>
-</div>
+</main>
 
-<div class="foot" id="foot">ONE.KoreNet ┬╖ World Expert Enterprise Military Primeval Grandmaster Omega Ultra Prime Infinity+++ Apex Sovereign Quantum Global Audit</div>
+<footer class="foot" id="foot">Loading dashboard…</footer>
 
 <script>
 const $ = s => document.querySelector(s);
-const fmtMoney = (v,c) => (v==null?'ΓÇö':new Intl.NumberFormat('en',{style:'currency',currency:(c||'USD'),maximumFractionDigits:0}).format(v));
-const fmtNum = v => (v==null?'ΓÇö':new Intl.NumberFormat('en').format(v));
-const pct = v => (v==null?'ΓÇö':(Math.round(v*10)/10)+'%');
-const timeAgo = t => { if(!t) return 'ΓÇö'; const d=(Date.now()-new Date(t))/1000; if(d<60)return Math.floor(d)+'s'; if(d<3600)return Math.floor(d/60)+'m'; if(d<86400)return Math.floor(d/3600)+'h'; return Math.floor(d/86400)+'d'; };
-const statusPill = s => { const x=(s||'').toLowerCase(); const c = /health|ok|active|complete|success|pass/.test(x)?'ok':/degrad|pend|warn|review/.test(x)?'warn':/fail|error|down|flag|reject/.test(x)?'bad':'ok'; return `<span class="pill ${c}">${s||'ΓÇö'}</span>`; };
+const missing = '—';
+const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
+const hasNumber = value => typeof value === 'number' && Number.isFinite(value);
+const fmtMoney = (value, currency) => {
+  if (!hasNumber(value) || !/^[A-Z]{3}$/.test(currency || '')) return missing;
+  return new Intl.NumberFormat('en-ZA', {style:'currency', currency,
+    maximumFractionDigits:2}).format(value);
+};
+const fmtNum = value => hasNumber(value) ? new Intl.NumberFormat('en-ZA').format(value) : missing;
+const pct = value => hasNumber(value) ? (Math.round(value * 10) / 10) + '%' : missing;
+const ms = value => hasNumber(value) ? Math.round(value) + ' ms' : missing;
+const timeAgo = value => {
+  if (!value) return missing;
+  const seconds = Math.floor((Date.now() - new Date(value).getTime()) / 1000);
+  if (!Number.isFinite(seconds) || seconds < 0) return missing;
+  if (seconds < 60) return seconds + 's';
+  if (seconds < 3600) return Math.floor(seconds / 60) + 'm';
+  if (seconds < 86400) return Math.floor(seconds / 3600) + 'h';
+  return Math.floor(seconds / 86400) + 'd';
+};
+const statusPill = status => {
+  const normalized = String(status ?? '').trim().toLowerCase();
+  const tone = /fail|error|down|flag|reject|unhealthy|inactive/.test(normalized) ? 'bad'
+    : /degrad|pend|warn|review/.test(normalized) ? 'warn'
+    : /^(healthy|ok|active|completed|success|passed)$/.test(normalized) ? 'ok' : 'neutral';
+  return `<span class="pill ${tone}">${escapeHtml(status || missing)}</span>`;
+};
 
-async function api(path){
-  const r = await fetch(path,{headers:{'Accept':'application/json'}});
-  if(!r.ok) throw new Error(path+' -> '+r.status);
-  return r.json();
+async function api(path) {
+  const response = await fetch(path, {headers:{'Accept':'application/json'}, cache:'no-store',
+    signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error('Dashboard request failed');
+  return response.json();
 }
-function fail(el,e){ el.innerHTML = `<div class="err">unavailable ΓÇö ${(''+e.message).replace(/</g,'&lt;')}</div>`; }
-
-async function loadTier(){
-  try{ const t = await api('/sovereign-tier');
-    $('#tierBadge').textContent = (t.tierId||'quantum-master-sovereign').replace(/-/g,' ').toUpperCase() + (t.allTiersActive?' ┬╖ ALL TIERS':'');
-  }catch(e){}
+function fail(element) {
+  element.innerHTML = '<div class="err">Temporarily unavailable</div>';
 }
 
-async function loadAuth(){
-  const el = $('#authBox'); if(!el) return;
-  try{
-    const r = await fetch('/auth/me',{credentials:'same-origin'});
-    const a = await r.json();
-    if(a.authenticated){
-      el.innerHTML = `<span style="color:#8fe">${(a.name||a.email||'signed in')}</span> ┬╖ <a href="/auth/logout" style="color:#c9c">sign out</a>`;
-    } else {
-      el.innerHTML = `<a href="/auth/login" style="color:#7cf;text-decoration:none;border:1px solid #345;padding:4px 10px;border-radius:6px">Sign in with Microsoft</a>`;
-    }
-  }catch(e){ el.innerHTML=''; }
+async function loadTier() {
+  try {
+    const tier = await api('/sovereign-tier');
+    if (typeof tier.tierId !== 'string' || !tier.tierId) return;
+    const badge = $('#tierBadge');
+    badge.textContent = tier.tierId.replace(/-/g, ' ').toUpperCase() +
+      (tier.allTiersActive ? ' · ALL TIERS' : '');
+    badge.hidden = false;
+  } catch {
+    $('#tierBadge').hidden = true;
+  }
+}
+
+async function loadAuth() {
+  try {
+    const account = await api('/auth/me');
+    if (account.authenticated !== true) return;
+    $('#authBox').innerHTML = `<span>${escapeHtml(account.name || account.email || 'Signed in')}</span>
+      <a href="/auth/logout">Sign out</a>`;
+  } catch {
+    // Keep the sign-in link available if the session check fails.
+  }
 }
 
 async function loadOverview(){
@@ -168,13 +216,14 @@ async function loadOverview(){
   try{
     const o = await api('/api/dashboard/overview');
     const cards = [
-      ['System Status', o.systemStatus||'ΓÇö', `${o.healthyModules||0}/${o.totalModules||0} modules healthy`],
+      ['System Status', o.systemStatus||'—', `${fmtNum(o.healthyModules)}/${fmtNum(o.totalModules)} modules healthy`],
       ['Tx Volume', fmtMoney(o.totalTransactionVolume,'USD'), `${fmtNum(o.transactionsToday)} today`],
       ['Active Users', fmtNum(o.activeUsers), `${fmtNum(o.pendingApprovals)} pending approvals`],
       ['Degraded', fmtNum(o.degradedModules), 'modules degraded'],
     ];
-    el.innerHTML = cards.map(c=>`<div class="card kpi"><div class="label">${c[0]}</div><div class="val">${c[1]}</div><div class="sub">${c[2]}</div></div>`).join('');
-  }catch(e){ el.innerHTML = `<div class="card kpi"><div class="label">Overview</div><div class="err">unavailable</div><div class="sub">${(''+e.message).replace(/</g,'&lt;')}</div></div>`; }
+    el.innerHTML = cards.map(c=>`<div class="card kpi"><div class="label">${c[0]}</div><div class="val">${escapeHtml(c[1])}</div><div class="sub">${c[2]}</div></div>`).join('');
+    return true;
+  } catch { el.innerHTML = `<div class="card kpi"><div class="label">Overview</div><div class="err">Temporarily unavailable</div></div>`; }
 }
 
 async function loadTx(){
@@ -183,11 +232,12 @@ async function loadTx(){
     const list = await api('/api/dashboard/transactions?count=12');
     $('#txHint').textContent = list.length+' latest';
     tb.innerHTML = list.length ? list.map(t=>`<tr>
-      <td>${t.koreId||t.transactionId||'ΓÇö'}</td><td>${t.type||'ΓÇö'}</td>
+      <td>${escapeHtml(t.koreId || t.transactionId || missing)}</td><td>${escapeHtml(t.type || missing)}</td>
       <td>${fmtMoney(t.amount,t.currency)}</td><td>${statusPill(t.status)}</td>
-      <td>${t.beneficiaryName||'ΓÇö'}</td><td class="muted">${timeAgo(t.timestamp)}</td></tr>`).join('')
+      <td>${escapeHtml(t.beneficiaryName || missing)}</td><td class="muted">${timeAgo(t.timestamp)}</td></tr>`).join('')
       : `<tr><td colspan="6" class="muted">No recent transactions</td></tr>`;
-  }catch(e){ tb.innerHTML = `<tr><td colspan="6" class="err">unavailable ΓÇö ${(''+e.message).replace(/</g,'&lt;')}</td></tr>`; }
+    return true;
+  } catch { $('#txHint').textContent = missing; tb.innerHTML = `<tr><td colspan="6" class="err">Temporarily unavailable</td></tr>`; }
 }
 
 async function loadAlerts(){
@@ -196,26 +246,28 @@ async function loadAlerts(){
     const list = await api('/api/dashboard/alerts');
     $('#alertHint').textContent = list.length+' active';
     el.innerHTML = list.length ? list.slice(0,8).map(a=>`<div class="alert">
-      <span class="sev ${a.severity||'LOW'}">${a.severity||'LOW'}</span>
-      <div><div style="font-weight:600">${a.title||'Alert'}</div>
-      <div class="muted" style="font-size:12px">${a.description||''} ┬╖ ${a.source||''} ┬╖ ${timeAgo(a.timestamp)}</div></div></div>`).join('')
+      <span class="sev ${escapeHtml(String(a.severity || 'Low').toUpperCase())}">${escapeHtml(a.severity || 'Low')}</span>
+      <div><div style="font-weight:600">${escapeHtml(a.title || 'Alert')}</div>
+      <div class="muted" style="font-size:12px">${[a.description, a.source, timeAgo(a.timestamp)].filter(Boolean).map(escapeHtml).join(' · ')}</div></div></div>`).join('')
       : `<div class="muted">No active alerts</div>`;
-  }catch(e){ fail(el,e); }
+    return true;
+  } catch { $('#alertHint').textContent = missing; fail(el); }
 }
 
 async function loadMetrics(){
   const el = $('#metrics');
   try{
     const m = await api('/api/dashboard/metrics');
-    const bar = v => `<div class="bar"><i style="width:${Math.min(100,v||0)}%"></i></div>`;
+    const bar = v => `<div class="bar"><i style="width:${hasNumber(v) ? Math.max(0, Math.min(100, v)) : 0}%"></i></div>`;
     el.innerHTML = `
       <div class="metric"><span>CPU</span><b>${pct(m.cpuUsage)}</b></div>${bar(m.cpuUsage)}
       <div class="metric"><span>Memory</span><b>${pct(m.memoryUsage)}</b></div>${bar(m.memoryUsage)}
       <div class="metric"><span>Disk</span><b>${pct(m.diskUsage)}</b></div>${bar(m.diskUsage)}
       <div class="metric"><span>Requests / sec</span><b>${fmtNum(m.requestsPerSecond)}</b></div>
       <div class="metric"><span>Active connections</span><b>${fmtNum(m.activeConnections)}</b></div>
-      <div class="metric"><span>Avg response</span><b>${m.averageResponseTimeMs==null?'ΓÇö':Math.round(m.averageResponseTimeMs)+' ms'}</b></div>`;
-  }catch(e){ fail(el,e); }
+      <div class="metric"><span>Avg response</span><b>${ms(m.averageResponseTimeMs)}</b></div>`;
+    return true;
+  } catch { fail(el); }
 }
 
 async function loadModules(){
@@ -224,10 +276,11 @@ async function loadModules(){
     const list = await api('/api/dashboard/modules');
     $('#modHint').textContent = list.length+' modules';
     tb.innerHTML = list.length ? list.slice(0,12).map(m=>`<tr>
-      <td>${m.moduleName||'ΓÇö'}</td><td>${statusPill(m.status)}</td>
-      <td class="muted">${m.version||'ΓÇö'}</td><td class="muted">${m.averageLatencyMs==null?'ΓÇö':Math.round(m.averageLatencyMs)+' ms'}</td></tr>`).join('')
+      <td>${escapeHtml(m.moduleName || missing)}</td><td>${statusPill(m.status)}</td>
+      <td class="muted">${escapeHtml(m.version || missing)}</td><td class="muted">${ms(m.averageLatencyMs)}</td></tr>`).join('')
       : `<tr><td colspan="4" class="muted">No modules</td></tr>`;
-  }catch(e){ tb.innerHTML = `<tr><td colspan="4" class="err">unavailable ΓÇö ${(''+e.message).replace(/</g,'&lt;')}</td></tr>`; }
+    return true;
+  } catch { $('#modHint').textContent = missing; tb.innerHTML = `<tr><td colspan="4" class="err">Temporarily unavailable</td></tr>`; }
 }
 
 async function loadVault(){
@@ -241,8 +294,9 @@ async function loadVault(){
       <div class="metric"><span>Total balance</span><b>${fmtMoney(v.totalBalance,'USD')}</b></div>
       <div class="metric"><span>Pending withdrawals</span><b>${fmtNum(v.pendingWithdrawals)}</b></div>
       <div class="metric"><span>Pending deposits</span><b>${fmtNum(v.pendingDeposits)}</b></div>
-      ${Object.keys(byCur).slice(0,4).map(k=>`<div class="metric"><span class="muted">${k}</span><b>${fmtMoney(byCur[k],k)}</b></div>`).join('')}`;
-  }catch(e){ fail(el,e); }
+      ${Object.keys(byCur).slice(0,4).map(k=>`<div class="metric"><span class="muted">${escapeHtml(k)}</span><b>${fmtMoney(byCur[k],k)}</b></div>`).join('')}`;
+    return true;
+  } catch { fail(el); }
 }
 
 async function loadCompliance(){
@@ -259,19 +313,27 @@ async function loadCompliance(){
       <div class="metric"><span>Supported chains</span><b>${fmtNum(y.supportedChains)}</b></div>
       <div class="metric"><span>Active validators</span><b>${fmtNum(y.activeValidators)}</b></div>
       <div class="metric"><span>Anchored txns</span><b>${fmtNum(y.totalTransactionsAnchored)}</b></div>`; }
-    el.innerHTML = html || '<div class="muted">ΓÇö</div>';
-  }catch(e){ fail(el,e); }
+    el.innerHTML = html;
+    const loaded = [c, b].filter(result => result.status === 'fulfilled').length;
+    return loaded === 2 ? true : loaded ? 'partial' : false;
+  } catch { fail(el); }
 }
 
-let firstOk = true;
-async function refresh(){
-  await Promise.allSettled([loadOverview(),loadTx(),loadAlerts(),loadMetrics(),loadModules(),loadVault(),loadCompliance()]);
-  $('#foot').innerHTML = 'ONE.KoreNet ┬╖ Quantum Sovereign ┬╖ updated ' + new Date().toLocaleTimeString();
+async function refresh() {
+  const results = await Promise.allSettled([
+    loadOverview(), loadTx(), loadAlerts(), loadMetrics(), loadModules(), loadVault(), loadCompliance()
+  ]);
+  const complete = results.every(result => result.status === 'fulfilled' && result.value === true);
+  const anyData = results.some(result => result.status === 'fulfilled' && result.value);
+  const status = complete ? 'Sample data refreshed'
+    : anyData ? 'Some dashboard sections are unavailable' : 'Dashboard data is unavailable';
+  $('#foot').textContent = status;
+  setTimeout(refresh, 15000);
 }
+
 loadTier();
 loadAuth();
 refresh();
-setInterval(refresh, 15000);
 </script>
     <script src="/js/kore-chat-widget.js"></script>
 </body>
