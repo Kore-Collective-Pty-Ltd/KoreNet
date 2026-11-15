@@ -1370,7 +1370,7 @@ function isInitializeRequestBody(body: unknown): boolean {
  * never surfaces the M365 sign-in prompt. */
 function oauthChallenge(res: ExpressResponse): void {
   res.set('WWW-Authenticate',
-    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="${PUBLIC_BASE_URL}/KoreNet.Read"`);
+    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write"`);
 }
 
 function unauthorizedJsonRpc(res: ExpressResponse): void {
@@ -1889,13 +1889,13 @@ function openApiDoc() {
               authorizationUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize`,
               tokenUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`,
               refreshUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`,
-              scopes: { [`${PUBLIC_BASE_URL}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface' },
+              scopes: { [`${PUBLIC_BASE_URL}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`${PUBLIC_BASE_URL}/KoreNet.Write`]: 'Execute delegated KoreNet sovereign operations' },
             },
           },
         } : { type: 'http', scheme: 'bearer' },
       },
     },
-    security: [{ bearerAuth: [] }, { entraOAuth: [`${PUBLIC_BASE_URL}/KoreNet.Read`] }],
+    security: [{ bearerAuth: [] }, { entraOAuth: [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`] }],
   };
 }
 
@@ -1938,7 +1938,7 @@ app.get('/.well-known/oauth-protected-resource', (_req, res) => {
   res.json({
     resource: PUBLIC_BASE_URL,
     authorization_servers: [PUBLIC_BASE_URL],
-    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`] : [],
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`] : [],
     bearer_methods_supported: ['header'],
     resource_name: 'KoreNet Sovereign Intelligence',
   });
@@ -1954,7 +1954,7 @@ app.get('/.well-known/oauth-authorization-server', (_req, res) => {
     authorization_endpoint: `${base}/authorize`,
     token_endpoint: `${base}/token`,
     registration_endpoint: `${PUBLIC_BASE_URL}/oauth/register`,
-    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, 'openid', 'profile'] : ['openid'],
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`, 'openid', 'profile'] : ['openid'],
     response_types_supported: ['code'],
     grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'],
@@ -2027,7 +2027,7 @@ app.post('/oauth/register', express.json(), async (req, res) => {
     grant_types: ['authorization_code', 'refresh_token'],
     response_types: ['code'],
     token_endpoint_auth_method: 'client_secret_post',
-    scope: ENTRA_CLIENT_ID ? `${PUBLIC_BASE_URL}/KoreNet.Read` : '',
+    scope: ENTRA_CLIENT_ID ? `${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write` : '',
   });
 });
 
@@ -2040,7 +2040,7 @@ app.post('/oauth/register', express.json(), async (req, res) => {
 // code/refresh exchange, injecting the confidential client secret.
 // /oauth/register also accepts grant_type posts (some clients exchange there).
 // ---------------------------------------------------------------------------
-const OAUTH_SCOPE_DEFAULT = `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read`;
+const OAUTH_SCOPE_DEFAULT = `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`;
 
 app.get('/oauth/authorize', async (req, res) => {
   if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) return res.status(503).json({ error: 'entra not configured' });
@@ -2153,7 +2153,7 @@ app.get('/auth/login', async (req, res) => {
     response_type: 'code',
     redirect_uri: AUTH_CALLBACK_URI,
     response_mode: 'query',
-    scope: `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read`,
+    scope: `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`,
     prompt: 'select_account',
     state,
     ...(loginHint ? { login_hint: loginHint } : {}),
@@ -2214,7 +2214,7 @@ app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   auth: {
     type: 'oauth',
     client_url: 'https://mcp-sovereign.korenet.cloud/oauth/register',
-    scope: 'openid profile email offline_access https://mcp-sovereign.korenet.cloud/KoreNet.Read',
+    scope: 'openid profile email offline_access https://mcp-sovereign.korenet.cloud/KoreNet.Read https://mcp-sovereign.korenet.cloud/KoreNet.Write',
     authorization_url: 'https://mcp-sovereign.korenet.cloud/oauth/authorize',
     authorization_content_type: 'application/json',
   },
