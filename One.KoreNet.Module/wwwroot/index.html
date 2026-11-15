@@ -67,6 +67,9 @@
     border-radius:16px;padding:18px 20px;position:relative;overflow:hidden}
   .card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
     background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5}
+  .kpi-link{color:var(--txt);text-align:left;font:inherit;cursor:pointer}
+  .kpi-link:hover{border-color:var(--cyan)}
+  .kpi-link span{display:block}
   .kpi .label{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1.5px}
   .kpi .val{font-size:30px;font-weight:800;margin-top:8px;letter-spacing:.5px}
   .kpi .sub{color:var(--mut);font-size:12px;margin-top:4px}
@@ -210,6 +213,7 @@ const displayDate = value => {
   return date && Number.isFinite(date.getTime()) ? date.toLocaleString('en-ZA') : missing;
 };
 const detailGroups = {
+  overview: { items: [], title: 'Overview details', values: card => card.fields },
   transaction: { items: [], title: 'Transaction details', values: t => [
     ['Kore ID', t.koreId], ['Transaction reference', t.transactionId], ['Type', t.type],
     ['Amount', fmtMoney(t.amount, t.currency)], ['Currency', t.currency], ['Status', t.status],
@@ -231,7 +235,7 @@ document.addEventListener('click', event => {
   const group = detailGroups[trigger.dataset.detail];
   const item = group?.items[Number(trigger.dataset.index)];
   if (!item || detailDialog.open) return;
-  $('#detailTitle').textContent = group.title;
+  $('#detailTitle').textContent = item.title || group.title;
   $('#detailFields').innerHTML = group.values(item)
     .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value ?? missing)}</dd></div>`).join('');
   detailDialog.showModal();
@@ -276,12 +280,22 @@ async function loadOverview(){
   try{
     const o = await api('/api/dashboard/overview');
     const cards = [
-      ['System Status', o.systemStatus||'—', `${fmtNum(o.healthyModules)}/${fmtNum(o.totalModules)} modules healthy`],
-      ['Tx Volume', fmtMoney(o.totalTransactionVolume,'USD'), `${fmtNum(o.transactionsToday)} today`],
-      ['Active Users', fmtNum(o.activeUsers), `${fmtNum(o.pendingApprovals)} pending approvals`],
-      ['Degraded', fmtNum(o.degradedModules), 'modules degraded'],
+      {title:'System status', value:o.systemStatus || missing,
+        sub:`${fmtNum(o.healthyModules)}/${fmtNum(o.totalModules)} modules healthy`,
+        fields:[['Status', o.systemStatus], ['Healthy modules', fmtNum(o.healthyModules)],
+          ['Degraded modules', fmtNum(o.degradedModules)], ['Total modules', fmtNum(o.totalModules)]]},
+      {title:'Transaction volume', value:fmtMoney(o.totalTransactionVolume,'USD'),
+        sub:`${fmtNum(o.transactionsToday)} today`,
+        fields:[['Reported volume', fmtMoney(o.totalTransactionVolume,'USD')],
+          ['Transactions today', fmtNum(o.transactionsToday)]]},
+      {title:'Active users', value:fmtNum(o.activeUsers), sub:`${fmtNum(o.pendingApprovals)} pending approvals`,
+        fields:[['Active users', fmtNum(o.activeUsers)], ['Pending approvals', fmtNum(o.pendingApprovals)]]},
+      {title:'Degraded modules', value:fmtNum(o.degradedModules), sub:'Modules degraded',
+        fields:[['Degraded modules', fmtNum(o.degradedModules)], ['Healthy modules', fmtNum(o.healthyModules)],
+          ['Total modules', fmtNum(o.totalModules)]]},
     ];
-    el.innerHTML = cards.map(c=>`<div class="card kpi"><div class="label">${c[0]}</div><div class="val">${escapeHtml(c[1])}</div><div class="sub">${c[2]}</div></div>`).join('');
+    detailGroups.overview.items = cards;
+    el.innerHTML = cards.map((card,index)=>`<button type="button" class="card kpi kpi-link" data-detail="overview" data-index="${index}"><span class="label">${card.title}</span><span class="val">${escapeHtml(card.value)}</span><span class="sub">${card.sub}</span></button>`).join('');
     return true;
   } catch { el.innerHTML = `<div class="card kpi"><div class="label">Overview</div><div class="err">Temporarily unavailable</div></div>`; }
 }
@@ -383,6 +397,10 @@ async function loadCompliance(){
 }
 
 async function refresh() {
+  if (detailDialog.open) {
+    setTimeout(refresh, 15000);
+    return;
+  }
   const results = await Promise.allSettled([
     loadOverview(), loadTx(), loadAlerts(), loadMetrics(), loadModules(), loadVault(), loadCompliance()
   ]);
