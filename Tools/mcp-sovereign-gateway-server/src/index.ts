@@ -367,10 +367,22 @@ function chatGptIdentityRecord(correlationId: string) {
   };
 }
 
+/** Python canonical_payload() equivalent — recursive sorted-key JSON with
+ *  compact separators, matching services/shared/koreid.py byte-for-byte.
+ *  (A top-level-only key sort drops/reorders nested keys — that mints ids
+ *  whose committed payload hash no longer recomputes.) */
+function canonicalJson(value: unknown): string {
+  if (value === undefined) return 'null';
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  const keys = Object.keys(value as Record<string, unknown>).sort();
+  return `{${keys.map(k => `${JSON.stringify(k)}:${canonicalJson((value as Record<string, unknown>)[k])}`).join(',')}}`;
+}
+
 /** Canonical KoreID mint — byte-identical to services/shared/koreid.py. */
 function mintKoreId(type: string, domain: string, payload: unknown, parent: string, when: Date): string {
   const date = when.toISOString().slice(0, 10).replace(/-/g, '');
-  const canonical = JSON.stringify(payload, Object.keys(payload as object).sort());
+  const canonical = canonicalJson(payload);
   const seed = [type, domain, date, parent, canonical].join('');
   const digest = createHash('sha256').update(seed).digest('hex').slice(0, 16);
   return `KID-${type}-${domain}-${date}-${digest}`;
@@ -441,8 +453,9 @@ async function fleetMcpCallOnce(server: string, method: string, params: Record<s
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
   });
   const sid = init.sessionId;
-  if (!sid) throw new Error(`fleet MCP ${server} did not return a session id`);
-  await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
+  // Stateless servers return no session id — they take calls directly
+  // without notifications/initialized (e.g. mcp-vectormesh).
+  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
   const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid);
   return result.payload;
 }
@@ -963,6 +976,18 @@ async function agentsPresence(corrId: string): Promise<unknown> {
     ['benjii-prime-health', benjiiDelegateRequest('GET', '/health', null, corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
     ['benjii-prime-mesh', benjiiDelegateGet('/api/v1/mesh/stats', corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
     ['gbcc-health', (async () => { try { const r = (await fetch(`${GENERAL_BENJII_URL}/health`, { signal: AbortSignal.timeout(5000) })) as unknown as FetchResponse; return { httpStatus: r.status, reachable: true }; } catch (e) { return { reachable: false, error: (e as Error).message }; } })()],
+    // korenet-api's internal fleet-topology proxy is broken upstream; probe the
+    // real topology service directly — same app surface, same API key.
+    ['fleet-topology', gatewayConfigured()
+      ? (async () => {
+          const headers = gatewayHeaders(corrId);
+          const r = (await fetch('http://korenet-topology.default.svc.cluster.local/api/v1/mesh/status', {
+            headers, signal: AbortSignal.timeout(8000),
+          })) as unknown as FetchResponse;
+          const t = await r.text();
+          try { return { httpStatus: r.status, ...JSON.parse(t) }; } catch { return { httpStatus: r.status, raw: t.slice(0, 300) }; }
+        })().catch(e => ({ error: (e as Error).message }))
+      : Promise.resolve({ error: 'gateway unconfigured' })],
     ['korenet-api-mesh', gatewayConfigured() ? gatewayRequest('GET', '/api/v1/mesh/status', null, corrId).catch(e => ({ error: (e as Error).message })) : Promise.resolve({ error: 'gateway unconfigured' })],
   ];
   const out: Record<string, unknown> = {};
@@ -971,6 +996,8 @@ async function agentsPresence(corrId: string): Promise<unknown> {
   if ((out['benjii-prime-health'] as Record<string, unknown>)?.['status']) present.push('benjii-prime');
   if ((out['gbcc-health'] as Record<string, unknown>)?.['reachable']) present.push('general-benjii-commandcenter');
   if (gatewayConfigured() && !(out['korenet-api-mesh'] as Record<string, unknown>)?.['error']) present.push('korenet-api-mesh');
+  const topo = out['fleet-topology'] as Record<string, unknown> | undefined;
+  if (topo && !topo['error'] && Number(topo['httpStatus'] ?? 0) < 500) present.push('fleet-topology');
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'presence-probe', 'ALLOW_READ', 'live liveness probes across orchestrator + commandcenter + mesh', {
     present,
     connectorIdentity: { koreId: CHATGPT_KOREID || null, authority: 'superadmin', tier: 'quantum-sovereign' },
@@ -1009,7 +1036,7 @@ async function memoryWrite(corrId: string, args: Record<string, unknown>): Promi
   // 2) Verified mesh record — durable, KoreID-validated, retrievable by /mesh/get.
   try {
     const r = await post('/api/v1/mesh/store', {
-      kore_id: `KID-MEM-CHATGPT-${corrId.slice(0, 8).toUpperCase()}`,
+      kore_id: mintKoreId('MEM', 'CHATGPT', record, 'GENESIS-07', new Date()),
       payload: record,
     });
     targets['mesh-store'] = { httpStatus: r.httpStatus, written: r.httpStatus >= 200 && r.httpStatus < 300, response: r.payload };
@@ -1024,10 +1051,13 @@ async function memoryShared(corrId: string, args: Record<string, unknown>): Prom
   const limit = Math.min(Number(args['limit'] ?? 10) || 10, 50);
   const namespace = String(args['namespace'] ?? 'fleet-shared');
   const sources: Record<string, unknown> = {};
-  if (gatewayConfigured()) {
-    try { sources['vectormesh'] = await gatewayRequest('POST', '/api/v1/memory/retrieve', { query, limit }, corrId); }
-    catch (e) { sources['vectormesh'] = { error: (e as Error).message }; }
-  } else sources['vectormesh'] = { error: 'gateway unconfigured' };
+  // VectorMesh is a read-only pgvector MCP server — list/describe its
+  // collections as reachability evidence (text→embedding search needs an
+  // embedding provider that is not wired; never fabricate vectors).
+  try {
+    const cols = await fleetMcpCall('vectormesh', 'vectormesh_listCollections', {}, corrId);
+    sources['vectormesh'] = { plane: 'pgvector', collections: cols };
+  } catch (e) { sources['vectormesh'] = { error: (e as Error).message }; }
   // Shared-memory plane — the same endpoints the Benjii windows themselves use:
   // namespaced status liveness, ranked BM25 search, and the change feed.
   const nsPath = `/api/v1/memory/${encodeURIComponent(namespace)}`;
