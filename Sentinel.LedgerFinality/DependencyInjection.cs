@@ -111,8 +111,67 @@ public static class DependencyInjection
     {
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<LedgerFinalityDbContext>();
-        
+
+        await BaselinePreSqlServerMigrationsAsync(dbContext);
+
         // Apply any pending migrations
         await dbContext.Database.MigrateAsync();
+    }
+
+    /// <summary>
+    /// The pre-2026-10-06 migrations were scaffolded against Npgsql (jsonb column
+    /// types, Postgres DDL) and cannot execute on SQL Server. The
+    /// 20261006005919_SqlServerBaseline migration recreates the full schema, so
+    /// the legacy migrations are recorded as applied without running them.
+    /// </summary>
+    private static async Task BaselinePreSqlServerMigrationsAsync(LedgerFinalityDbContext dbContext)
+    {
+        const string baselineId = "20261006005919_SqlServerBaseline";
+        var historyTable = "[ledger_finality].[__EFMigrationsHistory]";
+        var connection = dbContext.Database.GetDbConnection();
+        await connection.OpenAsync();
+        try
+        {
+            await using (var create = connection.CreateCommand())
+            {
+                create.CommandText =
+                    $"IF OBJECT_ID('{historyTable}', 'U') IS NULL " +
+                    $"CREATE TABLE {historyTable} ([MigrationId] nvarchar(150) NOT NULL CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY, [ProductVersion] nvarchar(32) NOT NULL)";
+                await create.ExecuteNonQueryAsync();
+            }
+
+            var applied = new HashSet<string>(StringComparer.Ordinal);
+            await using (var read = connection.CreateCommand())
+            {
+                read.CommandText = $"SELECT [MigrationId] FROM {historyTable}";
+                await using var reader = await read.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                    applied.Add(reader.GetString(0));
+            }
+
+            foreach (var migrationId in dbContext.Database.GetMigrations()
+                         .Where(id => string.CompareOrdinal(id, baselineId) < 0)
+                         .OrderBy(id => id, StringComparer.Ordinal))
+            {
+                if (applied.Contains(migrationId))
+                    continue;
+                await using var insert = connection.CreateCommand();
+                insert.CommandText =
+                    $"INSERT INTO {historyTable} ([MigrationId], [ProductVersion]) VALUES (@id, @version)";
+                var p = insert.CreateParameter();
+                p.ParameterName = "@id";
+                p.Value = migrationId;
+                insert.Parameters.Add(p);
+                var v = insert.CreateParameter();
+                v.ParameterName = "@version";
+                v.Value = "8.0.0-baselined";
+                insert.Parameters.Add(v);
+                await insert.ExecuteNonQueryAsync();
+            }
+        }
+        finally
+        {
+            await connection.CloseAsync();
+        }
     }
 }
