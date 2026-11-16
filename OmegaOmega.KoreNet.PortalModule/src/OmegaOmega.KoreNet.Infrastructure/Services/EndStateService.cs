@@ -269,14 +269,17 @@ public sealed class EndStateService : IEndStateService
         // Audit-evidence + MQSGA are measured here but produced by the
         // background certification pass — the merge must stay fast (probes
         // self-call this path with a bounded timeout).
+        var allAudits = await _audits.GetAllAsync(cancellationToken);
+        var satisfyingBySubject = allAudits
+            .Where(global::KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.IsSatisfying)
+            .GroupBy(a => a.SubjectId, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var needsPass = false;
         foreach (var (id, ev) in merged.ToList())
         {
             var hasAuditTrail = stored.TryGetValue(id, out var s)
                 && s.Verification != OmegaEvidenceVerification.Rejected;
-            var audits = await _audits.GetBySubjectAsync(id, cancellationToken);
-            var satisfying = audits.FirstOrDefault(
-                global::KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.IsSatisfying);
+            var satisfying = satisfyingBySubject.GetValueOrDefault(id);
             if (!hasAuditTrail || satisfying is null)
                 needsPass = true;
             merged[id] = ev with
