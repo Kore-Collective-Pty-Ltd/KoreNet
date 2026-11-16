@@ -20,10 +20,11 @@
  *    endpoint. Until GLOBAL_BENJII_FEDERATION_URL is configured AND responds,
  *    all global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION =
  *    UNVERIFIED. No local persona ever answers in his name.
- *  - Writes: this surface exposes READ tools only. Governed writes stay
- *    behind the runbook-executor confirmation phrase + PNR preflight and are
- *    reachable only through korenet.mcp_invoke against WriteGated servers,
- *    which enforce their own downstream gates.
+ *  - Writes: non-financial delegated writes are fail-closed behind exact
+ *    confirmation phrases. Financial/governance execution remains behind the
+ *    runbook-executor confirmation phrase + PNR preflight and is reachable only
+ *    through korenet.mcp_invoke against WriteGated servers, which enforce their
+ *    own downstream gates.
  *
  * Secrets: SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and
  * SOVEREIGN_MCP_AUTH_TOKEN come from Key Vault via the Secrets Store CSI
@@ -623,13 +624,15 @@ async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body:
   return { httpStatus: response.status, payload };
 }
 
-/** QUEST-signed POST to a gated Benjii Prime path (JWT + LICK + KoreID). */
-async function benjiiDelegateSignedRequest(path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
-  const bodyBytes = Buffer.from(JSON.stringify(body));
+/** QUEST-signed request to a gated Benjii Prime path (JWT + LICK + KoreID).
+ *  POSTs sign the JSON body; GETs sign the empty-body hash — the delegate's
+ *  LICK contract is sha256(body or b""), which covers bodiless requests. */
+async function benjiiDelegateSignedRequest(path: string, body: unknown, correlationId: string, method: 'GET' | 'POST' = 'POST'): Promise<{ httpStatus: number; payload: unknown }> {
+  const bodyBytes = method === 'GET' ? Buffer.alloc(0) : Buffer.from(JSON.stringify(body));
   const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
-    method: 'POST',
+    method,
     headers: questSignedHeaders(bodyBytes, correlationId),
-    body: bodyBytes,
+    ...(method === 'POST' ? { body: bodyBytes } : {}),
     signal: AbortSignal.timeout(BENJII_DELEGATE_TIMEOUT_MS),
   })) as unknown as FetchResponse;
   const text = await response.text();
@@ -642,6 +645,14 @@ async function benjiiDelegateSignedRequest(path: string, body: unknown, correlat
     throw err;
   }
   return { httpStatus: response.status, payload };
+}
+
+/** GET that goes QUEST-signed when configured — memory/mesh paths outside the
+ *  delegate's open-paths list are enforced for every method. */
+function benjiiDelegateGet(path: string, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  return questConfigured()
+    ? benjiiDelegateSignedRequest(path, null, correlationId, 'GET')
+    : benjiiDelegateRequest('GET', path, null, correlationId);
 }
 
 function benjiiDelegateIdentity(correlationId: string) {
@@ -701,6 +712,9 @@ const NODE_DESK_REGISTRY_DIR = process.env['NODE_DESK_REGISTRY_DIR'] ?? './confi
 const TEAMS_NOTIFY_WEBHOOK = process.env['TEAMS_NOTIFY_WEBHOOK'] ?? '';
 const GATE_ADMIT = 'CONFIRM USETTL ADMISSION: ';
 const GATE_CROSSING = 'CONFIRM NODE DESK CROSSING: ';
+const GATE_AGENT_DISPATCH = 'CONFIRM FLEET AGENT DISPATCH: ';
+const GATE_MEMORY_WRITE = 'CONFIRM FLEET MEMORY WRITE: ';
+const GATE_TEAMS_NOTIFY = 'CONFIRM TEAMS NOTIFY: ';
 
 type UsettlMember = Record<string, unknown> & { bankNodeId: string };
 let usettlMembersCache: Map<string, UsettlMember> | null = null;
@@ -723,10 +737,18 @@ function loadUsettlMembers(): Map<string, UsettlMember> {
 const nodeDeskCrossings = new Map<string, Record<string, unknown>>();
 const nodeDeskAdmissionRequests = new Map<string, Record<string, unknown>>();
 
-function nodeDeskGateRequired(corrId: string, tool: string, phrase: string): unknown {
-  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'gate', 'CONFIRMATION_REQUIRED',
-    'state-changing Node Desk operation — exact confirmation phrase required; never weakened',
+function gateRequired(corrId: string, tool: string, phrase: string): unknown {
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'gate', 'CONFIRMATION_REQUIRED',
+    'state-changing operation — exact confirmation phrase required; never weakened',
     { status: 'AWAITING_CONFIRMATION', requiredPhrase: phrase, note: 'Re-submit with confirm set to the exact phrase. No paraphrase is accepted.' });
+}
+
+function nodeDeskGateRequired(corrId: string, tool: string, phrase: string): unknown {
+  return gateRequired(corrId, tool, phrase);
+}
+
+function confirmationDigest(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(value ?? '')).digest('hex').slice(0, 16);
 }
 
 async function nodeDeskStatus(corrId: string): Promise<unknown> {
@@ -863,7 +885,9 @@ async function nodeDeskControlplaneCall(corrId: string, plane: string, path?: st
     'delegated fleet control-plane call via gateway', result);
 }
 
-async function nodeDeskTeamsNotify(corrId: string, message: string): Promise<unknown> {
+async function nodeDeskTeamsNotify(corrId: string, message: string, confirm?: string): Promise<unknown> {
+  const requiredPhrase = `${GATE_TEAMS_NOTIFY}${confirmationDigest({ channel: 'node-desk', message })}`;
+  if (confirm !== requiredPhrase) return gateRequired(corrId, 'nodedesk.teams_notify', requiredPhrase);
   if (!TEAMS_NOTIFY_WEBHOOK) {
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk→teams', null as unknown as string, 'NOT_CONFIGURED',
       'TEAMS_NOTIFY_WEBHOOK unset — honest non-claim; no notification was sent', { sent: false });
@@ -874,6 +898,184 @@ async function nodeDeskTeamsNotify(corrId: string, message: string): Promise<unk
     signal: AbortSignal.timeout(10000),
   })) as unknown as FetchResponse;
   return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'node-desk→teams', 'incoming-webhook', res.ok ? 'NOTIFIED' : 'DELIVERY_FAILED',
+    'Teams app webhook relay', { sent: res.ok, httpStatus: res.status });
+}
+
+// ---------------------------------------------------------------------------
+// Shared agent communication + memory plane (GBCC ↔ fleet agents ↔ GPT ↔ Teams)
+// ---------------------------------------------------------------------------
+
+async function agentsAsk(corrId: string, agent: string, message: string, confirm?: string): Promise<unknown> {
+  const requiredPhrase = `${GATE_AGENT_DISPATCH}${agent}:${confirmationDigest(message)}`;
+  if (confirm !== requiredPhrase) return gateRequired(corrId, 'agents.ask', requiredPhrase);
+  const body = {
+    objective: `Dispatch to fleet agent "${agent}": ${message}`,
+    steps: [{ action: 'dispatch', agent, params: { message, replyTo: CHATGPT_KOREID || 'chatgpt-sovereign-connector', correlationId: corrId } }],
+  };
+  try {
+    const result = questConfigured()
+      ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
+      : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
+    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'DELEGATED_ORCHESTRATION', 'real delegate orchestrate response routed to named agent',
+      { dispatchedTo: agent, replyChannel: 'agents.inbox', ...((result.payload ?? {}) as Record<string, unknown>) });
+  } catch (e) {
+    const err = e as Error & { httpStatus?: number; payload?: unknown };
+    if (err.httpStatus === 401 || err.httpStatus === 403) {
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'GATED_QUEST_REJECTED', 'real QUEST-gate rejection evidence — the enforcement is working',
+        { status: 'GATED', dispatchedTo: agent, httpStatus: err.httpStatus, gateEvidence: err.payload });
+    }
+    throw e;
+  }
+}
+
+async function agentsInbox(corrId: string, filterCorrId: string | undefined, limit: number | undefined, verifiedOnly: boolean | undefined): Promise<unknown> {
+  const records = await benjiiDelegateRequest('GET', `/api/v1/mesh/records?verified_only=${verifiedOnly ?? false}`, null, corrId);
+  const payload = (records.payload ?? {}) as Record<string, unknown>;
+  const list = Array.isArray(payload) ? payload : (Array.isArray(payload['records']) ? payload['records'] as unknown[] : []);
+  const me = CHATGPT_KOREID || 'chatgpt-sovereign-connector';
+  const mine = list.filter((r) => {
+    const blob = JSON.stringify(r).toLowerCase();
+    if (filterCorrId && blob.includes(filterCorrId.toLowerCase())) return true;
+    return blob.includes('replyto') || blob.includes('reply_to') || blob.includes('chatgpt') || (me && blob.includes(me.toLowerCase()));
+  }).slice(0, limit ?? 25);
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/mesh/records', 'ALLOW_READ', 'mesh records filtered for this connector — the real return channel',
+    { addressedTo: me, filter: filterCorrId ? `correlationId=${filterCorrId}` : 'replyTo/chatgpt-addressed records', matched: mine.length, totalRecords: list.length, messages: mine });
+}
+
+async function agentsPresence(corrId: string): Promise<unknown> {
+  // Register/refresh our own presence window first — bidirectional
+  // presence means the connector is itself visible to the fleet. Presence
+  // registration is a state change → QUEST-signed like orchestrate.
+  const presenceBody = {
+    namespace: 'fleet', koreId: CHATGPT_KOREID || 'chatgpt-sovereign-connector',
+    agent: 'chatgpt-sovereign-connector', machine: 'mcp-sovereign-gateway',
+    environment: 'aks/korenet-copilot',
+  };
+  const presenceHeartbeat = (questConfigured()
+    ? benjiiDelegateSignedRequest('/api/v1/presence', presenceBody, corrId)
+    : benjiiDelegateRequest('POST', '/api/v1/presence', presenceBody, corrId)
+  ).then(r => r.payload).catch(e => ({ error: (e as Error).message }));
+  const probes: Array<[string, Promise<unknown>]> = [
+    ['presence-heartbeat', presenceHeartbeat],
+    // Read windows only after the heartbeat lands — parallel firing races.
+    ['presence-windows', presenceHeartbeat.then(() => benjiiDelegateRequest('GET', '/api/v1/presence', null, corrId)).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['benjii-prime', benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['benjii-prime-health', benjiiDelegateRequest('GET', '/health', null, corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['benjii-prime-mesh', benjiiDelegateGet('/api/v1/mesh/stats', corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['gbcc-health', (async () => { try { const r = (await fetch(`${GENERAL_BENJII_URL}/health`, { signal: AbortSignal.timeout(5000) })) as unknown as FetchResponse; return { httpStatus: r.status, reachable: true }; } catch (e) { return { reachable: false, error: (e as Error).message }; } })()],
+    ['korenet-api-mesh', gatewayConfigured() ? gatewayRequest('GET', '/api/v1/mesh/status', null, corrId).catch(e => ({ error: (e as Error).message })) : Promise.resolve({ error: 'gateway unconfigured' })],
+  ];
+  const out: Record<string, unknown> = {};
+  await Promise.all(probes.map(async ([k, p]) => { out[k] = await p; }));
+  const present: string[] = [];
+  if ((out['benjii-prime-health'] as Record<string, unknown>)?.['status']) present.push('benjii-prime');
+  if ((out['gbcc-health'] as Record<string, unknown>)?.['reachable']) present.push('general-benjii-commandcenter');
+  if (gatewayConfigured() && !(out['korenet-api-mesh'] as Record<string, unknown>)?.['error']) present.push('korenet-api-mesh');
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'presence-probe', 'ALLOW_READ', 'live liveness probes across orchestrator + commandcenter + mesh', {
+    present,
+    connectorIdentity: { koreId: CHATGPT_KOREID || null, authority: 'superadmin', tier: 'quantum-sovereign' },
+    detail: out,
+    teams: TEAMS_NOTIFY_WEBHOOK ? 'CONFIGURED' : 'UNAVAILABLE (TEAMS_NOTIFY_WEBHOOK unset — honest non-claim)',
+  });
+}
+
+async function memoryWrite(corrId: string, args: Record<string, unknown>): Promise<unknown> {
+  const content = args['content'] ?? args['record'] ?? args['message'];
+  if (content === undefined || content === null) {
+    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'memory.write', 'REJECTED', 'content/record/message arg required', { written: false });
+  }
+  const namespace = String(args['namespace'] ?? 'fleet-shared');
+  const key = String(args['key'] ?? `chatgpt-${confirmationDigest(content)}`);
+  const requiredPhrase = `${GATE_MEMORY_WRITE}${namespace}/${key}`;
+  if (String(args['confirm'] ?? '') !== requiredPhrase) return gateRequired(corrId, 'memory.write', requiredPhrase);
+  const record = {
+    source: 'chatgpt-sovereign-connector', koreId: CHATGPT_KOREID || null, correlationId: corrId,
+    kind: String(args['kind'] ?? 'knowledge'), tags: args['tags'] ?? ['chatgpt', 'shared-memory'], content,
+    writtenAtUtc: new Date().toISOString(),
+  };
+  const targets: Record<string, unknown> = {};
+  const signedPost = questConfigured(); // write paths are QUEST-enforced (LICK + KoreID), like orchestrate
+  const post = signedPost
+    ? (path: string, body: unknown) => benjiiDelegateSignedRequest(path, body, corrId)
+    : (path: string, body: unknown) => benjiiDelegateRequest('POST', path, body, corrId);
+  // 1) Shared-memory entry — visible to every Benjii window on the namespace.
+  try {
+    const r = await post(`/api/v1/memory/${encodeURIComponent(namespace)}/entries`, {
+      key, value: record, tags: record.tags,
+      author: 'chatgpt-sovereign-connector', machine: 'mcp-sovereign-gateway', environment: 'aks/korenet-copilot',
+    });
+    targets['shared-memory-entry'] = { httpStatus: r.httpStatus, written: r.httpStatus >= 200 && r.httpStatus < 300, namespace, key, response: r.payload };
+  } catch (e) { targets['shared-memory-entry'] = { written: false, error: (e as Error).message }; }
+  // 2) Verified mesh record — durable, KoreID-validated, retrievable by /mesh/get.
+  try {
+    const r = await post('/api/v1/mesh/store', {
+      kore_id: `KID-MEM-CHATGPT-${corrId.slice(0, 8).toUpperCase()}`,
+      payload: record,
+    });
+    targets['mesh-store'] = { httpStatus: r.httpStatus, written: r.httpStatus >= 200 && r.httpStatus < 300, response: r.payload };
+  } catch (e) { targets['mesh-store'] = { written: false, error: (e as Error).message }; }
+  const anyWritten = Object.values(targets).some(t => (t as Record<string, unknown>)['written']);
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', `memory.write (${namespace})`, anyWritten ? 'ALLOW_WRITE' : 'WRITE_FAILED_ALL_TARGETS',
+    'shared-memory write with per-target real evidence — nothing fabricated', { written: anyWritten, namespace, key, auth: signedPost ? 'QUEST-signed (LICK+JWT+KoreID)' : 'unsigned-delegate', record, targets });
+}
+
+async function memoryShared(corrId: string, args: Record<string, unknown>): Promise<unknown> {
+  const query = String(args['query'] ?? '');
+  const limit = Math.min(Number(args['limit'] ?? 10) || 10, 50);
+  const namespace = String(args['namespace'] ?? 'fleet-shared');
+  const sources: Record<string, unknown> = {};
+  if (gatewayConfigured()) {
+    try { sources['vectormesh'] = await gatewayRequest('POST', '/api/v1/memory/retrieve', { query, limit }, corrId); }
+    catch (e) { sources['vectormesh'] = { error: (e as Error).message }; }
+  } else sources['vectormesh'] = { error: 'gateway unconfigured' };
+  // Shared-memory plane — the same endpoints the Benjii windows themselves use:
+  // namespaced status liveness, ranked BM25 search, and the change feed.
+  const nsPath = `/api/v1/memory/${encodeURIComponent(namespace)}`;
+  try {
+    const st = await benjiiDelegateGet(`${nsPath}/status`, corrId);
+    sources['shared-memory-status'] = st.payload;
+  } catch (e) { sources['shared-memory-status'] = { error: (e as Error).message }; }
+  try {
+    const srch = questConfigured()
+      ? await benjiiDelegateSignedRequest(`${nsPath}/search`, { query, topK: limit }, corrId)
+      : await benjiiDelegateRequest('POST', `${nsPath}/search`, { query, topK: limit }, corrId);
+    sources['shared-memory-search'] = srch.payload;
+  } catch (e) { sources['shared-memory-search'] = { error: (e as Error).message }; }
+  try {
+    const ch = await benjiiDelegateGet(`${nsPath}/changes`, corrId);
+    const chPl = (ch.payload ?? {}) as Record<string, unknown>;
+    const changes = Array.isArray(chPl['changes']) ? chPl['changes'] as unknown[] : [];
+    sources['shared-memory-changes'] = { cursor: chPl['cursor'] ?? null, recent: changes.slice(-limit), count: changes.length };
+  } catch (e) { sources['shared-memory-changes'] = { error: (e as Error).message }; }
+  try {
+    const recs = await benjiiDelegateRequest('GET', '/api/v1/mesh/records?verified_only=false', null, corrId);
+    const pl = (recs.payload ?? {}) as Record<string, unknown>;
+    const list = Array.isArray(pl) ? pl : (Array.isArray(pl['records']) ? pl['records'] as unknown[] : []);
+    sources['benjii-prime-mesh'] = (query
+      ? list.filter(r => JSON.stringify(r).toLowerCase().includes(query.toLowerCase()))
+      : list).slice(0, limit);
+  } catch (e) { sources['benjii-prime-mesh'] = { error: (e as Error).message }; }
+  try {
+    const stats = await benjiiDelegateGet('/api/v1/mesh/stats', corrId);
+    sources['mesh-stats'] = stats.payload;
+  } catch (e) { sources['mesh-stats'] = { error: (e as Error).message }; }
+  return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'shared-memory (vectormesh + benjii-prime-mesh)', 'memory.shared', 'ALLOW_READ',
+    'unified knowledge read across the shared memory plane — each source carries its own real response or its real error', { query: query || null, limit, sources });
+}
+
+async function teamsNotifyFleet(corrId: string, message: string, channel?: string, confirm?: string): Promise<unknown> {
+  const requiredPhrase = `${GATE_TEAMS_NOTIFY}${confirmationDigest({ channel: channel ?? 'fleet', message })}`;
+  if (confirm !== requiredPhrase) return gateRequired(corrId, 'teams.notify', requiredPhrase);
+  if (!TEAMS_NOTIFY_WEBHOOK) {
+    return toolResult(corrId, 'UNAVAILABLE', 'sovereign→teams', null as unknown as string, 'NOT_CONFIGURED',
+      'TEAMS_NOTIFY_WEBHOOK unset — honest non-claim; no notification was sent', { sent: false });
+  }
+  const res = (await fetch(TEAMS_NOTIFY_WEBHOOK, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: `[sovereign ${channel ?? 'fleet'} ${corrId.slice(0, 8)}] ${message}` }),
+    signal: AbortSignal.timeout(10000),
+  })) as unknown as FetchResponse;
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'sovereign→teams', 'incoming-webhook', res.ok ? 'NOTIFIED' : 'DELIVERY_FAILED',
     'Teams app webhook relay', { sent: res.ok, httpStatus: res.status });
 }
 
@@ -1242,6 +1444,94 @@ function createMcpServer(): McpServer {
     }
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.ask',
+    'Dispatch a question/instruction to ANY named fleet agent (e.g. emperor-satoshi, admiral-togo, ananzi). Routed through Benjii Prime orchestration — the master orchestrator every agent reports to. STATE-CHANGING: an exact confirm phrase is required before dispatch; call once without it to receive the required phrase.',
+    {
+      agent: z.string().min(1).max(120),
+      message: z.string().min(1).max(8000),
+      confirm: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ agent, message, confirm, correlationId }: { agent: string; message: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('agents.ask', corrId, async () => agentsAsk(corrId, agent, message, confirm), { agent });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.inbox',
+    'The bidirectional return channel: read fleet-mesh records addressed back to this connector (replyTo=chatgpt KoreID) or matching a dispatch correlationId — agent responses land here. Honest empty inbox when nothing arrived.',
+    {
+      correlationId: z.string().uuid().optional(),
+      limit: z.number().int().min(1).max(100).optional(),
+      verifiedOnly: z.boolean().optional(),
+    },
+    async ({ correlationId, limit, verifiedOnly }: { correlationId?: string; limit?: number; verifiedOnly?: boolean }) => {
+      const corrId = uuidv4();
+      return tool('agents.inbox', corrId, async () => agentsInbox(corrId, correlationId, limit, verifiedOnly));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.presence',
+    'Who is online right now — live liveness across Benjii Prime, the General Benjii CommandCenter, the fleet mesh, and Teams relay state.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('agents.presence', corrId, async () => agentsPresence(corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'memory.write',
+    'Write a knowledge record into the shared memory plane (Benjii Prime mesh + shared-memory entries). STATE-CHANGING: an exact confirm phrase is required before the write; call once without it to receive the required phrase.',
+    {
+      content: z.unknown(),
+      kind: z.string().max(60).optional(),
+      tags: z.array(z.string().max(80)).max(20).optional(),
+      namespace: z.string().max(80).optional(),
+      key: z.string().max(200).optional(),
+      confirm: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ content, kind, tags, namespace, key, confirm, correlationId }: { content: unknown; kind?: string; tags?: string[]; namespace?: string; key?: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('memory.write', corrId, async () => memoryWrite(corrId, { content, kind, tags, namespace, key, confirm }), { kind, namespace });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'memory.shared',
+    'Unified knowledge read across the shared memory plane — VectorMesh durable memory + Benjii Prime mesh records, merged with per-source real evidence. This is the shared mind GBCC, the agents and GPT all read from.',
+    {
+      query: z.string().max(4000).optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+      namespace: z.string().max(80).optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ query, limit, namespace, correlationId }: { query?: string; limit?: number; namespace?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('memory.shared', corrId, async () => memoryShared(corrId, { query, limit, namespace }), { query, namespace });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'teams.notify',
+    'Post a message to the fleet Teams channel through the real webhook relay. STATE-CHANGING: an exact confirm phrase is required before delivery; call once without it to receive the required phrase.',
+    { message: z.string().min(1).max(8000), channel: z.string().max(60).optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ message, channel, confirm, correlationId }: { message: string; channel?: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('teams.notify', corrId, async () => teamsNotifyFleet(corrId, message, channel, confirm));
+    }
+  );
+
   // First-class named tools over the real fleet MCP servers (read-only).
   // Each maps to a verified tool name discovered via tools/list — never a stub.
   const FLEET_TOOLS: Array<{ name: string; desc: string; server: string; tool: string }> = [
@@ -1374,9 +1664,12 @@ function createMcpServer(): McpServer {
     async ({ plane, path, correlationId }: { plane: string; path?: string; correlationId?: string }) => tool('nodedesk.controlplane_call', correlationId ?? uuidv4(), async () => nodeDeskControlplaneCall(correlationId ?? uuidv4(), plane, path)));
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.teams_notify', 'Relay a message to the Teams app webhook (UNAVAILABLE unless TEAMS_NOTIFY_WEBHOOK is configured — never fabricates a send).',
-    { message: z.string().min(1), correlationId: z.string().uuid().optional() },
-    async ({ message, correlationId }: { message: string; correlationId?: string }) => tool('nodedesk.teams_notify', correlationId ?? uuidv4(), async () => nodeDeskTeamsNotify(correlationId ?? uuidv4(), message)));
+  (mcpServer.tool as any)('nodedesk.teams_notify', 'STATE-CHANGING — relay a message to the Teams app webhook. Requires exact confirm phrase (call once without it to receive the required phrase).',
+    { message: z.string().min(1), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ message, confirm, correlationId }: { message: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
+    });
 
   return mcpServer;
 }
@@ -1491,6 +1784,18 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'agents.memory_search':
       return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'vectormesh-via-korenet-api', '/api/v1/memory/retrieve', 'ALLOW_READ', 'memory fabric retrieval via gateway',
         await gatewayRequest('POST', '/api/v1/memory/retrieve', { query: args.query, limit: args.limit }, corrId));
+    case 'agents.ask':
+      return agentsAsk(corrId, String(args.agent ?? ''), String(args.message ?? ''), args.confirm as string | undefined);
+    case 'agents.inbox':
+      return agentsInbox(corrId, args.correlationId as string | undefined, args.limit as number | undefined, args.verifiedOnly as boolean | undefined);
+    case 'agents.presence':
+      return agentsPresence(corrId);
+    case 'memory.write':
+      return memoryWrite(corrId, args);
+    case 'memory.shared':
+      return memoryShared(corrId, args);
+    case 'teams.notify':
+      return teamsNotifyFleet(corrId, String(args.message ?? ''), args.channel as string | undefined, args.confirm as string | undefined);
     case 'treasury.transaction_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
         await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
@@ -1585,7 +1890,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       if (name === 'nodedesk.sovereign_status') return nodeDeskSovereignStatus(corrId);
       if (name === 'nodedesk.sovereign_call') return nodeDeskSovereignCall(corrId, String(args['toolName'] ?? ''), (args['args'] as Record<string, unknown>) ?? {});
       if (name === 'nodedesk.controlplane_call') return nodeDeskControlplaneCall(corrId, String(args['plane'] ?? ''), args['path'] as string | undefined);
-      if (name === 'nodedesk.teams_notify') return nodeDeskTeamsNotify(corrId, String(args['message'] ?? ''));
+      if (name === 'nodedesk.teams_notify') return nodeDeskTeamsNotify(corrId, String(args['message'] ?? ''), args['confirm'] as string | undefined);
       if (name.startsWith('korenet.mcp_tools')) {
         const url = fleetMcpUrl(String(args.server));
         const result = await fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId).catch(() => fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId));
@@ -1629,7 +1934,8 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 
 const REST_TOOLS = [
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
-  'agents.discover', 'agents.memory_search',
+  'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.presence',
+  'memory.write', 'memory.shared', 'teams.notify',
   'treasury.transaction_status',
   'governance.pnr_status',
   'benjii.identify', 'benjii.status', 'benjii.memory_records', 'benjii.ask',
@@ -1828,6 +2134,12 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'korenet.mcp_tools': { desc: 'List the real tools a fleet MCP server exposes (live tools/list)', props: { server: { type: 'string', description: 'Fleet server key, e.g. settlement, payments, bank, ull, eventbus, memory, knowledge-graph, github' } }, required: ['server'] },
   'agents.discover': { desc: 'Fleet topology/agent registry snapshot — live mesh status', props: {} },
   'agents.memory_search': { desc: 'Semantic search over KoreNet durable memory (VectorMesh replica)', props: { query: { type: 'string' }, limit: { type: 'integer', default: 10 } }, required: ['query'] },
+  'agents.ask': { desc: 'STATE-CHANGING — dispatch a question/instruction to a named fleet agent via Benjii Prime orchestration. Requires exact confirm: "CONFIRM FLEET AGENT DISPATCH: <agent>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { agent: { type: 'string' }, message: { type: 'string' }, confirm: { type: 'string' } }, required: ['agent', 'message'] },
+  'agents.inbox': { desc: 'Bidirectional return channel — mesh records addressed back to this connector or a dispatch correlationId', props: { correlationId: { type: 'string' }, limit: { type: 'integer' }, verifiedOnly: { type: 'boolean' } } },
+  'agents.presence': { desc: 'Live presence across Benjii Prime, GBCC, fleet mesh and Teams relay state', props: {} },
+  'memory.write': { desc: 'STATE-CHANGING — write a knowledge record into the shared memory plane. Requires exact confirm: "CONFIRM FLEET MEMORY WRITE: <namespace>/<key>"; call once without confirm to receive the required phrase', props: { content: {}, kind: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } }, namespace: { type: 'string' }, key: { type: 'string' }, confirm: { type: 'string' } }, required: ['content'] },
+  'memory.shared': { desc: 'Unified knowledge read across the shared memory plane (VectorMesh + Benjii mesh + shared-memory entries), per-source evidence', props: { query: { type: 'string' }, limit: { type: 'integer' }, namespace: { type: 'string' } } },
+  'teams.notify': { desc: 'STATE-CHANGING — post a message to the fleet Teams channel via the real webhook relay. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, channel: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
   'treasury.transaction_status': { desc: 'Look up a payment/settlement transaction by UETR in the fabric store', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
   'governance.pnr_status': { desc: 'PNR (payments-and-release) go-live readiness/governance status', props: {} },
   'benjii.identify': { desc: 'Canonical identity record for Benjii Prime — the AUTHORIZED_DELEGATE (NOT the original Global General Benjii)', props: {} },
@@ -1849,7 +2161,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'nodedesk.sovereign_status': { desc: 'Delegated link status into the KoreNet Sovereign Intelligence surface', props: {} },
   'nodedesk.sovereign_call': { desc: 'Delegate a call to any sovereign tool by name', props: { toolName: { type: 'string' }, args: { type: 'object', additionalProperties: true } }, required: ['toolName'] },
   'nodedesk.controlplane_call': { desc: 'Delegated fleet control-plane call: GET /api/v1/controlplane/<plane>[/<path>]', props: { plane: { type: 'string' }, path: { type: 'string' } }, required: ['plane'] },
-  'nodedesk.teams_notify': { desc: 'Relay a message to the Teams app webhook (UNAVAILABLE unless configured — never fabricates a send)', props: { message: { type: 'string' } }, required: ['message'] },
+  'nodedesk.teams_notify': { desc: 'STATE-CHANGING — relay a message to the Teams app webhook. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
   'identity.passport': { desc: 'The issued sovereign identity bundle for this ChatGPT connector: stable KoreID, CA-signed client-cert thumbprint, LICK key id, signed KorePassport JWT, biometric-binding status (honest NOT_APPLICABLE for software clients)', props: {} },
   'treasury.settlement_totals': { desc: 'Aggregate settlement totals per currency for a time window', props: { window: { type: 'string', description: 'e.g. 24h, 7d' } }, required: ['window'] },
   'treasury.settlement_pending': { desc: 'Pending settlement items', props: {} },
@@ -1908,7 +2220,7 @@ function openApiDoc() {
   };
   return {
     openapi: '3.1.0',
-    info: { title: 'KoreNet Sovereign Intelligence', version: '2.0.0', 'x-logo': { url: 'https://mcp-sovereign.korenet.cloud/logo.png', altText: 'KoreNation Royal Eagle Crest' }, description: 'Governed read+delegate surface over the KoreNet fleet (~125 services, 117 backend MCP servers). Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim its output is the original Global General Benjii. State-changing/financial operations are NOT exposed here; they remain behind the governed runbook-executor + PNR gates.' },
+    info: { title: 'KoreNet Sovereign Intelligence', version: '2.0.0', 'x-logo': { url: 'https://mcp-sovereign.korenet.cloud/logo.png', altText: 'KoreNation Royal Eagle Crest' }, description: 'Governed read+delegate surface over the KoreNet fleet (~125 services, 117 backend MCP servers). Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim its output is the original Global General Benjii. Non-financial delegated writes require an exact confirmation phrase; financial execution remains behind the governed runbook-executor + PNR gates.' },
     servers: [{ url: 'https://mcp-sovereign.korenet.cloud' }],
     paths,
     components: {
@@ -2242,7 +2554,7 @@ app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   schema_version: 'v1',
   name_for_model: 'korenet_sovereign',
   name_for_human: 'KoreNet Sovereign Intelligence',
-  description_for_model: 'Governed read+delegate surface over the KoreNet fleet. Every result carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim it is the original Global General Benjii. State-changing and financial operations are not exposed; they remain behind governed runbook-executor + PNR gates.',
+  description_for_model: 'Governed read+delegate surface over the KoreNet fleet. Every result carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim it is the original Global General Benjii. Non-financial delegated writes require exact confirmation phrases; financial execution remains behind governed runbook-executor + PNR gates.',
   description_for_human: 'Live, provenance-stamped intelligence from the KoreNet sovereign fleet: settlement, liquidity, bank network, memory, knowledge graph, eventbus, development, and delegated Benjii Prime orchestration.',
   auth: {
     type: 'oauth',
