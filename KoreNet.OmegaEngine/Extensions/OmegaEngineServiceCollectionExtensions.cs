@@ -72,6 +72,67 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaAutogenesisService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaFullService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaFinalService>();
+        // Tier-20 functional requirements — each backs its own catalogue entry.
+        services.AddSingleton<IOmegaCapabilityService, OmegaAutonomyService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaIntelligenceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaTrustService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSecurityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaGovernanceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaLedgerService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSettlementService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaLiquidityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaOrchestrationService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAssuranceService>();
+        // Tier-30 (Ω21–Ω30).
+        services.AddSingleton<IOmegaCapabilityService, OmegaFabricService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaEdgeService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaGatewayService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaWalletService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaPipelineService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSentinelCapabilityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaWorkflowService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaIdentityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaBusinessService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCertificationService>();
+        // Tier-40 (Ω31–Ω40).
+        services.AddSingleton<IOmegaCapabilityService, OmegaTruthService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaRipplesService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaHarmonicsService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaMergeService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaBankFactoryService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaNodesService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaControlService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaConfigService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaDeployService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaStressService>();
+        // Tier-50 (Ω41–Ω50).
+        services.AddSingleton<IOmegaCapabilityService, OmegaDigitalTwinService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCausalityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaPredictService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaFinalityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaRecoveryService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCommerceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAcademyService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAuditService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSynchronyService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaEvolutionService>();
+        // Advanced register (§4, ΩA01–ΩA16).
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedCelestialService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedTranscendentalService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAbsoluteService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaOmniVisionService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedResonanceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaHorizonService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedSingularityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSovereignService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaRegenesisService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedEternalService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaMetamorphosisService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCoherenceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaVanguardService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaQuorumService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaOmegaCapabilityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaInfinityService>();
         return services;
     }
 

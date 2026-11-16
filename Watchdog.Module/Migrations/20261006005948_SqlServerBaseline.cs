@@ -1,13 +1,12 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace Watchdog.Module.Migrations
 {
     /// <inheritdoc />
-    public partial class EFSyncUpdate : Migration
+    public partial class SqlServerBaseline : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,12 +16,12 @@ namespace Watchdog.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    service_id = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    status = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    service_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     response_time = table.Column<long>(type: "bigint", nullable: false),
-                    message = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
-                    checked_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    message = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
+                    checked_at = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -34,20 +33,20 @@ namespace Watchdog.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    service_id = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    service_name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    service_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    service_name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     total_checks = table.Column<long>(type: "bigint", nullable: false),
                     successful_checks = table.Column<long>(type: "bigint", nullable: false),
                     failed_checks = table.Column<long>(type: "bigint", nullable: false),
-                    average_response_time = table.Column<double>(type: "double precision", nullable: false),
+                    average_response_time = table.Column<double>(type: "float", nullable: false),
                     last_response_time = table.Column<long>(type: "bigint", nullable: false),
-                    last_status = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    priority = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    endpoint = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
-                    last_checked = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    last_status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    priority = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    endpoint = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    last_checked = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    created_at = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -59,14 +58,14 @@ namespace Watchdog.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    overall_health = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    total_services = table.Column<int>(type: "integer", nullable: false),
-                    healthy_services = table.Column<int>(type: "integer", nullable: false),
-                    degraded_services = table.Column<int>(type: "integer", nullable: false),
-                    unhealthy_services = table.Column<int>(type: "integer", nullable: false),
-                    snapshot_data = table.Column<string>(type: "jsonb", nullable: false, defaultValue: "{}"),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    overall_health = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    total_services = table.Column<int>(type: "int", nullable: false),
+                    healthy_services = table.Column<int>(type: "int", nullable: false),
+                    degraded_services = table.Column<int>(type: "int", nullable: false),
+                    unhealthy_services = table.Column<int>(type: "int", nullable: false),
+                    snapshot_data = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "{}"),
+                    created_at = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {

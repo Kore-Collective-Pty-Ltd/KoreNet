@@ -80,7 +80,7 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         var isSqlServer = database.Database.IsSqlServer();
         var entries = await database.Outbox.FromSqlRaw(isSqlServer ? """
             SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
-            WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= SYSUTCDATETIME()
+            WHERE (bus_delivered = 0 OR teams_delivered = 0) AND next_attempt_at <= SYSUTCDATETIME()
             ORDER BY next_attempt_at, id
             """ : """
             SELECT * FROM teams.teams_approval_outbox
