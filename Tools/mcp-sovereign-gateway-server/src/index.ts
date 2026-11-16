@@ -333,6 +333,7 @@ async function benjiiDelegateSignedRequest(path: string, body: unknown, correlat
   const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
     method: 'POST',
     headers: questSignedHeaders(bodyBytes, correlationId),
+    redirect: 'error',
     body: bodyBytes,
     signal: AbortSignal.timeout(BENJII_DELEGATE_TIMEOUT_MS),
   })) as unknown as FetchResponse;
@@ -487,7 +488,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'agents.memory_search',
-    'Semantic retrieval from VectorMesh unified durable memory (the fleet memory fabric). Results are SYNCHRONIZED_MEMORY_REPLICA — the source-of-truth stays with the owning memory service.',
+    'Search the Benjii Prime shared VectorMesh memory namespace through its authenticated read endpoint. Results are SYNCHRONIZED_MEMORY_REPLICA.',
     {
       query: z.string().min(1).max(4000),
       limit: z.number().int().min(1).max(50).optional(),
@@ -496,8 +497,14 @@ function createMcpServer(): McpServer {
     async ({ query, limit, correlationId }: { query: string; limit?: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('agents.memory_search', corrId, async () => {
-        const result = await gatewayRequest('POST', '/api/v1/memory/retrieve', { query, ...(limit !== undefined ? { limit } : {}) }, corrId);
-        return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'vectormesh-via-korenet-api', '/api/v1/memory/retrieve', 'ALLOW_READ', 'memory fabric retrieval via gateway', result);
+        if (!questConfigured()) throw new Error('QUEST credentials are required for the Benjii Prime memory search');
+        const path = '/api/v1/memory/benjii-prime/search';
+        const { payload } = await benjiiDelegateSignedRequest(path, { query, ...(limit !== undefined ? { topK: limit } : {}) }, corrId);
+        const response = payload as { namespace?: string; results?: unknown[] } | null;
+        if (response?.namespace !== 'benjii-prime' || !Array.isArray(response.results)) {
+          throw new Error('Benjii Prime returned an invalid memory search response');
+        }
+        return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'benjii-prime', path, 'ALLOW_READ', 'QUEST-authenticated retrieval from the Benjii Prime VectorMesh namespace', response);
       }, { queryLength: query.length });
     }
   );
@@ -668,7 +675,7 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return tool('benjii.ask', corrId, async () => {
         try {
-          const body = { objective, steps: steps ?? [] };
+          const body = { objective, steps: steps ?? [], correlation_id: corrId };
           const result = questConfigured()
             ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
             : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
