@@ -161,6 +161,38 @@ builder.Services.AddSingleton<Common.Fabric.FinancialTruthEnforcement.Interfaces
             sp.GetRequiredService<IHttpClientFactory>().CreateClient(), anchorEndpoint));
 builder.Services.AddSingleton<KoreNet.OmegaEngine.Orchestration.ClosedLoopOrchestrator>();
 
+// Digital twins (§30-32): domain definitions are code-fixed
+// (TwinDomains.All — ledger/institution/vault/corridor, each with a scenario
+// library). Snapshots come from a file-backed store bound to
+// Omega:Twins:SnapshotDirectory (default config/twins under the content
+// root; a relative configured path resolves against the content root too).
+// A missing directory surfaces as a load warning and SNAPSHOT_UNAVAILABLE
+// on the endpoints — the twin never fabricates positions, and callers may
+// alternately supply their own positions inline (labelled caller-supplied).
+builder.Services.AddSingleton(
+    new KoreNet.OmegaEngine.Twins.TwinDomainRegistry(KoreNet.OmegaEngine.Twins.TwinDomains.All()));
+var twinDirConfig = builder.Configuration["Omega:Twins:SnapshotDirectory"];
+var twinDirectory = twinDirConfig;
+if (string.IsNullOrWhiteSpace(twinDirectory))
+{
+    twinDirectory = Path.Combine(
+        builder.Environment.ContentRootPath, "config", "twins");
+}
+else
+{
+    try
+    {
+        twinDirectory = Path.GetFullPath(twinDirectory, builder.Environment.ContentRootPath);
+    }
+    catch (Exception ex) when (ex is ArgumentException or NotSupportedException
+        or System.Security.SecurityException)
+    {
+        // fall through with the configured value; the store accounts for it.
+    }
+}
+builder.Services.AddSingleton<KoreNet.OmegaEngine.Twins.ITwinSnapshotStore>(
+    new KoreNet.OmegaEngine.Twins.FileTwinSnapshotStore(twinDirectory));
+
 var app = builder.Build();
 
 app.UseSwagger();
@@ -384,7 +416,292 @@ app.MapGet("/omega/desired-state/evaluate/{manifestId}",
         return Results.Ok(evaluator.Evaluate(manifest, snapshot, strict));
     });
 
+// ---- Digital twins (§30-32) ------------------------------------------------
+// Read-only projection surface. Every response is non-authoritative by
+// construction — the twin holds a defensive copy and stamps IsAuthoritative
+// = false; there is no code path from a projection back to the source data.
+app.MapGet("/omega/twins",
+    (KoreNet.OmegaEngine.Twins.TwinDomainRegistry domains,
+     KoreNet.OmegaEngine.Twins.ITwinSnapshotStore snaps) =>
+    Results.Ok(new
+    {
+        domains = domains.All.OrderBy(d => d.DomainId, StringComparer.Ordinal).Select(d => new
+        {
+            domainId = d.DomainId,
+            displayName = d.DisplayName,
+            description = d.Description,
+            floor = d.Floor,
+            positionKeys = d.PositionKeys,
+            scenarios = d.ScenarioLibrary.Select(s => s.Name),
+            snapshotLoaded = snaps.Get(d.DomainId) is not null,
+        }),
+        loadWarnings = snaps.LoadWarnings,
+    }));
+
+app.MapPost("/omega/twins/snapshots/reload",
+    (KoreNet.OmegaEngine.Twins.ITwinSnapshotStore snaps) =>
+    {
+        snaps.Reload();
+        return Results.Ok(new
+        {
+            snapshots = snaps.List().Count,
+            loadWarnings = snaps.LoadWarnings,
+        });
+    });
+
+app.MapGet("/omega/twins/{domainId}/snapshot",
+    (string domainId, KoreNet.OmegaEngine.Twins.TwinDomainRegistry domains,
+     KoreNet.OmegaEngine.Twins.ITwinSnapshotStore snaps) =>
+    {
+        if (domains.Get(domainId) is not { } domain)
+            return Results.NotFound(new { error = $"unknown twin domain {domainId}" });
+        if (snaps.Get(domain.DomainId) is not { } stored)
+        {
+            return Results.Json(
+                new
+                {
+                    error = "SNAPSHOT_UNAVAILABLE",
+                    detail = $"domain {domain.DomainId} has no loaded snapshot — " +
+                        "drop a snapshot file into the configured twin snapshot " +
+                        "directory and POST /omega/twins/snapshots/reload, or pass " +
+                        "positions inline on project/stress",
+                },
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        // Coverage is advisory: which declared keys the snapshot lacks and
+        // which it carries beyond the declaration. Reported, never enforced.
+        var missing = domain.PositionKeys
+            .Where(k => !stored.Snapshot.Positions.ContainsKey(k))
+            .OrderBy(k => k, StringComparer.Ordinal).ToList();
+        var extra = stored.Snapshot.Positions.Keys
+            .Where(k => !domain.PositionKeys.Contains(k, StringComparer.Ordinal))
+            .OrderBy(k => k, StringComparer.Ordinal).ToList();
+
+        return Results.Ok(new
+        {
+            domainId = domain.DomainId,
+            snapshotId = stored.Snapshot.SnapshotId,
+            asOf = stored.Snapshot.AsOf,
+            source = stored.Source,
+            positions = stored.Snapshot.Positions,
+            missingPositionKeys = missing,
+            extraPositionKeys = extra,
+            isAuthoritative = false,
+        });
+    });
+
+app.MapGet("/omega/twins/{domainId}/scenarios",
+    (string domainId, KoreNet.OmegaEngine.Twins.TwinDomainRegistry domains) =>
+        domains.Get(domainId) is not { } domain
+            ? Results.NotFound(new { error = $"unknown twin domain {domainId}" })
+            : Results.Ok(new
+            {
+                domainId = domain.DomainId,
+                scenarios = domain.ScenarioLibrary.Select(s => new
+                {
+                    name = s.Name,
+                    description = s.Description,
+                    steps = s.Steps,
+                }),
+            }));
+
+app.MapPost("/omega/twins/{domainId}/project",
+    (string domainId, TwinProjectRequest req,
+     KoreNet.OmegaEngine.Twins.TwinDomainRegistry domains,
+     KoreNet.OmegaEngine.Twins.ITwinSnapshotStore snaps) =>
+    {
+        if (domains.Get(domainId) is not { } domain)
+            return Results.NotFound(new { error = $"unknown twin domain {domainId}" });
+        var (snap, snapSource, snapError) =
+            ResolveTwinSnapshot(req.Positions, domain.DomainId, snaps);
+        if (snap is null)
+            return snapError!;
+
+        // Exactly one scenario source: a library template by name, or a
+        // concrete caller scenario. Templates materialise to absolute
+        // amounts against this snapshot before they run — the materialised
+        // steps are echoed back so the run is fully inspectable.
+        KoreNet.OmegaEngine.Twins.Scenario concrete;
+        if (!string.IsNullOrWhiteSpace(req.ScenarioName))
+        {
+            var template = domain.ScenarioLibrary.FirstOrDefault(s =>
+                string.Equals(s.Name, req.ScenarioName, StringComparison.Ordinal));
+            if (template is null)
+                return Results.BadRequest(new
+                {
+                    error = $"unknown scenario '{req.ScenarioName}' for domain {domain.DomainId}",
+                    available = domain.ScenarioLibrary.Select(s => s.Name),
+                });
+            concrete = KoreNet.OmegaEngine.Twins.TwinScenarioMaterialiser.Materialise(
+                template, snap);
+        }
+        else if (req.Scenario is { } supplied)
+        {
+            if (ValidateScenario(supplied) is { } invalid)
+                return invalid;
+            concrete = supplied;
+        }
+        else
+        {
+            return Results.BadRequest(new
+            {
+                error = "supply scenarioName (a library template) or scenario (concrete steps)",
+            });
+        }
+
+        var twin = new KoreNet.OmegaEngine.Twins.DigitalTwin(snap, domain.Floor);
+        var projection = twin.Project(concrete);
+        return Results.Ok(new
+        {
+            domainId = domain.DomainId,
+            snapshotId = snap.SnapshotId,
+            snapshotSource = snapSource,
+            scenario = concrete,
+            projection,
+            isAuthoritative = false,
+        });
+    });
+
+app.MapPost("/omega/twins/{domainId}/stress",
+    (string domainId, TwinStressRequest req,
+     KoreNet.OmegaEngine.Twins.TwinDomainRegistry domains,
+     KoreNet.OmegaEngine.Twins.ITwinSnapshotStore snaps) =>
+    {
+        if (domains.Get(domainId) is not { } domain)
+            return Results.NotFound(new { error = $"unknown twin domain {domainId}" });
+        var (snap, snapSource, snapError) =
+            ResolveTwinSnapshot(req.Positions, domain.DomainId, snaps);
+        if (snap is null)
+            return snapError!;
+
+        // Scenario selection: named templates, or caller-supplied concrete
+        // scenarios, or — when neither is given — the entire domain library.
+        List<KoreNet.OmegaEngine.Twins.Scenario> scenarios;
+        if (req.ScenarioNames is { Count: > 0 } names)
+        {
+            scenarios = [];
+            foreach (var name in names)
+            {
+                var template = domain.ScenarioLibrary.FirstOrDefault(s =>
+                    string.Equals(s.Name, name, StringComparison.Ordinal));
+                if (template is null)
+                    return Results.BadRequest(new
+                    {
+                        error = $"unknown scenario '{name}' for domain {domain.DomainId}",
+                        available = domain.ScenarioLibrary.Select(s => s.Name),
+                    });
+                scenarios.Add(KoreNet.OmegaEngine.Twins.TwinScenarioMaterialiser
+                    .Materialise(template, snap));
+            }
+        }
+        else if (req.Scenarios is { Count: > 0 } supplied)
+        {
+            foreach (var s in supplied)
+                if (ValidateScenario(s) is { } invalid)
+                    return invalid;
+            scenarios = [.. supplied];
+        }
+        else
+        {
+            scenarios = domain.ScenarioLibrary
+                .Select(t => KoreNet.OmegaEngine.Twins.TwinScenarioMaterialiser
+                    .Materialise(t, snap))
+                .ToList();
+        }
+
+        if (scenarios.Count == 0)
+            return Results.BadRequest(new { error = "no scenarios to run" });
+
+        var twin = new KoreNet.OmegaEngine.Twins.DigitalTwin(snap, domain.Floor);
+        var report = twin.Stress(scenarios);
+        return Results.Ok(new
+        {
+            domainId = domain.DomainId,
+            snapshotId = snap.SnapshotId,
+            snapshotSource = snapSource,
+            scenarios,
+            stress = report,
+            isAuthoritative = false,
+        });
+    });
+
 app.Run();
+
+/// <summary>
+/// Resolve the positions half of a twin run. Caller-supplied positions win
+/// and are honestly labelled caller-supplied — the host did not verify them.
+/// Otherwise the store's snapshot for the domain; if the domain has no
+/// loaded snapshot the run fails closed with SNAPSHOT_UNAVAILABLE rather
+/// than projecting fabricated positions.
+/// </summary>
+static (KoreNet.OmegaEngine.Twins.TwinSnapshot? Snapshot, string? Source, IResult? Error)
+    ResolveTwinSnapshot(
+        IReadOnlyDictionary<string, decimal>? positions,
+        string domainId,
+        KoreNet.OmegaEngine.Twins.ITwinSnapshotStore snaps)
+{
+    if (positions is { Count: > 0 })
+    {
+        if (positions.Count > 1000)
+        {
+            return (null, null, Results.BadRequest(new
+            {
+                error = $"positions dictionary too large ({positions.Count} > 1000)",
+            }));
+        }
+        if (positions.Keys.Any(string.IsNullOrWhiteSpace))
+        {
+            return (null, null, Results.BadRequest(new
+            {
+                error = "positions may not carry blank position ids",
+            }));
+        }
+        return (new KoreNet.OmegaEngine.Twins.TwinSnapshot(
+            $"caller-supplied:{domainId}",
+            DateTimeOffset.UtcNow,
+            positions), "caller-supplied", null);
+    }
+
+    if (snaps.Get(domainId) is { } stored)
+        return (stored.Snapshot, stored.Source ?? "store", null);
+
+    return (null, null, Results.Json(
+        new
+        {
+            error = "SNAPSHOT_UNAVAILABLE",
+            detail = $"domain {domainId} has no loaded snapshot and no positions " +
+                "were supplied — drop a snapshot file into the configured twin " +
+                "snapshot directory and POST /omega/twins/snapshots/reload, or " +
+                "pass positions inline",
+        },
+        statusCode: StatusCodes.Status503ServiceUnavailable));
+}
+
+/// <summary>
+/// Bound a caller-supplied scenario: at most 500 steps, recognised actions,
+/// non-blank position ids. (The engine already refuses unknown actions by
+/// recording a breach; validating here turns a malformed request into a 400
+/// instead of a misleading projection.)
+/// </summary>
+static IResult? ValidateScenario(KoreNet.OmegaEngine.Twins.Scenario scenario)
+{
+    if (string.IsNullOrWhiteSpace(scenario.Name))
+        return Results.BadRequest(new { error = "scenario name is required" });
+    if (scenario.Steps.Count > 500)
+        return Results.BadRequest(new
+        {
+            error = $"scenario too large ({scenario.Steps.Count} steps > 500)",
+        });
+    foreach (var step in scenario.Steps)
+    {
+        if (step.Action is not ("transfer" or "adjust"))
+            return Results.BadRequest(new { error = $"unknown action '{step.Action}'" });
+        if (string.IsNullOrWhiteSpace(step.PositionId))
+            return Results.BadRequest(new { error = "step positionId is required" });
+    }
+    return null;
+}
 
 public sealed record SealRequest(
     string Tier,
@@ -423,3 +740,23 @@ public sealed record DesiredStateEvaluateRequest(
     /// </summary>
     public string? ClusterContext { get; init; }
 }
+
+/// <summary>
+/// Body for POST /omega/twins/{domainId}/project — either a library
+/// <see cref="ScenarioName"/> (materialised against the resolved snapshot)
+/// or a concrete caller <see cref="Scenario"/>. <see cref="Positions"/>
+/// supplies ad-hoc positions; omit it to run against the store's snapshot.
+/// </summary>
+public sealed record TwinProjectRequest(
+    string? ScenarioName,
+    KoreNet.OmegaEngine.Twins.Scenario? Scenario,
+    IReadOnlyDictionary<string, decimal>? Positions);
+
+/// <summary>
+/// Body for POST /omega/twins/{domainId}/stress — named library templates,
+/// or concrete caller scenarios, or neither (the whole domain library).
+/// </summary>
+public sealed record TwinStressRequest(
+    IReadOnlyList<string>? ScenarioNames,
+    IReadOnlyList<KoreNet.OmegaEngine.Twins.Scenario>? Scenarios,
+    IReadOnlyDictionary<string, decimal>? Positions);
