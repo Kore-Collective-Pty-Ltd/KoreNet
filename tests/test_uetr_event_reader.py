@@ -9,6 +9,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "services" / "uetr-event-reader")
 )
 
+import uetr_event_reader.app as reader_app  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from uetr_event_reader.app import (  # noqa: E402
     TOPIC,
@@ -18,7 +19,6 @@ from uetr_event_reader.app import (  # noqa: E402
 )
 
 from korenet_infrastructure.middleware import event_bus_connector as ebc  # noqa: E402
-import uetr_event_reader.app as reader_app  # noqa: E402
 
 TEST_KEY = "unit-test-only-key"
 DOTNET_CIPHERTEXT = (
@@ -79,9 +79,7 @@ def test_reader_fails_closed_without_key(monkeypatch):
 def test_reader_subscribes_on_dedicated_subscription(monkeypatch, ok, state):
     monkeypatch.setenv("MESSAGING_ENCRYPTION_KEY", TEST_KEY)
     connector = FakeConnector(ok)
-    reader = UetrEventReader(
-        UetrEventObserver(), lambda: connector, lambda t, s: True
-    )
+    reader = UetrEventReader(UetrEventObserver(), lambda: connector, lambda t, s: True)
     assert reader.start() == state
     assert connector.calls[0][:2] == (TOPIC, "uetr-event-reader")
     assert reader.ready() is ok
@@ -90,9 +88,7 @@ def test_reader_subscribes_on_dedicated_subscription(monkeypatch, ok, state):
 def test_reader_not_ready_when_subscription_unverified(monkeypatch):
     monkeypatch.setenv("MESSAGING_ENCRYPTION_KEY", TEST_KEY)
     connector = FakeConnector(True)
-    reader = UetrEventReader(
-        UetrEventObserver(), lambda: connector, lambda t, s: False
-    )
+    reader = UetrEventReader(UetrEventObserver(), lambda: connector, lambda t, s: False)
     assert reader.start() == "SUBSCRIPTION_UNVERIFIED"
     assert connector.calls == []
     assert reader.ready() is False
@@ -107,6 +103,7 @@ def test_readyz_is_503_without_key(monkeypatch):
         assert ready.status_code == 503
         assert ready.json()["state"] == "MISSING_MESSAGING_ENCRYPTION_KEY"
         assert "not evidence" in client.get("/status").json()["disclaimer"]
+
 
 class _AuthDenied(Exception):
     pass
