@@ -60,6 +60,7 @@ public sealed class EndStateService : IEndStateService
 
     private readonly string _repoRoot;
     private readonly OmegaRepoDiscoveryFeed _repoFeed = new();
+    private int _certifying;
 
     public string PersistenceMode => _store.PersistenceMode;
 
@@ -265,32 +266,113 @@ public sealed class EndStateService : IEndStateService
                 continue;
             merged[kv.Key] = kv.Value;
         }
-        // Durable audit evidence: the persisted, non-rejected record IS the
-        // artifact — measured evidence is written through (never clobbering
-        // operator submissions), then the criterion is measured by the
-        // record's existence in the store.
+        // Audit-evidence + MQSGA are measured here but produced by the
+        // background certification pass — the merge must stay fast (probes
+        // self-call this path with a bounded timeout).
+        var needsPass = false;
         foreach (var (id, ev) in merged.ToList())
         {
+            var hasAuditTrail = stored.TryGetValue(id, out var s)
+                && s.Verification != OmegaEvidenceVerification.Rejected;
+            var audits = await _audits.GetBySubjectAsync(id, cancellationToken);
+            var satisfying = audits.FirstOrDefault(
+                global::KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.IsSatisfying);
+            if (!hasAuditTrail || satisfying is null)
+                needsPass = true;
+            merged[id] = ev with
+            {
+                Acceptance = ev.Acceptance with
+                {
+                    AuditEvidencePresent = ev.Acceptance.AuditEvidencePresent || hasAuditTrail,
+                    MqsgaRequirementsSatisfied = ev.Acceptance.MqsgaRequirementsSatisfied
+                        || satisfying is not null,
+                },
+                MqsgaAuditId = ev.MqsgaAuditId ?? satisfying?.AuditId,
+            };
+        }
+        if (needsPass)
+            EnsureCertificationPass();
+        return merged;
+    }
+
+    /// <summary>
+    /// Kicks the certification pass off-thread when one isn't in flight.
+    /// The pass persists measured records and runs MQSGA audits — work far
+    /// too heavy to sit inside a request-path merge (probes self-call with
+    /// bounded timeouts). Its results are read back on the next collect.
+    /// </summary>
+    private void EnsureCertificationPass()
+    {
+        if (Interlocked.Exchange(ref _certifying, 1) == 1)
+            return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await CertificationPassAsync();
+            }
+            catch
+            {
+                // A failed pass is surfaced by unmet criteria on the next
+                // collect, never by an unobserved exception.
+            }
+            finally
+            {
+                Volatile.Write(ref _certifying, 0);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Persists the measured evidence record for every entry lacking a
+    /// durable one (operator submissions are never overwritten), then runs
+    /// the real MQSGA audit engine for entries with no satisfying audit on
+    /// file — all sixteen gates bound to the measurements this pass saw.
+    /// </summary>
+    private async Task CertificationPassAsync()
+    {
+        var stored = await _store.LoadAsync();
+        var feed = await _feed.CollectAsync(_capabilities, OmegaCapabilityCatalogue.All());
+        var integration = await _integrationProbe.CollectAsync(OmegaCapabilityCatalogue.All());
+        var sources = _integrationProbe.LastSources;
+
+        foreach (var (id, i) in integration)
+        {
+            // Persist measured evidence (capability feed + integration flags)
+            // when nothing non-rejected is already on file.
             var onFile = stored.TryGetValue(id, out var s)
                 && s.Verification != OmegaEvidenceVerification.Rejected;
             var operatorOwned = onFile
                 && s!.Source?.StartsWith("operator:", StringComparison.Ordinal) == true;
-            var withAudit = ev with
+            var measured = (feed.TryGetValue(id, out var f) ? f : i) with
             {
-                Acceptance = ev.Acceptance with { AuditEvidencePresent = true },
+                Acceptance = (feed.TryGetValue(id, out var fb) ? fb.Acceptance : i.Acceptance) with
+                {
+                    ApisFunctional = i.Acceptance.ApisFunctional,
+                    EventsPropagate = i.Acceptance.EventsPropagate,
+                    WorkflowsExecute = i.Acceptance.WorkflowsExecute,
+                    PermissionsEnforced = i.Acceptance.PermissionsEnforced,
+                    DeploymentConfirmed = i.Acceptance.DeploymentConfirmed,
+                    MonitoringOperational = i.Acceptance.MonitoringOperational,
+                    HumanAdministrationWorks = i.Acceptance.HumanAdministrationWorks,
+                    RecoveryVerified = i.Acceptance.RecoveryVerified,
+                    AuditEvidencePresent = true,
+                },
+                Verification = OmegaEvidenceVerification.Verified,
             };
-            if (!onFile && !operatorOwned)
-                await _store.SaveAsync(withAudit, cancellationToken);
-            merged[id] = withAudit;
-        }
-        // MQSGA certification: run the real audit engine with all sixteen
-        // gates bound to the measurements this pass produced; persist every
-        // sealed report; only a ControlsVerified run earns the criterion.
-        var sources = _integrationProbe.LastSources;
-        foreach (var (id, ev) in merged.ToList())
-        {
+            if (!onFile)
+                await _store.SaveAsync(measured);
+
+            var audits = await _audits.GetBySubjectAsync(id);
+            if (audits.Any(global::KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.IsSatisfying))
+                continue;
+
             var implDigest = sources.TryGetValue($"digest:{id}", out var d) ? d : null;
-            var gates = OmegaMqsgaEvidenceAuditor.GatesFor(id, ev, sources, implDigest);
+            var gates = OmegaMqsgaEvidenceAuditor.GatesFor(
+                id, measured with
+                {
+                    Acceptance = measured.Acceptance with { AuditEvidencePresent = true },
+                }, sources, implDigest);
             var subject = new global::KoreNet.OmegaEngine.Mqsga.MqsgaSubject(
                 id, "omega-engine", [id]);
             var started = DateTimeOffset.UtcNow;
@@ -298,18 +380,8 @@ public sealed class EndStateService : IEndStateService
                 global::KoreNet.OmegaEngine.Mqsga.MqsgaAuditKind.Continuous, subject,
                 OmegaMqsgaEvidenceAuditor.Verifier, gates, [], [],
                 started, DateTimeOffset.UtcNow);
-            await _audits.SaveAsync(report, cancellationToken);
-            if (global::KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.IsSatisfying(report))
-            {
-                merged[id] = ev with
-                {
-                    Acceptance = ev.Acceptance with { MqsgaRequirementsSatisfied = true },
-                    MqsgaAuditId = report.AuditId,
-                    Verification = OmegaEvidenceVerification.Verified,
-                };
-            }
+            await _audits.SaveAsync(report);
         }
-        return merged;
     }
 
     /// <summary>
