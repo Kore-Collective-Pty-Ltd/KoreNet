@@ -251,7 +251,7 @@ public sealed class OmegaIntegrationProbe
         }
         catch (Exception ex)
         {
-            return (false, $"recovery:{ex.GetType().Name}");
+            return (false, $"recovery:{Diag(ex)}");
         }
     }
 
@@ -291,7 +291,7 @@ public sealed class OmegaIntegrationProbe
         }
         catch (Exception ex)
         {
-            return (false, $"posture:{ex.GetType().Name}");
+            return (false, $"posture:{Diag(ex)}");
         }
     }
 
@@ -360,7 +360,7 @@ public sealed class OmegaIntegrationProbe
         }
         catch (Exception ex)
         {
-            return (false, $"deployment:ingress:{ex.GetType().Name}|k8s:{k8s.Source}");
+            return (false, $"deployment:ingress:{Diag(ex)}|k8s:{k8s.Source}");
         }
     }
 
@@ -414,7 +414,7 @@ public sealed class OmegaIntegrationProbe
         }
         catch (Exception ex)
         {
-            return (false, $"k8s:{ex.GetType().Name}");
+            return (false, $"k8s:{Diag(ex)}");
         }
     }
 
@@ -486,12 +486,15 @@ public sealed class OmegaIntegrationProbe
                 using var chain = new X509Chain();
                 chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
                 chain.ChainPolicy.CustomTrustStore.Add(ca);
+                chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
                 return chain.Build(cert!);
             },
         };
+        var host = Environment.GetEnvironmentVariable("KUBERNETES_SERVICE_HOST") ?? "kubernetes.default.svc";
+        var port = Environment.GetEnvironmentVariable("KUBERNETES_SERVICE_PORT") ?? "443";
         _k8s = new HttpClient(handler)
         {
-            BaseAddress = new Uri("https://kubernetes.default.svc"),
+            BaseAddress = new Uri($"https://{host}:{port}"),
             Timeout = TimeSpan.FromSeconds(10),
         };
         _k8s.DefaultRequestHeaders.Authorization =
@@ -499,6 +502,9 @@ public sealed class OmegaIntegrationProbe
                 "Bearer", File.ReadAllText($"{saDir}/token").Trim());
         return _k8s;
     }
+
+    private static string Diag(Exception ex) =>
+        $"{ex.GetType().Name}:{(ex.InnerException?.Message ?? ex.Message)[..Math.Min(80, (ex.InnerException?.Message ?? ex.Message).Length)]}";
 
     private sealed record ProbeResponse(bool Operational, string? EvidenceDigest);
 }
