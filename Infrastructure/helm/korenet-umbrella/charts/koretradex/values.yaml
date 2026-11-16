@@ -7,11 +7,11 @@ nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: true
-  clientId: ''
+  clientId: 806affba-91cf-427b-b5bd-2442e24b4961
   annotations: {}
   name: koretradex
 serviceBus:
-  namespaceFqdn: ''
+  namespaceFqdn: korenet-servicebus.servicebus.windows.net
 podAnnotations:
   kore.korenet.cloud/mtls-policy: "strict"
 podSecurityContext:

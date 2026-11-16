@@ -28,7 +28,46 @@ public class OmegaCapabilityTests
             ["OMEGA-01", "OMEGA-02", "OMEGA-03", "OMEGA-04", "OMEGA-05", "OMEGA-06",
              "OMEGA-07", "OMEGA-08", "OMEGA-09", "OMEGA-10", "OMEGA-11", "OMEGA-12",
              "OMEGA-13", "OMEGA-14", "OMEGA-15", "OMEGA-16", "OMEGA-17", "OMEGA-18",
-             "OMEGA-19", "OMEGA-20"]);
+             "OMEGA-19", "OMEGA-20",
+             "OMEGAAUTONOMY", "OMEGAINTELLIGENCE", "OMEGATRUST", "OMEGASECURITY",
+             "OMEGAGOVERNANCE", "OMEGALEDGER", "OMEGASETTLEMENT", "OMEGALIQUIDITY",
+             "OMEGAORCHESTRATION", "OMEGAASSURANCE",
+             "OMEGA-21", "OMEGA-22", "OMEGA-23", "OMEGA-24", "OMEGA-25", "OMEGA-26",
+             "OMEGA-27", "OMEGA-28", "OMEGA-29", "OMEGA-30",
+             "OMEGA-31", "OMEGA-32", "OMEGA-33", "OMEGA-34", "OMEGA-35", "OMEGA-36",
+             "OMEGA-37", "OMEGA-38", "OMEGA-39", "OMEGA-40",
+             "OMEGA-41", "OMEGA-42", "OMEGA-43", "OMEGA-44", "OMEGA-45", "OMEGA-46",
+             "OMEGA-47", "OMEGA-48", "OMEGA-49", "OMEGA-50",
+             "OMEGA-A01", "OMEGA-A02", "OMEGA-A03", "OMEGA-A04", "OMEGA-A05",
+             "OMEGA-A06", "OMEGA-A07", "OMEGA-A08", "OMEGA-A09", "OMEGA-A10",
+             "OMEGA-A11", "OMEGA-A12", "OMEGA-A13", "OMEGA-A14", "OMEGA-A15",
+             "OMEGA-A16"]);
+    }
+
+    [Fact]
+    public void Every_catalogue_entry_is_backed_by_its_own_registered_service()
+    {
+        var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
+        var ids = caps.Select(c => c.Descriptor.CapabilityId).ToHashSet(StringComparer.Ordinal);
+        foreach (var entry in KoreNet.OmegaEngine.EndState.OmegaCapabilityCatalogue.All())
+        {
+            entry.ImplementedBy.Should().Be(entry.CatalogueId,
+                $"{entry.CatalogueId} must be backed by its own certifiable service, not a shared mapping");
+            ids.Should().Contain(entry.ImplementedBy,
+                $"{entry.CatalogueId} declares ImplementedBy={entry.ImplementedBy} but no such service is registered");
+        }
+    }
+
+    [Fact]
+    public async Task Every_capability_probe_self_verifies_operational()
+    {
+        var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
+        foreach (var cap in caps)
+        {
+            var probe = await cap.ProbeAsync();
+            probe.Operational.Should().BeTrue(
+                $"{cap.Descriptor.CapabilityId} self-verification must pass: {string.Join("; ", probe.Findings)}");
+        }
     }
 
     [Fact]
@@ -336,12 +375,12 @@ public class OmegaCapabilityTests
     }
 
     [Fact]
-    public async Task The_runner_collects_all_twenty_probes_in_capability_order()
+    public async Task The_runner_collects_all_probes_in_capability_order()
     {
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         var probes = await OmegaProbeRunner.RunAllAsync(caps);
 
-        probes.Should().HaveCount(20);
+        probes.Should().HaveCount(76);
         probes.Select(p => p.CapabilityId).Should().BeInAscendingOrder();
         probes.Should().OnlyContain(p => p.EvidenceDigest.Length == 64,
             "every probe must commit to a sha256 digest the registry can store");
