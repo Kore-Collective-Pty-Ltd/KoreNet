@@ -123,7 +123,14 @@ def _subscription_exists(topic: str, subscription: str) -> bool:
             ) as admin:
                 admin.get_subscription(topic, subscription)
             return True
-        except ClientAuthenticationError:
+        except ClientAuthenticationError as auth_err:
+            logger.warning(
+                "uetr-event-reader management read denied for %s/%s (%s); "
+                "verifying subscription by peek (Listen-only credential)",
+                topic,
+                subscription,
+                type(auth_err).__name__,
+            )
             # Listen-only credentials can't read management data; a peek on
             # the subscription proves it exists without consuming anything.
             return _subscription_peekable(conn_str, topic, subscription)
