@@ -50,6 +50,13 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: OMEGA_COMMAND_DESK_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+  - name: OMEGA_PORTAL_URL
+    value: http://omegaomega-korenet-portal.default.svc:80
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: ASPNETCORE_ENVIRONMENT
