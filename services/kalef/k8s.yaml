@@ -80,6 +80,12 @@ spec:
                   name: kalef-secrets
                   key: jwt-public-key   # Key Vault CSI-synced fleet RS256 public key
                   optional: true   # unset with no mcp-token -> /mcp fails closed (503)
+            - name: KALEF_MCP_LICK_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: kalef-secrets
+                  key: mcp-lick-keys   # Key Vault JSON {agentKeyId: perAgentLickKey}
+                  optional: true   # unset -> /mcp and /mqsga/mcp fail closed (503)
             - name: KALEF_MCP_JWT_SUBJECTS
               value: ""   # comma-separated JWT subs granted kalef-mcp/mqsga-mcp; empty = JWT path refuses
           readinessProbe:
