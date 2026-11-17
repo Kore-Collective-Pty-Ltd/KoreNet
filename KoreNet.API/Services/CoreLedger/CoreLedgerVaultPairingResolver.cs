@@ -22,16 +22,28 @@ public sealed record CoreLedgerVaultPairing(
 public interface ICoreLedgerVaultPairingResolver
 {
     CoreLedgerVaultLink Resolve(string? bic, string currency);
+
+    /// <summary>Pairing files that could not be read; links resolved while this is non-empty may be incomplete.</summary>
+    IReadOnlyList<string> LoadErrors { get; }
 }
 
 public sealed class CoreLedgerVaultPairingResolver : ICoreLedgerVaultPairingResolver
 {
     private readonly Lazy<IReadOnlyList<CoreLedgerVaultPairing>> _pairings;
     private readonly ILogger<CoreLedgerVaultPairingResolver> _logger;
+    private readonly List<string> _loadErrors = new();
 
     public CoreLedgerVaultPairingResolver(IWebHostEnvironment environment, ILogger<CoreLedgerVaultPairingResolver> logger)
-        : this(() => Load(FindVaultConfigDirectory(environment.ContentRootPath), logger), logger)
+        : this(logger)
     {
+        _pairings = new Lazy<IReadOnlyList<CoreLedgerVaultPairing>>(
+            () => Load(FindVaultConfigDirectory(environment.ContentRootPath), logger, _loadErrors));
+    }
+
+    private CoreLedgerVaultPairingResolver(ILogger<CoreLedgerVaultPairingResolver> logger)
+    {
+        _logger = logger;
+        _pairings = new Lazy<IReadOnlyList<CoreLedgerVaultPairing>>(Array.Empty<CoreLedgerVaultPairing>);
     }
 
     public CoreLedgerVaultPairingResolver(
@@ -39,6 +51,15 @@ public sealed class CoreLedgerVaultPairingResolver : ICoreLedgerVaultPairingReso
     {
         _logger = logger;
         _pairings = new Lazy<IReadOnlyList<CoreLedgerVaultPairing>>(loader);
+    }
+
+    public IReadOnlyList<string> LoadErrors
+    {
+        get
+        {
+            _ = _pairings.Value;
+            return _loadErrors;
+        }
     }
 
     public CoreLedgerVaultLink Resolve(string? bic, string currency)
@@ -82,12 +103,13 @@ public sealed class CoreLedgerVaultPairingResolver : ICoreLedgerVaultPairingReso
         return null;
     }
 
-    public static IReadOnlyList<CoreLedgerVaultPairing> Load(string? directory, ILogger logger)
+    public static IReadOnlyList<CoreLedgerVaultPairing> Load(string? directory, ILogger logger, List<string>? errors = null)
     {
         var result = new List<CoreLedgerVaultPairing>();
         if (directory == null)
         {
             logger.LogWarning("CoreLedger vault pairing directory config/vaults not found; deposits will not be vault-linked");
+            errors?.Add("config/vaults directory not found");
             return result;
         }
 
@@ -114,6 +136,7 @@ public sealed class CoreLedgerVaultPairingResolver : ICoreLedgerVaultPairingReso
             catch (Exception ex) when (ex is YamlDotNet.Core.YamlException or IOException)
             {
                 logger.LogWarning(ex, "Skipping unreadable vault pairing file {File}", Path.GetFileName(file));
+                errors?.Add($"{Path.GetFileName(file)}: {ex.Message}");
             }
         }
         return result;

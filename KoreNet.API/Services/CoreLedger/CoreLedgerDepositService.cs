@@ -203,6 +203,12 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
                 CoreLedgerVaultLink.Ambiguous => $"Not linked: multiple paired vaults for {currency}: {string.Join(", ", vaultLink.Candidates)}",
                 _ => $"Not linked: no paired vault configured for {bankBic} {currency}",
             }, correlationId);
+        if (vaultLink.Status != CoreLedgerVaultLink.Linked && _vaultPairings?.LoadErrors is { Count: > 0 } loadErrors)
+        {
+            await RouteErrorAsync("CORELEDGER_VAULT_PAIRING_UNREADABLE",
+                $"Vault link for {bankBic} {currency} may be incomplete; unreadable pairing config: {string.Join("; ", loadErrors)}",
+                transferId, correlationId, ct);
+        }
         try
         {
             await _context.SaveChangesAsync(ct);

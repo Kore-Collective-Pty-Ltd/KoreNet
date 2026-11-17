@@ -193,6 +193,27 @@ public sealed class CoreLedgerDepositServiceTests
     }
 
     [Fact]
+    public void VaultResolver_ReportsUnreadablePairingFiles()
+    {
+        var dir = Directory.CreateTempSubdirectory("cl-vaults-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "broken-vault-pairing.yaml"), "vaults: [\n  - vault_id: X\n    : :");
+            var errors = new List<string>();
+
+            var pairings = CoreLedgerVaultPairingResolver.Load(dir, NullLogger.Instance, errors);
+
+            Assert.Empty(pairings);
+            Assert.Single(errors);
+            Assert.StartsWith("broken-vault-pairing.yaml", errors[0]);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
     public void VaultResolver_LoadsRepositoryCitiPairing()
     {
         var dir = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "config", "vaults");
