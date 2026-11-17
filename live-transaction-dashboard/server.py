@@ -51,9 +51,7 @@ MCP_PATH = os.environ.get("KORENET_MCP_SQL_PATH", "/mcp")
 QUEUE_FILE = Path(__file__).parent / "queued-resends.json"
 ROSTER_FIXTURE = (
     Path(__file__).parent.parent
-    / "deployments"
-    / "payroll_settlement"
-    / "approved-resend-roster-2026-10.json"
+    / "deployments" / "payroll_settlement" / "approved-resend-roster-2026-10.json"
 )
 RUNBOOK_ID = "RB-PAYROLL-SETTLEMENT-DISPATCH-001"
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -408,7 +406,7 @@ def _manifest_rows():
 
         def field(name):
             m = re.search(rf"\n\s*{name}:\s*(.+)", block)
-            return m.group(1).strip().strip('"') if m else ""
+            return (m.group(1).strip().strip('"') if m else "")
 
         note = field("note")
         iban = re.search(r"IBAN\s+([A-Z0-9 ]{15,40})", note or "")
@@ -497,19 +495,13 @@ def _verdict(row, settle_by_instr, ack_by_uetr):
 
     if real:
         a = real[0]
-        return (
-            "VERIFIED_SENT",
-            f"{a.get('message_type')} {a.get('status') or ''}".strip(),
-        )
+        return "VERIFIED_SENT", f"{a.get('message_type')} {a.get('status') or ''}".strip()
     if bank_ref:
         return "VERIFIED_SENT", f"bank_reference {bank_ref}"
     if st == "DISPATCHED":
         return "DISPATCHED_UNCONFIRMED", "internal dispatch — no bank-side evidence yet"
     if st in ("SETTLED", "SETTLED_INTERNAL"):
-        return (
-            "INTERNAL_ONLY",
-            "marked settled internally — never transmitted to a bank",
-        )
+        return "INTERNAL_ONLY", "marked settled internally — never transmitted to a bank"
     if _is_void(st):
         return "VOID", st
     if st in ("REJECTED_VERIFICATION_LEG", "REJECTED"):
@@ -624,26 +616,14 @@ def build():
         cur_uetrs = _row_uetrs(latest, settle_by_instr) if latest else set()
         cur_acks = [a for u in cur_uetrs for a in ack_by_uetr.get(u, [])]
         hist_real = [
-            a
-            for a in leg_acks
+            a for a in leg_acks
             if not a.get("is_internally_generated") and a["uetr"] not in cur_uetrs
         ]
 
         legs_out.append(
             {
-                **{
-                    k: leg[k]
-                    for k in (
-                        "key",
-                        "payee",
-                        "aka",
-                        "emp",
-                        "action",
-                        "bank",
-                        "account",
-                        "bic",
-                    )
-                },
+                **{k: leg[k] for k in ("key", "payee", "aka", "emp", "action",
+                                        "bank", "account", "bic")},
                 "amount": leg["amount"],
                 "currency": leg["currency"],
                 "expected_amount": _fmt_amount(leg["amount"], leg["currency"]),
@@ -656,9 +636,8 @@ def build():
                 "verdict": verdict,
                 "verdict_note": note,
                 "instruction_count": len(rows),
-                "real_acks": [
-                    a for a in cur_acks if not a.get("is_internally_generated")
-                ],
+                "real_acks": [a for a in cur_acks
+                              if not a.get("is_internally_generated")],
                 "historical_acks": hist_real,
                 "internal_ack_count": len(
                     [a for a in leg_acks if a.get("is_internally_generated")]
@@ -696,7 +675,6 @@ def build():
 # Queue + envelope-parameters staging (local intent only — never executes)
 # ---------------------------------------------------------------------------
 
-
 def _load_queue():
     try:
         return json.loads(QUEUE_FILE.read_text(encoding="utf-8"))
@@ -722,7 +700,9 @@ def queue_api():
         return jsonify(q)
     if request.method == "DELETE":
         pk = str((request.get_json(force=True) or {}).get("instruction_pk") or "")
-        q["queued"] = [i for i in q["queued"] if str(i.get("instruction_pk")) != pk]
+        q["queued"] = [
+            i for i in q["queued"] if str(i.get("instruction_pk")) != pk
+        ]
         _save_queue(q)
         return jsonify(q)
     return jsonify(q)
@@ -754,20 +734,12 @@ def _save_state(s):
 def _mint_envelope(runbook_id, params_json):
     out = subprocess.run(
         [
-            "pwsh",
-            "-File",
-            str(MINT_SCRIPT),
-            "-SigningKeyName",
-            "rb-approval-bryan-maiden",
-            "-RunbookId",
-            runbook_id,
-            "-ParametersJson",
-            params_json,
+            "pwsh", "-File", str(MINT_SCRIPT),
+            "-SigningKeyName", "rb-approval-bryan-maiden",
+            "-RunbookId", runbook_id,
+            "-ParametersJson", params_json,
         ],
-        capture_output=True,
-        text=True,
-        timeout=120,
-        cwd=str(REPO_ROOT),
+        capture_output=True, text=True, timeout=120, cwd=str(REPO_ROOT),
     )
     joined = (out.stdout or "") + "\n" + (out.stderr or "")
     start = joined.find("{")
@@ -810,23 +782,15 @@ def _invoke_runbook(runbook_id, params, envelope):
         npx = "npx.cmd" if os.name == "nt" else "npx"
         out = subprocess.run(
             [
-                npx,
-                "ts-node",
-                "src/invokeRunbook.ts",
-                "--runbook-id",
-                runbook_id,
-                "--approval-envelope-file",
-                env_file,
-                "--parameters-json",
-                json.dumps(params, separators=(",", ":")),
+                npx, "ts-node", "src/invokeRunbook.ts",
+                "--runbook-id", runbook_id,
+                "--approval-envelope-file", env_file,
+                "--parameters-json", json.dumps(params, separators=(",", ":")),
                 "--confirmation-phrase",
                 f"CONFIRM RUNBOOK EXECUTION: {runbook_id}",
             ],
-            capture_output=True,
-            text=True,
-            timeout=300,
-            cwd=str(RUNBOOK_EXEC_DIR),
-            env=env,
+            capture_output=True, text=True, timeout=300,
+            cwd=str(RUNBOOK_EXEC_DIR), env=env,
         )
         return {
             "exit": out.returncode,
@@ -853,14 +817,10 @@ def _dispatch_jwt():
 
     key = hashlib.sha256(secret.encode()).digest()
     now = int(time.time())
-
     def b64(obj):
-        return (
-            base64.urlsafe_b64encode(json.dumps(obj, separators=(",", ":")).encode())
-            .decode()
-            .rstrip("=")
-        )
-
+        return base64.urlsafe_b64encode(
+            json.dumps(obj, separators=(",", ":")).encode()
+        ).decode().rstrip("=")
     signing_input = (
         b64({"alg": "HS256", "typ": "JWT"})
         + "."
@@ -876,32 +836,23 @@ def _dispatch_jwt():
             }
         )
     )
-    sig = (
-        base64.urlsafe_b64encode(
-            _hmac.new(key, signing_input.encode(), hashlib.sha256).digest()
-        )
-        .decode()
-        .rstrip("=")
-    )
+    sig = base64.urlsafe_b64encode(
+        _hmac.new(key, signing_input.encode(), hashlib.sha256).digest()
+    ).decode().rstrip("=")
     return f"{signing_input}.{sig}"
 
 
 def _settlement_body(item):
     amt = float(item.get("amount") or 0)
     cur = str(item.get("currency") or "ZAR").upper()
-    ref = re.sub(
-        r"[^A-Za-z0-9_-]",
-        "-",
-        str(item.get("instruction_pk") or item.get("emp") or "leg"),
-    )[:40]
+    ref = re.sub(r"[^A-Za-z0-9_-]", "-", str(item.get("instruction_pk") or item.get("emp") or "leg"))[:40]
     return {
         "transactionType": "ESCROW_SETTLEMENT",
         "mode": "PRODUCTION",
         "workflow": "FORCED_RELEASE_T0",
         "amount": amt,
         "currency": cur,
-        "purpose": item.get("purpose")
-        or f"APPROVED RESEND {item.get('payee','')}".strip()[:130],
+        "purpose": item.get("purpose") or f"APPROVED RESEND {item.get('payee','')}".strip()[:130],
         "settlementPolicy": "T+0",
         "chargeDetails": "OUR",
         "riskClassification": "approved-payment",
@@ -991,42 +942,18 @@ def action_api():
             _save_state(s)
         return jsonify({"ok": True, "result": "flagged for removal", "state": s})
 
-    if act in (
-        "resync",
-        "refresh",
-        "kip_resync",
-        "force_ack",
-        "cancel",
-        "reply",
-        "finalise",
-        "confirm",
-    ):
+    if act in ("resync", "refresh", "kip_resync", "force_ack", "cancel",
+               "reply", "finalise", "confirm"):
         uetr = item.get("uetr") or ""
-        kore = (
-            item.get("koreId")
-            or item.get("kore_id")
-            or uetr
-            or str(item.get("instruction_pk") or "")
-        )
+        kore = item.get("koreId") or item.get("kore_id") or uetr or str(item.get("instruction_pk") or "")
         rail = item.get("rail") or "SWIFT"
         if act in ("resync", "refresh"):
             if not uetr:
-                return jsonify(
-                    {"ok": True, "result": "no UETR on record — panel data re-pulled"}
-                )
+                return jsonify({"ok": True, "result": "no UETR on record — panel data re-pulled"})
             try:
                 res = _svc_req("GET", f"/api/v1/railsync/uetr/{uetr}/tracker")
             except Exception as e:
-                return (
-                    jsonify(
-                        {
-                            "ok": False,
-                            "stage": act,
-                            "result": f"tracker poll failed: {e}",
-                        }
-                    ),
-                    502,
-                )
+                return jsonify({"ok": False, "stage": act, "result": f"tracker poll failed: {e}"}), 502
             s = _state()
             s["dispatches"].append(
                 {
@@ -1037,27 +964,19 @@ def action_api():
                 }
             )
             _save_state(s)
-            return jsonify(
-                {
-                    "ok": res["httpStatus"] in (200, 201, 202),
-                    "exit": res["httpStatus"],
-                    "stdout": res["body"],
-                }
-            )
+            return jsonify({"ok": res["httpStatus"] in (200, 201, 202), "exit": res["httpStatus"], "stdout": res["body"]})
         if act == "kip_resync":
             path, body = "/api/v1/resync/force-resync", {
                 "koreId": kore,
                 "uetr": uetr,
                 "settlementRail": rail,
-                "reason": item.get("reason")
-                or "operator KIP resync via approved-payments dashboard",
+                "reason": item.get("reason") or "operator KIP resync via approved-payments dashboard",
             }
         elif act == "force_ack":
             path, body = "/api/v1/acknowledgment/force-ack", {
                 "koreId": kore,
                 "uetr": uetr,
-                "reason": item.get("reason")
-                or "operator force-ack after pre-ack via approved-payments dashboard",
+                "reason": item.get("reason") or "operator force-ack after pre-ack via approved-payments dashboard",
             }
         elif act == "reply":
             path, body = "/api/v1/broadcast/force-broadcast", {
@@ -1066,8 +985,7 @@ def action_api():
                 "uetr": uetr,
                 "amount": item.get("amount"),
                 "currency": item.get("currency") or "USD",
-                "reason": item.get("reason")
-                or "operator reply/broadcast via transaction dashboard",
+                "reason": item.get("reason") or "operator reply/broadcast via transaction dashboard",
             }
         elif act == "finalise":
             path, body = "/api/v1/finalize/force-commit", {
@@ -1076,8 +994,7 @@ def action_api():
                 "uetr": uetr,
                 "amount": item.get("amount"),
                 "currency": item.get("currency") or "USD",
-                "reason": item.get("reason")
-                or "operator finalise via transaction dashboard",
+                "reason": item.get("reason") or "operator finalise via transaction dashboard",
             }
         elif act == "confirm":
             path, body = "/api/v1/confirmation/force-confirm", {
@@ -1086,22 +1003,17 @@ def action_api():
                 "uetr": uetr,
                 "amount": item.get("amount"),
                 "currency": item.get("currency") or "USD",
-                "reason": item.get("reason")
-                or "operator confirmation via transaction dashboard",
+                "reason": item.get("reason") or "operator confirmation via transaction dashboard",
             }
         else:
             pid = item.get("paymentId") or kore or str(item.get("instruction_pk") or "")
             path, body = f"/api/KorePay/{pid}/cancel", {
-                "reason": item.get("reason")
-                or "operator cancel via approved-payments dashboard",
+                "reason": item.get("reason") or "operator cancel via approved-payments dashboard",
             }
         try:
             res = _svc_post(path, body)
         except Exception as e:
-            return (
-                jsonify({"ok": False, "stage": act, "result": f"{act} failed: {e}"}),
-                502,
-            )
+            return jsonify({"ok": False, "stage": act, "result": f"{act} failed: {e}"}), 502
         ok = res["httpStatus"] in (200, 201, 202)
         s = _state()
         s["dispatches"].append(
@@ -1119,16 +1031,9 @@ def action_api():
         try:
             res = _submit_settlement(item)
         except Exception as e:
-            return (
-                jsonify(
-                    {
-                        "ok": False,
-                        "stage": "submit",
-                        "result": f"settlement submit failed: {e}",
-                    }
-                ),
-                502,
-            )
+            return jsonify(
+                {"ok": False, "stage": "submit", "result": f"settlement submit failed: {e}"}
+            ), 502
         ok = res["httpStatus"] in (200, 201, 202)
         s = _state()
         s["dispatches"].append(
@@ -1150,29 +1055,15 @@ def action_api():
         try:
             envelope = _mint_envelope(runbook_id, canonical)
         except Exception as e:
-            return (
-                jsonify(
-                    {
-                        "ok": False,
-                        "stage": "mint",
-                        "result": f"envelope mint failed: {e}",
-                    }
-                ),
-                502,
-            )
+            return jsonify(
+                {"ok": False, "stage": "mint", "result": f"envelope mint failed: {e}"}
+            ), 502
         try:
             res = _invoke_runbook(runbook_id, params, envelope)
         except Exception as e:
-            return (
-                jsonify(
-                    {
-                        "ok": False,
-                        "stage": "invoke",
-                        "result": f"executor call failed: {e}",
-                    }
-                ),
-                502,
-            )
+            return jsonify(
+                {"ok": False, "stage": "invoke", "result": f"executor call failed: {e}"}
+            ), 502
     ok = res["exit"] == 0
     s = _state()
     s["dispatches"].append(
@@ -1199,9 +1090,7 @@ def envelope_params():
             if i.get("emp") and re.fullmatch(r"EMP-\d+", str(i["emp"]))
         }
     ) or sorted(
-        l["emp"]
-        for l in LEGS
-        if l["action"] != "REMOVE" and re.fullmatch(r"EMP-\d+", l["emp"])
+        l["emp"] for l in LEGS if l["action"] != "REMOVE" and re.fullmatch(r"EMP-\d+", l["emp"])
     )
     bespoke = [
         {
@@ -1251,7 +1140,6 @@ def envelope_params():
 # API
 # ---------------------------------------------------------------------------
 
-
 @app.route("/api/approved")
 def approved():
     try:
@@ -1262,18 +1150,6 @@ def approved():
 
 @app.route("/healthz")
 def healthz():
-    return jsonify({"ok": True})
-
-
-@app.route("/readyz")
-def readyz():
-    try:
-        _mcp_init()
-    except Exception as e:
-        return (
-            jsonify({"ok": False, "reason": f"mcp-sql unavailable: {str(e)[:200]}"}),
-            503,
-        )
     return jsonify({"ok": True})
 
 

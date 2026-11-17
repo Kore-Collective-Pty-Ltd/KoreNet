@@ -38,7 +38,7 @@ spec:
               key: token
         readinessProbe:
           httpGet:
-            path: /readyz
+            path: /healthz
             port: 8787
           initialDelaySeconds: 5
           periodSeconds: 15
