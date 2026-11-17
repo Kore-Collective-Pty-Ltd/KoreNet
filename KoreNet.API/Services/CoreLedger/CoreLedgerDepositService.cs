@@ -158,7 +158,8 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         }
 
         var now = DateTime.UtcNow;
-        var vaultLink = _vaultPairings?.Resolve(request.BankSwift ?? request.BankId, currency)
+        var bankBic = string.IsNullOrWhiteSpace(request.BankSwift) ? request.BankId : request.BankSwift.Trim();
+        var vaultLink = _vaultPairings?.Resolve(bankBic, currency)
             ?? new CoreLedgerVaultLink(CoreLedgerVaultLink.NotFound, null, null, null, Array.Empty<string>());
         var transferId = reference == null ? $"CLDEP-{Guid.NewGuid():N}" : DeterministicTransferId(request.BankId, reference);
         var transfer = new TreasuryTransfer
@@ -171,7 +172,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
             TransferType = CoreLedgerDeposits.TransferType,
             Status = CoreLedgerDeposits.StatusAwaitingBankEvidence,
             MovementStatus = null,
-            Provider = request.BankSwift ?? request.BankId,
+            Provider = bankBic,
             Method = request.DepositType ?? "COURTESY_DEPOSIT",
             DestinationDetails = JsonSerializer.Serialize(new
             {
@@ -200,7 +201,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
             {
                 CoreLedgerVaultLink.Linked => $"Reference-only link to vault {vaultLink.VaultId} ({vaultLink.PairingId}, {vaultLink.Source}); no vault balance changed",
                 CoreLedgerVaultLink.Ambiguous => $"Not linked: multiple paired vaults for {currency}: {string.Join(", ", vaultLink.Candidates)}",
-                _ => $"Not linked: no paired vault configured for {request.BankSwift ?? request.BankId} {currency}",
+                _ => $"Not linked: no paired vault configured for {bankBic} {currency}",
             }, correlationId);
         try
         {
