@@ -142,7 +142,15 @@ namespace KoreNet.API.Controllers
             if (!ValidateLickAuth(PathAndQuery()))
                 return LickRejected();
 
-            return Ok(await _deposits.ListAsync(bankId, depositType, page, pageSize, ct));
+            var result = await _deposits.ListAsync(bankId, depositType, page, pageSize, ct);
+            return Ok(new
+            {
+                deposits = result.Items.Select(ToListItem),
+                page = result.Page,
+                page_size = result.PageSize,
+                total = result.Total,
+                totals = result.Totals.Select(t => new { currency = t.Currency, status = t.Status, count = t.Count, amount = t.Amount }),
+            });
         }
         /// <summary>
         /// Bulk create deposits
@@ -210,8 +218,34 @@ namespace KoreNet.API.Controllers
             ?? HttpContext.TraceIdentifier
             ?? Guid.NewGuid().ToString("N");
 
+        private static object ToListItem(KoreNet.API.Services.CoreLedger.CoreLedgerDepositView d) => new
+        {
+            deposit_id = d.TransferId,
+            transfer_id = d.TransferId,
+            bank_id = d.BankId,
+            bank_name = JsonString(d.Parties, "BankName"),
+            bank_swift = d.BankSwift,
+            amount = d.Amount,
+            currency = d.Currency,
+            deposit_type = d.DepositType,
+            ncd_isin = JsonString(d.Instrument, "NcdIsin"),
+            status = d.Status,
+            reference = d.Reference,
+            uetr = d.Uetr,
+            evidence_state = d.EvidenceState,
+            created_at = d.CreatedAt,
+        };
+
+        private static string? JsonString(JsonElement? element, string property) =>
+            element is { ValueKind: JsonValueKind.Object } e
+            && e.TryGetProperty(property, out var value)
+            && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+
         private static object ToResponse(KoreNet.API.Services.CoreLedger.CoreLedgerDepositResult r) => new
         {
+            deposit_id = r.TransferId,
             accepted = r.Accepted,
             already_exists = r.AlreadyExists,
             transfer_id = r.TransferId,
