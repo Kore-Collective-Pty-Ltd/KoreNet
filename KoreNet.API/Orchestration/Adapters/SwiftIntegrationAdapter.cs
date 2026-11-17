@@ -49,7 +49,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> SendMT103Async(SwiftMT103Request request)
         {
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
             try
             {
                 _logger.LogInformation("Processing SWIFT MT103 message");
