@@ -838,6 +838,22 @@
     "workiq-teams-mcp": {
       "type": "http",
       "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
+    },
+    "sql-mcp": {
+      "type": "http",
+      "url": "https://mcp-sql.korenet.cloud/mcp"
+    },
+    "kalef-mcp": {
+      "type": "http",
+      "url": "http://kalef.default.svc.cluster.local:8080/mcp"
+    },
+    "mqsga-mcp": {
+      "type": "http",
+      "url": "http://kalef.default.svc.cluster.local:8080/mqsga/mcp"
+    },
+    "teams-mcp": {
+      "type": "http",
+      "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
     }
   }
 }
