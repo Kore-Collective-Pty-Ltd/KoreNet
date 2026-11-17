@@ -38,13 +38,14 @@ builder.Services.AddGrpcReflection();
 // PaymentsGrpcService requires an authenticated caller. With no signing key the
 // bearer scheme has nothing to validate against, so every call is refused (fail closed)
 // while the anonymous read services keep serving.
+InvalidOperationException? paymentsAuthUnavailable = null;
 try
 {
     builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
 }
 catch (InvalidOperationException ex)
 {
-    Console.Error.WriteLine($"Fabric.Data: JWT signing key unavailable; PaymentsGrpcService will refuse all calls. {ex.Message}");
+    paymentsAuthUnavailable = ex;
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
         {
@@ -129,6 +130,17 @@ catch (Exception ex)
     if (errorBus != null)
     {
         await errorBus.PublishErrorAsync(ex, "Fabric.Data", "DatabaseMigration");
+    }
+}
+
+if (paymentsAuthUnavailable != null)
+{
+    var authLogger = app.Services.GetRequiredService<ILogger<Program>>();
+    authLogger.LogCritical(paymentsAuthUnavailable, "JWT signing key unavailable; PaymentsGrpcService will refuse all calls");
+    var authErrorBus = app.Services.GetService<IErrorEventBus>();
+    if (authErrorBus != null)
+    {
+        await authErrorBus.PublishErrorAsync(paymentsAuthUnavailable, "Fabric.Data", "PaymentsGrpcAuthentication");
     }
 }
 
