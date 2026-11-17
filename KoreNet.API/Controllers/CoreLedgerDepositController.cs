@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
@@ -249,6 +249,8 @@ namespace KoreNet.API.Controllers
             reference = d.Reference,
             uetr = d.Uetr,
             evidence_state = d.EvidenceState,
+            paired_vault_id = JsonString(d.Parties, "pairedVaultId"),
+            vault_link_status = JsonString(d.Parties, "vaultLinkStatus"),
             created_at = d.CreatedAt,
         };
 
