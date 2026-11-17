@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
+                var uetr = request.Uetr ?? Guid.NewGuid().ToString("D");
                 var pid = request.Pid ?? request.KoreId;
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
