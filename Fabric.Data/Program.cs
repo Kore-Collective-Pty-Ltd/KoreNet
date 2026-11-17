@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric;
+using Common.Fabric.Auth;
 using Common.Fabric.Middleware;
 using Common.Fabric.Services;
 using Common.Fabric.Security;
@@ -33,6 +34,24 @@ builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
+
+// PaymentsGrpcService requires an authenticated caller. With no signing key the
+// bearer scheme has nothing to validate against, so every call is refused (fail closed)
+// while the anonymous read services keep serving.
+try
+{
+    builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
+}
+catch (InvalidOperationException ex)
+{
+    Console.Error.WriteLine($"Fabric.Data: JWT signing key unavailable; PaymentsGrpcService will refuse all calls. {ex.Message}");
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+        {
+            IssuerSigningKeyResolver = (_, _, _, _) => Array.Empty<SecurityKey>(),
+        });
+}
+builder.Services.AddAuthorization();
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
@@ -114,9 +133,11 @@ catch (Exception ex)
 }
 
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGrpcService<VaultGrpcService>().AllowAnonymous();
-app.MapGrpcService<PaymentsGrpcService>().AllowAnonymous();
+app.MapGrpcService<PaymentsGrpcService>().RequireAuthorization();
 app.MapGrpcService<CardOperationsGrpcService>().AllowAnonymous();
 // DatabaseService is served by the azure-sql data host (src/KoreNet.AzureSql), not Fabric.
 app.MapGrpcService<OpsControlPlaneGrpcService>().AllowAnonymous();
