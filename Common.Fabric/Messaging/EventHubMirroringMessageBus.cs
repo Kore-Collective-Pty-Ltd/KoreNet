@@ -40,11 +40,17 @@ namespace Common.Fabric.Messaging
             _logger = logger;
         }
 
-        public async Task PublishAsync<T>(string topic, T message)
+        public Task PublishAsync<T>(string topic, T message) => PublishCoreAsync(topic, message, null);
+
+        public Task PublishAsync<T>(string topic, T message, string messageId) => PublishCoreAsync(topic, message, messageId);
+
+        private async Task PublishCoreAsync<T>(string topic, T message, string? messageId)
         {
             // Canonical sink first — Service Bus remains authoritative. If this
             // throws or logs a warning, existing behaviour is unchanged.
-            await _inner.PublishAsync(topic, message).ConfigureAwait(false);
+            await (messageId is null
+                ? _inner.PublishAsync(topic, message)
+                : _inner.PublishAsync(topic, message, messageId)).ConfigureAwait(false);
 
             if (!_eventHub.IsEnabled)
             {

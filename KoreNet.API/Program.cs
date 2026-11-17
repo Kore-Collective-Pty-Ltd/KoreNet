@@ -472,6 +472,9 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilitySe
 builder.Services.AddScoped<KoreNet.API.Services.IAuthServiceHealthProbe, KoreNet.API.Services.AuthServiceHealthProbe>();
 builder.Services.AddScoped<KoreNet.API.Services.ILiveDependencyHealthService, KoreNet.API.Services.LiveDependencyHealthService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionEndpointResolver, KoreNet.API.Services.ProductionEndpointResolver>();
+builder.Services.TryAddSingleton<global::Common.Fabric.Services.TreasuryTransfer.IBankTreasuryConnectorFactory, global::Common.Fabric.Services.TreasuryTransfer.BankTreasuryConnectorFactory>();
+builder.Services.AddSingleton<KoreNet.API.Services.CoreLedger.ICoreLedgerVaultPairingResolver, KoreNet.API.Services.CoreLedger.CoreLedgerVaultPairingResolver>();
+builder.Services.AddScoped<KoreNet.API.Services.CoreLedger.ICoreLedgerDepositService, KoreNet.API.Services.CoreLedger.CoreLedgerDepositService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
@@ -2085,6 +2088,12 @@ builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
+// Wise webhooks: RSA verification against Wise's public key, durable receipt before 2xx, async apply.
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.WiseWebhookSignatureVerifier>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseWebhookReceiptStore, KoreNet.API.Services.Wise.SqlWiseWebhookReceiptStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseTransferCorrelationResolver, KoreNet.API.Services.Wise.TreasuryTransferWiseCorrelationResolver>();
+builder.Services.AddScoped<KoreNet.API.Services.Wise.WiseWebhookIngress>();
+builder.Services.AddHostedService<KoreNet.API.Services.Wise.WiseWebhookProcessingWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 // PRODUCTION: Use real WiseBusinessService - requires WiseBusiness:ApiToken, WiseBusiness:ProfileId, WiseBusiness:EuroAccountId configuration
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();

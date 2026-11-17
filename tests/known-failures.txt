@@ -18,10 +18,7 @@
 # Quarantined 2026-11-02: these failures were hidden on main because collection
 # aborted (missing Scripts/kore_notice_lib.py, Scripts/release_manager.py). Not
 # caused by restoring those modules. Source: PR #8155 run 41370354755, Python 3.11.
-tests/test_drift_detectors.py::test_no_new_findings[architecture]
 tests/test_drift_detectors.py::test_no_new_findings[data]
-tests/test_drift_detectors.py::test_no_new_findings[operations]
-tests/test_drift_detectors.py::test_no_new_findings[security]
 
 # Quarantined 2026-11-08: 359 failures already present on main. Python jobs are
 # skipped on main, so they built up unseen. The same set fails on unrelated PRs
@@ -29,7 +26,6 @@ tests/test_drift_detectors.py::test_no_new_findings[security]
 # its line. 351 were fixed by #8287-#8328 and pruned, and the 5 removed-runbook
 # tests pass again on main; the 3 left need an owner decision (live-effect flag,
 # GL evidence gate, tool grants).
-tests/test_agent_tool_grants_do_not_widen.py::test_validator_passes_on_the_real_fleet
 # Quarantined 2026-11-17: 23 failures that also fail on origin/main 53bde9c557
 # (reproduced locally on main and on this branch; CI run 43991511178, Python 3.10).
 # None were quarantined when #8343 merged. Fix a test, delete its line.

@@ -346,7 +346,8 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
 
 # Holder census for the gated servers AGENTS.md publishes no list for. RATCHET:
 # may only shrink.
-UNGOVERNED_HOLDER_BASELINE: dict[str, int] = {"runbook-mcp": 53}
+# 54: K-ALEF runbook-mcp grant authorised by the owner on 2026-11-17.
+UNGOVERNED_HOLDER_BASELINE: dict[str, int] = {"runbook-mcp": 54}
 
 
 def parse_tools(text: str) -> list[str] | None:

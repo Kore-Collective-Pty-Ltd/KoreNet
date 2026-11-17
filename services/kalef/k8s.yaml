@@ -43,7 +43,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kalef
-          image: korenetsacr.azurecr.io/kalef:0.1.1
+          image: korenetsacr.azurecr.io/kalef@sha256:9a1f96285bbf30dbe6df91fa5e6847eeb3d41105fb985329aaac8399db43d597
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -80,8 +80,14 @@ spec:
                   name: kalef-secrets
                   key: jwt-public-key   # Key Vault CSI-synced fleet RS256 public key
                   optional: true   # unset with no mcp-token -> /mcp fails closed (503)
-            - name: KALEF_MCP_JWT_SUBJECTS
-              value: ""   # comma-separated JWT subs granted kalef-mcp/mqsga-mcp; empty = JWT path refuses
+            - name: KALEF_MCP_LICK_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: kalef-secrets
+                  key: mcp-lick-keys   # Key Vault JSON {agentKeyId: perAgentLickKey}
+                  optional: true   # unset -> /mcp and /mqsga/mcp fail closed (503)
+            - name: KALEF_MCP_JWT_SUBJECTS   # JWT subs granted kalef-mcp/mqsga-mcp (owner, 2026-11-18); each must sign with its own LICK key id
+              value: "agent:benjii@korenet.cloud,agent:emperor-satoshi@korenet.cloud,agent:copilot-prime@korenet.cloud,agent:bryan-fury@korenet.cloud"
           readinessProbe:
             httpGet: { path: /health, port: http }
             initialDelaySeconds: 5
@@ -127,7 +133,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kalef-worker
-          image: korenetsacr.azurecr.io/kalef:0.1.1
+          image: korenetsacr.azurecr.io/kalef@sha256:9a1f96285bbf30dbe6df91fa5e6847eeb3d41105fb985329aaac8399db43d597
           imagePullPolicy: Always
           command: ["python", "worker.py"]
           env:

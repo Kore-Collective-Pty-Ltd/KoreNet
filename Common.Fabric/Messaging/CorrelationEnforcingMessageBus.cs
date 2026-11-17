@@ -39,7 +39,7 @@ namespace Common.Fabric.Messaging
     /// an opt-in decorator (see <c>AddCorrelationEnforcement</c>) so activation is a
     /// staged, reversible rollout (Warn → Enforce) and never silently changes the
     /// live publish behaviour that 100+ orchestrators depend on. Only
-    /// <see cref="PublishAsync{T}"/> is guarded — it is the generic envelope path;
+    /// <see cref="PublishAsync{T}(string, T)"/> is guarded — it is the generic envelope path;
     /// vault/security publishes carry their own identifiers and pass straight
     /// through. correlationId is read via a per-type cached reflection probe, so
     /// the hot path is a short property read after the first message of each type.
@@ -69,7 +69,11 @@ namespace Common.Fabric.Messaging
             _mode = mode;
         }
 
-        public Task PublishAsync<T>(string topic, T message)
+        public Task PublishAsync<T>(string topic, T message) => PublishCoreAsync(topic, message, null);
+
+        public Task PublishAsync<T>(string topic, T message, string messageId) => PublishCoreAsync(topic, message, messageId);
+
+        private Task PublishCoreAsync<T>(string topic, T message, string? messageId)
         {
             if (_mode != CorrelationEnforcementMode.Off && !HasCorrelationId(message))
             {
@@ -88,7 +92,9 @@ namespace Common.Fabric.Messaging
                     topic, typeof(T).Name);
             }
 
-            return _inner.PublishAsync(topic, message);
+            return messageId is null
+                ? _inner.PublishAsync(topic, message)
+                : _inner.PublishAsync(topic, message, messageId);
         }
 
         public Task<T?> RequestAsync<T>(string topic, object request) where T : class

@@ -13,12 +13,15 @@ must survive sessions, not depend on them (Omega-50 §4).
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import logging
 import os
 import sys
-from typing import Any, Dict, Optional
+import threading
+import time
+from typing import Any, Dict, Optional, Tuple
 
 import adapters
 import approvals as approv
@@ -32,7 +35,16 @@ import registry as reg
 import routing as rt
 import store as storemod
 from events import EventPublisher, EventValidationError, new_correlation_id
-from fastapi import Body, FastAPI, Header, HTTPException, Query, Response
+from fastapi import (
+    Body,
+    Depends,
+    FastAPI,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from fastapi.responses import JSONResponse
 from mcp_tools import McpToolSurface
 from pydantic import BaseModel, Field
@@ -547,6 +559,12 @@ MCP_JWT_ISSUER = os.getenv("KORENET_JWT_ISSUER", "https://auth.korenet.cloud")
 MCP_JWT_AUDIENCE = os.getenv("KORENET_JWT_AUDIENCE", "korenet-fleet")
 # Comma-separated JWT `sub` values granted kalef-mcp/mqsga-mcp; empty disables the JWT path.
 MCP_JWT_SUBJECTS_ENV = "KALEF_MCP_JWT_SUBJECTS"
+# JSON object {keyId: key}; one Key Vault-sourced LICK key per calling agent.
+MCP_LICK_KEYS_ENV = "KALEF_MCP_LICK_KEYS"
+MCP_LICK_MAX_SKEW_SECONDS = 300
+_lick_seen_nonces: Dict[Tuple[str, str], float] = {}
+_lick_nonce_lock = threading.Lock()
+_HEX_DIGITS = frozenset("0123456789abcdef")
 
 _S = {"type": "string"}
 _AGENT = {"agentId": _S}
@@ -629,32 +647,137 @@ def _fleet_jwt_subject(token: str, public_key: str) -> Optional[str]:
     return subject
 
 
-def _mcp_authorised(authorization: Optional[str]) -> Optional[Response]:
+def _mcp_unauthorised() -> Response:
+    return JSONResponse(_jsonrpc_error(None, -32001, "unauthorised"), status_code=401)
+
+
+def _mcp_authorised(
+    authorization: Optional[str],
+) -> Tuple[Optional[Response], Optional[str]]:
     """Fail closed: accepts the shared MCP token, or a fleet RS256 JWT whose
-    subject is granted these servers; anything else refuses the call."""
+    subject is granted these servers; anything else refuses the call.
+    Returns ``(refusal, jwt_subject)``; the subject is None on the token path."""
     expected = os.getenv(MCP_TOKEN_ENV, "")
     public_key = os.getenv(MCP_JWT_PUBLIC_KEY_ENV, "")
     if not expected and not public_key:
-        return JSONResponse(
-            _jsonrpc_error(
-                None,
-                -32001,
-                f"{MCP_TOKEN_ENV} / {MCP_JWT_PUBLIC_KEY_ENV} not configured",
+        return (
+            JSONResponse(
+                _jsonrpc_error(
+                    None,
+                    -32001,
+                    f"{MCP_TOKEN_ENV} / {MCP_JWT_PUBLIC_KEY_ENV} not configured",
+                ),
+                status_code=503,
             ),
-            status_code=503,
+            None,
         )
     scheme, _, presented = (authorization or "").partition(" ")
     if scheme.lower() == "bearer" and presented:
         if expected and hmac.compare_digest(presented, expected):
-            return None
+            return None, None
         if public_key and presented.count(".") == 2:
-            if _fleet_jwt_subject(presented, public_key) is not None:
-                return None
-            return JSONResponse(
-                _jsonrpc_error(None, -32001, "unauthorised"), status_code=401
-            )
+            subject = _fleet_jwt_subject(presented, public_key)
+            if subject is not None:
+                return None, subject
+            return _mcp_unauthorised(), None
     _mcp_auth_rejected("credential_missing_or_wrong")
-    return JSONResponse(_jsonrpc_error(None, -32001, "unauthorised"), status_code=401)
+    return _mcp_unauthorised(), None
+
+
+def _lick_keys() -> Dict[str, str]:
+    raw = os.getenv(MCP_LICK_KEYS_ENV, "").strip()
+    try:
+        keys = json.loads(raw) if raw else {}
+    except json.JSONDecodeError:
+        return {}
+    if not isinstance(keys, dict):
+        return {}
+    return {
+        str(k).strip(): v
+        for k, v in keys.items()
+        if str(k).strip() and isinstance(v, str) and v
+    }
+
+
+def lick_message(
+    timestamp: str, nonce: str, method: str, path: str, body: bytes
+) -> bytes:
+    """Canonical LICK input: ``{ts}.{nonce}.{METHOD}.{path}.{sha256(body)}``."""
+    digest = hashlib.sha256(body).hexdigest()
+    return f"{timestamp}.{nonce}.{method.upper()}.{path}.{digest}".encode("utf-8")
+
+
+def lick_signature(
+    key: str, timestamp: str, nonce: str, method: str, path: str, body: bytes
+) -> str:
+    message = lick_message(timestamp, nonce, method, path, body)
+    return hmac.new(key.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
+
+def _mcp_lick_verified(
+    request: Request, body: bytes, subject: Optional[str]
+) -> Optional[Response]:
+    """Per-agent inbound LICK HMAC-SHA256 check. Fail closed: no keys -> 503;
+    missing, unknown, stale, replayed or wrong signature -> 401. On the JWT path
+    the signing key id must be the JWT subject."""
+    keys = _lick_keys()
+    if not keys:
+        _mcp_auth_rejected("lick_keys_not_configured")
+        return JSONResponse(
+            _jsonrpc_error(None, -32001, f"{MCP_LICK_KEYS_ENV} not configured"),
+            status_code=503,
+        )
+    headers = request.headers
+    key_id = headers.get("x-kore-lick-keyid", "")
+    signature = headers.get("x-kore-lick-signature", "")
+    timestamp = headers.get("x-kore-lick-timestamp", "")
+    nonce = headers.get("x-kore-lick-nonce", "")
+
+    def refuse(reason: str) -> Response:
+        _mcp_auth_rejected(reason, subject or key_id or None)
+        return _mcp_unauthorised()
+
+    if not (key_id and signature and timestamp and nonce):
+        return refuse("lick_missing")
+    if subject is not None and key_id != subject:
+        return refuse("lick_key_not_bound_to_subject")
+    key = keys.get(key_id)
+    if key is None:
+        return refuse("lick_key_unknown")
+    if not (timestamp.isascii() and timestamp.isdigit() and len(timestamp) <= 12):
+        return refuse("lick_timestamp_invalid")
+    sent_at = int(timestamp)
+    now = time.time()
+    if abs(int(now) - sent_at) > MCP_LICK_MAX_SKEW_SECONDS:
+        return refuse("lick_timestamp_skew")
+    if len(signature) != 64 or not all(c in _HEX_DIGITS for c in signature.lower()):
+        return refuse("lick_signature_invalid")
+    expected = lick_signature(
+        key, timestamp, nonce, request.method, request.url.path, body
+    )
+    if not hmac.compare_digest(expected, signature.lower()):
+        return refuse("lick_signature_invalid")
+    with _lick_nonce_lock:
+        horizon = now - 2 * MCP_LICK_MAX_SKEW_SECONDS
+        for seen in [k for k, at in _lick_seen_nonces.items() if at < horizon]:
+            del _lick_seen_nonces[seen]
+        if (key_id, nonce) in _lick_seen_nonces:
+            return refuse("lick_nonce_replayed")
+        _lick_seen_nonces[(key_id, nonce)] = now
+    return None
+
+
+async def _raw_body(request: Request) -> bytes:
+    return await request.body()
+
+
+def _mcp_guard(
+    request: Request, raw: bytes, authorization: Optional[str]
+) -> Optional[Response]:
+    denied, subject = _mcp_authorised(authorization)
+    if denied is not None:
+        return denied
+    return _mcp_lick_verified(request, raw, subject)
 
 
 def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any]]:
@@ -769,9 +892,12 @@ def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any
 
 @app.post("/mcp")
 def mcp_rpc(
-    body: Any = Body(None), authorization: Optional[str] = Header(None)
+    request: Request,
+    body: Any = Body(None),
+    raw: bytes = Depends(_raw_body),
+    authorization: Optional[str] = Header(None),
 ) -> Response:
-    denied = _mcp_authorised(authorization)
+    denied = _mcp_guard(request, raw, authorization)
     if denied is not None:
         return denied
     reply = _mcp_rpc(body, "", "kalef-mcp")
@@ -780,9 +906,12 @@ def mcp_rpc(
 
 @app.post("/mqsga/mcp")
 def mqsga_mcp_rpc(
-    body: Any = Body(None), authorization: Optional[str] = Header(None)
+    request: Request,
+    body: Any = Body(None),
+    raw: bytes = Depends(_raw_body),
+    authorization: Optional[str] = Header(None),
 ) -> Response:
-    denied = _mcp_authorised(authorization)
+    denied = _mcp_guard(request, raw, authorization)
     if denied is not None:
         return denied
     reply = _mcp_rpc(body, "mqsga_", "mqsga-mcp")
