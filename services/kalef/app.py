@@ -542,6 +542,9 @@ def mcp_invoke(tool_name: str, args: Optional[Dict[str, Any]] = None) -> Dict[st
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
 MCP_TOKEN_ENV = "KALEF_MCP_TOKEN"
+MCP_JWT_PUBLIC_KEY_ENV = "KORENET_JWT_PUBLIC_KEY"
+MCP_JWT_ISSUER = os.getenv("KORENET_JWT_ISSUER", "https://auth.korenet.cloud")
+MCP_JWT_AUDIENCE = os.getenv("KORENET_JWT_AUDIENCE", "korenet-fleet")
 
 _S = {"type": "string"}
 _AGENT = {"agentId": _S}
@@ -582,20 +585,47 @@ def _jsonrpc_error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
 
 
+def _fleet_jwt_valid(token: str, public_key: str) -> bool:
+    """RS256 fleet JWT against the unified issuer/audience contract."""
+    try:
+        import jwt  # PyJWT[crypto]
+
+        jwt.decode(
+            token,
+            public_key,
+            algorithms=["RS256"],
+            audience=MCP_JWT_AUDIENCE,
+            issuer=MCP_JWT_ISSUER,
+            options={"require": ["exp", "iat", "iss", "aud"]},
+        )
+    except Exception as exc:  # noqa: BLE001 - any verification failure refuses
+        _log.warning("kalef-mcp fleet JWT rejected: %s", type(exc).__name__)
+        return False
+    return True
+
+
 def _mcp_authorised(authorization: Optional[str]) -> Optional[Response]:
-    """Fail closed: no configured token, or a wrong one, refuses the call."""
+    """Fail closed: accepts a fleet RS256 JWT or the shared MCP token; with
+    neither configured, or a credential that matches neither, refuses the call."""
     expected = os.getenv(MCP_TOKEN_ENV, "")
-    if not expected:
+    public_key = os.getenv(MCP_JWT_PUBLIC_KEY_ENV, "")
+    if not expected and not public_key:
         return JSONResponse(
-            _jsonrpc_error(None, -32001, f"{MCP_TOKEN_ENV} not configured"),
+            _jsonrpc_error(
+                None,
+                -32001,
+                f"{MCP_TOKEN_ENV} / {MCP_JWT_PUBLIC_KEY_ENV} not configured",
+            ),
             status_code=503,
         )
     scheme, _, presented = (authorization or "").partition(" ")
-    if scheme.lower() != "bearer" or not hmac.compare_digest(presented, expected):
-        return JSONResponse(
-            _jsonrpc_error(None, -32001, "unauthorised"), status_code=401
-        )
-    return None
+    if scheme.lower() == "bearer" and presented:
+        if expected and hmac.compare_digest(presented, expected):
+            return None
+        if public_key and presented.count(".") == 2:
+            if _fleet_jwt_valid(presented, public_key):
+                return None
+    return JSONResponse(_jsonrpc_error(None, -32001, "unauthorised"), status_code=401)
 
 
 def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any]]:
