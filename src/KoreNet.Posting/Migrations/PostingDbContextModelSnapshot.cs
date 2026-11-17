@@ -66,7 +66,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("nvarchar(32)");
 
                     b.Property<string>("Metadata")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PreviousState")
                         .HasMaxLength(32)
@@ -140,7 +140,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Metadata")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("MirrorId")
                         .IsRequired()
@@ -215,7 +215,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Evidence")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -326,13 +326,13 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("HashProof")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("HashProofTxt")
                         .HasColumnType("varbinary(max)");
 
                     b.Property<string>("IncludedEntryHashes")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LickSignature")
                         .IsRequired()
@@ -359,7 +359,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("Signatories")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Subject")
                         .IsRequired()
@@ -367,7 +367,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("nvarchar(512)");
 
                     b.Property<string>("Timeline")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TimestampAuthority")
                         .IsRequired()
@@ -432,7 +432,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("Evidence")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ExternalReference")
                         .HasMaxLength(128)
@@ -521,7 +521,7 @@ namespace KoreNet.Posting.Migrations
 
                     b.Property<string>("CanonicalJson")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("anchor_json");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -626,7 +626,7 @@ namespace KoreNet.Posting.Migrations
 
                     b.Property<string>("Details")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("entry_json");
 
                     b.Property<string>("EpochId")
@@ -735,7 +735,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("Metadata")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -843,7 +843,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("decimal(28,8)");
 
                     b.Property<string>("Approvals")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BankReference")
                         .HasMaxLength(128)
@@ -894,7 +894,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("nvarchar(1024)");
 
                     b.Property<string>("RequiredApprovals")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("SequenceNumber")
                         .HasColumnType("int");
@@ -979,7 +979,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Evidence")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -1086,7 +1086,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Evidence")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EvidenceBundleId")
                         .HasMaxLength(64)
@@ -1191,7 +1191,7 @@ namespace KoreNet.Posting.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Evidence")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");

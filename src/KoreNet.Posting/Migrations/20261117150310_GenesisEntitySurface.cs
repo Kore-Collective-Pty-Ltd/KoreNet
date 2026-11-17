@@ -29,7 +29,7 @@ namespace KoreNet.Posting.Migrations
                     TransitionReason = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
                     LickSignature = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: false),
                     LickTimestamp = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
-                    Metadata = table.Column<string>(type: "jsonb", nullable: true)
+                    Metadata = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -60,7 +60,7 @@ namespace KoreNet.Posting.Migrations
                     NextScheduledSyncUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ConsecutiveDriftCount = table.Column<int>(type: "int", nullable: false),
                     LastDriftAlertId = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
-                    Metadata = table.Column<string>(type: "jsonb", nullable: true)
+                    Metadata = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -93,7 +93,7 @@ namespace KoreNet.Posting.Migrations
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     EscalationLevel = table.Column<int>(type: "int", nullable: false),
                     SentinelAlertId = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
-                    Evidence = table.Column<string>(type: "jsonb", nullable: true)
+                    Evidence = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -120,12 +120,12 @@ namespace KoreNet.Posting.Migrations
                     TimestampSignature = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: false),
                     BundleHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     MerkleRoot = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
-                    IncludedEntryHashes = table.Column<string>(type: "jsonb", nullable: true),
-                    Timeline = table.Column<string>(type: "jsonb", nullable: true),
-                    HashProof = table.Column<string>(type: "jsonb", nullable: true),
+                    IncludedEntryHashes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Timeline = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    HashProof = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     LickSignature = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: false),
                     LickTimestamp = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
-                    Signatories = table.Column<string>(type: "jsonb", nullable: true),
+                    Signatories = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ForensicsReportPdf = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
                     EventTimelineJson = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
                     HashProofTxt = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
@@ -172,7 +172,7 @@ namespace KoreNet.Posting.Migrations
                     LickTimestamp = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     RecordedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
                     RecordedBy = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    Evidence = table.Column<string>(type: "jsonb", nullable: true)
+                    Evidence = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -194,7 +194,7 @@ namespace KoreNet.Posting.Migrations
                     created_at_utc = table.Column<DateTime>(type: "datetime2", nullable: false),
                     anchored_at_utc = table.Column<DateTime>(type: "datetime2", nullable: true),
                     created_by = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                    anchor_json = table.Column<string>(type: "text", nullable: false),
+                    anchor_json = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     kore_id_count = table.Column<int>(type: "int", nullable: false),
                     vault_count = table.Column<int>(type: "int", nullable: false),
                     total_opening_balance = table.Column<decimal>(type: "decimal(28,8)", nullable: false),
@@ -221,7 +221,7 @@ namespace KoreNet.Posting.Migrations
                     operation_type = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                     operator_id = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     timestamp_utc = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    entry_json = table.Column<string>(type: "text", nullable: false),
+                    entry_json = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     hash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     previous_audit_hash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true)
                 },
@@ -252,7 +252,7 @@ namespace KoreNet.Posting.Migrations
                     CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
                     LastVerifiedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
                     VerificationStatus = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
-                    Metadata = table.Column<string>(type: "jsonb", nullable: true)
+                    Metadata = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -315,8 +315,8 @@ namespace KoreNet.Posting.Migrations
                     ExecutedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ExecutedBy = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     BankReference = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
-                    RequiredApprovals = table.Column<string>(type: "jsonb", nullable: true),
-                    Approvals = table.Column<string>(type: "jsonb", nullable: true)
+                    RequiredApprovals = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Approvals = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -348,7 +348,7 @@ namespace KoreNet.Posting.Migrations
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     EscalationLevel = table.Column<int>(type: "int", nullable: false),
                     EscalationChain = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    Evidence = table.Column<string>(type: "jsonb", nullable: true),
+                    Evidence = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     LickSignature = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: false)
                 },
                 constraints: table =>
@@ -390,7 +390,7 @@ namespace KoreNet.Posting.Migrations
                     EscalationLevel = table.Column<int>(type: "int", nullable: false),
                     EscalationChain = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     RequiresHumanAck = table.Column<bool>(type: "bit", nullable: false),
-                    Evidence = table.Column<string>(type: "jsonb", nullable: true),
+                    Evidence = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     LickSignature = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: false)
                 },
                 constraints: table =>
@@ -419,7 +419,7 @@ namespace KoreNet.Posting.Migrations
                     Resolution = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     EscalationLevel = table.Column<int>(type: "int", nullable: false),
-                    Evidence = table.Column<string>(type: "jsonb", nullable: true)
+                    Evidence = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
