@@ -1,0 +1,165 @@
+using Common.Fabric.Audit;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
+using KoreNet.API.Controllers;
+using KoreNet.API.Services;
+using KoreNet.API.Services.CoreLedger;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using Xunit;
+
+namespace KoreNet.API.Tests;
+
+public sealed class CoreLedgerDepositServiceTests
+{
+    private static FabricDbContext CreateDatabase() =>
+        new(new DbContextOptionsBuilder<FabricDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
+            .Options);
+
+    private static (CoreLedgerDepositService Service, Mock<IWorkflowEngineService> Workflow) CreateService(FabricDbContext context)
+    {
+        var workflow = new Mock<IWorkflowEngineService>();
+        workflow.Setup(w => w.StartWorkflowAsync(It.IsAny<WorkflowEngineDefinition>())).ReturnsAsync("WF-TEST-1");
+        return (new CoreLedgerDepositService(context, workflow.Object, NullLogger<CoreLedgerDepositService>.Instance), workflow);
+    }
+
+    private static CreateDepositRequest Request(decimal amount = 1_000m, string? reference = "REF-1") => new()
+    {
+        BankId = "CITIUS33",
+        BankSwift = "CITIUS33",
+        Amount = amount,
+        Currency = "usd",
+        DepositType = "NOSTRO",
+        Reference = reference,
+    };
+
+    [Fact]
+    public async Task CreateAsync_RecordsUnverifiedDepositWithEventsAndWorkflow()
+    {
+        await using var context = CreateDatabase();
+        var (service, workflow) = CreateService(context);
+
+        var result = await service.CreateAsync(Request(), "operator-1", "corr-1");
+
+        Assert.True(result.Accepted);
+        Assert.Equal(CoreLedgerDeposits.StatusAwaitingBankEvidence, result.Status);
+        Assert.Equal(CoreLedgerDeposits.EvidenceUnverified, result.EvidenceState);
+        Assert.Equal("WF-TEST-1", result.WorkflowId);
+        var row = await context.TreasuryTransfers.SingleAsync();
+        Assert.Equal("USD", row.Currency);
+        Assert.Null(row.MovementStatus);
+        Assert.Null(row.Uetr);
+        var steps = await context.TreasuryTransferEvents.Select(e => e.Step).ToListAsync();
+        Assert.Equal(new[] { "LICK_VERIFIED", "LEDGER_RECORDED", "BPM_STARTED", "AWAITING_EVIDENCE" }.OrderBy(s => s), steps.OrderBy(s => s));
+        workflow.Verify(w => w.StartWorkflowAsync(It.Is<WorkflowEngineDefinition>(d => d.WorkflowType == CoreLedgerDeposits.WorkflowType)), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateAsync_SameReferenceIsIdempotent()
+    {
+        await using var context = CreateDatabase();
+        var (service, _) = CreateService(context);
+
+        var first = await service.CreateAsync(Request(), "operator-1", "corr-1");
+        var replay = await service.CreateAsync(Request(), "operator-1", "corr-2");
+
+        Assert.True(replay.AlreadyExists);
+        Assert.Equal(first.TransferId, replay.TransferId);
+        Assert.Single(context.TreasuryTransfers);
+    }
+
+    [Theory]
+    [InlineData(0, "USD", "Amount must be greater than zero.")]
+    [InlineData(-5, "USD", "Amount must be greater than zero.")]
+    [InlineData(10, "US", "Currency must be a 3-letter ISO 4217 code.")]
+    [InlineData(10, null, "Currency must be a 3-letter ISO 4217 code.")]
+    public async Task CreateAsync_RejectsInvalidRequestsWithoutWriting(int amount, string? currency, string error)
+    {
+        await using var context = CreateDatabase();
+        var (service, _) = CreateService(context);
+        var request = Request(amount);
+        request.Currency = currency;
+
+        var result = await service.CreateAsync(request, "operator-1", "corr-1");
+
+        Assert.False(result.Accepted);
+        Assert.Equal(error, result.Error);
+        Assert.Empty(context.TreasuryTransfers);
+        Assert.Empty(context.TreasuryTransferEvents);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WorkflowFailureStillRecordsLedgerEntryAndFailureEvent()
+    {
+        await using var context = CreateDatabase();
+        var workflow = new Mock<IWorkflowEngineService>();
+        workflow.Setup(w => w.StartWorkflowAsync(It.IsAny<WorkflowEngineDefinition>())).ThrowsAsync(new InvalidOperationException("redis down"));
+        var service = new CoreLedgerDepositService(context, workflow.Object, NullLogger<CoreLedgerDepositService>.Instance);
+
+        var result = await service.CreateAsync(Request(), "operator-1", "corr-1");
+
+        Assert.True(result.Accepted);
+        Assert.Null(result.WorkflowId);
+        Assert.Contains(context.TreasuryTransferEvents, e => e.Step == "BPM_FAILED" && !e.Success);
+    }
+
+    [Fact]
+    public async Task GetAndList_ReturnOnlyCoreLedgerDepositsWithTotals()
+    {
+        await using var context = CreateDatabase();
+        var (service, _) = CreateService(context);
+        var created = await service.CreateAsync(Request(1_000m, "REF-1"), "op", "c1");
+        await service.CreateAsync(Request(500m, "REF-2"), "op", "c2");
+        context.TreasuryTransfers.Add(new TreasuryTransfer
+        {
+            TransferId = "TX-OTHER", FromVaultId = "CITIUS33", ToRecipientCode = "R", Amount = 9m, Currency = "USD",
+            TransferType = "standard", Status = TransferStatus.Pending,
+        });
+        await context.SaveChangesAsync();
+
+        var view = await service.GetAsync(created.TransferId!);
+        Assert.NotNull(view);
+        Assert.Equal(4, view!.Events.Count);
+        Assert.Null(await service.GetAsync("TX-OTHER"));
+
+        var page = await service.ListAsync("CITIUS33", null, 1, 1);
+        Assert.Equal(2, page.Total);
+        Assert.Single(page.Items);
+        var total = Assert.Single(page.Totals);
+        Assert.Equal(1_500m, total.Amount);
+        Assert.Equal(2, total.Count);
+    }
+
+    [Fact]
+    public async Task CreateBulkAsync_EnforcesSizeLimit()
+    {
+        await using var context = CreateDatabase();
+        var (service, _) = CreateService(context);
+        var tooMany = Enumerable.Range(0, CoreLedgerDeposits.MaxBulk + 1).Select(i => Request(1m, $"R-{i}")).ToList();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.CreateBulkAsync(tooMany, "op", "c"));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.CreateBulkAsync(new List<CreateDepositRequest>(), "op", "c"));
+        var results = await service.CreateBulkAsync(new[] { Request(1m, "A"), Request(0m, "B") }, "op", "c");
+        Assert.Equal(new[] { true, false }, results.Select(r => r.Accepted));
+    }
+
+    [Fact]
+    public async Task ClaimPendingTransfers_NeverClaimsCoreLedgerDeposits()
+    {
+        await using var context = CreateDatabase();
+        context.TreasuryTransfers.Add(new TreasuryTransfer
+        {
+            TransferId = "CLDEP-LEGACY", FromVaultId = "CITIUS33", ToRecipientCode = CoreLedgerDeposits.Recipient,
+            Amount = 10m, Currency = "USD", TransferType = CoreLedgerDeposits.TransferType,
+            Status = "processing", MovementStatus = "PENDING",
+        });
+        await context.SaveChangesAsync();
+        var transfers = new TreasuryTransferService(context, new Mock<IAuditTrail>().Object);
+
+        var claimed = await transfers.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2));
+
+        Assert.Empty(claimed);
+    }
+}
