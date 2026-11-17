@@ -15,15 +15,13 @@ from __future__ import annotations
 
 import logging
 import uuid
+from decimal import Decimal
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from korenet_infrastructure.api._sovereign_gate import (
-    emit_error_event,
-    pnr_preflight,
-)
+from korenet_infrastructure.api._sovereign_gate import emit_error_event, pnr_preflight
 from korenet_infrastructure.sovereign.quest_hyperledger_quantum import (
     QuestSpecError,
     get_quest_hyperledger_quantum,
@@ -31,7 +29,9 @@ from korenet_infrastructure.sovereign.quest_hyperledger_quantum import (
 
 logger = logging.getLogger("KoreNet.QuestHyperledgerRouter")
 
-router = APIRouter(prefix="/api/v1/quest-hyperledger", tags=["QUEST Hyperledger Quantum"])
+router = APIRouter(
+    prefix="/api/v1/quest-hyperledger", tags=["QUEST Hyperledger Quantum"]
+)
 
 _SOURCE = "quest_hyperledger_router"
 
@@ -85,6 +85,7 @@ def _try(fn, *args, **kwargs) -> Any:
 
 # ─── Read registry ────────────────────────────────────────────────────────────
 
+
 @router.get("/spec")
 def get_spec_summary() -> Dict[str, Any]:
     return _module().summary()
@@ -137,10 +138,11 @@ def get_diagnostics() -> Dict[str, Any]:
 
 # ─── Multi-asset converter ────────────────────────────────────────────────────
 
+
 class ConvertRequest(BaseModel):
     from_asset: str = Field(alias="from", min_length=1, max_length=32)
     to: str = Field(min_length=1, max_length=32)
-    amount: float
+    amount: Decimal
     correlation_id: Optional[str] = None
 
     model_config = {"populate_by_name": True}
@@ -165,10 +167,11 @@ def post_convert(req: ConvertRequest) -> Dict[str, Any]:
 
 # ─── Settlement slips (recorded intent — PNR-gated, never money movement) ────
 
+
 class SettlementSlipRequest(BaseModel):
     originator: str = Field(min_length=1, max_length=256)
     beneficiary: str = Field(min_length=1, max_length=256)
-    amount: float
+    amount: Decimal
     currency: str = Field(min_length=1, max_length=16)
     rail: str = Field(min_length=1, max_length=64)
     reference: Optional[str] = Field(default=None, max_length=128)
