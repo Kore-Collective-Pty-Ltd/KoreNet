@@ -2087,6 +2087,12 @@ builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
+// Wise webhooks: RSA verification against Wise's public key, durable receipt before 2xx, async apply.
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.WiseWebhookSignatureVerifier>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseWebhookReceiptStore, KoreNet.API.Services.Wise.SqlWiseWebhookReceiptStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseTransferCorrelationResolver, KoreNet.API.Services.Wise.TreasuryTransferWiseCorrelationResolver>();
+builder.Services.AddScoped<KoreNet.API.Services.Wise.WiseWebhookIngress>();
+builder.Services.AddHostedService<KoreNet.API.Services.Wise.WiseWebhookProcessingWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 // PRODUCTION: Use real WiseBusinessService - requires WiseBusiness:ApiToken, WiseBusiness:ProfileId, WiseBusiness:EuroAccountId configuration
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();

@@ -1,3 +1,4 @@
+using KoreNet.API.Services.Wise;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
@@ -807,7 +808,7 @@ public class WisePortalController : ControllerBase
         }
 
         var health = await _universalWiseService.CheckHealthAsync();
-        var apoState = balanceOk && balance!.Amount > 0 && health.IsHealthy ? "SPENDABLE" : "PENDING";
+        var apoState = WiseFundsVisibility.ApoState(balanceOk && health.IsHealthy, balance?.Amount ?? 0m, SettlementFinalityEvidence.None);
 
         return Ok(new
         {
@@ -816,6 +817,14 @@ public class WisePortalController : ControllerBase
             modes = Modes,
             modeCount = Modes.Length,
             pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            finality = new
+            {
+                externalFinalityVerified = false,
+                ledgerPostingVerified = false,
+                reconciliationVariance = (decimal?)null,
+                isFinal = false,
+                basis = "BALANCE_ONLY_IS_NOT_SETTLEMENT_EVIDENCE",
+            },
             eurBalance = balance?.Amount ?? 0m,
             wiseHealthy = health.IsHealthy,
             timestamp = DateTimeOffset.UtcNow
