@@ -321,6 +321,29 @@ public sealed class WiseAcceptanceTests : IDisposable
     }
 
     [Fact]
+    public async Task WISE_T12_RepublishAfterCompletionFailure_ReusesStableBrokerMessageId()
+    {
+        await _h.DeliverAsync(WiseTestHarness.TransferStateChange("processing"), deliveryId: "d-stable");
+        _h.Store.CompleteFailuresRemaining = 1;
+
+        await _h.Worker().DrainOnceAsync(CancellationToken.None);
+        await _h.Worker().DrainOnceAsync(CancellationToken.None);
+
+        Assert.Equal(WiseWebhookReceiptStatus.Applied, _h.Store.Single().Status);
+        Assert.Equal(2, _h.Bus.Economic.Count);
+        Assert.Equal(2, _h.Bus.MessageIds.Count);
+        Assert.All(_h.Bus.MessageIds, id => Assert.Equal("wise:d-stable", id));
+    }
+
+    [Fact]
+    public async Task WISE_T12_ExceptionEvents_UseStablePerReceiptBrokerMessageId()
+    {
+        await _h.DeliverAsync(Encoding.UTF8.GetBytes("{not json"));
+        await _h.Worker().DrainOnceAsync(CancellationToken.None);
+        Assert.Equal($"wise-exception:{_h.Store.Single().Id:N}", Assert.Single(_h.Bus.MessageIds));
+    }
+
+    [Fact]
     public async Task WISE_T12_SameTransfer_IsNeverClaimedTwiceConcurrently()
     {
         await _h.DeliverAsync(WiseTestHarness.TransferStateChange("processing", occurredAt: "2026-11-17T10:00:00Z"));
