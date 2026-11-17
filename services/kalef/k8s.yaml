@@ -187,13 +187,12 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
         - mcp-kalef.korenet.cloud
-      secretName: mcp-kalef-korenet-tls
+      secretName: wildcardcloudcert-fullchain   # *.korenet.cloud; HTTP-01 cannot pass the mTLS gate
   rules:
     - host: mcp-kalef.korenet.cloud
       http:
