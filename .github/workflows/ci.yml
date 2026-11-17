@@ -1388,6 +1388,10 @@ jobs:
             context: Tools/mcp-sql-server
             dockerfile: Tools/mcp-sql-server/Dockerfile
             image: mcp/sql
+          - service: quest-dashboard
+            context: services/quest-dashboard
+            dockerfile: services/quest-dashboard/Dockerfile
+            image: quest-dashboard
           - service: korenet-executor-historical-copy
             context: .
             dockerfile: Tools/mssql-migration/executor-persistence-copy/Dockerfile
