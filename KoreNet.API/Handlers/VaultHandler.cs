@@ -3209,7 +3209,7 @@ namespace KoreNet.API.Handlers
             var proofOfReservesId = $"POR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var releaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
             var settlementId = $"KORE-INT-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var blockchainAnchor = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var kycAmlCertId = $"KYC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";

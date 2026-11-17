@@ -2589,7 +2589,7 @@ namespace Common.Fabric.Genesis
             {
                 StepName = "BANK_INSTRUCTION",
                 Success = true,
-                UETR = Guid.NewGuid().ToString("N").ToUpperInvariant(),
+                UETR = Guid.NewGuid().ToString("D"),
                 InstructionType = "RTGS/Wire",
                 BankInstructionRef = $"BI-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
