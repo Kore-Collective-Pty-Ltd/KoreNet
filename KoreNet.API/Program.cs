@@ -1067,6 +1067,26 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSaAuditSink>(services =>
     new KoreNet.API.Messaging.KrptSaAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptSaRegistration.AddKrptSaTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptLibraryAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptLibraryAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptLibraryRegistration.AddKrptLibraryTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptAiAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptAiAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptAiRegistration.AddKrptAiTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptChatAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptChatAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptChatRegistration.AddKrptChatTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptVoiceAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptVoiceAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptVoiceRegistration.AddKrptVoiceTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptRagAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptRagAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptRagRegistration.AddKrptRagTriggers(builder.Services);
 
 var dbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetSql.ConnectionString);
 if (!string.IsNullOrWhiteSpace(dbCs))
