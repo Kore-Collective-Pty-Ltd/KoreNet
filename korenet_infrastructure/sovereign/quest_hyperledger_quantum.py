@@ -31,6 +31,7 @@ import os
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -123,7 +124,9 @@ def _emit_event(
                 "timestampUtc": event["timestampUtc"],
             },
         )
-    except Exception as exc:  # noqa: BLE001 — audit persistence is best-effort on dev fallback
+    except (
+        Exception
+    ) as exc:  # noqa: BLE001 — audit persistence is best-effort on dev fallback
         logger.warning("quest-hyperledger event audit persist failed: %s", exc)
     return event
 
@@ -143,7 +146,9 @@ def load_spec(path: Optional[Path] = None) -> Dict[str, Any]:
     try:
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as exc:
-        raise QuestSpecError(f"QUEST Hyperledger Quantum spec unreadable: {exc}") from exc
+        raise QuestSpecError(
+            f"QUEST Hyperledger Quantum spec unreadable: {exc}"
+        ) from exc
 
     if not isinstance(spec, dict):
         raise QuestSpecError("QUEST Hyperledger Quantum spec is not a JSON object")
@@ -161,7 +166,9 @@ def load_spec(path: Optional[Path] = None) -> Dict[str, Any]:
 
     pools = spec["liquidityArchitecture"].get("smartContractPools") or {}
     missing_pools = [
-        g for g in _REQUIRED_POOL_GROUPS if not isinstance(pools.get(g), list) or not pools[g]
+        g
+        for g in _REQUIRED_POOL_GROUPS
+        if not isinstance(pools.get(g), list) or not pools[g]
     ]
     if missing_pools:
         raise QuestSpecError(
@@ -170,7 +177,9 @@ def load_spec(path: Optional[Path] = None) -> Dict[str, Any]:
 
     rails = spec["liquidityArchitecture"].get("paymentRails") or {}
     missing_rails = [
-        g for g in _REQUIRED_RAIL_GROUPS if not isinstance(rails.get(g), list) or not rails[g]
+        g
+        for g in _REQUIRED_RAIL_GROUPS
+        if not isinstance(rails.get(g), list) or not rails[g]
     ]
     if missing_rails:
         raise QuestSpecError(
@@ -180,7 +189,9 @@ def load_spec(path: Optional[Path] = None) -> Dict[str, Any]:
     coverage = spec["insurance"].get("coverage") or {}
     missing_cov = [k for k in _REQUIRED_COVERAGE_KEYS if k not in coverage]
     if missing_cov:
-        raise QuestSpecError(f"insurance.coverage missing keys: {', '.join(missing_cov)}")
+        raise QuestSpecError(
+            f"insurance.coverage missing keys: {', '.join(missing_cov)}"
+        )
 
     return spec
 
@@ -287,19 +298,19 @@ class QuestHyperledgerQuantum:
                 rates = json.loads(raw)
             except json.JSONDecodeError as exc:
                 raise QuestSpecError(f"QUEST_FX_RATES_JSON invalid: {exc}") from exc
-            return {str(k).upper(): float(v) for k, v in rates.items()}
+            return {str(k).upper(): Decimal(str(v)) for k, v in rates.items()}
         path = os.environ.get("QUEST_FX_RATES_PATH", "").strip()
         if path:
             p = Path(path)
             if not p.is_file():
                 raise QuestSpecError(f"QUEST_FX_RATES_PATH not found: {p}")
             rates = json.loads(p.read_text(encoding="utf-8"))
-            return {str(k).upper(): float(v) for k, v in rates.items()}
+            return {str(k).upper(): Decimal(str(v)) for k, v in rates.items()}
         return {}
 
     def convert(
         self,
-        amount: float,
+        amount: Decimal,
         from_asset: str,
         to_asset: str,
         *,
@@ -310,30 +321,33 @@ class QuestHyperledgerQuantum:
         Returns a structured quote, or RATE_FEED_UNAVAILABLE when no feed is
         configured for the pair. Same-asset conversions are identity.
         """
+        amount = Decimal(str(amount))
         event = _emit_event(
             "quest.hyperledger.convert",
-            {"from": from_asset, "to": to_asset, "amount": amount},
+            {"from": from_asset, "to": to_asset, "amount": str(amount)},
             correlation_id=correlation_id,
         )
         base = {
             "correlationId": event["correlationId"],
             "from": from_asset.upper(),
             "to": to_asset.upper(),
-            "amount": amount,
+            "amount": str(amount),
             "timestampUtc": _utcnow(),
         }
         if amount <= 0:
             return {**base, "status": "REJECTED", "reason": "amount must be positive"}
         if base["from"] == base["to"]:
-            return {**base, "status": "QUOTED", "rate": 1.0, "converted": amount}
+            return {**base, "status": "QUOTED", "rate": "1", "converted": str(amount)}
 
         rates = self._fx_rates()
         pair = f"{base['from']}/{base['to']}"
         inverse = f"{base['to']}/{base['from']}"
         if pair in rates:
             rate = rates[pair]
+            converted = amount * rate
         elif inverse in rates:
-            rate = 1.0 / rates[inverse]
+            rate = Decimal(1) / rates[inverse]
+            converted = amount / rates[inverse]
         else:
             return {
                 **base,
@@ -346,8 +360,8 @@ class QuestHyperledgerQuantum:
         return {
             **base,
             "status": "QUOTED",
-            "rate": rate,
-            "converted": amount * rate,
+            "rate": str(rate),
+            "converted": str(converted),
             "rateSource": "DECLARED_FEED",
         }
 
@@ -358,7 +372,7 @@ class QuestHyperledgerQuantum:
         *,
         originator: str,
         beneficiary: str,
-        amount: float,
+        amount: Decimal,
         currency: str,
         rail: str,
         reference: Optional[str] = None,
@@ -371,6 +385,7 @@ class QuestHyperledgerQuantum:
         undeclared rails, missing parties, or non-positive amounts. The slip
         is sealed and optionally LICK-signed; it authorises nothing on its own.
         """
+        amount = Decimal(str(amount))
         event = _emit_event(
             "quest.hyperledger.settlement_slip.requested",
             {"rail": rail, "currency": currency, "reference": reference},
@@ -404,7 +419,7 @@ class QuestHyperledgerQuantum:
             "specId": SPEC_CONFIGURATION_ID,
             "originator": originator,
             "beneficiary": beneficiary,
-            "amount": amount,
+            "amount": str(amount),
             "currency": currency.upper(),
             "rail": rail,
             "compliancePolicy": self.compliance_policy(),
@@ -480,7 +495,9 @@ class QuestHyperledgerQuantum:
         comp = self.compliance_policy()
         check(
             "compliance_policy",
-            bool(comp["preTrade"]) and bool(comp["postTrade"]) and bool(comp["reporting"]),
+            bool(comp["preTrade"])
+            and bool(comp["postTrade"])
+            and bool(comp["reporting"]),
             f"preTrade={len(comp['preTrade'])} postTrade={len(comp['postTrade'])} reporting={len(comp['reporting'])}",
             "Declare the missing compliance control list",
         )
@@ -541,7 +558,10 @@ def get_quest_hyperledger_quantum() -> QuestHyperledgerQuantum:
     q = QuestHyperledgerQuantum(spec=spec, spec_path=_spec_path())
     _emit_event(
         "quest.hyperledger.spec_loaded",
-        {"configurationId": spec.get("configurationId"), "version": spec["system"].get("version")},
+        {
+            "configurationId": spec.get("configurationId"),
+            "version": spec["system"].get("version"),
+        },
     )
     return q
 
