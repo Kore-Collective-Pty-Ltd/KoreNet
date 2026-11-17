@@ -1,7 +1,6 @@
 # data drift baseline — accepted pre-existing findings.
 # This file may only SHRINK. A new key fails CI; a key here that no
 # longer matches also fails, so the list cannot silently rot.
-
 FLOAT_MONEY_FIELD|Common.Fabric/ALIE/Models/AlieV1Models.cs|maxnotionalperorder#0
 FLOAT_MONEY_FIELD|Common.Fabric/ALIE/Models/AlieV1Models.cs|notional#0
 FLOAT_MONEY_FIELD|Common.Fabric/ALIE/Venues/IAlieVenueAdapter.cs|averageprice#0

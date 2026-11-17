@@ -122,6 +122,7 @@ PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korevau
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korevault-master/values.yaml|DISASTER_RECOVERY_RTO#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/lick/values.yaml|LICK_AZURE_KEY_VAULT_SECRET#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/licksovereign/values.yaml|LICK_AZURE_KEY_VAULT_SECRET#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|SECRETS_PROVIDER#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values.yaml|SECRETS_PROVIDER#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/abnamro-api.yaml|AbnAmroCredentials__ManagedIdentityClientId#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/ecb-regulatory-api.yaml|EcbCredentials__ManagedIdentityClientId#0
