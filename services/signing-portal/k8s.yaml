@@ -65,7 +65,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: signing-portal
-        image: korenetsacr.azurecr.io/signing-portal:latest
+        image: korenetsacr.azurecr.io/signing-portal@sha256:5fa2ff374495a70195b63aa8f3d95bf534c92892059e570e069c72276350d7bf
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -111,7 +111,7 @@ spec:
           failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /health
+            path: /health/ready
             port: 8080
           initialDelaySeconds: 10
           periodSeconds: 10
