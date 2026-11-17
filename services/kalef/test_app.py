@@ -275,3 +275,11 @@ def test_mcp_jsonrpc_tool_exception_emits_error_event(monkeypatch):
     ]
     assert result["isError"] is True
     assert events and events[0][0] == "kalef.mcp.tool_failed" and events[0][1]
+
+
+def test_mcp_jsonrpc_rejects_non_object_arguments():
+    r = _rpc(
+        "/mcp", "tools/call", {"name": "agent_get_learning_status", "arguments": "x"}
+    )
+    assert r.status_code == 200
+    assert r.json()["error"]["code"] == -32602

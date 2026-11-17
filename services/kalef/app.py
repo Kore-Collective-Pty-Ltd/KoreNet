@@ -645,7 +645,10 @@ def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any
         tiers = {t["name"]: t.get("tier") for t in tools}
         if name not in tiers:
             return _jsonrpc_error(req_id, -32602, f"unknown tool {name}")
-        args = dict(params.get("arguments") or {})
+        raw_args = params.get("arguments") or {}
+        if not isinstance(raw_args, dict):
+            return _jsonrpc_error(req_id, -32602, "arguments must be an object")
+        args = dict(raw_args)
         if tiers[name] != "Read":
             # The bearer token authenticates the server, not a person, so the
             # caller may not pick the attribution recorded on a write.
