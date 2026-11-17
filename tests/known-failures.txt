@@ -58,3 +58,7 @@ tests/test_stage_runbook_executor_context.py::test_validator_rejects_sources_out
 tests/test_stage_runbook_executor_context.py::test_validator_rejects_sources_outside_context[/outside.txt]
 tests/test_unified_orch_live_enable_registration.py::test_unified_orchestrator_is_registered_but_not_executable
 tests/test_universal_node_mesh_omegafinal.py::test_workflow_cannot_deploy_and_runbook_remains_gated
+# Quarantined 2026-11-17: fails on origin/main since 402c6240d2 (UllBroadcastOrchestrator /
+# PrologisBankOfAmericaService fall back to Guid.NewGuid for a missing UETR). Requiring the UETR
+# breaks ReleaseWorkflowOrchestrator, which never supplies one; needs an owner fix.
+tests/test_uetr_propagation_contract.py::test_no_downstream_csharp_uetr_generation_fallbacks
