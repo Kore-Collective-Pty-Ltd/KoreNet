@@ -34,6 +34,10 @@ on:
       - 'config/krpt/**'
       - 'KoreReconcile.Core/Validation/**'
       - 'KoreNet.API/Program.cs'
+      - 'KoreNet.API/Services/WiseWebhookService.cs'
+      - 'KoreNet.API/Services/IWiseWebhookService.cs'
+      - 'KoreNet.API/Services/Wise/**'
+      - 'KoreNet.API.Wise.Tests/**'
       - 'KoreNet.API/Controllers/Krpt*.cs'
       - 'KoreNet.API/Services/Events/Krpt*.cs'
       - 'Scripts/krpt_discovery.py'
@@ -171,4 +175,11 @@ jobs:
           KRPT_SCHEMA_MIGRATION_TEST_PYTHON: ${{ steps.migration-python.outputs.python-path }}
         run: >-
           dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
+          --configuration Release
+
+      # Wise webhooks must verify Wise's RSA signature, store a receipt before the 2xx,
+      # apply each delivery once, and never derive FINAL/SPENDABLE from a webhook or balance.
+      - name: Wise webhook sandbox acceptance (WISE-T01..T13 code controls)
+        run: >-
+          dotnet test KoreNet.API.Wise.Tests/KoreNet.API.Wise.Tests.csproj
           --configuration Release
