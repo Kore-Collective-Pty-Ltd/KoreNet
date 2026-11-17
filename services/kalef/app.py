@@ -722,6 +722,7 @@ def _mcp_lick_verified(
     the signing key id must be the JWT subject."""
     keys = _lick_keys()
     if not keys:
+        _mcp_auth_rejected("lick_keys_not_configured")
         return JSONResponse(
             _jsonrpc_error(None, -32001, f"{MCP_LICK_KEYS_ENV} not configured"),
             status_code=503,

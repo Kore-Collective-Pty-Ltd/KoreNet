@@ -417,6 +417,18 @@ def test_mcp_fails_closed_without_lick_keys(monkeypatch):
     assert _rpc("/mcp", "tools/list").status_code == 503
 
 
+def test_missing_lick_keys_emit_correlated_event(monkeypatch, capsys):
+    monkeypatch.delenv("KALEF_MCP_LICK_KEYS")
+    _rpc("/mcp", "tools/list")
+    events = [
+        json.loads(line)["korenet_event"]
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith('{"korenet_event"')
+    ]
+    rejected = [e for e in events if e.get("eventType") == "kalef.mcp.auth_rejected"]
+    assert rejected and rejected[-1].get("correlationId")
+
+
 def test_mcp_rejects_bad_stale_unknown_or_tampered_lick():
     import time
 
@@ -428,7 +440,10 @@ def test_mcp_rejects_bad_stale_unknown_or_tampered_lick():
         ),
         _lick_headers("/mcp", raw, "operator-desktop", timestamp="soon"),
         _lick_headers("/mcp", raw, "operator-desktop", timestamp="9" * 309),
-        {**_lick_headers("/mcp", raw, "operator-desktop"), "X-Kore-LICK-Signature": ("é" * 64).encode("latin-1")},
+        {
+            **_lick_headers("/mcp", raw, "operator-desktop"),
+            "X-Kore-LICK-Signature": ("é" * 64).encode("latin-1"),
+        },
         {
             **_lick_headers("/mcp", raw, "operator-desktop"),
             "X-Kore-LICK-KeyId": "nobody",
