@@ -1,5 +1,6 @@
 """K-ALEF API surface tests — health, agents, feedback, MCP tools, dashboard."""
 
+import json
 import os
 
 import pytest
@@ -283,3 +284,85 @@ def test_mcp_jsonrpc_rejects_non_object_arguments():
     )
     assert r.status_code == 200
     assert r.json()["error"]["code"] == -32602
+
+
+def _fleet_jwt(private_key, **overrides):
+    import time
+
+    import jwt
+
+    now = int(time.time())
+    claims = {
+        "iss": "https://auth.korenet.cloud",
+        "aud": "korenet-fleet",
+        "sub": "k-alef-client",
+        "iat": now,
+        "exp": now + 300,
+    }
+    claims.update(overrides)
+    return jwt.encode(claims, private_key, algorithm="RS256")
+
+
+@pytest.fixture
+def _fleet_keys(monkeypatch):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_pem = (
+        key.public_key()
+        .public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+        .decode()
+    )
+    monkeypatch.setenv("KORENET_JWT_PUBLIC_KEY", public_pem)
+    monkeypatch.setenv("KALEF_MCP_JWT_SUBJECTS", "k-alef-client, other-granted")
+    return key
+
+
+def test_mcp_accepts_fleet_jwt_without_shared_token(monkeypatch, _fleet_keys):
+    monkeypatch.delenv("KALEF_MCP_TOKEN")
+    token = _fleet_jwt(_fleet_keys)
+    for path in ("/mcp", "/mqsga/mcp"):
+        r = _rpc(path, "tools/list", headers={"Authorization": f"Bearer {token}"})
+        assert r.status_code == 200
+
+
+def test_mcp_rejects_fleet_jwt_with_wrong_audience_issuer_or_expiry(_fleet_keys):
+    import time
+
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    bad = [
+        _fleet_jwt(_fleet_keys, aud="someone-else"),
+        _fleet_jwt(_fleet_keys, iss="https://evil.example"),
+        _fleet_jwt(_fleet_keys, exp=int(time.time()) - 60),
+        _fleet_jwt(other),
+    ]
+    for token in bad:
+        r = _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+        assert r.status_code == 401
+
+
+def test_mcp_rejects_fleet_jwt_for_subject_not_granted(monkeypatch, _fleet_keys):
+    token = _fleet_jwt(_fleet_keys, sub="ungranted-agent")
+    r = _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 401
+    monkeypatch.delenv("KALEF_MCP_JWT_SUBJECTS")
+    token = _fleet_jwt(_fleet_keys)
+    r = _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 401
+
+
+def test_mcp_auth_rejection_emits_correlated_event(capsys, _fleet_keys):
+    token = _fleet_jwt(_fleet_keys, aud="someone-else")
+    _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+    events = [
+        json.loads(line)["korenet_event"]
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith('{"korenet_event"')
+    ]
+    rejected = [e for e in events if e.get("eventType") == "kalef.mcp.auth_rejected"]
+    assert rejected and rejected[-1].get("correlationId")

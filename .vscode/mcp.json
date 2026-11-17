@@ -851,14 +851,14 @@
     },
     "kalef-mcp": {
       "type": "http",
-      "url": "http://kalef.default.svc.cluster.local:8080/mcp",
+      "url": "https://mcp-kalef.korenet.cloud/mcp",
       "headers": {
         "Authorization": "Bearer ${input:kalef_mcp_token}"
       }
     },
     "mqsga-mcp": {
       "type": "http",
-      "url": "http://kalef.default.svc.cluster.local:8080/mqsga/mcp",
+      "url": "https://mcp-kalef.korenet.cloud/mqsga/mcp",
       "headers": {
         "Authorization": "Bearer ${input:kalef_mcp_token}"
       }
