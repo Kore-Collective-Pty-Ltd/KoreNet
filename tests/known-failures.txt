@@ -19,7 +19,6 @@
 # aborted (missing Scripts/kore_notice_lib.py, Scripts/release_manager.py). Not
 # caused by restoring those modules. Source: PR #8155 run 41370354755, Python 3.11.
 tests/test_drift_detectors.py::test_no_new_findings[data]
-tests/test_drift_detectors.py::test_no_new_findings[operations]
 
 # Quarantined 2026-11-08: 359 failures already present on main. Python jobs are
 # skipped on main, so they built up unseen. The same set fails on unrelated PRs
