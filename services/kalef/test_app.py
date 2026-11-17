@@ -2,6 +2,8 @@
 
 import os
 
+import pytest
+
 os.environ.pop("KALEF_REQUIRE_MSSQL", None)
 os.environ.pop("KALEF_SQL_SERVER", None)
 os.environ.pop("KALEF_SQL_DATABASE", None)
@@ -160,11 +162,20 @@ def test_adapters_honest_capabilities():
     assert body["capabilities"]["federatedTraining"] is False
 
 
-def _rpc(path, method, params=None, req_id=1):
+_MCP_TOKEN = "test-mcp-token"
+_AUTH = {"Authorization": f"Bearer {_MCP_TOKEN}"}
+
+
+@pytest.fixture(autouse=True)
+def _mcp_token(monkeypatch):
+    monkeypatch.setenv("KALEF_MCP_TOKEN", _MCP_TOKEN)
+
+
+def _rpc(path, method, params=None, req_id=1, headers=None):
     body = {"jsonrpc": "2.0", "id": req_id, "method": method}
     if params is not None:
         body["params"] = params
-    return client.post(path, json=body)
+    return client.post(path, json=body, headers=headers or _AUTH)
 
 
 def test_mcp_jsonrpc_initialize_and_list():
@@ -194,7 +205,9 @@ def test_mcp_jsonrpc_unknown_tool_and_method():
 
 def test_mcp_jsonrpc_notification_is_accepted_without_body():
     r = client.post(
-        "/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"}
+        "/mcp",
+        json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+        headers=_AUTH,
     )
     assert r.status_code == 202
 
@@ -206,3 +219,59 @@ def test_mqsga_mcp_serves_only_mqsga_tools():
         "/mqsga/mcp", "tools/call", {"name": "agent_submit_feedback", "arguments": {}}
     )
     assert refused.json()["error"]["code"] == -32602
+
+
+def test_mcp_jsonrpc_fails_closed_without_token(monkeypatch):
+    assert (
+        _rpc(
+            "/mcp", "tools/list", headers={"Authorization": "Bearer wrong"}
+        ).status_code
+        == 401
+    )
+    assert _rpc("/mqsga/mcp", "tools/list", headers={"X-None": "1"}).status_code == 401
+    monkeypatch.delenv("KALEF_MCP_TOKEN")
+    assert _rpc("/mcp", "tools/list").status_code == 503
+
+
+def test_mcp_jsonrpc_advertises_required_arguments():
+    tools = {t["name"]: t for t in _rpc("/mcp", "tools/list").json()["result"]["tools"]}
+    evidence = tools["mqsga_get_certification_evidence"]["inputSchema"]
+    assert evidence["required"] == ["improvementId"]
+    assert (
+        "submittedBy" not in tools["agent_submit_feedback"]["inputSchema"]["properties"]
+    )
+
+
+def test_mcp_jsonrpc_write_attribution_is_not_caller_selected(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(
+        kalef_app._mcp, "invoke", lambda name, args: seen.update(args) or {"ok": True}
+    )
+    _rpc(
+        "/mcp",
+        "tools/call",
+        {
+            "name": "agent_submit_feedback",
+            "arguments": {"agentId": "a", "submittedBy": "x"},
+        },
+    )
+    assert seen["submittedBy"] == "kalef-mcp"
+
+
+def test_mcp_jsonrpc_tool_exception_emits_error_event(monkeypatch):
+    events = []
+
+    def boom(name, args):
+        raise RuntimeError("store down")
+
+    monkeypatch.setattr(kalef_app._mcp, "invoke", boom)
+    monkeypatch.setattr(
+        kalef_app._publisher,
+        "emit",
+        lambda et, cid, payload=None, **kw: events.append((et, cid)),
+    )
+    result = _rpc("/mcp", "tools/call", {"name": "agent_get_learning_status"}).json()[
+        "result"
+    ]
+    assert result["isError"] is True
+    assert events and events[0][0] == "kalef.mcp.tool_failed" and events[0][1]
