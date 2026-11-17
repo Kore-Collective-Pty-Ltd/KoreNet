@@ -55,7 +55,7 @@ namespace KoreNet.API.Services
                     Provider: "WISE",
                     ProfileId: receipt.ProfileId,
                     ResourceId: receipt.ResourceId,
-                    CorrelationId: outcome.CorrelationId,
+                    CorrelationId: outcome.CorrelationId ?? $"wise_webhook_receipt:{receipt.Id}",
                     OccurredAt: receipt.OccurredAt,
                     ReceivedAt: receipt.ReceivedAt,
                     SignatureVerified: receipt.SignatureVerified,
@@ -70,7 +70,7 @@ namespace KoreNet.API.Services
                 await _messageBus.PublishAsync(TopicFor(receipt.EventType!), envelope);
             }
 
-            else if (outcome.Status != WiseWebhookReceiptStatus.IgnoredTest)
+            else
             {
                 await _messageBus.PublishAsync(ExceptionTopic, new
                 {
@@ -107,8 +107,8 @@ namespace KoreNet.API.Services
         {
             if (!r.SignatureVerified)
                 return Quarantine("SIGNATURE_NOT_VERIFIED");
-            if (r.IsTest)
-                return new WiseWebhookOutcome(WiseWebhookReceiptStatus.IgnoredTest, "WISE_TEST_NOTIFICATION");
+            if (!string.IsNullOrWhiteSpace(r.IngressReason))
+                return Quarantine(r.IngressReason);
             if (string.IsNullOrWhiteSpace(r.EventType) || !SupportedEvents.Contains(r.EventType))
                 return Quarantine("UNSUPPORTED_EVENT_TYPE");
 

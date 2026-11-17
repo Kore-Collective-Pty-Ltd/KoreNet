@@ -86,8 +86,7 @@ public sealed class WiseWebhookIngress
         }
         catch (JsonException)
         {
-            receipt.Status = WiseWebhookReceiptStatus.Quarantined;
-            receipt.StatusReason = "MALFORMED_JSON";
+            receipt.IngressReason = "MALFORMED_JSON";
         }
 
         WiseWebhookRecordResult recorded;

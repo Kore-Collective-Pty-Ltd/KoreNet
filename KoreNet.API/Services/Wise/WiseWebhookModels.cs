@@ -11,7 +11,6 @@ public static class WiseWebhookReceiptStatus
     public const string Quarantined = "QUARANTINED";
     public const string HeldOutOfOrder = "HELD_OUT_OF_ORDER";
     public const string HeldForProviderQuery = "HELD_FOR_PROVIDER_QUERY";
-    public const string IgnoredTest = "IGNORED_TEST";
     public const string Failed = "FAILED";
 }
 
@@ -36,6 +35,8 @@ public sealed class WiseWebhookReceipt
     public DateTimeOffset ReceivedAt { get; set; } = DateTimeOffset.UtcNow;
     public string Status { get; set; } = WiseWebhookReceiptStatus.Received;
     public string? StatusReason { get; set; }
+    /// <summary>Set at ingress when the receipt must be quarantined (e.g. MALFORMED_JSON, DELIVERY_ID_CONFLICT).</summary>
+    public string? IngressReason { get; set; }
     public string? CorrelationId { get; set; }
     public string? TargetState { get; set; }
     public int Attempts { get; set; }

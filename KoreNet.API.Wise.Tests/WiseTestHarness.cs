@@ -111,9 +111,11 @@ public sealed class InMemoryReceiptStore : IWiseWebhookReceiptStore
         if (FailWrites) throw new InvalidOperationException("store unavailable");
         lock (_gate)
         {
-            var existing = Rows.Values.FirstOrDefault(r => r.SignatureVerified && receipt.SignatureVerified
-                && (r.PayloadSha256 == receipt.PayloadSha256 || (receipt.DeliveryId is not null && r.DeliveryId == receipt.DeliveryId)));
+            var existing = Rows.Values.FirstOrDefault(r => r.SignatureVerified && receipt.SignatureVerified && r.PayloadSha256 == receipt.PayloadSha256);
             if (existing is not null) return Task.FromResult(new WiseWebhookRecordResult(true, existing.Id, existing.Status));
+            if (receipt.IngressReason is null && receipt.DeliveryId is not null
+                && Rows.Values.Any(r => r.SignatureVerified && r.DeliveryId == receipt.DeliveryId))
+                receipt.IngressReason = "DELIVERY_ID_CONFLICT";
             Rows[receipt.Id] = receipt;
             return Task.FromResult(new WiseWebhookRecordResult(false, receipt.Id, receipt.Status));
         }

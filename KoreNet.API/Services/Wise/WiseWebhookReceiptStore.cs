@@ -12,7 +12,7 @@ public sealed class SqlWiseWebhookReceiptStore : IWiseWebhookReceiptStore
         subscription_id AS SubscriptionId, schema_version AS SchemaVersion, profile_id AS ProfileId,
         resource_type AS ResourceType, resource_id AS ResourceId, provider_status AS ProviderStatus,
         occurred_at AS OccurredAt, sent_at AS SentAt, raw_body AS RawBody, received_at AS ReceivedAt,
-        status AS Status, status_reason AS StatusReason, correlation_id AS CorrelationId,
+        status AS Status, status_reason AS StatusReason, ingress_reason AS IngressReason, correlation_id AS CorrelationId,
         target_state AS TargetState, attempts AS Attempts";
 
     private static readonly string OutputColumns = string.Join(", ",
@@ -40,6 +40,7 @@ BEGIN
         received_at DATETIMEOFFSET NOT NULL,
         status NVARCHAR(30) NOT NULL,
         status_reason NVARCHAR(400) NULL,
+        ingress_reason NVARCHAR(100) NULL,
         correlation_id NVARCHAR(100) NULL,
         target_state NVARCHAR(40) NULL,
         attempts INT NOT NULL DEFAULT 0,
@@ -48,8 +49,8 @@ BEGIN
     );
     CREATE UNIQUE INDEX ux_wise_webhook_receipt_verified_sha
         ON dbo.wise_webhook_receipt (payload_sha256) WHERE signature_verified = 1;
-    CREATE UNIQUE INDEX ux_wise_webhook_receipt_verified_delivery
-        ON dbo.wise_webhook_receipt (delivery_id) WHERE signature_verified = 1 AND delivery_id IS NOT NULL;
+    CREATE INDEX ix_wise_webhook_receipt_delivery
+        ON dbo.wise_webhook_receipt (delivery_id) WHERE delivery_id IS NOT NULL;
     CREATE INDEX ix_wise_webhook_receipt_status ON dbo.wise_webhook_receipt (status, received_at);
     CREATE INDEX ix_wise_webhook_receipt_resource ON dbo.wise_webhook_receipt (resource_type, resource_id, status);
 END";
@@ -73,20 +74,23 @@ END";
 INSERT INTO dbo.wise_webhook_receipt
  (id, delivery_id, payload_sha256, signature_verified, is_test, event_type, subscription_id, schema_version,
   profile_id, resource_type, resource_id, provider_status, occurred_at, sent_at, raw_body, received_at,
-  status, status_reason, attempts)
-VALUES
- (@Id, @DeliveryId, @PayloadSha256, @SignatureVerified, @IsTest, @EventType, @SubscriptionId, @SchemaVersion,
+  status, status_reason, ingress_reason, attempts)
+SELECT
+  @Id, @DeliveryId, @PayloadSha256, @SignatureVerified, @IsTest, @EventType, @SubscriptionId, @SchemaVersion,
   @ProfileId, @ResourceType, @ResourceId, @ProviderStatus, @OccurredAt, @SentAt, @RawBody, @ReceivedAt,
-  @Status, @StatusReason, 0)", r, cancellationToken: ct));
+  @Status, @StatusReason,
+  COALESCE(@IngressReason, CASE WHEN @DeliveryId IS NOT NULL AND EXISTS (
+      SELECT 1 FROM dbo.wise_webhook_receipt
+      WHERE delivery_id = @DeliveryId AND signature_verified = 1 AND payload_sha256 <> @PayloadSha256)
+    THEN 'DELIVERY_ID_CONFLICT' END),
+  0", r, cancellationToken: ct));
             return new WiseWebhookRecordResult(false, r.Id, r.Status);
         }
         catch (SqlException ex) when (r.SignatureVerified && ex.Number is 2601 or 2627)
         {
             var existing = await conn.QueryFirstAsync<(Guid Id, string Status)>(new CommandDefinition(
-                @"SELECT TOP (1) id AS Id, status AS Status FROM dbo.wise_webhook_receipt
-WHERE signature_verified = 1 AND (delivery_id = @DeliveryId OR payload_sha256 = @Sha)
-ORDER BY received_at",
-                new { r.DeliveryId, Sha = r.PayloadSha256 }, cancellationToken: ct));
+                "SELECT id AS Id, status AS Status FROM dbo.wise_webhook_receipt WHERE payload_sha256 = @Sha AND signature_verified = 1",
+                new { Sha = r.PayloadSha256 }, cancellationToken: ct));
             return new WiseWebhookRecordResult(true, existing.Id, existing.Status);
         }
     }

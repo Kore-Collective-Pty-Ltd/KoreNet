@@ -101,15 +101,22 @@ public sealed class WiseAcceptanceTests : IDisposable
     }
 
     [Fact]
-    public async Task WISE_T11_ReusedDeliveryId_WithDifferentBody_IsDuplicate_AndNotApplied()
+    public async Task WISE_T11_ReusedDeliveryId_WithDifferentBody_IsQuarantined_NotSilentlyDropped()
     {
         var first = await _h.DeliverAsync(WiseTestHarness.TransferStateChange("processing"), deliveryId: "d-9");
         var reused = await _h.DeliverAsync(WiseTestHarness.TransferStateChange("outgoing_payment_sent"), deliveryId: "d-9");
         Assert.False(WiseTestHarness.Duplicate(first));
-        Assert.True(WiseTestHarness.Duplicate(reused));
+        Assert.False(WiseTestHarness.Duplicate(reused));
+
         await _h.Worker().DrainOnceAsync(CancellationToken.None);
-        Assert.Single(_h.Store.Rows);
-        Assert.Equal("ACCEPTED", _h.Store.Single().TargetState);
+        await _h.Worker().DrainOnceAsync(CancellationToken.None);
+
+        Assert.Equal(2, _h.Store.Rows.Count);
+        var conflict = _h.Store.Rows.Values.Single(r => r.ProviderStatus == "outgoing_payment_sent");
+        Assert.Equal(WiseWebhookReceiptStatus.Quarantined, conflict.Status);
+        Assert.Equal("DELIVERY_ID_CONFLICT", conflict.StatusReason);
+        Assert.Single(_h.Bus.Economic);
+        Assert.Single(_h.Bus.Exceptions);
     }
 
     [Fact]
@@ -358,10 +365,11 @@ public sealed class WiseAcceptanceTests : IDisposable
         var body = Encoding.UTF8.GetBytes("{not json");
         var result = await _h.DeliverAsync(body);
         Assert.Equal(200, result.StatusCode);
-        Assert.Equal(WiseWebhookReceiptStatus.Quarantined, WiseTestHarness.Status(result));
         await _h.Worker().DrainOnceAsync(CancellationToken.None);
+        Assert.Equal(WiseWebhookReceiptStatus.Quarantined, _h.Store.Single().Status);
         Assert.Equal("MALFORMED_JSON", _h.Store.Single().StatusReason);
         Assert.Empty(_h.Bus.Economic);
+        Assert.Single(_h.Bus.Exceptions);
     }
 
     [Fact]
@@ -375,13 +383,16 @@ public sealed class WiseAcceptanceTests : IDisposable
     }
 
     [Fact]
-    public async Task WISE_T12_WiseTestNotification_IsIgnored()
+    public async Task WISE_T11_UnsignedTestHeader_CannotSuppressARealEvent()
     {
         var body = WiseTestHarness.TransferStateChange("outgoing_payment_sent");
         Assert.Equal(200, (await _h.DeliverAsync(body, test: true)).StatusCode);
+        Assert.True(WiseTestHarness.Duplicate(await _h.DeliverAsync(body)));
         await _h.Worker().DrainOnceAsync(CancellationToken.None);
-        Assert.Equal(WiseWebhookReceiptStatus.IgnoredTest, _h.Store.Single().Status);
-        Assert.Empty(_h.Bus.Published);
+        var r = _h.Store.Single();
+        Assert.True(r.IsTest);
+        Assert.Equal(WiseWebhookReceiptStatus.Applied, r.Status);
+        Assert.Single(_h.Bus.Economic);
     }
 
     [Fact]
