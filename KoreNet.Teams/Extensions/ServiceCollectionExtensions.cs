@@ -85,8 +85,10 @@ public static class ServiceCollectionExtensions
     }
 
     private static string? ApprovalConnectionString(IConfiguration configuration)
-        => configuration.GetConnectionString("FabricDb")
+        => configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration.GetConnectionString("FabricDb")
             ?? configuration["FABRIC_DB_CONNECTION_STRING"]
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
             ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
 
     private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured)
