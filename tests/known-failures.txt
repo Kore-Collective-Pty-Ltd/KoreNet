@@ -32,10 +32,9 @@ tests/test_drift_detectors.py::test_no_new_findings[security]
 tests/orchestration/test_globalpipelines_orchestrator.py::test_globalpipelines_uses_verified_korenet_fabric_secret_binding
 tests/test_agent_tool_grants_do_not_widen.py::test_validator_passes_on_the_real_fleet
 tests/test_gl_posting_requires_evidence.py::test_no_new_unevidenced_gl_posting
-# Quarantined 2026-11-17: 24 failures that also fail on origin/main 53bde9c557
+# Quarantined 2026-11-17: 23 failures that also fail on origin/main 53bde9c557
 # (reproduced locally on main and on this branch; CI run 43991511178, Python 3.10).
 # None were quarantined when #8343 merged. Fix a test, delete its line.
-tests/deployment/test_shared_workload_identity_not_spreading.py::test_no_new_deployment_artifact_hardcodes_the_shared_identity
 tests/runbooks/test_genesis_preparation_contracts.py::test_freeze_migration_is_sql_server_only_and_not_an_activation_runbook
 tests/test_chip_sql_sync_runbook.py::test_executor_does_not_register_or_dispatch_retired_runbook
 tests/test_crm_control_panel.py::test_korenation_branding_preserves_service_identity
