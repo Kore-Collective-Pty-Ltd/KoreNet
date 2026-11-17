@@ -62,7 +62,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             try
             {
                 _logger.LogInformation("[UNIVERSAL-SETTLEMENT] Processing settlement: {Amount} {Currency} via {Workflow}",
