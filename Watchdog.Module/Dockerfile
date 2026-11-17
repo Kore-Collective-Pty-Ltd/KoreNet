@@ -1,7 +1,6 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="7.7.9"
+LABEL version="7.7.7"
 WORKDIR /app
-RUN apt-get update && apt-get install -y libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
 # Kestrel binds 8080 (HTTP) and 50051 (gRPC) in Program.cs
 EXPOSE 8080
 EXPOSE 50051
