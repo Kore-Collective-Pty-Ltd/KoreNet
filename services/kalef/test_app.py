@@ -167,16 +167,53 @@ _MCP_TOKEN = "test-mcp-token"
 _AUTH = {"Authorization": f"Bearer {_MCP_TOKEN}"}
 
 
+_LICK_KEYS = {
+    "operator-desktop": "lick-key-operator",
+    "k-alef-client": "lick-key-agent",
+}
+
+
 @pytest.fixture(autouse=True)
 def _mcp_token(monkeypatch):
     monkeypatch.setenv("KALEF_MCP_TOKEN", _MCP_TOKEN)
+    monkeypatch.setenv("KALEF_MCP_LICK_KEYS", json.dumps(_LICK_KEYS))
+    kalef_app._lick_seen_nonces.clear()
 
 
-def _rpc(path, method, params=None, req_id=1, headers=None):
+def _lick_headers(path, raw, key_id, timestamp=None, nonce=None, key=None):
+    import time
+    import uuid
+
+    timestamp = str(int(time.time())) if timestamp is None else timestamp
+    nonce = nonce or uuid.uuid4().hex
+    signature = kalef_app.lick_signature(
+        key or _LICK_KEYS[key_id], timestamp, nonce, "POST", path, raw
+    )
+    return {
+        "X-Kore-LICK-KeyId": key_id,
+        "X-Kore-LICK-Signature": signature,
+        "X-Kore-LICK-Timestamp": timestamp,
+        "X-Kore-LICK-Nonce": nonce,
+    }
+
+
+def _signed_post(path, body, headers=None, lick=True, key_id=None):
+    headers = dict(headers or _AUTH)
+    raw = json.dumps(body).encode()
+    if lick:
+        if key_id is None:
+            bearer = headers.get("Authorization", "")
+            key_id = "k-alef-client" if bearer.count(".") == 2 else "operator-desktop"
+        headers.update(_lick_headers(path, raw, key_id))
+    headers["Content-Type"] = "application/json"
+    return client.post(path, content=raw, headers=headers)
+
+
+def _rpc(path, method, params=None, req_id=1, headers=None, lick=True, key_id=None):
     body = {"jsonrpc": "2.0", "id": req_id, "method": method}
     if params is not None:
         body["params"] = params
-    return client.post(path, json=body, headers=headers or _AUTH)
+    return _signed_post(path, body, headers=headers, lick=lick, key_id=key_id)
 
 
 def test_mcp_jsonrpc_initialize_and_list():
@@ -205,11 +242,7 @@ def test_mcp_jsonrpc_unknown_tool_and_method():
 
 
 def test_mcp_jsonrpc_notification_is_accepted_without_body():
-    r = client.post(
-        "/mcp",
-        json={"jsonrpc": "2.0", "method": "notifications/initialized"},
-        headers=_AUTH,
-    )
+    r = _signed_post("/mcp", {"jsonrpc": "2.0", "method": "notifications/initialized"})
     assert r.status_code == 202
 
 
@@ -359,6 +392,78 @@ def test_mcp_rejects_fleet_jwt_for_subject_not_granted(monkeypatch, _fleet_keys)
 def test_mcp_auth_rejection_emits_correlated_event(capsys, _fleet_keys):
     token = _fleet_jwt(_fleet_keys, aud="someone-else")
     _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+    events = [
+        json.loads(line)["korenet_event"]
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith('{"korenet_event"')
+    ]
+    rejected = [e for e in events if e.get("eventType") == "kalef.mcp.auth_rejected"]
+    assert rejected and rejected[-1].get("correlationId")
+
+
+# ---------------------------------------------------------------- inbound LICK
+
+
+def test_mcp_requires_lick_signature_on_both_servers():
+    for path in ("/mcp", "/mqsga/mcp"):
+        assert _rpc(path, "tools/list").status_code == 200
+        assert _rpc(path, "tools/list", lick=False).status_code == 401
+
+
+def test_mcp_fails_closed_without_lick_keys(monkeypatch):
+    monkeypatch.delenv("KALEF_MCP_LICK_KEYS")
+    assert _rpc("/mcp", "tools/list").status_code == 503
+    monkeypatch.setenv("KALEF_MCP_LICK_KEYS", "not-json")
+    assert _rpc("/mcp", "tools/list").status_code == 503
+
+
+def test_mcp_rejects_bad_stale_unknown_or_tampered_lick():
+    import time
+
+    raw = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).encode()
+    cases = [
+        _lick_headers("/mcp", raw, "operator-desktop", key="wrong-key"),
+        _lick_headers(
+            "/mcp", raw, "operator-desktop", timestamp=str(int(time.time()) - 3600)
+        ),
+        _lick_headers("/mcp", raw, "operator-desktop", timestamp="soon"),
+        {
+            **_lick_headers("/mcp", raw, "operator-desktop"),
+            "X-Kore-LICK-KeyId": "nobody",
+        },
+        _lick_headers("/mqsga/mcp", raw, "operator-desktop"),
+        _lick_headers("/mcp", raw + b" ", "operator-desktop"),
+    ]
+    for lick in cases:
+        r = client.post(
+            "/mcp",
+            content=raw,
+            headers={**_AUTH, **lick, "Content-Type": "application/json"},
+        )
+        assert r.status_code == 401, lick
+
+
+def test_mcp_rejects_replayed_lick_nonce():
+    raw = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).encode()
+    headers = {
+        **_AUTH,
+        **_lick_headers("/mcp", raw, "operator-desktop"),
+        "Content-Type": "application/json",
+    }
+    assert client.post("/mcp", content=raw, headers=headers).status_code == 200
+    assert client.post("/mcp", content=raw, headers=headers).status_code == 401
+
+
+def test_mcp_jwt_caller_must_sign_with_its_own_lick_key(monkeypatch, _fleet_keys):
+    monkeypatch.delenv("KALEF_MCP_TOKEN")
+    bearer = {"Authorization": f"Bearer {_fleet_jwt(_fleet_keys)}"}
+    assert _rpc("/mcp", "tools/list", headers=bearer).status_code == 200
+    r = _rpc("/mcp", "tools/list", headers=bearer, key_id="operator-desktop")
+    assert r.status_code == 401
+
+
+def test_lick_rejection_emits_correlated_event(capsys):
+    _rpc("/mcp", "tools/list", lick=False)
     events = [
         json.loads(line)["korenet_event"]
         for line in capsys.readouterr().out.splitlines()
