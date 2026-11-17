@@ -427,6 +427,8 @@ def test_mcp_rejects_bad_stale_unknown_or_tampered_lick():
             "/mcp", raw, "operator-desktop", timestamp=str(int(time.time()) - 3600)
         ),
         _lick_headers("/mcp", raw, "operator-desktop", timestamp="soon"),
+        _lick_headers("/mcp", raw, "operator-desktop", timestamp="9" * 309),
+        {**_lick_headers("/mcp", raw, "operator-desktop"), "X-Kore-LICK-Signature": ("é" * 64).encode("latin-1")},
         {
             **_lick_headers("/mcp", raw, "operator-desktop"),
             "X-Kore-LICK-KeyId": "nobody",

@@ -564,6 +564,7 @@ MCP_LICK_KEYS_ENV = "KALEF_MCP_LICK_KEYS"
 MCP_LICK_MAX_SKEW_SECONDS = 300
 _lick_seen_nonces: Dict[Tuple[str, str], float] = {}
 _lick_nonce_lock = threading.Lock()
+_HEX_DIGITS = frozenset("0123456789abcdef")
 
 _S = {"type": "string"}
 _AGENT = {"agentId": _S}
@@ -742,13 +743,14 @@ def _mcp_lick_verified(
     key = keys.get(key_id)
     if key is None:
         return refuse("lick_key_unknown")
-    try:
-        sent_at = int(timestamp)
-    except ValueError:
+    if not (timestamp.isascii() and timestamp.isdigit() and len(timestamp) <= 12):
         return refuse("lick_timestamp_invalid")
+    sent_at = int(timestamp)
     now = time.time()
-    if abs(now - sent_at) > MCP_LICK_MAX_SKEW_SECONDS:
+    if abs(int(now) - sent_at) > MCP_LICK_MAX_SKEW_SECONDS:
         return refuse("lick_timestamp_skew")
+    if len(signature) != 64 or not all(c in _HEX_DIGITS for c in signature.lower()):
+        return refuse("lick_signature_invalid")
     expected = lick_signature(
         key, timestamp, nonce, request.method, request.url.path, body
     )
