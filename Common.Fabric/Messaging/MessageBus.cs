@@ -139,9 +139,19 @@ namespace Common.Fabric.Messaging
             }
         }
 
-        public async Task PublishAsync<T>(string topic, T message)
+        public Task PublishAsync<T>(string topic, T message) =>
+            PublishCoreAsync(topic, message, Guid.NewGuid().ToString("N"));
+
+        public Task PublishAsync<T>(string topic, T message, string messageId)
         {
-            await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name });
+            if (string.IsNullOrWhiteSpace(messageId) || messageId.Length > 128)
+                throw new ArgumentException("messageId must be 1-128 characters.", nameof(messageId));
+            return PublishCoreAsync(topic, message, messageId);
+        }
+
+        private async Task PublishCoreAsync<T>(string topic, T message, string messageId)
+        {
+            await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name, messageId });
 
             if (!_isConnected || _serviceBusClient == null)
             {
@@ -163,7 +173,7 @@ namespace Common.Fabric.Messaging
             {
                 Subject = topic,
                 ContentType = "application/json",
-                MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                MessageId = messageId
             };
 
             try
