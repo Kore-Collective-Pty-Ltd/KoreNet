@@ -5663,7 +5663,7 @@ items:
           - name: ConnectionStrings__AzureBlob
             value: DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
           - name: POSTGRES_PASSWORD
-            value: S!exy!@#12345
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: postgres-password}}
           - name: POSTGRES_HOST
             value: korenetprog.postgres.database.azure.com
           - name: POSTGRES_USER
@@ -10195,7 +10195,7 @@ items:
           - name: ConnectionStrings__AzureBlob
             value: DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
           - name: POSTGRES_PASSWORD
-            value: S!exy!@#12345
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: postgres-password}}
           - name: POSTGRES_HOST
             value: korenetprog.postgres.database.azure.com
           - name: POSTGRES_USER
@@ -28027,7 +28027,7 @@ items:
           - name: ZeroTrust__DisabledUntil
             value: 2026-06-03 03:37:50Z
           - name: SENTINEL_LICK_MASTER_SECRET
-            value: KoreNet-HMAC-Master-Key-2024-Production-Universal
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: SENTINEL_LICK_MASTER_SECRET}}
           - name: SENTINEL_TRACER_ENDPOINT
             value: http://sentinelcli:80
           - name: KORE_LICK_HMAC_KEY
@@ -28044,7 +28044,7 @@ items:
           - name: ZeroTrust__mTLS__TrustedCertificates__1__subject
             value: CN=superadmin.korenet.cloud,O=KoreNet,OU=SuperAdmin
           - name: KORENET_JWT_SECRET
-            value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: jwt-secret-key}}
           - name: SuperAdmin__Email
             value: bryan@korenet.cloud
           - name: SuperAdmin__Password
@@ -28155,7 +28155,7 @@ items:
                 key: ConnectionStrings__Default
                 name: korenet-api-db-connstrings
           - name: Authentication__Banking__InternalToken
-            value: NotMyCircu$_NotMyMonkey$
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: KORENET_SERVICE_SECRET}}
           - name: BankingModule__BaseUrl
             value: http://banking-module.default.svc.cluster.local
           - name: BANKING_MODULE_URL
@@ -40855,7 +40855,7 @@ items:
           - name: ZeroTrust__DisabledUntil
             value: "2026-05-12T00:00:00Z"
           - name: SENTINEL_LICK_MASTER_SECRET
-            value: KoreNet-HMAC-Master-Key-2024-Production-Universal
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: SENTINEL_LICK_MASTER_SECRET}}
           - name: SENTINEL_TRACER_ENDPOINT
             value: http://sentinelcli:80
           - name: KORE_LICK_HMAC_KEY
@@ -40872,7 +40872,7 @@ items:
           - name: ZeroTrust__mTLS__TrustedCertificates__1__subject
             value: CN=superadmin.korenet.cloud,O=KoreNet,OU=SuperAdmin
           - name: KORENET_JWT_SECRET
-            value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: jwt-secret-key}}
           - name: SuperAdmin__Email
             value: bryan@korenet.cloud
           - name: SuperAdmin__Password
@@ -40983,7 +40983,7 @@ items:
                 key: ConnectionStrings__Default
                 name: korenet-spot-commodity-exchange-db-connstrings
           - name: Authentication__Banking__InternalToken
-            value: NotMyCircu$_NotMyMonkey$
+            valueFrom: {secretKeyRef: {name: korenet-secrets, key: KORENET_SERVICE_SECRET}}
           - name: BankingModule__BaseUrl
             value: http://banking-module.default.svc.cluster.local
           - name: BANKING_MODULE_URL
