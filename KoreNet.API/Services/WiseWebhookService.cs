@@ -67,7 +67,7 @@ namespace KoreNet.API.Services
                     EvidenceRef: $"wise_webhook_receipt:{receipt.Id}");
 
                 // Throws on failure so the worker releases the receipt for retry.
-                await _messageBus.PublishAsync(TopicFor(receipt.EventType!), envelope);
+                await _messageBus.PublishAsync(TopicFor(receipt.EventType!), envelope, $"wise:{envelope.EventId}");
             }
 
             else
@@ -84,7 +84,7 @@ namespace KoreNet.API.Services
                     correlationId = outcome.CorrelationId ?? $"wise_webhook_receipt:{receipt.Id}",
                     evidenceRef = $"wise_webhook_receipt:{receipt.Id}",
                     timestamp = DateTime.UtcNow,
-                });
+                }, $"wise-exception:{receipt.Id:N}");
             }
 
             await _store.CompleteAsync(receipt.Id, outcome.Status, outcome.Reason, outcome.CorrelationId, outcome.TargetState, ct);
