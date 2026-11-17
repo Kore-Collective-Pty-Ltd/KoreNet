@@ -20,7 +20,7 @@ namespace KoreNet.API.Orchestration.Adapters
         Task<OrchestrationResult> GeneratePaymentPackAsync(SwiftPaymentPackRequest request);
         Task<OrchestrationResult> SwiftComConnectAsync(SwiftComConnectionRequest request);
     }
-    
+
     public class SwiftIntegrationAdapter : ISwiftIntegrationAdapter
     {
         private readonly ILogger<SwiftIntegrationAdapter> _logger;
@@ -28,7 +28,7 @@ namespace KoreNet.API.Orchestration.Adapters
         private readonly IAuditTrail _auditTrail;
         private readonly string _swiftApiEndpoint;
         private readonly string _swiftComEndpoint;
-        
+
         public SwiftIntegrationAdapter(
             ILogger<SwiftIntegrationAdapter> logger,
             IHttpClientFactory httpClientFactory,
@@ -39,21 +39,21 @@ namespace KoreNet.API.Orchestration.Adapters
             _auditTrail = auditTrail;
             _swiftApiEndpoint = Environment.GetEnvironmentVariable("SWIFT_API_ENDPOINT") ?? "https://api.swift.com";
             _swiftComEndpoint = Environment.GetEnvironmentVariable("SWIFT_COM_ENDPOINT") ?? "https://www.swift.com";
-            
+
             var swiftToken = Environment.GetEnvironmentVariable("SWIFT_API_TOKEN");
             if (!string.IsNullOrEmpty(swiftToken))
             {
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {swiftToken}");
             }
         }
-        
+
         public async Task<OrchestrationResult> SendMT103Async(SwiftMT103Request request)
         {
             var uetr = Guid.NewGuid().ToString("D");
             try
             {
                 _logger.LogInformation("Processing SWIFT MT103 message");
-                
+
                 await _auditTrail.LogAsync("SwiftSendMT103", new Dictionary<string, object>
                 {
                     { "SenderBIC", "***REDACTED***" },
@@ -61,7 +61,7 @@ namespace KoreNet.API.Orchestration.Adapters
                     { "Amount", request.Amount },
                     { "Currency", request.Currency }
                 });
-                
+
                 var mt103Message = new
                 {
                     MessageType = "MT103",
@@ -79,18 +79,18 @@ namespace KoreNet.API.Orchestration.Adapters
                     Field70 = $"KORE-TXN-{GenerateKoreID()}", // KoreID format for ACK requests
                     Field71A = "SHA" // Shared charges
                 };
-                
+
                 var response = await _httpClient.PostAsync(
                     $"{_swiftApiEndpoint}/v1/messages/mt103",
                     new StringContent(JsonSerializer.Serialize(mt103Message), Encoding.UTF8, "application/json")
                 );
-                
+
                 var responseContent = await response.Content.ReadAsStringAsync();
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("SWIFT MT103 sent successfully with UETR: {UETR}", uetr);
-                    
+
                     return new OrchestrationResult
                     {
                         Success = true,
@@ -108,7 +108,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 else
                 {
                     _logger.LogError("SWIFT MT103 send failed: {StatusCode} - {Response}", response.StatusCode, responseContent);
-                    
+
                     return new OrchestrationResult
                     {
                         Success = false,
@@ -123,20 +123,20 @@ namespace KoreNet.API.Orchestration.Adapters
                 throw;
             }
         }
-        
+
         public async Task<OrchestrationResult> SendMT199Async(SwiftMT199Request request)
         {
             try
             {
                 _logger.LogInformation("Processing SWIFT MT199 free format message");
-                
+
                 await _auditTrail.LogAsync("SwiftSendMT199", new Dictionary<string, object>
                 {
                     { "SenderBIC", "***REDACTED***" },
                     { "ReceiverBIC", "***REDACTED***" },
                     { "MessageText", "***REDACTED***" }
                 });
-                
+
                 var mt199Message = new
                 {
                     MessageType = "MT199",
@@ -146,18 +146,18 @@ namespace KoreNet.API.Orchestration.Adapters
                     RelatedReference = request.RelatedReference,
                     Timestamp = DateTime.UtcNow
                 };
-                
+
                 var response = await _httpClient.PostAsync(
                     $"{_swiftApiEndpoint}/v1/messages/mt199",
                     new StringContent(JsonSerializer.Serialize(mt199Message), Encoding.UTF8, "application/json")
                 );
-                
+
                 var responseContent = await response.Content.ReadAsStringAsync();
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("SWIFT MT199 sent successfully");
-                    
+
                     return new OrchestrationResult
                     {
                         Success = true,
@@ -174,7 +174,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 else
                 {
                     _logger.LogError("SWIFT MT199 send failed: {StatusCode} - {Response}", response.StatusCode, responseContent);
-                    
+
                     return new OrchestrationResult
                     {
                         Success = false,
@@ -189,41 +189,41 @@ namespace KoreNet.API.Orchestration.Adapters
                 throw;
             }
         }
-        
+
         public async Task<OrchestrationResult> TrackUETRAsync(SwiftUETRTrackingRequest request)
         {
             try
             {
                 _logger.LogInformation("Tracking SWIFT UETR");
-                
+
                 await _auditTrail.LogAsync("SwiftTrackUETR", new Dictionary<string, object>
                 {
                     { "UETR", request.UETR }
                 });
-                
+
                 var trackingLayers = new List<object>();
-                
+
                 trackingLayers.Add(new
                 {
                     Layer = "SWIFT_Alliance",
                     Status = "Checking local SWIFT files",
                     Found = false
                 });
-                
+
                 trackingLayers.Add(new
                 {
                     Layer = "Middleware_API",
                     Status = "Querying middleware systems",
                     Found = false
                 });
-                
+
                 trackingLayers.Add(new
                 {
                     Layer = "PSP_Bank_API",
                     Status = "Checking bank systems",
                     Found = false
                 });
-                
+
                 trackingLayers.Add(new
                 {
                     Layer = "KoreNet_Logs",
@@ -231,10 +231,10 @@ namespace KoreNet.API.Orchestration.Adapters
                     Found = true,
                     Details = "UETR found in KoreNet orchestration logs"
                 });
-                
+
                 var gpiResponse = await _httpClient.GetAsync($"{_swiftApiEndpoint}/v1/gpi/tracker/{request.UETR}");
                 var gpiContent = await gpiResponse.Content.ReadAsStringAsync();
-                
+
                 trackingLayers.Add(new
                 {
                     Layer = "GPI_Tracker",
@@ -242,7 +242,7 @@ namespace KoreNet.API.Orchestration.Adapters
                     Found = gpiResponse.IsSuccessStatusCode,
                     Details = gpiContent
                 });
-                
+
                 return new OrchestrationResult
                 {
                     Success = true,
@@ -261,20 +261,20 @@ namespace KoreNet.API.Orchestration.Adapters
                 throw;
             }
         }
-        
+
         public async Task<OrchestrationResult> GeneratePaymentPackAsync(SwiftPaymentPackRequest request)
         {
             try
             {
                 _logger.LogInformation("Generating comprehensive SWIFT payment pack");
-                
+
                 await _auditTrail.LogAsync("SwiftGeneratePaymentPack", new Dictionary<string, object>
                 {
                     { "UETR", request.UETR },
                     { "IncludeMT103", request.IncludeMT103 },
                     { "IncludeMT199", request.IncludeMT199 }
                 });
-                
+
                 var paymentPack = new
                 {
                     UETR = request.UETR,
@@ -306,7 +306,7 @@ namespace KoreNet.API.Orchestration.Adapters
                         BIC = request.BeneficiaryBIC
                     }
                 };
-                
+
                 return new OrchestrationResult
                 {
                     Success = true,
@@ -320,22 +320,22 @@ namespace KoreNet.API.Orchestration.Adapters
                 throw;
             }
         }
-        
+
         public async Task<OrchestrationResult> SwiftComConnectAsync(SwiftComConnectionRequest request)
         {
             try
             {
                 _logger.LogInformation("Connecting to swift.com");
-                
+
                 await _auditTrail.LogAsync("SwiftComConnect", new Dictionary<string, object>
                 {
                     { "Endpoint", _swiftComEndpoint },
                     { "Action", request.Action }
                 });
-                
+
                 var response = await _httpClient.GetAsync($"{_swiftComEndpoint}/api/{request.Action}");
                 var content = await response.Content.ReadAsStringAsync();
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     return new OrchestrationResult
@@ -368,13 +368,13 @@ namespace KoreNet.API.Orchestration.Adapters
                 throw;
             }
         }
-        
+
         private string GenerateKoreID()
         {
             return $"{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 16).ToUpperInvariant();
         }
     }
-    
+
     public class SwiftMT103Request
     {
         public string SenderBIC { get; set; }
@@ -387,7 +387,7 @@ namespace KoreNet.API.Orchestration.Adapters
         public string BeneficiaryAccountNumber { get; set; }
         public string RemittanceInformation { get; set; }
     }
-    
+
     public class SwiftMT199Request
     {
         public string SenderBIC { get; set; }
@@ -395,12 +395,12 @@ namespace KoreNet.API.Orchestration.Adapters
         public string MessageText { get; set; }
         public string RelatedReference { get; set; }
     }
-    
+
     public class SwiftUETRTrackingRequest
     {
         public string UETR { get; set; }
     }
-    
+
     public class SwiftPaymentPackRequest
     {
         public string UETR { get; set; }
@@ -411,7 +411,7 @@ namespace KoreNet.API.Orchestration.Adapters
         public string BeneficiaryAccountNumber { get; set; }
         public string BeneficiaryBIC { get; set; }
     }
-    
+
     public class SwiftComConnectionRequest
     {
         public string Action { get; set; }

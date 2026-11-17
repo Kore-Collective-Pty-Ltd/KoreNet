@@ -22,7 +22,7 @@ namespace Common.Fabric.Genesis
     /// <summary>
     /// Genesis Ecosystem Enhancement Orchestrator
     /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-    /// 
+    ///
     /// Comprehensive 7-step workflow orchestration:
     /// 1. ENHANCE - Add comprehensive ecosystem integration
     /// 2. ORCHESTRATE - Add Sentinel 6-tier escalation integration
@@ -31,7 +31,7 @@ namespace Common.Fabric.Genesis
     /// 5. VALIDATE - Run build verification
     /// 6. MONITOR - Add KorePulse and monitoring hooks
     /// 7. DEPLOY - Deploy with celestial apex sovereign quantum integration
-    /// 
+    ///
     /// Features:
     /// - Repeat 30 execution cycles for maximum reliability
     /// - Parallel 50 concurrency for cross-integration
@@ -2437,7 +2437,7 @@ namespace Common.Fabric.Genesis
                     result.WebhookPort = config.WebhookPort;
                     result.WebhookPath = config.WebhookPath;
                     // PRODUCTION ENFORCEMENT: Webhook URL must use production host - no localhost allowed
-                    var webhookHost = Environment.GetEnvironmentVariable("WEBHOOK_HOST") 
+                    var webhookHost = Environment.GetEnvironmentVariable("WEBHOOK_HOST")
                         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: WEBHOOK_HOST environment variable must be configured for webhook URLs."); // Production: operation guard
                     result.WebhookUrl = $"https://{webhookHost}:{config.WebhookPort}{config.WebhookPath}";
                 }
