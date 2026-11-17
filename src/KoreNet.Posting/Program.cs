@@ -63,6 +63,10 @@ builder.Services.AddDbContext<KoreNet.Posting.Data.PostingDbContext>(options =>
     });
 });
 builder.Services.AddScoped<IVaultPostingRepository, KoreNet.Posting.Services.PostingVaultRepository>();
+// Common.Fabric.Genesis repositories inject a bare DbContext - resolve it to
+// the posting context so every activated repository gets a working store.
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<KoreNet.Posting.Data.PostingDbContext>());
 builder.Services.AddHostedService<KoreNet.Persistence.SqlServer.DbMigratorHostedService<KoreNet.Posting.Data.PostingDbContext>>();
 
 // Pre-Genesis Readiness Assessment

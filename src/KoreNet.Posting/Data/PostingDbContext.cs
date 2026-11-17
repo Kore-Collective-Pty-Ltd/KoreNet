@@ -39,5 +39,32 @@ public class PostingDbContext : DbContext
             e.ToTable("vault_balance_snapshots", "posting_core");
             e.HasIndex(x => new { x.VaultId, x.EpochId }).IsUnique();
         });
+
+        // Every Common.Fabric.Genesis repository injects a bare DbContext and
+        // calls Set<T>() lazily — map the full Genesis entity surface so any
+        // resolved repository works. Entities carry [Table]/[Key]/[Column]
+        // annotations; HasDefaultSchema places them alongside the vault tables.
+        modelBuilder.HasDefaultSchema("posting_core");
+        foreach (var entityType in GenesisEntityTypes)
+        {
+            modelBuilder.Entity(entityType);
+        }
     }
+
+    private static readonly Type[] GenesisEntityTypes =
+    [
+        typeof(GenesisAnchorEntity),
+        typeof(GenesisAuditLogEntity),
+        typeof(ActivationRecordEntity),
+        typeof(SentinelObserverAlertEntity),
+        typeof(LedgerMappingEntity),
+        typeof(PostingInstructionEntity),
+        typeof(LiquidityStateEntity),
+        typeof(BankVaultMirrorEntity),
+        typeof(DriftDetectionEntity),
+        typeof(SentinelActiveTriggerEntity),
+        typeof(ForensicLedgerEntity),
+        typeof(EvidenceBundleEntity),
+        typeof(SentinelForensicTriggerEntity),
+    ];
 }
