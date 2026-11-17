@@ -224,7 +224,7 @@ public sealed class OmegaIntegrationProbe
             var deployName = await OwnDeploymentNameAsync(client, ns, ct);
             if (deployName is null) return (false, "recovery:no-owner-chain");
 
-            using var depResp = await client.GetAsync(
+            using var depResp = await K8sGetAsync(client,
                 $"/apis/apps/v1/namespaces/{ns}/deployments/{deployName}", ct);
             if (!depResp.IsSuccessStatusCode)
                 return (false, $"recovery:deploy:{(int)depResp.StatusCode}");
@@ -236,7 +236,7 @@ public sealed class OmegaIntegrationProbe
                     && c.GetProperty("status").GetString() == "True");
             if (!available) return (false, "recovery:deploy-not-available");
 
-            using var rsResp = await client.GetAsync(
+            using var rsResp = await K8sGetAsync(client,
                 $"/apis/apps/v1/namespaces/{ns}/replicasets", ct);
             if (!rsResp.IsSuccessStatusCode)
                 return (false, $"recovery:rs-list:{(int)rsResp.StatusCode}");
@@ -272,7 +272,7 @@ public sealed class OmegaIntegrationProbe
             var ns = (await File.ReadAllTextAsync($"{saDir}/namespace", ct)).Trim();
             var podName = Environment.GetEnvironmentVariable("HOSTNAME") ?? "";
             var client = K8sClient();
-            using var resp = await client.GetAsync($"/api/v1/namespaces/{ns}/pods/{podName}", ct);
+            using var resp = await K8sGetAsync(client,$"/api/v1/namespaces/{ns}/pods/{podName}", ct);
             if (!resp.IsSuccessStatusCode)
                 return (false, $"posture:{(int)resp.StatusCode}");
             using var pod = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
@@ -301,12 +301,12 @@ public sealed class OmegaIntegrationProbe
     private async Task<string?> OwnDeploymentNameAsync(HttpClient client, string ns, CancellationToken ct)
     {
         var podName = Environment.GetEnvironmentVariable("HOSTNAME") ?? "";
-        using var podResp = await client.GetAsync($"/api/v1/namespaces/{ns}/pods/{podName}", ct);
+        using var podResp = await K8sGetAsync(client,$"/api/v1/namespaces/{ns}/pods/{podName}", ct);
         if (!podResp.IsSuccessStatusCode) return null;
         using var pod = JsonDocument.Parse(await podResp.Content.ReadAsStringAsync(ct));
         var rsName = pod.RootElement.GetProperty("metadata")
             .GetProperty("ownerReferences")[0].GetProperty("name").GetString();
-        using var rsResp = await client.GetAsync(
+        using var rsResp = await K8sGetAsync(client,
             $"/apis/apps/v1/namespaces/{ns}/replicasets/{rsName}", ct);
         if (!rsResp.IsSuccessStatusCode) return null;
         using var rs = JsonDocument.Parse(await rsResp.Content.ReadAsStringAsync(ct));
@@ -376,7 +376,7 @@ public sealed class OmegaIntegrationProbe
             var ns = (await File.ReadAllTextAsync($"{saDir}/namespace", ct)).Trim();
             var podName = Environment.GetEnvironmentVariable("HOSTNAME") ?? "";
             var client = K8sClient();
-            using var podResp = await client.GetAsync($"/api/v1/namespaces/{ns}/pods/{podName}", ct);
+            using var podResp = await K8sGetAsync(client,$"/api/v1/namespaces/{ns}/pods/{podName}", ct);
             if (podResp.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
                 return (false, $"rbac:{(int)podResp.StatusCode}");
             if (!podResp.IsSuccessStatusCode)
@@ -390,7 +390,7 @@ public sealed class OmegaIntegrationProbe
             // Walk pod → ReplicaSet → Deployment.
             var owner = pod.RootElement.GetProperty("metadata").GetProperty("ownerReferences")[0];
             var rsName = owner.GetProperty("name").GetString();
-            using var rsResp = await client.GetAsync(
+            using var rsResp = await K8sGetAsync(client,
                 $"/apis/apps/v1/namespaces/{ns}/replicasets/{rsName}", ct);
             if (!rsResp.IsSuccessStatusCode)
                 return (false, $"rs:{(int)rsResp.StatusCode}");
@@ -398,7 +398,7 @@ public sealed class OmegaIntegrationProbe
             var deployName = rs.RootElement.GetProperty("metadata")
                 .GetProperty("ownerReferences")[0].GetProperty("name").GetString();
 
-            using var depResp = await client.GetAsync(
+            using var depResp = await K8sGetAsync(client,
                 $"/apis/apps/v1/namespaces/{ns}/deployments/{deployName}", ct);
             if (!depResp.IsSuccessStatusCode)
                 return (false, $"deploy:{(int)depResp.StatusCode}");
@@ -497,10 +497,21 @@ public sealed class OmegaIntegrationProbe
             BaseAddress = new Uri($"https://{host}:{port}"),
             Timeout = TimeSpan.FromSeconds(10),
         };
-        _k8s.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue(
-                "Bearer", File.ReadAllText($"{saDir}/token").Trim());
         return _k8s;
+    }
+
+    /// <summary>
+    /// K8s GET with the projected service-account token re-read per request —
+    /// bound tokens rotate hourly, so a cached header eventually 401s.
+    /// </summary>
+    private static Task<HttpResponseMessage> K8sGetAsync(
+        HttpClient client, string path, CancellationToken ct)
+    {
+        const string saDir = "/var/run/secrets/kubernetes.io/serviceaccount";
+        var req = new HttpRequestMessage(HttpMethod.Get, path);
+        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+            "Bearer", File.ReadAllText($"{saDir}/token").Trim());
+        return client.SendAsync(req, ct);
     }
 
     private static string Diag(Exception ex) =>
