@@ -1897,7 +1897,7 @@ namespace KoreNet.API.Controllers
         public void ApplyDocumentDefaults(global::Common.Fabric.Services.IKoreIdService koreIdService)
         {
             if (string.IsNullOrWhiteSpace(Uetr))
-                Uetr = koreIdService.GenerateSpecialKoreId("INT-UETR", Guid.NewGuid().ToString("N"));
+                Uetr = Guid.NewGuid().ToString("D");
             if (string.IsNullOrWhiteSpace(KoreId))
                 KoreId = "SOVEREIGN_GLOBAL";
             if (string.IsNullOrWhiteSpace(TransactionRef))
