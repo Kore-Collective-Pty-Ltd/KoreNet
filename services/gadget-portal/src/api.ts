@@ -4,7 +4,7 @@ import type {
   Overview,
   Posture,
 } from "./types";
-import { sessionHeaders } from "./session";
+import { authHeaders, sessionHeaders } from "./session";
 
 // Same-origin by default (nginx proxies /api + /health to korenet-prime);
 // override with VITE_API_BASE for split deployments.
@@ -24,7 +24,7 @@ export class ApiError extends Error {
 export async function getJson<T>(path: string): Promise<T> {
   const correlationId = crypto.randomUUID();
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { accept: "application/json", "x-correlation-id": correlationId, ...sessionHeaders() },
+    headers: { accept: "application/json", "x-correlation-id": correlationId, ...(await authHeaders()) },
     signal: AbortSignal.timeout(15_000),
     cache: "no-store",
   });
@@ -38,7 +38,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   const correlationId = crypto.randomUUID();
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json", "x-correlation-id": correlationId, ...sessionHeaders() },
+    headers: { "content-type": "application/json", accept: "application/json", "x-correlation-id": correlationId, ...(await authHeaders()) },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });
