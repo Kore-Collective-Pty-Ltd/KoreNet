@@ -13,6 +13,7 @@ must survive sessions, not depend on them (Omega-50 §4).
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sys
@@ -20,7 +21,6 @@ from typing import Any, Dict, Optional
 
 import adapters
 import approvals as approv
-import db as dbmod
 import evolution as evo
 import feedback as fb
 import knowledge as kn
@@ -28,13 +28,16 @@ import learning as learn
 import models
 import predictive as pred
 import registry as reg
-import release as rel
 import routing as rt
 import store as storemod
 from events import EventPublisher, EventValidationError
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Response
+from fastapi.responses import JSONResponse
 from mcp_tools import McpToolSurface
 from pydantic import BaseModel, Field
+
+import db as dbmod
+import release as rel
 
 VERSION = "0.1.1"
 SERVICE = "kalef"
@@ -61,7 +64,9 @@ _releases = rel.ReleaseController(_store, _publisher)
 _approvals = approv.ApprovalCards(_store, _publisher)
 
 _state = {
-    "registry": _registry, "feedback": _feedback, "approvals": _approvals,
+    "registry": _registry,
+    "feedback": _feedback,
+    "approvals": _approvals,
 }
 _mcp = McpToolSurface(_store, _state)
 
@@ -78,10 +83,21 @@ def _map(exc: Exception) -> HTTPException:
         return HTTPException(404, str(exc))
     if isinstance(exc, storemod.DuplicateError):
         return HTTPException(409, str(exc))
-    if isinstance(exc, (reg.RegistryError, fb.FeedbackError, kn.KnowledgeError,
-                        kn.MemoryError_, evo.EvolutionError, rt.RoutingError,
-                        learn.LearningError, pred.PredictiveError,
-                        rel.ReleaseError, approv.ApprovalError)):
+    if isinstance(
+        exc,
+        (
+            reg.RegistryError,
+            fb.FeedbackError,
+            kn.KnowledgeError,
+            kn.MemoryError_,
+            evo.EvolutionError,
+            rt.RoutingError,
+            learn.LearningError,
+            pred.PredictiveError,
+            rel.ReleaseError,
+            approv.ApprovalError,
+        ),
+    ):
         return HTTPException(400, str(exc))
     if isinstance(exc, EventValidationError):
         return HTTPException(500, f"event validation failed: {exc}")
@@ -129,8 +145,11 @@ def register_agent(req: models.AgentRegisterRequest) -> Dict[str, Any]:
 
 
 @app.get("/api/v1/agents")
-def list_agents(status: Optional[str] = None, kind: Optional[str] = None,
-                domain: Optional[str] = None) -> Dict[str, Any]:
+def list_agents(
+    status: Optional[str] = None,
+    kind: Optional[str] = None,
+    domain: Optional[str] = None,
+) -> Dict[str, Any]:
     return {"agents": _call(_registry.list, status, kind, domain)}
 
 
@@ -208,8 +227,9 @@ def validate_knowledge(knowledge_id: str, actor: str = "api") -> Dict[str, Any]:
 
 
 @app.post("/api/v1/knowledge/{knowledge_id}/classify")
-def classify_knowledge(knowledge_id: str, actor: str = "api",
-                       classifications: Optional[str] = None) -> Dict[str, Any]:
+def classify_knowledge(
+    knowledge_id: str, actor: str = "api", classifications: Optional[str] = None
+) -> Dict[str, Any]:
     cls = [c for c in (classifications or "").split(",") if c] or None
     return _call(_knowledge.classify, knowledge_id, actor, cls)
 
@@ -225,9 +245,11 @@ def freshness_sweep() -> Dict[str, Any]:
 
 
 @app.get("/api/v1/knowledge/search")
-def search_knowledge(q: Optional[str] = None,
-                     classifications: Optional[str] = None,
-                     tenantId: Optional[str] = None) -> Dict[str, Any]:
+def search_knowledge(
+    q: Optional[str] = None,
+    classifications: Optional[str] = None,
+    tenantId: Optional[str] = None,
+) -> Dict[str, Any]:
     cls = [c for c in (classifications or "").split(",") if c] or None
     return {"results": _call(_knowledge.search, q, cls, tenantId)}
 
@@ -241,11 +263,15 @@ def write_memory(req: models.MemoryWriteRequest) -> Dict[str, Any]:
 
 
 @app.get("/api/v1/agents/{agent_id}/memory")
-def read_memory(agent_id: str, tier: Optional[str] = None,
-                minRelevance: float = 0.0,
-                requesterTenant: Optional[str] = None) -> Dict[str, Any]:
-    return {"memory": _call(_memory.read, agent_id, tier, minRelevance,
-                            requesterTenant)}
+def read_memory(
+    agent_id: str,
+    tier: Optional[str] = None,
+    minRelevance: float = 0.0,
+    requesterTenant: Optional[str] = None,
+) -> Dict[str, Any]:
+    return {
+        "memory": _call(_memory.read, agent_id, tier, minRelevance, requesterTenant)
+    }
 
 
 @app.post("/api/v1/memory/expire-sweep")
@@ -267,20 +293,23 @@ def propose_improvement(req: models.ImprovementCandidateRequest) -> Dict[str, An
 
 
 @app.post("/api/v1/improvements/{improvement_id}/transition")
-def transition_improvement(improvement_id: str,
-                           req: models.ImprovementTransitionRequest) -> Dict[str, Any]:
+def transition_improvement(
+    improvement_id: str, req: models.ImprovementTransitionRequest
+) -> Dict[str, Any]:
     return _call(_evolution.transition, improvement_id, req)
 
 
 @app.post("/api/v1/improvements/{improvement_id}/rollback")
-def rollback_improvement(improvement_id: str, reason: str,
-                         actor: str = "api") -> Dict[str, Any]:
+def rollback_improvement(
+    improvement_id: str, reason: str, actor: str = "api"
+) -> Dict[str, Any]:
     return _call(_evolution.rollback, improvement_id, actor, reason)
 
 
 @app.get("/api/v1/improvements")
-def list_improvements(stage: Optional[str] = None,
-                      targetAgentId: Optional[str] = None) -> Dict[str, Any]:
+def list_improvements(
+    stage: Optional[str] = None, targetAgentId: Optional[str] = None
+) -> Dict[str, Any]:
     return {"improvements": _call(_evolution.list, stage, targetAgentId)}
 
 
@@ -298,11 +327,16 @@ def list_models(status: Optional[str] = None) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/models/{model_id}/evaluate")
-def evaluate_model(model_id: str, version: str, evalScore: float,
-                   driftScore: Optional[float] = None,
-                   actor: str = "api") -> Dict[str, Any]:
-    return _call(_models.record_evaluation, model_id, version, evalScore,
-                 driftScore, actor)
+def evaluate_model(
+    model_id: str,
+    version: str,
+    evalScore: float,
+    driftScore: Optional[float] = None,
+    actor: str = "api",
+) -> Dict[str, Any]:
+    return _call(
+        _models.record_evaluation, model_id, version, evalScore, driftScore, actor
+    )
 
 
 @app.post("/api/v1/routing/route")
@@ -319,16 +353,16 @@ def create_experiment(req: models.ExperimentCreateRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/experiments/{exp_id}/metrics")
-def experiment_metrics(exp_id: str, arm: str,
-                       metrics: Dict[str, Any],
-                       actor: str = "api") -> Dict[str, Any]:
+def experiment_metrics(
+    exp_id: str, arm: str, metrics: Dict[str, Any], actor: str = "api"
+) -> Dict[str, Any]:
     return _call(_experiments.record_metrics, exp_id, arm, metrics, actor)
 
 
 @app.post("/api/v1/experiments/{exp_id}/transition")
-def experiment_transition(exp_id: str, toStatus: str,
-                          approvalRef: Optional[str] = None,
-                          actor: str = "api") -> Dict[str, Any]:
+def experiment_transition(
+    exp_id: str, toStatus: str, approvalRef: Optional[str] = None, actor: str = "api"
+) -> Dict[str, Any]:
     return _call(_experiments.transition, exp_id, toStatus, actor, approvalRef)
 
 
@@ -341,8 +375,9 @@ def list_experiments(status: Optional[str] = None) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/learning/share")
-def share_knowledge(knowledgeId: str, fromAgent: str, toAgent: str,
-                    actor: str = "api") -> Dict[str, Any]:
+def share_knowledge(
+    knowledgeId: str, fromAgent: str, toAgent: str, actor: str = "api"
+) -> Dict[str, Any]:
     return _call(_learning.share_knowledge, knowledgeId, fromAgent, toAgent, actor)
 
 
@@ -353,16 +388,19 @@ def collaboration() -> Dict[str, Any]:
 
 @app.get("/api/v1/learning/specialists")
 def specialists(tags: str, domains: Optional[str] = None) -> Dict[str, Any]:
-    return {"specialists": _call(
-        _learning.recommend_specialists,
-        [t for t in tags.split(",") if t],
-        [d for d in (domains or "").split(",") if d] or None,
-    )}
+    return {
+        "specialists": _call(
+            _learning.recommend_specialists,
+            [t for t in tags.split(",") if t],
+            [d for d in (domains or "").split(",") if d] or None,
+        )
+    }
 
 
 @app.get("/api/v1/learning/training-eligibility/{agent_id}")
-def training_eligibility(agent_id: str, modelId: Optional[str] = None,
-                         version: Optional[str] = None) -> Dict[str, Any]:
+def training_eligibility(
+    agent_id: str, modelId: Optional[str] = None, version: Optional[str] = None
+) -> Dict[str, Any]:
     return _call(_federated.training_eligibility, agent_id, modelId, version)
 
 
@@ -391,9 +429,16 @@ class PredictionBody(BaseModel):
 
 @app.post("/api/v1/predictions", status_code=201)
 def publish_prediction(req: PredictionBody) -> Dict[str, Any]:
-    return _call(_predictive.publish_prediction, req.subject, req.subjectRef,
-                 req.risk, req.confidence, req.evidenceRefs, req.actor,
-                 req.simulated)
+    return _call(
+        _predictive.publish_prediction,
+        req.subject,
+        req.subjectRef,
+        req.risk,
+        req.confidence,
+        req.evidenceRefs,
+        req.actor,
+        req.simulated,
+    )
 
 
 @app.get("/api/v1/predictions/drift")
@@ -415,20 +460,23 @@ def safety(improvement_id: str) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/releases", status_code=201)
-def start_release(subjectKind: str, subjectId: str,
-                  actor: str = "api") -> Dict[str, Any]:
+def start_release(
+    subjectKind: str, subjectId: str, actor: str = "api"
+) -> Dict[str, Any]:
     return _call(_releases.start_release, subject_kind, subject_id, actor)
 
 
 @app.post("/api/v1/releases/{release_id}/advance")
-def advance_release(release_id: str, toState: str,
-                    actor: str = "api") -> Dict[str, Any]:
+def advance_release(
+    release_id: str, toState: str, actor: str = "api"
+) -> Dict[str, Any]:
     return _call(_releases.advance, release_id, toState, actor)
 
 
 @app.post("/api/v1/releases/{release_id}/rollback")
-def rollback_release(release_id: str, reason: str,
-                     actor: str = "api") -> Dict[str, Any]:
+def rollback_release(
+    release_id: str, reason: str, actor: str = "api"
+) -> Dict[str, Any]:
     return _call(_releases.rollback, release_id, actor, reason)
 
 
@@ -491,6 +539,100 @@ def mcp_invoke(tool_name: str, args: Optional[Dict[str, Any]] = None) -> Dict[st
     return _call(_mcp.invoke, tool_name, args)
 
 
+MCP_PROTOCOL_VERSION = "2025-03-26"
+
+
+def _jsonrpc_error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+
+def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any]]:
+    """Minimal MCP JSON-RPC over HTTP backed by the same McpToolSurface as /mcp/invoke.
+
+    ``prefix`` scopes the served catalog (e.g. ``mqsga_``); a tool outside it is
+    refused, so a scoped endpoint never reaches beyond its own tools.
+    """
+    if not isinstance(body, dict) or body.get("jsonrpc") != "2.0":
+        return _jsonrpc_error(None, -32600, "invalid JSON-RPC request")
+    req_id = body.get("id")
+    method = body.get("method")
+    params = body.get("params") or {}
+    if req_id is None:
+        return None
+    tools = [t for t in _mcp.list_tools()["tools"] if t["name"].startswith(prefix)]
+    if method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": server_name, "version": VERSION},
+            },
+        }
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {}}
+    if method == "tools/list":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "tools": [
+                    {
+                        "name": t["name"],
+                        "description": t.get("description", ""),
+                        "inputSchema": {"type": "object"},
+                        "annotations": {"readOnlyHint": t.get("tier") == "Read"},
+                    }
+                    for t in tools
+                ]
+            },
+        }
+    if method == "tools/call":
+        name = params.get("name")
+        if name not in {t["name"] for t in tools}:
+            return _jsonrpc_error(req_id, -32602, f"unknown tool {name}")
+        try:
+            result = _mcp.invoke(name, params.get("arguments") or {})
+        except Exception as exc:  # surfaced as a tool error, never a silent success
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "isError": True,
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": json.dumps(
+                                {"error": type(exc).__name__, "message": str(exc)}
+                            ),
+                        }
+                    ],
+                },
+            }
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "isError": "error" in result,
+                "content": [{"type": "text", "text": json.dumps(result, default=str)}],
+            },
+        }
+    return _jsonrpc_error(req_id, -32601, f"method not found: {method}")
+
+
+@app.post("/mcp")
+def mcp_rpc(body: Any = Body(None)) -> Response:
+    reply = _mcp_rpc(body, "", "kalef-mcp")
+    return Response(status_code=202) if reply is None else JSONResponse(reply)
+
+
+@app.post("/mqsga/mcp")
+def mqsga_mcp_rpc(body: Any = Body(None)) -> Response:
+    reply = _mcp_rpc(body, "mqsga_", "mqsga-mcp")
+    return Response(status_code=202) if reply is None else JSONResponse(reply)
+
+
 # ---------------------------------------------------------------- dashboard
 
 
@@ -502,28 +644,36 @@ def dashboard() -> Dict[str, Any]:
         "agents": {
             "total": len(agents),
             "active": len([a for a in agents if a.get("status") == "ACTIVE"]),
-            "learningEligible": len([
-                a for a in agents if a.get("trainingEligibility") != "NONE"
-            ]),
+            "learningEligible": len(
+                [a for a in agents if a.get("trainingEligibility") != "NONE"]
+            ),
         },
         "feedback": {"count": len(_store.find("feedback"))},
         "outcomes": {"count": len(_store.find("outcome"))},
         "knowledge": {"indexed": len(_store.find("knowledge", status="INDEXED"))},
-        "memory": {"records": len(_store.find("memory")),
-                   "contradictions": len(_store.find("memory", contradictionFlag=True))},
+        "memory": {
+            "records": len(_store.find("memory")),
+            "contradictions": len(_store.find("memory", contradictionFlag=True)),
+        },
         "improvements": {
             "total": len(imps),
             "certified": len([i for i in imps if i.get("stage") == "CERTIFIED"]),
-            "inPipeline": len([i for i in imps
-                               if i.get("stage") not in models.IMPROVEMENT_TERMINAL]),
+            "inPipeline": len(
+                [i for i in imps if i.get("stage") not in models.IMPROVEMENT_TERMINAL]
+            ),
         },
         "models": {"registered": len(_store.find("model"))},
         "experiments": {"total": len(_store.find("experiment"))},
         "approvals": {"pending": len(_store.find("approval", state="PENDING"))},
-        "releases": {"active": len([
-            r for r in _store.find("release")
-            if r.get("state") in ("STAGING", "CANARY", "MEASURING")
-        ])},
+        "releases": {
+            "active": len(
+                [
+                    r
+                    for r in _store.find("release")
+                    if r.get("state") in ("STAGING", "CANARY", "MEASURING")
+                ]
+            )
+        },
         "predictions": {"published": len(_store.find("prediction"))},
         "participation": _registry.participation_matrix(),
         "adapters": list(adapters.ADAPTERS.keys()),
@@ -531,6 +681,7 @@ def dashboard() -> Dict[str, Any]:
 
 
 @app.get("/api/v1/audit")
-def audit(entity: Optional[str] = None,
-          entityId: Optional[str] = None) -> Dict[str, Any]:
+def audit(
+    entity: Optional[str] = None, entityId: Optional[str] = None
+) -> Dict[str, Any]:
     return {"history": _call(_store.list_history, entity, entityId)}
