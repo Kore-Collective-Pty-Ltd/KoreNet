@@ -1,4 +1,5 @@
 using Common.Fabric.Audit;
+using Common.Fabric.Services.TreasuryTransfer;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Controllers;
@@ -92,6 +93,58 @@ public sealed class CoreLedgerDepositServiceTests
 
         workflow.Verify(w => w.StartWorkflowAsync(It.Is<WorkflowEngineDefinition>(d =>
             d.Steps.Single(s => s.StepName == "COMPLIANCE_REVIEW").StepType == "WAIT")), Times.Once);
+    }
+
+    private static Mock<IBankTreasuryConnectorFactory> BankAdapter(BankConnectorStatusResult status)
+    {
+        var connector = new Mock<IBankTreasuryConnector>();
+        connector.SetupGet(c => c.BankIdentifier).Returns("CITI-NY");
+        connector.SetupGet(c => c.BankBic).Returns("CITIUS33");
+        connector.Setup(c => c.QueryStatusAsync(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(status);
+        var factory = new Mock<IBankTreasuryConnectorFactory>();
+        factory.Setup(f => f.GetConnector("CITIUS33")).Returns(connector.Object);
+        return factory;
+    }
+
+    private static CoreLedgerDepositService ServiceWithAdapter(FabricDbContext context, Mock<IBankTreasuryConnectorFactory> factory)
+    {
+        var workflow = new Mock<IWorkflowEngineService>();
+        workflow.Setup(w => w.StartWorkflowAsync(It.IsAny<WorkflowEngineDefinition>())).ReturnsAsync("WF-1");
+        return new CoreLedgerDepositService(context, workflow.Object, NullLogger<CoreLedgerDepositService>.Instance,
+            bankConnectors: factory.Object);
+    }
+
+    [Fact]
+    public async Task CreateAsync_CompletesOnlyWhenConnectedBankAdapterConfirmsUetr()
+    {
+        await using var context = CreateDatabase();
+        var factory = BankAdapter(new BankConnectorStatusResult
+        {
+            Success = true, IsCompleted = true, UETR = "8a562c67-ca16-48ba-b074-65581be6f001", Status = "ACSC",
+        });
+
+        var result = await ServiceWithAdapter(context, factory).CreateAsync(Request(), "op", "c1");
+
+        Assert.Equal(CoreLedgerDeposits.StatusCompleted, result.Status);
+        Assert.Equal(CoreLedgerDeposits.EvidenceUetrRecorded, result.EvidenceState);
+        factory.Verify(f => f.GetConnector("CITIUS33"), Times.Once);
+        Assert.Contains(context.TreasuryTransferEvents, e => e.Step == "BANK_CONFIRMED");
+    }
+
+    [Fact]
+    public async Task CreateAsync_PendingBankAdapterKeepsDepositAwaitingEvidence()
+    {
+        await using var context = CreateDatabase();
+        var factory = BankAdapter(new BankConnectorStatusResult { Success = true, IsPending = true, Status = "MANUAL_CHECK_REQUIRED" });
+        var service = ServiceWithAdapter(context, factory);
+
+        var result = await service.CreateAsync(Request(), "op", "c1");
+        var verified = await service.VerifyAsync(result.TransferId!, "c2");
+
+        Assert.Equal(CoreLedgerDeposits.StatusAwaitingBankEvidence, verified!.Status);
+        Assert.Equal(CoreLedgerDeposits.EvidenceUnverified, verified.EvidenceState);
+        Assert.Contains(context.TreasuryTransferEvents, e => e.Step == "BANK_ADAPTER");
     }
 
     [Theory]

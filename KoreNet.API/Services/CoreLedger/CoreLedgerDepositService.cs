@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Common.Fabric.Messaging;
+using Common.Fabric.Services.TreasuryTransfer;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Fabric.Data.Entities;
@@ -17,6 +18,7 @@ public interface ICoreLedgerDepositService
 {
     Task<CoreLedgerDepositResult> CreateAsync(CreateDepositRequest request, string initiatedBy, string correlationId, CancellationToken ct = default);
     Task<IReadOnlyList<CoreLedgerDepositResult>> CreateBulkAsync(IReadOnlyList<CreateDepositRequest> requests, string initiatedBy, string correlationId, CancellationToken ct = default);
+    Task<CoreLedgerDepositResult?> VerifyAsync(string depositId, string correlationId, CancellationToken ct = default);
     Task<CoreLedgerDepositView?> GetAsync(string depositId, CancellationToken ct = default);
     Task<CoreLedgerDepositPage> ListAsync(string? bankId, string? depositType, int page, int pageSize, CancellationToken ct = default);
 }
@@ -27,6 +29,7 @@ public static class CoreLedgerDeposits
     public const string Recipient = "KORENET-CORELEDGER";
     public const string StatusAwaitingBankEvidence = "AWAITING_BANK_EVIDENCE";
     public const string StatusRejected = "REJECTED";
+    public const string StatusCompleted = "COMPLETED";
     public const string WorkflowType = "CORELEDGER_DEPOSIT_INTAKE";
     public const string EventHub = "coreledger-events";
     public const string EvidenceUnverified = "UNVERIFIED_AT_BANK";
@@ -110,6 +113,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
     private readonly IWorkflowEngineService _workflowEngine;
     private readonly IKoreEventHubPublisher? _eventHub;
     private readonly KoreNet.API.Messaging.IEventPublisher? _errorBus;
+    private readonly IBankTreasuryConnectorFactory? _bankConnectors;
     private readonly ILogger<CoreLedgerDepositService> _logger;
 
     public CoreLedgerDepositService(
@@ -117,8 +121,10 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         IWorkflowEngineService workflowEngine,
         ILogger<CoreLedgerDepositService> logger,
         IKoreEventHubPublisher? eventHub = null,
-        KoreNet.API.Messaging.IEventPublisher? errorBus = null)
+        KoreNet.API.Messaging.IEventPublisher? errorBus = null,
+        IBankTreasuryConnectorFactory? bankConnectors = null)
     {
+        _bankConnectors = bankConnectors;
         _errorBus = errorBus;
         _context = context;
         _workflowEngine = workflowEngine;
@@ -195,8 +201,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         }
 
         var workflowId = await StartWorkflowAsync(transfer, correlationId, ct);
-        AddEvent(transferId, "coreledger.deposit.awaiting_bank_evidence", "AWAITING_EVIDENCE", true,
-            "No bank-originated UETR recorded; deposit stays unverified at bank", correlationId);
+        await CheckBankAdapterAsync(transfer, correlationId, ct);
         await _context.SaveChangesAsync(ct);
 
         _logger.LogInformation(
@@ -215,9 +220,90 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
             Currency = currency,
             Reference = reference,
             WorkflowId = workflowId,
+            EvidenceState = EvidenceState(transfer),
             CreatedAt = now,
         };
     }
+
+    public async Task<CoreLedgerDepositResult?> VerifyAsync(string depositId, string correlationId, CancellationToken ct = default)
+    {
+        var transfer = await _context.TreasuryTransfers
+            .FirstOrDefaultAsync(t => t.TransferId == depositId && t.TransferType == CoreLedgerDeposits.TransferType, ct);
+        if (transfer == null)
+            return null;
+
+        if (transfer.Status != CoreLedgerDeposits.StatusCompleted)
+        {
+            await CheckBankAdapterAsync(transfer, correlationId, ct);
+            await _context.SaveChangesAsync(ct);
+        }
+
+        return new CoreLedgerDepositResult
+        {
+            Accepted = true,
+            AlreadyExists = true,
+            TransferId = transfer.TransferId,
+            Status = transfer.Status,
+            BankId = transfer.FromVaultId,
+            Amount = transfer.Amount,
+            Currency = transfer.Currency,
+            Reference = transfer.ProviderReference,
+            EvidenceState = EvidenceState(transfer),
+            CreatedAt = transfer.CreatedAt,
+        };
+    }
+
+    private async Task CheckBankAdapterAsync(TreasuryTransfer transfer, string correlationId, CancellationToken ct)
+    {
+        if (_bankConnectors == null)
+        {
+            AddAwaitingEvent(transfer.TransferId, "No bank adapter registry available", correlationId);
+            return;
+        }
+
+        try
+        {
+            var bankKey = transfer.Provider ?? transfer.FromVaultId;
+            var connector = _bankConnectors.GetConnector(bankKey);
+            AddEvent(transfer.TransferId, "coreledger.deposit.bank_adapter_resolved", "BANK_ADAPTER", true,
+                $"{bankKey} -> {connector.BankIdentifier} ({connector.BankBic}) apiExecution={connector.SupportsApiExecution}",
+                correlationId);
+
+            if (string.IsNullOrWhiteSpace(transfer.ProviderReference))
+            {
+                AddAwaitingEvent(transfer.TransferId, "No bank reference supplied to query the bank adapter", correlationId);
+                return;
+            }
+
+            var status = await connector.QueryStatusAsync(transfer.ProviderReference, transfer.Uetr, ct);
+            if (status.Success && status.IsCompleted && !status.IsFailed && !string.IsNullOrWhiteSpace(status.UETR))
+            {
+                transfer.Uetr = status.UETR;
+                transfer.Status = CoreLedgerDeposits.StatusCompleted;
+                transfer.CompletedAt = status.CompletedAt ?? DateTime.UtcNow;
+                AddEvent(transfer.TransferId, "coreledger.deposit.bank_confirmed", "BANK_CONFIRMED", true,
+                    $"{connector.BankIdentifier} confirmed {status.BankReference ?? transfer.ProviderReference} UETR {status.UETR}",
+                    correlationId);
+                return;
+            }
+
+            AddAwaitingEvent(transfer.TransferId,
+                $"{connector.BankIdentifier} status {status.Status}: {status.StatusDescription ?? status.ErrorMessage}",
+                correlationId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "CoreLedger bank adapter check failed for {TransferId}", transfer.TransferId);
+            AddEvent(transfer.TransferId, "coreledger.deposit.bank_adapter_failed", "BANK_ADAPTER_FAILED", false,
+                Truncate(ex.Message, 1000), correlationId, "BANK_ADAPTER_FAILED");
+            await RouteErrorAsync("CORELEDGER_BANK_ADAPTER_FAILED", ex.Message, transfer.TransferId, correlationId, ct);
+            AddAwaitingEvent(transfer.TransferId, "Bank adapter unavailable", correlationId);
+        }
+    }
+
+    private void AddAwaitingEvent(string transferId, string reason, string correlationId) =>
+        AddEvent(transferId, "coreledger.deposit.awaiting_bank_evidence", "AWAITING_EVIDENCE", true,
+            $"No bank-originated UETR recorded; deposit stays unverified at bank. {reason}", correlationId);
 
     public async Task<IReadOnlyList<CoreLedgerDepositResult>> CreateBulkAsync(
         IReadOnlyList<CreateDepositRequest> requests, string initiatedBy, string correlationId, CancellationToken ct = default)

@@ -127,6 +127,22 @@ namespace KoreNet.API.Controllers
                 : Ok(deposit);
         }
         /// <summary>
+        /// Re-check a deposit against the adapter of the bank it is connected to
+        /// Route: POST /api/v1/coreledger/deposit/{depositId}/verify
+        /// Authentication: LICK (x-lick-sig, x-lick-ts headers) over the request path and query
+        /// </summary>
+        [HttpPost("deposit/{depositId}/verify")]
+        public async Task<IActionResult> VerifyDeposit(string depositId, CancellationToken ct = default)
+        {
+            if (!ValidateLickAuth(PathAndQuery()))
+                return LickRejected();
+
+            var result = await _deposits.VerifyAsync(depositId, CorrelationId(), ct);
+            return result == null
+                ? NotFound(new { error = "deposit_not_found", deposit_id = depositId })
+                : Ok(ToResponse(result));
+        }
+        /// <summary>
         /// List all deposits
         /// Route: GET /api/v1/coreledger/deposits
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers) over the request path and query
