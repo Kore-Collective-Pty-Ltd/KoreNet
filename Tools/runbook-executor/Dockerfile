@@ -2632,8 +2632,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Infrastructure/helm/korenet-umbrella/override-values.yaml ./Infrastructure/helm/korenet-umbrella/override-values.yaml
 # COPY Infrastructure/helm/korenet-umbrella/patch-sentinel.ps1 ./Infrastructure/helm/korenet-umbrella/patch-sentinel.ps1
 # COPY Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml ./Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml
-# COPY Infrastructure/helm/korenet-umbrella/rendered-clean.yaml ./Infrastructure/helm/korenet-umbrella/rendered-clean.yaml
-# COPY Infrastructure/helm/korenet-umbrella/rendered.yaml ./Infrastructure/helm/korenet-umbrella/rendered.yaml
 # COPY Infrastructure/helm/korenet-umbrella/scan_collisions.py ./Infrastructure/helm/korenet-umbrella/scan_collisions.py
 # COPY Infrastructure/helm/korenet-umbrella/super-minimal-treasury.yaml ./Infrastructure/helm/korenet-umbrella/super-minimal-treasury.yaml
 # COPY Infrastructure/helm/korenet-umbrella/templates/_helpers.tpl ./Infrastructure/helm/korenet-umbrella/templates/_helpers.tpl
