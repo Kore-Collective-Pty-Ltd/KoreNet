@@ -183,7 +183,7 @@ namespace KoreNet.API.Services
 
         public async Task<BofALiquidityPullResult> PullLiquidityAsync(BofALiquidityPullRequest request)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
@@ -242,7 +242,7 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPacs008Result> GeneratePacs008MessageAsync(BofAPacs008Request request)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
@@ -359,7 +359,7 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPaymentResult> SubmitPaymentToBofAAsync(BofAPaymentRequest request)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
