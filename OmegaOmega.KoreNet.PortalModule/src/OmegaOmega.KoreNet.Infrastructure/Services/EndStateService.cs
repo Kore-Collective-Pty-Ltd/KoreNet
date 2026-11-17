@@ -264,7 +264,12 @@ public sealed class EndStateService : IEndStateService
             // fills the gap rather than the rejected claim being believed.
             if (kv.Value.Verification == OmegaEvidenceVerification.Rejected)
                 continue;
-            merged[kv.Key] = kv.Value;
+            // Stored evidence merges per-field: it never erases fresher
+            // measured truth, and fresh measurement never erases recorded
+            // operator claims.
+            merged[kv.Key] = merged.TryGetValue(kv.Key, out var measured)
+                ? MergeEvidence(measured, kv.Value)
+                : kv.Value;
         }
         // Audit-evidence + MQSGA are measured here but produced by the
         // background certification pass — the merge must stay fast (probes
@@ -297,6 +302,60 @@ public sealed class EndStateService : IEndStateService
             EnsureCertificationPass();
         return merged;
     }
+
+    /// <summary>
+    /// Per-field merge of durable evidence into a measured record. Every
+    /// acceptance flag accumulates (evidence is additive — a criterion once
+    /// evidenced stays evidenced), implementation takes the stronger status,
+    /// findings and blockers from both records remain on file, and the stored
+    /// record's audit reference and verification posture are preserved.
+    /// </summary>
+    private static OmegaEndStateEvidence MergeEvidence(
+        OmegaEndStateEvidence measured, OmegaEndStateEvidence stored) =>
+        measured with
+        {
+            Implementation = (OmegaImplementationStatus)Math.Max(
+                (int)measured.Implementation, (int)stored.Implementation),
+            Acceptance = measured.Acceptance with
+            {
+                FunctionalityImplemented = measured.Acceptance.FunctionalityImplemented
+                    || stored.Acceptance.FunctionalityImplemented,
+                DependenciesSatisfied = measured.Acceptance.DependenciesSatisfied
+                    || stored.Acceptance.DependenciesSatisfied,
+                ApisFunctional = measured.Acceptance.ApisFunctional
+                    || stored.Acceptance.ApisFunctional,
+                EventsPropagate = measured.Acceptance.EventsPropagate
+                    || stored.Acceptance.EventsPropagate,
+                WorkflowsExecute = measured.Acceptance.WorkflowsExecute
+                    || stored.Acceptance.WorkflowsExecute,
+                PermissionsEnforced = measured.Acceptance.PermissionsEnforced
+                    || stored.Acceptance.PermissionsEnforced,
+                MonitoringOperational = measured.Acceptance.MonitoringOperational
+                    || stored.Acceptance.MonitoringOperational,
+                AuditEvidencePresent = measured.Acceptance.AuditEvidencePresent
+                    || stored.Acceptance.AuditEvidencePresent,
+                RecoveryVerified = measured.Acceptance.RecoveryVerified
+                    || stored.Acceptance.RecoveryVerified,
+                DeploymentConfirmed = measured.Acceptance.DeploymentConfirmed
+                    || stored.Acceptance.DeploymentConfirmed,
+                HumanAdministrationWorks = measured.Acceptance.HumanAdministrationWorks
+                    || stored.Acceptance.HumanAdministrationWorks,
+                MqsgaRequirementsSatisfied = measured.Acceptance.MqsgaRequirementsSatisfied
+                    || stored.Acceptance.MqsgaRequirementsSatisfied,
+            },
+            ExternalBlockers = stored.ExternalBlockers
+                .Concat(measured.ExternalBlockers).Distinct(StringComparer.Ordinal).ToList(),
+            ComplianceFindings = stored.ComplianceFindings
+                .Concat(measured.ComplianceFindings).Distinct(StringComparer.Ordinal).ToList(),
+            FailureFindings = stored.FailureFindings
+                .Concat(measured.FailureFindings).Distinct(StringComparer.Ordinal).ToList(),
+            MqsgaAuditId = stored.MqsgaAuditId ?? measured.MqsgaAuditId,
+            Verification = stored.Verification == OmegaEvidenceVerification.Verified
+                || measured.Verification == OmegaEvidenceVerification.Verified
+                ? OmegaEvidenceVerification.Verified
+                : OmegaEvidenceVerification.Asserted,
+            Source = stored.Source ?? measured.Source,
+        };
 
     /// <summary>
     /// Kicks the certification pass off-thread when one isn't in flight.
@@ -364,7 +423,17 @@ public sealed class EndStateService : IEndStateService
                 Verification = OmegaEvidenceVerification.Verified,
             };
             if (!onFile)
+            {
                 await _store.SaveAsync(measured);
+            }
+            else if (!operatorOwned)
+            {
+                // Refresh rows whose durable claims are stale — new measured
+                // truth is persisted; operator-owned rows are never touched.
+                var refreshed = MergeEvidence(measured, s!);
+                if (refreshed != s)
+                    await _store.SaveAsync(refreshed);
+            }
 
             var audits = await _audits.GetBySubjectAsync(id);
             if (audits.Any(global::KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.IsSatisfying))
