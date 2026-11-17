@@ -13,6 +13,7 @@ must survive sessions, not depend on them (Omega-50 §4).
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import os
@@ -30,8 +31,8 @@ import predictive as pred
 import registry as reg
 import routing as rt
 import store as storemod
-from events import EventPublisher, EventValidationError
-from fastapi import Body, FastAPI, HTTPException, Query, Response
+from events import EventPublisher, EventValidationError, new_correlation_id
+from fastapi import Body, FastAPI, Header, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 from mcp_tools import McpToolSurface
 from pydantic import BaseModel, Field
@@ -540,10 +541,61 @@ def mcp_invoke(tool_name: str, args: Optional[Dict[str, Any]] = None) -> Dict[st
 
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
+MCP_TOKEN_ENV = "KALEF_MCP_TOKEN"
+
+_S = {"type": "string"}
+_AGENT = {"agentId": _S}
+_FEEDBACK = {
+    "agentId": _S,
+    "channel": _S,
+    "sentiment": _S,
+    "outcomeClass": _S,
+    "subjectRef": _S,
+    "detail": _S,
+    "evidenceRefs": {"type": "array", "items": _S},
+    "idempotencyKey": _S,
+}
+MCP_INPUT_SCHEMAS: Dict[str, Dict[str, Any]] = {
+    "kpaef_get_campaign_status": {"properties": {"programId": _S}},
+    "kpaef_get_task_evidence": {
+        "properties": {"missionId": _S},
+        "required": ["missionId"],
+    },
+    "mqsga_get_certification_evidence": {
+        "properties": {"improvementId": _S},
+        "required": ["improvementId"],
+    },
+    "agent_submit_feedback": {"properties": _FEEDBACK, "required": ["agentId"]},
+    "agent_report_incorrect_output": {"properties": _FEEDBACK, "required": ["agentId"]},
+    "agent_submit_correction": {"properties": _FEEDBACK, "required": ["agentId"]},
+    "agent_get_evaluation_status": {"properties": _AGENT, "required": ["agentId"]},
+    "agent_get_learning_status": {"properties": _AGENT, "required": ["agentId"]},
+    "agent_get_recent_improvements": {"properties": _AGENT},
+}
+
+
+def _input_schema(name: str) -> Dict[str, Any]:
+    return {"type": "object", **MCP_INPUT_SCHEMAS.get(name, {"properties": {}})}
 
 
 def _jsonrpc_error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+
+def _mcp_authorised(authorization: Optional[str]) -> Optional[Response]:
+    """Fail closed: no configured token, or a wrong one, refuses the call."""
+    expected = os.getenv(MCP_TOKEN_ENV, "")
+    if not expected:
+        return JSONResponse(
+            _jsonrpc_error(None, -32001, f"{MCP_TOKEN_ENV} not configured"),
+            status_code=503,
+        )
+    scheme, _, presented = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not hmac.compare_digest(presented, expected):
+        return JSONResponse(
+            _jsonrpc_error(None, -32001, "unauthorised"), status_code=401
+        )
+    return None
 
 
 def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any]]:
@@ -581,7 +633,7 @@ def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any
                     {
                         "name": t["name"],
                         "description": t.get("description", ""),
-                        "inputSchema": {"type": "object"},
+                        "inputSchema": _input_schema(t["name"]),
                         "annotations": {"readOnlyHint": t.get("tier") == "Read"},
                     }
                     for t in tools
@@ -590,11 +642,39 @@ def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any
         }
     if method == "tools/call":
         name = params.get("name")
-        if name not in {t["name"] for t in tools}:
+        tiers = {t["name"]: t.get("tier") for t in tools}
+        if name not in tiers:
             return _jsonrpc_error(req_id, -32602, f"unknown tool {name}")
+        args = dict(params.get("arguments") or {})
+        if tiers[name] != "Read":
+            # The bearer token authenticates the server, not a person, so the
+            # caller may not pick the attribution recorded on a write.
+            args["submittedBy"] = server_name
+        correlation_id = new_correlation_id()
         try:
-            result = _mcp.invoke(name, params.get("arguments") or {})
+            result = _mcp.invoke(name, args)
         except Exception as exc:  # surfaced as a tool error, never a silent success
+            _log.error(
+                json.dumps(
+                    {
+                        "event": "kalef.mcp.tool_failed",
+                        "tool": name,
+                        "correlationId": correlation_id,
+                        "error": type(exc).__name__,
+                    }
+                )
+            )
+            _publisher.emit(
+                "kalef.mcp.tool_failed",
+                correlation_id,
+                {
+                    "server": server_name,
+                    "tool": name,
+                    "error": type(exc).__name__,
+                    "message": str(exc),
+                },
+                severity="HIGH",
+            )
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -604,7 +684,11 @@ def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any
                         {
                             "type": "text",
                             "text": json.dumps(
-                                {"error": type(exc).__name__, "message": str(exc)}
+                                {
+                                    "error": type(exc).__name__,
+                                    "message": str(exc),
+                                    "correlationId": correlation_id,
+                                }
                             ),
                         }
                     ],
@@ -622,13 +706,23 @@ def _mcp_rpc(body: Any, prefix: str, server_name: str) -> Optional[Dict[str, Any
 
 
 @app.post("/mcp")
-def mcp_rpc(body: Any = Body(None)) -> Response:
+def mcp_rpc(
+    body: Any = Body(None), authorization: Optional[str] = Header(None)
+) -> Response:
+    denied = _mcp_authorised(authorization)
+    if denied is not None:
+        return denied
     reply = _mcp_rpc(body, "", "kalef-mcp")
     return Response(status_code=202) if reply is None else JSONResponse(reply)
 
 
 @app.post("/mqsga/mcp")
-def mqsga_mcp_rpc(body: Any = Body(None)) -> Response:
+def mqsga_mcp_rpc(
+    body: Any = Body(None), authorization: Optional[str] = Header(None)
+) -> Response:
+    denied = _mcp_authorised(authorization)
+    if denied is not None:
+        return denied
     reply = _mcp_rpc(body, "mqsga_", "mqsga-mcp")
     return Response(status_code=202) if reply is None else JSONResponse(reply)
 
