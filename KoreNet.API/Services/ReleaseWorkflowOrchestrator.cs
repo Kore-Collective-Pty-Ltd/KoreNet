@@ -251,7 +251,7 @@ namespace KoreNet.API.Services
 
         private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             _logger.LogInformation("Generating documentation for release workflow: {WorkflowId}", workflowId);
 
             var documentIds = new List<string>();
