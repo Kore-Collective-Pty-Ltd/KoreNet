@@ -138,8 +138,11 @@ public sealed class InMemoryReceiptStore : IWiseWebhookReceiptStore
         }
     }
 
+    public int CompleteFailuresRemaining { get; set; }
+
     public Task CompleteAsync(Guid id, string status, string? reason, string? correlationId, string? targetState, CancellationToken ct = default)
     {
+        if (CompleteFailuresRemaining > 0) { CompleteFailuresRemaining--; throw new InvalidOperationException("store unavailable"); }
         var r = Rows[id];
         r.Status = status; r.StatusReason = reason; r.CorrelationId = correlationId; r.TargetState = targetState;
         return Task.CompletedTask;
@@ -168,10 +171,15 @@ public sealed class RecordingBus : IMessageBus
     public List<(string Topic, object Message)> Economic => Published.Where(p => p.Topic != WiseWebhookService.ExceptionTopic).ToList();
     public List<(string Topic, object Message)> Exceptions => Published.Where(p => p.Topic == WiseWebhookService.ExceptionTopic).ToList();
 
-    public Task PublishAsync<T>(string topic, T message)
+    public List<string?> MessageIds { get; } = new();
+
+    public Task PublishAsync<T>(string topic, T message) => PublishAsync(topic, message, null!);
+
+    public Task PublishAsync<T>(string topic, T message, string messageId)
     {
         if (FailuresRemaining > 0) { FailuresRemaining--; throw new InvalidOperationException("bus unavailable"); }
         Published.Add((topic, message!));
+        MessageIds.Add(messageId);
         return Task.CompletedTask;
     }
 
