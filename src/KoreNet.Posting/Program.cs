@@ -63,6 +63,7 @@ builder.Services.AddDbContext<KoreNet.Posting.Data.PostingDbContext>(options =>
     });
 });
 builder.Services.AddScoped<IVaultPostingRepository, KoreNet.Posting.Services.PostingVaultRepository>();
+builder.Services.AddHostedService<KoreNet.Persistence.SqlServer.DbMigratorHostedService<KoreNet.Posting.Data.PostingDbContext>>();
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
