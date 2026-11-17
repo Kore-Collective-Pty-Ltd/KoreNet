@@ -29,9 +29,7 @@ tests/test_drift_detectors.py::test_no_new_findings[security]
 # its line. 351 were fixed by #8287-#8328 and pruned, and the 5 removed-runbook
 # tests pass again on main; the 3 left need an owner decision (live-effect flag,
 # GL evidence gate, tool grants).
-tests/orchestration/test_globalpipelines_orchestrator.py::test_globalpipelines_uses_verified_korenet_fabric_secret_binding
 tests/test_agent_tool_grants_do_not_widen.py::test_validator_passes_on_the_real_fleet
-tests/test_gl_posting_requires_evidence.py::test_no_new_unevidenced_gl_posting
 # Quarantined 2026-11-17: 23 failures that also fail on origin/main 53bde9c557
 # (reproduced locally on main and on this branch; CI run 43991511178, Python 3.10).
 # None were quarantined when #8343 merged. Fix a test, delete its line.
