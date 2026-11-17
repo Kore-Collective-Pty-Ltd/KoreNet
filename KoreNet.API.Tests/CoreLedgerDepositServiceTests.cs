@@ -53,7 +53,7 @@ public sealed class CoreLedgerDepositServiceTests
         Assert.Null(row.MovementStatus);
         Assert.Null(row.Uetr);
         var steps = await context.TreasuryTransferEvents.Select(e => e.Step).ToListAsync();
-        Assert.Equal(new[] { "LICK_VERIFIED", "LEDGER_RECORDED", "BPM_STARTED", "AWAITING_EVIDENCE" }.OrderBy(s => s), steps.OrderBy(s => s));
+        Assert.Equal(new[] { "LICK_VERIFIED", "LEDGER_RECORDED", "BPM_STARTED", "AWAITING_EVIDENCE", "VAULT_LINK" }.OrderBy(s => s), steps.OrderBy(s => s));
         workflow.Verify(w => w.StartWorkflowAsync(It.Is<WorkflowEngineDefinition>(d => d.WorkflowType == CoreLedgerDeposits.WorkflowType)), Times.Once);
     }
 
@@ -162,6 +162,66 @@ public sealed class CoreLedgerDepositServiceTests
         Assert.Contains(context.TreasuryTransferEvents, e => e.Step == "BANK_ADAPTER");
     }
 
+    private static CoreLedgerVaultPairingResolver Pairings(params CoreLedgerVaultPairing[] pairings) =>
+        new(() => pairings, NullLogger<CoreLedgerVaultPairingResolver>.Instance);
+
+    [Fact]
+    public void VaultResolver_PrefersBankOwnedPairingFile()
+    {
+        var resolver = Pairings(
+            new CoreLedgerVaultPairing("CITIUS33_CORRIDOR", "USD", "CITIUS33", "CITIBANK-NY-VAULT-PAIRING-001", "CITIUS33", "citibank-ny-vault-pairing.yaml"),
+            new CoreLedgerVaultPairing("CITIUS33_USD_CORRIDOR", "USD", "CITIUS33", null, null, "barclays-treasury-vault-pairing.yaml"));
+
+        var link = resolver.Resolve("CITIUS33", "usd");
+
+        Assert.Equal(CoreLedgerVaultLink.Linked, link.Status);
+        Assert.Equal("CITIUS33_CORRIDOR", link.VaultId);
+    }
+
+    [Fact]
+    public void VaultResolver_AmbiguousWithoutBankOwnedFileIsNotLinked()
+    {
+        var resolver = Pairings(
+            new CoreLedgerVaultPairing("A_EUR", "EUR", "CITIUS33", null, null, "a.yaml"),
+            new CoreLedgerVaultPairing("B_EUR", "EUR", "CITIUS33", null, null, "b.yaml"));
+
+        var link = resolver.Resolve("CITIUS33", "EUR");
+
+        Assert.Equal(CoreLedgerVaultLink.Ambiguous, link.Status);
+        Assert.Null(link.VaultId);
+        Assert.Equal(new[] { "A_EUR", "B_EUR" }, link.Candidates);
+    }
+
+    [Fact]
+    public void VaultResolver_LoadsRepositoryCitiPairing()
+    {
+        var dir = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "config", "vaults");
+        if (!Directory.Exists(dir))
+            return;
+        var pairings = CoreLedgerVaultPairingResolver.Load(dir, NullLogger.Instance);
+        var resolver = new CoreLedgerVaultPairingResolver(() => pairings, NullLogger<CoreLedgerVaultPairingResolver>.Instance);
+
+        Assert.Equal("CITIUS33_CORRIDOR", resolver.Resolve("CITIUS33", "USD").VaultId);
+    }
+
+    [Fact]
+    public async Task CreateAsync_RecordsReferenceOnlyVaultLinkWithoutVaultState()
+    {
+        await using var context = CreateDatabase();
+        var workflow = new Mock<IWorkflowEngineService>();
+        workflow.Setup(w => w.StartWorkflowAsync(It.IsAny<WorkflowEngineDefinition>())).ReturnsAsync("WF-1");
+        var service = new CoreLedgerDepositService(context, workflow.Object, NullLogger<CoreLedgerDepositService>.Instance,
+            vaultPairings: Pairings(new CoreLedgerVaultPairing("CITIUS33_CORRIDOR", "USD", "CITIUS33", "CITIBANK-NY-VAULT-PAIRING-001", "CITIUS33", "citi.yaml")));
+
+        var result = await service.CreateAsync(Request(), "op", "c1");
+        var view = await service.GetAsync(result.TransferId!);
+
+        Assert.Equal("CITIUS33_CORRIDOR", view!.Parties!.Value.GetProperty("pairedVaultId").GetString());
+        Assert.Equal(CoreLedgerDeposits.VaultLinkReferenceOnly, view.Parties.Value.GetProperty("vaultLinkMode").GetString());
+        Assert.Contains(context.TreasuryTransferEvents, e => e.Step == "VAULT_LINK" && e.Success);
+        Assert.Equal("CITIUS33", view.BankId);
+    }
+
     [Theory]
     [InlineData(0, "USD", "Amount must be greater than zero.")]
     [InlineData(-5, "USD", "Amount must be greater than zero.")]
@@ -213,7 +273,7 @@ public sealed class CoreLedgerDepositServiceTests
 
         var view = await service.GetAsync(created.TransferId!);
         Assert.NotNull(view);
-        Assert.Equal(4, view!.Events.Count);
+        Assert.Equal(5, view!.Events.Count);
         Assert.Null(await service.GetAsync("TX-OTHER"));
 
         var page = await service.ListAsync("CITIUS33", null, 1, 1);

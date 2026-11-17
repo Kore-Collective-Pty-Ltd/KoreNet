@@ -34,6 +34,7 @@ public static class CoreLedgerDeposits
     public const string WorkflowType = "CORELEDGER_DEPOSIT_INTAKE";
     public const string EventHub = "coreledger-events";
     public const string EvidenceUnverified = "UNVERIFIED_AT_BANK";
+    public const string VaultLinkReferenceOnly = "REFERENCE_ONLY";
     public const string EvidenceUetrRecorded = "BANK_UETR_RECORDED";
     public const int MaxBulk = 100;
     public const int MaxPageSize = 200;
@@ -115,6 +116,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
     private readonly IKoreEventHubPublisher? _eventHub;
     private readonly KoreNet.API.Messaging.IEventPublisher? _errorBus;
     private readonly IBankTreasuryConnectorFactory? _bankConnectors;
+    private readonly ICoreLedgerVaultPairingResolver? _vaultPairings;
     private readonly ILogger<CoreLedgerDepositService> _logger;
 
     public CoreLedgerDepositService(
@@ -123,8 +125,10 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         ILogger<CoreLedgerDepositService> logger,
         IKoreEventHubPublisher? eventHub = null,
         KoreNet.API.Messaging.IEventPublisher? errorBus = null,
-        IBankTreasuryConnectorFactory? bankConnectors = null)
+        IBankTreasuryConnectorFactory? bankConnectors = null,
+        ICoreLedgerVaultPairingResolver? vaultPairings = null)
     {
+        _vaultPairings = vaultPairings;
         _bankConnectors = bankConnectors;
         _errorBus = errorBus;
         _context = context;
@@ -154,6 +158,8 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         }
 
         var now = DateTime.UtcNow;
+        var vaultLink = _vaultPairings?.Resolve(request.BankSwift ?? request.BankId, currency)
+            ?? new CoreLedgerVaultLink(CoreLedgerVaultLink.NotFound, null, null, null, Array.Empty<string>());
         var transferId = reference == null ? $"CLDEP-{Guid.NewGuid():N}" : DeterministicTransferId(request.BankId, reference);
         var transfer = new TreasuryTransfer
         {
@@ -177,6 +183,8 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
                 request.BankName, request.BankSwift, request.BankLei, request.BankCountry,
                 request.DepositorName, request.DepositorRegistration, request.DepositorLei,
                 correlationId, evidenceState = CoreLedgerDeposits.EvidenceUnverified,
+                pairedVaultId = vaultLink.VaultId, vaultPairingId = vaultLink.PairingId,
+                vaultLinkStatus = vaultLink.Status, vaultLinkMode = CoreLedgerDeposits.VaultLinkReferenceOnly,
             }),
             ProviderReference = reference,
             InitiatedBy = initiatedBy,
@@ -187,6 +195,13 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         AddEvent(transferId, "coreledger.deposit.lick_verified", "LICK_VERIFIED", true, "LICK signature verified", correlationId);
         AddEvent(transferId, "coreledger.deposit.recorded", "LEDGER_RECORDED", true,
             $"Internal ledger entry {request.Amount} {currency} for {request.BankId}", correlationId);
+        AddEvent(transferId, "coreledger.deposit.vault_linked", "VAULT_LINK", vaultLink.Status == CoreLedgerVaultLink.Linked,
+            vaultLink.Status switch
+            {
+                CoreLedgerVaultLink.Linked => $"Reference-only link to vault {vaultLink.VaultId} ({vaultLink.PairingId}, {vaultLink.Source}); no vault balance changed",
+                CoreLedgerVaultLink.Ambiguous => $"Not linked: multiple paired vaults for {currency}: {string.Join(", ", vaultLink.Candidates)}",
+                _ => $"Not linked: no paired vault configured for {request.BankSwift ?? request.BankId} {currency}",
+            }, correlationId);
         try
         {
             await _context.SaveChangesAsync(ct);
