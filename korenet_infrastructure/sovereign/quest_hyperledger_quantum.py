@@ -75,6 +75,21 @@ class QuestSpecError(RuntimeError):
     """Raised when the QUEST Hyperledger Quantum spec cannot be loaded or fails validation."""
 
 
+def _declared_rates(rates: Dict[str, Any]) -> Dict[str, Decimal]:
+    """Parse a declared FX feed; a non-numeric, non-finite or non-positive rate
+    is a broken feed and refuses, never a quote."""
+    parsed: Dict[str, Decimal] = {}
+    for pair, value in rates.items():
+        try:
+            rate = Decimal(str(value))
+        except (ArithmeticError, ValueError) as exc:
+            raise QuestSpecError(f"FX rate for {pair!r} is not numeric") from exc
+        if not rate.is_finite() or rate <= 0:
+            raise QuestSpecError(f"FX rate for {pair!r} must be finite and positive")
+        parsed[str(pair).upper()] = rate
+    return parsed
+
+
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -290,7 +305,7 @@ class QuestHyperledgerQuantum:
 
     # ── Multi-asset converter ────────────────────────────────────────────
 
-    def _fx_rates(self) -> Dict[str, float]:
+    def _fx_rates(self) -> Dict[str, Decimal]:
         """Declared FX feed. Empty when unconfigured — never invented."""
         raw = os.environ.get("QUEST_FX_RATES_JSON", "").strip()
         if raw:
@@ -298,14 +313,14 @@ class QuestHyperledgerQuantum:
                 rates = json.loads(raw)
             except json.JSONDecodeError as exc:
                 raise QuestSpecError(f"QUEST_FX_RATES_JSON invalid: {exc}") from exc
-            return {str(k).upper(): Decimal(str(v)) for k, v in rates.items()}
+            return _declared_rates(rates)
         path = os.environ.get("QUEST_FX_RATES_PATH", "").strip()
         if path:
             p = Path(path)
             if not p.is_file():
                 raise QuestSpecError(f"QUEST_FX_RATES_PATH not found: {p}")
             rates = json.loads(p.read_text(encoding="utf-8"))
-            return {str(k).upper(): Decimal(str(v)) for k, v in rates.items()}
+            return _declared_rates(rates)
         return {}
 
     def convert(
@@ -334,7 +349,7 @@ class QuestHyperledgerQuantum:
             "amount": str(amount),
             "timestampUtc": _utcnow(),
         }
-        if amount <= 0:
+        if not amount.is_finite() or amount <= 0:
             return {**base, "status": "REJECTED", "reason": "amount must be positive"}
         if base["from"] == base["to"]:
             return {**base, "status": "QUOTED", "rate": "1", "converted": str(amount)}
@@ -396,7 +411,7 @@ class QuestHyperledgerQuantum:
 
         if not originator or not beneficiary:
             raise QuestSpecError("originator and beneficiary are required")
-        if amount <= 0:
+        if not amount.is_finite() or amount <= 0:
             raise QuestSpecError("amount must be positive")
         if not currency:
             raise QuestSpecError("currency is required")

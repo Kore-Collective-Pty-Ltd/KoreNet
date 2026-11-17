@@ -248,6 +248,17 @@ def test_convert_uses_inverse_declared_feed(module, monkeypatch):
     assert Decimal(q["converted"]) == Decimal("100")
 
 
+@pytest.mark.parametrize("bad", ["NaN", "Infinity", "-Infinity", 0, -1.1, "abc"])
+def test_convert_refuses_broken_fx_feed(module, monkeypatch, bad):
+    monkeypatch.setenv("QUEST_FX_RATES_JSON", json.dumps({"USD/EUR": bad}))
+    with pytest.raises(QuestSpecError, match="FX rate"):
+        module.convert(100.0, "USD", "EUR")
+
+
+def test_convert_rejects_non_finite_amount(module):
+    assert module.convert(float("nan"), "USD", "USD")["status"] == "REJECTED"
+
+
 # ─── Settlement slips ──────────────────────────────────────────────────────
 
 
