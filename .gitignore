@@ -184,3 +184,6 @@ infra/agent-registry/provision-results.json
 
 # All-payments Omega LICK UV output (generated on demand; archived 2026-10-05)
 all_payments_omega_lick_uv_output/
+
+# Rendered umbrella output (helm template); contains resolved secret values
+Infrastructure/helm/korenet-umbrella/rendered*.yaml
