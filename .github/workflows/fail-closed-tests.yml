@@ -72,10 +72,30 @@ jobs:
             /*
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /usr/local/lib/android /usr/lib/jvm || true
+          sudo docker image prune -af || true
+          df -h /
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
+      # GitHub's hosted image includes large SDKs unused by these .NET tests.
+      # Reclaim space before NuGet restore rather than silently skipping fail-closed coverage.
+      - name: Reclaim unused ephemeral runner toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+          free_kib=$(df -Pk / | awk 'NR==2 {print $4}')
+          if [ "$free_kib" -lt 4194304 ]; then
+            echo 'ERROR: less than 4 GiB available for fail-closed test restoration' >&2
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         id: migration-python
         with:

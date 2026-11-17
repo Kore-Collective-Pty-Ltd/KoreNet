@@ -77,7 +77,12 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.ChangeTracker.Clear();
-        var entries = await database.Outbox.FromSqlRaw("""
+        var isSqlServer = database.Database.IsSqlServer();
+        var entries = await database.Outbox.FromSqlRaw(isSqlServer ? """
+            SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
+            WHERE (bus_delivered = 0 OR teams_delivered = 0) AND next_attempt_at <= SYSUTCDATETIME()
+            ORDER BY next_attempt_at, id
+            """ : """
             SELECT * FROM teams.teams_approval_outbox
             WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
             ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED

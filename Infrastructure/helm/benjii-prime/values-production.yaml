@@ -21,7 +21,9 @@ config:
   # fail-closed at the gateway and NEVER bypass the state-change gate
   # (confirmation phrase + PNR preflight). SAFE_MODE stays ON above, so this
   # grants the write PATH; live/irreversible connectors remain gated separately.
-  FABRIC_PROXY_URL: "https://fabric-proxy-mcp.korenet.cloud"
+  FABRIC_PROXY_URL: "https://mcp-fabric-proxy.korenet.cloud/mcp"
+  FABRIC_PROXY_CLIENT_CERT_FILE: "/var/run/korenet/fabric-proxy/tls.crt"
+  FABRIC_PROXY_CLIENT_KEY_FILE: "/var/run/korenet/fabric-proxy/tls.key"
   # Read-only postgres-mcp endpoint (schema/read discovery; read-only SELECT).
   POSTGRES_MCP_URL: "https://mcp-postgres.korenet.cloud/mcp"
   # Microsoft Graph / Teams surface (operational alert routing; Teams IDs are
@@ -37,6 +39,9 @@ config:
   AKS_CLUSTER_NAME: "akskoreneet"
   AKS_NAMESPACE: "default"
   AKS_RELEASE_NAME: "benjii-prime"
+
+# Dedicated Benjii Prime client certificate from the platform secret sync.
+fabricProxyClientTlsSecret: "benjii-prime-fabric-proxy-client-tls"
 
 featureFlags:
   liveConnectors: false

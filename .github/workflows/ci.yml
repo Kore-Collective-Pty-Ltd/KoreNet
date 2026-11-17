@@ -129,7 +129,7 @@ jobs:
     permissions:
       contents: read
     env:
-      KORENET_PG_CONNECTION_STRING: ""
+      KORENET_SQL_CONNECTION_STRING: ""
       SERVICE_BUS_NAMESPACE_FQDN: ""
     defaults:
       run:
@@ -234,7 +234,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl || true defusedxml==0.7.1
+          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 || true
           pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.

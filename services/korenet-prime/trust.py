@@ -276,6 +276,12 @@ def _load_key(env_name: str) -> Tuple[bytes, bool]:
 def get_engine() -> Tuple[TrustEngine, bool]:
     """Return the process TrustEngine and whether it uses ephemeral keys."""
     global _engine, _ephemeral
+    if (
+        _engine is not None
+        and _ephemeral
+        and os.getenv("KORENET_TRUST_REQUIRE_CONFIGURED", "").strip().lower() == "true"
+    ):
+        raise TrustError("Cached ephemeral trust keys are forbidden in production")
     if _engine is None:
         with _engine_lock:
             if _engine is None:

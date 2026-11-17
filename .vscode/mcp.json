@@ -1,6 +1,12 @@
 {
   "inputs": [
     {
+      "id": "kalef_mcp_token",
+      "type": "promptString",
+      "description": "K-ALEF MCP bearer token (KALEF_MCP_TOKEN, from Key Vault)",
+      "password": true
+    },
+    {
       "id": "github_pat",
       "type": "promptString",
       "description": "GitHub Personal Access Token (fine-grained, repo-scoped)",
@@ -836,6 +842,28 @@
       "url": "https://mcp-workiq-sharepoint.korenet.cloud/mcp"
     },
     "workiq-teams-mcp": {
+      "type": "http",
+      "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
+    },
+    "sql-mcp": {
+      "type": "http",
+      "url": "https://mcp-sql.korenet.cloud/mcp"
+    },
+    "kalef-mcp": {
+      "type": "http",
+      "url": "https://mcp-kalef.korenet.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:kalef_mcp_token}"
+      }
+    },
+    "mqsga-mcp": {
+      "type": "http",
+      "url": "https://mcp-kalef.korenet.cloud/mqsga/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:kalef_mcp_token}"
+      }
+    },
+    "teams-mcp": {
       "type": "http",
       "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
     }

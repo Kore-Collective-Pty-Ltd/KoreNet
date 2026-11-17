@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { TextDecoder } from 'node:util';
-import type { Pool, PoolClient } from 'pg';
+import type { Pool, PoolClient } from './sqlFacade';
 import { z } from 'zod';
 import { verifyApprovalEnvelope, hashApprovalParameters, type ApprovalEnvelope,
   type TrustedAuthority, type ApprovalNonceStore } from './approvalEnvelope';
@@ -11,12 +11,12 @@ import { checkPnrPreflight, type PreflightConfig } from './pnrPreflight';
 import { fingerprintLedgerFreezeSchema } from './ledgerFreezeSchemaFingerprint';
 
 export const LEDGER_FREEZE_MIGRATION_ID = 'RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001';
-export const LEDGER_FREEZE_MIGRATION_SHA256 = 'a11740817b765d6300665b17ee43858503c26e7a914558b4e1a9ceab58e38b19';
+export const LEDGER_FREEZE_MIGRATION_SHA256 = '4963191ae5ffc96732031273f267080154fd9ba365dcc9a2254fa0fde32746fb';
 const artifactPath = 'Tools/runbook-executor/ledger-freeze.sql';
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 export const ledgerFreezeMigrationSchema = z.object({
-  host: z.literal('korenetprog.postgres.database.azure.com'),
-  database: z.literal('korenet_fabric'),
+  host: z.literal('korenet-sql-san-prod.database.windows.net'),
+  database: z.literal('KoreNetProd'),
   migrationPath: z.literal(artifactPath), migrationSha256: digest,
   sourceCommit: z.string().regex(/^[a-f0-9]{40}$/), expectedSchemaSha256: digest,
   recoveryEvidenceSha256: digest, azureAcceptanceEvidenceSha256: digest,
@@ -53,18 +53,23 @@ export function ledgerFreezeMigrationBody(bytes: Buffer, expectedSha256: string)
     || bytes.length > 1024 * 1024 || hash(bytes) !== LEDGER_FREEZE_MIGRATION_SHA256)
     throw new Error('Migration artifact must match the independently pinned version and request digest');
   const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes).replace(/\r\n/g, '\n').trim();
-  if (!text.startsWith('BEGIN;\n') || !text.endsWith('\nCOMMIT;')) throw new Error('Unexpected reviewed transaction wrapper');
-  return text.slice('BEGIN;\n'.length, -'\nCOMMIT;'.length);
+  if (!text.startsWith('BEGIN TRANSACTION;\n') || !text.endsWith('\nCOMMIT TRANSACTION;'))
+    throw new Error('Unexpected reviewed transaction wrapper');
+  return text.slice('BEGIN TRANSACTION;\n'.length, -'\nCOMMIT TRANSACTION;'.length);
 }
 
 export function ledgerFreezeMigrationStatements(bytes: Buffer, expectedSha256: string): readonly string[] {
   return [
     ledgerFreezeMigrationBody(bytes, expectedSha256),
-    `CREATE TABLE ledger_freeze.migration_receipts (
-        migration_id text PRIMARY KEY, parameters_sha256 char(64) NOT NULL, receipt jsonb NOT NULL)`,
-    'REVOKE ALL ON ledger_freeze.migration_receipts FROM PUBLIC',
-    `CREATE TRIGGER migration_receipts_immutable BEFORE UPDATE OR DELETE OR TRUNCATE
-        ON ledger_freeze.migration_receipts FOR EACH STATEMENT EXECUTE FUNCTION ledger_freeze.reject_history_change()`,
+    `IF OBJECT_ID(N'ledger_freeze.migration_receipts', N'U') IS NULL
+    CREATE TABLE ledger_freeze.migration_receipts (
+        migration_id NVARCHAR(200) NOT NULL CONSTRAINT pk_lf_migration_receipts PRIMARY KEY,
+        parameters_sha256 CHAR(64) NOT NULL, receipt NVARCHAR(MAX) NOT NULL CHECK (ISJSON(receipt) = 1))`,
+    'REVOKE ALL ON OBJECT::ledger_freeze.migration_receipts FROM public',
+    `IF OBJECT_ID(N'ledger_freeze.migration_receipts_immutable', N'TR') IS NULL
+        EXEC(N'CREATE TRIGGER ledger_freeze.migration_receipts_immutable
+        ON ledger_freeze.migration_receipts AFTER UPDATE, DELETE AS
+        BEGIN SET NOCOUNT ON; THROW 55000, ''Immutable ledger control history'', 1; END')`,
   ];
 }
 
@@ -110,21 +115,23 @@ export class LedgerFreezeSchemaMigration {
       client = await this.pool.connect();
       await client.query('BEGIN TRANSACTION READ ONLY');
       began = true;
-      await client.query("SET LOCAL lock_timeout = '10s'");
-      await client.query("SET LOCAL statement_timeout = '60s'");
-      const identity = await client.query(`SELECT current_database() AS database,
-        current_setting('azure.server_name',true) AS server,
-        (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS tls`);
+      await client.query('SET LOCK_TIMEOUT 10000');
+      const identity = await client.query(`SELECT DB_NAME() AS database,
+        CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')) AS server,
+        (SELECT CASE WHEN encrypt_option = 'TRUE' THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END FROM sys.dm_exec_connections WHERE session_id = @@SPID) AS tls`);
       const target = identity.rows[0];
-      if (target?.database !== request.database || target?.server !== 'korenetprog' || target?.tls !== true)
+      if (target?.database !== request.database || target?.server !== 'korenet-sql-san-prod' || target?.tls !== true)
         throw new Error('Approved Azure migration identity or TLS mismatch');
-      await client.query('SELECT pg_advisory_xact_lock(7140777, 1)');
-      const existing = await client.query("SELECT to_regclass('ledger_freeze.migration_receipts')::text AS receipt_table");
+      await client.query(`DECLARE @lock int; EXEC @lock = sp_getapplock @Resource='ledger_freeze_migration',
+        @LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=10000;
+        IF @lock < 0 THROW 55000, 'Migration application lock acquisition failed', 1;`);
+      const existing = await client.query(`SELECT CASE WHEN OBJECT_ID(N'ledger_freeze.migration_receipts', 'U') IS NOT NULL
+        THEN N'ledger_freeze.migration_receipts' ELSE NULL END AS receipt_table`);
       if (!existing.rows[0]?.receipt_table) {
         await client.query('ROLLBACK'); began = false;
         return { status: 'UNKNOWN' as const, reason: 'No migration receipt is visible; do not infer rollback or retry execution' };
       }
-      const rows = await client.query('SELECT parameters_sha256, receipt FROM ledger_freeze.migration_receipts WHERE migration_id=$1',
+      const rows = await client.query('SELECT parameters_sha256, receipt FROM ledger_freeze.migration_receipts WHERE migration_id=@p1',
         [LEDGER_FREEZE_MIGRATION_ID]);
       if (rows.rows.length !== 1) throw new Error('Migration receipt missing or ambiguous');
       const saved = rows.rows[0];
@@ -177,13 +184,12 @@ export class LedgerFreezeSchemaMigration {
       client = await this.pool.connect();
       await client.query(request.execute ? 'BEGIN ISOLATION LEVEL READ COMMITTED' : 'BEGIN TRANSACTION READ ONLY');
       began = true;
-      await client.query("SET LOCAL lock_timeout = '10s'");
-      await client.query("SET LOCAL statement_timeout = '60s'");
-      const identity = await client.query(`SELECT current_database() AS database,
-        current_setting('azure.server_name',true) AS server,
-        (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS tls`);
+      await client.query('SET LOCK_TIMEOUT 10000');
+      const identity = await client.query(`SELECT DB_NAME() AS database,
+        CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')) AS server,
+        (SELECT CASE WHEN encrypt_option = 'TRUE' THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END FROM sys.dm_exec_connections WHERE session_id = @@SPID) AS tls`);
       const target = identity.rows[0];
-      if (target?.database !== request.database || target?.server !== 'korenetprog' || target?.tls !== true)
+      if (target?.database !== request.database || target?.server !== 'korenet-sql-san-prod' || target?.tls !== true)
         throw new Error('Approved Azure migration identity or TLS mismatch');
       if (!request.execute && this.dependencies.evidence.inspectPrerequisites) {
         const inspection = await this.dependencies.evidence.inspectPrerequisites(request, artifact, client);
@@ -197,19 +203,23 @@ export class LedgerFreezeSchemaMigration {
       }
       await this.dependencies.evidence.verifyPrerequisites(request, artifact, client);
       if (request.execute) {
-        await client.query('SET LOCAL synchronous_commit = on');
-        await client.query('SELECT pg_advisory_xact_lock(7140777, 1)');
-        await client.query('LOCK TABLE public."LedgerFrozenKoreIds", public."ShadowLedgerEntries" IN ACCESS EXCLUSIVE MODE');
+        await client.query(`DECLARE @lock int; EXEC @lock = sp_getapplock @Resource='ledger_freeze_migration',
+        @LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=10000;
+        IF @lock < 0 THROW 55000, 'Migration application lock acquisition failed', 1;`);
+        await client.query('SELECT TOP 0 NULL AS locked FROM dbo.LedgerFrozenKoreIds WITH (TABLOCKX)');
+        await client.query('SELECT TOP 0 NULL AS locked FROM dbo.ShadowLedgerEntries WITH (TABLOCKX)');
       }
-      const existing = await client.query("SELECT to_regclass('ledger_freeze.migration_receipts')::text AS receipt_table, to_regnamespace('ledger_freeze')::text AS schema_name");
+      const existing = await client.query(`SELECT CASE WHEN OBJECT_ID(N'ledger_freeze.migration_receipts', 'U') IS NOT NULL
+        THEN N'ledger_freeze.migration_receipts' ELSE NULL END AS receipt_table,
+        SCHEMA_NAME(SCHEMA_ID('ledger_freeze')) AS schema_name`);
       if (existing.rows[0]?.schema_name) {
         existingOutcomeUnresolved = true;
         if (!existing.rows[0].receipt_table) throw new Error('Existing schema has no migration receipt');
-        const saved = await client.query('SELECT parameters_sha256, receipt FROM ledger_freeze.migration_receipts WHERE migration_id=$1', [LEDGER_FREEZE_MIGRATION_ID]);
+        const saved = await client.query('SELECT parameters_sha256, receipt FROM ledger_freeze.migration_receipts WHERE migration_id=@p1', [LEDGER_FREEZE_MIGRATION_ID]);
         if (saved.rows.length !== 1 || saved.rows[0].parameters_sha256 !== parametersSha256)
           throw new Error('Existing migration receipt conflicts or is missing');
         await this.dependencies.evidence.verifyInstalled(request, client);
-        if (await fingerprintLedgerFreezeSchema(client) !== saved.rows[0].receipt.afterSchemaSha256)
+        if (await fingerprintLedgerFreezeSchema(client) !== (saved.rows[0].receipt as { afterSchemaSha256?: string }).afterSchemaSha256)
           throw new Error('Installed schema differs from migration receipt');
         if (request.execute) {
           const authorities = await this.currentAuthorities(approval!.envelope.authorityId);
@@ -246,10 +256,10 @@ export class LedgerFreezeSchemaMigration {
         tenantId: this.dependencies.tenantId, database: request.database, host: request.host,
         migrationSha256: request.migrationSha256, sourceCommit: request.sourceCommit, parametersSha256,
         beforeSchemaSha256: request.expectedSchemaSha256, afterSchemaSha256, acceptanceReceipt: verified.acceptanceReceipt };
-      await client.query('INSERT INTO ledger_freeze.migration_receipts(migration_id,parameters_sha256,receipt) VALUES($1,$2,$3::jsonb)',
+      await client.query('INSERT INTO ledger_freeze.migration_receipts(migration_id,parameters_sha256,receipt) VALUES(@p1,@p2,@p3)',
         [LEDGER_FREEZE_MIGRATION_ID, parametersSha256, JSON.stringify(receipt)]);
       await client.query(`INSERT INTO ledger_freeze.outbox(event_id,tenant_id,correlation_id,causation_id,event_type,payload)
-        VALUES ($1,$2,$3,$3,$4,$5::jsonb)`, [randomUUID(), this.dependencies.tenantId, request.correlationId,
+        VALUES (@p1,@p2,@p3,@p3,@p4,@p5)`, [randomUUID(), this.dependencies.tenantId, request.correlationId,
         'ledger.freeze.schema.migrated', JSON.stringify({ migrationSha256: request.migrationSha256, afterSchemaSha256, parametersSha256 })]);
       committing = true;
       await client.query('COMMIT'); began = false;

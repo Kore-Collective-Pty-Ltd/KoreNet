@@ -1,11 +1,15 @@
 ﻿using System;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Sentinel.LedgerFinality.Data;
 
 #nullable disable
 
 namespace Sentinel.LedgerFinality.Migrations
 {
     /// <inheritdoc />
+    [DbContext(typeof(LedgerFinalityDbContext))]
+    [Migration("20261006005919_SqlServerBaseline")]
     public partial class SqlServerBaseline : Migration
     {
         /// <inheritdoc />

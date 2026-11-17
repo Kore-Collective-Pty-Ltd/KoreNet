@@ -68,6 +68,20 @@ spec:
                   name: kalef-secrets
                   key: card-signing-key
                   optional: true   # falls back to dev key only in non-prod
+            - name: KALEF_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kalef-secrets
+                  key: mcp-token
+                  optional: true   # unset -> /mcp and /mqsga/mcp fail closed (503)
+            - name: KORENET_JWT_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kalef-secrets
+                  key: jwt-public-key   # Key Vault CSI-synced fleet RS256 public key
+                  optional: true   # unset with no mcp-token -> /mcp fails closed (503)
+            - name: KALEF_MCP_JWT_SUBJECTS
+              value: ""   # comma-separated JWT subs granted kalef-mcp/mqsga-mcp; empty = JWT path refuses
           readinessProbe:
             httpGet: { path: /health, port: http }
             initialDelaySeconds: 5
@@ -150,3 +164,45 @@ spec:
   selector:
     app: kalef
     component: api
+---
+# External MCP access: TLS + mutual TLS (fleet client CA) at the edge, and only the two
+# JSON-RPC paths are exposed. The app still requires a fleet JWT or the MCP token.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kalef-mcp
+  namespace: default
+  labels:
+    app: kalef
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp-kalef.korenet.cloud
+      secretName: mcp-kalef-korenet-tls
+  rules:
+    - host: mcp-kalef.korenet.cloud
+      http:
+        paths:
+          - path: /mcp
+            pathType: Exact
+            backend:
+              service:
+                name: kalef
+                port:
+                  number: 8080
+          - path: /mqsga/mcp
+            pathType: Exact
+            backend:
+              service:
+                name: kalef
+                port:
+                  number: 8080
