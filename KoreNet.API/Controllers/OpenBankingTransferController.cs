@@ -44,7 +44,7 @@ namespace KoreNet.API.Controllers
                 var reference = request.TryGetProperty("reference", out var r) ? r.GetString() : "";
                 var bankSwift = request.TryGetProperty("bankSwift", out var bs) ? bs.GetString() : "FIRNZAJJ";
 
-                var uetr = Guid.NewGuid().ToString("N");
+                var uetr = Guid.NewGuid().ToString("D");
                 var paymentId = $"OB-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
 
                 // No GL post without bank confirmation evidence: the row lands as
@@ -146,7 +146,7 @@ namespace KoreNet.API.Controllers
                 var remittanceInfo = request.TryGetProperty("remittanceInformation", out var ri) ? ri.GetString() : "";
 
                 var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var uetr = Guid.NewGuid().ToString("N");
+                var uetr = Guid.NewGuid().ToString("D");
 
                 var confirmed = await _bankConfirmations.HasConfirmationAsync(uetr, ct);
 
