@@ -1,6 +1,12 @@
 {
   "inputs": [
     {
+      "id": "kalef_mcp_token",
+      "type": "promptString",
+      "description": "K-ALEF MCP bearer token (KALEF_MCP_TOKEN, from Key Vault)",
+      "password": true
+    },
+    {
       "id": "github_pat",
       "type": "promptString",
       "description": "GitHub Personal Access Token (fine-grained, repo-scoped)",
@@ -845,11 +851,17 @@
     },
     "kalef-mcp": {
       "type": "http",
-      "url": "http://kalef.default.svc.cluster.local:8080/mcp"
+      "url": "http://kalef.default.svc.cluster.local:8080/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:kalef_mcp_token}"
+      }
     },
     "mqsga-mcp": {
       "type": "http",
-      "url": "http://kalef.default.svc.cluster.local:8080/mqsga/mcp"
+      "url": "http://kalef.default.svc.cluster.local:8080/mqsga/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:kalef_mcp_token}"
+      }
     },
     "teams-mcp": {
       "type": "http",
