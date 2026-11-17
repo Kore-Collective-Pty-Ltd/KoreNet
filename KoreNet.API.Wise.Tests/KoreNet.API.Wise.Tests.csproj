@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <!-- Lock file would pull Common.Fabric's transitive Npgsql into the deny-postgres guard. -->
+    <!-- No lock file: it would list Common.Fabric's transitive legacy DB driver and trip the deny guard. -->
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
     <!--
       Compiles the Wise webhook sources directly rather than referencing
