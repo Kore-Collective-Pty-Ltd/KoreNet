@@ -139,12 +139,18 @@ WHERE resource_type = @Type AND resource_id = @Id AND status = 'APPLIED'",
     private async Task<System.Data.Common.DbConnection> OpenAsync(CancellationToken ct)
     {
         var conn = await _db.OpenConnectionAsync(cancellationToken: ct);
-        if (!_schemaReady)
+        if (_schemaReady) return conn;
+        try
         {
             await conn.ExecuteAsync(new CommandDefinition(Schema, cancellationToken: ct));
             _schemaReady = true;
             _logger.LogDebug("dbo.wise_webhook_receipt schema ensured");
+            return conn;
         }
-        return conn;
+        catch
+        {
+            await conn.DisposeAsync();
+            throw;
+        }
     }
 }
