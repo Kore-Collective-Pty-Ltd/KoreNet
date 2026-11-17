@@ -859,3 +859,11 @@ On all payments going forward:
 - **Fleet patching:** most deployments run the `korenet-api` image under a container named after the service, not `korenet-api` — `kubectl set image` must use the actual container name per deployment.
 - **ACR builds:** stage a filtered context (`.acr-*-ctx`), pass the Dockerfile explicitly (`-f Dockerfile.korenet-api` / `Dockerfile.workers` / `Dockerfile.rtn`) — the repo-root `Dockerfile` is a Python service, not the API.
 - **SQL access:** `korenet-secrets/sql-connection-string` (SQL user auth) is current; `korenet-sql-connection` carries a stale AAD-SP string that throttles/times out in-pod.
+
+## APIM custom gateway domain (gateway.korenet.cloud)
+
+- `gateway.korenet.cloud` CNAME -> `korenet-apim.azure-api.net` (Azure DNS zone `korenet.cloud` in RG `korenetprod`).
+- TLS cert issued by cert-manager (`certificate/gateway-korenet-cloud-tls` in `default` ns, issuer `azure-sp-issuer`, ACME DNS-01).
+- DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
+- APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
+- Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
