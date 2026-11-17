@@ -9,6 +9,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "services" / "uetr-event-reader")
 )
 
+import uetr_event_reader.app as reader_app  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from uetr_event_reader.app import (  # noqa: E402
     TOPIC,
@@ -78,9 +79,7 @@ def test_reader_fails_closed_without_key(monkeypatch):
 def test_reader_subscribes_on_dedicated_subscription(monkeypatch, ok, state):
     monkeypatch.setenv("MESSAGING_ENCRYPTION_KEY", TEST_KEY)
     connector = FakeConnector(ok)
-    reader = UetrEventReader(
-        UetrEventObserver(), lambda: connector, lambda t, s: True
-    )
+    reader = UetrEventReader(UetrEventObserver(), lambda: connector, lambda t, s: True)
     assert reader.start() == state
     assert connector.calls[0][:2] == (TOPIC, "uetr-event-reader")
     assert reader.ready() is ok
@@ -89,9 +88,7 @@ def test_reader_subscribes_on_dedicated_subscription(monkeypatch, ok, state):
 def test_reader_not_ready_when_subscription_unverified(monkeypatch):
     monkeypatch.setenv("MESSAGING_ENCRYPTION_KEY", TEST_KEY)
     connector = FakeConnector(True)
-    reader = UetrEventReader(
-        UetrEventObserver(), lambda: connector, lambda t, s: False
-    )
+    reader = UetrEventReader(UetrEventObserver(), lambda: connector, lambda t, s: False)
     assert reader.start() == "SUBSCRIPTION_UNVERIFIED"
     assert connector.calls == []
     assert reader.ready() is False
@@ -106,3 +103,58 @@ def test_readyz_is_503_without_key(monkeypatch):
         assert ready.status_code == 503
         assert ready.json()["state"] == "MISSING_MESSAGING_ENCRYPTION_KEY"
         assert "not evidence" in client.get("/status").json()["disclaimer"]
+
+
+class _AuthDenied(Exception):
+    pass
+
+
+class _AuthDeniedAdmin:
+    @classmethod
+    def from_connection_string(cls, _conn):
+        return cls()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+    def get_subscription(self, _topic, _subscription):
+        raise _AuthDenied("Unauthorized: Manage claim required")
+
+
+def _stub_azure(monkeypatch):
+    import types
+
+    exc_mod = types.ModuleType("azure.core.exceptions")
+    exc_mod.ClientAuthenticationError = _AuthDenied
+    mgmt_mod = types.ModuleType("azure.servicebus.management")
+    mgmt_mod.ServiceBusAdministrationClient = _AuthDeniedAdmin
+    for name, mod in {
+        "azure": types.ModuleType("azure"),
+        "azure.core": types.ModuleType("azure.core"),
+        "azure.core.exceptions": exc_mod,
+        "azure.servicebus": types.ModuleType("azure.servicebus"),
+        "azure.servicebus.management": mgmt_mod,
+    }.items():
+        monkeypatch.setitem(sys.modules, name, mod)
+
+
+@pytest.mark.parametrize("peek_ok", [True, False])
+def test_listen_only_credential_falls_back_to_peek(monkeypatch, peek_ok):
+    _stub_azure(monkeypatch)
+    monkeypatch.setenv("SERVICE_BUS_CONNECTION_STRING", "Endpoint=sb://unit-test/")
+    calls = []
+
+    def fake_peek(_conn, topic, sub):
+        calls.append((topic, sub))
+        if not peek_ok:
+            raise RuntimeError("MessagingEntityNotFound")
+        return True
+
+    monkeypatch.setattr(reader_app, "_subscription_peekable", fake_peek)
+    assert (
+        reader_app._subscription_exists("uetr-events", "uetr-event-reader") is peek_ok
+    )
+    assert calls == [("uetr-events", "uetr-event-reader")]
