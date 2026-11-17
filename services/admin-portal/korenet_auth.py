@@ -45,11 +45,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -163,6 +163,7 @@ def _superadmin_emails_from_env() -> set[str]:
     return _parse_email_set(
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
@@ -624,9 +625,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -649,9 +648,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -866,7 +863,13 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(url_for("korenet_auth.login_page", next=next_url, error="Domain restricted"))
+                    return redirect(
+                        url_for(
+                            "korenet_auth.login_page",
+                            next=next_url,
+                            error="Domain restricted",
+                        )
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -875,7 +878,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 identity = _jwt_identity(claims, "korenet_jwt")
 
         if identity is None:
-            return redirect(url_for("korenet_auth.login_page", next=next_url, error="Invalid token"))
+            return redirect(
+                url_for("korenet_auth.login_page", next=next_url, error="Invalid token")
+            )
 
         session.permanent = True
         session["user"] = identity
@@ -1057,7 +1062,12 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 401,
             )
 
-        return redirect(url_for("korenet_auth.login_page", next=request.full_path if request.query_string else path))
+        return redirect(
+            url_for(
+                "korenet_auth.login_page",
+                next=request.full_path if request.query_string else path,
+            )
+        )
 
 
 # ──────────────────────────── URL Helpers ────────────────────────────────────

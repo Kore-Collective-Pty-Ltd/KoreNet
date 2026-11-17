@@ -393,8 +393,8 @@ class DesignatedAccountPolicy:
             for c in conditions
             if not self._check_condition(c, account, instruction, ctx)
         ]
-        permitted = (not failed) if operator == "ALL" else (
-            len(failed) < len(conditions)
+        permitted = (
+            (not failed) if operator == "ALL" else (len(failed) < len(conditions))
         )
         outcome = ALLOW if permitted else rule.get("failure_action", BLOCK_PAYMENT)
         return self._decision(
@@ -423,7 +423,9 @@ class DesignatedAccountPolicy:
         always PROHIBITED by spec).
         """
         ctl = self._rules.get("account_change_controls", {})
-        reapproval = {_norm_field(f) for f in ctl.get("changes_requiring_reapproval", ())}
+        reapproval = {
+            _norm_field(f) for f in ctl.get("changes_requiring_reapproval", ())
+        }
         on_change = tuple(ctl.get("on_change", ()))
         hr = self._rules.get("high_risk_change_rule", {})
         trigger_names = {_norm_field(t) for t in hr.get("trigger_examples", ())}
@@ -512,9 +514,8 @@ class DesignatedAccountPolicy:
     ) -> DesignatedAccountDecision:
         """Approval expiry: an EXPIRED (or flagged approval-expired) account
         blocks new payments."""
-        expired = (
-            account.get("status") == "EXPIRED"
-            or _truthy(account.get("approval_expired"))
+        expired = account.get("status") == "EXPIRED" or _truthy(
+            account.get("approval_expired")
         )
         if expired:
             action = self._rules.get("approval_expiry", {}).get(
@@ -578,18 +579,14 @@ class DesignatedAccountPolicy:
             if f.lower() not in record or record.get(f.lower()) in (None, "", (), [])
         ]
 
-    def verify_invariants(
-        self, attestations: Mapping[str, bool]
-    ) -> List[str]:
+    def verify_invariants(self, attestations: Mapping[str, bool]) -> List[str]:
         """Batch-check the spec's hard invariants against caller attestations.
 
         ``attestations`` maps invariant-name -> satisfied bool. An invariant
         that is not attested counts as VIOLATED (fail-closed).
         """
         return [
-            name
-            for name in self.hard_invariants
-            if not _truthy(attestations.get(name))
+            name for name in self.hard_invariants if not _truthy(attestations.get(name))
         ]
 
 

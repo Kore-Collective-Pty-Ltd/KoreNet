@@ -78,25 +78,29 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-FLEET_ALLOWED_M365_DOMAINS = frozenset({
-    "korenet.cloud",
-    "korenet.cloud",
-    "korenet.vip",
-    "korechain.cloud",
-})
+FLEET_ALLOWED_M365_DOMAINS = frozenset(
+    {
+        "korenet.cloud",
+        "korenet.cloud",
+        "korenet.vip",
+        "korechain.cloud",
+    }
+)
 
-FLEET_EXEC_SUPERADMIN_EMAILS = frozenset({
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "brett@korenet.cloud",
-    "brett.riley@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "sarah@korenet.cloud",
-    "sarah.thompson@korenet.cloud",
-})
+FLEET_EXEC_SUPERADMIN_EMAILS = frozenset(
+    {
+        "millicent@korenet.cloud",
+        "millicent.bozeman@korenet.cloud",
+        "guy@korenet.cloud",
+        "guy.vandal@korenet.cloud",
+        "brett@korenet.cloud",
+        "brett.riley@korenet.cloud",
+        "buddy@korenet.cloud",
+        "buddyf@korenet.cloud",
+        "sarah@korenet.cloud",
+        "sarah.thompson@korenet.cloud",
+    }
+)
 
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 # Granted to any signed-in M365 / @korenet.cloud user: portal access only,
@@ -107,6 +111,7 @@ _M365_USER_ROLES = ["m365_user"]
 
 def _parse_email_set(raw: str) -> set[str]:
     return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
 
 def _allowed_m365_domains_from_env() -> frozenset[str]:
     configured = os.environ.get("AUTH_ALLOWED_M365_DOMAINS", "").strip()
@@ -133,17 +138,18 @@ def _is_allowed_m365_email(email: str) -> bool:
     return bool(domain) and domain in _allowed_m365_domains_from_env()
 
 
-
 def _superadmin_emails_from_env() -> set[str]:
     return _parse_email_set(
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+
 
 def _is_fleet_superadmin(email: str) -> bool:
     em = (email or "").lower().strip()
     if not em:
         return False
     return em in _superadmin_emails_from_env()
+
 
 def _grant_superadmin_roles(email: str, roles: list) -> list:
     em = (email or "").lower().strip()
@@ -499,7 +505,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
-    login_path = os.environ.get("AUTH_LOGIN_PATH", "/auth/login").strip() or "/auth/login"
+    login_path = (
+        os.environ.get("AUTH_LOGIN_PATH", "/auth/login").strip() or "/auth/login"
+    )
 
     bypass_prefixes = _DEFAULT_BYPASS | extra_bypass
 

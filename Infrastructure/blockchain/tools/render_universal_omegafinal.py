@@ -10,23 +10,34 @@ import re
 import shutil
 import subprocess
 import sys
-from urllib.parse import urlparse
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[3]
-ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
+ALLOCATION_PATH = (
+    ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
+)
 CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-110.yaml"
 RUNTIME_CONFIG_PATH = ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml"
 CHAIN_SERVICES_PATH = ROOT / "config/fleet/universal-chain-services.omegafinal.yaml"
-CENTRAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
-REGIONAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
-REGIONAL_CORE_ALLOCATION_PATH = ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json"
-REGIONAL_CORE_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml"
-CLIENT_ID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
+CENTRAL_TEMPLATE_PATH = (
+    ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
+)
+REGIONAL_TEMPLATE_PATH = (
+    ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
+)
+REGIONAL_CORE_ALLOCATION_PATH = (
+    ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json"
+)
+REGIONAL_CORE_TEMPLATE_PATH = (
+    ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml"
+)
+CLIENT_ID_PATTERN = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+)
 KOREID_PATTERN = re.compile(r"^KID-[A-Z0-9]+-[A-Z0-9]+-[0-9]{8}-[A-F0-9]{16}$")
 PLACEHOLDER_PATTERN = re.compile(r"__[A-Z0-9_]+__")
 IMAGE_REFERENCE_PATTERN = re.compile(
@@ -38,8 +49,14 @@ REQUESTED_MAINNETS = 110
 # these means the endpoint is not yet verified and must block.
 VERIFIED_MAINNET_STATUSES = frozenset({"VERIFIED", "READY"})
 REQUIRED_NATIVE_SERVICES = {
-    "bitcoin", "ethereum", "korechain", "binance_smart_chain",
-    "polygon", "tron", "avalanche", "arbitrum_one",
+    "bitcoin",
+    "ethereum",
+    "korechain",
+    "binance_smart_chain",
+    "polygon",
+    "tron",
+    "avalanche",
+    "arbitrum_one",
 }
 EXPECTED_REGIONAL_CORE_GROUPS = 6
 EXPECTED_REGIONAL_CORE_REPLICAS = 6
@@ -50,7 +67,9 @@ def azure_cli() -> str:
     configured = os.environ.get("AZURE_CLI")
     resolved = configured or shutil.which("az.cmd") or shutil.which("az")
     if not resolved:
-        raise RuntimeError("Azure CLI was not found; set AZURE_CLI to its executable path")
+        raise RuntimeError(
+            "Azure CLI was not found; set AZURE_CLI to its executable path"
+        )
     return resolved
 
 
@@ -65,24 +84,44 @@ def load_inputs() -> tuple[dict[str, Any], dict[str, Any], str, str, str]:
 
 def load_runtime_config() -> dict[str, Any]:
     config = yaml.safe_load(RUNTIME_CONFIG_PATH.read_text(encoding="utf-8"))
-    if not isinstance(config, dict) or config.get("schema") != "korenet.universal-node-runtime/v1":
+    if (
+        not isinstance(config, dict)
+        or config.get("schema") != "korenet.universal-node-runtime/v1"
+    ):
         raise ValueError("universal node runtime configuration schema is invalid")
     endpoints = config.get("endpoints")
     supersonic = config.get("supersonic")
     registry = config.get("registry")
-    if not isinstance(endpoints, dict) or not isinstance(supersonic, dict) or not isinstance(registry, dict):
-        raise ValueError("universal node runtime registry, endpoints, and Supersonic profiles are required")
+    if (
+        not isinstance(endpoints, dict)
+        or not isinstance(supersonic, dict)
+        or not isinstance(registry, dict)
+    ):
+        raise ValueError(
+            "universal node runtime registry, endpoints, and Supersonic profiles are required"
+        )
     if registry != {"environmentVariable": "ACR_NAME", "requireRemoteDigest": True}:
         raise ValueError("universal node runtime registry policy is invalid")
     required_endpoints = {
-        "workflowEngine", "serviceBusNamespace", "eventHubNamespace", "eventGridTopic",
-        "dependencyHealth", "korechain", "vectorMesh",
+        "workflowEngine",
+        "serviceBusNamespace",
+        "eventHubNamespace",
+        "eventGridTopic",
+        "dependencyHealth",
+        "korechain",
+        "vectorMesh",
     }
-    if set(endpoints) != required_endpoints or any(not str(value).strip() for value in endpoints.values()):
+    if set(endpoints) != required_endpoints or any(
+        not str(value).strip() for value in endpoints.values()
+    ):
         raise ValueError("universal node runtime endpoint configuration is incomplete")
     for name in ("universalCore", "universalNode", "universalValidator"):
         profile = supersonic.get(name)
-        if not isinstance(profile, dict) or set(profile) != {"profile", "parallelism", "cacheMiB"}:
+        if not isinstance(profile, dict) or set(profile) != {
+            "profile",
+            "parallelism",
+            "cacheMiB",
+        }:
             raise ValueError(f"Supersonic profile is incomplete: {name}")
         if int(profile["parallelism"]) < 1 or int(profile["cacheMiB"]) < 512:
             raise ValueError(f"Supersonic profile is undersized: {name}")
@@ -91,7 +130,10 @@ def load_runtime_config() -> dict[str, Any]:
 
 def validate_chain_services() -> tuple[list[dict[str, Any]], list[str]]:
     catalogue = yaml.safe_load(CHAIN_SERVICES_PATH.read_text(encoding="utf-8"))
-    if not isinstance(catalogue, dict) or catalogue.get("schema") != "korenet.universal-chain-services/v1":
+    if (
+        not isinstance(catalogue, dict)
+        or catalogue.get("schema") != "korenet.universal-chain-services/v1"
+    ):
         return [], ["universal chain service catalogue schema is invalid"]
     if catalogue.get("mode") != "FAIL_CLOSED":
         return [], ["universal chain service catalogue must be fail-closed"]
@@ -104,10 +146,14 @@ def validate_chain_services() -> tuple[list[dict[str, Any]], list[str]]:
         blockers.append("universal chain service catalogue contains duplicate chains")
     missing = REQUIRED_NATIVE_SERVICES.difference(names)
     if missing:
-        blockers.append(f"universal chain service catalogue is missing: {', '.join(sorted(missing))}")
+        blockers.append(
+            f"universal chain service catalogue is missing: {', '.join(sorted(missing))}"
+        )
     for service in services:
         if not isinstance(service, dict):
-            blockers.append("universal chain service catalogue contains an invalid record")
+            blockers.append(
+                "universal chain service catalogue contains an invalid record"
+            )
             continue
         chain = service.get("chain")
         status = service.get("status")
@@ -116,7 +162,9 @@ def validate_chain_services() -> tuple[list[dict[str, Any]], list[str]]:
             blockers.append(f"chain service {chain} is not ready: {status} ({detail})")
             continue
         if not service.get("implementationPath") or not service.get("serviceName"):
-            blockers.append(f"chain service {chain} claims READY without implementation and service identity")
+            blockers.append(
+                f"chain service {chain} claims READY without implementation and service identity"
+            )
     return services, blockers
 
 
@@ -127,7 +175,9 @@ def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> li
     unique_regions = {region.get("region") for region in regions}
     unique_clusters = {region.get("cluster") for region in regions}
     if replica_total != EXPECTED_VALIDATORS:
-        blockers.append(f"validator allocation is {replica_total}, expected {EXPECTED_VALIDATORS}")
+        blockers.append(
+            f"validator allocation is {replica_total}, expected {EXPECTED_VALIDATORS}"
+        )
     if len(unique_regions) != len(regions) or len(unique_clusters) != len(regions):
         blockers.append("regional allocation contains duplicate regions or clusters")
     if allocation.get("eligibleRegionCount") != len(regions):
@@ -135,7 +185,9 @@ def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> li
 
     mainnets = catalogue.get("mainnets", []) if isinstance(catalogue, dict) else []
     if len(mainnets) != REQUESTED_MAINNETS:
-        blockers.append(f"mainnet catalogue contains {len(mainnets)} records, requested target is {REQUESTED_MAINNETS}")
+        blockers.append(
+            f"mainnet catalogue contains {len(mainnets)} records, requested target is {REQUESTED_MAINNETS}"
+        )
     names = [entry.get("name") for entry in mainnets]
     if len(set(names)) != len(names):
         blockers.append("mainnet catalogue contains duplicate names")
@@ -143,13 +195,19 @@ def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> li
         endpoint = entry.get("rpc_url")
         status = entry.get("status")
         if not endpoint:
-            blockers.append(f"mainnet {entry.get('name')} has no verified RPC endpoint ({status or 'status missing'})")
+            blockers.append(
+                f"mainnet {entry.get('name')} has no verified RPC endpoint ({status or 'status missing'})"
+            )
         elif status and status not in VERIFIED_MAINNET_STATUSES:
             # A declared endpoint whose status marks it unverified (e.g. an adapter
             # that is not built yet) must block exactly like a missing endpoint.
-            blockers.append(f"mainnet {entry.get('name')} has no verified RPC endpoint ({status})")
+            blockers.append(
+                f"mainnet {entry.get('name')} has no verified RPC endpoint ({status})"
+            )
         elif "example.com" in str(endpoint).lower():
-            blockers.append(f"mainnet {entry.get('name')} uses a placeholder RPC endpoint")
+            blockers.append(
+                f"mainnet {entry.get('name')} uses a placeholder RPC endpoint"
+            )
         else:
             host = urlparse(str(endpoint)).hostname or ""
             if host and "." not in host and host not in {"localhost"}:
@@ -170,32 +228,50 @@ def validate_regional_core_allocation(allocation: dict[str, Any]) -> list[str]:
     blockers: list[str] = []
     regions = allocation.get("regions", [])
     core_replicas = len(regions) * int(allocation.get("coreReplicasPerRegion", 0))
-    node_replicas = len(regions) * int(allocation.get("universalNodeReplicasPerRegion", 0))
+    node_replicas = len(regions) * int(
+        allocation.get("universalNodeReplicasPerRegion", 0)
+    )
     if len(regions) != EXPECTED_REGIONAL_CORE_GROUPS:
         blockers.append(
             f"regional core allocation contains {len(regions)} groups, expected {EXPECTED_REGIONAL_CORE_GROUPS}"
         )
     if core_replicas != EXPECTED_REGIONAL_CORE_REPLICAS:
-        blockers.append(f"regional core replica total is {core_replicas}, expected {EXPECTED_REGIONAL_CORE_REPLICAS}")
+        blockers.append(
+            f"regional core replica total is {core_replicas}, expected {EXPECTED_REGIONAL_CORE_REPLICAS}"
+        )
     if node_replicas != EXPECTED_REGIONAL_NODE_REPLICAS:
-        blockers.append(f"regional universal node total is {node_replicas}, expected {EXPECTED_REGIONAL_NODE_REPLICAS}")
+        blockers.append(
+            f"regional universal node total is {node_replicas}, expected {EXPECTED_REGIONAL_NODE_REPLICAS}"
+        )
     if len({entry.get("region") for entry in regions}) != len(regions):
         blockers.append("regional core allocation contains duplicate regions")
     if len({entry.get("cluster") for entry in regions}) != len(regions):
         blockers.append("regional core allocation contains duplicate clusters")
     for entry in regions:
         if not entry.get("workloadIdentityEnabled") or not entry.get("oidcIssuer"):
-            blockers.append(f"regional core target {entry.get('cluster')} lacks measured Workload Identity")
+            blockers.append(
+                f"regional core target {entry.get('cluster')} lacks measured Workload Identity"
+            )
         if not entry.get("premiumZrsFileStorage"):
-            blockers.append(f"regional core target {entry.get('region')} lacks Premium ZRS FileStorage")
+            blockers.append(
+                f"regional core target {entry.get('region')} lacks Premium ZRS FileStorage"
+            )
         if entry.get("networkPolicy") in (None, "none"):
-            blockers.append(f"regional core target {entry.get('cluster')} has no enforced network policy")
+            blockers.append(
+                f"regional core target {entry.get('cluster')} has no enforced network policy"
+            )
         if not entry.get("requiresDedicatedPool"):
             required = allocation.get("resourceRequestsPerGroup", {})
             if float(entry.get("observedFreeCpu", 0)) < float(required.get("cpu", 0)):
-                blockers.append(f"regional core target {entry.get('cluster')} lacks measured CPU headroom")
-            if float(entry.get("observedFreeMemoryGi", 0)) < float(required.get("memoryGi", 0)):
-                blockers.append(f"regional core target {entry.get('cluster')} lacks measured memory headroom")
+                blockers.append(
+                    f"regional core target {entry.get('cluster')} lacks measured CPU headroom"
+                )
+            if float(entry.get("observedFreeMemoryGi", 0)) < float(
+                required.get("memoryGi", 0)
+            ):
+                blockers.append(
+                    f"regional core target {entry.get('cluster')} lacks measured memory headroom"
+                )
     return blockers
 
 
@@ -228,7 +304,11 @@ def validate_yaml(text: str, source: str) -> None:
     if not documents or any(document is None for document in documents):
         raise ValueError(f"{source} contains an empty YAML document")
     for document in documents:
-        if not isinstance(document, dict) or "apiVersion" not in document or "kind" not in document:
+        if (
+            not isinstance(document, dict)
+            or "apiVersion" not in document
+            or "kind" not in document
+        ):
             raise ValueError(f"{source} contains a non-Kubernetes document")
 
 
@@ -246,9 +326,13 @@ def discover_live_clusters() -> dict[str, dict[str, Any]]:
             "resourceGroup": cluster["resourceGroup"],
             "provisioningState": cluster["provisioningState"],
             "powerState": (cluster.get("powerState") or {}).get("code", "Unknown"),
-            "oidcEnabled": bool((cluster.get("oidcIssuerProfile") or {}).get("enabled")),
+            "oidcEnabled": bool(
+                (cluster.get("oidcIssuerProfile") or {}).get("enabled")
+            ),
             "workloadIdentityEnabled": bool(
-                ((cluster.get("securityProfile") or {}).get("workloadIdentity") or {}).get("enabled")
+                (
+                    (cluster.get("securityProfile") or {}).get("workloadIdentity") or {}
+                ).get("enabled")
             ),
             "issuerUrl": (cluster.get("oidcIssuerProfile") or {}).get("issuerUrl"),
         }
@@ -266,9 +350,15 @@ def validate_live_allocation(
         if observed is None:
             blockers.append(f"cluster {target['cluster']} does not exist")
             continue
-        if observed["region"] != target["region"] or observed["resourceGroup"] != target["resourceGroup"]:
+        if (
+            observed["region"] != target["region"]
+            or observed["resourceGroup"] != target["resourceGroup"]
+        ):
             blockers.append(f"cluster {target['cluster']} metadata drifted: {observed}")
-        if observed["provisioningState"] != "Succeeded" or observed["powerState"] != "Running":
+        if (
+            observed["provisioningState"] != "Succeeded"
+            or observed["powerState"] != "Running"
+        ):
             blockers.append(f"cluster {target['cluster']} is not healthy: {observed}")
         if not observed["oidcEnabled"] or not observed["workloadIdentityEnabled"]:
             blockers.append(
@@ -287,37 +377,70 @@ def validate_live_regional_cores(
         if observed is None:
             blockers.append(f"regional core cluster {target['cluster']} does not exist")
             continue
-        if observed["region"] != target["region"] or observed["resourceGroup"] != target["resourceGroup"]:
-            blockers.append(f"regional core cluster {target['cluster']} metadata drifted: {observed}")
-        if observed["provisioningState"] != "Succeeded" or observed["powerState"] != "Running":
-            blockers.append(f"regional core cluster {target['cluster']} is not healthy: {observed}")
+        if (
+            observed["region"] != target["region"]
+            or observed["resourceGroup"] != target["resourceGroup"]
+        ):
+            blockers.append(
+                f"regional core cluster {target['cluster']} metadata drifted: {observed}"
+            )
+        if (
+            observed["provisioningState"] != "Succeeded"
+            or observed["powerState"] != "Running"
+        ):
+            blockers.append(
+                f"regional core cluster {target['cluster']} is not healthy: {observed}"
+            )
         if not observed["oidcEnabled"] or not observed["workloadIdentityEnabled"]:
-            blockers.append(f"regional core cluster {target['cluster']} lacks live OIDC/Workload Identity")
+            blockers.append(
+                f"regional core cluster {target['cluster']} lacks live OIDC/Workload Identity"
+            )
         if target.get("requiresDedicatedPool"):
             pool_name = target["dedicatedPool"]["name"]
             result = subprocess.run(
                 [
-                    azure_cli(), "aks", "nodepool", "list",
-                    "--resource-group", target["resourceGroup"],
-                    "--cluster-name", target["cluster"],
-                    "--output", "json",
+                    azure_cli(),
+                    "aks",
+                    "nodepool",
+                    "list",
+                    "--resource-group",
+                    target["resourceGroup"],
+                    "--cluster-name",
+                    target["cluster"],
+                    "--output",
+                    "json",
                 ],
                 check=True,
                 capture_output=True,
                 text=True,
             )
             pools = json.loads(result.stdout)
-            if not any(pool.get("name") == pool_name and pool.get("provisioningState") == "Succeeded" for pool in pools):
-                blockers.append(f"regional core cluster {target['cluster']} is missing dedicated pool {pool_name}")
+            if not any(
+                pool.get("name") == pool_name
+                and pool.get("provisioningState") == "Succeeded"
+                for pool in pools
+            ):
+                blockers.append(
+                    f"regional core cluster {target['cluster']} is missing dedicated pool {pool_name}"
+                )
     return blockers
 
 
-def validate_live_images(acr_name: str, image_references: tuple[str, str, str]) -> list[str]:
+def validate_live_images(
+    acr_name: str, image_references: tuple[str, str, str]
+) -> list[str]:
     blockers: list[str] = []
     registry_result = subprocess.run(
         [
-            azure_cli(), "acr", "show", "--name", acr_name,
-            "--query", "loginServer", "--output", "tsv",
+            azure_cli(),
+            "acr",
+            "show",
+            "--name",
+            acr_name,
+            "--query",
+            "loginServer",
+            "--output",
+            "tsv",
         ],
         check=False,
         capture_output=True,
@@ -330,9 +453,7 @@ def validate_live_images(acr_name: str, image_references: tuple[str, str, str]) 
         registry_and_repository, digest = reference.rsplit("@", 1)
         registry, repository = registry_and_repository.split("/", 1)
         if registry != login_server:
-            blockers.append(
-                f"ACR image registry does not match {acr_name}: {registry}"
-            )
+            blockers.append(f"ACR image registry does not match {acr_name}: {registry}")
             continue
         result = subprocess.run(
             [
@@ -340,9 +461,12 @@ def validate_live_images(acr_name: str, image_references: tuple[str, str, str]) 
                 "acr",
                 "manifest",
                 "show-metadata",
-                "--registry", acr_name,
-                "--name", f"{repository}@{digest}",
-                "--query", "digest",
+                "--registry",
+                acr_name,
+                "--name",
+                f"{repository}@{digest}",
+                "--query",
+                "digest",
                 "--output",
                 "tsv",
             ],
@@ -356,7 +480,9 @@ def validate_live_images(acr_name: str, image_references: tuple[str, str, str]) 
 
 
 def render(args: argparse.Namespace) -> dict[str, Any]:
-    allocation, catalogue, catalogue_text, central_template, regional_template = load_inputs()
+    allocation, catalogue, catalogue_text, central_template, regional_template = (
+        load_inputs()
+    )
     regional_core_allocation, regional_core_template = load_regional_core_inputs()
     runtime_config = load_runtime_config()
     chain_services, chain_service_blockers = validate_chain_services()
@@ -367,8 +493,14 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
     if args.live_discovery:
         live_clusters = discover_live_clusters()
         blockers.extend(validate_live_allocation(allocation, live_clusters))
-        blockers.extend(validate_live_regional_cores(regional_core_allocation, live_clusters))
-        blockers.extend(validate_live_images(args.acr_name, (args.core_image, args.node_image, args.validator_image)))
+        blockers.extend(
+            validate_live_regional_cores(regional_core_allocation, live_clusters)
+        )
+        blockers.extend(
+            validate_live_images(
+                args.acr_name, (args.core_image, args.node_image, args.validator_image)
+            )
+        )
 
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -393,9 +525,15 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         "NODE_SUPERSONIC_PROFILE": str(supersonic["universalNode"]["profile"]),
         "NODE_SUPERSONIC_PARALLELISM": str(supersonic["universalNode"]["parallelism"]),
         "NODE_SUPERSONIC_CACHE_MIB": str(supersonic["universalNode"]["cacheMiB"]),
-        "VALIDATOR_SUPERSONIC_PROFILE": str(supersonic["universalValidator"]["profile"]),
-        "VALIDATOR_SUPERSONIC_PARALLELISM": str(supersonic["universalValidator"]["parallelism"]),
-        "VALIDATOR_SUPERSONIC_CACHE_MIB": str(supersonic["universalValidator"]["cacheMiB"]),
+        "VALIDATOR_SUPERSONIC_PROFILE": str(
+            supersonic["universalValidator"]["profile"]
+        ),
+        "VALIDATOR_SUPERSONIC_PARALLELISM": str(
+            supersonic["universalValidator"]["parallelism"]
+        ),
+        "VALIDATOR_SUPERSONIC_CACHE_MIB": str(
+            supersonic["universalValidator"]["cacheMiB"]
+        ),
     }
     central = replace_tokens(central_template, common)
     central = "\n---\n".join(
@@ -464,7 +602,9 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         "declaredMainnets": len(catalogue.get("mainnets", [])),
         "requestedMainnets": REQUESTED_MAINNETS,
         "nativeChainServices": len(chain_services),
-        "readyNativeChainServices": sum(service.get("status") == "READY" for service in chain_services),
+        "readyNativeChainServices": sum(
+            service.get("status") == "READY" for service in chain_services
+        ),
         "regionalCoreGroups": len(rendered_core_groups),
         "regionalCoreReplicas": len(rendered_core_groups),
         "regionalUniversalNodeReplicas": len(rendered_core_groups) * 7,
@@ -497,7 +637,9 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
                     "cluster": target["cluster"],
                 }
             )
-        eastus = next(target for target in allocation["regions"] if target["region"] == "eastus")
+        eastus = next(
+            target for target in allocation["regions"] if target["region"] == "eastus"
+        )
         eastus_issuer = live_clusters.get(eastus["cluster"], {}).get("issuerUrl")
         if eastus_issuer:
             for namespace in ("universal-core", "universal-nodes"):
@@ -525,8 +667,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--validator-image", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--live-discovery", action="store_true")
-    parser.add_argument("--tiered", action="store_true",
-                        help="also render the per-chain tiered fleet (430 validators / 480 core nodes)")
+    parser.add_argument(
+        "--tiered",
+        action="store_true",
+        help="also render the per-chain tiered fleet (430 validators / 480 core nodes)",
+    )
     args = parser.parse_args()
     if not CLIENT_ID_PATTERN.fullmatch(args.client_id):
         parser.error("--client-id must be a GUID")
@@ -537,7 +682,9 @@ def parse_args() -> argparse.Namespace:
     expected_repositories = ("universal-core", "universal-node", "universal-validator")
     registries: set[str] = set()
     for argument, repository in zip(
-        (args.core_image, args.node_image, args.validator_image), expected_repositories, strict=True
+        (args.core_image, args.node_image, args.validator_image),
+        expected_repositories,
+        strict=True,
     ):
         match = IMAGE_REFERENCE_PATTERN.fullmatch(argument)
         if match is None or match.group("repository") != repository:
@@ -554,6 +701,7 @@ def main() -> int:
     if args.tiered:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from render_tiered_fleet import render as render_tiered
+
         tiered_report = render_tiered(args)
         report["tieredFleet"] = tiered_report
         if tiered_report["status"] == "BLOCKED":
