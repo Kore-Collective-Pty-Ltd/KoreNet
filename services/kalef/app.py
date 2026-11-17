@@ -545,6 +545,8 @@ MCP_TOKEN_ENV = "KALEF_MCP_TOKEN"
 MCP_JWT_PUBLIC_KEY_ENV = "KORENET_JWT_PUBLIC_KEY"
 MCP_JWT_ISSUER = os.getenv("KORENET_JWT_ISSUER", "https://auth.korenet.cloud")
 MCP_JWT_AUDIENCE = os.getenv("KORENET_JWT_AUDIENCE", "korenet-fleet")
+# Comma-separated JWT `sub` values granted kalef-mcp/mqsga-mcp; empty disables the JWT path.
+MCP_JWT_SUBJECTS_ENV = "KALEF_MCP_JWT_SUBJECTS"
 
 _S = {"type": "string"}
 _AGENT = {"agentId": _S}
@@ -585,28 +587,51 @@ def _jsonrpc_error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
 
 
-def _fleet_jwt_valid(token: str, public_key: str) -> bool:
-    """RS256 fleet JWT against the unified issuer/audience contract."""
+def _mcp_auth_rejected(reason: str, subject: Optional[str] = None) -> None:
+    correlation_id = new_correlation_id()
+    payload = {"reason": reason, "subject": subject}
+    _log.warning(
+        json.dumps(
+            {
+                "event": "kalef.mcp.auth_rejected",
+                "correlationId": correlation_id,
+                **payload,
+            }
+        )
+    )
+    _publisher.emit("kalef.mcp.auth_rejected", correlation_id, payload, severity="HIGH")
+
+
+def _fleet_jwt_subject(token: str, public_key: str) -> Optional[str]:
+    """RS256 fleet JWT against the unified issuer/audience contract, limited to
+    the subjects granted these MCP servers. Returns the subject when allowed."""
     try:
         import jwt  # PyJWT[crypto]
 
-        jwt.decode(
+        claims = jwt.decode(
             token,
             public_key,
             algorithms=["RS256"],
             audience=MCP_JWT_AUDIENCE,
             issuer=MCP_JWT_ISSUER,
-            options={"require": ["exp", "iat", "iss", "aud"]},
+            options={"require": ["exp", "iat", "iss", "aud", "sub"]},
         )
     except Exception as exc:  # noqa: BLE001 - any verification failure refuses
-        _log.warning("kalef-mcp fleet JWT rejected: %s", type(exc).__name__)
-        return False
-    return True
+        _mcp_auth_rejected(f"jwt_invalid:{type(exc).__name__}")
+        return None
+    subject = str(claims.get("sub", ""))
+    granted = {
+        s.strip() for s in os.getenv(MCP_JWT_SUBJECTS_ENV, "").split(",") if s.strip()
+    }
+    if subject not in granted:
+        _mcp_auth_rejected("jwt_subject_not_granted", subject)
+        return None
+    return subject
 
 
 def _mcp_authorised(authorization: Optional[str]) -> Optional[Response]:
-    """Fail closed: accepts a fleet RS256 JWT or the shared MCP token; with
-    neither configured, or a credential that matches neither, refuses the call."""
+    """Fail closed: accepts the shared MCP token, or a fleet RS256 JWT whose
+    subject is granted these servers; anything else refuses the call."""
     expected = os.getenv(MCP_TOKEN_ENV, "")
     public_key = os.getenv(MCP_JWT_PUBLIC_KEY_ENV, "")
     if not expected and not public_key:
@@ -623,8 +648,12 @@ def _mcp_authorised(authorization: Optional[str]) -> Optional[Response]:
         if expected and hmac.compare_digest(presented, expected):
             return None
         if public_key and presented.count(".") == 2:
-            if _fleet_jwt_valid(presented, public_key):
+            if _fleet_jwt_subject(presented, public_key) is not None:
                 return None
+            return JSONResponse(
+                _jsonrpc_error(None, -32001, "unauthorised"), status_code=401
+            )
+    _mcp_auth_rejected("credential_missing_or_wrong")
     return JSONResponse(_jsonrpc_error(None, -32001, "unauthorised"), status_code=401)
 
 

@@ -1,5 +1,6 @@
 """K-ALEF API surface tests — health, agents, feedback, MCP tools, dashboard."""
 
+import json
 import os
 
 import pytest
@@ -316,6 +317,7 @@ def _fleet_keys(monkeypatch):
         .decode()
     )
     monkeypatch.setenv("KORENET_JWT_PUBLIC_KEY", public_pem)
+    monkeypatch.setenv("KALEF_MCP_JWT_SUBJECTS", "k-alef-client, other-granted")
     return key
 
 
@@ -342,3 +344,25 @@ def test_mcp_rejects_fleet_jwt_with_wrong_audience_issuer_or_expiry(_fleet_keys)
     for token in bad:
         r = _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
         assert r.status_code == 401
+
+
+def test_mcp_rejects_fleet_jwt_for_subject_not_granted(monkeypatch, _fleet_keys):
+    token = _fleet_jwt(_fleet_keys, sub="ungranted-agent")
+    r = _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 401
+    monkeypatch.delenv("KALEF_MCP_JWT_SUBJECTS")
+    token = _fleet_jwt(_fleet_keys)
+    r = _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 401
+
+
+def test_mcp_auth_rejection_emits_correlated_event(capsys, _fleet_keys):
+    token = _fleet_jwt(_fleet_keys, aud="someone-else")
+    _rpc("/mcp", "tools/list", headers={"Authorization": f"Bearer {token}"})
+    events = [
+        json.loads(line)["korenet_event"]
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith('{"korenet_event"')
+    ]
+    rejected = [e for e in events if e.get("eventType") == "kalef.mcp.auth_rejected"]
+    assert rejected and rejected[-1].get("correlationId")
