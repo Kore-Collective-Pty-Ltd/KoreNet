@@ -68,6 +68,12 @@ spec:
                   name: kalef-secrets
                   key: card-signing-key
                   optional: true   # falls back to dev key only in non-prod
+            - name: KALEF_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kalef-secrets
+                  key: mcp-token
+                  optional: true   # unset -> /mcp and /mqsga/mcp fail closed (503)
           readinessProbe:
             httpGet: { path: /health, port: http }
             initialDelaySeconds: 5
