@@ -70,6 +70,30 @@ public sealed class CoreLedgerDepositServiceTests
         Assert.Single(context.TreasuryTransfers);
     }
 
+    [Fact]
+    public async Task CreateAsync_SameReferenceUsesDeterministicTransferId()
+    {
+        await using var first = CreateDatabase();
+        await using var second = CreateDatabase();
+
+        var a = await CreateService(first).Service.CreateAsync(Request(), "op", "c1");
+        var b = await CreateService(second).Service.CreateAsync(Request(), "op", "c2");
+
+        Assert.Equal(a.TransferId, b.TransferId);
+    }
+
+    [Fact]
+    public async Task CreateAsync_ComplianceReviewIsAWaitStep()
+    {
+        await using var context = CreateDatabase();
+        var (service, workflow) = CreateService(context);
+
+        await service.CreateAsync(Request(), "op", "c1");
+
+        workflow.Verify(w => w.StartWorkflowAsync(It.Is<WorkflowEngineDefinition>(d =>
+            d.Steps.Single(s => s.StepName == "COMPLIANCE_REVIEW").StepType == "WAIT")), Times.Once);
+    }
+
     [Theory]
     [InlineData(0, "USD", "Amount must be greater than zero.")]
     [InlineData(-5, "USD", "Amount must be greater than zero.")]

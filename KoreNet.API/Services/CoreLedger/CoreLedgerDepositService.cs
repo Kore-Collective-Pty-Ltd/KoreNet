@@ -109,14 +109,17 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
     private readonly FabricDbContext _context;
     private readonly IWorkflowEngineService _workflowEngine;
     private readonly IKoreEventHubPublisher? _eventHub;
+    private readonly KoreNet.API.Messaging.IEventPublisher? _errorBus;
     private readonly ILogger<CoreLedgerDepositService> _logger;
 
     public CoreLedgerDepositService(
         FabricDbContext context,
         IWorkflowEngineService workflowEngine,
         ILogger<CoreLedgerDepositService> logger,
-        IKoreEventHubPublisher? eventHub = null)
+        IKoreEventHubPublisher? eventHub = null,
+        KoreNet.API.Messaging.IEventPublisher? errorBus = null)
     {
+        _errorBus = errorBus;
         _context = context;
         _workflowEngine = workflowEngine;
         _logger = logger;
@@ -140,25 +143,11 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
                     && t.FromVaultId == request.BankId
                     && t.ProviderReference == reference, ct);
             if (existing != null)
-            {
-                return new CoreLedgerDepositResult
-                {
-                    Accepted = true,
-                    AlreadyExists = true,
-                    TransferId = existing.TransferId,
-                    Status = existing.Status,
-                    BankId = existing.FromVaultId,
-                    Amount = existing.Amount,
-                    Currency = existing.Currency,
-                    Reference = existing.ProviderReference,
-                    EvidenceState = EvidenceState(existing),
-                    CreatedAt = existing.CreatedAt,
-                };
-            }
+                return Existing(existing);
         }
 
         var now = DateTime.UtcNow;
-        var transferId = $"CLDEP-{Guid.NewGuid():N}";
+        var transferId = reference == null ? $"CLDEP-{Guid.NewGuid():N}" : DeterministicTransferId(request.BankId, reference);
         var transfer = new TreasuryTransfer
         {
             TransferId = transferId,
@@ -191,7 +180,19 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         AddEvent(transferId, "coreledger.deposit.lick_verified", "LICK_VERIFIED", true, "LICK signature verified", correlationId);
         AddEvent(transferId, "coreledger.deposit.recorded", "LEDGER_RECORDED", true,
             $"Internal ledger entry {request.Amount} {currency} for {request.BankId}", correlationId);
-        await _context.SaveChangesAsync(ct);
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException) when (reference != null)
+        {
+            _context.ChangeTracker.Clear();
+            var winner = await _context.TreasuryTransfers.AsNoTracking()
+                .FirstOrDefaultAsync(t => t.TransferId == transferId, ct);
+            if (winner == null)
+                throw;
+            return Existing(winner);
+        }
 
         var workflowId = await StartWorkflowAsync(transfer, correlationId, ct);
         AddEvent(transferId, "coreledger.deposit.awaiting_bank_evidence", "AWAITING_EVIDENCE", true,
@@ -305,6 +306,27 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         return null;
     }
 
+    private static CoreLedgerDepositResult Existing(TreasuryTransfer existing) => new()
+    {
+        Accepted = true,
+        AlreadyExists = true,
+        TransferId = existing.TransferId,
+        Status = existing.Status,
+        BankId = existing.FromVaultId,
+        Amount = existing.Amount,
+        Currency = existing.Currency,
+        Reference = existing.ProviderReference,
+        EvidenceState = EvidenceState(existing),
+        CreatedAt = existing.CreatedAt,
+    };
+
+    private static string DeterministicTransferId(string bankId, string reference)
+    {
+        var hash = System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes($"{bankId}\n{reference}"));
+        return $"CLDEP-{Convert.ToHexString(hash)[..32].ToLowerInvariant()}";
+    }
+
     private static CoreLedgerDepositResult Rejected(CreateDepositRequest? request, string error) => new()
     {
         Accepted = false,
@@ -331,7 +353,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         {
             StepId = $"S{i + 1:D3}",
             StepName = phase,
-            StepType = phase == "COMPLIANCE_REVIEW" ? "APPROVAL" : "AUDIT",
+            StepType = phase == "COMPLIANCE_REVIEW" ? "WAIT" : "AUDIT",
             Parameters = new Dictionary<string, object>(parameters) { ["phase"] = phase },
             Dependencies = i == 0 ? new List<string>() : new List<string> { $"S{i:D3}" },
         }).ToList();
@@ -355,6 +377,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
             _logger.LogWarning(ex, "CoreLedger deposit workflow start failed for {TransferId}", transfer.TransferId);
             AddEvent(transfer.TransferId, "coreledger.deposit.workflow_failed", "BPM_FAILED", false,
                 Truncate(ex.Message, 1000), correlationId, "BPM_START_FAILED");
+            await RouteErrorAsync("CORELEDGER_BPM_START_FAILED", ex.Message, transfer.TransferId, correlationId, ct);
             return null;
         }
     }
@@ -389,6 +412,30 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "CoreLedger deposit event publish failed for {TransferId}", transfer.TransferId);
+            await RouteErrorAsync("CORELEDGER_EVENT_PUBLISH_FAILED", ex.Message, transfer.TransferId, correlationId, ct);
+        }
+    }
+
+    private async Task RouteErrorAsync(string code, string message, string transferId, string correlationId, CancellationToken ct)
+    {
+        if (_errorBus == null)
+            return;
+        try
+        {
+            await _errorBus.PublishAsync("korenet-infrastructure-errors", new
+            {
+                code,
+                message = Truncate(message, 1000),
+                transferId,
+                correlationId,
+                source = "korenet-api.coreledger",
+                severity = "HIGH",
+                timestamp = DateTime.UtcNow,
+            }, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "{CorrelationId} CoreLedger error-sink publish failed for {TransferId}", correlationId, transferId);
         }
     }
 
@@ -413,7 +460,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
     private static string EvidenceState(TreasuryTransfer t) =>
         string.IsNullOrWhiteSpace(t.Uetr) ? CoreLedgerDeposits.EvidenceUnverified : CoreLedgerDeposits.EvidenceUetrRecorded;
 
-    private static CoreLedgerDepositView ToView(TreasuryTransfer t, IReadOnlyList<CoreLedgerDepositEventView> events) => new()
+    private CoreLedgerDepositView ToView(TreasuryTransfer t, IReadOnlyList<CoreLedgerDepositEventView> events) => new()
     {
         TransferId = t.TransferId,
         BankId = t.FromVaultId,
@@ -430,12 +477,12 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         CompletedAt = t.CompletedAt,
         FailedAt = t.FailedAt,
         InitiatedBy = t.InitiatedBy,
-        Instrument = ParseJson(t.DestinationDetails),
-        Parties = ParseJson(t.Metadata),
+        Instrument = ParseJson(t.TransferId, nameof(t.DestinationDetails), t.DestinationDetails),
+        Parties = ParseJson(t.TransferId, nameof(t.Metadata), t.Metadata),
         Events = events,
     };
 
-    private static JsonElement? ParseJson(string? json)
+    private JsonElement? ParseJson(string transferId, string field, string? json)
     {
         if (string.IsNullOrWhiteSpace(json))
             return null;
@@ -444,8 +491,9 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
             using var doc = JsonDocument.Parse(json);
             return doc.RootElement.Clone();
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
+            _logger.LogWarning(ex, "CoreLedger deposit {TransferId} has malformed {Field} JSON", transferId, field);
             return null;
         }
     }
