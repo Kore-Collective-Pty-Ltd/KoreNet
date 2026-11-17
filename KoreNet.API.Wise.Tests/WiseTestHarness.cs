@@ -123,8 +123,14 @@ public sealed class InMemoryReceiptStore : IWiseWebhookReceiptStore
     {
         lock (_gate)
         {
+            var inFlight = Rows.Values.Where(r => r.Status == WiseWebhookReceiptStatus.Processing && r.ResourceId is not null)
+                .Select(r => (r.ResourceType, r.ResourceId)).ToHashSet();
             var batch = Rows.Values.Where(r => r.SignatureVerified && r.Status == WiseWebhookReceiptStatus.Received)
-                .OrderBy(r => r.ReceivedAt).Take(max).ToList();
+                .Where(r => r.ResourceId is null || !inFlight.Contains((r.ResourceType, r.ResourceId)))
+                .OrderBy(r => r.ReceivedAt)
+                .GroupBy(r => r.ResourceId is null ? r.Id.ToString() : $"{r.ResourceType}|{r.ResourceId}")
+                .Select(g => g.First())
+                .Take(max).ToList();
             foreach (var r in batch) { r.Status = WiseWebhookReceiptStatus.Processing; r.Attempts++; }
             return Task.FromResult<IReadOnlyList<WiseWebhookReceipt>>(batch);
         }

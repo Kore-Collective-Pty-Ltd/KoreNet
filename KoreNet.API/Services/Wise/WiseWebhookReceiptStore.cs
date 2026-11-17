@@ -93,17 +93,44 @@ ORDER BY received_at",
 
     public async Task<IReadOnlyList<WiseWebhookReceipt>> ClaimPendingAsync(int max, TimeSpan staleClaim, CancellationToken ct = default)
     {
+        // Claims are serialized by an app lock, and a resource with an in-flight receipt is skipped,
+        // so two replicas never apply events for the same transfer concurrently (ordering check stays valid).
         await using var conn = await OpenAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
         var rows = await conn.QueryAsync<WiseWebhookReceipt>(new CommandDefinition($@"
-WITH next AS (
-    SELECT TOP (@Max) * FROM dbo.wise_webhook_receipt WITH (UPDLOCK, READPAST, ROWLOCK)
-    WHERE signature_verified = 1
-      AND (status = 'RECEIVED' OR (status = 'PROCESSING' AND claimed_at < DATEADD(SECOND, -@StaleSeconds, SYSDATETIMEOFFSET())))
-    ORDER BY received_at)
-UPDATE next SET status = 'PROCESSING', claimed_at = SYSDATETIMEOFFSET(), attempts = attempts + 1
-OUTPUT {OutputColumns};",
-            new { Max = max, StaleSeconds = (int)staleClaim.TotalSeconds }, cancellationToken: ct));
-        return rows.ToList();
+DECLARE @lock INT;
+EXEC @lock = sp_getapplock @Resource = N'wise_webhook_receipt_claim', @LockMode = 'Exclusive',
+    @LockOwner = 'Transaction', @LockTimeout = 10000;
+IF @lock < 0 THROW 51000, 'wise_webhook_receipt claim lock unavailable', 1;
+
+DECLARE @cutoff DATETIMEOFFSET = DATEADD(SECOND, -@StaleSeconds, SYSDATETIMEOFFSET());
+DECLARE @ids TABLE (id UNIQUEIDENTIFIER PRIMARY KEY);
+
+INSERT INTO @ids (id)
+SELECT TOP (@Max) c.id FROM (
+    SELECT r.id, r.received_at,
+           ROW_NUMBER() OVER (
+               PARTITION BY ISNULL(r.resource_type, N''), ISNULL(r.resource_id, CONVERT(NVARCHAR(36), r.id))
+               ORDER BY r.received_at) AS rn
+    FROM dbo.wise_webhook_receipt r
+    WHERE r.signature_verified = 1
+      AND (r.status = 'RECEIVED' OR (r.status = 'PROCESSING' AND r.claimed_at < @cutoff))
+      AND NOT EXISTS (
+          SELECT 1 FROM dbo.wise_webhook_receipt p
+          WHERE p.resource_type = r.resource_type AND p.resource_id = r.resource_id
+            AND p.id <> r.id AND p.status = 'PROCESSING' AND p.claimed_at >= @cutoff)
+) c
+WHERE c.rn = 1
+ORDER BY c.received_at;
+
+UPDATE w SET status = 'PROCESSING', claimed_at = SYSDATETIMEOFFSET(), attempts = attempts + 1
+OUTPUT {OutputColumns}
+FROM dbo.wise_webhook_receipt w
+JOIN @ids i ON i.id = w.id;",
+            new { Max = max, StaleSeconds = (int)staleClaim.TotalSeconds }, tx, cancellationToken: ct));
+        var claimed = rows.ToList();
+        await tx.CommitAsync(ct);
+        return claimed;
     }
 
     public async Task CompleteAsync(Guid id, string status, string? reason, string? correlationId, string? targetState, CancellationToken ct = default)

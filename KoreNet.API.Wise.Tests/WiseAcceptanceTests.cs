@@ -314,6 +314,19 @@ public sealed class WiseAcceptanceTests : IDisposable
     }
 
     [Fact]
+    public async Task WISE_T12_SameTransfer_IsNeverClaimedTwiceConcurrently()
+    {
+        await _h.DeliverAsync(WiseTestHarness.TransferStateChange("processing", occurredAt: "2026-11-17T10:00:00Z"));
+        await _h.DeliverAsync(WiseTestHarness.TransferStateChange("outgoing_payment_sent", occurredAt: "2026-11-17T10:05:00Z"));
+
+        var replicaA = await _h.Store.ClaimPendingAsync(20, TimeSpan.FromMinutes(5));
+        var replicaB = await _h.Store.ClaimPendingAsync(20, TimeSpan.FromMinutes(5));
+
+        Assert.Single(replicaA);
+        Assert.Empty(replicaB);
+    }
+
+    [Fact]
     public async Task WISE_T12_PublishOutage_IsRetried_WithoutDuplicateEffect()
     {
         _h.Bus.FailuresRemaining = 2;
