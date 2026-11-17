@@ -49,11 +49,14 @@ BEGIN
     );
     CREATE UNIQUE INDEX ux_wise_webhook_receipt_verified_sha
         ON dbo.wise_webhook_receipt (payload_sha256) WHERE signature_verified = 1;
-    CREATE INDEX ix_wise_webhook_receipt_delivery
-        ON dbo.wise_webhook_receipt (delivery_id) WHERE delivery_id IS NOT NULL;
     CREATE INDEX ix_wise_webhook_receipt_status ON dbo.wise_webhook_receipt (status, received_at);
     CREATE INDEX ix_wise_webhook_receipt_resource ON dbo.wise_webhook_receipt (resource_type, resource_id, status);
-END";
+END;
+IF COL_LENGTH(N'dbo.wise_webhook_receipt', N'ingress_reason') IS NULL
+    ALTER TABLE dbo.wise_webhook_receipt ADD ingress_reason NVARCHAR(100) NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_wise_webhook_receipt_delivery'
+               AND object_id = OBJECT_ID(N'dbo.wise_webhook_receipt'))
+    CREATE INDEX ix_wise_webhook_receipt_delivery ON dbo.wise_webhook_receipt (delivery_id);";
 
     private readonly IDbConnectionSource _db;
     private readonly ILogger<SqlWiseWebhookReceiptStore> _logger;
@@ -80,7 +83,7 @@ SELECT
   @ProfileId, @ResourceType, @ResourceId, @ProviderStatus, @OccurredAt, @SentAt, @RawBody, @ReceivedAt,
   @Status, @StatusReason,
   COALESCE(@IngressReason, CASE WHEN @DeliveryId IS NOT NULL AND EXISTS (
-      SELECT 1 FROM dbo.wise_webhook_receipt
+      SELECT 1 FROM dbo.wise_webhook_receipt WITH (UPDLOCK, HOLDLOCK)
       WHERE delivery_id = @DeliveryId AND signature_verified = 1 AND payload_sha256 <> @PayloadSha256)
     THEN 'DELIVERY_ID_CONFLICT' END),
   0", r, cancellationToken: ct));
