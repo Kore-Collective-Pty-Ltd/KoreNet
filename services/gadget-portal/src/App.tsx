@@ -11,14 +11,39 @@ import type { GraphSearchResult, Health, Overview } from "./types";
 import { AuditWorkspace } from "./AuditWorkspace";
 import { SignIn } from "./SignIn";
 import { DiagnosticStatus } from "./DiagnosticStatus";
-import { clearSession } from "./session";
+import { clearSession, hasSession } from "./session";
+import { completeRedirect, signOutMicrosoft } from "./auth";
 import { errorMessage } from "./audit";
 import { reportClientError } from "./diagnostics";
 
 const POLL_MS = 15_000;
 
 export function App() {
-  const [authenticated, setAuthenticated] = useState(false);
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const account = await completeRedirect();
+        if (!cancelled) setAuthenticated(Boolean(account) || hasSession());
+      } catch {
+        if (!cancelled) setAuthenticated(hasSession());
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  if (authenticated === null) {
+    return (
+      <div className="app">
+        <section className="panel">
+          <h2>Inspector Gadget — OmegaFinal Global Audit</h2>
+          <p className="muted">Restoring session…</p>
+        </section>
+      </div>
+    );
+  }
   if (!authenticated) return <SignIn onAuthenticated={() => setAuthenticated(true)} />;
   return <AuthenticatedApp onSignedOut={() => setAuthenticated(false)} />;
 }
@@ -33,6 +58,7 @@ function AuthenticatedApp({ onSignedOut }: { onSignedOut: () => void }) {
     try {
       await api.logout();
       clearSession();
+      await signOutMicrosoft().catch(() => undefined);
       onSignedOut();
     } catch (reason) {
       setError(`Sign-out failed: ${errorMessage(reason)}. Retry to revoke this session.`);
