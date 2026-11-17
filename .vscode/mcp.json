@@ -7,6 +7,17 @@
       "password": true
     },
     {
+      "id": "kalef_mcp_lick_key_id",
+      "type": "promptString",
+      "description": "K-ALEF MCP LICK key id (entry in kalef-secrets/mcp-lick-keys; with a fleet JWT, its sub)"
+    },
+    {
+      "id": "kalef_mcp_lick_key",
+      "type": "promptString",
+      "description": "K-ALEF MCP LICK HMAC key for that key id (Key Vault koreconfigsa/kalef-mcp-lick-keys)",
+      "password": true
+    },
+    {
       "id": "github_pat",
       "type": "promptString",
       "description": "GitHub Personal Access Token (fine-grained, repo-scoped)",
@@ -850,17 +861,25 @@
       "url": "https://mcp-sql.korenet.cloud/mcp"
     },
     "kalef-mcp": {
-      "type": "http",
-      "url": "https://mcp-kalef.korenet.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer ${input:kalef_mcp_token}"
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/Tools/kalef-mcp-lick-bridge/bridge.js"],
+      "env": {
+        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mcp",
+        "KALEF_MCP_TOKEN": "${input:kalef_mcp_token}",
+        "KALEF_MCP_LICK_KEY_ID": "${input:kalef_mcp_lick_key_id}",
+        "KALEF_MCP_LICK_KEY": "${input:kalef_mcp_lick_key}"
       }
     },
     "mqsga-mcp": {
-      "type": "http",
-      "url": "https://mcp-kalef.korenet.cloud/mqsga/mcp",
-      "headers": {
-        "Authorization": "Bearer ${input:kalef_mcp_token}"
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/Tools/kalef-mcp-lick-bridge/bridge.js"],
+      "env": {
+        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mqsga/mcp",
+        "KALEF_MCP_TOKEN": "${input:kalef_mcp_token}",
+        "KALEF_MCP_LICK_KEY_ID": "${input:kalef_mcp_lick_key_id}",
+        "KALEF_MCP_LICK_KEY": "${input:kalef_mcp_lick_key}"
       }
     },
     "teams-mcp": {
