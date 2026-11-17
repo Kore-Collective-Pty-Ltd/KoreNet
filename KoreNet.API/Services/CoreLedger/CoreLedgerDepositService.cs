@@ -30,6 +30,7 @@ public static class CoreLedgerDeposits
     public const string StatusAwaitingBankEvidence = "AWAITING_BANK_EVIDENCE";
     public const string StatusRejected = "REJECTED";
     public const string StatusCompleted = "COMPLETED";
+    public const string StatusBankConfirmedUnreconciled = "BANK_CONFIRMED_UNRECONCILED";
     public const string WorkflowType = "CORELEDGER_DEPOSIT_INTAKE";
     public const string EventHub = "coreledger-events";
     public const string EvidenceUnverified = "UNVERIFIED_AT_BANK";
@@ -232,7 +233,7 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         if (transfer == null)
             return null;
 
-        if (transfer.Status != CoreLedgerDeposits.StatusCompleted)
+        if (transfer.Status == CoreLedgerDeposits.StatusAwaitingBankEvidence)
         {
             await CheckBankAdapterAsync(transfer, correlationId, ct);
             await _context.SaveChangesAsync(ct);
@@ -276,13 +277,15 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
             }
 
             var status = await connector.QueryStatusAsync(transfer.ProviderReference, transfer.Uetr, ct);
-            if (status.Success && status.IsCompleted && !status.IsFailed && !string.IsNullOrWhiteSpace(status.UETR))
+            var referenceMatches = string.Equals(
+                status.BankReference?.Trim(), transfer.ProviderReference.Trim(), StringComparison.OrdinalIgnoreCase);
+            if (status.Success && status.IsCompleted && !status.IsFailed
+                && referenceMatches && !string.IsNullOrWhiteSpace(status.UETR))
             {
                 transfer.Uetr = status.UETR;
-                transfer.Status = CoreLedgerDeposits.StatusCompleted;
-                transfer.CompletedAt = status.CompletedAt ?? DateTime.UtcNow;
+                transfer.Status = CoreLedgerDeposits.StatusBankConfirmedUnreconciled;
                 AddEvent(transfer.TransferId, "coreledger.deposit.bank_confirmed", "BANK_CONFIRMED", true,
-                    $"{connector.BankIdentifier} confirmed {status.BankReference ?? transfer.ProviderReference} UETR {status.UETR}",
+                    $"{connector.BankIdentifier} confirmed {status.BankReference} UETR {status.UETR}; amount/currency pending statement reconciliation",
                     correlationId);
                 return;
             }
@@ -293,7 +296,8 @@ public sealed class CoreLedgerDepositService : ICoreLedgerDepositService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "CoreLedger bank adapter check failed for {TransferId}", transfer.TransferId);
+            _logger.LogWarning(ex, "{CorrelationId} CoreLedger bank adapter check failed for {TransferId}",
+                correlationId, transfer.TransferId);
             AddEvent(transfer.TransferId, "coreledger.deposit.bank_adapter_failed", "BANK_ADAPTER_FAILED", false,
                 Truncate(ex.Message, 1000), correlationId, "BANK_ADAPTER_FAILED");
             await RouteErrorAsync("CORELEDGER_BANK_ADAPTER_FAILED", ex.Message, transfer.TransferId, correlationId, ct);

@@ -116,20 +116,35 @@ public sealed class CoreLedgerDepositServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_CompletesOnlyWhenConnectedBankAdapterConfirmsUetr()
+    public async Task CreateAsync_MatchingBankConfirmationRecordsUetrPendingReconciliation()
     {
         await using var context = CreateDatabase();
         var factory = BankAdapter(new BankConnectorStatusResult
         {
-            Success = true, IsCompleted = true, UETR = "8a562c67-ca16-48ba-b074-65581be6f001", Status = "ACSC",
+            Success = true, IsCompleted = true, BankReference = "REF-1", UETR = "8a562c67-ca16-48ba-b074-65581be6f001", Status = "ACSC",
         });
 
         var result = await ServiceWithAdapter(context, factory).CreateAsync(Request(), "op", "c1");
 
-        Assert.Equal(CoreLedgerDeposits.StatusCompleted, result.Status);
+        Assert.Equal(CoreLedgerDeposits.StatusBankConfirmedUnreconciled, result.Status);
         Assert.Equal(CoreLedgerDeposits.EvidenceUetrRecorded, result.EvidenceState);
         factory.Verify(f => f.GetConnector("CITIUS33"), Times.Once);
         Assert.Contains(context.TreasuryTransferEvents, e => e.Step == "BANK_CONFIRMED");
+    }
+
+    [Fact]
+    public async Task CreateAsync_BankConfirmationForDifferentReferenceIsIgnored()
+    {
+        await using var context = CreateDatabase();
+        var factory = BankAdapter(new BankConnectorStatusResult
+        {
+            Success = true, IsCompleted = true, BankReference = "OTHER-PAYMENT", UETR = "8a562c67-ca16-48ba-b074-65581be6f002",
+        });
+
+        var result = await ServiceWithAdapter(context, factory).CreateAsync(Request(), "op", "c1");
+
+        Assert.Equal(CoreLedgerDeposits.StatusAwaitingBankEvidence, result.Status);
+        Assert.Equal(CoreLedgerDeposits.EvidenceUnverified, result.EvidenceState);
     }
 
     [Fact]
