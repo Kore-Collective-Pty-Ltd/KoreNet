@@ -156,8 +156,8 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested)
             {
-                logger.LogError("Approval outbox unavailable; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} errorType={ErrorType}",
-                    DateTime.UtcNow, Guid.NewGuid(), error.GetType().Name);
+                logger.LogError("Approval outbox unavailable; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} errorType={ErrorType} error={Error}",
+                    DateTime.UtcNow, Guid.NewGuid(), error.GetType().Name, error.Message);
             }
         }
     }
