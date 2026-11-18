@@ -44,6 +44,16 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
+def _env_truthy(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _sql_schema_boot_skipped() -> bool:
+    return _env_truthy("KORENET_SKIP_SQL_SCHEMA_ON_BOOT") or _env_truthy(
+        "KORENET_SKIP_PG_SCHEMA_ON_BOOT"
+    )
+
+
 # Bounded connection-establishment behaviour. Without an explicit
 # connect_timeout, libpq blocks indefinitely when the server-side connection
 # accept path stalls (e.g. under a connection burst or Azure PostgreSQL gateway
@@ -226,14 +236,7 @@ class KoreNetSqlDatabase:
         self._mem = _get_mem_store(database or "default")
 
         if self._sql_available:
-            skip_boot = os.environ.get(
-                "KORENET_SKIP_SQL_SCHEMA_ON_BOOT", ""
-            ).lower() in (
-                "1",
-                "true",
-                "yes",
-            )
-            if not skip_boot:
+            if not _sql_schema_boot_skipped():
                 self._initialize_sql_schema()
             logger.info(
                 "KoreNetSqlDatabase initialized (Azure SQL) -- schema=%s",
