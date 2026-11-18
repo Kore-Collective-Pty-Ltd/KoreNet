@@ -71,25 +71,37 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         previous_hash CHAR(64) NOT NULL,
         record_hash CHAR(64) NOT NULL,
         recorded_at DATETIME2(7) NOT NULL,
-        INDEX ix_sniffsniff_trace_receipt_trace (trace_id));
-IF OBJECT_ID(N'dbo.trg_sniffsniff_trace_receipt_append_only', 'TR') IS NULL
-    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_trace_receipt_append_only ON dbo.sniffsniff_trace_receipt
-        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51001, ''sniffsniff_trace_receipt is append-only'', 1; END');
-IF OBJECT_ID(N'dbo.trg_sniffsniff_trace_immutable', 'TR') IS NULL
-    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_trace_immutable ON dbo.sniffsniff_trace
-        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51002, ''sniffsniff_trace rows are immutable'', 1; END');
-IF OBJECT_ID(N'dbo.trg_sniffsniff_span_no_delete', 'TR') IS NULL
-    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_span_no_delete ON dbo.sniffsniff_span
-        INSTEAD OF DELETE AS BEGIN THROW 51003, ''sniffsniff_span rows cannot be deleted'', 1; END');
-IF OBJECT_ID(N'dbo.trg_sniffsniff_span_event_immutable', 'TR') IS NULL
-    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_span_event_immutable ON dbo.sniffsniff_span_event
-        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51004, ''sniffsniff_span_event rows are immutable'', 1; END');
-IF OBJECT_ID(N'dbo.trg_sniffsniff_route_immutable', 'TR') IS NULL
-    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_route_immutable ON dbo.sniffsniff_route
-        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51005, ''sniffsniff_route rows are immutable'', 1; END');
-IF OBJECT_ID(N'dbo.trg_sniffsniff_alert_immutable', 'TR') IS NULL
-    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_alert_immutable ON dbo.sniffsniff_alert
-        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51006, ''sniffsniff_alert rows are immutable'', 1; END');";
+        INDEX ix_sniffsniff_trace_receipt_trace (trace_id));";
+
+    /// <summary>Append-only / immutability guards; each is its own batch because CREATE TRIGGER must start a batch.</summary>
+    internal static readonly (string Name, string Ddl)[] Triggers =
+    {
+        ("dbo.trg_sniffsniff_trace_receipt_append_only", @"CREATE TRIGGER dbo.trg_sniffsniff_trace_receipt_append_only
+            ON dbo.sniffsniff_trace_receipt INSTEAD OF UPDATE, DELETE
+            AS BEGIN THROW 51001, 'sniffsniff_trace_receipt is append-only', 1; END"),
+        ("dbo.trg_sniffsniff_trace_immutable", @"CREATE TRIGGER dbo.trg_sniffsniff_trace_immutable
+            ON dbo.sniffsniff_trace INSTEAD OF UPDATE, DELETE
+            AS BEGIN THROW 51002, 'sniffsniff_trace rows are immutable', 1; END"),
+        ("dbo.trg_sniffsniff_span_no_delete", @"CREATE TRIGGER dbo.trg_sniffsniff_span_no_delete
+            ON dbo.sniffsniff_span INSTEAD OF DELETE
+            AS BEGIN THROW 51003, 'sniffsniff_span rows cannot be deleted', 1; END"),
+        ("dbo.trg_sniffsniff_span_end_only", @"CREATE TRIGGER dbo.trg_sniffsniff_span_end_only
+            ON dbo.sniffsniff_span AFTER UPDATE
+            AS BEGIN
+                IF UPDATE(span_id) OR UPDATE(trace_id) OR UPDATE(parent_span_id) OR UPDATE(operation_name)
+                   OR UPDATE(start_time) OR EXISTS (SELECT 1 FROM deleted WHERE end_time IS NOT NULL)
+                    THROW 51007, 'sniffsniff_span rows may only be ended, once', 1;
+            END"),
+        ("dbo.trg_sniffsniff_span_event_immutable", @"CREATE TRIGGER dbo.trg_sniffsniff_span_event_immutable
+            ON dbo.sniffsniff_span_event INSTEAD OF UPDATE, DELETE
+            AS BEGIN THROW 51004, 'sniffsniff_span_event rows are immutable', 1; END"),
+        ("dbo.trg_sniffsniff_route_immutable", @"CREATE TRIGGER dbo.trg_sniffsniff_route_immutable
+            ON dbo.sniffsniff_route INSTEAD OF UPDATE, DELETE
+            AS BEGIN THROW 51005, 'sniffsniff_route rows are immutable', 1; END"),
+        ("dbo.trg_sniffsniff_alert_immutable", @"CREATE TRIGGER dbo.trg_sniffsniff_alert_immutable
+            ON dbo.sniffsniff_alert INSTEAD OF UPDATE, DELETE
+            AS BEGIN THROW 51006, 'sniffsniff_alert rows are immutable', 1; END"),
+    };
 
     private readonly string? _connectionString;
     private readonly ILogger<SqlTraceStore> _logger;
@@ -374,19 +386,6 @@ IF OBJECT_ID(N'dbo.trg_sniffsniff_alert_immutable', 'TR') IS NULL
     private async Task<TraceReceipt> AppendReceiptAsync(SqlConnection conn, SqlTransaction tx, string entityType,
         string entityId, string traceId, string action, object payload, CancellationToken ct)
     {
-        var lockResult = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue };
-        await using (var lockCmd = new SqlCommand("sp_getapplock", conn, tx) { CommandType = CommandType.StoredProcedure })
-        {
-            lockCmd.Parameters.AddWithValue("@Resource", ChainLock);
-            lockCmd.Parameters.AddWithValue("@LockMode", "Exclusive");
-            lockCmd.Parameters.AddWithValue("@LockOwner", "Transaction");
-            lockCmd.Parameters.AddWithValue("@LockTimeout", 10000);
-            lockCmd.Parameters.Add(lockResult);
-            await lockCmd.ExecuteNonQueryAsync(ct);
-        }
-        if ((int)lockResult.Value < 0)
-            throw new InvalidOperationException($"Trace receipt chain lock not acquired ({lockResult.Value})");
-
         long seq = 1;
         var previous = TraceChain.GenesisHash;
         await using (var head = Command(conn, tx, "SELECT TOP 1 seq, record_hash FROM dbo.sniffsniff_trace_receipt ORDER BY seq DESC"))
@@ -414,6 +413,21 @@ IF OBJECT_ID(N'dbo.trg_sniffsniff_alert_immutable', 'TR') IS NULL
             ("@seq", seq), ("@type", entityType), ("@entity", entityId), ("@trace", traceId), ("@action", action),
             ("@payload", payloadJson), ("@payloadSha", payloadSha), ("@prev", previous), ("@hash", recordHash), ("@at", recordedAt));
         return new TraceReceipt(seq, previous, recordHash, recordedAt);
+    }
+
+    private static async Task AcquireAppLockAsync(SqlConnection conn, SqlTransaction tx, string resource, string mode,
+        int timeoutMs, CancellationToken ct)
+    {
+        var result = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.ReturnValue };
+        await using var cmd = new SqlCommand("sp_getapplock", conn, tx) { CommandType = CommandType.StoredProcedure };
+        cmd.Parameters.AddWithValue("@Resource", resource);
+        cmd.Parameters.AddWithValue("@LockMode", mode);
+        cmd.Parameters.AddWithValue("@LockOwner", "Transaction");
+        cmd.Parameters.AddWithValue("@LockTimeout", timeoutMs);
+        cmd.Parameters.Add(result);
+        await cmd.ExecuteNonQueryAsync(ct);
+        if ((int)result.Value < 0)
+            throw new InvalidOperationException($"SQL app lock {resource} ({mode}) not acquired ({result.Value})");
     }
 
     private async Task<TraceReceipt?> WriteAsync(Func<SqlConnection, SqlTransaction, Task<TraceReceipt?>> work, CancellationToken ct)
@@ -456,12 +470,16 @@ IF OBJECT_ID(N'dbo.trg_sniffsniff_alert_immutable', 'TR') IS NULL
         {
             if (_schemaReady) return;
             // Replicas can start together on a fresh database; the app lock makes the
-            // IF OBJECT_ID ... CREATE TABLE checks atomic across processes.
-            await ExecAsync(conn, null, ct,
-                "BEGIN TRAN; DECLARE @r INT; EXEC @r = sp_getapplock @Resource = N'sniffsniff_trace_schema', " +
-                "@LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000; " +
-                "IF @r < 0 BEGIN ROLLBACK; THROW 51000, 'SniffSniff schema lock not acquired', 1; END; " +
-                Schema + " COMMIT;");
+            // existence checks and CREATE statements atomic across processes.
+            await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+            await AcquireAppLockAsync(conn, tx, "sniffsniff_trace_schema", "Exclusive", 30000, ct);
+            await ExecAsync(conn, tx, ct, Schema);
+            foreach (var (name, ddl) in Triggers)
+            {
+                if (await ScalarAsync(conn, tx, ct, "SELECT OBJECT_ID(@name, 'TR')", ("@name", name)) is null)
+                    await ExecAsync(conn, tx, ct, ddl);
+            }
+            await tx.CommitAsync(ct);
             _schemaReady = true;
         }
         finally
