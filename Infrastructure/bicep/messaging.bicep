@@ -78,35 +78,13 @@ resource serviceBusSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscri
   }
 }]
 
-@description('Wise webhook topics (KoreNet.API WiseWebhookService). New topics, so duplicate detection can be on: publishes carry a stable MessageId (wise:<eventId>) and a retried publish inside the window is dropped by the broker. requiresDuplicateDetection is immutable; do not move existing topics into this list.')
-param wiseTopics array = [
-  'wise.transfer.state_change'
-  'wise.balance.credit'
-  'wise.balance.debit'
-  'wise.webhook.exception'
-]
-
-resource wiseTopicResources 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-preview' = [for topic in wiseTopics: {
-  parent: serviceBus
-  name: topic
-  properties: {
-    enablePartitioning: false
-    supportOrdering: true
-    defaultMessageTimeToLive: 'P14D'
-    requiresDuplicateDetection: true
-    duplicateDetectionHistoryTimeWindow: 'PT1H'
+module wiseTopics 'wise-topics.bicep' = {
+  name: 'wise-topics'
+  params: {
+    serviceBusNamespaceName: serviceBus.name
+    subscriptionName: subscriptionName
   }
-}]
-
-resource wiseSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = [for (topic, i) in wiseTopics: {
-  parent: wiseTopicResources[i]
-  name: subscriptionName
-  properties: {
-    deadLetteringOnMessageExpiration: true
-    maxDeliveryCount: 10
-    lockDuration: 'PT1M'
-  }
-}]
+}
 
 // ---------------------------------------------------------------------------
 // Azure Event Hubs (Standard tier for consumer groups)
