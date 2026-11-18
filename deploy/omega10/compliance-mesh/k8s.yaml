@@ -230,6 +230,8 @@ spec:
               value: "korenet-servicebus.servicebus.windows.net"
             - name: HEALTH_PORT
               value: "8080"
+            - name: JWT_ISSUANCE_CALLER_TOKEN_FILE
+              value: "/var/run/secrets/korenet/jwt-issuance/token"
           envFrom:
             - secretRef:
                 name: omega10-acm-secrets
@@ -238,6 +240,10 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+          volumeMounts:
+            - name: jwt-issuance-caller
+              mountPath: /var/run/secrets/korenet/jwt-issuance
+              readOnly: true
           resources:
             requests:
               cpu: "50m"
@@ -257,6 +263,14 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: jwt-issuance-caller
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: jwt-issuance
+                  expirationSeconds: 3600
+                  path: token
 ---
 apiVersion: v1
 kind: Service
