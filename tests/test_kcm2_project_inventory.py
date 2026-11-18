@@ -15,7 +15,7 @@ MANIFEST = ROOT / "config" / "fleet" / "kcm-upstream-sources.v1.json"
 def test_inventory_catalog_covers_every_packaged_panel() -> None:
     panel_files = sorted(path.stem for path in WWWROOT.glob("*.html"))
 
-    assert len(panel_files) == 46
+    assert len(panel_files) == 47
     assert "inventory" in panel_files
     source = CATALOG.read_text(encoding="utf-8")
     assert 'EnumerateFiles(_environment.WebRootPath, "*.html"' in source
@@ -28,7 +28,7 @@ def test_datasources_are_unique_and_not_claimed_available() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     client_names = [item["clientName"] for item in manifest["sources"]]
 
-    assert len(client_names) == 74
+    assert len(client_names) == 75
     assert len(client_names) == len(set(client_names))
     assert manifest["contract"] == "korenet.kcm.upstream-sources.v1"
     assert manifest["evidencePolicy"] == "configuration-is-not-availability"
