@@ -436,8 +436,6 @@ spec:
             secretKeyRef:
               key: KORENET-SUPERADMIN-MTLS-KEY
               name: korenet-ecosystem-auth
-        - name: STANDARD_BANK_AUTH_URL
-          value: https://api.standardbank.co.za/oauth2/token
         - name: KORENET_RAIL_TRANSPORT
           value: agent-node
         - name: KORENET_SKIP_SQL_SCHEMA_ON_BOOT
@@ -467,7 +465,7 @@ spec:
           valueFrom:
             secretKeyRef:
               key: KORENET_AGENT_AUTH_KEY
-              name: korenet-secrets
+              name: korenet-agent-auth-key
         - name: KORENET_TEAMS_INTEGRATION_BASE_URL
           value: http://teams-integration-bridge.default.svc.cluster.local
         - name: JWT__Issuer
@@ -622,7 +620,10 @@ spec:
         - name: KORECHAIN_EVM_RPC_URL
           value: http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545
         - name: KORECHAIN_SETTLEMENT_TOKEN
-          value: '0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9'
+          valueFrom:
+            secretKeyRef:
+              key: KORECHAIN_SETTLEMENT_TOKEN
+              name: korenet-korechain-settlement-token
         - name: KORECHAIN_SETTLEMENT_DECIMALS
           value: '6'
         - name: KORECHAIN_DEPLOYER_KEY
