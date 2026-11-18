@@ -7,8 +7,11 @@ replay all remain owner-gated actions per the Sentinel Trigger Registry
 (korevidence/2026-11-18-SENTINEL-TRIGGER-REGISTRY.md).
 """
 import json
+import os
+import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 NAMESPACE = "korenet"
@@ -18,6 +21,12 @@ BACKLOG_AGE_S = 24 * 3600
 
 
 def _run(cmd):
+    resolved = shutil.which(cmd[0])
+    if not resolved:
+        return ""
+    cmd = [resolved] + cmd[1:]
+    if os.name == "nt" and resolved.lower().endswith((".cmd", ".bat")):
+        cmd = [os.environ.get("COMSPEC", "cmd.exe"), "/c"] + cmd
     try:
         return subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL, timeout=60)
     except Exception:
@@ -40,16 +49,25 @@ def t01_nodes():
 
 
 def t02_secret_parity():
-    secret_b64 = _run([
-        "kubectl", "get", "secret", "servicebus-connection", "-n", NAMESPACE,
-        "-o", "jsonpath={.data.AZURE_SERVICEBUS_CONNECTION_STRING}"])
-    keys = _run([
-        "az", "servicebus", "namespace", "authorization-rule", "keys", "list",
-        "--namespace-name", SB_NS, "--resource-group", SB_RG,
-        "--name", "RootManageSharedAccessKey", "-o", "json"])
+    secret_b64, keys = "", ""
+    for _ in range(2):
+        if not secret_b64:
+            secret_b64 = _run([
+                "kubectl", "get", "secret", "servicebus-connection", "-n", NAMESPACE,
+                "-o", "jsonpath={.data.AZURE_SERVICEBUS_CONNECTION_STRING}"])
+        if not keys:
+            keys = _run([
+                "az", "servicebus", "namespace", "authorization-rule", "keys", "list",
+                "--namespace-name", SB_NS, "--resource-group", SB_RG,
+                "--name", "RootManageSharedAccessKey", "-o", "json"])
+        if secret_b64 and keys:
+            break
     if not secret_b64 or not keys:
+        missing = ", ".join(
+            n for n, v in (("k8s secret", secret_b64), ("namespace keys", keys))
+            if not v)
         return [{"trigger": "T02_STALE_SECRET", "severity": "WARN",
-                 "detail": "check inconclusive: could not resolve secret or namespace keys"}]
+                 "detail": f"check inconclusive: could not resolve {missing}"}]
     import base64, re
     cs = base64.b64decode(secret_b64).decode()
     m = re.search(r"SharedAccessKey=([^;]+)", cs)
@@ -61,19 +79,24 @@ def t02_secret_parity():
 
 
 def t03_t04_backlog_and_dlq():
-    findings = []
     topics = ["ull-events", "korenet-broadcast-events", "broadcast-events"] + [
         f"korenet.ull.broadcast.{s}" for s in (
             "ull", "korenetwork", "korepulse", "koreguard", "korerouter",
             "koresettlement", "koreledger", "koreoracle", "koreorchestrator", "balkc")]
     subs = ["mcp-eventbus", "mcp-korenet", "teams-dispatcher", "two-way-hub"]
-    for t in topics:
-        for s in subs:
-            out = _run([
-                "az", "servicebus", "topic", "subscription", "show",
-                "--namespace-name", SB_NS, "--resource-group", SB_RG,
-                "--topic-name", t, "--name", s,
-                "--query", "countDetails", "-o", "json"])
+    pairs = [(t, s) for t in topics for s in subs]
+
+    def probe(t, s):
+        out = _run([
+            "az", "servicebus", "topic", "subscription", "show",
+            "--namespace-name", SB_NS, "--resource-group", SB_RG,
+            "--topic-name", t, "--name", s,
+            "--query", "countDetails", "-o", "json"])
+        return t, s, out
+
+    findings = []
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        for t, s, out in pool.map(lambda p: probe(*p), pairs):
             if not out:
                 continue
             c = json.loads(out)
