@@ -32,6 +32,7 @@ builder.Services.AddSwaggerGen(c =>
 
 // Add module services
 builder.Services.AddSingleton<ITraceStore, SqlTraceStore>();
+builder.Services.AddHostedService<TraceChainVerifier>();
 builder.Services.AddScoped<ISniffSniffService, SniffSniffService>();
 
 // Add OpenTelemetry
