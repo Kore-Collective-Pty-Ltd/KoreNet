@@ -5,6 +5,7 @@ Lock in HSBC HK ledger dissolution settlement with LICK authentication
 Broadcast to all KoreNet systems and generate comprehensive audit pack
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -135,8 +136,6 @@ def _lick_key_bytes():
     Convert.FromBase64String tolerates surrounding whitespace, so strip
     before decoding; fall back to UTF-8 bytes of the raw value.
     """
-    import base64
-
     if not LICK_HMAC_KEY:
         return None
     stripped = LICK_HMAC_KEY.strip()
@@ -146,10 +145,18 @@ def _lick_key_bytes():
         return LICK_HMAC_KEY.encode("utf-8")
 
 
+def _json_default(o):
+    if isinstance(o, Decimal):
+        return int(o) if o == o.to_integral_value() else float(o)
+    return str(o)
+
+
 def canonical_body(payload):
     """Canonical JSON matching the API's LickHmac.Canonicalize output:
     compact separators, original key order (keys are already camelCase)."""
-    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(
+        payload, separators=(",", ":"), ensure_ascii=False, default=_json_default
+    )
 
 
 def get_lick_signature(canonical_payload, timestamp):
@@ -165,6 +172,38 @@ def get_lick_signature(canonical_payload, timestamp):
     except Exception as e:
         logger.error(f"Failed to generate LICK signature: {str(e)}")
         return None
+
+
+def apply_lick_universal_headers(headers, body_str, signer="bryan-maiden"):
+    """Attach LICK headers in the legacy-universal scheme the deployed API accepts.
+
+    The live korenet-api image verifies base64(HMAC-SHA256(rawBody|ts|nonce|signerId))
+    when x-lick-variant is 'universal'. The canonical-hex x-lick-sig path fails
+    because the server re-canonicalizes the body with System.Text.Json, which
+    escapes '+', '&', '<', '>', apostrophes and non-ASCII as backslash-uXXXX
+    escapes (e.g. the ISO '+00:00' offset is emitted as an escaped plus
+    followed by '00:00') while Python json.dumps emits them raw —
+    so the two canonical strings never match. The legacy scheme signs the raw
+    body and verifies on the deployed image. Each call binds a fresh ts+nonce
+    so every request is independently signed.
+    """
+    key_bytes = _lick_key_bytes()
+    if key_bytes is None:
+        logger.error("LICK_HMAC_KEY not set — refusing to sign with an unknown key")
+        return headers
+    ts = str(int(time.time()))
+    nonce = f"NONCE-{uuid.uuid4()}"
+    mac = hmac.new(
+        key_bytes,
+        f"{body_str}|{ts}|{nonce}|{signer}".encode("utf-8"),
+        hashlib.sha256,
+    ).digest()
+    headers["x-lick-ts"] = ts
+    headers["x-lick-sig"] = base64.b64encode(mac).decode("ascii")
+    headers["x-lick-variant"] = "universal"
+    headers["x-lick-nonce"] = nonce
+    headers["x-lick-signer"] = signer
+    return headers
 
 
 def get_auth_headers(jwt_token, include_lick=True):
@@ -667,10 +706,7 @@ def lock_in_settlement(jwt_token):
     }
 
     body_str = canonical_body(lock_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 Settlement Lock Details:")
     logger.info(f"   Vault: {MAHKOTA_VAULT_ID}")
@@ -746,10 +782,7 @@ def finalize_m1_classification(jwt_token, lock_data):
     }
 
     body_str = canonical_body(classification_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 M1 Classification Details:")
     logger.info(f"   Amount: {AMOUNT:,.2f} {CURRENCY}")
@@ -825,10 +858,7 @@ def broadcast_to_ull(jwt_token, lock_data, classification_data):
     }
 
     body_str = canonical_body(ull_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 ULL Broadcast Details:")
     logger.info(f"   Targets: ULL Smart Contract, Blockchain Anchor")
@@ -922,10 +952,7 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
     }
 
     body_str = canonical_body(broadcast_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 KoreNet Broadcast Details:")
     logger.info(f"   Systems: {len(korenet_systems)} targets")
