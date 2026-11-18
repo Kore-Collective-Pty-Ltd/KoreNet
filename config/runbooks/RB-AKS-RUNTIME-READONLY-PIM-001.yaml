@@ -1,0 +1,69 @@
+runbookId: RB-AKS-RUNTIME-READONLY-PIM-001
+version: "1.0.0"
+status: ACTIVE
+title: AKS Runtime Read-Only Access via Workload Identity + PIM (RT-01/02/03/04)
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-AKS-RUNTIME-READONLY-PIM-001"
+
+contract:
+  movesMoney: false
+  mutatesWorkloads: false
+  createsNonZeroBalance: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  timeBoundAccess: required
+  leastPrivilege: required
+
+context: >-
+  RT-01/02/03/04 unresolved as specified. Current state (verified 2026-11-15):
+  execution surface has STANDING cluster-admin via bryan@korenet.cloud -
+  over-privileged vs authorizedRepairScope (READ_ONLY_RUNTIME_VERIFICATION).
+  cardtokenvault pods run as SA 'default' carrying WI client-id
+  6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1 shared across ~30 workloads.
+  Required end-state: dedicated workload/service identity for
+  cardtokenvault + card-pairing, namespace-scoped read-only RBAC,
+  PIM/audited time-bound activation, approved read/query connector with
+  successful read-health check.
+
+requiredParameters: [executionIntentObject, aksCluster, namespace, subjectIdentity, approver, pimRoleDefinition]
+optionalParameters: [durationHours, correlationId, dryRun]
+
+executionIntent:
+  runbookId: RB-AKS-RUNTIME-READONLY-PIM-001
+  requestedAction: ESTABLISH_AUDITED_TIME_BOUND_READONLY_RUNTIME_ACCESS
+
+procedure:
+  - Create dedicated ServiceAccount (e.g. korenet-cardtokenvault-ro) in target namespace; remove WI annotation from 'default' SA usage for cardtokenvault deployment.
+  - Bind workload-identity federation to approved Entra app/client ID; capture object ID, client ID, federated credential, audit receipt.
+  - Create Role (not ClusterRole) with get/list/watch on deployments, pods, configmaps (non-secret) in namespace; RoleBinding to the identity.
+  - Configure PIM eligible assignment for read-only runtime verification with approver, scope, effective/expiry, audit/correlation IDs.
+  - Activate PIM, capture activation receipt.
+  - Expose/verify approved read/query connector; run non-mutating health check.
+  - Re-verify RT-05 (KORENET_VAULT_ID) and RT-06 (pairing IDs) under the scoped identity.
+  - Capture all receipts: approver, role binding, scope, effective/expiry, approval ID, audit ID, correlation ID.
+
+refuses:
+  - Granting write/exec permissions to the verification identity.
+  - Standing (non-expiring) assignments where PIM/audited activation is required.
+  - Reading or reproducing secrets, PAN/CVV/PIN, private keys, tokens.
+  - Using the shared 'default' SA as the long-term workload identity.
+  - Proceeding without approver and audit IDs recorded.
+
+postConditions:
+  - runtimeConfigured=true for the verification surface.
+  - Read-only access succeeds under auditable, time-bound identity.
+  - All RT-01..RT-04 evidence items populated.
+  - Standing cluster-admin path documented as exception or remediated.
+
+implementation:
+  executionPath: azure-rbac-plus-aks
+  notes: >-
+    Cluster akskoreneet (korenetprod), OIDC issuer live. Use az aks/
+    role assignment/PIM cmdlets; capture receipts as evidence artifacts.
+
+errorRouting:
+  infrastructure: korenet-infrastructure-errors

@@ -50,6 +50,13 @@ try:
 except Exception:  # pragma: no cover
     pass
 
+# ─────────── Royal Vault USDT release (control-plane proxy) ─────────────────
+try:
+    from treasury_vault import bp as _treasury_vault_bp  # noqa: E402
+    app.register_blueprint(_treasury_vault_bp)
+except Exception:  # pragma: no cover
+    pass
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 

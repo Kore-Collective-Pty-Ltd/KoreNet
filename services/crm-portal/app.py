@@ -152,6 +152,17 @@ register_flask_control_center(
     require_role("admin", "superadmin", "crm_admin", "service"),
 )
 
+# ─────────── Royal Vault beneficiary evidence (control-plane proxy) ──────────
+try:
+    from treasury_crm import bp as _treasury_crm_bp  # noqa: E402
+
+    app.register_blueprint(_treasury_crm_bp)
+except Exception:
+    log.exception(
+        "treasury_crm_registration_failed",
+        extra={"severity": "HIGH", "source": "crm-portal"},
+    )
+
 # ─────────────── CRM Modernisation intelligence layer ──────────────────────
 from crm_intelligence import register_crm_intelligence  # noqa: E402
 

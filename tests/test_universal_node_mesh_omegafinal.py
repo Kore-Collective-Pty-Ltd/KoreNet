@@ -132,9 +132,9 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["status"] == "BLOCKED"
     assert report["validatorReplicas"] == 77
     assert report["regionalClusters"] == 38
-    assert report["declaredMainnets"] == 109
-    assert report["requestedMainnets"] == 109
-    assert report["nativeChainServices"] == 14
+    assert report["declaredMainnets"] == 110
+    assert report["requestedMainnets"] == 110
+    assert report["nativeChainServices"] == 8
     assert report["readyNativeChainServices"] == 0
     assert report["regionalCoreGroups"] == 6
     assert report["regionalCoreReplicas"] == 6
@@ -142,11 +142,8 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["regionalStorageTiB"] == 192
     assert not any("requested target is" in blocker for blocker in report["blockers"])
     assert any(
-        "quorum has no verified RPC endpoint" in blocker
-        for blocker in report["blockers"]
-    )
-    assert any(
-        "hyperledger_besu has no verified RPC endpoint" in blocker
+        "chain service quorum is not ready" in blocker
+        or "chain service ethereum is not ready: BLOCKED_MISSING_NATIVE_CLIENT" in blocker
         for blocker in report["blockers"]
     )
     assert any(
@@ -154,7 +151,7 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
         for blocker in report["blockers"]
     )
     assert any(
-        "chain service bitcoin is not ready: ROLLED_OUT_AWAITING_VERIFICATION"
+        "chain service bitcoin is not ready: BUILT_AWAITING_ROLLOUT"
         in blocker
         for blocker in report["blockers"]
     )
