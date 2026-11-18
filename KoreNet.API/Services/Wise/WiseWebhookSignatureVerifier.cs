@@ -28,7 +28,7 @@ public sealed class WiseWebhookSignatureVerifier
     {
     }
 
-    public WiseWebhookSignatureVerifier(IEnumerable<string> pems)
+    private WiseWebhookSignatureVerifier(IEnumerable<string> pems)
     {
         _pems = pems.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
     }
