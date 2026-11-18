@@ -113,6 +113,13 @@ jobs:
       image_tag: ${{ steps.tag.outputs.tag }}
 
     steps:
+      # az acr build tars the whole (~9 GB) context; the stock runner runs out of disk.
+      - name: Free runner disk
+        shell: bash
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
