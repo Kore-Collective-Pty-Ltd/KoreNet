@@ -200,3 +200,4 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /_tier3_extract.py
 /Infrastructure/blockchain/rendered/tiered-fleet/tier3-only/
 /services/treasury-token-control-plane/data/
+/services/treasury-token-control-plane/symbolic/
