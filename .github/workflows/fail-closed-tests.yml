@@ -74,16 +74,6 @@ jobs:
   # edit or receipt deletion must be detected. Runs the tamper tests against a real SQL Server.
   sniffsniff-trace-store:
     runs-on: ubuntu-latest
-    env:
-      MSSQL_SA_PASSWORD: Ci1!${{ github.run_id }}-${{ github.run_attempt }}x
-    services:
-      mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
-        env:
-          ACCEPT_EULA: 'Y'
-          MSSQL_SA_PASSWORD: Ci1!${{ github.run_id }}-${{ github.run_attempt }}x
-        ports:
-          - 1433:1433
     steps:
       - uses: actions/checkout@v4
         with:
@@ -94,16 +84,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Wait for SQL Server
+      # Random per-run SA password, masked, and SQL Server bound to loopback only.
+      - name: Start SQL Server
         run: |
+          pw="Ci1!$(openssl rand -hex 24)"
+          echo "::add-mask::$pw"
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$pw" \
+            -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
           for i in $(seq 1 60); do
-            (echo > /dev/tcp/localhost/1433) 2>/dev/null && sleep 5 && exit 0
-            sleep 2
+            if docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$pw" -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "SNIFFSNIFF_TEST_SQL=Server=127.0.0.1,1433;Database=master;User Id=sa;Password=$pw;TrustServerCertificate=True" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 3
           done
-          echo "SQL Server did not start" && exit 1
+          docker logs mssql | tail -20
+          exit 1
       - name: SniffSniff durable trace store (TRACE-012)
-        env:
-          SNIFFSNIFF_TEST_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=${{ env.MSSQL_SA_PASSWORD }};TrustServerCertificate=True
         run: >-
           dotnet test SniffSniff.Module.Tests/SniffSniff.Module.Tests.csproj
           --configuration Release
