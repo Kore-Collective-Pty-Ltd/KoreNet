@@ -56,9 +56,7 @@ jobs:
         with:
           resourceGroupName: ${{ env.RESOURCE_GROUP }}
           template: Infrastructure/bicep/messaging.bicep
-          parameters: |
-            location=${{ env.LOCATION }}
-            appPrincipalId=${{ github.event.inputs.app_principal_id }}
+          parameters: location=${{ env.LOCATION }} ${{ github.event.inputs.app_principal_id && format('appPrincipalId={0}', github.event.inputs.app_principal_id) || '' }}
 
       # 2. Azure SignalR Service
       - name: Deploy SignalR
@@ -66,9 +64,7 @@ jobs:
         with:
           resourceGroupName: ${{ env.RESOURCE_GROUP }}
           template: Infrastructure/bicep/signalr.bicep
-          parameters: |
-            location=${{ env.LOCATION }}
-            appPrincipalId=${{ github.event.inputs.app_principal_id }}
+          parameters: location=${{ env.LOCATION }} ${{ github.event.inputs.app_principal_id && format('appPrincipalId={0}', github.event.inputs.app_principal_id) || '' }}
 
       # 3. Logic Apps workflow + Event Grid subscription (depends on the Event Grid topic above)
       - name: Deploy Logic Apps
@@ -76,9 +72,7 @@ jobs:
         with:
           resourceGroupName: ${{ env.RESOURCE_GROUP }}
           template: Infrastructure/bicep/logic-apps.bicep
-          parameters: |
-            location=${{ env.LOCATION }}
-            eventGridTopicName=${{ env.EVENTGRID_TOPIC_NAME }}
+          parameters: location=${{ env.LOCATION }} eventGridTopicName=${{ env.EVENTGRID_TOPIC_NAME }}
 
       - name: Summary
         run: |
