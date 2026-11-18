@@ -337,7 +337,13 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         try
         {
             if (_schemaReady) return;
-            await ExecAsync(conn, null, ct, Schema);
+            // Replicas can start together on a fresh database; the app lock makes the
+            // IF OBJECT_ID ... CREATE TABLE checks atomic across processes.
+            await ExecAsync(conn, null, ct,
+                "BEGIN TRAN; DECLARE @r INT; EXEC @r = sp_getapplock @Resource = N'sniffsniff_trace_schema', " +
+                "@LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000; " +
+                "IF @r < 0 BEGIN ROLLBACK; THROW 51000, 'SniffSniff schema lock not acquired', 1; END; " +
+                Schema + " COMMIT;");
             _schemaReady = true;
         }
         finally
