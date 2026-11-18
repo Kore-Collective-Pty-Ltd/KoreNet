@@ -6257,3 +6257,5 @@ Watchdog.Module/Services/WatchdogUetrSearchService.cs:426: [Npgsql/.NET PG drive
 Watchdog.Module/Services/WatchdogUetrSearchService.cs:455: [Npgsql/.NET PG driver]
 Watchdog.Module/Services/WatchdogUetrSearchService.cs:483: [Npgsql/.NET PG driver]
 Watchdog.Module/Services/WatchdogUetrSearchService.cs:86: [Npgsql/.NET PG driver]
+SniffSniff.Module.Tests/packages.lock.json:789: [Npgsql/.NET PG driver]
+SniffSniff.Module.Tests/packages.lock.json:1091: [Npgsql/.NET PG driver]
