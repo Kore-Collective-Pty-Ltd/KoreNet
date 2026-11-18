@@ -187,3 +187,16 @@ all_payments_omega_lick_uv_output/
 
 # Rendered umbrella output (helm template); contains resolved secret values
 Infrastructure/helm/korenet-umbrella/rendered*.yaml
+
+# Generated custody/bank deliverable packs + payment-exec artifacts (2026-11-18 review)
+# Intentionally untracked: PII, bank-confidential outputs, financial-exec scripts.
+/ABN_AMRO_KORENET_BRANDED/
+/pnc_gg_custody_vaults_*/
+/omega-test/
+/FNB_500B_Sovereign_Vault_*
+/generate_fnb_500b_vault_certificate.py
+/execute_10k_zar_*.py
+/bw_maiden_10k_stdbank_intrabank_result_*.json
+/_tier3_extract.py
+/Infrastructure/blockchain/rendered/tiered-fleet/tier3-only/
+/services/treasury-token-control-plane/data/
