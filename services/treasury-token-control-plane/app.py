@@ -44,14 +44,36 @@ except Exception:
 STORE_PATH = os.getenv("CONTROL_PLANE_DB", "data/control-plane.db")
 store = Store(STORE_PATH)
 
+_AUTH_REGISTERED = False
 try:
     from korenet_auth import register_auth  # noqa: E402
 
     register_auth(app, service_name="Treasury Token Control Plane")
+    _AUTH_REGISTERED = True
 except Exception:
-    # Auth module unavailable (e.g. stripped test env) — service still runs but
-    # MUST only be exposed behind the platform ingress which enforces auth.
+    # Auth module unavailable (e.g. stripped test env) — read endpoints still
+    # run, but state-changing release endpoints fail closed below unless
+    # TREASURY_CP_ALLOW_UNAUTHENTICATED_WRITES=true is explicitly set.
     pass
+
+_ALLOW_UNAUTHENTICATED_WRITES = (
+    os.getenv("TREASURY_CP_ALLOW_UNAUTHENTICATED_WRITES", "").lower() == "true")
+
+
+@app.before_request
+def _fail_closed_writes():
+    if _AUTH_REGISTERED or _ALLOW_UNAUTHENTICATED_WRITES:
+        return None
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+    return jsonify({
+        "error": "AUTH_UNAVAILABLE",
+        "message": "Authentication module not loaded; write endpoints are "
+                   "disabled (fail-closed). Deploy behind the platform "
+                   "ingress or set TREASURY_CP_ALLOW_UNAUTHENTICATED_WRITES=true "
+                   "for stripped test environments.",
+        "correlation_id": _correlation_id(),
+    }), 503
 
 try:
     from korenet_observability import KoreObservability  # noqa: E402
@@ -145,10 +167,29 @@ def _error(exc: ControlPlaneError):
 
 
 def _actor() -> str:
-    identity = getattr(g, "identity", None) or getattr(g, "user", None)
-    if identity:
-        return str(identity)
-    return request.headers.get("X-Actor", "portal")
+    auth_user = getattr(g, "_auth_user", None)
+    if isinstance(auth_user, dict):
+        return str(
+            auth_user.get("email") or auth_user.get("name")
+            or auth_user.get("sub") or "authenticated")
+    if auth_user:
+        return str(auth_user)
+    claimed = request.headers.get("X-Actor", "portal")
+    return f"unauthenticated:{claimed}"
+
+
+def _require_authenticated_actor():
+    """Approver/rejecter identity must come from the auth layer, never from
+    a client-supplied body field or X-Actor header (spoofable)."""
+    if _ALLOW_UNAUTHENTICATED_WRITES:
+        return None
+    if not getattr(g, "_auth_user", None):
+        return jsonify({"error": "AUTHENTICATION_REQUIRED",
+                        "message": "This action requires an authenticated "
+                                   "identity; X-Actor/body actor fields are "
+                                   "not authoritative.",
+                        "correlation_id": _correlation_id()}), 401
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -219,9 +260,14 @@ def release_audit(request_id):
 
 @app.post("/v1/vault/releases/<request_id>/approve")
 def approve_release(request_id):
+    denied = _require_authenticated_actor()
+    if denied:
+        return denied
     body = request.get_json(silent=True) or {}
     approval_type = body.get("approval_type")
-    approver = body.get("approver") or _actor()
+    approver = (
+        body.get("approver") if _ALLOW_UNAUTHENTICATED_WRITES else None
+    ) or _actor()
     role = body.get("role", "approver")
     decision = body.get("decision", "approve")
     reason = body.get("reason")
@@ -239,9 +285,14 @@ def approve_release(request_id):
 
 @app.post("/v1/vault/releases/<request_id>/reject")
 def reject_release(request_id):
+    denied = _require_authenticated_actor()
+    if denied:
+        return denied
     body = request.get_json(silent=True) or {}
     reason = body.get("reason", "rejected via API")
-    actor = body.get("actor") or _actor()
+    actor = (
+        body.get("actor") if _ALLOW_UNAUTHENTICATED_WRITES else None
+    ) or _actor()
     try:
         req = cp.reject_release(request_id, actor, reason, _correlation_id())
     except ControlPlaneError as exc:
