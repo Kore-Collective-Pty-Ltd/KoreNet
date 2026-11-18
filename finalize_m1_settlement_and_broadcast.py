@@ -15,6 +15,7 @@ import sys
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 import jwt
 import requests
@@ -59,7 +60,7 @@ SQL_ODBC_DRIVER = os.getenv("KORENET_SQL_ODBC_DRIVER", "ODBC Driver 17 for SQL S
 # ledger.ledger_entries.amount_cents is legacy bigint cents (NULL-able);
 # ledger.ledger_entries.amount_decimal decimal(38,10) carries the exact
 # amount for values that overflow bigint cents.
-SQL_MAX_SETTLEMENT_AMOUNT = 1e36
+SQL_MAX_SETTLEMENT_AMOUNT = Decimal("1e36")
 SQL_MAX_LEDGER_CENTS = 9_223_372_036_854_775_807
 
 
@@ -72,7 +73,7 @@ def _compute_ledger_cents():
 
 LEDGER_ID = "KV-LEDGER-20170628-001"
 TRANSACTION_ID = "17-0628-789-US-1"
-AMOUNT = 99000000000000000.0  # 99 Quadrillion USD
+AMOUNT = Decimal("99000000000000000.00")  # 99 Quadrillion USD
 CURRENCY = "USD"
 FUND_CLASSIFICATION = "M1"
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
