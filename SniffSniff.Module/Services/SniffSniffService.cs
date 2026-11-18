@@ -138,7 +138,7 @@ public class SniffSniffService : ISniffSniffService
         }
         catch (Exception ex)
         {
-            await ReportFailureAsync("EndSpan", null, ex);
+            await ReportFailureAsync("EndSpan", request.SpanId, ex);
             return new EndSpanResult(false, request.SpanId, "FAILED", DateTime.MinValue, null, Unavailable);
         }
     }
@@ -157,7 +157,7 @@ public class SniffSniffService : ISniffSniffService
         }
         catch (Exception ex)
         {
-            await ReportFailureAsync("AddSpanEvent", null, ex);
+            await ReportFailureAsync("AddSpanEvent", request.SpanId, ex);
             return new AddSpanEventResult(false, eventId, request.SpanId, now, Unavailable);
         }
     }
@@ -254,6 +254,7 @@ public class SniffSniffService : ISniffSniffService
 
     private async Task ReportFailureAsync(string operation, string? correlationId, Exception ex)
     {
+        correlationId ??= $"SNIFF-{Guid.NewGuid():N}";
         _logger.LogError(ex, "SniffSniff trace store {Operation} failed (correlationId={CorrelationId})", operation, correlationId);
         try
         {
@@ -261,6 +262,7 @@ public class SniffSniffService : ISniffSniffService
             {
                 source = "SniffSniff.Module",
                 errorType = "TRACE_STORE_FAILURE",
+                severity = "HIGH",
                 operation,
                 correlationId,
                 exception = ex.GetType().Name,
