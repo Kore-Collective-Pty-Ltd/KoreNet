@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'Infrastructure/bicep/messaging.bicep'
+      - 'Infrastructure/bicep/wise-topics.bicep'
       - 'Infrastructure/bicep/signalr.bicep'
       - 'Infrastructure/bicep/logic-apps.bicep'
       - '.github/workflows/deploy-messaging.yml'
@@ -14,6 +15,11 @@ on:
         description: 'Object id of the API workload/managed identity (for data-plane RBAC). Optional.'
         required: false
         default: ''
+      deploy_full_stack:
+        description: 'Also redeploy the full messaging stack (namespace, Event Hubs, Event Grid, SignalR, Logic Apps). Preview with what-if first: it sets disableLocalAuth on the namespace.'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -21,7 +27,8 @@ permissions:
 
 env:
   RESOURCE_GROUP: korenetprod
-  LOCATION: eastus
+  # korenet-servicebus lives in canadacentral; a different region fails the deploy.
+  LOCATION: canadacentral
   EVENTGRID_TOPIC_NAME: korenet-events
 
 # Supersede stale queued runs: a newer push/PR run replaces an older *pending*
@@ -50,8 +57,16 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      # Wise topics only, on the existing namespace (region, SKU and auth untouched).
+      - name: Deploy Wise topics
+        uses: azure/arm-deploy@v1
+        with:
+          resourceGroupName: ${{ env.RESOURCE_GROUP }}
+          template: Infrastructure/bicep/wise-topics.bicep
+
       # 1. Service Bus (topics + subscriptions), Event Hubs (hubs + consumer groups), Event Grid topic
       - name: Deploy messaging (Service Bus / Event Hubs / Event Grid)
+        if: ${{ github.event.inputs.deploy_full_stack == 'true' }}
         uses: azure/arm-deploy@v1
         with:
           resourceGroupName: ${{ env.RESOURCE_GROUP }}
@@ -60,6 +75,7 @@ jobs:
 
       # 2. Azure SignalR Service
       - name: Deploy SignalR
+        if: ${{ github.event.inputs.deploy_full_stack == 'true' }}
         uses: azure/arm-deploy@v1
         with:
           resourceGroupName: ${{ env.RESOURCE_GROUP }}
@@ -68,6 +84,7 @@ jobs:
 
       # 3. Logic Apps workflow + Event Grid subscription (depends on the Event Grid topic above)
       - name: Deploy Logic Apps
+        if: ${{ github.event.inputs.deploy_full_stack == 'true' }}
         uses: azure/arm-deploy@v1
         with:
           resourceGroupName: ${{ env.RESOURCE_GROUP }}
@@ -77,6 +94,8 @@ jobs:
       - name: Summary
         run: |
           echo "### Messaging control plane deployed" >> $GITHUB_STEP_SUMMARY
+          echo "- Wise topics on korenet-servicebus (duplicate detection, PT1H)" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ github.event.inputs.deploy_full_stack }}" != "true" ]; then exit 0; fi
           echo "- Service Bus: korenet-servicebus (topics + 'korenet' subscriptions)" >> $GITHUB_STEP_SUMMARY
           echo "- Event Hubs: korenet-eventhubs (hubs + 'korenet' consumer groups)" >> $GITHUB_STEP_SUMMARY
           echo "- Event Grid topic: korenet-events" >> $GITHUB_STEP_SUMMARY
