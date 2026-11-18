@@ -57,8 +57,16 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Refuse RBAC request without full stack
+        if: ${{ github.event.inputs.app_principal_id != '' && github.event.inputs.deploy_full_stack != 'true' }}
+        run: |
+          echo "::error::app_principal_id is only applied by the full-stack deploy; tick deploy_full_stack or leave it empty."
+          exit 1
+
       # Wise topics only, on the existing namespace (region, SKU and auth untouched).
+      # The full-stack deploy includes them via messaging.bicep.
       - name: Deploy Wise topics
+        if: ${{ github.event.inputs.deploy_full_stack != 'true' }}
         uses: azure/arm-deploy@v1
         with:
           resourceGroupName: ${{ env.RESOURCE_GROUP }}
