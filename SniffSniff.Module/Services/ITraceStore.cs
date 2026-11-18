@@ -32,8 +32,12 @@ public interface ITraceStore
     Task<TraceReceipt> CreateAlertAsync(AlertRecord alert, CancellationToken ct);
     Task<IReadOnlyList<AlertRecord>> GetActiveAlertsAsync(string? severity, CancellationToken ct);
 
-    /// <summary>Recomputes the receipt chain and reports the first sequence that does not verify.</summary>
-    Task<TraceChainVerification> VerifyChainAsync(CancellationToken ct);
+    /// <summary>
+    /// Recomputes the receipt chain, checks that every state row matches its latest receipt, and
+    /// checks the chain still reaches <paramref name="anchor"/> (an externally held head, e.g. from
+    /// the audit trail) and any head this replica has written or verified.
+    /// </summary>
+    Task<TraceChainVerification> VerifyChainAsync(TraceChainAnchor? anchor, CancellationToken ct);
 }
 
 public record TraceRecord(string TraceId, string ServiceName, string OperationName, string Status, DateTime StartTime, DateTime? EndTime);
@@ -43,6 +47,7 @@ public record RouteTrace(string RouteId, string RouteName, string SourceService,
 public record AlertRecord(string AlertId, string AlertName, string Severity, string Message, string Status, DateTime CreatedAt);
 
 public record TraceReceipt(long Sequence, string PreviousHash, string RecordHash, DateTime RecordedAt);
+public record TraceChainAnchor(long Sequence, string RecordHash);
 public record TraceChainVerification(bool Valid, long ReceiptCount, long? FirstInvalidSequence, string? Reason);
 
 /// <summary>Hash rule for trace receipts: each record hash commits to the previous one.</summary>
