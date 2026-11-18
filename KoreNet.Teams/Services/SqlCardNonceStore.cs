@@ -27,7 +27,7 @@ public sealed class SqlCardNonceStore(IServiceScopeFactory scopes) : ITeamsCardN
         if (expiresAt <= DateTimeOffset.UtcNow) return false;
         using var scope = scopes.CreateScope();
         var database = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        return database.Database.ExecuteSqlInterpolated($"IF NOT EXISTS (SELECT 1 FROM teams.teams_card_nonce WHERE nonce_sha256 = {hash}) INSERT INTO teams.teams_card_nonce (nonce_sha256, expires_at) VALUES ({hash}, {expiresAt.UtcDateTime})") == 1;
+        return database.Database.ExecuteSqlInterpolated($"IF NOT EXISTS (SELECT 1 FROM teams.teams_card_nonce WITH (UPDLOCK, HOLDLOCK) WHERE nonce_sha256 = {hash}) INSERT INTO teams.teams_card_nonce (nonce_sha256, expires_at) VALUES ({hash}, {expiresAt.UtcDateTime})") == 1;
     }
 
     public bool Contains(string nonce)

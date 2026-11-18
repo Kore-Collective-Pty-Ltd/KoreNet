@@ -31,7 +31,7 @@ public static class TeamsApprovalDatabaseTarget
         catch (ArgumentException) { throw new InvalidOperationException("Invalid Teams database configuration; contents withheld"); }
         if (!string.Equals(connection.InitialCatalog, expectedDatabase, StringComparison.Ordinal))
             throw new InvalidOperationException("Teams database does not match the approved migration target");
-        if (string.IsNullOrWhiteSpace(connection.DataSource) || !connection.Encrypt)
-            throw new InvalidOperationException("Teams persistence requires an explicit server and encrypted transport");
+        if (string.IsNullOrWhiteSpace(connection.DataSource) || !connection.Encrypt || connection.TrustServerCertificate)
+            throw new InvalidOperationException("Teams persistence requires an explicit server and verified encrypted transport");
     }
 }
