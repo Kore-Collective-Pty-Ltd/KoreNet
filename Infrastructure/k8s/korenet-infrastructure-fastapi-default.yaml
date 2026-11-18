@@ -86,7 +86,7 @@ spec:
       serviceAccountName: korenet-infrastructure-fastapi
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7@sha256:683c5c23caf40fd51d7749c9220c8d47fa3d2222c9b2a785cadb665e60e3a587
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:3cb2bc9aa08dcce333d85d7fe233405e8f925fc3b894c86b42a7f2639a39f1df
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -145,11 +145,18 @@ spec:
           value: "f6a77858-9d43-4d13-9978-722eefd7558f,api://korenet-api"
         - name: KORENET_ENTRA_AUDITOR_CLIENT_IDS
           value: "fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72"
+        - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
+          value: "true"
         - name: KORENET_PG_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-sql-connection
+              key: KORENET_SQL_CONNECTION_STRING
         - name: KORENET_REDIS_URL
           valueFrom:
             secretKeyRef:
@@ -163,6 +170,8 @@ spec:
               key: REDIS_CONNECTION_STRING
               optional: true
         - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
+          value: "true"
+        - name: KORENET_SKIP_SQL_SCHEMA_ON_BOOT
           value: "true"
         - name: KORENET_PRODUCTION
           value: "1"
