@@ -38,6 +38,8 @@ on:
       - 'KoreNet.API/Services/IWiseWebhookService.cs'
       - 'KoreNet.API/Services/Wise/**'
       - 'KoreNet.API.Wise.Tests/**'
+      - 'SniffSniff.Module/**'
+      - 'SniffSniff.Module.Tests/**'
       - 'KoreNet.API/Controllers/Krpt*.cs'
       - 'KoreNet.API/Services/Events/Krpt*.cs'
       - 'Scripts/krpt_discovery.py'
@@ -182,4 +184,11 @@ jobs:
       - name: Wise webhook sandbox acceptance (WISE-T01..T13 code controls)
         run: >-
           dotnet test KoreNet.API.Wise.Tests/KoreNet.API.Wise.Tests.csproj
+          --configuration Release
+
+      # TRACE-012: SniffSniff traces must be persisted in the shared SQL store with a
+      # hash-chained receipt per mutation, and refused (not kept in memory) when the store fails.
+      - name: SniffSniff durable trace store (TRACE-012)
+        run: >-
+          dotnet test SniffSniff.Module.Tests/SniffSniff.Module.Tests.csproj
           --configuration Release
