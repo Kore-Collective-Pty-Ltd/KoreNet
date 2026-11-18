@@ -191,6 +191,28 @@ public class SqlTraceStoreIntegrationTests
     }
 
     [Fact]
+    public async Task Open_span_status_cannot_change_without_ending_and_retried_end_is_idempotent()
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        var writer = Store(cs);
+        var traceId = Hex(16);
+        var spanId = Hex(8);
+        await writer.CreateTraceAsync(new TraceRecord(traceId, "svc-it", "op", "ACTIVE", DateTime.UtcNow, null), Ct);
+        await writer.StartSpanAsync(new SpanRecord(spanId, traceId, null, "op", "ACTIVE", DateTime.UtcNow, null), Ct);
+
+        await Assert.ThrowsAsync<SqlException>(() => SqlAsync(cs, $"UPDATE dbo.sniffsniff_span SET status = 'X' WHERE span_id = '{spanId}'"));
+
+        var first = await writer.EndSpanAsync(spanId, "COMPLETED", DateTime.UtcNow, Ct);
+        var retry = await writer.EndSpanAsync(spanId, "FAILED", DateTime.UtcNow, Ct);
+        Assert.NotNull(retry);
+        Assert.Equal(first!.Value.Receipt, retry!.Value.Receipt);
+        Assert.Equal("COMPLETED", retry.Value.Span.Status);
+        Assert.Null(await writer.EndSpanAsync(Hex(8), "COMPLETED", DateTime.UtcNow, Ct));
+        Assert.True((await Store(cs).VerifyChainAsync(null, Ct)).Valid);
+    }
+
+    [Fact]
     public async Task Rewritten_head_receipt_blocks_further_writes()
     {
         if (string.IsNullOrEmpty(Server)) return;

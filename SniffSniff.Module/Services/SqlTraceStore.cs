@@ -90,6 +90,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             AS BEGIN
                 IF UPDATE(span_id) OR UPDATE(trace_id) OR UPDATE(parent_span_id) OR UPDATE(operation_name)
                    OR UPDATE(start_time) OR EXISTS (SELECT 1 FROM deleted WHERE end_time IS NOT NULL)
+                   OR EXISTS (SELECT 1 FROM inserted WHERE end_time IS NULL)
                     THROW 51007, 'sniffsniff_span rows may only be ended, once', 1;
             END"),
         ("dbo.trg_sniffsniff_span_event_immutable", @"CREATE TRIGGER dbo.trg_sniffsniff_span_event_immutable
@@ -185,11 +186,27 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
                 SELECT span_id, trace_id, parent_span_id, operation_name, status, start_time, end_time FROM @ended;", ("@id", spanId), ("@status", status), ("@end", endTime)))
             await using (var r = await cmd.ExecuteReaderAsync(ct))
             {
-                if (!await r.ReadAsync(ct)) return null;
-                ended = new SpanRecord(r.GetString(0).Trim(), r.GetString(1).Trim(), r.IsDBNull(2) ? null : r.GetString(2).Trim(),
-                    r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)), r.IsDBNull(6) ? null : Utc(r.GetDateTime(6)));
+                if (await r.ReadAsync(ct)) ended = ReadSpan(r);
             }
-            return await AppendReceiptAsync(conn, tx, "SPAN", ended.SpanId, ended.TraceId, "END", ended, ct);
+            if (ended is not null)
+                return await AppendReceiptAsync(conn, tx, "SPAN", ended.SpanId, ended.TraceId, "END", ended, ct);
+
+            // A retried end of an already-ended span returns the original completion rather than NOT_FOUND.
+            await using (var existing = Command(conn, tx, @"SELECT span_id, trace_id, parent_span_id, operation_name, status, start_time, end_time
+                FROM dbo.sniffsniff_span WHERE span_id = @id AND end_time IS NOT NULL", ("@id", spanId)))
+            await using (var r = await existing.ExecuteReaderAsync(ct))
+            {
+                if (!await r.ReadAsync(ct)) return null;
+                ended = ReadSpan(r);
+            }
+            await using (var prior = Command(conn, tx, @"SELECT TOP 1 seq, previous_hash, record_hash, recorded_at
+                FROM dbo.sniffsniff_trace_receipt WHERE entity_type = 'SPAN' AND entity_id = @id AND action = 'END'
+                ORDER BY seq DESC", ("@id", spanId)))
+            await using (var r = await prior.ExecuteReaderAsync(ct))
+            {
+                if (!await r.ReadAsync(ct)) throw new InvalidOperationException($"Ended span {spanId} has no END receipt");
+                return new TraceReceipt(r.GetInt64(0), r.GetString(1), r.GetString(2), Utc(r.GetDateTime(3)));
+            }
         }, ct);
         return receipt is null || ended is null ? null : (ended, receipt);
     }
@@ -540,6 +557,10 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         var v = await cmd.ExecuteScalarAsync(ct);
         return v is DBNull ? null : v;
     }
+
+    private static SpanRecord ReadSpan(SqlDataReader r) =>
+        new(r.GetString(0).Trim(), r.GetString(1).Trim(), r.IsDBNull(2) ? null : r.GetString(2).Trim(),
+            r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)), r.IsDBNull(6) ? null : Utc(r.GetDateTime(6)));
 
     private static TraceRecord ReadTrace(SqlDataReader r) =>
         new(r.GetString(0).Trim(), r.GetString(1), r.GetString(2), r.GetString(3), Utc(r.GetDateTime(4)),
