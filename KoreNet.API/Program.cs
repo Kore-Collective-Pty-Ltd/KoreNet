@@ -749,6 +749,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
+builder.Services.AddScoped<KoreNet.API.Services.IKipPairingVerifier, KoreNet.API.Services.KipPairingVerifier>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
 builder.Services.AddScoped<IBankConfirmationLookup, InwardConfirmationLookup>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
