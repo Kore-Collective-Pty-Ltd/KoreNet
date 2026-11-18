@@ -176,10 +176,13 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         SpanRecord? ended = null;
         var receipt = await WriteAsync(async (conn, tx) =>
         {
-            await using (var cmd = Command(conn, tx, @"UPDATE dbo.sniffsniff_span SET status = @status, end_time = @end
+            await using (var cmd = Command(conn, tx, @"DECLARE @ended TABLE (span_id CHAR(16), trace_id CHAR(32), parent_span_id CHAR(16), operation_name NVARCHAR(200),
+                    status NVARCHAR(40), start_time DATETIME2(7), end_time DATETIME2(7));
+                UPDATE dbo.sniffsniff_span SET status = @status, end_time = @end
                 OUTPUT inserted.span_id, inserted.trace_id, inserted.parent_span_id, inserted.operation_name,
-                       inserted.status, inserted.start_time, inserted.end_time
-                WHERE span_id = @id AND end_time IS NULL", ("@id", spanId), ("@status", status), ("@end", endTime)))
+                       inserted.status, inserted.start_time, inserted.end_time INTO @ended
+                WHERE span_id = @id AND end_time IS NULL;
+                SELECT span_id, trace_id, parent_span_id, operation_name, status, start_time, end_time FROM @ended;", ("@id", spanId), ("@status", status), ("@end", endTime)))
             await using (var r = await cmd.ExecuteReaderAsync(ct))
             {
                 if (!await r.ReadAsync(ct)) return null;
@@ -274,7 +277,8 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
     public async Task<TraceChainVerification> VerifyChainAsync(TraceChainAnchor? anchor, CancellationToken ct)
     {
         var anchors = new[] { anchor, HighWater }.OfType<TraceChainAnchor>().ToList();
-        var latest = new Dictionary<(string Type, string Id), (long Seq, string Payload)>();
+        var latest = new Dictionary<(string Type, string Id), (long Seq, string Payload, string TraceId)>();
+        var spanStarts = new Dictionary<string, (long Seq, string Payload)>();
         await using var conn = await OpenAsync(ct);
         // Shared lock: no write can commit between reading receipts and reading state.
         await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
@@ -301,7 +305,8 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
                 foreach (var a in anchors)
                     if (a.Sequence == seq && a.RecordHash != expected)
                         return new(false, count, seq, "receipt differs from anchored head");
-                latest[(r.GetString(1), r.GetString(2))] = (seq, payload);
+                latest[(r.GetString(1), r.GetString(2))] = (seq, payload, r.GetString(3));
+                if (r.GetString(1) == "SPAN" && r.GetString(4) == "START") spanStarts[r.GetString(2)] = (seq, payload);
                 previous = expected;
                 expectedSeq++;
                 count++;
@@ -312,7 +317,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             if (count < a.Sequence)
                 return new(false, count, count + 1, $"chain truncated: anchored head is receipt {a.Sequence}, chain ends at {count}");
 
-        var stateMismatch = await VerifyStateAsync(conn, tx, latest, ct);
+        var stateMismatch = await VerifyStateAsync(conn, tx, latest, spanStarts, ct);
         if (stateMismatch is not null) return stateMismatch with { ReceiptCount = count };
 
         if (count > 0) RecordHighWater(new TraceChainAnchor(count, previous));
@@ -321,10 +326,13 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
 
     /// <summary>Every state row must equal the payload of its latest receipt, and every receipted entity must still exist.</summary>
     private static async Task<TraceChainVerification?> VerifyStateAsync(SqlConnection conn, SqlTransaction tx,
-        Dictionary<(string Type, string Id), (long Seq, string Payload)> latest, CancellationToken ct)
+        Dictionary<(string Type, string Id), (long Seq, string Payload, string TraceId)> latest,
+        Dictionary<string, (long Seq, string Payload)> spanStarts, CancellationToken ct)
     {
         var current = new Dictionary<(string Type, string Id), string>();
-        async Task Load(string sql, string type, Func<SqlDataReader, (string Id, object Payload)> map)
+        var rowTraceIds = new Dictionary<(string Type, string Id), string>();
+        var spans = new Dictionary<string, SpanRecord>();
+        async Task Load(string sql, string type, Func<SqlDataReader, (string Id, object Payload)> map, int? traceIdColumn = null)
         {
             await using var cmd = Command(conn, tx, sql);
             await using var r = await cmd.ExecuteReaderAsync(ct);
@@ -332,6 +340,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             {
                 var (id, payload) = map(r);
                 current[(type, id)] = JsonSerializer.Serialize(payload);
+                if (traceIdColumn is { } c) rowTraceIds[(type, id)] = r.GetString(c).Trim();
             }
         }
 
@@ -342,15 +351,16 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             {
                 var s = new SpanRecord(r.GetString(0).Trim(), r.GetString(1).Trim(), r.IsDBNull(2) ? null : r.GetString(2).Trim(),
                     r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)), r.IsDBNull(6) ? null : Utc(r.GetDateTime(6)));
+                spans[s.SpanId] = s;
                 return (s.SpanId, s);
             });
-        await Load("SELECT event_id, span_id, event_name, attributes_json, event_time FROM dbo.sniffsniff_span_event",
+        await Load("SELECT event_id, span_id, event_name, attributes_json, event_time, trace_id FROM dbo.sniffsniff_span_event",
             "SPAN_EVENT", r =>
             {
                 var e = new SpanEvent(r.GetString(0), r.GetString(2),
                     r.IsDBNull(3) ? null : JsonSerializer.Deserialize<Dictionary<string, string>>(r.GetString(3)), Utc(r.GetDateTime(4)));
                 return (e.EventId, new { spanId = r.GetString(1).Trim(), e });
-            });
+            }, traceIdColumn: 5);
         await Load("SELECT route_id, route_name, source_service, destination_service, status, created_at, hops_json FROM dbo.sniffsniff_route",
             "ROUTE", r =>
             {
@@ -371,6 +381,17 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
                 return new(false, 0, null, $"state row without receipt: {key.Type} {key.Id}");
             if (receipt.Payload != json)
                 return new(false, 0, receipt.Seq, $"state row differs from its latest receipt: {key.Type} {key.Id}");
+            if (rowTraceIds.TryGetValue(key, out var rowTraceId) && rowTraceId != receipt.TraceId)
+                return new(false, 0, receipt.Seq, $"state row trace id differs from its receipt: {key.Type} {key.Id}");
+        }
+        // An END receipt copies the span row, so the fields fixed at START are checked against the START receipt.
+        foreach (var (spanId, span) in spans)
+        {
+            if (!spanStarts.TryGetValue(spanId, out var start))
+                return new(false, 0, null, $"span without start receipt: {spanId}");
+            var started = JsonSerializer.Deserialize<SpanRecord>(start.Payload);
+            if (started is null || span with { Status = started.Status, EndTime = started.EndTime } != started)
+                return new(false, 0, start.Seq, $"span differs from its start receipt: {spanId}");
         }
         foreach (var (key, receipt) in latest)
             if (!current.ContainsKey(key))
@@ -405,6 +426,10 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         if (highWater is not null && seq - 1 < highWater.Sequence)
             throw new InvalidOperationException(
                 $"Trace receipt chain ends at {seq - 1} but this replica has seen receipt {highWater.Sequence}; receipts were removed");
+
+        if (highWater is not null && seq - 1 == highWater.Sequence && previous != highWater.RecordHash)
+            throw new InvalidOperationException(
+                $"Trace receipt {highWater.Sequence} no longer matches the hash this replica recorded; the chain head was rewritten");
 
         var payloadJson = JsonSerializer.Serialize(payload);
         var payloadSha = TraceChain.Sha256Hex(payloadJson);

@@ -119,6 +119,8 @@ public class SqlTraceStoreIntegrationTests
             "UPDATE dbo.sniffsniff_span_event SET event_name = 'X'",
             "DELETE FROM dbo.sniffsniff_route",
             "UPDATE dbo.sniffsniff_alert SET message = 'X'",
+            "UPDATE dbo.sniffsniff_span SET operation_name = 'X'",
+            "UPDATE dbo.sniffsniff_span SET status = 'X', end_time = SYSUTCDATETIME()",
         })
         {
             await Assert.ThrowsAsync<SqlException>(() => SqlAsync(cs, sql));
@@ -132,6 +134,7 @@ public class SqlTraceStoreIntegrationTests
     [InlineData("sniffsniff_route", "DELETE FROM dbo.sniffsniff_route", "missing from state")]
     [InlineData("sniffsniff_trace", "INSERT INTO dbo.sniffsniff_trace VALUES (REPLICATE('f', 32), 's', 'o', 'ACTIVE', SYSUTCDATETIME(), NULL)", "without receipt")]
     [InlineData("sniffsniff_trace_receipt", "UPDATE dbo.sniffsniff_trace_receipt SET payload_json = payload_json + ' ' WHERE seq = 2", "payload hash mismatch")]
+    [InlineData("sniffsniff_span_event", "UPDATE dbo.sniffsniff_span_event SET trace_id = REPLICATE('0', 32)", "trace id differs")]
     public async Task Direct_state_or_receipt_tampering_is_detected(string table, string tamper, string reason)
     {
         if (string.IsNullOrEmpty(Server)) return;
@@ -166,6 +169,41 @@ public class SqlTraceStoreIntegrationTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             writer.CreateAlertAsync(new AlertRecord("ALT-" + Hex(4), "n", "HIGH", "m", "ACTIVE", DateTime.UtcNow), Ct));
+    }
+
+    [Fact]
+    public async Task Span_edited_before_it_is_ended_is_detected()
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        var writer = Store(cs);
+        var traceId = Hex(16);
+        var spanId = Hex(8);
+        await writer.CreateTraceAsync(new TraceRecord(traceId, "svc-it", "op", "ACTIVE", DateTime.UtcNow, null), Ct);
+        await writer.StartSpanAsync(new SpanRecord(spanId, traceId, null, "op", "ACTIVE", DateTime.UtcNow, null), Ct);
+
+        await BypassTriggersAsync(cs, "sniffsniff_span", $"UPDATE dbo.sniffsniff_span SET operation_name = 'edited' WHERE span_id = '{spanId}'");
+        Assert.NotNull(await writer.EndSpanAsync(spanId, "COMPLETED", DateTime.UtcNow, Ct));
+
+        var result = await Store(cs).VerifyChainAsync(null, Ct);
+        Assert.False(result.Valid);
+        Assert.Contains("differs from its start receipt", result.Reason);
+    }
+
+    [Fact]
+    public async Task Rewritten_head_receipt_blocks_further_writes()
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        var writer = Store(cs);
+        var (_, _, last) = await SeedAsync(writer);
+
+        await BypassTriggersAsync(cs, "sniffsniff_trace_receipt",
+            $"UPDATE dbo.sniffsniff_trace_receipt SET record_hash = REPLICATE('a', 64) WHERE seq = {last.Sequence}");
+
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            writer.CreateAlertAsync(new AlertRecord("ALT-" + Hex(4), "n", "HIGH", "m", "ACTIVE", DateTime.UtcNow), Ct));
+        Assert.Contains("rewritten", ex.Message);
     }
 
     [Fact]
