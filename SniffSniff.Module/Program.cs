@@ -30,6 +30,14 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
+// SniffSniff uses IDistributedCache for trace state; Redis when configured, in-memory
+// otherwise so a missing Redis endpoint cannot silently disable trace storage.
+var redis = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING");
+if (!string.IsNullOrWhiteSpace(redis))
+    builder.Services.AddStackExchangeRedisCache(o => o.Configuration = redis);
+else
+    builder.Services.AddDistributedMemoryCache();
+
 // Add module services
 builder.Services.AddScoped<ISniffSniffService, SniffSniffService>();
 
