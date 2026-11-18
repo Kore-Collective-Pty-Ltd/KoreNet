@@ -179,7 +179,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             await using (var cmd = Command(conn, tx, @"UPDATE dbo.sniffsniff_span SET status = @status, end_time = @end
                 OUTPUT inserted.span_id, inserted.trace_id, inserted.parent_span_id, inserted.operation_name,
                        inserted.status, inserted.start_time, inserted.end_time
-                WHERE span_id = @id", ("@id", spanId), ("@status", status), ("@end", endTime)))
+                WHERE span_id = @id AND end_time IS NULL", ("@id", spanId), ("@status", status), ("@end", endTime)))
             await using (var r = await cmd.ExecuteReaderAsync(ct))
             {
                 if (!await r.ReadAsync(ct)) return null;
@@ -276,10 +276,13 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         var anchors = new[] { anchor, HighWater }.OfType<TraceChainAnchor>().ToList();
         var latest = new Dictionary<(string Type, string Id), (long Seq, string Payload)>();
         await using var conn = await OpenAsync(ct);
+        // Shared lock: no write can commit between reading receipts and reading state.
+        await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await AcquireAppLockAsync(conn, tx, ChainLock, "Shared", 30000, ct);
 
         long expectedSeq = 1, count = 0;
         var previous = TraceChain.GenesisHash;
-        await using (var cmd = Command(conn, null, @"SELECT seq, entity_type, entity_id, trace_id, action, payload_json,
+        await using (var cmd = Command(conn, tx, @"SELECT seq, entity_type, entity_id, trace_id, action, payload_json,
                 payload_sha256, previous_hash, record_hash, recorded_at
             FROM dbo.sniffsniff_trace_receipt ORDER BY seq"))
         await using (var r = await cmd.ExecuteReaderAsync(ct))
@@ -309,7 +312,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             if (count < a.Sequence)
                 return new(false, count, count + 1, $"chain truncated: anchored head is receipt {a.Sequence}, chain ends at {count}");
 
-        var stateMismatch = await VerifyStateAsync(conn, latest, ct);
+        var stateMismatch = await VerifyStateAsync(conn, tx, latest, ct);
         if (stateMismatch is not null) return stateMismatch with { ReceiptCount = count };
 
         if (count > 0) RecordHighWater(new TraceChainAnchor(count, previous));
@@ -317,13 +320,13 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
     }
 
     /// <summary>Every state row must equal the payload of its latest receipt, and every receipted entity must still exist.</summary>
-    private static async Task<TraceChainVerification?> VerifyStateAsync(SqlConnection conn,
+    private static async Task<TraceChainVerification?> VerifyStateAsync(SqlConnection conn, SqlTransaction tx,
         Dictionary<(string Type, string Id), (long Seq, string Payload)> latest, CancellationToken ct)
     {
         var current = new Dictionary<(string Type, string Id), string>();
         async Task Load(string sql, string type, Func<SqlDataReader, (string Id, object Payload)> map)
         {
-            await using var cmd = Command(conn, null, sql);
+            await using var cmd = Command(conn, tx, sql);
             await using var r = await cmd.ExecuteReaderAsync(ct);
             while (await r.ReadAsync(ct))
             {
@@ -434,6 +437,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
     {
         await using var conn = await OpenAsync(ct);
         await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await AcquireAppLockAsync(conn, tx, ChainLock, "Exclusive", 10000, ct);
         var result = await work(conn, tx);
         if (result is null)
         {
