@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Render and validate the governed universal node/validator release manifests."""
 
+# Tests assert on exact source lines in this renderer; keep its layout.
+# fmt: off
+
 from __future__ import annotations
 
 import argparse
@@ -10,12 +13,11 @@ import re
 import shutil
 import subprocess
 import sys
-from urllib.parse import urlparse
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[3]
 ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
@@ -34,6 +36,9 @@ IMAGE_REFERENCE_PATTERN = re.compile(
 )
 EXPECTED_VALIDATORS = 77
 REQUESTED_MAINNETS = 110
+# Catalogue entries normally carry no status; any declared status other than
+# these means the endpoint is not yet verified and must block.
+VERIFIED_MAINNET_STATUSES = frozenset({"VERIFIED", "READY"})
 REQUIRED_NATIVE_SERVICES = {
     "bitcoin", "ethereum", "korechain", "binance_smart_chain",
     "polygon", "tron", "avalanche", "arbitrum_one",
@@ -141,6 +146,10 @@ def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> li
         status = entry.get("status")
         if not endpoint:
             blockers.append(f"mainnet {entry.get('name')} has no verified RPC endpoint ({status or 'status missing'})")
+        elif status and status not in VERIFIED_MAINNET_STATUSES:
+            # A declared endpoint whose status marks it unverified (e.g. an adapter
+            # that is not built yet) must block exactly like a missing endpoint.
+            blockers.append(f"mainnet {entry.get('name')} has no verified RPC endpoint ({status})")
         elif "example.com" in str(endpoint).lower():
             blockers.append(f"mainnet {entry.get('name')} uses a placeholder RPC endpoint")
         else:
@@ -551,9 +560,13 @@ def main() -> int:
         report["tieredFleet"] = tiered_report
         if tiered_report["status"] == "BLOCKED":
             report["status"] = "BLOCKED"
+        (args.output_dir.resolve() / "render-report.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
     print(json.dumps(report, indent=2))
     return 2 if report["status"] == "BLOCKED" else 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+# fmt: on

@@ -1,9 +1,8 @@
-from pathlib import Path
-
 import json
 import re
-import yaml
+from pathlib import Path
 
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,7 +10,9 @@ CONTRACT = ROOT / "config/fleet/korenet.card-state.v1.json"
 KCM1_NGINX = ROOT / "frontend/nginx.kcm1.conf"
 KCM1_PANEL = ROOT / "frontend/src/components/CardsPanel.tsx"
 KCM1_APP = ROOT / "frontend/src/App.tsx"
-KCM2_CONTROLLER = ROOT / "CardManagementPortal.Module/Controllers/CardPortalBFFController.cs"
+KCM2_CONTROLLER = (
+    ROOT / "CardManagementPortal.Module/Controllers/CardPortalBFFController.cs"
+)
 KCM2_PROGRAM = ROOT / "CardManagementPortal.Module/Program.cs"
 KCM2_PAGE = ROOT / "CardManagementPortal.Module/wwwroot/cards-oversight.html"
 INGRESS = ROOT / "deploy/k8s/card-authority-ingress.yaml"
@@ -19,14 +20,38 @@ RUNBOOK = ROOT / "config/runbooks/RB-CARD-PANELS-ROLLOUT-001.yaml"
 UPSTREAMS = ROOT / "config/fleet/kcm-upstream-sources.v1.json"
 
 REQUIRED_FIELDS = [
-    "cardId", "cardToken", "last4", "network", "product", "binRef",
-    "programId", "issuerSponsor", "lifecycleState", "fundingState",
-    "spendState", "authState", "clearingState", "settlementState",
-    "reconciliationState", "eventId", "correlationId", "receiptId",
-    "errorState", "updatedAt",
+    "cardId",
+    "cardToken",
+    "last4",
+    "network",
+    "product",
+    "binRef",
+    "programId",
+    "issuerSponsor",
+    "lifecycleState",
+    "fundingState",
+    "spendState",
+    "authState",
+    "clearingState",
+    "settlementState",
+    "reconciliationState",
+    "eventId",
+    "correlationId",
+    "receiptId",
+    "errorState",
+    "updatedAt",
 ]
 
-FORBIDDEN_FIELD_NAMES = {"pan", "cvv", "cvv2", "cvc", "pin", "pinblock", "privatekey", "accesstoken"}
+FORBIDDEN_FIELD_NAMES = {
+    "pan",
+    "cvv",
+    "cvv2",
+    "cvc",
+    "pin",
+    "pinblock",
+    "privatekey",
+    "accesstoken",
+}
 
 
 def test_contract_declares_all_shared_fields() -> None:
@@ -48,7 +73,7 @@ def test_kcm1_cards_route_is_get_only_and_read_only() -> None:
     conf = KCM1_NGINX.read_text(encoding="utf-8")
     start = conf.find("location ~ ^/api/cards/oversight/")
     assert start != -1, "KCM1 nginx must expose a card oversight proxy block"
-    block = conf[start:start + 900]
+    block = conf[start : start + 900]
     assert "limit_except GET HEAD { deny all; }" in block
     for verb in ("proxy_method",):
         assert verb not in block
@@ -59,7 +84,12 @@ def test_kcm1_panel_is_read_only_and_deep_links_authority() -> None:
     assert "https://card.korenet.cloud" in src
     assert "read-only" in src.lower()
     assert "last4" in src and "cardToken" in src
-    for forbidden in ("method: 'POST'", "method: 'PUT'", "method: 'DELETE'", "method: 'PATCH'"):
+    for forbidden in (
+        "method: 'POST'",
+        "method: 'PUT'",
+        "method: 'DELETE'",
+        "method: 'PATCH'",
+    ):
         assert forbidden not in src
 
 
@@ -80,13 +110,28 @@ def test_kcm2_oversight_endpoints_are_get_only() -> None:
         "bff/cards/oversight/transactions",
         "bff/cards/oversight/summary",
     ):
-        assert f'[HttpGet("{route}")]' in src or f'[HttpGet("{route}' in src, f"missing GET endpoint {route}"
+        assert (
+            f'[HttpGet("{route}")]' in src or f'[HttpGet("{route}' in src
+        ), f"missing GET endpoint {route}"
     # No mutating verb may exist anywhere under bff/cards/oversight
     for verb in ("HttpPost", "HttpPut", "HttpPatch", "HttpDelete"):
         assert f'[Http{verb[4:]}("bff/cards/oversight' not in src
     # KCM2 oversight must not reach balance-mutating upstream paths
-    oversight_region = src[src.index("KCM2 Unified Card Oversight"):src.index("#endregion", src.index("KCM2 Unified Card Oversight"))]
-    for path in ("/load", "/unload", "/issue", "/activate", "/suspend", "/terminate", "/limits", "/pin"):
+    oversight_region = src[
+        src.index("KCM2 Unified Card Oversight") : src.index(
+            "#endregion", src.index("KCM2 Unified Card Oversight")
+        )
+    ]
+    for path in (
+        "/load",
+        "/unload",
+        "/issue",
+        "/activate",
+        "/suspend",
+        "/terminate",
+        "/limits",
+        "/pin",
+    ):
         assert path not in oversight_region
 
 
@@ -111,7 +156,9 @@ def test_kcm2_oversight_page_and_rewrite_registered() -> None:
 def test_card_authority_ingress() -> None:
     doc = yaml.safe_load(INGRESS.read_text(encoding="utf-8"))
     assert doc["kind"] == "Ingress"
-    assert doc["metadata"]["annotations"]["korenet.cloud/role"] == "CARD_CONTROL_AUTHORITY"
+    assert (
+        doc["metadata"]["annotations"]["korenet.cloud/role"] == "CARD_CONTROL_AUTHORITY"
+    )
     host = doc["spec"]["rules"][0]["host"]
     assert host == "card.korenet.cloud"
     backend = doc["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]
@@ -122,12 +169,21 @@ def test_card_authority_ingress() -> None:
 def test_rollout_runbook_is_infra_only_and_gated() -> None:
     doc = yaml.safe_load(RUNBOOK.read_text(encoding="utf-8"))
     assert doc["runbookId"] == "RB-CARD-PANELS-ROLLOUT-001"
-    assert doc["confirmationPhrase"] == "CONFIRM RUNBOOK EXECUTION: RB-CARD-PANELS-ROLLOUT-001"
+    assert (
+        doc["confirmationPhrase"]
+        == "CONFIRM RUNBOOK EXECUTION: RB-CARD-PANELS-ROLLOUT-001"
+    )
     assert doc["safetyBoundary"]["scope"] == "INFRASTRUCTURE_ONLY"
     assert doc["safetyBoundary"]["movesMoney"] is False
     gates = doc["gates"]
-    for gate in ("pnrPreflight", "rs256ApprovalEnvelope", "singleUseNonce",
-                 "executionIntent", "exactConfirmationPhrase", "dryRunFirst"):
+    for gate in (
+        "pnrPreflight",
+        "rs256ApprovalEnvelope",
+        "singleUseNonce",
+        "executionIntent",
+        "exactConfirmationPhrase",
+        "dryRunFirst",
+    ):
         assert gates[gate] == "required"
     assert doc["execution"]["rollback"]["automatic"] is True
     forbidden = " ".join(doc["safetyBoundary"]["forbidden"]).lower()

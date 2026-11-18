@@ -45,11 +45,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -59,7 +59,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from typing import Any, Dict, Optional
-from urllib.parse import urlencode, urlparse
+from urllib.parse import urlencode
 
 import msal
 import requests as _requests
@@ -164,6 +164,7 @@ def _superadmin_emails_from_env() -> set[str]:
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
+
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
     if em and em in _superadmin_emails_from_env():
@@ -210,15 +211,15 @@ _LOGIN_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet — Sign In</title>
+<title>Sign in | {{ service_name }}</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
      background:radial-gradient(ellipse at top,#0d1117 0%,#050810 60%);
-     min-height:100vh;display:flex;align-items:center;justify-content:center;
+     min-height:100vh;display:grid;place-items:center;padding:16px;
      color:#c8d6e5}
 .card{background:linear-gradient(135deg,#0d1117,#161b22);
-      border:1px solid #30363d;border-radius:16px;padding:48px 40px;
+      border:1px solid #30363d;border-radius:16px;padding:clamp(20px,6vw,40px);
       width:100%;max-width:420px;text-align:center;
       box-shadow:0 24px 64px rgba(0,0,0,.6)}
 .logo{font-size:32px;font-weight:800;letter-spacing:4px;
@@ -226,9 +227,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
       -webkit-background-clip:text;-webkit-text-fill-color:transparent;
       margin-bottom:8px}
 .tagline{font-size:12px;color:#8b949e;letter-spacing:2px;
-          text-transform:uppercase;margin-bottom:40px}
+          text-transform:uppercase;margin-bottom:22px}
 .service-name{font-size:14px;color:#58a6ff;font-weight:600;
-               margin-bottom:32px;padding:8px 16px;
+               margin-bottom:20px;padding:8px 12px;
                background:#0a1628;border-radius:8px;
                border:1px solid #1a3a5a;display:inline-block}
 .btn{display:flex;align-items:center;justify-content:center;gap:12px;
@@ -240,35 +241,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
                  transform:translateY(-1px)}
 .btn-jwt{background:#161b22;color:#58a6ff;border:1px solid #1a3a5a}
 .btn-jwt:hover{background:#1a2535;transform:translateY(-1px)}
-.divider{display:flex;align-items:center;gap:12px;margin:20px 0;
-          color:#484f58;font-size:12px}
-.divider::before,.divider::after{content:'';flex:1;height:1px;
-                                   background:#21262d}
-.jwt-form{text-align:left;display:none}
-.jwt-form.show{display:block}
+.jwt-form{text-align:left;margin-top:14px}
+.jwt-form summary{cursor:pointer;color:#9dcaff;padding:8px 2px;font-size:14px}
+.jwt-form summary + form{margin-top:10px}
+.jwt-form label{display:block;font-size:13px;margin-bottom:6px}
 .jwt-form input{width:100%;padding:12px;background:#0d1117;
-                border:1px solid #30363d;border-radius:8px;
-                color:#c8d6e5;font-size:13px;margin-bottom:12px;
-                font-family:monospace}
-.jwt-form input:focus{outline:none;border-color:#58a6ff}
-.footer{margin-top:32px;font-size:11px;color:#484f58}
-.mtls-badge{margin-top:16px;font-size:11px;color:#3fb950;
-             background:#0a1a0a;padding:6px 12px;border-radius:6px;
-             border:1px solid #1b4332;display:inline-block}
+                border:1px solid #55657a;border-radius:8px;color:#e4edf8;
+                font-size:16px;margin-bottom:12px}
+:focus-visible{outline:2px solid #ffd77e;outline-offset:3px}
+.footer{margin-top:18px;font-size:12px;color:#9ba8bb}
 .error-msg{background:#2d1b1b;border:1px solid #5a1a1a;border-radius:8px;
             padding:12px;margin-bottom:20px;font-size:13px;color:#ff6b6b}
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="logo">KORENET</div>
+<main class="card" id="kux-main" tabindex="-1">
+  <div class="logo" aria-hidden="true">KORENET</div>
   <div class="tagline">Sovereign Settlement Platform</div>
-  <div class="service-name">{{ service_name }}</div>
+  <h1 class="service-name">Sign in to {{ service_name }}</h1>
   {% if error %}
-  <div class="error-msg">{{ error }}</div>
+  <div class="error-msg" role="alert">{{ error }}</div>
   {% endif %}
-  <a href="/auth/login/m365" class="btn btn-m365">
-    <svg width="20" height="20" viewBox="0 0 21 21" fill="none">
+  <a href="{{ url_for('korenet_auth.login_m365', next=next_url) }}" class="btn btn-m365">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 21 21" fill="none">
       <path d="M10 0H0v10h10V0Z" fill="#F25022"/>
       <path d="M21 0H11v10h10V0Z" fill="#7FBA00"/>
       <path d="M10 11H0v10h10V11Z" fill="#00A4EF"/>
@@ -276,33 +271,56 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     </svg>
     Sign in with Microsoft 365
   </a>
-  <div class="divider">or</div>
-  <button class="btn btn-jwt" onclick="toggleJWT()">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
-    </svg>
-    Sign in with JWT Token
-  </button>
-  <div class="jwt-form" id="jwtForm">
-    <input type="text" id="jwtToken" placeholder="Paste Bearer token..." autocomplete="off"/>
-    <button class="btn btn-m365" onclick="submitJWT()" style="margin:0">Authenticate</button>
-  </div>
-  <div class="mtls-badge">🔒 mTLS client certificates accepted</div>
-  <div class="footer">KoreNet Sovereign Platform · {{ year }}</div>
-</div>
+  <details class="jwt-form">
+    <summary>Use an access token</summary>
+    <form id="jwtForm" data-next="{{ next_url }}">
+      <label for="jwtToken">JWT access token</label>
+      <input type="password" id="jwtToken" autocomplete="off" spellcheck="false" required>
+      <p id="jwtError" class="error-msg" role="alert" hidden></p>
+      <button type="submit" class="btn btn-jwt">Sign in with token</button>
+    </form>
+  </details>
+  <p class="footer">KoreNet · {{ year }}</p>
+</main>
 <script>
-function toggleJWT(){document.getElementById('jwtForm').classList.toggle('show')}
-function submitJWT(){
-  const t=document.getElementById('jwtToken').value.trim()
-  if(!t)return
-  const next=new URLSearchParams(window.location.search).get('next')||'/'
-  fetch('/auth/jwt',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({token:t,next:next})})
-  .then(r=>r.json()).then(d=>{
-    if(d.ok)window.location=d.redirect||next
-    else alert(d.error||'Authentication failed')
-  }).catch(()=>alert('Network error'))
-}
+const form = document.getElementById('jwtForm');
+const token = document.getElementById('jwtToken');
+const error = document.getElementById('jwtError');
+const submit = form.querySelector('button');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  error.hidden = true;
+  const value = token.value.trim();
+  if (!value) {
+    error.textContent = 'Enter your access token.';
+    error.hidden = false;
+    token.focus();
+    return;
+  }
+
+  submit.disabled = true;
+  submit.textContent = 'Signing in…';
+  try {
+    const response = await fetch('/auth/jwt', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify({token: value, next: form.dataset.next}),
+      signal: AbortSignal.timeout(10000)
+    });
+    const result = await response.json().catch(() => null);
+    if (response.ok && result?.ok === true) {
+      window.location.assign(result.redirect || form.dataset.next);
+      return;
+    }
+    error.textContent = result?.error || 'Sign-in is unavailable. Try again.';
+  } catch {
+    error.textContent = 'Could not reach the sign-in service. Try again.';
+  }
+  error.hidden = false;
+  submit.disabled = false;
+  submit.textContent = 'Sign in with token';
+});
 </script>
 </body>
 </html>"""
@@ -608,9 +626,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -633,9 +649,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -677,6 +691,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             _LOGIN_HTML,
             service_name=service_name,
             error=error,
+            next_url=_safe_ui_next_url(request.args.get("next")),
             year=datetime.now(timezone.utc).year,
         )
 
@@ -791,8 +806,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     @auth_bp.route("/jwt", methods=["POST"])
     def auth_via_jwt():
-        body = request.get_json(silent=True) or {}
-        token = (body.get("token") or "").strip()
+        body = request.get_json(silent=True)
+        value = body.get("token") if isinstance(body, dict) else None
+        token = value.strip() if isinstance(value, str) else ""
         if not token:
             return jsonify({"ok": False, "error": "No token provided"}), 400
 
@@ -828,7 +844,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         session.permanent = True
         session["user"] = identity
-        next_url = body.get("next", "/")
+        next_url = _safe_ui_next_url(body.get("next"))
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
@@ -836,9 +852,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     def portal_handoff():
         """Accept admin-portal JWT via query string and establish a dashboard session."""
         token = (request.args.get("token") or "").strip()
-        next_url = request.args.get("next", "/")
+        next_url = _safe_ui_next_url(request.args.get("next"))
         if not token:
-            return redirect(f"/auth/login?next={next_url}")
+            return redirect(url_for("korenet_auth.login_page", next=next_url))
 
         identity = None
         if tenant_id and client_id:
@@ -848,7 +864,13 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                    return redirect(
+                        url_for(
+                            "korenet_auth.login_page",
+                            next=next_url,
+                            error="Domain restricted",
+                        )
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -857,7 +879,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 identity = _jwt_identity(claims, "korenet_jwt")
 
         if identity is None:
-            return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
+            return redirect(
+                url_for("korenet_auth.login_page", next=next_url, error="Invalid token")
+            )
 
         session.permanent = True
         session["user"] = identity
@@ -1039,7 +1063,12 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 401,
             )
 
-        return redirect(f"/auth/login?next={path}")
+        return redirect(
+            url_for(
+                "korenet_auth.login_page",
+                next=request.full_path if request.query_string else path,
+            )
+        )
 
 
 # ──────────────────────────── URL Helpers ────────────────────────────────────
@@ -1060,18 +1089,16 @@ def _get_callback_url(req) -> str:
 
 def _safe_ui_next_url(raw_next: Optional[str]) -> str:
     """Return a safe local redirect target; never allow external redirects."""
-    if not raw_next:
+    if not isinstance(raw_next, str):
         return "/"
 
     candidate = raw_next.strip()
-    if not candidate:
-        return "/"
-
-    parsed = urlparse(candidate)
-    if parsed.scheme or parsed.netloc:
-        return "/"
-
-    if not candidate.startswith("/"):
+    if (
+        not candidate.startswith("/")
+        or candidate.startswith("//")
+        or "\\" in candidate
+        or any(ord(character) < 32 or ord(character) == 127 for character in candidate)
+    ):
         return "/"
 
     return candidate

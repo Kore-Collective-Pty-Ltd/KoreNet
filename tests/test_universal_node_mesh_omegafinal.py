@@ -134,7 +134,7 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["regionalClusters"] == 38
     assert report["declaredMainnets"] == 110
     assert report["requestedMainnets"] == 110
-    assert report["nativeChainServices"] == 8
+    assert report["nativeChainServices"] == 14
     assert report["readyNativeChainServices"] == 0
     assert report["regionalCoreGroups"] == 6
     assert report["regionalCoreReplicas"] == 6
@@ -142,8 +142,11 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["regionalStorageTiB"] == 192
     assert not any("requested target is" in blocker for blocker in report["blockers"])
     assert any(
-        "chain service quorum is not ready" in blocker
-        or "chain service ethereum is not ready: BLOCKED_MISSING_NATIVE_CLIENT" in blocker
+        "quorum has no verified RPC endpoint" in blocker
+        for blocker in report["blockers"]
+    )
+    assert any(
+        "hyperledger_besu has no verified RPC endpoint" in blocker
         for blocker in report["blockers"]
     )
     assert any(
@@ -151,7 +154,7 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
         for blocker in report["blockers"]
     )
     assert any(
-        "chain service bitcoin is not ready: BUILT_AWAITING_ROLLOUT"
+        "chain service bitcoin is not ready: ROLLED_OUT_AWAITING_VERIFICATION"
         in blocker
         for blocker in report["blockers"]
     )
@@ -337,10 +340,10 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
         "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**"
         in workflow
     )
-    # TEMPORARY 2026-09-30: ubuntu-latest org runner is saturated; jobs exempted
-    # in .github/runner-posture-exemptions.yml. Revert with the workflow reroute.
-    assert "runs-on: ubuntu-latest" not in workflow
-    assert workflow.count("runs-on: [self-hosted, linux, x64]") == 2
+    # The 2026-09-30 self-hosted reroute was reverted; GitHub-hosted is the
+    # default runner posture (control-plane contract github-hosted-default).
+    assert "self-hosted" not in workflow
+    assert workflow.count("runs-on: ubuntu-latest") == 2
     assert "universal-core-regional-nodepool.bicep" in workflow
     assert (
         "CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001" in workflow

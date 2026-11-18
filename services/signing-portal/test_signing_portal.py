@@ -30,9 +30,8 @@ def store(tmp_path, monkeypatch):
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("SIGNING_STORE_PATH", str(tmp_path / "envelopes.json"))
-    import signing_store
-
     import app as portal
+    import signing_store
 
     portal.STORE = signing_store.EnvelopeStore(str(tmp_path / "envelopes.json"))
     with portal.app.test_client() as c:
@@ -124,7 +123,9 @@ def test_sign_and_complete(store):
         }
 
     env = store.record_signature(
-        envelope_id=env["id"], signer_email="a@korenet.cloud", signature=sig("a@korenet.cloud")
+        envelope_id=env["id"],
+        signer_email="a@korenet.cloud",
+        signature=sig("a@korenet.cloud"),
     )
     assert env["status"] == "sent"  # one signer still pending
 
@@ -145,7 +146,9 @@ def test_sign_and_complete(store):
         )
 
     env = store.record_signature(
-        envelope_id=env["id"], signer_email="b@korenet.cloud", signature=sig("b@korenet.cloud")
+        envelope_id=env["id"],
+        signer_email="b@korenet.cloud",
+        signature=sig("b@korenet.cloud"),
     )
     assert env["status"] == "completed"
     assert store.outstanding_for("b@korenet.cloud") == []
@@ -197,7 +200,9 @@ def test_decline_and_void(store):
         signers=[{"email": "a@korenet.cloud"}],
     )
     with pytest.raises(signing_store.StoreError):
-        store.void_envelope(envelope_id=env2["id"], actor_email="not-creator@korenet.cloud")
+        store.void_envelope(
+            envelope_id=env2["id"], actor_email="not-creator@korenet.cloud"
+        )
     env2 = store.void_envelope(envelope_id=env2["id"], actor_email="c@korenet.cloud")
     assert env2["status"] == "voided"
 
@@ -228,6 +233,23 @@ def test_health_unauthenticated(client):
     body = resp.get_json()
     # KoreObservability owns /health when available; fall back to our own shape.
     assert body.get("serviceName", body.get("service")) == "signing-portal"
+
+
+def test_ready_reports_store_readable(client):
+    assert client.get("/health/ready").status_code == 200
+
+
+def test_ready_fails_closed_when_store_unreadable(client, monkeypatch):
+    import app as portal
+    import signing_store
+
+    def boom():
+        raise signing_store.StoreError("store unreadable")
+
+    monkeypatch.setattr(portal.STORE, "list_envelopes", boom)
+    resp = client.get("/health/ready")
+    assert resp.status_code == 503
+    assert resp.get_json()["status"] == "not-ready"
 
 
 def test_dashboard_shows_outstanding(client):
@@ -294,7 +316,9 @@ def test_stale_payload_hash_blocked(client):
             "signers": "signer@korenet.cloud",
         },
     )
-    env_id = client.get("/api/envelopes?scope=outstanding").get_json()["envelopes"][0]["id"]
+    env_id = client.get("/api/envelopes?scope=outstanding").get_json()["envelopes"][0][
+        "id"
+    ]
     resp = client.post(
         f"/envelope/{env_id}/sign",
         data={"typed_signature": "x", "payload_sha256": "tampered"},

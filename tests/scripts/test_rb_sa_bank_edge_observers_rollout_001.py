@@ -29,10 +29,12 @@ def valid_parameters():
             "mtlsClientCaSecret": f"{bank.replace('_', '-')}-client-ca",
             "tlsSecret": f"{bank.replace('_', '-')}-edge-tls",
             "bankApiTokenSecret": f"{bank.replace('_', '-')}-bank-api-token",
+            "bankAgentIngestorSecret": f"{bank.replace('_', '-')}-agent-ingestor",
         }
     return {
         "image": "korenetsacr.azurecr.io/korenet-edge@sha256:" + "a" * 64,
         "bankServerImage": "korenetsacr.azurecr.io/mcp/bank@sha256:" + "b" * 64,
+        "bankAgentImage": "korenetsacr.azurecr.io/bank-agent-node@sha256:" + "d" * 64,
         "gatewayImage": "korenetsacr.azurecr.io/korenet-edge-gateway@sha256:"
         + "c" * 64,
         "serviceBusNamespaceFqdn": "testbus.servicebus.windows.net",
@@ -42,6 +44,7 @@ def valid_parameters():
         ),
         "bindings": bindings,
         "execute": False,
+        "publishExternal": False,
     }
 
 
@@ -49,20 +52,34 @@ def test_accepts_exact_seven_bank_immutable_plan():
     (
         image,
         bank_server_image,
+        bank_agent_image,
         gateway_image,
         service_bus_fqdn,
         dns_zone_resource_id,
         bindings,
         execute,
+        publish_external,
     ) = RUNBOOK.validate_parameters(valid_parameters())
 
     assert image.endswith("a" * 64)
     assert bank_server_image.endswith("b" * 64)
+    assert bank_agent_image.endswith("d" * 64)
     assert gateway_image.endswith("c" * 64)
     assert service_bus_fqdn == "testbus.servicebus.windows.net"
-    assert dns_zone_resource_id.endswith("/dnsZones/korenet.cloud")
+    assert dns_zone_resource_id == ""
     assert set(bindings) == set(RUNBOOK.BANKS)
     assert execute is False
+    assert publish_external is False
+
+
+def test_publish_external_requires_and_returns_dns_zone():
+    parameters = valid_parameters()
+    parameters["publishExternal"] = True
+
+    result = RUNBOOK.validate_parameters(parameters)
+
+    assert result[5].endswith("/dnsZones/korenet.cloud")
+    assert result[8] is True
 
 
 def test_rejects_missing_bank_binding():
@@ -107,6 +124,14 @@ def test_rejects_mutable_bank_server_image():
         RUNBOOK.validate_parameters(parameters)
 
 
+def test_rejects_mutable_bank_agent_image():
+    parameters = valid_parameters()
+    parameters["bankAgentImage"] = "korenetsacr.azurecr.io/bank-agent-node:latest"
+
+    with pytest.raises(RUNBOOK.ValidationError, match="bankAgentImage"):
+        RUNBOOK.validate_parameters(parameters)
+
+
 def test_rejects_mutable_gateway_image():
     parameters = valid_parameters()
     parameters["gatewayImage"] = "korenetsacr.azurecr.io/korenet-edge-gateway:latest"
@@ -125,6 +150,7 @@ def test_rejects_invalid_service_bus_namespace():
 
 def test_rejects_non_authoritative_dns_zone():
     parameters = valid_parameters()
+    parameters["publishExternal"] = True
     parameters["dnsZoneResourceId"] = parameters["dnsZoneResourceId"].replace(
         "korenet.cloud", "example.net"
     )
@@ -155,6 +181,7 @@ def test_helm_upgrade_always_pins_explicit_kubeconfig(tmp_path):
         "absa",
         parameters["image"],
         parameters["bankServerImage"],
+        parameters["bankAgentImage"],
         parameters["gatewayImage"],
         parameters["serviceBusNamespaceFqdn"],
         binding,
@@ -163,6 +190,9 @@ def test_helm_upgrade_always_pins_explicit_kubeconfig(tmp_path):
     )
 
     assert command[:4] == ["helm", "--kubeconfig", str(kubeconfig), "upgrade"]
+    assert "gateway.serviceType=ClusterIP" in command
+    assert f"database.host={binding['sqlServerFqdn']}" in command
+    assert f"database.username={binding['sqlUsername']}" in command
 
 
 def test_helm_uses_configmap_release_state_without_secret_access(monkeypatch):
@@ -191,6 +221,8 @@ def test_secret_preflight_verifies_required_keys_without_values(monkeypatch, tmp
             keys = {"api-token": "redacted"}
         elif secret_name.endswith("edge-tls"):
             keys = {"tls.crt": "redacted", "tls.key": "redacted"}
+        elif secret_name.endswith("agent-ingestor"):
+            keys = {"webhook-secret": "redacted"}
         else:
             keys = {"ca.crt": "redacted"}
         return type(
@@ -205,8 +237,8 @@ def test_secret_preflight_verifies_required_keys_without_values(monkeypatch, tmp
         tmp_path / "kubeconfig", parameters["bindings"]
     )
 
-    assert len(requested) == 21
-    assert len(evidence) == 21
+    assert len(requested) == 28
+    assert len(evidence) == 28
     assert "redacted" not in json.dumps(evidence)
 
 

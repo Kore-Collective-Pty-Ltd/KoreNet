@@ -96,8 +96,10 @@ public static class ServiceCollectionExtensions
     }
 
     private static string? ApprovalConnectionString(IConfiguration configuration)
-        => configuration.GetConnectionString("FabricDb")
+        => configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration.GetConnectionString("FabricDb")
             ?? configuration["FABRIC_DB_CONNECTION_STRING"]
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
             ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
 
     // The notification sink requires BOTH a Service Bus namespace and an HTTPS Teams

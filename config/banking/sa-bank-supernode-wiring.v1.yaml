@@ -127,7 +127,7 @@ nodes:
     vault: OMEGA777-NOSTRO-TYMEZAJJ-ZAR (no account on file � PENDING)
     nodes: [korenet.bank-rail.tymebank, bankface.tymebank, edge.tymebank]
     ledgerAccount: LEDGER-TYMEZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
-    bic: TYMEZAJJ
+    bic: CBZAZAJJ
     connector: MISSING (KV placeholders TYME-BANK-* created, PENDING)
     subscription: tymebank-supernode
     status: PENDING_INTEGRATION
@@ -135,7 +135,7 @@ nodes:
     vault: OMEGA777-NOSTRO-ZERBZAJJ-ZAR (no account on file � PENDING)
     nodes: [korenet.bank-rail.bankzero, bankface.bankzero, edge.bankzero]
     ledgerAccount: LEDGER-ZERBZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
-    bic: ZERBZAJJ
+    bic: ZERMZAJJ
     connector: MISSING (KV placeholders BANK-ZERO-* created, PENDING)
     subscription: bankzero-supernode
     status: PENDING_INTEGRATION

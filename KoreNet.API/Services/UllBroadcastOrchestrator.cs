@@ -68,11 +68,11 @@ namespace KoreNet.API.Services
 
                 var broadcastSystems = request.BroadcastSystems.Count > 0
                     ? request.BroadcastSystems
-                    : new List<string> 
-                    { 
-                        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", 
-                        "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle", 
-                        "KoreOrchestrator", "ULL" 
+                    : new List<string>
+                    {
+                        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
+                        "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle",
+                        "KoreOrchestrator", "ULL"
                     };
 
                 foreach (var system in broadcastSystems)
@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                var uetr = request.Uetr ?? $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var uetr = request.Uetr ?? Guid.NewGuid().ToString("D");
                 var pid = request.Pid ?? request.KoreId;
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -173,10 +173,10 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast to system: {SystemName}", systemName);
-                
+
                 systemResult.Status = "failed";
                 systemResult.ErrorMessage = ex.Message;
-                
+
                 return systemResult;
             }
         }

@@ -129,7 +129,7 @@ jobs:
     permissions:
       contents: read
     env:
-      KORENET_PG_CONNECTION_STRING: ""
+      KORENET_SQL_CONNECTION_STRING: ""
       SERVICE_BUS_NAMESPACE_FQDN: ""
     defaults:
       run:
@@ -234,7 +234,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl || true defusedxml==0.7.1
+          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 || true
           pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.
@@ -1368,6 +1368,30 @@ jobs:
             context: portals/card-pairing-portal
             dockerfile: portals/card-pairing-portal/Dockerfile
             image: korenet/card-pairing-portal
+          - service: korenet-omegaengine-host
+            context: .
+            dockerfile: KoreNet.OmegaEngine.Host/Dockerfile
+            image: korenet/omegaengine-host
+          - service: korenet-quantum-v13-dashboard
+            context: KoreNet.QuantumV13/dashboard
+            dockerfile: KoreNet.QuantumV13/dashboard/Dockerfile
+            image: korenet/quantum-v13-dashboard
+          - service: mcp-quantum-v13-server
+            context: Tools/mcp-quantum-v13-server
+            dockerfile: Tools/mcp-quantum-v13-server/Dockerfile
+            image: mcp/quantum-v13
+          - service: mcp-sovereign-gateway-server
+            context: Tools/mcp-sovereign-gateway-server
+            dockerfile: Tools/mcp-sovereign-gateway-server/Dockerfile
+            image: mcp/sovereign-gateway
+          - service: mcp-sql-server
+            context: Tools/mcp-sql-server
+            dockerfile: Tools/mcp-sql-server/Dockerfile
+            image: mcp/sql
+          - service: korenet-executor-historical-copy
+            context: .
+            dockerfile: Tools/mssql-migration/executor-persistence-copy/Dockerfile
+            image: korenet/executor-historical-copy
 
     steps:
       - name: Checkout repository

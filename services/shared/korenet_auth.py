@@ -49,11 +49,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -238,6 +238,7 @@ def _superadmin_emails_from_env() -> set[str]:
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
+
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
     if em and em in _superadmin_emails_from_env():
@@ -322,10 +323,10 @@ _LOGIN_HTML = """<!DOCTYPE html>
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
      background:radial-gradient(ellipse at top,#0d1117 0%,#050810 60%);
      min-height:100vh;display:flex;align-items:center;justify-content:center;
-     color:#c8d6e5}
+     color:#c8d6e5;padding:16px}
 .card{background:linear-gradient(135deg,#0d1117,#161b22);
       border:1px solid #30363d;border-radius:16px;padding:48px 40px;
-      width:100%;max-width:420px;text-align:center;
+      width:100%;max-width:420px;text-align:center;overflow-wrap:anywhere;
       box-shadow:0 24px 64px rgba(0,0,0,.6)}
 .logo{font-size:32px;font-weight:800;letter-spacing:4px;
       background:linear-gradient(135deg,#ff6b35,#ffd700);
@@ -347,17 +348,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 .btn-jwt{background:#161b22;color:#58a6ff;border:1px solid #1a3a5a}
 .btn-jwt:hover{background:#1a2535;transform:translateY(-1px)}
 .divider{display:flex;align-items:center;gap:12px;margin:20px 0;
-          color:#484f58;font-size:12px}
+          color:#8b949e;font-size:12px}
 .divider::before,.divider::after{content:'';flex:1;height:1px;
                                    background:#21262d}
-.jwt-form{text-align:left;display:none}
-.jwt-form.show{display:block}
+.jwt-form{text-align:left}
+.jwt-form[hidden]{display:none}
+.jwt-form label{display:block;margin-bottom:8px;font-size:13px;font-weight:600}
+:focus-visible{outline:2px solid #58a6ff;outline-offset:3px}
+.btn:disabled{opacity:.65;cursor:wait}
+@media(max-width:420px){.card{padding:28px 18px}.tagline{margin-bottom:24px}}
 .jwt-form input{width:100%;padding:12px;background:#0d1117;
                 border:1px solid #30363d;border-radius:8px;
                 color:#c8d6e5;font-size:13px;margin-bottom:12px;
                 font-family:monospace}
-.jwt-form input:focus{outline:none;border-color:#58a6ff}
-.footer{margin-top:32px;font-size:11px;color:#484f58}
+.jwt-form input:focus{border-color:#58a6ff}
+.footer{margin-top:32px;font-size:11px;color:#8b949e}
 .mtls-badge{margin-top:16px;font-size:11px;color:#3fb950;
              background:#0a1a0a;padding:6px 12px;border-radius:6px;
              border:1px solid #1b4332;display:inline-block}
@@ -366,14 +371,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="logo">KORENET</div>
+<!-- kn-benjii-bar is available in the authenticated portal. -->
+<main class="card" id="auth-main" tabindex="-1">
+  <h1 class="logo">KORENET</h1>
   <div class="tagline">Sovereign Settlement Platform</div>
   <div class="service-name">{{ service_name }}</div>
   {% if error %}
-  <div class="error-msg">{{ error }}</div>
+  <div class="error-msg" role="alert">{{ error }}</div>
   {% endif %}
-  <a href="/auth/login/m365" class="btn btn-m365">
+  <a href="{{ url_for('korenet_auth.login_m365', next=next_url) }}" class="btn btn-m365">
     <svg width="20" height="20" viewBox="0 0 21 21" fill="none">
       <path d="M10 0H0v10h10V0Z" fill="#F25022"/>
       <path d="M21 0H11v10h10V0Z" fill="#7FBA00"/>
@@ -383,32 +389,68 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     Sign in with Microsoft 365
   </a>
   <div class="divider">or</div>
-  <button class="btn btn-jwt" onclick="toggleJWT()">
+  <button type="button" class="btn btn-jwt" id="jwtToggle" aria-controls="jwtForm" aria-expanded="false">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
     </svg>
     Sign in with JWT Token
   </button>
-  <div class="jwt-form" id="jwtForm">
-    <input type="text" id="jwtToken" placeholder="Paste Bearer token..." autocomplete="off"/>
-    <button class="btn btn-m365" onclick="submitJWT()" style="margin:0">Authenticate</button>
-  </div>
+  <form class="jwt-form" id="jwtForm" method="post" hidden>
+    <label for="jwtToken">Bearer token</label>
+    <input type="password" id="jwtToken" autocomplete="off" spellcheck="false" required>
+    <input type="hidden" id="jwtNext" value="{{ next_url }}">
+    <p class="error-msg" id="jwtError" role="alert" hidden></p>
+    <button type="submit" class="btn btn-m365" style="margin:0">Authenticate</button>
+  </form>
   <div class="mtls-badge">🔒 mTLS client certificates accepted</div>
   <div class="footer">KoreNet Sovereign Platform · {{ year }}</div>
-</div>
+</main>
 <script>
-function toggleJWT(){document.getElementById('jwtForm').classList.toggle('show')}
-function submitJWT(){
-  const t=document.getElementById('jwtToken').value.trim()
-  if(!t)return
-  const next=new URLSearchParams(window.location.search).get('next')||'/'
-  fetch('/auth/jwt',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({token:t,next:next})})
-  .then(r=>r.json()).then(d=>{
-    if(d.ok)window.location=d.redirect||next
-    else alert(d.error||'Authentication failed')
-  }).catch(()=>alert('Network error'))
-}
+const jwtToggle = document.getElementById('jwtToggle');
+const jwtForm = document.getElementById('jwtForm');
+const jwtToken = document.getElementById('jwtToken');
+const jwtError = document.getElementById('jwtError');
+const jwtSubmit = jwtForm.querySelector('button[type="submit"]');
+jwtToggle.addEventListener('click', () => {
+  jwtForm.hidden = !jwtForm.hidden;
+  jwtToggle.setAttribute('aria-expanded', String(!jwtForm.hidden));
+  if (!jwtForm.hidden) jwtToken.focus();
+});
+jwtForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (jwtSubmit.disabled) return;
+  const token = jwtToken.value.trim().replace(/^Bearer +/i, '');
+  const next = document.getElementById('jwtNext').value;
+  jwtError.hidden = true;
+  if (!token) {
+    jwtError.textContent = 'Enter a bearer token.';
+    jwtError.hidden = false;
+    jwtToken.focus();
+    return;
+  }
+  jwtSubmit.disabled = true;
+  jwtSubmit.textContent = 'Authenticating…';
+  try {
+    const response = await fetch('/auth/jwt', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({token, next}), signal: AbortSignal.timeout(15000)
+    });
+    const data = await response.json();
+    if (!response.ok || data.ok !== true) throw new Error(data.error || 'Authentication failed.');
+    jwtToken.value = '';
+    window.location.assign(data.redirect || next);
+  } catch (error) {
+    if (error instanceof SyntaxError || error.name === 'TimeoutError' || error instanceof TypeError) {
+      jwtError.textContent = 'Sign-in is temporarily unavailable. Try again.';
+    } else {
+      jwtError.textContent = error.message;
+    }
+    jwtError.hidden = false;
+  } finally {
+    jwtSubmit.disabled = false;
+    jwtSubmit.textContent = 'Authenticate';
+  }
+});
 </script>
 </body>
 </html>"""
@@ -717,9 +759,7 @@ def register_auth(
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -742,9 +782,7 @@ def register_auth(
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -786,19 +824,25 @@ def register_auth(
             _LOGIN_HTML,
             service_name=service_name,
             error=error,
+            next_url=_safe_ui_next_url(request.args.get("next", "/")),
             year=datetime.now(timezone.utc).year,
         )
 
     @auth_bp.route("/login/m365")
     def login_m365():
+        next_url = _safe_ui_next_url(request.args.get("next", "/"))
         if not (tenant_id and client_id and client_secret):
             return redirect(
-                url_for("korenet_auth.login_page", error="M365 not configured")
+                url_for(
+                    "korenet_auth.login_page",
+                    next=next_url,
+                    error="M365 not configured",
+                )
             )
 
         try:
             msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-            session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
+            session["auth_next"] = next_url
 
             callback_url = _get_callback_url(request)
             flow = msal_app.initiate_auth_code_flow(
@@ -821,6 +865,7 @@ def register_auth(
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
+                    next=next_url,
                     error="Microsoft sign-in is temporarily unavailable",
                 )
             )
@@ -965,7 +1010,7 @@ def register_auth(
 
         session.permanent = True
         session["user"] = identity
-        next_url = body.get("next", "/")
+        next_url = _safe_ui_next_url(body.get("next", "/"))
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
@@ -985,7 +1030,9 @@ def register_auth(
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                    return redirect(
+                        f"/auth/login?next={next_url}&error=Domain+restricted"
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -1103,7 +1150,9 @@ def register_auth(
         if not cert_dn:
             cert_dn = request.headers.get("X-SSL-Client-S-DN")
         identity = (
-            None if path == "/auth/ingress" else _parse_mtls_identity(cert_dn, cert_verify)
+            None
+            if path == "/auth/ingress"
+            else _parse_mtls_identity(cert_dn, cert_verify)
         )
         if identity:
             g._auth_user = identity
@@ -1175,9 +1224,11 @@ def register_auth(
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = path == "/auth/ingress" or path.startswith(
-            "/api/"
-        ) or "application/json" in request.headers.get("Accept", "")
+        _want_json = (
+            path == "/auth/ingress"
+            or path.startswith("/api/")
+            or "application/json" in request.headers.get("Accept", "")
+        )
         if _want_json:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
@@ -1206,11 +1257,15 @@ def _get_callback_url(req) -> str:
 
 def _safe_ui_next_url(raw_next: Optional[str]) -> str:
     """Return a safe local redirect target; never allow external redirects."""
-    if not raw_next:
+    if not isinstance(raw_next, str):
         return "/"
 
     candidate = raw_next.strip()
-    if not candidate:
+    if (
+        candidate.startswith("//")
+        or chr(92) in candidate
+        or any(ord(char) < 32 for char in candidate)
+    ):
         return "/"
 
     parsed = urlparse(candidate)

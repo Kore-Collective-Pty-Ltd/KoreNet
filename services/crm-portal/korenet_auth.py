@@ -66,7 +66,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from typing import Any, Dict, Optional
-from urllib.parse import urlencode, urlparse
+from urllib.parse import urlencode
 
 import msal
 import requests as _requests
@@ -326,103 +326,117 @@ _LOGIN_HTML = """<!DOCTYPE html>
 <title>KoreNation Sovereign CRM — Sign In</title>
 <link rel="icon" type="image/png" href="/static/branding/korenation_crest.png">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-     background:radial-gradient(ellipse at top,#0d1117 0%,#050810 60%);
-     min-height:100vh;display:flex;align-items:center;justify-content:center;
-     color:#c8d6e5}
-.card{background:linear-gradient(135deg,#0d1117,#161b22);
-      border:1px solid #30363d;border-radius:16px;padding:48px 40px;
-      width:100%;max-width:420px;text-align:center;
-      box-shadow:0 24px 64px rgba(0,0,0,.6)}
-.brand-crest{width:88px;height:96px;object-fit:contain;background:#fff;border-radius:4px;margin-bottom:16px}
-.brand-wordmark{display:block;width:210px;max-width:100%;aspect-ratio:7/4;overflow:hidden;background:#fff;border-radius:4px;margin:0 auto 12px}
-.brand-wordmark img{display:block;width:100%;height:auto}
-.brand-seal{display:block;width:64px;height:64px;overflow:hidden;background:#fff;border-radius:50%;margin:16px auto 8px}
-.brand-seal img{display:block;width:100%;height:auto}
-.logo{font-size:28px;font-weight:800;letter-spacing:0;
-      background:linear-gradient(135deg,#ff6b35,#ffd700);
-      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-      margin-bottom:8px}
-.tagline{font-size:12px;color:#8b949e;letter-spacing:2px;
-          text-transform:uppercase;margin-bottom:40px}
-.service-name{font-size:14px;color:#58a6ff;font-weight:600;
-               margin-bottom:32px;padding:8px 16px;
-               background:#0a1628;border-radius:8px;
-               border:1px solid #1a3a5a;display:inline-block}
-.btn{display:flex;align-items:center;justify-content:center;gap:12px;
-     width:100%;padding:14px 20px;border-radius:10px;font-size:14px;
-     font-weight:600;cursor:pointer;border:none;text-decoration:none;
-     transition:all .2s;margin-bottom:12px}
-.btn-m365{background:linear-gradient(135deg,#0078d4,#005a9e);color:#fff}
-.btn-m365:hover{background:linear-gradient(135deg,#1a8be0,#0069b4);
-                 transform:translateY(-1px)}
-.btn-jwt{background:#161b22;color:#58a6ff;border:1px solid #1a3a5a}
-.btn-jwt:hover{background:#1a2535;transform:translateY(-1px)}
-.divider{display:flex;align-items:center;gap:12px;margin:20px 0;
-          color:#484f58;font-size:12px}
-.divider::before,.divider::after{content:'';flex:1;height:1px;
-                                   background:#21262d}
-.jwt-form{text-align:left;display:none}
-.jwt-form.show{display:block}
-.jwt-form input{width:100%;padding:12px;background:#0d1117;
-                border:1px solid #30363d;border-radius:8px;
-                color:#c8d6e5;font-size:13px;margin-bottom:12px;
-                font-family:monospace}
-.jwt-form input:focus{outline:none;border-color:#58a6ff}
-.footer{margin-top:32px;font-size:11px;color:#484f58}
-.mtls-badge{margin-top:16px;font-size:11px;color:#3fb950;
-             background:#0a1a0a;padding:6px 12px;border-radius:6px;
-             border:1px solid #1b4332;display:inline-block}
-.error-msg{background:#2d1b1b;border:1px solid #5a1a1a;border-radius:8px;
-            padding:12px;margin-bottom:20px;font-size:13px;color:#ff6b6b}
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at top,#132139 0%,#080d17 62%);
+     color:#eef2fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+.login-shell{display:grid;place-items:center;min-height:100vh;min-height:100svh;
+             padding:clamp(12px,5vw,48px)}
+/* Keep legacy widget injection off this standalone sign-in surface. */
+#kn-benjii-bar{display:none!important}
+.login-card{width:100%;max-width:420px;padding:clamp(18px,6vw,36px);text-align:center;
+            background:#101a2a;border:1px solid #33415a;border-radius:16px;
+            box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.brand-crest{display:block;width:66px;height:72px;object-fit:contain;
+             background:#fff;border-radius:6px;margin:0 auto 18px}
+h1{font-size:clamp(22px,6.5vw,28px);line-height:1.2;margin:0 0 8px}
+.login-copy{font-size:14px;line-height:1.5;color:#c4cede;margin:0 0 26px}
+.btn{display:flex;min-height:44px;align-items:center;justify-content:center;gap:10px;
+     border-radius:8px;text-align:center;font:inherit;font-size:14px;font-weight:650;text-decoration:none;
+     padding:10px 12px;cursor:pointer}
+.btn-m365{background:#036dbb;color:#fff;border:1px solid #4ca8e3}
+.btn-m365:hover{background:#00588f}
+.btn-jwt{border:1px solid #425b80;color:#c5e3ff}
+.btn-jwt:hover{background:#1a2b45}
+.btn-jwt::-webkit-details-marker{display:none}
+.btn-jwt::after{content:'+';font-size:16px}
+details[open] .btn-jwt::after{content:'−'}
+:focus-visible{outline:2px solid #e9c666;outline-offset:3px}
+details{margin-top:12px}
+.jwt-form{text-align:left;margin-top:16px}
+.jwt-form label{display:block;font-size:14px;margin-bottom:6px}
+.jwt-form input{display:block;width:100%;min-height:44px;padding:10px 12px;color:#eef2fb;
+                background:#0a1220;border:1px solid #425b80;border-radius:8px;
+                font:inherit;font-family:monospace;margin-bottom:12px}
+.jwt-form button{width:100%}
+.jwt-form button:disabled{cursor:wait;opacity:.65}
+.error-msg{background:#321e27;border:1px solid #744254;border-radius:8px;
+           padding:10px 12px;margin:0 0 12px;font-size:14px;color:#ffd3dc;overflow-wrap:anywhere}
+.footer{margin:24px 0 0;font-size:12px;line-height:1.5;color:#aebbd1}
 </style>
 </head>
 <body>
-<div class="card">
-    <img class="brand-crest" src="/static/branding/korenation_crest.png" alt="KoreNation crest" width="88" height="96">
-    <div class="logo" aria-label="KORENATION"><span class="brand-wordmark"><img src="/static/branding/korelation_logo.png" alt="KoreNation" width="420" height="420"></span></div>
-    <div class="tagline">Sovereign CRM</div>
-  <div class="service-name">{{ service_name }}</div>
-  {% if error %}
-  <div class="error-msg">{{ error }}</div>
-  {% endif %}
-  <a href="/auth/login/m365" class="btn btn-m365">
-    <svg width="20" height="20" viewBox="0 0 21 21" fill="none">
-      <path d="M10 0H0v10h10V0Z" fill="#F25022"/>
-      <path d="M21 0H11v10h10V0Z" fill="#7FBA00"/>
-      <path d="M10 11H0v10h10V11Z" fill="#00A4EF"/>
-      <path d="M21 11H11v10h10V11Z" fill="#FFB900"/>
-    </svg>
-    Sign in with Microsoft 365
-  </a>
-  <div class="divider">or</div>
-  <button class="btn btn-jwt" onclick="toggleJWT()">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
-    </svg>
-    Sign in with JWT Token
-  </button>
-  <div class="jwt-form" id="jwtForm">
-    <input type="text" id="jwtToken" placeholder="Paste Bearer token..." autocomplete="off"/>
-    <button class="btn btn-m365" onclick="submitJWT()" style="margin:0">Authenticate</button>
-  </div>
-  <div class="mtls-badge">🔒 mTLS client certificates accepted</div>
-    <div class="footer"><span class="brand-seal"><img src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="469" height="504"></span>KoreNation Sovereign CRM · {{ year }}</div>
-</div>
+<main class="login-shell" aria-labelledby="login-title">
+  <section class="login-card">
+    <img class="brand-crest" src="/static/branding/korenation_crest.png" alt="" width="66" height="72">
+    <h1 id="login-title">KoreNation Sovereign CRM</h1>
+    <p class="login-copy">Sign in to access your CRM workspace.</p>
+    {% if error %}
+    <p class="error-msg" role="alert">{{ error }}</p>
+    {% endif %}
+    <a href="{{ m365_login_url }}" class="btn btn-m365">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 21 21" fill="none">
+        <path d="M10 0H0v10h10V0Z" fill="#F25022"/>
+        <path d="M21 0H11v10h10V0Z" fill="#7FBA00"/>
+        <path d="M10 11H0v10h10V11Z" fill="#00A4EF"/>
+        <path d="M21 11H11v10h10V11Z" fill="#FFB900"/>
+      </svg>
+      Sign in with Microsoft 365
+    </a>
+    <details>
+      <summary class="btn btn-jwt">Sign in with a JWT token</summary>
+      <form class="jwt-form" id="jwtForm" data-next="{{ next_url }}" aria-describedby="jwtError">
+        <label for="jwtToken">Access token</label>
+        <input type="password" id="jwtToken" required autocomplete="off" spellcheck="false" autocapitalize="off">
+        <p class="error-msg" id="jwtError" role="alert" hidden></p>
+        <button type="submit" class="btn btn-m365">Sign in</button>
+      </form>
+    </details>
+    <p class="footer">mTLS client certificates accepted</p>
+  </section>
+</main>
 <script>
-function toggleJWT(){document.getElementById('jwtForm').classList.toggle('show')}
-function submitJWT(){
-  const t=document.getElementById('jwtToken').value.trim()
-  if(!t)return
-  const next=new URLSearchParams(window.location.search).get('next')||'/'
-  fetch('/auth/jwt',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({token:t,next:next})})
-  .then(r=>r.json()).then(d=>{
-    if(d.ok)window.location=d.redirect||next
-    else alert(d.error||'Authentication failed')
-  }).catch(()=>alert('Network error'))
-}
+const jwtForm = document.getElementById('jwtForm');
+const jwtToken = document.getElementById('jwtToken');
+const jwtError = document.getElementById('jwtError');
+const jwtButton = jwtForm.querySelector('button');
+
+jwtForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (jwtButton.disabled) return;
+
+  jwtError.hidden = true;
+  jwtButton.disabled = true;
+  jwtForm.setAttribute('aria-busy', 'true');
+  jwtButton.textContent = 'Signing in…';
+
+  const abort = new AbortController();
+  const timeout = window.setTimeout(() => abort.abort(), 15000);
+  try {
+    const response = await fetch('/auth/jwt', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({token: jwtToken.value.trim(), next: jwtForm.dataset.next}),
+      signal: abort.signal
+    });
+    const result = await response.json();
+    if (response.ok && result.ok) {
+      jwtToken.value = '';
+      window.location.assign(result.redirect || '/');
+      return;
+    }
+    jwtError.textContent = result.error || 'Sign-in failed. Check your access token and try again.';
+  } catch {
+    jwtError.textContent = 'CRM could not complete sign-in. Try again.';
+  } finally {
+    window.clearTimeout(timeout);
+    jwtButton.disabled = false;
+    jwtForm.removeAttribute('aria-busy');
+    jwtButton.textContent = 'Sign in';
+  }
+
+  jwtError.hidden = false;
+});
 </script>
 </body>
 </html>"""
@@ -848,12 +862,12 @@ def register_auth(
 
     @auth_bp.route("/login")
     def login_page():
-        error = request.args.get("error", "")
+        next_url = _safe_ui_next_url(request.args.get("next"))
         return render_template_string(
             _LOGIN_HTML,
-            service_name=service_name,
-            error=error,
-            year=datetime.now(timezone.utc).year,
+            error=request.args.get("error", ""),
+            m365_login_url=url_for("korenet_auth.login_m365", next=next_url),
+            next_url=next_url,
         )
 
     @auth_bp.route("/login/m365")
@@ -1102,9 +1116,13 @@ def register_auth(
     @auth_bp.route("/jwt", methods=["POST"])
     def auth_via_jwt():
         body = request.get_json(silent=True) or {}
-        token = (body.get("token") or "").strip()
+        token = body.get("token") if isinstance(body, dict) else None
+        if isinstance(token, str):
+            token = re.sub(r"^Bearer\s+", "", token.strip(), flags=re.IGNORECASE)
         if not token:
             return jsonify({"ok": False, "error": "No token provided"}), 400
+        if not isinstance(token, str):
+            return jsonify({"ok": False, "error": "Invalid token format"}), 400
 
         identity = None
 
@@ -1138,7 +1156,7 @@ def register_auth(
 
         session.permanent = True
         session["user"] = identity
-        next_url = body.get("next", "/")
+        next_url = _safe_ui_next_url(body.get("next"))
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
@@ -1408,18 +1426,17 @@ def _get_callback_url(req) -> str:
 
 def _safe_ui_next_url(raw_next: Optional[str]) -> str:
     """Return a safe local redirect target; never allow external redirects."""
-    if not raw_next:
+    if not isinstance(raw_next, str):
         return "/"
 
     candidate = raw_next.strip()
-    if not candidate:
-        return "/"
-
-    parsed = urlparse(candidate)
-    if parsed.scheme or parsed.netloc:
-        return "/"
-
-    if not candidate.startswith("/"):
+    # Browsers normalize backslashes and strip some control characters.
+    if (
+        not candidate.startswith("/")
+        or candidate.startswith("//")
+        or "\\" in candidate
+        or any(ord(char) < 32 or ord(char) == 127 for char in candidate)
+    ):
         return "/"
 
     return candidate

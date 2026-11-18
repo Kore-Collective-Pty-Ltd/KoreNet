@@ -22,7 +22,10 @@ import designated_account_policy as dap  # noqa: E402
 FIXED = datetime(2026, 11, 12, 12, 0, 0, tzinfo=timezone.utc)
 
 SPEC_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "config", "payments",
+    os.path.dirname(__file__),
+    "..",
+    "config",
+    "payments",
     "designated-account-approval.v1.json",
 )
 
@@ -205,12 +208,27 @@ def test_payment_authorization_allows_valid(policy, account, instruction):
 @pytest.mark.parametrize(
     "mutate, failed_condition",
     [
-        (lambda a, i: a.update(status="PENDING_APPROVAL"), "ACCOUNT_STATUS_EQUALS_APPROVED"),
+        (
+            lambda a, i: a.update(status="PENDING_APPROVAL"),
+            "ACCOUNT_STATUS_EQUALS_APPROVED",
+        ),
         (lambda a, i: a.update(status="SUSPENDED"), "ACCOUNT_STATUS_EQUALS_APPROVED"),
-        (lambda a, i: i.update(beneficiary_id="BEN-OTHER"), "BENEFICIARY_MATCHES_PAYMENT_INSTRUCTION"),
-        (lambda a, i: i.update(designated_account_id="DA-OTHER"), "DESIGNATED_ACCOUNT_MATCHES_PAYMENT_INSTRUCTION"),
-        (lambda a, i: i["account"].update(account_number_or_iban="999"), "DESIGNATED_ACCOUNT_MATCHES_PAYMENT_INSTRUCTION"),
-        (lambda a, i: i["account"].update(bank_name="Other Bank"), "DESIGNATED_ACCOUNT_MATCHES_PAYMENT_INSTRUCTION"),
+        (
+            lambda a, i: i.update(beneficiary_id="BEN-OTHER"),
+            "BENEFICIARY_MATCHES_PAYMENT_INSTRUCTION",
+        ),
+        (
+            lambda a, i: i.update(designated_account_id="DA-OTHER"),
+            "DESIGNATED_ACCOUNT_MATCHES_PAYMENT_INSTRUCTION",
+        ),
+        (
+            lambda a, i: i["account"].update(account_number_or_iban="999"),
+            "DESIGNATED_ACCOUNT_MATCHES_PAYMENT_INSTRUCTION",
+        ),
+        (
+            lambda a, i: i["account"].update(bank_name="Other Bank"),
+            "DESIGNATED_ACCOUNT_MATCHES_PAYMENT_INSTRUCTION",
+        ),
         (lambda a, i: i.update(currency="USD"), "CURRENCY_MATCHES_APPROVED_ACCOUNT"),
         (lambda a, i: i.update(payment_rail="SWIFT_GPI"), "PAYMENT_RAIL_IS_PERMITTED"),
         (lambda a, i: a.update(compliance_status="STALE"), "COMPLIANCE_STATUS_CURRENT"),
@@ -254,7 +272,9 @@ def test_payment_authorization_destination_field_not_checked_against_missing(
 
 def test_payment_authorization_any_operator(policy, account, instruction):
     spec = _spec()
-    spec["designated_account_approval_rules"]["payment_authorization_rule"]["operator"] = "ANY"
+    spec["designated_account_approval_rules"]["payment_authorization_rule"][
+        "operator"
+    ] = "ANY"
     p = dap.DesignatedAccountPolicy(spec, clock=lambda: FIXED)
     account["status"] = "SUSPENDED"  # one condition fails, others pass
     d = p.evaluate_payment_authorization(account, instruction)
@@ -282,8 +302,17 @@ def test_change_non_reapproval_field_allows(policy):
 
 @pytest.mark.parametrize(
     "field",
-    ["ACCOUNT_HOLDER_NAME", "ACCOUNT_NUMBER", "IBAN", "BIC_SWIFT", "BANK",
-     "BANK_COUNTRY", "CURRENCY", "BENEFICIAL_ACCOUNT_HOLDER", "WALLET_ADDRESS"],
+    [
+        "ACCOUNT_HOLDER_NAME",
+        "ACCOUNT_NUMBER",
+        "IBAN",
+        "BIC_SWIFT",
+        "BANK",
+        "BANK_COUNTRY",
+        "CURRENCY",
+        "BENEFICIAL_ACCOUNT_HOLDER",
+        "WALLET_ADDRESS",
+    ],
 )
 def test_change_reapproval_field_blocks(policy, field):
     d = policy.evaluate_account_change([field])
@@ -305,9 +334,13 @@ def test_change_automatic_substitution_prohibited(policy):
 
 @pytest.mark.parametrize(
     "trigger",
-    ["NEW_ACCOUNT_SHORTLY_BEFORE_LARGE_PAYMENT", "BENEFICIAL_OWNER_CHANGED",
-     "BANK_COUNTRY_CHANGED", "PAYMENT_REDIRECT_REQUEST",
-     "ACCOUNT_DETAILS_CHANGED_AFTER_PAYMENT_APPROVAL"],
+    [
+        "NEW_ACCOUNT_SHORTLY_BEFORE_LARGE_PAYMENT",
+        "BENEFICIAL_OWNER_CHANGED",
+        "BANK_COUNTRY_CHANGED",
+        "PAYMENT_REDIRECT_REQUEST",
+        "ACCOUNT_DETAILS_CHANGED_AFTER_PAYMENT_APPROVAL",
+    ],
 )
 def test_high_risk_change_blocks_and_escalates(policy, trigger):
     d = policy.evaluate_account_change(["CURRENCY"], {"triggers": [trigger]})
