@@ -1,3 +1,4 @@
+using Fabric.Data.Data;
 using Fabric.Data.Entities.Teams;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
@@ -19,7 +20,7 @@ public sealed class M365ApprovalServiceTests
     private static readonly Guid Second = Guid.Parse("33333333-3333-4333-8333-333333333333");
     private static readonly Guid Stranger = Guid.Parse("44444444-4444-4444-8444-444444444444");
 
-    private readonly TeamsApprovalDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly M365ApprovalService _service;
     private readonly Mock<ITeamsClient> _teams = new();
     private readonly Mock<IAdaptiveCardFactory> _cards = new();
@@ -27,7 +28,7 @@ public sealed class M365ApprovalServiceTests
 
     public M365ApprovalServiceTests()
     {
-        _db = new TeamsApprovalDbContext(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
+        _db = new FabricDbContext(new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning))
             .Options);
@@ -220,7 +221,7 @@ public sealed class M365ApprovalServiceTests
         // Expiry comes from spec validation floor — set it explicitly tiny.
         spec.ExpiresInMinutes = 1;
         var request = await _service.CreateAsync(spec);
-        var entity = await _db.M365Requests.SingleAsync(r => r.Id == request.Id);
+        var entity = await _db.TeamsM365Requests.SingleAsync(r => r.Id == request.Id);
         entity.ExpiresAt = DateTime.UtcNow.AddMinutes(-1);
         await _db.SaveChangesAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
