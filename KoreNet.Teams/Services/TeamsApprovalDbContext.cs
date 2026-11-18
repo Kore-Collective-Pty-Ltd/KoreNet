@@ -87,8 +87,8 @@ public sealed class TeamsApprovalOutboxEntry
     public Guid CorrelationId { get; set; }
     public string EventType { get; set; } = "";
     public bool IsError { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime NextAttemptAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset NextAttemptAt { get; set; }
     public bool BusDelivered { get; set; }
     public bool TeamsDelivered { get; set; }
     public int Attempts { get; set; }
