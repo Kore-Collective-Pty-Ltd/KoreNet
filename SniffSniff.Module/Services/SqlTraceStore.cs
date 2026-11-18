@@ -71,12 +71,32 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         previous_hash CHAR(64) NOT NULL,
         record_hash CHAR(64) NOT NULL,
         recorded_at DATETIME2(7) NOT NULL,
-        INDEX ix_sniffsniff_trace_receipt_trace (trace_id));";
+        INDEX ix_sniffsniff_trace_receipt_trace (trace_id));
+IF OBJECT_ID(N'dbo.trg_sniffsniff_trace_receipt_append_only', 'TR') IS NULL
+    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_trace_receipt_append_only ON dbo.sniffsniff_trace_receipt
+        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51001, ''sniffsniff_trace_receipt is append-only'', 1; END');
+IF OBJECT_ID(N'dbo.trg_sniffsniff_trace_immutable', 'TR') IS NULL
+    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_trace_immutable ON dbo.sniffsniff_trace
+        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51002, ''sniffsniff_trace rows are immutable'', 1; END');
+IF OBJECT_ID(N'dbo.trg_sniffsniff_span_no_delete', 'TR') IS NULL
+    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_span_no_delete ON dbo.sniffsniff_span
+        INSTEAD OF DELETE AS BEGIN THROW 51003, ''sniffsniff_span rows cannot be deleted'', 1; END');
+IF OBJECT_ID(N'dbo.trg_sniffsniff_span_event_immutable', 'TR') IS NULL
+    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_span_event_immutable ON dbo.sniffsniff_span_event
+        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51004, ''sniffsniff_span_event rows are immutable'', 1; END');
+IF OBJECT_ID(N'dbo.trg_sniffsniff_route_immutable', 'TR') IS NULL
+    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_route_immutable ON dbo.sniffsniff_route
+        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51005, ''sniffsniff_route rows are immutable'', 1; END');
+IF OBJECT_ID(N'dbo.trg_sniffsniff_alert_immutable', 'TR') IS NULL
+    EXEC(N'CREATE TRIGGER dbo.trg_sniffsniff_alert_immutable ON dbo.sniffsniff_alert
+        INSTEAD OF UPDATE, DELETE AS BEGIN THROW 51006, ''sniffsniff_alert rows are immutable'', 1; END');";
 
     private readonly string? _connectionString;
     private readonly ILogger<SqlTraceStore> _logger;
     private readonly SemaphoreSlim _schemaGate = new(1, 1);
     private volatile bool _schemaReady;
+    private readonly object _highWaterLock = new();
+    private TraceChainAnchor? _highWater;
 
     public SqlTraceStore(IConfiguration configuration, ILogger<SqlTraceStore> logger)
     {
@@ -233,30 +253,122 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         return list;
     }
 
-    public async Task<TraceChainVerification> VerifyChainAsync(CancellationToken ct)
+    /// <summary>Highest receipt this instance has committed or verified; a shorter chain means receipts were removed.</summary>
+    public TraceChainAnchor? HighWater
     {
+        get { lock (_highWaterLock) return _highWater; }
+    }
+
+    public async Task<TraceChainVerification> VerifyChainAsync(TraceChainAnchor? anchor, CancellationToken ct)
+    {
+        var anchors = new[] { anchor, HighWater }.OfType<TraceChainAnchor>().ToList();
+        var latest = new Dictionary<(string Type, string Id), (long Seq, string Payload)>();
         await using var conn = await OpenAsync(ct);
-        await using var cmd = Command(conn, null, @"SELECT seq, entity_type, entity_id, trace_id, action, payload_json,
-                payload_sha256, previous_hash, record_hash, recorded_at
-            FROM dbo.sniffsniff_trace_receipt ORDER BY seq");
-        await using var r = await cmd.ExecuteReaderAsync(ct);
+
         long expectedSeq = 1, count = 0;
         var previous = TraceChain.GenesisHash;
-        while (await r.ReadAsync(ct))
+        await using (var cmd = Command(conn, null, @"SELECT seq, entity_type, entity_id, trace_id, action, payload_json,
+                payload_sha256, previous_hash, record_hash, recorded_at
+            FROM dbo.sniffsniff_trace_receipt ORDER BY seq"))
+        await using (var r = await cmd.ExecuteReaderAsync(ct))
         {
-            var seq = r.GetInt64(0);
-            if (seq != expectedSeq) return new(false, count, seq, $"sequence gap: expected {expectedSeq}");
-            var payloadSha = r.GetString(6);
-            if (TraceChain.Sha256Hex(r.GetString(5)) != payloadSha) return new(false, count, seq, "payload hash mismatch");
-            if (r.GetString(7) != previous) return new(false, count, seq, "previous hash mismatch");
-            var expected = TraceChain.ComputeRecordHash(seq, previous, r.GetString(1), r.GetString(2), r.GetString(3),
-                r.GetString(4), payloadSha, Utc(r.GetDateTime(9)));
-            if (r.GetString(8) != expected) return new(false, count, seq, "record hash mismatch");
-            previous = expected;
-            expectedSeq++;
-            count++;
+            while (await r.ReadAsync(ct))
+            {
+                var seq = r.GetInt64(0);
+                if (seq != expectedSeq) return new(false, count, seq, $"sequence gap: expected {expectedSeq}");
+                var payload = r.GetString(5);
+                var payloadSha = r.GetString(6);
+                if (TraceChain.Sha256Hex(payload) != payloadSha) return new(false, count, seq, "payload hash mismatch");
+                if (r.GetString(7) != previous) return new(false, count, seq, "previous hash mismatch");
+                var expected = TraceChain.ComputeRecordHash(seq, previous, r.GetString(1), r.GetString(2), r.GetString(3),
+                    r.GetString(4), payloadSha, Utc(r.GetDateTime(9)));
+                if (r.GetString(8) != expected) return new(false, count, seq, "record hash mismatch");
+                foreach (var a in anchors)
+                    if (a.Sequence == seq && a.RecordHash != expected)
+                        return new(false, count, seq, "receipt differs from anchored head");
+                latest[(r.GetString(1), r.GetString(2))] = (seq, payload);
+                previous = expected;
+                expectedSeq++;
+                count++;
+            }
         }
+
+        foreach (var a in anchors)
+            if (count < a.Sequence)
+                return new(false, count, count + 1, $"chain truncated: anchored head is receipt {a.Sequence}, chain ends at {count}");
+
+        var stateMismatch = await VerifyStateAsync(conn, latest, ct);
+        if (stateMismatch is not null) return stateMismatch with { ReceiptCount = count };
+
+        if (count > 0) RecordHighWater(new TraceChainAnchor(count, previous));
         return new(true, count, null, null);
+    }
+
+    /// <summary>Every state row must equal the payload of its latest receipt, and every receipted entity must still exist.</summary>
+    private static async Task<TraceChainVerification?> VerifyStateAsync(SqlConnection conn,
+        Dictionary<(string Type, string Id), (long Seq, string Payload)> latest, CancellationToken ct)
+    {
+        var current = new Dictionary<(string Type, string Id), string>();
+        async Task Load(string sql, string type, Func<SqlDataReader, (string Id, object Payload)> map)
+        {
+            await using var cmd = Command(conn, null, sql);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct))
+            {
+                var (id, payload) = map(r);
+                current[(type, id)] = JsonSerializer.Serialize(payload);
+            }
+        }
+
+        await Load("SELECT trace_id, service_name, operation_name, status, start_time, end_time FROM dbo.sniffsniff_trace",
+            "TRACE", r => { var t = ReadTrace(r); return (t.TraceId, t); });
+        await Load(@"SELECT span_id, trace_id, parent_span_id, operation_name, status, start_time, end_time FROM dbo.sniffsniff_span",
+            "SPAN", r =>
+            {
+                var s = new SpanRecord(r.GetString(0).Trim(), r.GetString(1).Trim(), r.IsDBNull(2) ? null : r.GetString(2).Trim(),
+                    r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)), r.IsDBNull(6) ? null : Utc(r.GetDateTime(6)));
+                return (s.SpanId, s);
+            });
+        await Load("SELECT event_id, span_id, event_name, attributes_json, event_time FROM dbo.sniffsniff_span_event",
+            "SPAN_EVENT", r =>
+            {
+                var e = new SpanEvent(r.GetString(0), r.GetString(2),
+                    r.IsDBNull(3) ? null : JsonSerializer.Deserialize<Dictionary<string, string>>(r.GetString(3)), Utc(r.GetDateTime(4)));
+                return (e.EventId, new { spanId = r.GetString(1).Trim(), e });
+            });
+        await Load("SELECT route_id, route_name, source_service, destination_service, status, created_at, hops_json FROM dbo.sniffsniff_route",
+            "ROUTE", r =>
+            {
+                var rt = new RouteTrace(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4),
+                    Utc(r.GetDateTime(5)), JsonSerializer.Deserialize<List<string>>(r.GetString(6)) ?? new List<string>());
+                return (rt.RouteId, rt);
+            });
+        await Load("SELECT alert_id, alert_name, severity, message, status, created_at FROM dbo.sniffsniff_alert",
+            "ALERT", r =>
+            {
+                var a = new AlertRecord(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), Utc(r.GetDateTime(5)));
+                return (a.AlertId, a);
+            });
+
+        foreach (var (key, json) in current)
+        {
+            if (!latest.TryGetValue(key, out var receipt))
+                return new(false, 0, null, $"state row without receipt: {key.Type} {key.Id}");
+            if (receipt.Payload != json)
+                return new(false, 0, receipt.Seq, $"state row differs from its latest receipt: {key.Type} {key.Id}");
+        }
+        foreach (var (key, receipt) in latest)
+            if (!current.ContainsKey(key))
+                return new(false, 0, receipt.Seq, $"receipted entity missing from state: {key.Type} {key.Id}");
+        return null;
+    }
+
+    private void RecordHighWater(TraceChainAnchor anchor)
+    {
+        lock (_highWaterLock)
+        {
+            if (_highWater is null || anchor.Sequence > _highWater.Sequence) _highWater = anchor;
+        }
     }
 
     private async Task<TraceReceipt> AppendReceiptAsync(SqlConnection conn, SqlTransaction tx, string entityType,
@@ -287,6 +399,11 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             }
         }
 
+        var highWater = HighWater;
+        if (highWater is not null && seq - 1 < highWater.Sequence)
+            throw new InvalidOperationException(
+                $"Trace receipt chain ends at {seq - 1} but this replica has seen receipt {highWater.Sequence}; receipts were removed");
+
         var payloadJson = JsonSerializer.Serialize(payload);
         var payloadSha = TraceChain.Sha256Hex(payloadJson);
         var recordedAt = DateTime.UtcNow;
@@ -299,7 +416,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
         return new TraceReceipt(seq, previous, recordHash, recordedAt);
     }
 
-    private async Task<T?> WriteAsync<T>(Func<SqlConnection, SqlTransaction, Task<T?>> work, CancellationToken ct) where T : class
+    private async Task<TraceReceipt?> WriteAsync(Func<SqlConnection, SqlTransaction, Task<TraceReceipt?>> work, CancellationToken ct)
     {
         await using var conn = await OpenAsync(ct);
         await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
@@ -310,6 +427,7 @@ IF OBJECT_ID(N'dbo.sniffsniff_trace_receipt', 'U') IS NULL
             return null;
         }
         await tx.CommitAsync(ct);
+        RecordHighWater(new TraceChainAnchor(result.Sequence, result.RecordHash));
         return result;
     }
 

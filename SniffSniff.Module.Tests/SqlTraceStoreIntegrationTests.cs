@@ -9,67 +9,176 @@ namespace SniffSniff.Module.Tests;
 /// <summary>
 /// Runs against a real SQL Server when SNIFFSNIFF_TEST_SQL holds a connection string
 /// (e.g. a local mcr.microsoft.com/mssql/server container); otherwise it is a no-op.
+/// Each test gets its own database because the tamper tests break the chain on purpose.
 /// </summary>
 public class SqlTraceStoreIntegrationTests
 {
-    private static readonly string? ConnectionString = Environment.GetEnvironmentVariable("SNIFFSNIFF_TEST_SQL");
+    private static readonly string? Server = Environment.GetEnvironmentVariable("SNIFFSNIFF_TEST_SQL");
+    private static readonly CancellationToken Ct = CancellationToken.None;
 
-    private static SqlTraceStore Store() => new(
+    private static async Task<string> FreshDatabaseAsync()
+    {
+        var name = "sniffsniff_it_" + Guid.NewGuid().ToString("N")[..12];
+        await using (var conn = new SqlConnection(Server))
+        {
+            await conn.OpenAsync(Ct);
+            await using var cmd = new SqlCommand($"CREATE DATABASE [{name}]", conn);
+            await cmd.ExecuteNonQueryAsync(Ct);
+        }
+        return new SqlConnectionStringBuilder(Server) { InitialCatalog = name }.ConnectionString;
+    }
+
+    private static SqlTraceStore Store(string cs) => new(
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["ConnectionStrings:SniffSniffDb"] = ConnectionString,
+            ["ConnectionStrings:SniffSniffDb"] = cs,
         }).Build(),
         NullLogger<SqlTraceStore>.Instance);
 
     private static string Hex(int bytes) => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(bytes)).ToLowerInvariant();
 
-    [Fact]
-    public async Task Traces_are_shared_across_replicas_and_receipts_are_tamper_evident()
+    private static async Task SqlAsync(string cs, string sql)
     {
-        if (string.IsNullOrEmpty(ConnectionString)) return;
-        var ct = CancellationToken.None;
-        var replicaA = Store();
-        var replicaB = Store();
+        await using var conn = new SqlConnection(cs);
+        await conn.OpenAsync(Ct);
+        await using var cmd = new SqlCommand(sql, conn);
+        await cmd.ExecuteNonQueryAsync(Ct);
+    }
+
+    /// <summary>Simulates someone with ALTER rights bypassing the append-only triggers.</summary>
+    private static Task BypassTriggersAsync(string cs, string table, string sql) => SqlAsync(cs,
+        $"DISABLE TRIGGER ALL ON dbo.{table}; {sql}; ENABLE TRIGGER ALL ON dbo.{table};");
+
+    private static async Task<(string TraceId, string SpanId, TraceReceipt Last)> SeedAsync(SqlTraceStore store)
+    {
+        var traceId = Hex(16);
+        var spanId = Hex(8);
+        var start = DateTime.UtcNow;
+        await store.CreateTraceAsync(new TraceRecord(traceId, "svc-it", "op", "ACTIVE", start, null), Ct);
+        await store.StartSpanAsync(new SpanRecord(spanId, traceId, null, "op", "ACTIVE", start, null), Ct);
+        await store.AddSpanEventAsync(spanId, new SpanEvent("EVT-" + Hex(4), "e", new() { ["k"] = "v" }, DateTime.UtcNow), Ct);
+        await store.EndSpanAsync(spanId, "COMPLETED", start.AddMilliseconds(250), Ct);
+        await store.TrackRouteAsync(new RouteTrace("RT-" + Hex(4), "r", "a", "b", "ACTIVE", DateTime.UtcNow, new() { "a", "b" }), Ct);
+        var last = await store.CreateAlertAsync(new AlertRecord("ALT-" + Hex(4), "n", "HIGH", "m", "ACTIVE", DateTime.UtcNow), Ct);
+        return (traceId, spanId, last);
+    }
+
+    [Fact]
+    public async Task Traces_are_shared_across_replicas_and_the_chain_verifies()
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        var replicaA = Store(cs);
+        var replicaB = Store(cs);
 
         var traceId = Hex(16);
         var spanId = Hex(8);
         var start = DateTime.UtcNow;
-        var r1 = await replicaA.CreateTraceAsync(new TraceRecord(traceId, "svc-it", "op", "ACTIVE", start, null), ct);
-        var r2 = await replicaB.StartSpanAsync(new SpanRecord(spanId, traceId, null, "op", "ACTIVE", start, null), ct);
+        var r1 = await replicaA.CreateTraceAsync(new TraceRecord(traceId, "svc-it", "op", "ACTIVE", start, null), Ct);
+        var r2 = await replicaB.StartSpanAsync(new SpanRecord(spanId, traceId, null, "op", "ACTIVE", start, null), Ct);
         Assert.NotNull(r2);
         Assert.Equal(r1.RecordHash, r2!.PreviousHash);
         Assert.Equal(r1.Sequence + 1, r2.Sequence);
 
-        Assert.NotNull(await replicaA.AddSpanEventAsync(spanId, new SpanEvent("EVT-" + Hex(4), "e", new() { ["k"] = "v" }, DateTime.UtcNow), ct));
-        var ended = await replicaB.EndSpanAsync(spanId, "COMPLETED", start.AddMilliseconds(250), ct);
+        Assert.NotNull(await replicaA.AddSpanEventAsync(spanId, new SpanEvent("EVT-" + Hex(4), "e", new() { ["k"] = "v" }, DateTime.UtcNow), Ct));
+        var ended = await replicaB.EndSpanAsync(spanId, "COMPLETED", start.AddMilliseconds(250), Ct);
         Assert.Equal("COMPLETED", ended!.Value.Span.Status);
-        Assert.Null(await replicaA.StartSpanAsync(new SpanRecord(Hex(8), Hex(16), null, "op", "ACTIVE", start, null), ct));
+        Assert.Null(await replicaA.StartSpanAsync(new SpanRecord(Hex(8), Hex(16), null, "op", "ACTIVE", start, null), Ct));
 
-        var seen = await replicaB.GetTraceAsync(traceId, ct);
+        var seen = await replicaB.GetTraceAsync(traceId, Ct);
         Assert.Equal(1, seen!.Value.SpanCount);
-        Assert.Contains(await replicaB.QueryTracesAsync("svc-it", null, 10, ct), t => t.TraceId == traceId);
-        var (count, avg) = await replicaA.GetPerformanceAsync("svc-it", ct);
+        Assert.Contains(await replicaB.QueryTracesAsync("svc-it", null, 10, Ct), t => t.TraceId == traceId);
+        var (count, avg) = await replicaA.GetPerformanceAsync("svc-it", Ct);
         Assert.True(count >= 1 && avg > 0);
 
         var routeId = "RT-" + Hex(4);
-        await replicaA.TrackRouteAsync(new RouteTrace(routeId, "r", "a", "b", "ACTIVE", DateTime.UtcNow, new() { "a", "b" }), ct);
-        Assert.Equal(new[] { "a", "b" }, (await replicaB.GetRouteAsync(routeId, ct))!.Hops);
+        await replicaA.TrackRouteAsync(new RouteTrace(routeId, "r", "a", "b", "ACTIVE", DateTime.UtcNow, new() { "a", "b" }), Ct);
+        Assert.Equal(new[] { "a", "b" }, (await replicaB.GetRouteAsync(routeId, Ct))!.Hops);
         var alertId = "ALT-" + Hex(4);
-        await replicaB.CreateAlertAsync(new AlertRecord(alertId, "n", "HIGH", "m", "ACTIVE", DateTime.UtcNow), ct);
-        Assert.Contains(await replicaA.GetActiveAlertsAsync("HIGH", ct), a => a.AlertId == alertId);
+        await replicaB.CreateAlertAsync(new AlertRecord(alertId, "n", "HIGH", "m", "ACTIVE", DateTime.UtcNow), Ct);
+        Assert.Contains(await replicaA.GetActiveAlertsAsync("HIGH", Ct), a => a.AlertId == alertId);
 
-        Assert.True((await replicaA.VerifyChainAsync(ct)).Valid);
+        var verified = await Store(cs).VerifyChainAsync(null, Ct);
+        Assert.True(verified.Valid, verified.Reason);
+        Assert.Equal(6, verified.ReceiptCount);
+    }
 
-        await using (var conn = new SqlConnection(ConnectionString))
+    [Fact]
+    public async Task Receipts_and_state_rows_reject_update_and_delete()
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        await SeedAsync(Store(cs));
+
+        foreach (var sql in new[]
         {
-            await conn.OpenAsync(ct);
-            await using var cmd = new SqlCommand(
-                "UPDATE dbo.sniffsniff_trace_receipt SET payload_json = payload_json + ' ' WHERE seq = @seq", conn);
-            cmd.Parameters.AddWithValue("@seq", r2.Sequence);
-            await cmd.ExecuteNonQueryAsync(ct);
+            "UPDATE dbo.sniffsniff_trace_receipt SET action = 'X'",
+            "DELETE FROM dbo.sniffsniff_trace_receipt",
+            "UPDATE dbo.sniffsniff_trace SET status = 'X'",
+            "DELETE FROM dbo.sniffsniff_span",
+            "UPDATE dbo.sniffsniff_span_event SET event_name = 'X'",
+            "DELETE FROM dbo.sniffsniff_route",
+            "UPDATE dbo.sniffsniff_alert SET message = 'X'",
+        })
+        {
+            await Assert.ThrowsAsync<SqlException>(() => SqlAsync(cs, sql));
         }
-        var broken = await replicaB.VerifyChainAsync(ct);
-        Assert.False(broken.Valid);
-        Assert.Equal(r2.Sequence, broken.FirstInvalidSequence);
+        Assert.True((await Store(cs).VerifyChainAsync(null, Ct)).Valid);
+    }
+
+    [Theory]
+    [InlineData("sniffsniff_alert", "UPDATE dbo.sniffsniff_alert SET message = 'edited'", "differs from its latest receipt")]
+    [InlineData("sniffsniff_span", "UPDATE dbo.sniffsniff_span SET status = 'FAILED'", "differs from its latest receipt")]
+    [InlineData("sniffsniff_route", "DELETE FROM dbo.sniffsniff_route", "missing from state")]
+    [InlineData("sniffsniff_trace", "INSERT INTO dbo.sniffsniff_trace VALUES (REPLICATE('f', 32), 's', 'o', 'ACTIVE', SYSUTCDATETIME(), NULL)", "without receipt")]
+    [InlineData("sniffsniff_trace_receipt", "UPDATE dbo.sniffsniff_trace_receipt SET payload_json = payload_json + ' ' WHERE seq = 2", "payload hash mismatch")]
+    public async Task Direct_state_or_receipt_tampering_is_detected(string table, string tamper, string reason)
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        await SeedAsync(Store(cs));
+
+        await BypassTriggersAsync(cs, table, tamper);
+
+        var result = await Store(cs).VerifyChainAsync(null, Ct);
+        Assert.False(result.Valid);
+        Assert.Contains(reason, result.Reason);
+    }
+
+    [Fact]
+    public async Task Deleting_the_newest_receipts_is_detected_and_blocks_further_writes()
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        var writer = Store(cs);
+        var (_, _, last) = await SeedAsync(writer);
+        var externalAnchor = new TraceChainAnchor(last.Sequence, last.RecordHash);
+
+        await BypassTriggersAsync(cs, "sniffsniff_trace_receipt", $"DELETE FROM dbo.sniffsniff_trace_receipt WHERE seq >= {last.Sequence - 1}");
+
+        var byWriter = await writer.VerifyChainAsync(null, Ct);
+        Assert.False(byWriter.Valid);
+        Assert.Contains("truncated", byWriter.Reason);
+
+        var byFreshReplica = await Store(cs).VerifyChainAsync(externalAnchor, Ct);
+        Assert.False(byFreshReplica.Valid);
+        Assert.Contains("truncated", byFreshReplica.Reason);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            writer.CreateAlertAsync(new AlertRecord("ALT-" + Hex(4), "n", "HIGH", "m", "ACTIVE", DateTime.UtcNow), Ct));
+    }
+
+    [Fact]
+    public async Task Rewriting_the_anchored_receipt_is_detected()
+    {
+        if (string.IsNullOrEmpty(Server)) return;
+        var cs = await FreshDatabaseAsync();
+        var (_, _, last) = await SeedAsync(Store(cs));
+
+        var forged = new TraceChainAnchor(last.Sequence, new string('0', 64));
+        var result = await Store(cs).VerifyChainAsync(forged, Ct);
+
+        Assert.False(result.Valid);
+        Assert.Equal(last.Sequence, result.FirstInvalidSequence);
     }
 }

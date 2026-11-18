@@ -69,6 +69,45 @@ jobs:
       - name: Validate KRPT catalog and evidence classification
         run: python -m pytest tests/test_krpt_discovery.py -q
 
+  # TRACE-012: SniffSniff traces must be persisted in the shared SQL store with a hash-chained,
+  # append-only receipt per mutation, refused when the store fails, and any state edit, receipt
+  # edit or receipt deletion must be detected. Runs the tamper tests against a real SQL Server.
+  sniffsniff-trace-store:
+    runs-on: ubuntu-latest
+    env:
+      MSSQL_SA_PASSWORD: Ci1!${{ github.run_id }}-${{ github.run_attempt }}x
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: Ci1!${{ github.run_id }}-${{ github.run_attempt }}x
+        ports:
+          - 1433:1433
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Wait for SQL Server
+        run: |
+          for i in $(seq 1 60); do
+            (echo > /dev/tcp/localhost/1433) 2>/dev/null && sleep 5 && exit 0
+            sleep 2
+          done
+          echo "SQL Server did not start" && exit 1
+      - name: SniffSniff durable trace store (TRACE-012)
+        env:
+          SNIFFSNIFF_TEST_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=${{ env.MSSQL_SA_PASSWORD }};TrustServerCertificate=True
+        run: >-
+          dotnet test SniffSniff.Module.Tests/SniffSniff.Module.Tests.csproj
+          --configuration Release
+
   fail-closed:
     runs-on: ubuntu-latest
     steps:
@@ -184,11 +223,4 @@ jobs:
       - name: Wise webhook sandbox acceptance (WISE-T01..T13 code controls)
         run: >-
           dotnet test KoreNet.API.Wise.Tests/KoreNet.API.Wise.Tests.csproj
-          --configuration Release
-
-      # TRACE-012: SniffSniff traces must be persisted in the shared SQL store with a
-      # hash-chained receipt per mutation, and refused (not kept in memory) when the store fails.
-      - name: SniffSniff durable trace store (TRACE-012)
-        run: >-
-          dotnet test SniffSniff.Module.Tests/SniffSniff.Module.Tests.csproj
           --configuration Release
