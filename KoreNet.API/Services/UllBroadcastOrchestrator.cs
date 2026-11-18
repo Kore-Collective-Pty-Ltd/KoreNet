@@ -96,6 +96,9 @@ namespace KoreNet.API.Services
 
                 var tamperLockCert = await _ullRepository.AnchorTamperLockAsync(uetr, pid, request.KoreId, artifacts, ct);
                 result.TxHash = tamperLockCert.TxId;
+                result.AnchorType = tamperLockCert.AnchorType;
+                result.ExternallyAnchored = tamperLockCert.ExternallyAnchored;
+                result.AnchorDurable = tamperLockCert.Durable;
 
                 await _ullRepository.BroadcastAsync(request.KoreId, uetr, pid, tamperLockCert.TxId, ct);
 
@@ -156,9 +159,10 @@ namespace KoreNet.API.Services
                     timestamp = systemResult.BroadcastedAt
                 };
 
-                await _messageBus.PublishAsync($"korenet.ull.broadcast.{systemName.ToLower()}", broadcastData);
+                await _messageBus.PublishAsync($"korenet.ull.broadcast.{systemName.ToLower()}", broadcastData, messageId);
 
                 systemResult.Status = "broadcasted";
+                systemResult.DeliveryEvidence = "BROKER_PUBLISH_ACCEPTED";
 
                 await _auditTrail.LogAsync($"UllBroadcastToSystem_{systemName}", new
                 {
@@ -175,6 +179,7 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Failed to broadcast to system: {SystemName}", systemName);
 
                 systemResult.Status = "failed";
+                systemResult.DeliveryEvidence = "PUBLISH_FAILED";
                 systemResult.ErrorMessage = ex.Message;
 
                 return systemResult;
