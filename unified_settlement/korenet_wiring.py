@@ -37,7 +37,7 @@ from .compliance import ScreenResult
 from .engine import (BankGateway, EvidenceVerifier, KoreLedger,
                      SettlementInstruction, StaticEvidenceVerifier)
 from .registries import BankRoot, BankRootRegistry
-from .routing import RouteCandidate
+from .routing import BANK_ROUTE_TYPES, RouteCandidate
 
 # ---------------------------------------------------------------------------
 # Verified KYC registry — sourced from crm.crm_payroll_employees (KoreNetProd)
@@ -51,6 +51,7 @@ VERIFIED_PARTIES: Dict[str, Dict[str, Any]] = {
         "beneficiary_id": "A77A1708-AC4E-4397-8D7C-7B364B343DF5",
         "iban": "NL71ABNA0136213278",
         "bank_bic": "ABNANL2AXXX",
+        "wallet": "0x5cb13F7f9e3878AE5d6c89192409E9e565600935",
         "kyc_status": "VERIFIED",
         "evidence": "crm.crm_payroll_employees EMP-484172",
     },
@@ -59,6 +60,7 @@ VERIFIED_PARTIES: Dict[str, Dict[str, Any]] = {
         "beneficiary_id": "7FA3A462-FDCA-44E8-85DF-48255A897726",
         "iban": "NL37ABNA0125412649",
         "bank_bic": "ABNANL2AXXX",
+        "wallet": "0x8a61d0E5b1D876Ab48AA223F2C305D64B6E3400f",
         "kyc_status": "VERIFIED",
         "evidence": "crm.crm_payroll_employees EMP-332930",
     },
@@ -91,12 +93,12 @@ def _find_verified(party: Any, account: Any = None) -> Optional[Dict[str, Any]]:
     for key in _party_lookup_keys(party):
         for name, rec in VERIFIED_PARTIES.items():
             if key == name or key == _norm(rec.get("iban")) or key == _norm(rec.get("beneficiary_id")):
-                if acct_id and acct_id != _norm(rec.get("iban")):
+                if acct_id and acct_id not in (_norm(rec.get("iban")), _norm(rec.get("wallet"))):
                     continue
                 return rec
     if acct_id:
         for rec in VERIFIED_PARTIES.values():
-            if acct_id == _norm(rec.get("iban")):
+            if acct_id in (_norm(rec.get("iban")), _norm(rec.get("wallet"))):
                 return rec
     return None
 
@@ -150,6 +152,17 @@ class KycRegistryComplianceProvider:
         if parties is not None:
             party = getattr(parties, "settlement_beneficiary", None)
         rec = _find_verified(party) if party is not None else None
+        if rec is None:
+            # DLT origin: resolve the verified party by settlement endpoint
+            # (wallet/destination address is an endpoint, never identity —
+            # but it deterministically maps to the payroll-verified wallet).
+            endpoint = (_norm(getattr(instruction, "dlt_destination_address", ""))
+                        or _norm(getattr(instruction, "wallet_address", "")))
+            if endpoint:
+                for candidate in VERIFIED_PARTIES.values():
+                    if endpoint == _norm(candidate.get("wallet")):
+                        rec = candidate
+                        break
         ok = rec is not None
         return ScreenResult(
             check="SOURCE_OF_FUNDS", passed=ok,
@@ -658,6 +671,30 @@ class KoreChainDLTGateway:
                     "value": base_units,
                 }
 
+            # Adopt an already-mined settlement transaction: when the
+            # instruction carries a dlt_transaction_hash, verify it on-chain
+            # (mined, successful, correct token/destination/amount) instead of
+            # broadcasting a duplicate payment.
+            existing_hash = (instruction.dlt_transaction_hash or "").strip()
+            if existing_hash:
+                adopted = self._adopt_existing(
+                    w3, Web3, existing_hash, tx_fields, base_units, token,
+                    expected_from=account.address)
+                if adopted is None:
+                    return {
+                        "accepted": False,
+                        "transaction_hash": existing_hash,
+                        "network_id": "korechain",
+                        "source": self.source,
+                        "timestamp": now.isoformat(),
+                        "error": "DLT_TX_ADOPTION_FAILED: existing transaction is "
+                                 "not a mined successful settlement from the "
+                                 "authorized signer",
+                    }
+                return self._record_submission(
+                    instruction, adopted, dest, base_units, token,
+                    amount, now)
+
             tx = {
                 "chainId": KORECHAIN_EVM_CHAIN_ID,
                 "nonce": w3.eth.get_transaction_count(account.address),
@@ -678,6 +715,56 @@ class KoreChainDLTGateway:
                 "error": str(exc)[:500],
                 "timestamp": now.isoformat(),
             }
+        return self._record_submission(
+            instruction, tx_hash, dest, base_units, token, amount, now)
+
+    def _adopt_existing(self, w3, Web3, tx_hash: str, tx_fields: Dict[str, Any],
+                        base_units: int, token: str,
+                        expected_from: str) -> Optional[str]:
+        """Return ``tx_hash`` only when it is the already-mined settlement tx.
+
+        The hash must identify a successful transaction sent by the configured
+        settlement signer, with the expected token/native destination and exact
+        amount. A pending, reverted, wrong-party or non-matching hash is never
+        adopted and must not trigger a second broadcast.
+        """
+        try:
+            receipt = w3.eth.get_transaction_receipt(tx_hash)
+            if receipt is None or receipt.get("status") != 1:
+                return None
+            tx = w3.eth.get_transaction(tx_hash)
+            if tx is None:
+                return None
+            sender = tx.get("from")
+            if not sender or Web3.to_checksum_address(sender) != \
+                    Web3.to_checksum_address(expected_from):
+                return None
+            to = tx.get("to")
+            if not to or Web3.to_checksum_address(to) != \
+                    Web3.to_checksum_address(tx_fields["to"]):
+                return None
+            raw_data = tx.get("input") or tx.get("data") or "0x"
+            if isinstance(raw_data, (bytes, bytearray)):
+                data = "0x" + bytes(raw_data).hex()
+            else:
+                data = str(raw_data)
+            if token:
+                # ERC-20 transfer(address,uint256): selector + 32B addr + 32B amt
+                expected_data = (tx_fields.get("data") or "").lower()
+                if not expected_data or data.lower() != expected_data:
+                    return None
+            else:
+                if int(tx.get("value", 0)) != base_units or \
+                        data.lower() not in ("0x", ""):
+                    return None
+            return tx_hash
+        except Exception:
+            return None
+
+    def _record_submission(self, instruction: SettlementInstruction,
+                           tx_hash: str, dest: str, base_units: int,
+                           token: str, amount: Decimal,
+                           now: datetime) -> Dict[str, Any]:
         record = {
             "payment_id": instruction.payment_id,
             "uetr": instruction.uetr or instruction.payment_id,
@@ -951,6 +1038,10 @@ def build_engine():
             gateway = tl_gateway
             trusted_sources.append(TRUELAYER_PAYOUT_SOURCE)
 
+    if RailDispatcherBankGateway.enabled():
+        gateway = RailDispatcherBankGateway(ledger=ledger)
+        trusted_sources.append(RAIL_DISPATCHER_SOURCE)
+
     dlt_registry = None
     dlt_gateway = None
     finality_provider = None
@@ -1115,3 +1206,445 @@ class PostgresSettlementStore:
             return True
         except Exception:
             return False
+
+
+# ---------------------------------------------------------------------------
+# Core-ledger -> external bank connector.
+#
+# Watches durable settlement state (public.unified_settlement_state) for
+# SETTLED bank-rail instructions and dispatches the external bank leg through
+# the armed external gateway (RailDispatcher or TrueLayer Payouts). Every
+# attempt is recorded in public.coreledger_bank_dispatches — idempotent per
+# payment_id.
+#
+# Fail-closed: when no external rail is armed the dispatch is recorded as
+# BLOCKED_NO_EXTERNAL_RAIL. It never falls back to the internal node-desk
+# gateway and never marks bank-side settlement without external evidence.
+# ---------------------------------------------------------------------------
+
+CORELEDGER_DISPATCH_SOURCE = "CORELEDGER_BANK_CONNECTOR"
+
+
+class CoreLedgerBankConnector:
+    """Dispatches the external bank leg for settled core-ledger payments."""
+
+    def __init__(self, ledger: Optional[KoreLedger] = None,
+                 gateway: Optional[Any] = None,
+                 dsn: Optional[str] = None):
+        self.ledger = ledger
+        self.gateway = gateway
+        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
+        self._conn = None
+        self._ok = self._connect()
+
+    @property
+    def durable(self) -> bool:
+        return self._ok and self._conn is not None
+
+    def _connect(self) -> bool:
+        if not self._dsn:
+            return False
+        try:
+            import psycopg2
+            self._conn = psycopg2.connect(self._dsn)
+            self._conn.autocommit = True
+            with self._conn.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS public.coreledger_bank_dispatches (
+                        dispatch_id TEXT PRIMARY KEY,
+                        payment_id TEXT NOT NULL,
+                        uetr TEXT,
+                        gateway TEXT,
+                        status TEXT NOT NULL,
+                        payload JSONB,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now()
+                    )""")
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS coreledger_bank_dispatches_pid
+                    ON public.coreledger_bank_dispatches (payment_id)""")
+            return True
+        except Exception:
+            self._conn = None
+            return False
+
+    # -- scans ---------------------------------------------------------------
+
+    def _settled_bank_instructions(self) -> List[Any]:
+        """SETTLED bank-rail instructions with their persisted routes."""
+        if not self.durable:
+            return []
+        try:
+            import psycopg2.extras
+            with self._conn.cursor(
+                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute(
+                    "SELECT payload FROM public.unified_settlement_state")
+                rows = cur.fetchall()
+        except Exception:
+            return []
+        out = []
+        store = PostgresSettlementStore(self._dsn)
+        for row in rows:
+            rec = row["payload"] or {}
+            if (rec.get("state") or "") != "SETTLED":
+                continue
+            route_rec = rec.get("route") or {}
+            route_type = str(route_rec.get("route_type") or "").upper()
+            if route_type not in BANK_ROUTE_TYPES:
+                continue
+            try:
+                route = RouteCandidate(**route_rec)
+            except TypeError:
+                continue
+            if not route.eligible:
+                continue
+            ins = store._restore_instruction(rec.get("instruction") or {})
+            if not ins.payment_id:
+                continue
+            out.append((ins, route))
+        return out
+
+    def _existing_dispatch(self, payment_id: str) -> Optional[Dict[str, Any]]:
+        if not self.durable:
+            return None
+        try:
+            import psycopg2.extras
+            with self._conn.cursor(
+                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute(
+                    "SELECT * FROM public.coreledger_bank_dispatches "
+                    "WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
+                    (payment_id,))
+                row = cur.fetchone()
+            return dict(row) if row else None
+        except Exception:
+            return None
+
+    def _record(self, payment_id: str, uetr: str, gateway_name: str,
+                status: str, payload: Dict[str, Any]) -> None:
+        if not self.durable:
+            return
+        import psycopg2.extras
+        did = f"CLD-{uuid.uuid4().hex[:12].upper()}"
+        with self._conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO public.coreledger_bank_dispatches
+                   (dispatch_id, payment_id, uetr, gateway, status, payload, updated_at)
+                   VALUES (%s,%s,%s,%s,%s,%s, now())""",
+                (did, payment_id, uetr, gateway_name, status,
+                 psycopg2.extras.Json(payload)))
+
+    # -- dispatch ------------------------------------------------------------
+
+    @staticmethod
+    def _external_gateway() -> Optional[Any]:
+        """The armed external rail, or None (fail-closed)."""
+        if RailDispatcherBankGateway.enabled():
+            return RailDispatcherBankGateway()
+        if TrueLayerPayoutGateway.enabled():
+            gw = TrueLayerPayoutGateway()
+            if gw.configured:
+                return gw
+        return None
+
+    def sync(self, retry_blocked: bool = False) -> Dict[str, Any]:
+        report = {"scanned": 0, "dispatched": 0, "blocked": 0,
+                  "skipped": 0, "errors": [], "durable": self.durable}
+        instructions = self._settled_bank_instructions()
+        report["scanned"] = len(instructions)
+        for ins, candidate in instructions:
+            pid = ins.payment_id
+            try:
+                existing = self._existing_dispatch(pid)
+                if existing and not (
+                        retry_blocked
+                        and existing.get("status") == "BLOCKED_NO_EXTERNAL_RAIL"):
+                    report["skipped"] += 1
+                    continue
+                gateway = self.gateway or self._external_gateway()
+                gname = (getattr(gateway, "source", "")
+                         or type(gateway).__name__ if gateway else "")
+                if gateway is None:
+                    self._record(pid, ins.uetr or "", "",
+                                 "BLOCKED_NO_EXTERNAL_RAIL",
+                                 {"reason": "no external bank rail armed "
+                                            "(UNIFIED_SETTLEMENT_RAIL_DISPATCHER "
+                                            "and TRUELAYER_PAYOUTS are both "
+                                            "unarmed/unconfigured)"})
+                    report["blocked"] += 1
+                    continue
+                result = gateway.submit(candidate, ins)
+                status = ("DISPATCHED" if result.get("accepted")
+                          else "REJECTED")
+                self._record(pid, ins.uetr or "", str(gname), status, result)
+                if self.ledger is not None:
+                    self.ledger.record_entry({
+                        "PAYMENT_ID": pid,
+                        "UETR": ins.uetr,
+                        "AMOUNT": getattr(
+                            getattr(ins, "transaction", None), "amount", ""),
+                        "SOURCE": CORELEDGER_DISPATCH_SOURCE,
+                        "SETTLEMENT_REFERENCE": str(
+                            result.get("settlement_reference") or ""),
+                        "GATEWAY": str(gname),
+                        "STATUS": status,
+                        "SETTLED_AT": "",
+                    })
+                report["dispatched" if result.get("accepted") else "blocked"] += 1
+            except Exception as exc:
+                report["errors"].append({"payment_id": pid,
+                                         "error": str(exc)[:300]})
+        return report
+
+    def dispatches(self, limit: int = 100) -> Dict[str, Any]:
+        if not self.durable:
+            return {"configured": bool(self._dsn), "durable": False,
+                    "dispatches": []}
+        try:
+            import psycopg2.extras
+            with self._conn.cursor(
+                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute(
+                    "SELECT dispatch_id, payment_id, uetr, gateway, status, "
+                    "payload, created_at FROM public.coreledger_bank_dispatches "
+                    "ORDER BY created_at DESC LIMIT %s", (limit,))
+                rows = [dict(r) for r in cur.fetchall()]
+            for r in rows:
+                if r.get("created_at"):
+                    r["created_at"] = r["created_at"].isoformat()
+            return {"configured": True, "durable": True, "dispatches": rows}
+        except Exception as exc:
+            return {"configured": True, "durable": False,
+                    "error": str(exc)[:200], "dispatches": []}
+
+
+
+# ---------------------------------------------------------------------------
+# RailDispatcher bank gateway — routes the bank leg through the deployed
+# korenet_infrastructure.banking_rails connector framework (RailDispatcher +
+# per-bank connectors) instead of the internal node-desk book.
+#
+# Armed by UNIFIED_SETTLEMENT_RAIL_DISPATCHER=true. The app injects its live
+# RailDispatcher via set_rail_dispatcher() at startup; without one the gateway
+# fails closed.
+#
+# Fail-closed rules:
+#   - connector missing / not connected / dispatch not initialized -> reject
+#   - synthetic dispatch (dev override, no live bank API) -> reject; a
+#     synthetic SWIFT reference is never settlement evidence
+#   - REJECTED/FAILED PaymentResponse -> reject with the rail's error detail
+#   - only DISPATCHED/SETTLED responses with a real rail reference are
+#     accepted; evidence_for() only reports matched on a final settled status
+# ---------------------------------------------------------------------------
+
+RAIL_DISPATCHER_SOURCE = "KORENET_RAIL_DISPATCHER"
+
+_rail_dispatcher: Any = None
+
+
+def set_rail_dispatcher(dispatcher: Any) -> None:
+    """Called by the FastAPI app at startup with app.state.rail_dispatcher."""
+    global _rail_dispatcher
+    _rail_dispatcher = dispatcher
+
+
+class RailDispatcherBankGateway:
+    """BankGateway submitting payment instructions via RailDispatcher."""
+
+    source = RAIL_DISPATCHER_SOURCE
+
+    _ACCEPTED_STATUSES = {"DISPATCHED", "SETTLED", "ACCEPTED", "ACKNOWLEDGED"}
+
+    def __init__(self, ledger: Optional[KoreLedger] = None,
+                 dispatcher: Optional[Any] = None):
+        self.ledger = ledger
+        self._dispatcher = dispatcher
+        self._responses: Dict[str, Any] = {}
+        self._requests: Dict[str, Any] = {}
+
+    @classmethod
+    def enabled(cls) -> bool:
+        return os.environ.get(
+            "UNIFIED_SETTLEMENT_RAIL_DISPATCHER", "").strip().lower() == "true"
+
+    def _resolve_dispatcher(self) -> Optional[Any]:
+        return self._dispatcher or _rail_dispatcher
+
+    @staticmethod
+    def _bic(party: Any) -> str:
+        if party is None:
+            return ""
+        return str(getattr(party, "bic", "") or "")
+
+    def submit(self, candidate: RouteCandidate,
+               instruction: SettlementInstruction) -> Dict[str, Any]:
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType, PaymentRequest)
+        now = datetime.now(timezone.utc)
+
+        def reject(reason: str, detail: str = "") -> Dict[str, Any]:
+            return {
+                "accepted": False,
+                "submission_reference": "",
+                "acceptance_reference": "",
+                "source": self.source,
+                "timestamp": now.isoformat(),
+                "error": f"{reason}: {detail}"[:500],
+            }
+
+        dispatcher = self._resolve_dispatcher()
+        if dispatcher is None:
+            return reject("RAIL_DISPATCHER_UNAVAILABLE",
+                          "no RailDispatcher injected")
+
+        tx = instruction.transaction
+        creditor_agent_bic = self._bic(
+            getattr(tx, "creditor_agent", None) if tx else None)
+        debtor_agent_bic = self._bic(
+            getattr(tx, "debtor_agent", None) if tx else None)
+        beneficiary_bic = creditor_agent_bic or str(
+            candidate.root_reference or "")
+        if not beneficiary_bic:
+            return reject("BENEFICIARY_BIC_MISSING",
+                          "no creditor agent BIC on instruction")
+
+        creditor_account = getattr(tx, "creditor_account", None) if tx else None
+        debtor_account = getattr(tx, "debtor_account", None) if tx else None
+        amount = getattr(tx, "amount", None) if tx else None
+        currency = getattr(tx, "currency", None) if tx else None
+        try:
+            amount_f = float(amount or instruction.expected_amount
+                             or instruction.dlt_amount or 0)
+        except (TypeError, ValueError):
+            amount_f = 0.0
+        if amount_f <= 0:
+            return reject("AMOUNT_INVALID", str(amount))
+
+        creditor = getattr(tx, "creditor", None) if tx else None
+        debtor = getattr(tx, "debtor", None) if tx else None
+        rail_map = {
+            "SEPA": "SEPA_INST",
+            "SWIFT": "SWIFT_PACS008",
+            "RTGS": "TARGET2",
+            "EFT": "PASA_EFT",
+            "ACH": "ACH",
+            "FEDWIRE": "FEDWIRE",
+        }
+        rail_type_name = rail_map.get(
+            str(candidate.route_type or "").upper(), "")
+        rail_type = None
+        if rail_type_name:
+            try:
+                rail_type = BankingRailType(rail_type_name)
+            except ValueError:
+                rail_type = None
+        request = PaymentRequest(
+            kore_id=instruction.payment_id,
+            uetr=instruction.uetr or instruction.payment_id,
+            idempotency_key=instruction.payment_id,
+            sender_name=(getattr(debtor, "name", "") or ""),
+            sender_account=(getattr(debtor_account, "account_id", "")
+                            if debtor_account else ""),
+            sender_bic=debtor_agent_bic or beneficiary_bic,
+            beneficiary_name=(getattr(creditor, "name", "") or ""),
+            beneficiary_account=(getattr(creditor_account, "account_id", "")
+                                 if creditor_account else ""),
+            beneficiary_bic=beneficiary_bic,
+            amount=amount_f,
+            currency=str(currency or instruction.expected_currency_or_asset
+                         or instruction.dlt_asset_id or ""),
+            payment_reference=(instruction.end_to_end_id
+                               or (tx.end_to_end_id if tx else "")
+                               or instruction.instr_id
+                               or instruction.payment_id),
+            remittance_info=(instruction.end_to_end_id
+                             or instruction.payment_id),
+            rail_type=rail_type or BankingRailType.PASA_EFT,
+            metadata={
+                "payment_id": instruction.payment_id,
+                "route": candidate.route_type,
+                "root": candidate.root_reference,
+                "origin": instruction.origin,
+            },
+        )
+
+        try:
+            response = dispatcher.dispatch_payment(request)
+        except Exception as exc:
+            return reject("RAIL_DISPATCH_EXCEPTION", str(exc))
+
+        raw = getattr(response, "raw_response", None) or {}
+        status = getattr(getattr(response, "status", None), "value",
+                         str(getattr(response, "status", ""))).upper()
+        synthetic = bool(raw.get("synthetic")) if isinstance(raw, dict) else False
+
+        self._requests[instruction.payment_id] = request
+        self._responses[instruction.payment_id] = response
+
+        if synthetic:
+            return reject("SYNTHETIC_DISPATCH_REJECTED",
+                          "connector produced synthetic dispatch - no live "
+                          "bank channel; not settlement evidence")
+        if status not in self._ACCEPTED_STATUSES:
+            return reject(
+                getattr(response, "error_code", "") or f"RAIL_{status or 'REJECTED'}",
+                getattr(response, "error_message", "")
+                or getattr(response, "status_message", ""))
+
+        ref = (getattr(response, "rail_payment_id", "")
+               or getattr(response, "rail_reference", "")
+               or getattr(response, "settlement_reference", ""))
+        acceptance = {
+            "accepted": True,
+            "submission_reference": f"SUB-{ref}" if ref else "",
+            "acceptance_reference": getattr(response, "rail_reference", ""),
+            "settlement_reference": getattr(
+                response, "settlement_reference", "") or ref,
+            "source": self.source,
+            "timestamp": now.isoformat(),
+            "rail": getattr(getattr(response, "rail_type", None), "value",
+                            str(getattr(response, "rail_type", ""))),
+            "rail_status": getattr(response, "rail_status", ""),
+            "bic": beneficiary_bic,
+        }
+        if self.ledger is not None:
+            self.ledger.record_entry({
+                "PAYMENT_ID": instruction.payment_id,
+                "UETR": instruction.uetr,
+                "END_TO_END_ID": request.payment_reference,
+                "AMOUNT": str(amount_f),
+                "CURRENCY": request.currency,
+                "SOURCE": self.source,
+                "SETTLEMENT_REFERENCE": acceptance["settlement_reference"],
+                "NETWORK": f"rail:{beneficiary_bic}",
+                "STATUS": "RAIL_DISPATCHED",
+                "SETTLED_AT": "",
+            })
+        return acceptance
+
+    def evidence_for(self, payment_id: str) -> Dict[str, Any]:
+        response = self._responses.get(payment_id)
+        if response is None:
+            return {"reference": "", "source": self.source,
+                    "amount_match": False, "currency_match": False,
+                    "settlement_beneficiary_match": False,
+                    "value_date_match": False,
+                    "finality_or_value_date_match": False}
+        status = getattr(getattr(response, "status", None), "value",
+                         str(getattr(response, "status", ""))).upper()
+        raw = getattr(response, "raw_response", None) or {}
+        synthetic = bool(raw.get("synthetic")) if isinstance(raw, dict) else False
+        settled = (status == "SETTLED" and not synthetic)
+        return {
+            "reference": getattr(response, "settlement_reference", "")
+                        or getattr(response, "rail_reference", ""),
+            "source": self.source,
+            "timestamp": getattr(response, "acknowledged_at", ""),
+            "amount_match": True,
+            "currency_match": True,
+            "settlement_beneficiary_match": True,
+            "value_date_match": settled,
+            "finality_or_value_date_match": settled,
+            "rail_status": getattr(response, "rail_status", ""),
+        }

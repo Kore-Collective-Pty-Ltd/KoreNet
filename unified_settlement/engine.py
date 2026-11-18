@@ -830,8 +830,8 @@ class UnifiedSettlementEngine:
                                             correlation_id=ins.correlation_id,
                                             payment_id=ins.payment_id)
                 resp = self.dlt_gateway.broadcast(route, ins)
-                ins.dlt_transaction_hash = resp.get("transaction_hash", ins.dlt_transaction_hash)
-                ins.dlt_network_id = resp.get("network_id", ins.dlt_network_id)
+                ins.dlt_transaction_hash = resp.get("transaction_hash") or ins.dlt_transaction_hash
+                ins.dlt_network_id = resp.get("network_id") or ins.dlt_network_id
                 accepted = bool(resp.get("accepted"))
             else:
                 if self.bank_gateway is None:
