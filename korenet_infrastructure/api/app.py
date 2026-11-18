@@ -2628,6 +2628,11 @@ def create_app(
     # surfaces live outside create_app and resolve these via app.state).
     app.state.rail_dispatcher = rail_dispatcher
     app.state.payment_interceptor = interceptor
+    try:
+        from unified_settlement.korenet_wiring import set_rail_dispatcher
+        set_rail_dispatcher(rail_dispatcher)
+    except Exception as _rd_exc:  # noqa: BLE001 - settlement rail stays inert
+        logger.warning("rail dispatcher injection into unified settlement failed: %s", _rd_exc)
 
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])

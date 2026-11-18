@@ -310,3 +310,43 @@ def state(payment_id: str) -> Dict[str, Any]:
     return {"payment_id": payment_id, "state": engine.state_of(payment_id),
             "dlt_state": engine.states_dlt.get(payment_id),
             "suspended_reason": engine.suspended.get(payment_id)}
+
+
+_connector: Optional[Any] = None
+
+
+def _coreledger_connector():
+    global _connector
+    if _connector is None:
+        from unified_settlement.korenet_wiring import CoreLedgerBankConnector
+        engine = _engine_instance()
+        _connector = CoreLedgerBankConnector(
+            ledger=engine.ledger, gateway=None)
+    return _connector
+
+
+@unified_settlement_router.post("/coreledger-sync")
+def coreledger_sync(req: Optional[ActorRequest] = None,
+                    retry_blocked: bool = False,
+                    x_kore_actor: Optional[str] = Header(None)) -> Dict[str, Any]:
+    """Dispatch the external bank leg for SETTLED core-ledger payments.
+
+    Reads durable settlement state, and for each SETTLED bank-rail
+    instruction attempts dispatch through the armed external gateway using the
+    persisted route. Records every attempt in
+    public.coreledger_bank_dispatches. Never falls back to the internal
+    node-desk gateway.
+    """
+    actor = _resolve_actor(req.actor if req else None, x_kore_actor)
+    spec = _spec()
+    if not spec.actor_has_production_activation(actor) or \
+            not spec.actor_has_submission(actor):
+        raise HTTPException(
+            403, "actor is not live-fire activated for external bank dispatch")
+    connector = _coreledger_connector()
+    return connector.sync(retry_blocked=retry_blocked)
+
+
+@unified_settlement_router.get("/coreledger-dispatches")
+def coreledger_dispatches(limit: int = 100) -> Dict[str, Any]:
+    return _coreledger_connector().dispatches(limit=min(limit, 500))
