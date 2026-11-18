@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
   "version": "90.0.2",
-  "id": "3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
+  "id": "c6e7beab-471b-4b6f-b45f-4026b1521d57",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -79,7 +79,7 @@
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
+        "id": "da-c6e7beab-471b-4b6f-b45f-4026b1521d57",
         "file": "declarative-agent-manifest.json"
       }
     ]
