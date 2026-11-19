@@ -63,7 +63,6 @@ from korenet_auth import (  # noqa: E402 — local module before shared/
     register_auth,
     require_role,
 )
-from oauth_sql_store import SqlOAuthStore
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
@@ -74,7 +73,6 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
-from werkzeug.exceptions import HTTPException
 from forensic_pack import generate_forensic_pack  # noqa: E402
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402

@@ -268,7 +268,9 @@ class Store:
         )
         return self._hydrate(row["payload"]) if row else None
 
-    def list_requests(self, state: Optional[str] = None, limit: int = 100) -> List[ReleaseRequest]:
+    def list_requests(
+        self, state: Optional[str] = None, limit: int = 100
+    ) -> List[ReleaseRequest]:
         if state:
             rows = self._query(
                 "SELECT payload FROM release_requests WHERE state=? ORDER BY created_at DESC LIMIT ?",
@@ -287,7 +289,13 @@ class Store:
         data["transfer_amount"] = Decimal(data["transfer_amount"])
         data["estimated_network_fee"] = Decimal(data.get("estimated_network_fee", "0"))
         data["state"] = WorkflowState(data["state"])
-        return ReleaseRequest(**{k: v for k, v in data.items() if k in ReleaseRequest.__dataclass_fields__})
+        return ReleaseRequest(
+            **{
+                k: v
+                for k, v in data.items()
+                if k in ReleaseRequest.__dataclass_fields__
+            }
+        )
 
     # -- approvals ---------------------------------------------------------
 
@@ -309,12 +317,22 @@ class Store:
                ON CONFLICT(request_id, approval_type, approver)
                DO UPDATE SET decision=excluded.decision, reason=excluded.reason,
                              created_at=excluded.created_at""",
-            (request_id, approval_type, approver, role, decision, reason, correlation_id, utcnow().isoformat()),
+            (
+                request_id,
+                approval_type,
+                approver,
+                role,
+                decision,
+                reason,
+                correlation_id,
+                utcnow().isoformat(),
+            ),
         )
 
     def approvals_for(self, request_id: str) -> List[Dict[str, Any]]:
         rows = self._query(
-            "SELECT * FROM approvals WHERE request_id=? ORDER BY created_at", (request_id,)
+            "SELECT * FROM approvals WHERE request_id=? ORDER BY created_at",
+            (request_id,),
         )
         return [dict(r) for r in rows]
 
@@ -450,11 +468,22 @@ class Store:
                (exception_id, request_id, classification, error_code, severity,
                 detail, state, correlation_id, created_at)
                VALUES (?,?,?,?,?,?,'OPEN',?,?)""",
-            (exception_id, request_id, classification, error_code, severity, detail, correlation_id, utcnow().isoformat()),
+            (
+                exception_id,
+                request_id,
+                classification,
+                error_code,
+                severity,
+                detail,
+                correlation_id,
+                utcnow().isoformat(),
+            ),
         )
         return exception_id
 
-    def list_exceptions(self, state: str = "OPEN", limit: int = 200) -> List[Dict[str, Any]]:
+    def list_exceptions(
+        self, state: str = "OPEN", limit: int = 200
+    ) -> List[Dict[str, Any]]:
         rows = self._query(
             "SELECT * FROM reconciliation_exceptions WHERE state=? ORDER BY created_at DESC LIMIT ?",
             (state, limit),
@@ -504,7 +533,11 @@ class Store:
                 str(row["available_balance"]),
                 str(row["tokenized_amount"]),
                 str(row["redeemed_amount"]),
-                str(row["backing_ratio"]) if row.get("backing_ratio") is not None else None,
+                (
+                    str(row["backing_ratio"])
+                    if row.get("backing_ratio") is not None
+                    else None
+                ),
                 str(row["reconciliation_variance"]),
                 row.get("last_reconciled_at"),
                 row["reconciliation_status"],
@@ -513,10 +546,13 @@ class Store:
             ),
         )
 
-    def get_funds_aggregates(self, classification: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_funds_aggregates(
+        self, classification: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         if classification:
             rows = self._query(
-                "SELECT * FROM funds_aggregates WHERE classification=?", (classification,)
+                "SELECT * FROM funds_aggregates WHERE classification=?",
+                (classification,),
             )
         else:
             rows = self._query("SELECT * FROM funds_aggregates")
@@ -543,17 +579,24 @@ class Store:
                 str(account["balance"]),
                 str(account.get("encumbered", "0")),
                 str(account.get("reserved", "0")),
-                str(account.get("eligible")) if account.get("eligible") is not None else None,
+                (
+                    str(account.get("eligible"))
+                    if account.get("eligible") is not None
+                    else None
+                ),
                 str(account.get("tokenized", "0")),
                 str(account.get("redeemed", "0")),
                 utcnow().isoformat(),
             ),
         )
 
-    def get_ledger_accounts(self, classification: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_ledger_accounts(
+        self, classification: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         if classification:
             rows = self._query(
-                "SELECT * FROM ledger_accounts WHERE classification=?", (classification,)
+                "SELECT * FROM ledger_accounts WHERE classification=?",
+                (classification,),
             )
         else:
             rows = self._query("SELECT * FROM ledger_accounts")
@@ -644,7 +687,8 @@ class Store:
 
     def wallets_for_beneficiary(self, beneficiary_id: str) -> List[Dict[str, Any]]:
         rows = self._query(
-            "SELECT * FROM beneficiary_wallets WHERE beneficiary_id=?", (beneficiary_id,)
+            "SELECT * FROM beneficiary_wallets WHERE beneficiary_id=?",
+            (beneficiary_id,),
         )
         return [dict(r) for r in rows]
 

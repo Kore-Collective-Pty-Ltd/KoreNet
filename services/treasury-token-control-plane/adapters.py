@@ -18,8 +18,8 @@ from __future__ import annotations
 import json
 import os
 import sys
-import urllib.request
 import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -42,7 +42,11 @@ _REPO_CANDIDATES = [
     "/app",
 ]
 for _cand in _REPO_CANDIDATES:
-    if _cand and os.path.isdir(os.path.join(_cand, "symbolic")) and _cand not in sys.path:
+    if (
+        _cand
+        and os.path.isdir(os.path.join(_cand, "symbolic"))
+        and _cand not in sys.path
+    ):
         sys.path.insert(0, _cand)
         break
 
@@ -94,7 +98,9 @@ class AuthoritativeLedger(Protocol):
         self, asset: str, network: str, source_wallet: str
     ) -> VaultBalance: ...
 
-    def funds_sources(self, classification: Optional[str] = None) -> List[FundsSource]: ...
+    def funds_sources(
+        self, classification: Optional[str] = None
+    ) -> List[FundsSource]: ...
 
     def post_release(
         self,
@@ -156,9 +162,7 @@ class ConfigLedgerAdapter:
             raw={"ledger_rows": len(rows)},
         )
 
-    def _read_on_chain_balance(
-        self, asset: str, network: str, address: str
-    ) -> Decimal:
+    def _read_on_chain_balance(self, asset: str, network: str, address: str) -> Decimal:
         """On-chain balance via KoreBridge/rpc when configured; otherwise the
         ledger mirror is the only balance source and on-chain is reported equal
         to ledger (reconciliation will detect drift)."""
@@ -313,7 +317,9 @@ class HttpLedgerAdapter:
     """HTTP client for an external KoreLedger API (env KORENET_LEDGER_BASE_URL)."""
 
     def __init__(self, base_url: Optional[str] = None, token: Optional[str] = None):
-        self.base_url = (base_url or os.getenv("KORENET_LEDGER_BASE_URL", "")).rstrip("/")
+        self.base_url = (base_url or os.getenv("KORENET_LEDGER_BASE_URL", "")).rstrip(
+            "/"
+        )
         self.token = token or os.getenv("KORENET_LEDGER_TOKEN", "")
         if not self.base_url:
             raise AdapterError(
@@ -334,12 +340,16 @@ class HttpLedgerAdapter:
                 return json.loads(resp.read().decode())
         except urllib.error.HTTPError as exc:
             raise AdapterError(
-                "LEDGER_HTTP_ERROR", f"KoreLedger returned {exc.code}", retryable=exc.code >= 500
+                "LEDGER_HTTP_ERROR",
+                f"KoreLedger returned {exc.code}",
+                retryable=exc.code >= 500,
             ) from exc
         except Exception as exc:
             raise AdapterError("LEDGER_UNREACHABLE", str(exc), retryable=True) from exc
 
-    def vault_balance(self, asset: str, network: str, source_wallet: str) -> VaultBalance:
+    def vault_balance(
+        self, asset: str, network: str, source_wallet: str
+    ) -> VaultBalance:
         data = self._get(
             f"/v1/ledger/vaults/{source_wallet}/balance?asset={asset}&network={network}"
         )
@@ -368,7 +378,11 @@ class HttpLedgerAdapter:
                 balance=Decimal(str(s["balance"])),
                 encumbered=Decimal(str(s.get("encumbered", "0"))),
                 reserved=Decimal(str(s.get("reserved", "0"))),
-                eligible=Decimal(str(s["eligible"])) if s.get("eligible") is not None else None,
+                eligible=(
+                    Decimal(str(s["eligible"]))
+                    if s.get("eligible") is not None
+                    else None
+                ),
                 tokenized=Decimal(str(s.get("tokenized", "0"))),
                 redeemed=Decimal(str(s.get("redeemed", "0"))),
             )
@@ -474,7 +488,9 @@ class SymbolicKoreVaultAdapter:
         payload_hash = hashlib.sha256(canonical).hexdigest()
         # Signing key reference comes from the managed secrets layer; the
         # control plane only ever handles the derived HMAC, never key material.
-        key_ref = os.getenv("KOREVAULT_SIGNING_KEY_NAME") or os.getenv("KOREVAULT_SIGNING_KEY_SECRET")
+        key_ref = os.getenv("KOREVAULT_SIGNING_KEY_NAME") or os.getenv(
+            "KOREVAULT_SIGNING_KEY_SECRET"
+        )
         try:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
@@ -482,7 +498,9 @@ class SymbolicKoreVaultAdapter:
             vault_url = os.getenv(
                 "VAULT_ENDPOINT", "https://kv-vault-korenet.vault.azure.net/"
             )
-            client = SecretClient(vault_url=vault_url, credential=DefaultAzureCredential())
+            client = SecretClient(
+                vault_url=vault_url, credential=DefaultAzureCredential()
+            )
             secret = client.get_secret(key_ref).value or ""
         except Exception:
             # Offline/dev path: env-provided test key, clearly not production.
@@ -521,7 +539,9 @@ class SymbolicKoreVaultAdapter:
                 with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
                     op = pool.submit(
                         asyncio.run,
-                        self._do_withdraw(vault_key, amount, currency, user_id, metadata),
+                        self._do_withdraw(
+                            vault_key, amount, currency, user_id, metadata
+                        ),
                     ).result(timeout=30)
             else:
                 op = loop.run_until_complete(
@@ -589,12 +609,16 @@ class HttpKoreVaultAdapter:
                 return json.loads(resp.read().decode())
         except urllib.error.HTTPError as exc:
             raise AdapterError(
-                "VAULT_HTTP_ERROR", f"KoreVault returned {exc.code}", retryable=exc.code >= 500
+                "VAULT_HTTP_ERROR",
+                f"KoreVault returned {exc.code}",
+                retryable=exc.code >= 500,
             ) from exc
         except Exception as exc:
             raise AdapterError("VAULT_UNREACHABLE", str(exc), retryable=True) from exc
 
-    def request_signing(self, request_id: str, payload: Mapping[str, Any]) -> SigningResult:
+    def request_signing(
+        self, request_id: str, payload: Mapping[str, Any]
+    ) -> SigningResult:
         data = self._post("/v1/sign", {"request_id": request_id, **dict(payload)})
         return SigningResult(
             signed=bool(data.get("signed")),
@@ -615,9 +639,7 @@ def build_vault_adapter():
     """External KoreVault when configured, else the in-repo SYMBOLIC KoreVault."""
     if os.getenv("KOREVAULT_BASE_URL"):
         return HttpKoreVaultAdapter()
-    return SymbolicKoreVaultAdapter(
-        vault_root=os.getenv("KOREVAULT_DATA_DIR") or None
-    )
+    return SymbolicKoreVaultAdapter(vault_root=os.getenv("KOREVAULT_DATA_DIR") or None)
 
 
 # ---------------------------------------------------------------------------
@@ -659,7 +681,10 @@ class HttpKoreBridgeAdapter:
         self.base_url = (base_url or os.getenv("KOREBRIDGE_BASE_URL", "")).rstrip("/")
         self.token = token or os.getenv("KOREBRIDGE_TOKEN", "")
         self.mode = os.getenv("KOREBRIDGE_MODE", "http").strip().lower()
-        if self.mode == "simulated" and os.getenv("RUNTIME_ENV", "dev").lower() == "production":
+        if (
+            self.mode == "simulated"
+            and os.getenv("RUNTIME_ENV", "dev").lower() == "production"
+        ):
             raise AdapterError(
                 "BRIDGE_SIMULATION_FORBIDDEN",
                 "KOREBRIDGE_MODE=simulated is not permitted when RUNTIME_ENV=production",
@@ -686,7 +711,9 @@ class HttpKoreBridgeAdapter:
                 return json.loads(resp.read().decode())
         except urllib.error.HTTPError as exc:
             raise AdapterError(
-                "BRIDGE_HTTP_ERROR", f"KoreBridge returned {exc.code}", retryable=exc.code >= 500
+                "BRIDGE_HTTP_ERROR",
+                f"KoreBridge returned {exc.code}",
+                retryable=exc.code >= 500,
             ) from exc
         except Exception as exc:
             raise AdapterError("BRIDGE_UNREACHABLE", str(exc), retryable=True) from exc
@@ -710,7 +737,9 @@ class HttpKoreBridgeAdapter:
         return BroadcastResult(
             tx_hash=str(data["tx_hash"]),
             block_number=data.get("block_number"),
-            broadcast_timestamp=str(data.get("broadcast_timestamp", utcnow().isoformat())),
+            broadcast_timestamp=str(
+                data.get("broadcast_timestamp", utcnow().isoformat())
+            ),
             raw=data,
         )
 
@@ -722,7 +751,9 @@ class HttpKoreBridgeAdapter:
         except AdapterError:
             # Finality lookup failure is not proof of failure — report
             # unfinalized and let the caller retry/escalate.
-            return FinalityResult(finalized=False, confirmations=0, detail="finality lookup failed")
+            return FinalityResult(
+                finalized=False, confirmations=0, detail="finality lookup failed"
+            )
         return FinalityResult(
             finalized=bool(data.get("finalized")),
             confirmations=int(data.get("confirmations", 0)),
@@ -767,12 +798,22 @@ class ComplianceGate:
 
         beneficiary = store.get_beneficiary(request.beneficiary_id)
         if beneficiary is None:
-            controls.update({c: False for c in (
-                "KYC_OR_KYB_PASSED", "AML_SCREENING_PASSED",
-                "SANCTIONS_SCREENING_PASSED", "TRANSACTION_MONITORING_PASSED",
-                "SOURCE_OF_FUNDS_CONFIRMED", "NO_COMPLIANCE_HOLD",
-            )})
-            reasons.append(f"beneficiary {request.beneficiary_id} has no compliance record")
+            controls.update(
+                {
+                    c: False
+                    for c in (
+                        "KYC_OR_KYB_PASSED",
+                        "AML_SCREENING_PASSED",
+                        "SANCTIONS_SCREENING_PASSED",
+                        "TRANSACTION_MONITORING_PASSED",
+                        "SOURCE_OF_FUNDS_CONFIRMED",
+                        "NO_COMPLIANCE_HOLD",
+                    )
+                }
+            )
+            reasons.append(
+                f"beneficiary {request.beneficiary_id} has no compliance record"
+            )
             return ComplianceVerdict(passed=False, controls=controls, reasons=reasons)
 
         kyc_ok = (
@@ -788,17 +829,24 @@ class ComplianceGate:
         if not aml_ok:
             reasons.append("AML screening not passed")
 
-        sanctions_ok = str(beneficiary.get("sanctions_result", "")).upper() in self.PASSED_VALUES
+        sanctions_ok = (
+            str(beneficiary.get("sanctions_result", "")).upper() in self.PASSED_VALUES
+        )
         controls["SANCTIONS_SCREENING_PASSED"] = sanctions_ok
         if not sanctions_ok:
             reasons.append("Sanctions screening not passed")
 
-        monitoring_ok = str(beneficiary.get("transaction_monitoring", "")).upper() in self.PASSED_VALUES
+        monitoring_ok = (
+            str(beneficiary.get("transaction_monitoring", "")).upper()
+            in self.PASSED_VALUES
+        )
         controls["TRANSACTION_MONITORING_PASSED"] = monitoring_ok
         if not monitoring_ok:
             reasons.append("Transaction monitoring not passed")
 
-        sof_ok = str(beneficiary.get("source_of_funds", "")).upper() in self.PASSED_VALUES | {"CONFIRMED"}
+        sof_ok = str(
+            beneficiary.get("source_of_funds", "")
+        ).upper() in self.PASSED_VALUES | {"CONFIRMED"}
         controls["SOURCE_OF_FUNDS_CONFIRMED"] = sof_ok
         if not sof_ok:
             reasons.append("Source of funds not confirmed")
@@ -812,11 +860,14 @@ class ComplianceGate:
         sanctioned_list = os.getenv("SANCTIONED_PARTIES", "")
         if sanctioned_list:
             try:
-                from compliance_screening import ComplianceScreener
                 from decimal import Decimal as _D
 
+                from compliance_screening import ComplianceScreener
+
                 screener = ComplianceScreener(
-                    sanctioned=[s.strip() for s in sanctioned_list.split(",") if s.strip()]
+                    sanctioned=[
+                        s.strip() for s in sanctioned_list.split(",") if s.strip()
+                    ]
                 )
                 result = screener.screen(
                     party=beneficiary.get("legal_entity_id", ""),

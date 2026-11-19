@@ -38,7 +38,9 @@ def _cid() -> str:
 
 def _actor() -> str:
     identity = getattr(g, "identity", None) or getattr(g, "user", None)
-    return str(identity) if identity else request.headers.get("X-Actor", "crypto-portal")
+    return (
+        str(identity) if identity else request.headers.get("X-Actor", "crypto-portal")
+    )
 
 
 def _handle(fn):
@@ -46,23 +48,36 @@ def _handle(fn):
         return jsonify(fn())
     except TreasuryControlPlaneError as exc:
         status = exc.status if 400 <= exc.status < 600 else 502
-        return jsonify({
-            "error": exc.code,
-            "message": exc.message,
-            "correlation_id": exc.correlation_id or _cid(),
-        }), status
+        return (
+            jsonify(
+                {
+                    "error": exc.code,
+                    "message": exc.message,
+                    "correlation_id": exc.correlation_id or _cid(),
+                }
+            ),
+            status,
+        )
     except Exception as exc:
-        return jsonify({
-            "error": "CONTROL_PLANE_UNAVAILABLE",
-            "message": str(exc),
-            "correlation_id": _cid(),
-        }), 502
+        return (
+            jsonify(
+                {
+                    "error": "CONTROL_PLANE_UNAVAILABLE",
+                    "message": str(exc),
+                    "correlation_id": _cid(),
+                }
+            ),
+            502,
+        )
 
 
 @bp.get("/vault/releases")
 def list_releases():
-    return _handle(lambda: _client().list_releases(
-        state=request.args.get("state"), correlation_id=_cid()))
+    return _handle(
+        lambda: _client().list_releases(
+            state=request.args.get("state"), correlation_id=_cid()
+        )
+    )
 
 
 @bp.post("/vault/releases")
@@ -82,32 +97,44 @@ def get_release(request_id):
 def approve_release(request_id):
     body = request.get_json(silent=True) or {}
     body.setdefault("approver", _actor())
-    return _handle(lambda: _client().approve_release(
-        request_id,
-        approval_type=body.get("approval_type", ""),
-        approver=body["approver"],
-        role=body.get("role", "approver"),
-        decision=body.get("decision", "approve"),
-        reason=body.get("reason"),
-        correlation_id=_cid()))
+    return _handle(
+        lambda: _client().approve_release(
+            request_id,
+            approval_type=body.get("approval_type", ""),
+            approver=body["approver"],
+            role=body.get("role", "approver"),
+            decision=body.get("decision", "approve"),
+            reason=body.get("reason"),
+            correlation_id=_cid(),
+        )
+    )
 
 
 @bp.post("/vault/releases/<request_id>/reject")
 def reject_release(request_id):
     body = request.get_json(silent=True) or {}
-    return _handle(lambda: _client().reject_release(
-        request_id, _actor(), body.get("reason", "rejected via crypto portal"),
-        correlation_id=_cid()))
+    return _handle(
+        lambda: _client().reject_release(
+            request_id,
+            _actor(),
+            body.get("reason", "rejected via crypto portal"),
+            correlation_id=_cid(),
+        )
+    )
 
 
 @bp.post("/vault/releases/<request_id>/broadcast")
 def broadcast_release(request_id):
-    return _handle(lambda: _client().broadcast_release(request_id, correlation_id=_cid()))
+    return _handle(
+        lambda: _client().broadcast_release(request_id, correlation_id=_cid())
+    )
 
 
 @bp.post("/vault/releases/<request_id>/reconcile")
 def reconcile_release(request_id):
-    return _handle(lambda: _client().reconcile_release(request_id, correlation_id=_cid()))
+    return _handle(
+        lambda: _client().reconcile_release(request_id, correlation_id=_cid())
+    )
 
 
 @bp.get("/vault/balances")
@@ -124,4 +151,5 @@ def reconciliation_status():
             "exceptions": client.reconciliation_exceptions(correlation_id=_cid()),
             "aggregates": client.funds_aggregates(correlation_id=_cid()),
         }
+
     return _handle(_go)

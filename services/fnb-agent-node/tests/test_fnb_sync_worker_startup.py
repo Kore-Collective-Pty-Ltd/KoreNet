@@ -181,9 +181,7 @@ def test_sustained_dependency_outage_exits_for_pod_restart(monkeypatch):
     )
 
     assert sync_worker.run(Configuration()) == 1
-    assert publisher_errors[0]["error_code"].endswith(
-        "SYNC_DEPENDENCY_WAIT_EXCEEDED"
-    )
+    assert publisher_errors[0]["error_code"].endswith("SYNC_DEPENDENCY_WAIT_EXCEEDED")
 
 
 def test_worker_manifest_uses_functional_readiness():

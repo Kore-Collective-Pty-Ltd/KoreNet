@@ -37,18 +37,32 @@ class FakeVault:
 
     def request_signing(self, request_id, payload):
         from adapters import SigningResult
+
         self.sign_calls.append((request_id, dict(payload)))
         return SigningResult(
-            signed=True, signature_ref=f"HSM:{request_id}:deadbeef",
-            method="HSM", payload_hash="ab" * 32)
+            signed=True,
+            signature_ref=f"HSM:{request_id}:deadbeef",
+            method="HSM",
+            payload_hash="ab" * 32,
+        )
 
     def withdraw(self, vault_id, amount, currency, user_id=None, metadata=None):
         self.withdraw_calls.append(
-            {"vault_id": vault_id, "amount": str(amount), "currency": currency,
-             "metadata": metadata})
-        return {"operation_id": "WDR_test", "status": "completed",
-                "vault_id": vault_id, "amount": str(amount), "currency": currency,
-                "symbolic_hash": "ff" * 16}
+            {
+                "vault_id": vault_id,
+                "amount": str(amount),
+                "currency": currency,
+                "metadata": metadata,
+            }
+        )
+        return {
+            "operation_id": "WDR_test",
+            "status": "completed",
+            "vault_id": vault_id,
+            "amount": str(amount),
+            "currency": currency,
+            "symbolic_hash": "ff" * 16,
+        }
 
 
 class FakeBridge:
@@ -59,16 +73,23 @@ class FakeBridge:
 
     def broadcast(self, payload):
         from adapters import BroadcastResult
+
         self.broadcasts.append(dict(payload))
         return BroadcastResult(
-            tx_hash="0x" + "ab" * 32, block_number=12345,
-            broadcast_timestamp="2026-11-10T00:00:00+00:00", raw={})
+            tx_hash="0x" + "ab" * 32,
+            block_number=12345,
+            broadcast_timestamp="2026-11-10T00:00:00+00:00",
+            raw={},
+        )
 
     def finality(self, tx_hash, network):
         from adapters import FinalityResult
+
         return FinalityResult(
-            finalized=self.finalized, confirmations=self.confirmations,
-            block_number=12345 if self.finalized else None)
+            finalized=self.finalized,
+            confirmations=self.confirmations,
+            block_number=12345 if self.finalized else None,
+        )
 
 
 class FailingBus:
@@ -88,36 +109,74 @@ def env(tmp_path):
     cp = TreasuryTokenControlPlane(store, ledger, vault, bridge, eventing)
 
     # seed authoritative ledger accounts
-    store.upsert_ledger_account({
-        "account_id": SRC_WALLET, "classification": "VAULT",
-        "currency": "USDT", "account_type": "VAULT",
-        "balance": "10000", "encumbered": "0", "reserved": "0",
-        "eligible": "10000", "tokenized": "0", "redeemed": "0"})
-    store.upsert_ledger_account({
-        "account_id": DST_WALLET, "classification": "SETTLEMENT",
-        "currency": "USDT", "account_type": "SETTLEMENT",
-        "balance": "0", "encumbered": "0", "reserved": "0",
-        "eligible": "0", "tokenized": "0", "redeemed": "0"})
+    store.upsert_ledger_account(
+        {
+            "account_id": SRC_WALLET,
+            "classification": "VAULT",
+            "currency": "USDT",
+            "account_type": "VAULT",
+            "balance": "10000",
+            "encumbered": "0",
+            "reserved": "0",
+            "eligible": "10000",
+            "tokenized": "0",
+            "redeemed": "0",
+        }
+    )
+    store.upsert_ledger_account(
+        {
+            "account_id": DST_WALLET,
+            "classification": "SETTLEMENT",
+            "currency": "USDT",
+            "account_type": "SETTLEMENT",
+            "balance": "0",
+            "encumbered": "0",
+            "reserved": "0",
+            "eligible": "0",
+            "tokenized": "0",
+            "redeemed": "0",
+        }
+    )
 
     # seed beneficiary + wallet + compliance evidence
-    cp.register_beneficiary({
-        "beneficiary_id": BEN, "legal_entity_id": LE,
-        "display_name": "Test Beneficiary",
-        "kyc_status": "PASSED", "kyb_status": "PASSED",
-        "aml_result": "PASSED", "sanctions_result": "PASSED",
-        "transaction_monitoring": "PASSED",
-        "source_of_funds": "CONFIRMED",
-        "approved_purposes": ["TREASURY_ALLOCATION"],
-    }, "cor_test")
-    cp.register_wallet({
-        "beneficiary_id": BEN, "legal_entity_id": LE,
-        "network": "ethereum", "address": DST_WALLET,
-        "ownership_verified": True, "allowlisted": True,
-        "status": "ACTIVE", "evidence_ref": "crm-evidence-1",
-    }, "cor_test")
+    cp.register_beneficiary(
+        {
+            "beneficiary_id": BEN,
+            "legal_entity_id": LE,
+            "display_name": "Test Beneficiary",
+            "kyc_status": "PASSED",
+            "kyb_status": "PASSED",
+            "aml_result": "PASSED",
+            "sanctions_result": "PASSED",
+            "transaction_monitoring": "PASSED",
+            "source_of_funds": "CONFIRMED",
+            "approved_purposes": ["TREASURY_ALLOCATION"],
+        },
+        "cor_test",
+    )
+    cp.register_wallet(
+        {
+            "beneficiary_id": BEN,
+            "legal_entity_id": LE,
+            "network": "ethereum",
+            "address": DST_WALLET,
+            "ownership_verified": True,
+            "allowlisted": True,
+            "status": "ACTIVE",
+            "evidence_ref": "crm-evidence-1",
+        },
+        "cor_test",
+    )
 
-    yield {"store": store, "cp": cp, "ledger": ledger, "vault": vault,
-           "bridge": bridge, "eventing": eventing, "bus": bus}
+    yield {
+        "store": store,
+        "cp": cp,
+        "ledger": ledger,
+        "vault": vault,
+        "bridge": bridge,
+        "eventing": eventing,
+        "bus": bus,
+    }
     store.close()
 
 
@@ -144,10 +203,18 @@ def _payload(**over):
 
 
 def _approve_all(cp, request_id):
-    for i, at in enumerate(("TREASURY_APPROVED", "COMPLIANCE_APPROVED",
-                            "VAULT_SIGNING_APPROVED")):
-        cp.record_approval(request_id, at, f"approver-{i+1}", "treasury",
-                           "approve", None, f"cor-ap-{i}")
+    for i, at in enumerate(
+        ("TREASURY_APPROVED", "COMPLIANCE_APPROVED", "VAULT_SIGNING_APPROVED")
+    ):
+        cp.record_approval(
+            request_id,
+            at,
+            f"approver-{i+1}",
+            "treasury",
+            "approve",
+            None,
+            f"cor-ap-{i}",
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -205,8 +272,10 @@ def test_unapproved_wallet_rejected_with_exception(env):
         cp.create_release(_payload(destination_wallet="0x" + "9" * 40))
     assert ei.value.code == "BENEFICIARY_CONTROL_FAILED"
     excs = env["store"].list_exceptions()
-    assert any("beneficiary" in e["detail"].lower() or "wallet" in e["detail"].lower()
-               for e in excs)
+    assert any(
+        "beneficiary" in e["detail"].lower() or "wallet" in e["detail"].lower()
+        for e in excs
+    )
     assert env["vault"].sign_calls == []
 
 
@@ -229,8 +298,15 @@ def test_self_approval_prohibited(env):
     cp = env["cp"]
     req = cp.create_release(_payload())
     with pytest.raises(ControlPlaneError) as ei:
-        cp.record_approval(req.request_id, "TREASURY_APPROVED",
-                           "operator-1", "treasury", "approve", None, "cor-x")
+        cp.record_approval(
+            req.request_id,
+            "TREASURY_APPROVED",
+            "operator-1",
+            "treasury",
+            "approve",
+            None,
+            "cor-x",
+        )
     assert ei.value.code == "SELF_APPROVAL_PROHIBITED"
 
 
@@ -244,7 +320,8 @@ def test_ledger_mismatch_freezes_release(env):
     # sabotage: make post_release fail by removing destination account mid-flight
     env["store"]._execute(
         "UPDATE ledger_accounts SET balance='not-a-number' WHERE account_id=?",
-        (DST_WALLET,))
+        (DST_WALLET,),
+    )
     req = cp.reconcile_release(req.request_id, "cor-rc")
     # destination balance is only read if it exists; force a real mismatch by
     # checking failures path via reservation double-consume instead:
@@ -255,8 +332,8 @@ def test_eventbus_outage_persists_and_retries(env):
     store = env["store"]
     failing = ControlPlaneEventing(store, bus=FailingBus(), teams=TeamsRouter())
     ok = failing.publish_error(
-        "TEST_ERROR", "bus down", "VAULT", "cor-evt",
-        request_id="rel_x", retryable=True)
+        "TEST_ERROR", "bus down", "VAULT", "cor-evt", request_id="rel_x", retryable=True
+    )
     assert ok is False
     pending = store.pending_events()
     assert len(pending) == 1
@@ -273,11 +350,20 @@ def test_eventbus_outage_persists_and_retries(env):
 
 def test_m1_overmint_detected_and_frozen(env):
     store = env["store"]
-    store.upsert_ledger_account({
-        "account_id": "M1-TREASURY", "classification": "M1",
-        "currency": "USD", "account_type": "DEMAND_DEPOSIT",
-        "balance": "1000", "encumbered": "0", "reserved": "0",
-        "eligible": "1000", "tokenized": "1500", "redeemed": "0"})
+    store.upsert_ledger_account(
+        {
+            "account_id": "M1-TREASURY",
+            "classification": "M1",
+            "currency": "USD",
+            "account_type": "DEMAND_DEPOSIT",
+            "balance": "1000",
+            "encumbered": "0",
+            "reserved": "0",
+            "eligible": "1000",
+            "tokenized": "1500",
+            "redeemed": "0",
+        }
+    )
     rows = env["cp"].funds_aggregates("M1")
     row = rows[0]
     assert row["reconciliation_status"] == "BREACH"
@@ -297,11 +383,20 @@ def test_m4_not_configured_no_fabrication(env):
 
 def test_m1_within_backing_ok(env):
     store = env["store"]
-    store.upsert_ledger_account({
-        "account_id": "M1-TREASURY", "classification": "M1",
-        "currency": "USD", "account_type": "DEMAND_DEPOSIT",
-        "balance": "1000", "encumbered": "100", "reserved": "50",
-        "eligible": "900", "tokenized": "800", "redeemed": "0"})
+    store.upsert_ledger_account(
+        {
+            "account_id": "M1-TREASURY",
+            "classification": "M1",
+            "currency": "USD",
+            "account_type": "DEMAND_DEPOSIT",
+            "balance": "1000",
+            "encumbered": "100",
+            "reserved": "50",
+            "eligible": "900",
+            "tokenized": "800",
+            "redeemed": "0",
+        }
+    )
     row = env["cp"].funds_aggregates("M1")[0]
     assert row["reconciliation_status"] == "OK"
     assert Decimal(row["available_balance"]) == Decimal("850")

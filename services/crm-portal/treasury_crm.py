@@ -46,17 +46,27 @@ def _handle(fn):
         return jsonify(fn())
     except TreasuryControlPlaneError as exc:
         status = exc.status if 400 <= exc.status < 600 else 502
-        return jsonify({
-            "error": exc.code,
-            "message": exc.message,
-            "correlation_id": exc.correlation_id or _cid(),
-        }), status
+        return (
+            jsonify(
+                {
+                    "error": exc.code,
+                    "message": exc.message,
+                    "correlation_id": exc.correlation_id or _cid(),
+                }
+            ),
+            status,
+        )
     except Exception as exc:
-        return jsonify({
-            "error": "CONTROL_PLANE_UNAVAILABLE",
-            "message": str(exc),
-            "correlation_id": _cid(),
-        }), 502
+        return (
+            jsonify(
+                {
+                    "error": "CONTROL_PLANE_UNAVAILABLE",
+                    "message": str(exc),
+                    "correlation_id": _cid(),
+                }
+            ),
+            502,
+        )
 
 
 # -- legal customer / beneficiary identity ------------------------------------
@@ -71,7 +81,9 @@ def register_beneficiary():
 
 @bp.get("/beneficiaries/<beneficiary_id>")
 def get_beneficiary(beneficiary_id):
-    return _handle(lambda: _client().get_beneficiary(beneficiary_id, correlation_id=_cid()))
+    return _handle(
+        lambda: _client().get_beneficiary(beneficiary_id, correlation_id=_cid())
+    )
 
 
 # -- KYC / KYB / AML / sanctions / purpose evidence ----------------------------
@@ -81,8 +93,9 @@ def get_beneficiary(beneficiary_id):
 def record_compliance(beneficiary_id):
     body = request.get_json(silent=True) or {}
     body.setdefault("recorded_by", _actor())
-    return _handle(lambda: _client().record_compliance(
-        beneficiary_id, body, correlation_id=_cid()))
+    return _handle(
+        lambda: _client().record_compliance(beneficiary_id, body, correlation_id=_cid())
+    )
 
 
 # -- wallet binding to customers / legal entities ------------------------------
@@ -92,5 +105,6 @@ def record_compliance(beneficiary_id):
 def register_wallet(beneficiary_id):
     body = request.get_json(silent=True) or {}
     body.setdefault("registered_by", _actor())
-    return _handle(lambda: _client().register_wallet(
-        beneficiary_id, body, correlation_id=_cid()))
+    return _handle(
+        lambda: _client().register_wallet(beneficiary_id, body, correlation_id=_cid())
+    )

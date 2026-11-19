@@ -85,18 +85,68 @@ TERMINAL_STATES = frozenset(
 RECOVERABLE_STATES = frozenset({WorkflowState.FROZEN})
 
 ALLOWED_TRANSITIONS: Dict[WorkflowState, frozenset] = {
-    WorkflowState.REQUESTED: frozenset({WorkflowState.VALIDATING, WorkflowState.REJECTED, WorkflowState.FROZEN}),
-    WorkflowState.VALIDATING: frozenset({WorkflowState.COMPLIANCE_REVIEW, WorkflowState.REJECTED, WorkflowState.FROZEN, WorkflowState.FAILED}),
-    WorkflowState.COMPLIANCE_REVIEW: frozenset({WorkflowState.AWAITING_APPROVAL, WorkflowState.REJECTED, WorkflowState.FROZEN, WorkflowState.FAILED}),
-    WorkflowState.AWAITING_APPROVAL: frozenset({WorkflowState.AUTHORIZED, WorkflowState.REJECTED, WorkflowState.FROZEN}),
-    WorkflowState.AUTHORIZED: frozenset({WorkflowState.RESERVED, WorkflowState.REJECTED, WorkflowState.FROZEN, WorkflowState.FAILED}),
-    WorkflowState.RESERVED: frozenset({WorkflowState.SIGNING, WorkflowState.REJECTED, WorkflowState.FROZEN, WorkflowState.FAILED}),
-    WorkflowState.SIGNING: frozenset({WorkflowState.BROADCAST, WorkflowState.FAILED, WorkflowState.FROZEN, WorkflowState.RELEASED}),
+    WorkflowState.REQUESTED: frozenset(
+        {WorkflowState.VALIDATING, WorkflowState.REJECTED, WorkflowState.FROZEN}
+    ),
+    WorkflowState.VALIDATING: frozenset(
+        {
+            WorkflowState.COMPLIANCE_REVIEW,
+            WorkflowState.REJECTED,
+            WorkflowState.FROZEN,
+            WorkflowState.FAILED,
+        }
+    ),
+    WorkflowState.COMPLIANCE_REVIEW: frozenset(
+        {
+            WorkflowState.AWAITING_APPROVAL,
+            WorkflowState.REJECTED,
+            WorkflowState.FROZEN,
+            WorkflowState.FAILED,
+        }
+    ),
+    WorkflowState.AWAITING_APPROVAL: frozenset(
+        {WorkflowState.AUTHORIZED, WorkflowState.REJECTED, WorkflowState.FROZEN}
+    ),
+    WorkflowState.AUTHORIZED: frozenset(
+        {
+            WorkflowState.RESERVED,
+            WorkflowState.REJECTED,
+            WorkflowState.FROZEN,
+            WorkflowState.FAILED,
+        }
+    ),
+    WorkflowState.RESERVED: frozenset(
+        {
+            WorkflowState.SIGNING,
+            WorkflowState.REJECTED,
+            WorkflowState.FROZEN,
+            WorkflowState.FAILED,
+        }
+    ),
+    WorkflowState.SIGNING: frozenset(
+        {
+            WorkflowState.BROADCAST,
+            WorkflowState.FAILED,
+            WorkflowState.FROZEN,
+            WorkflowState.RELEASED,
+        }
+    ),
     # SIGNING -> RELEASED covers the fail-closed path where the vault adapter
     # reports the transfer already settled on-chain (idempotent replay).
-    WorkflowState.BROADCAST: frozenset({WorkflowState.CONFIRMING, WorkflowState.FAILED, WorkflowState.FROZEN}),
-    WorkflowState.CONFIRMING: frozenset({WorkflowState.RECONCILING, WorkflowState.FAILED, WorkflowState.FROZEN, WorkflowState.RELEASED}),
-    WorkflowState.RECONCILING: frozenset({WorkflowState.RELEASED, WorkflowState.FROZEN, WorkflowState.FAILED}),
+    WorkflowState.BROADCAST: frozenset(
+        {WorkflowState.CONFIRMING, WorkflowState.FAILED, WorkflowState.FROZEN}
+    ),
+    WorkflowState.CONFIRMING: frozenset(
+        {
+            WorkflowState.RECONCILING,
+            WorkflowState.FAILED,
+            WorkflowState.FROZEN,
+            WorkflowState.RELEASED,
+        }
+    ),
+    WorkflowState.RECONCILING: frozenset(
+        {WorkflowState.RELEASED, WorkflowState.FROZEN, WorkflowState.FAILED}
+    ),
     WorkflowState.RELEASED: frozenset(),
     WorkflowState.REJECTED: frozenset(),
     WorkflowState.FAILED: frozenset({WorkflowState.FROZEN}),

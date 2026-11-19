@@ -1,19 +1,13 @@
-from pathlib import Path
 import json
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TIER_ONE = ROOT / "services" / "tier-one-trading" / "contracts.py"
 KCM1 = ROOT / "frontend" / "src" / "components" / "Kcm1OperationsDashboard.tsx"
 KCM2_CATALOG = (
-    ROOT
-    / "CardManagementPortal.Module"
-    / "Services"
-    / "KcmProjectInventoryCatalog.cs"
+    ROOT / "CardManagementPortal.Module" / "Services" / "KcmProjectInventoryCatalog.cs"
 )
-KCM2_CONTROL = (
-    ROOT / "CardManagementPortal.Module" / "wwwroot" / "control-center.html"
-)
+KCM2_CONTROL = ROOT / "CardManagementPortal.Module" / "wwwroot" / "control-center.html"
 MANIFEST = ROOT / "config" / "fleet" / "kcm-upstream-sources.v1.json"
 
 
@@ -29,7 +23,7 @@ def test_tier_one_and_kcm2_share_the_complete_upstream_key_set() -> None:
     assert "_load_source_panels()" in tier_one
     assert "LoadDataSources(configuration, environment)" in kcm2
     assert 'Source("' not in kcm2
-    assert "(\"kore-card\", \"KoreCard\")" not in tier_one
+    assert '("kore-card", "KoreCard")' not in tier_one
     assert {
         "compliance",
         "watchlists",

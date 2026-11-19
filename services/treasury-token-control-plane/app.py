@@ -57,7 +57,8 @@ except Exception:
     pass
 
 _ALLOW_UNAUTHENTICATED_WRITES = (
-    os.getenv("TREASURY_CP_ALLOW_UNAUTHENTICATED_WRITES", "").lower() == "true")
+    os.getenv("TREASURY_CP_ALLOW_UNAUTHENTICATED_WRITES", "").lower() == "true"
+)
 
 
 @app.before_request
@@ -66,14 +67,20 @@ def _fail_closed_writes():
         return None
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return None
-    return jsonify({
-        "error": "AUTH_UNAVAILABLE",
-        "message": "Authentication module not loaded; write endpoints are "
-                   "disabled (fail-closed). Deploy behind the platform "
-                   "ingress or set TREASURY_CP_ALLOW_UNAUTHENTICATED_WRITES=true "
-                   "for stripped test environments.",
-        "correlation_id": _correlation_id(),
-    }), 503
+    return (
+        jsonify(
+            {
+                "error": "AUTH_UNAVAILABLE",
+                "message": "Authentication module not loaded; write endpoints are "
+                "disabled (fail-closed). Deploy behind the platform "
+                "ingress or set TREASURY_CP_ALLOW_UNAUTHENTICATED_WRITES=true "
+                "for stripped test environments.",
+                "correlation_id": _correlation_id(),
+            }
+        ),
+        503,
+    )
+
 
 try:
     from korenet_observability import KoreObservability  # noqa: E402
@@ -159,19 +166,27 @@ def _correlation_id() -> str:
 
 
 def _error(exc: ControlPlaneError):
-    return jsonify({
-        "error": exc.code,
-        "message": exc.message,
-        "correlation_id": _correlation_id(),
-    }), exc.http_status
+    return (
+        jsonify(
+            {
+                "error": exc.code,
+                "message": exc.message,
+                "correlation_id": _correlation_id(),
+            }
+        ),
+        exc.http_status,
+    )
 
 
 def _actor() -> str:
     auth_user = getattr(g, "_auth_user", None)
     if isinstance(auth_user, dict):
         return str(
-            auth_user.get("email") or auth_user.get("name")
-            or auth_user.get("sub") or "authenticated")
+            auth_user.get("email")
+            or auth_user.get("name")
+            or auth_user.get("sub")
+            or "authenticated"
+        )
     if auth_user:
         return str(auth_user)
     claimed = request.headers.get("X-Actor", "portal")
@@ -184,11 +199,18 @@ def _require_authenticated_actor():
     if _ALLOW_UNAUTHENTICATED_WRITES:
         return None
     if not getattr(g, "_auth_user", None):
-        return jsonify({"error": "AUTHENTICATION_REQUIRED",
-                        "message": "This action requires an authenticated "
-                                   "identity; X-Actor/body actor fields are "
-                                   "not authoritative.",
-                        "correlation_id": _correlation_id()}), 401
+        return (
+            jsonify(
+                {
+                    "error": "AUTHENTICATION_REQUIRED",
+                    "message": "This action requires an authenticated "
+                    "identity; X-Actor/body actor fields are "
+                    "not authoritative.",
+                    "correlation_id": _correlation_id(),
+                }
+            ),
+            401,
+        )
     return None
 
 
@@ -211,11 +233,13 @@ def _adapter_health() -> tuple[bool, dict]:
 @app.get("/v1/status")
 def control_plane_status():
     ok, adapters = _adapter_health()
-    return jsonify({
-        "status": "healthy" if ok else "degraded",
-        "service": "treasury-token-control-plane",
-        **adapters,
-    }), (200 if ok else 503)
+    return jsonify(
+        {
+            "status": "healthy" if ok else "degraded",
+            "service": "treasury-token-control-plane",
+            **adapters,
+        }
+    ), (200 if ok else 503)
 
 
 # ---------------------------------------------------------------------------
@@ -236,10 +260,18 @@ def create_release():
     except Exception as exc:
         cid = _correlation_id()
         _eventing.publish_error(
-            "CONTROL_PLANE_ERROR", str(exc), "INFRASTRUCTURE", cid,
-            retryable=False)
-        return jsonify({"error": "INTERNAL", "message": "Internal error",
-                        "correlation_id": cid}), 500
+            "CONTROL_PLANE_ERROR", str(exc), "INFRASTRUCTURE", cid, retryable=False
+        )
+        return (
+            jsonify(
+                {
+                    "error": "INTERNAL",
+                    "message": "Internal error",
+                    "correlation_id": cid,
+                }
+            ),
+            500,
+        )
     return jsonify(req.as_dict()), 201
 
 
@@ -263,8 +295,7 @@ def release_audit(request_id):
         cp.get_release(request_id)
     except ControlPlaneError as exc:
         return _error(exc)
-    return jsonify({"request_id": request_id,
-                    "events": cp.audit_trail(request_id)})
+    return jsonify({"request_id": request_id, "events": cp.audit_trail(request_id)})
 
 
 @app.post("/v1/vault/releases/<request_id>/approve")
@@ -281,12 +312,26 @@ def approve_release(request_id):
     decision = body.get("decision", "approve")
     reason = body.get("reason")
     if not approval_type:
-        return jsonify({"error": "MISSING_APPROVAL_TYPE",
-                        "message": "approval_type is required",
-                        "correlation_id": _correlation_id()}), 422
+        return (
+            jsonify(
+                {
+                    "error": "MISSING_APPROVAL_TYPE",
+                    "message": "approval_type is required",
+                    "correlation_id": _correlation_id(),
+                }
+            ),
+            422,
+        )
     try:
-        req = cp.record_approval(request_id, approval_type, approver, role,
-                                 decision, reason, _correlation_id())
+        req = cp.record_approval(
+            request_id,
+            approval_type,
+            approver,
+            role,
+            decision,
+            reason,
+            _correlation_id(),
+        )
     except ControlPlaneError as exc:
         return _error(exc)
     return jsonify(req.as_dict())
@@ -299,9 +344,7 @@ def reject_release(request_id):
         return denied
     body = request.get_json(silent=True) or {}
     reason = body.get("reason", "rejected via API")
-    actor = (
-        body.get("actor") if _ALLOW_UNAUTHENTICATED_WRITES else None
-    ) or _actor()
+    actor = (body.get("actor") if _ALLOW_UNAUTHENTICATED_WRITES else None) or _actor()
     try:
         req = cp.reject_release(request_id, actor, reason, _correlation_id())
     except ControlPlaneError as exc:
@@ -317,10 +360,24 @@ def broadcast_release(request_id):
         return _error(exc)
     except Exception as exc:
         cid = _correlation_id()
-        _eventing.publish_error("BROADCAST_INTERNAL", str(exc), "PAYMENT", cid,
-                                request_id=request_id, retryable=True)
-        return jsonify({"error": "INTERNAL", "message": "Broadcast failed",
-                        "correlation_id": cid}), 500
+        _eventing.publish_error(
+            "BROADCAST_INTERNAL",
+            str(exc),
+            "PAYMENT",
+            cid,
+            request_id=request_id,
+            retryable=True,
+        )
+        return (
+            jsonify(
+                {
+                    "error": "INTERNAL",
+                    "message": "Broadcast failed",
+                    "correlation_id": cid,
+                }
+            ),
+            500,
+        )
     return jsonify(req.as_dict())
 
 
@@ -332,10 +389,24 @@ def reconcile_release(request_id):
         return _error(exc)
     except Exception as exc:
         cid = _correlation_id()
-        _eventing.publish_error("RECONCILE_INTERNAL", str(exc), "SETTLEMENT", cid,
-                                request_id=request_id, retryable=True)
-        return jsonify({"error": "INTERNAL", "message": "Reconciliation failed",
-                        "correlation_id": cid}), 500
+        _eventing.publish_error(
+            "RECONCILE_INTERNAL",
+            str(exc),
+            "SETTLEMENT",
+            cid,
+            request_id=request_id,
+            retryable=True,
+        )
+        return (
+            jsonify(
+                {
+                    "error": "INTERNAL",
+                    "message": "Reconciliation failed",
+                    "correlation_id": cid,
+                }
+            ),
+            500,
+        )
     return jsonify(req.as_dict())
 
 
@@ -351,20 +422,37 @@ def funds_aggregates():
     for row in rows:
         for f in REQUIRED_DISPLAY_FIELDS:
             row.setdefault(f, None)
-    return jsonify({"aggregates": rows, "classifications": [r["classification"] for r in rows]})
+    return jsonify(
+        {"aggregates": rows, "classifications": [r["classification"] for r in rows]}
+    )
 
 
 @app.get("/v1/funds/aggregates/<classification>")
 def funds_aggregate_one(classification):
     cls = classification.upper()
     if cls not in ("M1", "M2", "M3", "M4"):
-        return jsonify({"error": "UNKNOWN_CLASSIFICATION",
-                        "message": f"{classification} is not M1-M4",
-                        "correlation_id": _correlation_id()}), 404
+        return (
+            jsonify(
+                {
+                    "error": "UNKNOWN_CLASSIFICATION",
+                    "message": f"{classification} is not M1-M4",
+                    "correlation_id": _correlation_id(),
+                }
+            ),
+            404,
+        )
     rows = cp.funds_aggregates(cls)
     if not rows:
-        return jsonify({"error": "NOT_FOUND", "classification": cls,
-                        "correlation_id": _correlation_id()}), 404
+        return (
+            jsonify(
+                {
+                    "error": "NOT_FOUND",
+                    "classification": cls,
+                    "correlation_id": _correlation_id(),
+                }
+            ),
+            404,
+        )
     row = rows[0]
     for f in REQUIRED_DISPLAY_FIELDS:
         row.setdefault(f, None)
@@ -419,7 +507,9 @@ def register_wallet(beneficiary_id):
 def record_compliance(beneficiary_id):
     body = request.get_json(silent=True) or {}
     try:
-        return jsonify(cp.record_compliance_result(beneficiary_id, body, _correlation_id()))
+        return jsonify(
+            cp.record_compliance_result(beneficiary_id, body, _correlation_id())
+        )
     except ControlPlaneError as exc:
         return _error(exc)
 

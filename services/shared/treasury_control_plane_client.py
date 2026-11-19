@@ -18,8 +18,9 @@ import requests
 
 
 class TreasuryControlPlaneError(Exception):
-    def __init__(self, code: str, message: str, status: int = 0,
-                 correlation_id: str = ""):
+    def __init__(
+        self, code: str, message: str, status: int = 0, correlation_id: str = ""
+    ):
         super().__init__(message)
         self.code = code
         self.message = message
@@ -30,8 +31,8 @@ class TreasuryControlPlaneError(Exception):
 class TreasuryControlPlaneClient:
     """Thin REST client. Configure via env:
 
-      TREASURY_CONTROL_PLANE_URL  e.g. https://treasury.korenet.cloud
-      TREASURY_CONTROL_PLANE_TOKEN optional bearer token
+    TREASURY_CONTROL_PLANE_URL  e.g. https://treasury.korenet.cloud
+    TREASURY_CONTROL_PLANE_TOKEN optional bearer token
     """
 
     def __init__(
@@ -64,10 +65,15 @@ class TreasuryControlPlaneClient:
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
 
-    def _request(self, method: str, path: str, *,
-                 json_body: Optional[Dict[str, Any]] = None,
-                 params: Optional[Dict[str, Any]] = None,
-                 correlation_id: Optional[str] = None) -> Any:
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        json_body: Optional[Dict[str, Any]] = None,
+        params: Optional[Dict[str, Any]] = None,
+        correlation_id: Optional[str] = None,
+    ) -> Any:
         cid = correlation_id or uuid.uuid4().hex
         try:
             resp = requests.request(
@@ -99,96 +105,161 @@ class TreasuryControlPlaneClient:
 
     # -- vault releases ------------------------------------------------------
 
-    def create_release(self, request: Mapping[str, Any],
-                       correlation_id: Optional[str] = None) -> Dict[str, Any]:
+    def create_release(
+        self, request: Mapping[str, Any], correlation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """POST /v1/vault/releases — every financial write needs idempotency_key."""
         body = dict(request)
         body.setdefault("correlation_id", correlation_id or uuid.uuid4().hex)
-        return self._request("POST", "/v1/vault/releases", json_body=body,
-                             correlation_id=correlation_id)
+        return self._request(
+            "POST", "/v1/vault/releases", json_body=body, correlation_id=correlation_id
+        )
 
-    def get_release(self, request_id: str,
-                    correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("GET", f"/v1/vault/releases/{request_id}",
-                             correlation_id=correlation_id)
+    def get_release(
+        self, request_id: str, correlation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        return self._request(
+            "GET", f"/v1/vault/releases/{request_id}", correlation_id=correlation_id
+        )
 
-    def list_releases(self, state: Optional[str] = None,
-                      correlation_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    def list_releases(
+        self, state: Optional[str] = None, correlation_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         params = {"state": state} if state else None
-        return self._request("GET", "/v1/vault/releases", params=params,
-                             correlation_id=correlation_id)
-
-    def approve_release(self, request_id: str, approval_type: str,
-                        approver: str, role: str = "approver",
-                        decision: str = "approve", reason: Optional[str] = None,
-                        correlation_id: Optional[str] = None) -> Dict[str, Any]:
         return self._request(
-            "POST", f"/v1/vault/releases/{request_id}/approve",
-            json_body={"approval_type": approval_type, "approver": approver,
-                       "role": role, "decision": decision, "reason": reason},
-            correlation_id=correlation_id)
+            "GET", "/v1/vault/releases", params=params, correlation_id=correlation_id
+        )
 
-    def reject_release(self, request_id: str, actor: str, reason: str,
-                       correlation_id: Optional[str] = None) -> Dict[str, Any]:
+    def approve_release(
+        self,
+        request_id: str,
+        approval_type: str,
+        approver: str,
+        role: str = "approver",
+        decision: str = "approve",
+        reason: Optional[str] = None,
+        correlation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
         return self._request(
-            "POST", f"/v1/vault/releases/{request_id}/reject",
+            "POST",
+            f"/v1/vault/releases/{request_id}/approve",
+            json_body={
+                "approval_type": approval_type,
+                "approver": approver,
+                "role": role,
+                "decision": decision,
+                "reason": reason,
+            },
+            correlation_id=correlation_id,
+        )
+
+    def reject_release(
+        self,
+        request_id: str,
+        actor: str,
+        reason: str,
+        correlation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/v1/vault/releases/{request_id}/reject",
             json_body={"actor": actor, "reason": reason},
-            correlation_id=correlation_id)
+            correlation_id=correlation_id,
+        )
 
-    def broadcast_release(self, request_id: str,
-                          correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("POST",
-                             f"/v1/vault/releases/{request_id}/broadcast",
-                             correlation_id=correlation_id)
+    def broadcast_release(
+        self, request_id: str, correlation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/v1/vault/releases/{request_id}/broadcast",
+            correlation_id=correlation_id,
+        )
 
-    def reconcile_release(self, request_id: str,
-                          correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("POST",
-                             f"/v1/vault/releases/{request_id}/reconcile",
-                             correlation_id=correlation_id)
+    def reconcile_release(
+        self, request_id: str, correlation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/v1/vault/releases/{request_id}/reconcile",
+            correlation_id=correlation_id,
+        )
 
-    def release_audit(self, request_id: str,
-                      correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("GET", f"/v1/vault/releases/{request_id}/audit",
-                             correlation_id=correlation_id)
+    def release_audit(
+        self, request_id: str, correlation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        return self._request(
+            "GET",
+            f"/v1/vault/releases/{request_id}/audit",
+            correlation_id=correlation_id,
+        )
 
     # -- funds aggregates (M1-M4) ----------------------------------------------
 
-    def funds_aggregates(self, classification: Optional[str] = None,
-                         correlation_id: Optional[str] = None) -> Any:
+    def funds_aggregates(
+        self, classification: Optional[str] = None, correlation_id: Optional[str] = None
+    ) -> Any:
         if classification:
-            return self._request("GET",
-                                 f"/v1/funds/aggregates/{classification}",
-                                 correlation_id=correlation_id)
-        return self._request("GET", "/v1/funds/aggregates",
-                             correlation_id=correlation_id)
+            return self._request(
+                "GET",
+                f"/v1/funds/aggregates/{classification}",
+                correlation_id=correlation_id,
+            )
+        return self._request(
+            "GET", "/v1/funds/aggregates", correlation_id=correlation_id
+        )
 
-    def reconciliation_exceptions(self, state: str = "OPEN",
-                                  correlation_id: Optional[str] = None) -> Any:
-        return self._request("GET", "/v1/reconciliation/exceptions",
-                             params={"state": state},
-                             correlation_id=correlation_id)
+    def reconciliation_exceptions(
+        self, state: str = "OPEN", correlation_id: Optional[str] = None
+    ) -> Any:
+        return self._request(
+            "GET",
+            "/v1/reconciliation/exceptions",
+            params={"state": state},
+            correlation_id=correlation_id,
+        )
 
     # -- beneficiary evidence (CRM write path) -----------------------------------
 
-    def register_beneficiary(self, record: Mapping[str, Any],
-                             correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("POST", "/v1/beneficiaries", json_body=dict(record),
-                             correlation_id=correlation_id)
+    def register_beneficiary(
+        self, record: Mapping[str, Any], correlation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        return self._request(
+            "POST",
+            "/v1/beneficiaries",
+            json_body=dict(record),
+            correlation_id=correlation_id,
+        )
 
-    def get_beneficiary(self, beneficiary_id: str,
-                        correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("GET", f"/v1/beneficiaries/{beneficiary_id}",
-                             correlation_id=correlation_id)
+    def get_beneficiary(
+        self, beneficiary_id: str, correlation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        return self._request(
+            "GET", f"/v1/beneficiaries/{beneficiary_id}", correlation_id=correlation_id
+        )
 
-    def register_wallet(self, beneficiary_id: str, record: Mapping[str, Any],
-                        correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("POST",
-                             f"/v1/beneficiaries/{beneficiary_id}/wallets",
-                             json_body=dict(record), correlation_id=correlation_id)
+    def register_wallet(
+        self,
+        beneficiary_id: str,
+        record: Mapping[str, Any],
+        correlation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/v1/beneficiaries/{beneficiary_id}/wallets",
+            json_body=dict(record),
+            correlation_id=correlation_id,
+        )
 
-    def record_compliance(self, beneficiary_id: str, updates: Mapping[str, Any],
-                          correlation_id: Optional[str] = None) -> Dict[str, Any]:
-        return self._request("POST",
-                             f"/v1/beneficiaries/{beneficiary_id}/compliance",
-                             json_body=dict(updates), correlation_id=correlation_id)
+    def record_compliance(
+        self,
+        beneficiary_id: str,
+        updates: Mapping[str, Any],
+        correlation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/v1/beneficiaries/{beneficiary_id}/compliance",
+            json_body=dict(updates),
+            correlation_id=correlation_id,
+        )

@@ -26,6 +26,7 @@ app = Flask(__name__)
 # UX enhancement layer (fail-safe; injected by patch_portals_ux)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="Dex Dashboard")
 except Exception:
     pass
@@ -46,6 +47,7 @@ except Exception:
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
     _apex_cp = register_apex_elite(app, "dex")
 except Exception:  # pragma: no cover
     pass
@@ -53,6 +55,7 @@ except Exception:  # pragma: no cover
 # ─────────── Royal Vault USDT release (control-plane proxy) ─────────────────
 try:
     from treasury_vault import bp as _treasury_vault_bp  # noqa: E402
+
     app.register_blueprint(_treasury_vault_bp)
 except Exception:  # pragma: no cover
     pass

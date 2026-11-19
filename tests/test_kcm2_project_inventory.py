@@ -1,7 +1,6 @@
-from pathlib import Path
 import json
 import re
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "CardManagementPortal.Module"
@@ -36,7 +35,9 @@ def test_datasources_are_unique_and_not_claimed_available() -> None:
     assert 'Source("' not in source
     assert '"CONFIGURED"' in source
     assert '"AddHttpClient registration; availability not inferred"' in source
-    assert '"configuration-is-not-availability"' in CONTROLLER.read_text(encoding="utf-8")
+    assert '"configuration-is-not-availability"' in CONTROLLER.read_text(
+        encoding="utf-8"
+    )
     assert '"AVAILABLE"' not in source
     assert "string? ScreenUrl" in source
     assert "IReadOnlyList<DataSourceSignal> Signals" in source
@@ -62,7 +63,10 @@ def test_inventory_endpoint_and_page_are_wired_into_kcm2() -> None:
 
     assert '[HttpGet("project-inventory")]' in controller
     assert "IKcmProjectInventoryCatalog" in controller
-    assert "AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>()" in program
+    assert (
+        "AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>()"
+        in program
+    )
     assert 'AddRewrite("^(inventory)/?$", "inventory.html"' in program
     assert "/api/ecosystem-control/project-inventory" in inventory
     assert "kcm-suite.css" in inventory
@@ -79,11 +83,35 @@ def test_inventory_includes_requested_financial_and_operational_sources() -> Non
     keys = {item["key"] for item in manifest["sources"]}
 
     for key in (
-        "compliance", "watchlists", "treasury", "crm", "ncd", "korebank", "swift-dashboard",
-        "kma", "uma", "uma-me", "vaults", "payments", "crypto", "koreone",
-        "admin", "superadmin", "academy", "suite", "one", "cards",
-        "cardpairing", "omniview", "settlements", "exchange", "trading", "dex",
-        "elite-bank", "morrisonbank", "omega777",
+        "compliance",
+        "watchlists",
+        "treasury",
+        "crm",
+        "ncd",
+        "korebank",
+        "swift-dashboard",
+        "kma",
+        "uma",
+        "uma-me",
+        "vaults",
+        "payments",
+        "crypto",
+        "koreone",
+        "admin",
+        "superadmin",
+        "academy",
+        "suite",
+        "one",
+        "cards",
+        "cardpairing",
+        "omniview",
+        "settlements",
+        "exchange",
+        "trading",
+        "dex",
+        "elite-bank",
+        "morrisonbank",
+        "omega777",
     ):
         assert key in keys
 

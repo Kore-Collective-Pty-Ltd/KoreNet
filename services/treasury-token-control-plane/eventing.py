@@ -41,8 +41,16 @@ class EventBusError(Exception):
 
 
 class _Envelope:
-    __slots__ = ("event_id", "correlation_id", "topic", "event_type", "payload",
-                 "source", "timestamp", "severity")
+    __slots__ = (
+        "event_id",
+        "correlation_id",
+        "topic",
+        "event_type",
+        "payload",
+        "source",
+        "timestamp",
+        "severity",
+    )
 
     def __init__(self, **kw):
         for k in self.__slots__:
@@ -56,7 +64,11 @@ class _Envelope:
             "event_type": self.event_type,
             "payload": self.payload,
             "source": self.source,
-            "timestamp": self.timestamp.isoformat() if hasattr(self.timestamp, "isoformat") else self.timestamp,
+            "timestamp": (
+                self.timestamp.isoformat()
+                if hasattr(self.timestamp, "isoformat")
+                else self.timestamp
+            ),
             "severity": self.severity,
         }
 
@@ -145,9 +157,12 @@ class ServiceBusPublisher:
         import urllib.parse
 
         parts = dict(p.split("=", 1) for p in self._conn_str.split(";") if "=" in p)
-        namespace = parts.get("Endpoint", "").replace("sb://", "").replace(
-            "https://", ""
-        ).rstrip("/")
+        namespace = (
+            parts.get("Endpoint", "")
+            .replace("sb://", "")
+            .replace("https://", "")
+            .rstrip("/")
+        )
         sas_name = parts.get("SharedAccessKeyName", "")
         sas_key = parts.get("SharedAccessKey", "")
         if not all([namespace, sas_name, sas_key]):
@@ -286,7 +301,10 @@ class ControlPlaneEventing:
                         self._bus = ServiceBusPublisher()
                     except EventBusError:
                         env = os.getenv("RUNTIME_ENV", "dev").lower()
-                        allow = os.getenv("ALLOW_INMEMORY_EVENTBUS", "false").lower() == "true"
+                        allow = (
+                            os.getenv("ALLOW_INMEMORY_EVENTBUS", "false").lower()
+                            == "true"
+                        )
                         if env == "production" and not allow:
                             raise
                         self._bus = InMemoryEventBus()
@@ -294,8 +312,14 @@ class ControlPlaneEventing:
 
     # -- envelope -------------------------------------------------------------
 
-    def _envelope(self, topic: str, event_type: str, payload: Mapping[str, Any],
-                  correlation_id: str, severity: str) -> _Envelope:
+    def _envelope(
+        self,
+        topic: str,
+        event_type: str,
+        payload: Mapping[str, Any],
+        correlation_id: str,
+        severity: str,
+    ) -> _Envelope:
         return _Envelope(
             event_id=new_id("evt"),
             correlation_id=correlation_id,
@@ -309,16 +333,24 @@ class ControlPlaneEventing:
 
     # -- public API -------------------------------------------------------------
 
-    def emit(self, event_type: str, category: str, payload: Mapping[str, Any],
-             correlation_id: str, severity: str = "INFO",
-             request_id: Optional[str] = None) -> bool:
+    def emit(
+        self,
+        event_type: str,
+        category: str,
+        payload: Mapping[str, Any],
+        correlation_id: str,
+        severity: str = "INFO",
+        request_id: Optional[str] = None,
+    ) -> bool:
         """Publish an operational event. Returns True if bus publish succeeded.
 
         Failures are persisted to the outbox (retried by retry_outbox) and the
         exception is re-raised to the caller only when the caller is the error
         path itself — normal emit never raises for bus outages.
         """
-        topic = ERROR_TOPIC_BY_CATEGORY.get(category, ERROR_TOPIC_BY_CATEGORY["INFRASTRUCTURE"])
+        topic = ERROR_TOPIC_BY_CATEGORY.get(
+            category, ERROR_TOPIC_BY_CATEGORY["INFRASTRUCTURE"]
+        )
         envelope = self._envelope(topic, event_type, payload, correlation_id, severity)
 
         # Audit first (local durable record always exists).
@@ -356,8 +388,20 @@ class ControlPlaneEventing:
 
         # Teams routing for ERROR-or-worse severities and all required status
         # updates. Teams failure routes back through EventBus via on_failure.
-        if severity in ("WARN", "WARNING", "ERROR", "CRITICAL") or event_type.startswith(
-            ("DEPLOYMENT_", "RECONCILIATION_", "VAULT_", "COMPLIANCE_", "PAYMENT_", "SETTLEMENT_")
+        if severity in (
+            "WARN",
+            "WARNING",
+            "ERROR",
+            "CRITICAL",
+        ) or event_type.startswith(
+            (
+                "DEPLOYMENT_",
+                "RECONCILIATION_",
+                "VAULT_",
+                "COMPLIANCE_",
+                "PAYMENT_",
+                "SETTLEMENT_",
+            )
         ):
             facts = {
                 "event_type": event_type,
@@ -370,9 +414,11 @@ class ControlPlaneEventing:
                 "amount": payload.get("amount"),
                 "error_code": payload.get("error_code"),
                 "error_message": payload.get("error_message"),
-                "occurred_at": envelope.timestamp.isoformat()
-                if hasattr(envelope.timestamp, "isoformat")
-                else envelope.timestamp,
+                "occurred_at": (
+                    envelope.timestamp.isoformat()
+                    if hasattr(envelope.timestamp, "isoformat")
+                    else envelope.timestamp
+                ),
             }
             self._teams.notify(category, f"[{APPLICATION}] {event_type}", facts)
 
@@ -397,7 +443,9 @@ class ControlPlaneEventing:
         classification: Optional[str] = None,
     ) -> bool:
         """Spec-shaped error event: all REQUIRED_EVENT_FIELDS populated."""
-        topic = ERROR_TOPIC_BY_CATEGORY.get(category, ERROR_TOPIC_BY_CATEGORY["INFRASTRUCTURE"])
+        topic = ERROR_TOPIC_BY_CATEGORY.get(
+            category, ERROR_TOPIC_BY_CATEGORY["INFRASTRUCTURE"]
+        )
         envelope = _Envelope(
             event_id=new_id("evt"),
             correlation_id=correlation_id,
