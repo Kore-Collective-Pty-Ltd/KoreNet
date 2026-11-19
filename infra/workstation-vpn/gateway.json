@@ -1,0 +1,151 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "gatewayName": {
+      "type": "string",
+      "metadata": {
+        "description": "Unique name for the gateway in the isolated staging hub."
+      }
+    },
+    "hubVnetName": {
+      "type": "string",
+      "metadata": {
+        "description": "Existing isolated staging VNet in the deployment resource group, with a dedicated GatewaySubnet."
+      }
+    },
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Azure region of the staging hub VNet."
+      }
+    },
+    "clientAddressPool": {
+      "type": "string",
+      "metadata": {
+        "description": "IPAM-approved private CIDR, separate from hub, peered, on-premises and pilot workstation LAN ranges."
+      }
+    },
+    "entraTenantId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "entraVpnAudience": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "metadata": {
+        "description": "Audience for the approved Azure VPN Client app registration in the KoreNet tenant."
+      }
+    },
+    "logAnalyticsWorkspaceId": {
+      "type": "string",
+      "metadata": {
+        "description": "Resource ID of the approved Log Analytics workspace for gateway telemetry."
+      }
+    }
+  },
+  "variables": {
+    "publicIpName": "[format('{0}-pip', parameters('gatewayName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "[variables('publicIpName')]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static",
+        "publicIPAddressVersion": "IPv4"
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworkGateways",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('gatewayName')]",
+      "location": "[parameters('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpName'))]"
+      ],
+      "tags": {
+        "environment": "staging",
+        "component": "workstation-vpn"
+      },
+      "properties": {
+        "gatewayType": "Vpn",
+        "vpnType": "RouteBased",
+        "activeActive": false,
+        "enableBgp": false,
+        "sku": {
+          "name": "VpnGw1AZ",
+          "tier": "VpnGw1AZ"
+        },
+        "ipConfigurations": [
+          {
+            "name": "gateway",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('hubVnetName'), 'GatewaySubnet')]"
+              },
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', variables('publicIpName'))]"
+              }
+            }
+          }
+        ],
+        "vpnClientConfiguration": {
+          "vpnClientAddressPool": {
+            "addressPrefixes": [
+              "[parameters('clientAddressPool')]"
+            ]
+          },
+          "vpnClientProtocols": [
+            "OpenVPN"
+          ],
+          "vpnAuthenticationTypes": [
+            "AAD"
+          ],
+          "aadTenant": "[format('https://login.microsoftonline.com/{0}', parameters('entraTenantId'))]",
+          "aadIssuer": "[format('https://sts.windows.net/{0}/', parameters('entraTenantId'))]",
+          "aadAudience": "[parameters('entraVpnAudience')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworkGateways/providers/diagnosticSettings",
+      "apiVersion": "2021-05-01-preview",
+      "name": "[format('{0}/Microsoft.Insights/workstation-vpn', parameters('gatewayName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworkGateways', parameters('gatewayName'))]"
+      ],
+      "properties": {
+        "workspaceId": "[parameters('logAnalyticsWorkspaceId')]",
+        "logs": [
+          {
+            "category": "GatewayDiagnosticLog",
+            "enabled": true
+          },
+          {
+            "category": "P2SDiagnosticLog",
+            "enabled": true
+          },
+          {
+            "category": "RouteDiagnosticLog",
+            "enabled": true
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "gatewayResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/virtualNetworkGateways', parameters('gatewayName'))]"
+    }
+  }
+}
