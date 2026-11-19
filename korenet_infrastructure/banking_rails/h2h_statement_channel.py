@@ -226,15 +226,37 @@ def open_pinned_sftp(config: H2HStatementConfig, *, timeout: int = 30):
 SftpOpener = Callable[[H2HStatementConfig], Tuple[Any, Any]]
 
 
+def _camt053_statement_nodes(content: bytes) -> List[Any]:
+    """Every ``BkToCstmrStmt/Stmt`` element; one file may carry several accounts."""
+    from defusedxml import ElementTree as SafeET
+
+    try:
+        root = SafeET.fromstring(content)
+    except Exception:  # noqa: BLE001 - parse_camt053 raises the real error
+        return []
+    local = lambda tag: tag.rsplit("}", 1)[-1]  # noqa: E731
+    return [
+        stmt
+        for group in root
+        if local(group.tag) == "BkToCstmrStmt"
+        for stmt in group
+        if local(stmt.tag) == "Stmt"
+    ]
+
+
 def _parse(content: bytes, config: H2HStatementConfig) -> List[BankStatement]:
-    expected = config.currency or None
     if config.statement_format == "mt940":
         from .mt940_parser import parse_mt940_statements
 
-        return parse_mt940_statements(content, expected_currency=expected)
+        return parse_mt940_statements(content)
+    from xml.etree import ElementTree as ET
+
     from .csob_sk_camt053 import parse_camt053
 
-    return [parse_camt053(content, expected_currency=expected)]
+    nodes = _camt053_statement_nodes(content)
+    if len(nodes) <= 1:
+        return [parse_camt053(content)]
+    return [parse_camt053(ET.tostring(node)) for node in nodes]
 
 
 def collect_statement(
@@ -268,6 +290,11 @@ def collect_statement(
         for statement in reversed(_parse(collected.content, config)):
             if _normalise_account(statement.account) != wanted:
                 continue
+            if config.currency and statement.currency != config.currency:
+                raise H2HStatementCollectionError(
+                    f"{bank_label}: statement {statement.statement_id} currency "
+                    f"{statement.currency} is not the expected {config.currency}"
+                )
             if statement.account != account:
                 statement = dataclasses.replace(statement, account=account)
             logger.info(

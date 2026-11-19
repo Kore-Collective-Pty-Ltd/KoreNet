@@ -242,6 +242,48 @@ def test_non_sftp_scheme_is_refused(monkeypatch):
         JPMorganConnector().fetch_statement(ACCOUNT)
 
 
+def _multi_camt(*accounts_ccy) -> bytes:
+    stmts = "".join(
+        f"""<Stmt><Id>S-{acct}</Id>
+  <Acct><Id><Othr><Id>{acct}</Id></Othr></Id><Ccy>{ccy}</Ccy></Acct>
+  <Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp>
+    <Amt Ccy="{ccy}">1.00</Amt><CdtDbtInd>CRDT</CdtDbtInd></Bal>
+  <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp>
+    <Amt Ccy="{ccy}">1.00</Amt><CdtDbtInd>CRDT</CdtDbtInd></Bal></Stmt>"""
+        for acct, ccy in accounts_ccy
+    )
+    return (
+        f'<?xml version="1.0"?><Document xmlns="{CAMT_NS}">'
+        f"<BkToCstmrStmt>{stmts}</BkToCstmrStmt></Document>"
+    ).encode()
+
+
+def test_multi_account_camt053_finds_later_account(monkeypatch):
+    _configure(monkeypatch)
+    connector = JPMorganConnector()
+    _with_sftp(connector, {"a.xml": _multi_camt(("111", "USD"), (ACCOUNT, "USD"))})
+    statement = connector.fetch_statement(ACCOUNT)
+    assert statement.account == ACCOUNT
+    assert statement.statement_id == f"S-{ACCOUNT}"
+
+
+def test_other_accounts_currency_does_not_block_requested_account(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("JPMORGAN_STATEMENT_CURRENCY", "USD")
+    connector = JPMorganConnector()
+    _with_sftp(connector, {"a.xml": _multi_camt(("111", "EUR"), (ACCOUNT, "USD"))})
+    assert connector.fetch_statement(ACCOUNT).currency == "USD"
+
+
+def test_requested_account_in_wrong_currency_is_refused(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("JPMORGAN_STATEMENT_CURRENCY", "CAD")
+    connector = JPMorganConnector()
+    _with_sftp(connector, {"a.xml": _camt()})
+    with pytest.raises(h2h.H2HStatementCollectionError):
+        connector.fetch_statement(ACCOUNT)
+
+
 def test_config_never_holds_secret_values(monkeypatch):
     _configure(monkeypatch)
     config = h2h.H2HStatementConfig.from_env("JPMORGAN")
