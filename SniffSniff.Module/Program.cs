@@ -39,6 +39,8 @@ else
     builder.Services.AddDistributedMemoryCache();
 
 // Add module services
+builder.Services.AddSingleton<ITraceStore, SqlTraceStore>();
+builder.Services.AddHostedService<TraceChainVerifier>();
 builder.Services.AddScoped<ISniffSniffService, SniffSniffService>();
 
 // Add OpenTelemetry
