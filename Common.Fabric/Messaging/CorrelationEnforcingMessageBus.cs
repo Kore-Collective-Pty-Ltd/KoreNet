@@ -73,7 +73,10 @@ namespace Common.Fabric.Messaging
 
         public Task PublishAsync<T>(string topic, T message, string messageId) => PublishCoreAsync(topic, message, messageId);
 
-        private Task PublishCoreAsync<T>(string topic, T message, string? messageId)
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, messageId);
+
+        private Task<bool> PublishCoreAsync<T>(string topic, T message, string? messageId)
         {
             if (_mode != CorrelationEnforcementMode.Off && !HasCorrelationId(message))
             {
@@ -92,9 +95,9 @@ namespace Common.Fabric.Messaging
                     topic, typeof(T).Name);
             }
 
-            return messageId is null
-                ? _inner.PublishAsync(topic, message)
-                : _inner.PublishAsync(topic, message, messageId);
+            // Forward through TryPublishAsync so a skipped delivery (e.g. missing-topic
+            // tolerance) is not misreported to the caller as broker acceptance.
+            return _inner.TryPublishAsync(topic, message, messageId);
         }
 
         public Task<T?> RequestAsync<T>(string topic, object request) where T : class

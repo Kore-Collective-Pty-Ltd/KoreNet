@@ -13,13 +13,13 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using Fabric.Data;
-using Fabric.Data.Data;
+using CardManagementPortal.Module.Data;
 using CardManagementPortal.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -174,6 +174,13 @@ builder.Services.AddHttpClient("SettlementAPI", client =>
 builder.Services.AddHttpClient("TreasuryAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["TREASURY_API_URL"] ?? "https://treasury.korenet.cloud");
+});
+
+// KCM2 independent oversight -> Treasury Token Control Plane (read-only).
+builder.Services.AddHttpClient("TreasuryControlPlane", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["TREASURY_CONTROL_PLANE_URL"] ?? "https://treasury.korenet.cloud");
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 
 builder.Services.AddHttpClient("GovernanceAPI", client =>
@@ -454,9 +461,13 @@ builder.Services.AddHttpClient("KoreISO20022API", client =>
 });
 
 
-// CardManagementPortal persistence — all data access via the Fabric data layer (SQL Server).
-// Durable replacement for the former in-memory stores.
-builder.Services.AddFabricData(builder.Configuration);
+// CardManagementPortal persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
+var cardMgmtConnectionString = builder.Configuration.GetConnectionString("CardManagementPortalDb")
+    ?? Environment.GetEnvironmentVariable("CARDMGMT_DB_CONNECTION_STRING")
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
+builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
+    options.UseKoreDb(cardMgmtConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
 builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
 builder.Services.AddSingleton<IOmegaFinalHealthService, OmegaFinalHealthService>();
@@ -487,8 +498,8 @@ var app = builder.Build();
 // Ensure the cardmgmt schema exists on startup (mirrors the GSSC/Escrow module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-    await db.Database.MigrateAsync();
+    var db = scope.ServiceProvider.GetRequiredService<CardManagementPortalDbContext>();
+    await db.Database.EnsureCreatedAsync();
 }
 
 // Swagger enabled in all environments for API documentation
@@ -539,6 +550,7 @@ var rewriteOptions = new RewriteOptions()
     .AddRewrite("^(kesf)/?$", "kesf.html", skipRemainingRules: true)
     .AddRewrite("^(korenow)/?$", "korenow.html", skipRemainingRules: true);
 rewriteOptions.AddRewrite("^(control-center)/?$", "control-center.html", skipRemainingRules: true);
+rewriteOptions.AddRewrite("^(cards-oversight)/?$", "cards-oversight.html", skipRemainingRules: true);
 app.UseRewriter(rewriteOptions);
 
 app.UseDefaultFiles();
@@ -559,7 +571,7 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", async (FabricDbContext db) =>
+app.MapGet("/health/ready", async (CardManagementPortalDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
     return dbOk

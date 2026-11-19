@@ -44,17 +44,18 @@ namespace Common.Fabric.Messaging
 
         public Task PublishAsync<T>(string topic, T message, string messageId) => PublishCoreAsync(topic, message, messageId);
 
-        private async Task PublishCoreAsync<T>(string topic, T message, string? messageId)
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, messageId);
+
+        private async Task<bool> PublishCoreAsync<T>(string topic, T message, string? messageId)
         {
             // Canonical sink first — Service Bus remains authoritative. If this
             // throws or logs a warning, existing behaviour is unchanged.
-            await (messageId is null
-                ? _inner.PublishAsync(topic, message)
-                : _inner.PublishAsync(topic, message, messageId)).ConfigureAwait(false);
+            var accepted = await _inner.TryPublishAsync(topic, message, messageId).ConfigureAwait(false);
 
-            if (!_eventHub.IsEnabled)
+            if (!accepted || !_eventHub.IsEnabled)
             {
-                return;
+                return accepted;
             }
 
             try
@@ -73,6 +74,8 @@ namespace Common.Fabric.Messaging
                     "EventHubMirroringMessageBus: mirror to '{Topic}' failed; canonical Service Bus publish remains authoritative.",
                     topic);
             }
+
+            return accepted;
         }
 
         public Task<T?> RequestAsync<T>(string topic, object request) where T : class

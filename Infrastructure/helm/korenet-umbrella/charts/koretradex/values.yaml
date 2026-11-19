@@ -7,7 +7,7 @@ nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: true
-  clientId: 806affba-91cf-427b-b5bd-2442e24b4961
+  clientId: ""
   annotations: {}
   name: koretradex
 serviceBus:

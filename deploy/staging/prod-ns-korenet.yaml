@@ -90539,10 +90539,20 @@ items:
               secretKeyRef:
                 key: azure-client-id
                 name: korenet-secrets
-          - name: AZURE_CLIENT_SECRET
+          - name: MicrosoftGraph__ClientSecret
             valueFrom:
               secretKeyRef:
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
+                name: korenet-secrets
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                key: MicrosoftGraph__ClientId
+                name: korenet-secrets
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                key: MicrosoftGraph__TenantId
                 name: korenet-secrets
           - name: ConnectionStrings__ServiceBus
             valueFrom:

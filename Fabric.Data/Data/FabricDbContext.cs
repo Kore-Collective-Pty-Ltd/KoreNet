@@ -1,4 +1,4 @@
-using Fabric.Data.Entities;
+﻿using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
