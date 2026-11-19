@@ -1,6 +1,6 @@
 ﻿# OMEGAFINAL Librarian  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.0
+**Version**: 90.0.2
 **Bot ID / App ID**: `c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063`
 **Folder**: `omegafinal-librarian`
 **Generated from**: `infra/agent-registry/agents.yaml`
