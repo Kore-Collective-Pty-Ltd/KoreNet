@@ -659,9 +659,10 @@ class KoreChainDLTGateway:
             if amount <= 0:
                 raise ValueError("dlt_amount must be positive")
 
-            token = os.environ.get(
-                "KORECHAIN_SETTLEMENT_TOKEN",
-                _DEFAULT_KORECHAIN_SETTLEMENT_TOKEN).strip()
+            token = (instruction.dlt_contract_address
+                     or os.environ.get(
+                         "KORECHAIN_SETTLEMENT_TOKEN",
+                         _DEFAULT_KORECHAIN_SETTLEMENT_TOKEN)).strip()
             if token:
                 decimals = int(os.environ.get(
                     "KORECHAIN_SETTLEMENT_DECIMALS", "6"))
@@ -891,6 +892,15 @@ def build_dlt_registry() -> "DLTRegistry":
         token_standard="ERC20",
     ))
     registry.add_asset(AssetRecord(
+        asset_id="KZAR",
+        network_id="korechain",
+        issuer_identity="Kore Collective Pty Ltd",
+        issuer_verified=True,
+        decimals=6,
+        contract_address="0xcff1122da45c88a5442e45713d8280e5fccf16a5",
+        token_standard="ERC20",
+    ))
+    registry.add_asset(AssetRecord(
         asset_id="KORE",
         network_id="korechain",
         issuer_identity="Kore Collective Pty Ltd",
@@ -905,6 +915,11 @@ def build_dlt_registry() -> "DLTRegistry":
     registry.add_contract(ContractRecord(
         network_id="korechain",
         contract_address="0x779Fe5f22F273c106Ca46bD5410bA1096385d35f",
+        verified=True,
+    ))
+    registry.add_contract(ContractRecord(
+        network_id="korechain",
+        contract_address="0xcff1122da45c88a5442e45713d8280e5fccf16a5",
         verified=True,
     ))
     return registry
