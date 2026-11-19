@@ -2,9 +2,11 @@ version: 1.0.0
 manifestVersion: 80.0.0
 counts:
   productionFleet: 56
-  stubManifests: 0
+  stubManifests: 1
   githubCopilotAgents: 56
-stubManifests: []
+stubManifests:
+- slug: koreops-comms
+  reason: service app (staticTab portal bridge), not a declarative agent; excluded from production DA health accounting
 agents:
 - slug: admiral-togo
   tier: production
