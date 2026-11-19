@@ -13,6 +13,24 @@ namespace Common.Fabric.Messaging
         /// message id fall back to <see cref="PublishAsync{T}(string, T)"/>.
         /// </summary>
         Task PublishAsync<T>(string topic, T message, string messageId) => PublishAsync(topic, message);
+
+        /// <summary>
+        /// Publishes and reports whether the broker actually accepted the message. Unlike
+        /// <see cref="PublishAsync{T}(string, T, string)"/>, implementations that silently skip
+        /// delivery (e.g. missing-topic tolerance) must return <c>false</c> so callers cannot
+        /// mistake a skipped publish for broker acceptance. Default: delegating to the
+        /// id-accepting overload and reporting success when it does not throw.
+        /// </summary>
+        /// <returns><c>true</c> if the message was handed to the broker; <c>false</c> if it was skipped.</returns>
+        async Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null)
+        {
+            if (string.IsNullOrWhiteSpace(messageId))
+                await PublishAsync(topic, message);
+            else
+                await PublishAsync(topic, message, messageId);
+            return true;
+        }
+
         Task<T?> RequestAsync<T>(string topic, object request) where T : class;
         Task SubscribeAsync<T>(string topic, Func<T, Task> handler);
         Task PublishVaultOperationAsync(string vaultId, string operation, object data);
