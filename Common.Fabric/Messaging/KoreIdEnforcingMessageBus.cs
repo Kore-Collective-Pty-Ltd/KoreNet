@@ -97,7 +97,10 @@ namespace Common.Fabric.Messaging
 
         public Task PublishAsync<T>(string topic, T message, string messageId) => PublishCoreAsync(topic, message, messageId);
 
-        private Task PublishCoreAsync<T>(string topic, T message, string? messageId)
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, messageId);
+
+        private Task<bool> PublishCoreAsync<T>(string topic, T message, string? messageId)
         {
             if (_mode != KoreIdEnforcementMode.Off)
             {
@@ -108,9 +111,9 @@ namespace Common.Fabric.Messaging
                     ReportMissing(topic, typeof(T).Name, "senderKoreId (predecessor)");
             }
 
-            return messageId is null
-                ? _inner.PublishAsync(topic, message)
-                : _inner.PublishAsync(topic, message, messageId);
+            // Forward through TryPublishAsync so a skipped delivery (e.g. missing-topic
+            // tolerance) is not misreported to the caller as broker acceptance.
+            return _inner.TryPublishAsync(topic, message, messageId);
         }
 
         private void ReportMissing(string topic, string messageType, string field)
