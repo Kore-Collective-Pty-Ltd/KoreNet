@@ -2986,8 +2986,23 @@ universal-settlement:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__KoreNetDb
+  - name: AZURE_POSTGRESQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-postgres-conn
+        key: AZURE_POSTGRESQL_CONNECTION_STRING
   - name: ConnectionStrings__PostgresConnection
     valueFrom:
       secretKeyRef:
@@ -3244,7 +3259,7 @@ universal-settlement:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
   image:
-    digest: ''
+    digest: 'sha256:d37d605889d25a937ab06d569f53fdfb4f4bc6d3e552320214c0878aca55bf92'
     tag: "77.7.7"
     repository: korenetsacr.azurecr.io/korenet-api
 usa:
@@ -8052,7 +8067,7 @@ ledger-dashboard:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__SentinelDb
         optional: true
   - name: FABRIC_LEDGER_API_URL
@@ -8110,8 +8125,8 @@ ledger-dashboard:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
