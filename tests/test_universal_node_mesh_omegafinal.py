@@ -132,8 +132,8 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["status"] == "BLOCKED"
     assert report["validatorReplicas"] == 77
     assert report["regionalClusters"] == 38
-    assert report["declaredMainnets"] == 109
-    assert report["requestedMainnets"] == 109
+    assert report["declaredMainnets"] == 110
+    assert report["requestedMainnets"] == 110
     assert report["nativeChainServices"] == 14
     assert report["readyNativeChainServices"] == 0
     assert report["regionalCoreGroups"] == 6

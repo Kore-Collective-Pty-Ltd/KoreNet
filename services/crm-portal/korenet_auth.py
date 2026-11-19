@@ -23,6 +23,9 @@ Configuration (environment variables):
                               Use M365_CLIENT_ID on Workload Identity pods.
   AZURE_CLIENT_SECRET         App registration client secret
   KORENET_JWT_SECRET          HS256 secret for KoreNet-issued JWTs
+  KORENET_JWT_AUDIENCE        Expected `aud` for KoreNet HS256 JWTs (optional;
+                              aud-bearing tokens are rejected when unset)
+  KORENET_JWT_ISSUER          Expected `iss` for KoreNet HS256 JWTs (optional)
   KORENET_SERVICE_SECRET      Pre-shared key for service-to-service calls
   AUTH_SESSION_SECRET         Flask session signing key. REQUIRED.
                               MUST be shared across all replicas of a
@@ -522,7 +525,15 @@ def _validate_aad_jwt(token: str, tenant_id: str, client_id: str) -> Optional[Di
 
 
 def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
-    """Validate a KoreNet-issued HS256 JWT."""
+    """Validate a KoreNet-issued HS256 JWT.
+
+    PyJWT raises InvalidAudienceError whenever a token carries an ``aud``
+    claim and no ``audience`` is passed to ``decode`` — so aud-scoped fleet
+    tokens previously could never validate here. ``KORENET_JWT_AUDIENCE``
+    (and optionally ``KORENET_JWT_ISSUER``) configure the expected claims;
+    when unset, aud-bearing tokens are still rejected and aud-less service
+    tokens validate as before.
+    """
     try:
         import jwt as pyjwt
 
@@ -530,6 +541,8 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
             token,
             secret,
             algorithms=["HS256"],
+            audience=os.environ.get("KORENET_JWT_AUDIENCE"),
+            issuer=os.environ.get("KORENET_JWT_ISSUER"),
             options={"verify_exp": True},
         )
         return claims
