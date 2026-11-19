@@ -95,6 +95,7 @@ COMPONENT_LOST_CI_REFERENCE|Supersonic.Module|supersonic.module#0
 COMPONENT_LOST_CI_REFERENCE|TestLickSignature|testlicksignature#0
 COMPONENT_LOST_CI_REFERENCE|ToggleManagement.Module|togglemanagement.module#0
 COMPONENT_LOST_CI_REFERENCE|TokenLaunch.Module|tokenlaunch.module#0
+COMPONENT_LOST_CI_REFERENCE|Tools/alchemy-node-gateway|alchemy-node-gateway#0
 COMPONENT_LOST_CI_REFERENCE|Tools/jwt-issuance-service|jwt-issuance-service#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-blockchainmonitor-server|mcp-blockchainmonitor-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-churn-intelligence-server|mcp-churn-intelligence-server#0

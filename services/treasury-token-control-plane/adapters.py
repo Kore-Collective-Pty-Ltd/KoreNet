@@ -474,7 +474,7 @@ class SymbolicKoreVaultAdapter:
         payload_hash = hashlib.sha256(canonical).hexdigest()
         # Signing key reference comes from the managed secrets layer; the
         # control plane only ever handles the derived HMAC, never key material.
-        key_ref = os.getenv("KOREVAULT_SIGNING_KEY_SECRET")
+        key_ref = os.getenv("KOREVAULT_SIGNING_KEY_NAME") or os.getenv("KOREVAULT_SIGNING_KEY_SECRET")
         try:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient

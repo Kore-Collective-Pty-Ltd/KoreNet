@@ -58,7 +58,7 @@ spec:
         # Vault payload signing: Key Vault first (VAULT_ENDPOINT), env fallback.
         - name: VAULT_ENDPOINT
           value: "https://koreconfigsa.vault.azure.net/"
-        - name: KOREVAULT_SIGNING_KEY_SECRET
+        - name: KOREVAULT_SIGNING_KEY_NAME
           value: korecert-signing-key
         - name: KOREVAULT_SIGNING_KEY
           valueFrom:

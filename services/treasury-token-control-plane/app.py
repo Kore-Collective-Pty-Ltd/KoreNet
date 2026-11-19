@@ -197,16 +197,25 @@ def _require_authenticated_actor():
 # ---------------------------------------------------------------------------
 
 
-@app.get("/v1/status")
-def control_plane_status():
-    return jsonify({
-        "status": "healthy",
-        "service": "treasury-token-control-plane",
-        "vault_adapter": "configured" if _VAULT_INIT_ERROR is None else "unavailable",
-        "bridge_adapter": "configured" if _BRIDGE_INIT_ERROR is None else "unavailable",
+def _adapter_health() -> tuple[bool, dict]:
+    vault_ok = _VAULT_INIT_ERROR is None
+    bridge_ok = _BRIDGE_INIT_ERROR is None
+    return vault_ok and bridge_ok, {
+        "vault_adapter": "configured" if vault_ok else "unavailable",
+        "bridge_adapter": "configured" if bridge_ok else "unavailable",
         "vault_error": _VAULT_INIT_ERROR,
         "bridge_error": _BRIDGE_INIT_ERROR,
-    })
+    }
+
+
+@app.get("/v1/status")
+def control_plane_status():
+    ok, adapters = _adapter_health()
+    return jsonify({
+        "status": "healthy" if ok else "degraded",
+        "service": "treasury-token-control-plane",
+        **adapters,
+    }), (200 if ok else 503)
 
 
 # ---------------------------------------------------------------------------
