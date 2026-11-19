@@ -298,6 +298,23 @@ def test_newest_file_is_chosen_by_mtime_not_name(monkeypatch):
     assert connector.fetch_statement(ACCOUNT).closing_balance == Decimal("1150.25")
 
 
+def test_unreadable_mtime_fails_closed(monkeypatch):
+    _configure(monkeypatch)
+    connector = JPMorganConnector()
+    sftp, _ = _with_sftp(connector, {"a.xml": _camt(), "b.xml": _camt()})
+    real_stat, calls = sftp.stat, []
+
+    def flaky_stat(path):
+        calls.append(path)
+        if len(calls) > 2:  # downloads succeed, ordering lookup fails
+            raise OSError("stat failed")
+        return real_stat(path)
+
+    sftp.stat = flaky_stat
+    with pytest.raises(h2h.H2HStatementCollectionError):
+        connector.fetch_statement(ACCOUNT)
+
+
 def test_config_never_holds_secret_values(monkeypatch):
     _configure(monkeypatch)
     config = h2h.H2HStatementConfig.from_env("JPMORGAN")

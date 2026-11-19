@@ -264,9 +264,18 @@ def _newest_last(sftp: Any, files: Sequence[Any]) -> List[Any]:
 
     def mtime(collected: Any) -> float:
         try:
-            return float(getattr(sftp.stat(collected.remote_path), "st_mtime", 0) or 0)
-        except Exception:  # noqa: BLE001 - unknown mtime sorts first
-            return 0.0
+            value = getattr(sftp.stat(collected.remote_path), "st_mtime", None)
+        except Exception as exc:
+            raise H2HStatementCollectionError(
+                f"cannot read modification time of {collected.remote_path!r}: "
+                f"{type(exc).__name__}; refusing to guess which statement is newest"
+            ) from exc
+        if value is None:
+            raise H2HStatementCollectionError(
+                f"server reported no modification time for {collected.remote_path!r}; "
+                "refusing to guess which statement is newest"
+            )
+        return float(value)
 
     return sorted(files, key=lambda f: (mtime(f), f.name))
 
