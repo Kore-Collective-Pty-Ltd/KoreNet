@@ -31,6 +31,8 @@ import InvestecPaymentYellowscreen from './components/InvestecPaymentYellowscree
 import InvestecPaymentBlackscreen from './components/InvestecPaymentBlackscreen';
 import InvestecCov202Screen from './components/InvestecCov202Screen';
 import PayrollReadinessDashboard from './components/PayrollReadinessDashboard';
+import CardsPanel from './components/CardsPanel';
+import TreasuryFundsPanel from './components/TreasuryFundsPanel';
 import Kcm1OperationsDashboard, {
   Kcm1ApexOperations,
   Kcm1IssuanceControls,
@@ -79,7 +81,9 @@ function AppContent() {
             <nav className="main-nav kcm1-nav" aria-label="KCM1 navigation">
               <a href="/" className="nav-link">Overview</a>
               <a href="/monetary-aggregates" className="nav-link">M0-M4</a>
+              <a href="/treasury-funds" className="nav-link">Funds Alignment</a>
               <a href="/issuance-controls" className="nav-link">Issuance</a>
+              <a href="/cards" className="nav-link">Cards</a>
               <a href="/apex-operations" className="nav-link">Apex Operations</a>
               <a href="/payroll-readiness" className="nav-link">Payroll</a>
             </nav>
@@ -90,7 +94,9 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<Kcm1OperationsDashboard />} />
             <Route path="/monetary-aggregates" element={<Kcm1MonetaryAggregates />} />
+            <Route path="/treasury-funds" element={<TreasuryFundsPanel />} />
             <Route path="/issuance-controls" element={<Kcm1IssuanceControls />} />
+            <Route path="/cards" element={<CardsPanel />} />
             <Route path="/apex-operations" element={<Kcm1ApexOperations />} />
             <Route path="/payroll-readiness" element={<PayrollReadinessDashboard />} />
             <Route path="*" element={<Navigate to="/" replace />} />
