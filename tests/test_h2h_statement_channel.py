@@ -107,20 +107,23 @@ MT940 = b"\n".join(
 
 
 class _Stat:
-    def __init__(self, size: int) -> None:
+    def __init__(self, size: int, mtime: float = 0) -> None:
         self.st_size = size
+        self.st_mtime = mtime
 
 
 class FakeSftp:
-    def __init__(self, files: dict) -> None:
+    def __init__(self, files: dict, mtimes: dict | None = None) -> None:
         self.files = files
+        self.mtimes = mtimes or {}
         self.closed = False
 
     def listdir(self, path):
         return list(self.files)
 
     def stat(self, path):
-        return _Stat(len(self.files[path.rsplit("/", 1)[-1]]))
+        name = path.rsplit("/", 1)[-1]
+        return _Stat(len(self.files[name]), self.mtimes.get(name, 0))
 
     def open(self, path, mode="r"):
         assert "w" not in mode and "a" not in mode, "channel must be read-only"
@@ -147,8 +150,8 @@ def _configure(monkeypatch, prefix="JPMORGAN", fmt=None):
         monkeypatch.setenv(f"{prefix}_STATEMENT_FORMAT", fmt)
 
 
-def _with_sftp(connector, files):
-    sftp, transport = FakeSftp(files), FakeTransport()
+def _with_sftp(connector, files, mtimes=None):
+    sftp, transport = FakeSftp(files, mtimes), FakeTransport()
     connector._statement_sftp_opener = lambda config: (sftp, transport)
     return sftp, transport
 
@@ -282,6 +285,17 @@ def test_requested_account_in_wrong_currency_is_refused(monkeypatch):
     _with_sftp(connector, {"a.xml": _camt()})
     with pytest.raises(h2h.H2HStatementCollectionError):
         connector.fetch_statement(ACCOUNT)
+
+
+def test_newest_file_is_chosen_by_mtime_not_name(monkeypatch):
+    _configure(monkeypatch)
+    connector = JPMorganConnector()
+    _with_sftp(
+        connector,
+        {"stmt_9.xml": _camt(closing="1000.00"), "stmt_10.xml": _camt()},
+        mtimes={"stmt_9.xml": 100.0, "stmt_10.xml": 200.0},
+    )
+    assert connector.fetch_statement(ACCOUNT).closing_balance == Decimal("1150.25")
 
 
 def test_config_never_holds_secret_values(monkeypatch):

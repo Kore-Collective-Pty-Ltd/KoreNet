@@ -259,6 +259,18 @@ def _parse(content: bytes, config: H2HStatementConfig) -> List[BankStatement]:
     return [parse_camt053(ET.tostring(node)) for node in nodes]
 
 
+def _newest_last(sftp: Any, files: Sequence[Any]) -> List[Any]:
+    """Order by server modification time; names alone do not sort by date."""
+
+    def mtime(collected: Any) -> float:
+        try:
+            return float(getattr(sftp.stat(collected.remote_path), "st_mtime", 0) or 0)
+        except Exception:  # noqa: BLE001 - unknown mtime sorts first
+            return 0.0
+
+    return sorted(files, key=lambda f: (mtime(f), f.name))
+
+
 def collect_statement(
     config: H2HStatementConfig,
     account: str,
@@ -273,6 +285,7 @@ def collect_statement(
     sftp, transport = opener(config)
     try:
         files = collect_matching_files(sftp, config.inbound_dir, config.patterns)
+        files = _newest_last(sftp, files)
     finally:
         try:
             sftp.close()
