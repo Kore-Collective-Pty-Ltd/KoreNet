@@ -8,8 +8,6 @@ using Sentinel.LedgerFinality.Data;
 namespace Sentinel.LedgerFinality.Migrations
 {
     /// <inheritdoc />
-    [DbContext(typeof(LedgerFinalityDbContext))]
-    [Migration("20261006005919_SqlServerBaseline")]
     public partial class SqlServerBaseline : Migration
     {
         /// <inheritdoc />
