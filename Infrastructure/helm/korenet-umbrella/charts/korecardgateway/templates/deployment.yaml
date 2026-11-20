@@ -25,8 +25,11 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- with .Values.env }}
-          {{- toYaml . | nindent 10 }}
+          {{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_TENANT_ID" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "KORE_DB_PROVIDER" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true }}
+          {{- range $item := .Values.env }}
+          {{- if not (hasKey $reservedEnv $item.name) }}
+          {{- toYaml (list $item) | nindent 10 }}
+          {{- end }}
           {{- end }}
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
