@@ -1,9 +1,0 @@
-enabled: true
-fullnameOverride: korecardorchestrator
-global:
-  environment: production
-  imageTag: 20260429-live1
-  region: eastus
-image:
-  digest: sha256:b28ae4008b3dfcaa7a6acfad3313afd8eed00ff0fea1619bc8da262e85b9ef89
-  repository: korenetsacr.azurecr.io/korecardorchestrator
