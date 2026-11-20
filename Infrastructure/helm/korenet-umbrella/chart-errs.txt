@@ -1,4 +1,0 @@
-koretradex :: Error: execution error at (koretradex/templates/serviceaccount.yaml:9:42): serviceAccount.clientId is required
-messaging :: Error: library charts are not installable
-microsoftfabric-integration :: Error: execution error at (microsoftfabric-integration/templates/serviceaccount.yaml:8:42): serviceAccount.workloadIdentityClientId is required
-observability :: Error: library charts are not installable
