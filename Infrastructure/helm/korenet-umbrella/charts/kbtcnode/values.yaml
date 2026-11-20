@@ -34,7 +34,7 @@ federation:
   threshold: 2
   totalKeys: 3
   ## K8s secret name that contains KOREBTC_FEDERATION_PUBKEYS (newline-separated hex pubkeys)
-  pubkeysSecret: "kbtcnode-federation"
+  pubkeysSecret: "korebtc-federation"
   pubkeysKey: "KOREBTC_FEDERATION_PUBKEYS"
   ## Set to "true" to skip live signing round (cold-start mode only)
   skipChallenge: "false"
