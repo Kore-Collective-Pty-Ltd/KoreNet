@@ -91,6 +91,11 @@ COPY korenet_infrastructure/persistence/pg_database.py ./korenet_infrastructure/
 COPY korenet_infrastructure/persistence/sync_ledger_schema.py ./korenet_infrastructure/persistence/sync_ledger_schema.py
 COPY Tools/runbook-executor/runtime/python-package/middleware-init.py ./korenet_infrastructure/middleware/__init__.py
 COPY korenet_infrastructure/middleware/event_bus_singleton.py ./korenet_infrastructure/middleware/event_bus_singleton.py
+COPY korenet_infrastructure/banking_rails/aceudo_gab_h2h.py ./korenet_infrastructure/banking_rails/aceudo_gab_h2h.py
+COPY Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py ./Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py
+COPY Scripts/rb_gab_cyrus_zar_4000000_001.py ./Scripts/rb_gab_cyrus_zar_4000000_001.py
+COPY config/runbooks/RB-GAB-CYRUS-USD-9500000-001.yaml ./config/runbooks/RB-GAB-CYRUS-USD-9500000-001.yaml
+COPY config/runbooks/RB-GAB-CYRUS-ZAR-4000000-001.yaml ./config/runbooks/RB-GAB-CYRUS-ZAR-4000000-001.yaml
 COPY symbolic/core/koreid_display_service.py ./symbolic/core/koreid_display_service.py
 COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
 COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
