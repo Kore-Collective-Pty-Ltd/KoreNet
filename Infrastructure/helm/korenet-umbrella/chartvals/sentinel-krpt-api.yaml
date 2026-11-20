@@ -1,0 +1,46 @@
+enabled: true
+env:
+- name: SENTINEL_CONFIG_PATH
+  value: /config/sentinel
+- name: SENTINEL_ARTIFACTS_PATH
+  value: /app/artifacts
+escalation:
+  enabled: true
+  humanGate:
+    allowDelegation: false
+    enforceStrictIdentity: true
+    requiredActor: bryan@korenet.cloud
+  slaDefaults:
+    tier0: 24
+    tier1: 48
+    tier2: 72
+    tier3: 120
+    tier4: 168
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  repository: korenetsacr.azurecr.io/sentinel-krpt-api
+  tag: 77.7.64-phasedispatch
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  className: nginx
+  enabled: true
+  hosts:
+  - host: sentinel-krpt.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - hosts:
+    - sentinel-krpt.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+replicaCount: 1
+service:
+  port: 80
+  targetPort: 8080
+  type: ClusterIP
