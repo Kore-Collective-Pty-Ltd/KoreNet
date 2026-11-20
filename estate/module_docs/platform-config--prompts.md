@@ -1,12 +1,12 @@
 # prompts
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-01090 |
+| Module ID | KORE-MOD-00793 |
 | Kind | platform-config |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `.github/prompts`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-01090` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00793` for the full
 evidence map backing every truth state above.
