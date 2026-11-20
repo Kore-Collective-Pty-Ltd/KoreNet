@@ -1,17 +1,17 @@
 # KoreEcoSystem
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00743 |
+| Module ID | KORE-MOD-00448 |
 | Kind | module |
 | Category | platform |
 | Family | KoreNet |
 | Path | `KoreEcoSystem` |
-| Files / size | 788 / 1170074 B |
+| Files / size | 789 / 1178145 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | corebankingadapters.core, corebankingadapters.infrastructure, gbcc.core, gbcc.infrastructure, koreaudit.core, koreaudit.infrastructure, korecorridors.core, korecorridors.infrastructure, koreledger.core, koreledger.infrastructure, koremessages.api, koremessages.core, koremessages.infrastructure, korenet.common.core, korenet.common.infrastructure, korenet.config.core, korenet.config.infrastructure, korenet.shared.core, korenet.shared.infrastructure, koretoggles.core, koretoggles.infrastructure, korevaults.core, korevaults.infrastructure, kors.core, kors.infrastructure, lick.korenet.core, lick.korenet.infrastructure, logicapps.core, logicapps.infrastructure, modules.core, modules.infrastructure, portals.core, portals.infrastructure, regulatorpacks.core, regulatorpacks.infrastructure, scripts.core, scripts.infrastructure, sentinel.core, sentinel.infrastructure, uetranchorservice.core, uetranchorservice.infrastructure, verificationportal.core, verificationportal.infrastructure |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `KoreEcoSystem`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00743` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00448` for the full
 evidence map backing every truth state above.
