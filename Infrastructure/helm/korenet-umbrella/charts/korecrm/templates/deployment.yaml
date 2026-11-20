@@ -38,7 +38,7 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "SERVICEBUS_CONNECTION_STRING" true }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "ConnectionStrings__DefaultConnection" true "ConnectionStrings__ServiceBus" true "SERVICEBUS_CONNECTION_STRING" true}}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 10 }}

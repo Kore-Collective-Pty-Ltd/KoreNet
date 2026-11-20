@@ -37,8 +37,13 @@ spec:
           {{- toYaml . | nindent 10 }}
         {{- end }}
         env:
-          {{- toYaml .Values.env | nindent 10 }}
-          {{- if .Values.secretProvider.enabled }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "SERVICE_BUS_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
+          {{- if (.Values.secretProvider | default dict).enabled }}
           - name: SERVICE_BUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -153,7 +158,7 @@ spec:
           - name: sentinel-config
             mountPath: /app/config/sentinel
             readOnly: true
-          {{- if .Values.secretProvider.enabled }}
+          {{- if (.Values.secretProvider | default dict).enabled }}
           - name: secrets-store
             mountPath: /mnt/secrets-store
             readOnly: true
@@ -166,7 +171,7 @@ spec:
         - name: sentinel-config
           configMap:
             name: sentinel-escalation-files
-        {{- if .Values.secretProvider.enabled }}
+        {{- if (.Values.secretProvider | default dict).enabled }}
         - name: secrets-store
           csi:
             driver: secrets-store.csi.k8s.io

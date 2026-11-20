@@ -27,7 +27,12 @@ spec:
               protocol: TCP
           env:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "FABRIC_DB_PROVIDER" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:

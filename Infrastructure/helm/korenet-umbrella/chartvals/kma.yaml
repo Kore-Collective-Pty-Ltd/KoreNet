@@ -1,0 +1,9 @@
+enabled: true
+fullnameOverride: kma
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  digest: sha256:c88931b475d44da7ca61591fab9d19e3cc283cf6f41a863fb2a6fd1c6d9d63b1
+  repository: korenetsacr.azurecr.io/kma

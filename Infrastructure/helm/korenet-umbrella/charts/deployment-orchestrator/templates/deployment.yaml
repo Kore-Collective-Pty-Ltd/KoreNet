@@ -29,7 +29,12 @@ spec:
               protocol: TCP
           env:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "DeploymentModules__BridgesBaseUrl" true "DeploymentModules__ChainsBaseUrl" true "DeploymentModules__SmartContractsBaseUrl" true "DeploymentModules__TokensBaseUrl" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "LICK__HmacKey" true "POSTGRES_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             - name: DeploymentModules__ChainsBaseUrl
               value: {{ .Values.deploymentModules.chainsBaseUrl | quote }}

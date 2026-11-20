@@ -29,7 +29,12 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "BLOCKCHAINMONITOR_DB_CONNECTION_STRING" true "ConnectionStrings__BlockchainMonitorDb" true "ConnectionStrings__Default" true "ConnectionStrings__DefaultConnection" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__GenesisDb" true "ConnectionStrings__KoreNetDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__SentinelDb" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "Events__Redis__ConnectionString" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORENET_SQL_CONNECTION_STRING" true "KORE_DB_PROVIDER" true "KORE_LICK_HMAC_KEY" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:

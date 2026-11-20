@@ -43,7 +43,12 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-        {{- toYaml .Values.env | nindent 8 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "COSMOSDB_ACCOUNT_NAME" true "COSMOSDB_CONTAINER_NAME" true "COSMOSDB_DATABASE_NAME" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORELEDGER_ENDPOINT" true "KORE_DB_PROVIDER" true "LLOYDS_API_ENDPOINT" true "LLOYDS_PAYOUT_MULTIPLIER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 8 }}
+            {{- end }}
+            {{- end }}
         - name: VECTOR_ZULU_JWT_SECRET
           valueFrom:
             secretKeyRef:
@@ -175,7 +180,7 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         volumeMounts:
-          {{- if .Values.persistence.enabled }}
+          {{- if (.Values.persistence | default dict).enabled }}
           - name: bond-data
             mountPath: {{ .Values.persistence.mountPath }}
           {{- end }}
@@ -186,7 +191,7 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
       volumes:
-      {{- if .Values.persistence.enabled }}
+      {{- if (.Values.persistence | default dict).enabled }}
       - name: bond-data
         persistentVolumeClaim:
           claimName: {{ include "acquisition-bond.fullname" . }}-pvc

@@ -12,7 +12,7 @@ SERVICE_ENDPOINT="${SERVICE_ENDPOINT:-https://api.korenet.cloud}"
 # Managed services only — no in-cluster Postgres/Redis/RabbitMQ fallbacks.
 # Defaults reflect the production Azure managed endpoints. Secrets/keys are
 # resolved at runtime from Azure Key Vault `koreconfigsa`.
-DB_ENDPOINT="${DB_ENDPOINT:-Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;SslMode=Require}"
+DB_ENDPOINT="${DB_ENDPOINT:-Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;User Id=korenet_admin;Encrypt=True;TrustServerCertificate=False}"
 REDIS_ENDPOINT="${REDIS_ENDPOINT:-korenet-redis.redis.cache.windows.net:6380}"
 SERVICEBUS_ENDPOINT="${SERVICEBUS_ENDPOINT:-korenet-servicebus.servicebus.windows.net}"
 # Legacy RabbitMQ endpoint retained only so older callers don't break; the
@@ -120,7 +120,7 @@ check_dependencies() {
 
     local missing_deps=()
 
-    for cmd in kubectl helm az curl psql redis-cli jq; do
+    for cmd in kubectl helm az curl sqlcmd redis-cli jq; do
         if ! command -v "$cmd" &> /dev/null; then
             missing_deps+=("$cmd")
         fi
@@ -132,8 +132,10 @@ check_dependencies() {
 
         for dep in "${missing_deps[@]}"; do
             case "$dep" in
-                psql)
-                    sudo apt-get update && sudo apt-get install -y postgresql-client || true
+                sqlcmd)
+                    # sqlcmd (go-sqlcmd / mssql-tools) is optional — the DB
+                    # check falls back to a TCP probe when it is absent.
+                    log_warning "sqlcmd not installed; Azure SQL check will use a TCP probe instead"
                     ;;
                 redis-cli)
                     sudo apt-get update && sudo apt-get install -y redis-tools || true

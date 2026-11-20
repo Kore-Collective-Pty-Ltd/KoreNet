@@ -17,7 +17,7 @@ spec:
         orchestration: military
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "payments-sa.fullname" . ) }}
-      {{- if .Values.secretProvider.enabled }}
+      {{- if (.Values.secretProvider | default dict).enabled }}
       volumes:
       - name: krpt-config
         configMap:
@@ -41,8 +41,13 @@ spec:
           containerPort: {{ .Values.service.http.targetPort | default 8080 }}
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
-          {{- if .Values.secretProvider.enabled }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__DefaultConnection" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PaymentsSA" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
+          {{- if (.Values.secretProvider | default dict).enabled }}
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
@@ -159,7 +164,7 @@ spec:
                 name: korenet-secrets
                 key: MicrosoftGraph__ClientSecret
         envFrom:
-          {{- if .Values.secretProvider.enabled }}
+          {{- if (.Values.secretProvider | default dict).enabled }}
           - secretRef:
               name: {{ include "payments-sa.fullname" . }}-env
               optional: true
@@ -168,7 +173,7 @@ spec:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-        {{- if .Values.secretProvider.enabled }}
+        {{- if (.Values.secretProvider | default dict).enabled }}
         volumeMounts:
         - name: sentinel-config
           mountPath: /config/sentinel

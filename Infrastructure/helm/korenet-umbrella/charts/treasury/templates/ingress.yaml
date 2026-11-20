@@ -19,7 +19,7 @@ metadata:
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className | default "nginx" }}
-  {{- if .Values.ingress.tls }}
+  {{- if (.Values.ingress | default dict).tls }}
   tls:
     {{- range .Values.ingress.tls }}
     - hosts:
@@ -67,7 +67,7 @@ metadata:
   {{- end }}
 spec:
   ingressClassName: {{ .Values.grpcIngress.className | default "nginx" }}
-  {{- if .Values.grpcIngress.tls }}
+  {{- if (.Values.grpcIngress | default dict).tls }}
   tls:
     {{- range .Values.grpcIngress.tls }}
     - hosts:
