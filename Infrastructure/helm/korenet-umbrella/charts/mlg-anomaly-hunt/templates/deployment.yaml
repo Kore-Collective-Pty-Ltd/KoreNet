@@ -43,7 +43,12 @@ spec:
               protocol: TCP
           {{- if kindIs "slice" .Values.env }}
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_KEY_VAULT_URL" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MLG_DATABASE_CONNECTION_STRING" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -153,7 +158,7 @@ spec:
                 name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.persistence.enabled }}
+          {{- if (.Values.persistence | default dict).enabled }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -164,7 +169,7 @@ spec:
             - name: cases-storage
               mountPath: {{ .Values.persistence.mountPath }}
           {{- end }}
-      {{- if .Values.persistence.enabled }}
+      {{- if (.Values.persistence | default dict).enabled }}
       volumes:
         - name: krpt-config
           configMap:

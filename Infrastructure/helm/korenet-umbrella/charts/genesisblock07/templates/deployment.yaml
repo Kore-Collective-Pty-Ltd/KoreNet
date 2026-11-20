@@ -7,7 +7,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
-  {{- if not .Values.autoscaling.enabled }}
+  {{- if not (.Values.autoscaling | default dict).enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       labels: {{ include "genesisblock07.selectorLabels" . | nindent 8 }}
-      {{- if .Values.workloadIdentity.enabled }}
+      {{- if (.Values.workloadIdentity | default dict).enabled }}
         azure.workload.identity/use: "true"
       {{- end }}
       {{- with .Values.podAnnotations }}
@@ -35,7 +35,7 @@ spec:
       {{- end }}
       containers:
       - name: {{ .Chart.Name }}
-        {{- $reservedEnv := dict "SERVICEBUS_CONNECTION_STRING" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__ServiceBus" true "JWT__SecretKey" true "DATABASE_CONNECTION_STRING" true "ConnectionStrings__FabricDb" true "ENCRYPTION_KEY" true "HMAC_KEY" true "AZURE_TENANT_ID" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true }}
+        {{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__KoreNetDb" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "HMAC_KEY" true "JWT__SecretKey" true "KORENET_SQL_CONNECTION_STRING" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "REDIS_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true}}
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
@@ -95,7 +95,7 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-tenant-id
-          {{- if .Values.workloadIdentity.enabled }}
+          {{- if (.Values.workloadIdentity | default dict).enabled }}
           - name: AZURE_CLIENT_ID
             value: {{ .Values.workloadIdentity.clientId | quote }}
           {{- else }}

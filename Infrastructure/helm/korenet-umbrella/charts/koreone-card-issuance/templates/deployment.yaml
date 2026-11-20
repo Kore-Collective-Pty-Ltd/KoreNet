@@ -40,7 +40,7 @@ spec:
               protocol: TCP
           env:
             {{- if kindIs "slice" .Values.env }}
-{{- $reservedEnv := dict "ASPNETCORE_ENVIRONMENT" true "ASPNETCORE_URLS" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "BLOCKCHAIN_MODE" true "DAMPENING_WINDOW_HOURS" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "KORE_DB_PROVIDER" true "POSTGRES_CONNECTION_STRING" true "PRODUCT_TIER" true "PROGRAM_CODE" true "SCHEME" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true }}
+{{- $reservedEnv := dict "ASPNETCORE_ENVIRONMENT" true "ASPNETCORE_URLS" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "Azure__Storage__ConnectionString" true "BLOCKCHAIN_MODE" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "CosmosDb__ContainerName" true "CosmosDb__DatabaseName" true "CosmosDb__Endpoint" true "DAMPENING_WINDOW_HOURS" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "Grpc__Enabled" true "Grpc__Reflection" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "PRODUCT_TIER" true "PROGRAM_CODE" true "Processor__Enabled" true "Processor__Endpoint" true "Processor__Timeout" true "SCHEME" true "SERVICEBUS_CONNECTION_STRING" true "Sentinel__DampeningWindowHours" true "Sentinel__Enabled" true "Sentinel__EscalationMode" true "Sentinel__HumanGateActor" true "ServiceBus__Namespace" true "ServiceBus__SubscriptionName" true "ServiceBus__TopicName" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 12 }}
@@ -211,7 +211,7 @@ spec:
                 name: korenet-topology-hydration
             - configMapRef:
                 name: korenet-uv-hydration
-          {{- if .Values.secrets.enabled }}
+          {{- if (.Values.secrets | default dict).enabled }}
             - secretRef:
                 name: {{ include "koreone-card-issuance.fullname" . }}-secrets
           {{- end }}
@@ -226,7 +226,7 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
-            {{- if .Values.secrets.enabled }}
+            {{- if (.Values.secrets | default dict).enabled }}
             - name: secrets-store
               mountPath: /mnt/secrets-store
               readOnly: true
@@ -240,7 +240,7 @@ spec:
             name: korenet-sentinel-yaml
         - name: tmp
           emptyDir: {}
-        {{- if .Values.secrets.enabled }}
+        {{- if (.Values.secrets | default dict).enabled }}
         - name: secrets-store
           csi:
             driver: secrets-store.csi.k8s.io

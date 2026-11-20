@@ -1,0 +1,9 @@
+enabled: true
+fullnameOverride: acquisition-bond
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: pattern-hotfix-7.9.35

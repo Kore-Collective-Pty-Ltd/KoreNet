@@ -1,0 +1,17 @@
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  tag: 3.0.0
+podSecurityContext:
+  fsGroup: 0
+  runAsNonRoot: false
+  runAsUser: 0
+securityContext:
+  allowPrivilegeEscalation: true
+  capabilities:
+    drop: []
+  readOnlyRootFilesystem: false
+  runAsNonRoot: false
+  runAsUser: 0

@@ -1,0 +1,15 @@
+autoscaling:
+  enabled: true
+  maxReplicas: 10
+  minReplicas: 1
+enabled: false
+fullnameOverride: ull
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  pullPolicy: Always
+  repository: korenetsacr.azurecr.io/ull-module
+  tag: 77.7.7
+replicaCount: 1
