@@ -193,5 +193,52 @@ class TestPublicationGate(GateTestBase):
         self.assertIn("rollbackReference", out["missingReceiptFields"])
 
 
+class TestEmitTemplate(unittest.TestCase):
+    def test_template_covers_all_nonlive_checks_and_programs(self):
+        skel = pg.emit_template(MANIFEST)
+        # live checks excluded
+        for cid in ("CARD_DNS_PASS", "CARD_TCP_443_PASS", "CARD_TLS_PASS",
+                    "CARD_HTTP_APP_HEALTH_PASS", "SOURCE_COMMIT_RECORDED",
+                    "HOSTNAME_ROUTING_CORRECT_WITH_SHARED_IP_IF_APPLICABLE"):
+            self.assertNotIn(cid, skel["checks"])
+        # evidence-required checks included
+        self.assertIn("ENTRA_IDENTITY_PASS", skel["checks"])
+        self.assertIn("BUILD_ID_RECORDED", skel["checks"])
+        # pinned program gets full activation + vault funding skeleton
+        prog = skel["programs"]["GBC-AG-CARDS"]
+        self.assertIn("LEGAL_ISSUER_IDENTIFIED", prog["checks"])
+        self.assertIn("FUNDING_SOURCE_ID_PRESENT", prog["vaultFunding"])
+        # every record starts empty -- nothing can pass on a blank template
+        for rec in skel["checks"].values():
+            self.assertEqual(rec["status"], "")
+        for field in ("releaseId", "buildId", "imageDigest",
+                      "deploymentRunId", "rollbackReference"):
+            self.assertIn(field, skel["receipt"])
+
+    def test_blank_template_evaluates_no_go(self):
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            mpath = os.path.join(tmp.name, "m.json")
+            epath = os.path.join(tmp.name, "e.json")
+            with open(mpath, "w") as fh:
+                json.dump(MANIFEST, fh)
+            with open(epath, "w") as fh:
+                json.dump(pg.emit_template(MANIFEST), fh)
+            saved = {}
+            for name in ("check_dns", "check_tcp_443", "check_tls",
+                         "check_http_health", "check_hostname_routing",
+                         "check_source_commit"):
+                saved[name] = getattr(pg, name)
+                setattr(pg, name, fake_fail)
+            try:
+                out = pg.evaluate(mpath, epath, "tester", tmp.name)
+            finally:
+                for name, fn in saved.items():
+                    setattr(pg, name, fn)
+            self.assertEqual(out["finalState"], "NO_GO")
+        finally:
+            tmp.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()
