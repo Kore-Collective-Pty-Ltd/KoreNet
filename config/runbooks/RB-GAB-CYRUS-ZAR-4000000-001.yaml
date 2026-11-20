@@ -1,0 +1,150 @@
+# Runbook - ZAR 4,000,000 FIAT_CREDIT instruction to Cyrus Technology (Pty) Ltd
+# via the ACEUDO / Global Africa Bank (GAB) GFS API v1 H2H channel.
+#
+# Owner instruction (2026-11-19, Bryan Maiden), per GAB counterparty request
+# from Sarel. Cyrus ZAR receiving ledger GAB-LGR-CYRUS-ZAR-201516062407 is
+# ACTIVE and the Kore counterparty is ZAR-enabled on the GAB side (confirmed
+# by owner 2026-11-19; supersedes the USD-only policy recorded for the
+# 2026-11-02 Rev-3 pack).
+#
+# Scope is GAB instruction registration ONLY. The internal/DLT leg and the
+# external Capitec bank leg are tracked separately; an accepted instruction
+# is not a receipt of funds and no external bank credit is claimed.
+#
+# Payload note: this instruction carries `remittanceInformation`
+# (CYRUS-ZAR4000000 + UETR) as specified by the counterparty, extending the
+# six-field Rev-3 FIAT_CREDIT body. The approval envelope binds the exact
+# seven-field payload fingerprint below.
+
+runbookId: RB-GAB-CYRUS-ZAR-4000000-001
+version: "1.0.0"
+status: PENDING_APPROVAL
+risk: CRITICAL
+title: ZAR 4.0M Cyrus Technology - GAB H2H FIAT_CREDIT instruction registration
+description: >-
+  Registers the ZAR 4,000,000.00 FIAT_CREDIT instruction on the GAB GFS API v1
+  host-to-host channel for beneficiary ledger reference
+  GAB-LGR-CYRUS-ZAR-201516062407 (Cyrus Technology (Pty) Ltd, 2015/160624/07),
+  signed under the GFS1 profile with the registered Ed25519 key
+  korenet-gab-b470063f9d6c6d17. Registration only; the internal/DLT leg and
+  the external Capitec bank leg are tracked separately and no external bank
+  credit is claimed by this runbook.
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GAB-CYRUS-ZAR-4000000-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: false
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  killSwitchClearRequired: true
+  dryRunDefault: true
+  failClosed: true
+
+scope:
+  amount: "4000000.00"
+  currency: "ZAR"
+  koreId: "KORE-GAB-CYRUS-ZAR-4000000"
+  purposeMarker: "GAB-CYRUS-ZAR-4.0M"
+  beneficiary:
+    name: "Cyrus Technology (Pty) Ltd"
+    registration: "2015/160624/07"
+    bank: "Capitec Bank Limited"
+  gabInstruction:
+    externalReference: "KORE-CYRUS-ZAR-4000000-20261119-01"
+    idempotencyKey: "KORE_CYRUS_ZAR_4000000_20261119_01"
+    instructionType: "FIAT_CREDIT"
+    beneficiaryAccountNumber: "GAB-LGR-CYRUS-ZAR-201516062407"
+    senderInstitutionId: "KORE-COLLECTIVE-PTY-LTD"
+    remittanceInformation: "CYRUS-ZAR4000000 UETR c5a2c8b4-3f1e-4a9b-8c2d-9e7f5a1b2c3d"
+    payloadFingerprint: "sha256:ffc424699ff05730c731c2e4cac1360ac40b91cbfdc06f1c63973e2d79f7f70b"
+  approval:
+    maker: "devin"
+    checker: "bryan"
+
+channel:
+  institution: "ACEUDO trading as Global Africa Bank (GAB)"
+  integrationType: HOST_TO_HOST
+  api: GFS API v1
+  endpoint: https://h2h.aceudo.co.za
+  port: 443
+  transport: HTTPS via Cloudflare Tunnel
+  retiredDirectIp: 102.209.13.81   # do not connect by IP
+  client: korenet_infrastructure/banking_rails/aceudo_gab_h2h.py
+  signingKeyId: korenet-gab-b470063f9d6c6d17
+  endpoints:
+    submitInstruction: POST /api/v1/fiat/instructions
+    instructionStatus: GET /api/v1/fiat/instructions/{instructionId}
+    submitSettlementEvidence: POST /api/v1/fiat/settlement-evidence
+    settlementStatus: GET /api/v1/fiat/settlements/{instructionId}
+    transactionStatus: GET /api/v1/fiat/transactions/{instructionId}
+    reconciliation: GET /api/v1/reconciliation/{instructionId}
+
+handler:
+  script: Scripts/rb_gab_cyrus_zar_4000000_001.py
+  executeFlag: "--execute"
+  runtime: runbook-executor pod
+  endpoints:
+    gabH2h: https://h2h.aceudo.co.za
+
+prerequisites:
+  - "Kore counterparty ZAR-enabled and GAB-LGR-CYRUS-ZAR-201516062407 active (confirmed by owner 2026-11-19)"
+  - GAB has provisioned the KoreNet sender (public key + key ID registered)
+  - Sender credential stored in Key Vault; signing key ID korenet-gab-b470063f9d6c6d17
+  - "Probe verdict REACHABLE_AUTH_ENFORCED on the day of submission"
+  - Approval envelope bound to payload fingerprint sha256:ffc424699ff05730c731c2e4cac1360ac40b91cbfdc06f1c63973e2d79f7f70b
+  - "Distinct maker (devin) and checker (bryan) named on the envelope"
+
+secrets:
+  keyVault:
+    - ACEUDO-GAB-H2H-SENDER-ID
+    - ACEUDO-GAB-H2H-KEY-ID
+    - ACEUDO-GAB-H2H-SIGNING-KEY-PEM
+    - ACEUDO-GAB-H2H-API-CREDENTIAL
+  env:
+    - KORENET_SQL_CONNECTION_STRING
+    - GAB_APPROVAL_ENVELOPE_ID
+    - GAB_MAKER
+    - GAB_CHECKER
+    - GAB_PNR_ARMED
+    - GAB_KILL_SWITCH_CLEAR
+
+steps:
+  - id: probe
+    action: python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h probe
+    expect: REACHABLE_AUTH_ENFORCED
+  - id: submit
+    action: >-
+      python Scripts/rb_gab_cyrus_zar_4000000_001.py --execute
+      --correlation-id <correlationId>
+    gate: >-
+      ACEUDO_GAB_H2H_ENABLED + GabSubmissionAuthorization bound to the exact
+      payload fingerprint, confirmation phrase, maker != checker, PNR armed,
+      kill-switch clear
+    expect: >-
+      HTTP 2xx and instructionId; retain instructionId, externalReference,
+      gabRequestId, gabCorrelationId and the payload fingerprint; record the
+      GAB HTTP response, status and correlation ID back to the counterparty
+  - id: status
+    action: python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h instruction <instructionId>
+  - id: evidence
+    action: >-
+      evidence JSON to /var/lib/runbook-executor/evidence/gab_cyrus_zar_4000000/
+      plus audit_trail row GabFiatCreditInstructionSubmitted keyed on the
+      externalReference
+
+postSettlement:
+  - "Internal/DLT leg and external Capitec ZAR transfer are tracked separately, per counterparty instruction"
+  - "Submit GAB settlement-evidence (POST /api/v1/fiat/settlement-evidence) with the actual bank/provider reference once the external ZAR transfer settles"
+  - "Confirm beneficiary credit via assess_beneficiary_credit (BENEFICIARY_CREDIT_VERIFIED requires an independent statement line)"
+
+onAmbiguousOutcome: >-
+  Query instruction status first; never resubmit under a new Idempotency-Key.
+  Reuse KORE_CYRUS_ZAR_4000000_20261119_01 with a fresh timestamp, nonce and
+  signature on retry.

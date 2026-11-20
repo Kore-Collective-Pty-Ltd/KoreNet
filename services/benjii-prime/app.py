@@ -434,7 +434,7 @@ FABRIC = fb.FabricBinding(source=SERVICE)
 # is unconfigured it reports not-wired (never a fabricated "bound").
 TEAMS = bo.TeamsWebhookNotifier()
 EVENTGRID = bo.EventGridPublisher()
-PGREAD = bo.PostgresMcpReader(source=SERVICE)
+PGREAD = bo.SqlMcpReader(source=SERVICE)
 
 
 # VectorMesh ingest gate — the KoreID-attested envelope contract (schema 1.0).
@@ -850,12 +850,12 @@ def prime_db_ping(correlationId: Optional[str] = None) -> Dict[str, Any]:
         return {
             "ok": False,
             "correlationId": cid,
-            "reason": "POSTGRES_MCP_URL not configured",
+            "reason": "SQL_MCP_URL not configured",
         }
     try:
         res = PGREAD.ping(correlation_id=cid)
         return {"ok": True, "correlationId": cid, "postgres": res}
-    except bo.PostgresMcpError as exc:
+    except bo.SqlMcpError as exc:
         _event_sink(
             {
                 "eventType": "postgres.read_failed",

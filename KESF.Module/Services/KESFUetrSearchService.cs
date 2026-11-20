@@ -4,7 +4,7 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using System.Net.Http.Json;
 
 namespace KESF.Module.Services;

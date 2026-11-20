@@ -18,8 +18,6 @@ from typing import Dict, List, Optional, Tuple
 
 API_BASE_URL = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')
 API_TOKEN = os.getenv('KORENET_PROD_TOKEN')
-DB_HOST = os.getenv('DB_HOST', 'localhost')
-DB_NAME = os.getenv('DB_NAME', 'fabricdb')
 
 REQUEST_TIMEOUT = 120  # seconds
 POLL_INTERVAL = 5  # seconds
@@ -207,61 +205,91 @@ class KoreNetRealignmentClient:
             return {'success': False, 'error': str(e)}
 
 
+def _sql_connection_string() -> Optional[str]:
+    """Resolve an Azure SQL connection string, fail-closed.
+
+    Mirrors Scripts/_sql_env.py: first non-empty wins, Postgres env vars are
+    never consulted.
+    """
+    for var in (
+        "KORENET_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+        "ConnectionStrings__SqlConnection",
+        "ConnectionStrings__FabricSqlDb",
+        "ConnectionStrings__KoreNetDb",
+    ):
+        value = (os.environ.get(var) or "").strip()
+        if value:
+            return value
+
+    server = (os.environ.get("SQL_SERVER") or "").strip()
+    database = (os.environ.get("SQL_DATABASE") or "").strip()
+    if server and database:
+        parts = [f"Server={server}", f"Database={database}"]
+        user = (os.environ.get("SQL_USER") or os.environ.get("SQL_USERNAME") or "").strip()
+        password = (os.environ.get("SQL_PASSWORD") or "").strip()
+        if user:
+            parts.append(f"User Id={user}")
+        if password:
+            parts.append(f"Password={password}")
+        parts.append("Encrypt=yes")
+        return ";".join(parts)
+    return None
+
+
 def get_pending_transactions_from_db() -> Tuple[List[str], List[str], List[str]]:
     """
-    Query database for pending realignment transactions
-    
+    Query Azure SQL for pending realignment transactions
+
     Returns:
         Tuple of (settlement_ids, staged_ids, card_ids)
     """
     try:
-        import psycopg2
-        
-        conn = psycopg2.connect(
-            host=DB_HOST,
-            database=DB_NAME,
-            user=os.getenv('DB_USER', 'postgres'),
-            password=os.getenv('DB_PASSWORD')
-        )
-        
-        cursor = conn.cursor()
-        
-        cursor.execute("""
-            SELECT id::TEXT 
-            FROM settlement_transactions
-            WHERE realignment_status = 'pending_realignment'
-            ORDER BY realignment_requested_at ASC
-            LIMIT 100
-        """)
-        settlement_ids = [row[0] for row in cursor.fetchall()]
-        
-        cursor.execute("""
-            SELECT "Id"::TEXT 
-            FROM "StagedTransactions"
-            WHERE "State" = 0
-            AND "PreparedAt" >= NOW() - INTERVAL '180 days'
-            LIMIT 100
-        """)
-        staged_ids = [row[0] for row in cursor.fetchall()]
-        
-        cursor.execute("""
-            SELECT id::TEXT 
-            FROM card_transactions
-            WHERE settlement_status IN ('PENDING', 'FAILED')
-            AND created_at >= NOW() - INTERVAL '180 days'
-            LIMIT 100
-        """)
-        card_ids = [row[0] for row in cursor.fetchall()]
-        
-        cursor.close()
-        conn.close()
-        
-        return settlement_ids, staged_ids, card_ids
-        
+        import pyodbc
     except ImportError:
-        print("Warning: psycopg2 not installed. Cannot query database directly.")
-        print("Install with: pip install psycopg2-binary")
+        print("Warning: pyodbc not installed. Cannot query database directly.")
+        print("Install with: pip install pyodbc")
         return [], [], []
+
+    conn_str = _sql_connection_string()
+    if not conn_str:
+        print("Warning: no SQL connection string resolvable "
+              "(KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING / "
+              "ConnectionStrings__* / SQL_SERVER+SQL_DATABASE).")
+        return [], [], []
+
+    try:
+        with pyodbc.connect(conn_str) as conn:
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                SELECT TOP 100 CAST(id AS NVARCHAR(64))
+                FROM settlement_transactions
+                WHERE realignment_status = 'pending_realignment'
+                ORDER BY realignment_requested_at ASC
+            """)
+            settlement_ids = [row[0] for row in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT TOP 100 CAST("Id" AS NVARCHAR(64))
+                FROM "StagedTransactions"
+                WHERE "State" = 0
+                AND "PreparedAt" >= DATEADD(day, -180, SYSUTCDATETIME())
+            """)
+            staged_ids = [row[0] for row in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT TOP 100 CAST(id AS NVARCHAR(64))
+                FROM card_transactions
+                WHERE settlement_status IN ('PENDING', 'FAILED')
+                AND created_at >= DATEADD(day, -180, SYSUTCDATETIME())
+            """)
+            card_ids = [row[0] for row in cursor.fetchall()]
+
+            cursor.close()
+
+        return settlement_ids, staged_ids, card_ids
+
     except Exception as e:
         print(f"Error querying database: {e}")
         return [], [], []

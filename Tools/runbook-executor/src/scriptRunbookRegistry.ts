@@ -70,6 +70,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-FNB-R1-BINDING-RBAC-APPLY-001': 'Scripts/rb_fnb_r1_binding_rbac_apply_001.py',
   'RB-FORCE-SETTLEMENT-M365-DEPLOY-001': 'Scripts/rb_force_settlement_m365_deploy_001.py',
   'RB-GAB-CYRUS-USD-9500000-001': 'Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py',
+  'RB-GAB-CYRUS-ZAR-4000000-001': 'Scripts/rb_gab_cyrus_zar_4000000_001.py',
   'RB-GENERIC-SPEC-HANDLER': 'Scripts/rb_generic_spec_handler.py',
   'RB-GENESIS-BURN-500T-001': 'runbooks/RB-GENESIS-BURN-500T-001.py',
   'RB-GLOBALPIPELINES-IMAGE-BUILD-001': 'Scripts/rb_globalpipelines_image_build_001.py',
