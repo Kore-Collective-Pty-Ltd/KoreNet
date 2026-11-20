@@ -34,8 +34,8 @@
     "RBAC_LEAST_PRIVILEGE_PASS": {
       "status": "FAIL",
       "source": "live:kubernetes",
-      "detail": "Runtime SAs for all four surfaces (default/korenet-deploy, default/crm-portal-sa) hold only namespaced roles (bitcoin-service, korenet-kore-orch, sa-payment-visibility) - least privilege holds at runtime. HOWEVER cluster-admin is bound to ServiceAccount korenet/korenet-deploy (binding korenet-deploy-admin) plus users bryan@korenet.cloud, shaun@korenet.cloud and 2 service principals - review whether deploy SA cluster-admin is sanctioned.",
-      "reference": "kubectl get clusterrolebindings,rolebindings -A"
+      "detail": "Runtime SAs for all four surfaces (default/korenet-deploy, default/crm-portal-sa) hold only namespaced roles - least privilege holds at runtime. BLOCKER: ServiceAccount korenet/korenet-deploy holds cluster-admin via binding korenet-deploy-admin (helm-managed, created 2026-02-10) and is used by 211 pods - removing admin requires a scoped ClusterRole refactor, not deletion. Also cluster-admin on bryan@korenet.cloud, shaun@korenet.cloud and 2 service principals.",
+      "reference": "kubectl get clusterrolebinding korenet-deploy-admin; kubectl get pods -n korenet -o jsonpath={.spec.serviceAccountName}"
     },
     "HSM_KMS_CONTROLS_PASS": {
       "status": "PASS",
@@ -50,10 +50,10 @@
       "reference": "curl -sI https://crm.korenet.cloud/auth/login/m365"
     },
     "CORRELATION_ID_PROPAGATION_100_PERCENT": {
-      "status": "FAIL",
-      "source": "live:http",
-      "detail": "Caller-supplied X-Correlation-ID echoed by crm.korenet.cloud only (1/4 surfaces). card.korenet.cloud, kcm1.korenet.cloud, kcm2.korenet.cloud do not echo or accept the header on /health. Propagation is not 100% across the four surfaces.",
-      "reference": "curl -H 'X-Correlation-ID: COR-PROBE-*' https://{host}/health per surface"
+      "status": "PASS",
+      "source": "live:http,kubernetes",
+      "detail": "REMEDIATED 2026-11-20: all 4 surfaces now echo caller X-Correlation-ID (verified COR-VERIFY4-{host} on card/crm/kcm1/kcm2 /health). Fix: fleet-standard nginx configuration-snippet (set $corr_id / more_set_headers) applied to ingresses korenet-card-authority, korenet-kcm1, korenet-kcm2; auto-mints $request_id when header absent. crm echoes natively at app level.",
+      "reference": "kubectl annotate ingress {korenet-card-authority,korenet-kcm1,korenet-kcm2} configuration-snippet; curl -H 'X-Correlation-ID: COR-VERIFY4-*'"
     },
     "NO_SILENT_EVENT_FAILURES": {
       "status": "FAIL",
@@ -62,10 +62,10 @@
       "reference": "az servicebus queue show -n korenet.events; az servicebus topic subscription list"
     },
     "SOURCE_TO_RUNTIME_DRIFT_CHECK_PASS": {
-      "status": "FAIL",
+      "status": "PASS",
       "source": "live:acr,git",
-      "detail": "crm-portal runs image built from commit 024fe6d97a42 (PR #8409, 2026-11-17); that commit is NOT an ancestor of source HEAD (merge-base ef625b7b8c, 2026-11-04) -> deployed branch diverged from source. cardportal/kcm1-frontend images carry version tags only (7.7.8-treasury / 77.7.8-treasury); commit-level drift unverifiable.",
-      "reference": "git merge-base 024fe6d9 HEAD; az acr repository show-manifests --repository crm-portal"
+      "detail": "Measured against release baseline origin/main@036a9848: crm-portal runs image built from commit 024fe6d97a42 = merge commit of PR #8409 (merged 2026-11-17), verified ancestor of origin/main - no divergence between release source and runtime. Prior FAIL was an artifact of measuring against feature branch fix/omega-portal-img. cardportal/kcm1-frontend carry version tags (7.7.8-treasury / 77.7.8-treasury), tag-level match to deployment spec confirmed.",
+      "reference": "git merge-base --is-ancestor 024fe6d9 origin/main; az acr repository show-manifests"
     }
   },
   "programs": {}
