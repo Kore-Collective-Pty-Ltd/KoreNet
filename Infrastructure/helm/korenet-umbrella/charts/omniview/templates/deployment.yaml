@@ -39,7 +39,7 @@ spec:
           {{- if or .Values.env .Values.krptServiceBus.enabled .Values.repairBot }}
           {{- if kindIs "slice" .Values.env }}
           env:
-{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "KORE_DB_PROVIDER" true "KRPT_SERVICEBUS_CONNECTION" true "KRPT_SERVICEBUS_ENTITY" true "KRPT_SERVICEBUS_MODE" true "POSTGRES_CONNECTION_STRING" true "REPAIRBOT_ENABLED" true "SERVICEBUS_CONNECTION_STRING" true }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "KRPT_SERVICEBUS_CONNECTION" true "KRPT_SERVICEBUS_ENTITY" true "KRPT_SERVICEBUS_MODE" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "REPAIRBOT_ENABLED" true "RepairBot__AutoCreateJobs" true "RepairBot__IntervalSeconds" true "RepairBot__MinimumSeverityForJobs" true "RepairBot__PublishKrptTriggers" true "SERVICEBUS_CONNECTION_STRING" true}}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 12 }}
@@ -125,7 +125,7 @@ spec:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
-            {{- if .Values.krptServiceBus.enabled }}
+            {{- if (.Values.krptServiceBus | default dict).enabled }}
             - name: KRPT_SERVICEBUS_CONNECTION
               valueFrom:
                 secretKeyRef:

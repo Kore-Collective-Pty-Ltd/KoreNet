@@ -1,0 +1,16 @@
+enabled: true
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  repository: korenetsacr.azurecr.io/ksscp-functions
+  tag: sql-latest
+ksscp:
+  eventsTopic: ksscp-events
+  registryStore: mssql
+  sqlTenantId: 686721e9-41c2-48f1-b6d4-bd58e2996d8f
+replicaCount: 1
+service:
+  port: 80
+  type: ClusterIP

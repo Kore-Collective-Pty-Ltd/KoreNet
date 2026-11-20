@@ -1,0 +1,62 @@
+autoscaling:
+  enabled: false
+enabled: true
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  repository: korenetsacr.azurecr.io/superadmin-dashboard
+  tag: 77.7.7-lick
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  className: nginx
+  enabled: true
+  hosts:
+  - host: superadmin.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - hosts:
+    - superadmin.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+omegaUltraSovereign:
+  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  enabled: true
+  features:
+    afriCommodityNexus: true
+    bigGame: true
+    globalPassport: true
+    kesf: true
+    koreHQ: true
+    koreISO: true
+    koreNation: true
+    koreNow: true
+    koreSociety: true
+    koreUp: true
+    militaryAudit: true
+    omegaOmega: true
+    omniversal: true
+    omnivision: true
+    oneKore: true
+    personas: true
+    quest: true
+    sentinel: true
+    symbolicAiMl: true
+    universalPassport: true
+    vale: true
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign
+    Quantum Global Audit
+replicaCount: 1
+service:
+  grpc:
+    port: 50051
+    targetPort: 50051
+  http:
+    port: 80
+    targetPort: 8080
+  type: ClusterIP

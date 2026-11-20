@@ -1,0 +1,44 @@
+appInsights:
+  enableAdaptiveSampling: false
+  enabled: true
+  samplingPercentage: 100
+enabled: true
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  pullPolicy: IfNotPresent
+  repository: korenetsacr.azurecr.io/observability
+  tag: 77.7.7
+logging:
+  enabled: true
+  format: json
+  level: Information
+  sinks:
+    appInsights: true
+    console: true
+    file: true
+metrics:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 9090
+openTelemetry:
+  enabled: true
+  exporters:
+    azureMonitor: true
+    prometheus: true
+  serviceName: KoreNet
+replicaCount: 1
+tracing:
+  enabled: true
+  propagators:
+  - W3CTraceContext
+  - W3CBaggage
+  samplingRate: 1.0

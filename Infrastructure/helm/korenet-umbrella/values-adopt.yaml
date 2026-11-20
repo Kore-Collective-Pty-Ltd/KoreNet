@@ -1493,22 +1493,22 @@ banking-module:
   - name: BRYAN_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ETERNAL_DRAGON_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ETERNAL_GATEWAY_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: FASTPASS_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: LICK__HmacKey
     valueFrom:

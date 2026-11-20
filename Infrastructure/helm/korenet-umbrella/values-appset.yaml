@@ -753,7 +753,7 @@ credit-settlement:
   - name: ConnectionStrings__LedgerFinalityDb
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__FabricDb
     valueFrom:
@@ -769,7 +769,7 @@ credit-settlement:
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - *id001
   - *id002
@@ -1840,12 +1840,12 @@ korecrm:
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__PostgresConnection
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - *id001
   - *id002
@@ -4247,7 +4247,7 @@ credit-reconciler:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
@@ -9217,7 +9217,7 @@ kore-jpm-ledger-oracle:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -9464,7 +9464,7 @@ mlg-anomaly-hunt:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:

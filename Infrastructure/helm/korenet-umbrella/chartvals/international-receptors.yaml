@@ -1,0 +1,130 @@
+complianceGate:
+  amlCheck: true
+  baselIiiRwa: true
+  fatfValidation: true
+  ofacScreening: true
+  sanctionsScreening: true
+  travelRule: true
+  travelRuleThresholdUsd: 3000
+debitDelivery:
+  autoDebitOnInbound: true
+  autoDebitOnOutbound: true
+  enabled: true
+  highValueRequiresMultiSig: true
+  highValueThresholdUsd: 10000000
+  maxRetryAttempts: 3
+  requireAckBeforeDebit: true
+  requireSettlementConfirmation: true
+  retryDelayMs: 1000
+enabled: true
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  LICK_VARIANT: sovereign
+fabricGrpc:
+  endpoint: fabric-data.korenet.svc:50051
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  pullPolicy: IfNotPresent
+  repository: korenetsacr.azurecr.io/international-receptors
+  tag: 77.7.7
+inbound:
+  activeRails:
+  - SWIFT
+  - SEPA
+  - Fedwire
+  - TARGET2
+  - CHAPS
+  - FPS
+  - Blockchain
+  - RTGS
+  - ACH
+  autoArmOnSettlement: true
+  autoDebitOnCleared: true
+  enabled: true
+  serviceBusTopic: international.inbound.signals
+  subscriptionName: receptor.inbound.worker
+  triggerTypes:
+  - MT103_RECEIVED
+  - MT202_RECEIVED
+  - MT910_CREDIT_ADVICE
+  - MT950_STATEMENT
+  - CAMT053_STATEMENT
+  - CAMT054_DEBIT_CREDIT
+  - PACS008_PAYMENT
+  - FEDWIRE_IMAD
+  - TARGET2_SETTLEMENT
+  - BLOCKCHAIN_CONFIRMATION
+  - WEBHOOK_CALLBACK
+  - MANUAL_TRIGGER
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  className: nginx
+  enabled: false
+  hosts:
+  - host: international-receptors.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - hosts:
+    - international-receptors.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+outbound:
+  activeRails:
+  - SWIFT
+  - SEPA
+  - Fedwire
+  - TARGET2
+  - CHAPS
+  - FPS
+  - Blockchain
+  - RTGS
+  - ACH
+  enabled: true
+  requireComplianceClearance: true
+  requireDebitAuthorization: true
+  serviceBusTopic: international.outbound.signals
+  subscriptionName: receptor.outbound.worker
+ports:
+  blockchainListenerEnabled: true
+  blockchainListenerPort: 8447
+  fedwireListenerEnabled: true
+  fedwireListenerPort: 8445
+  grpcPort: 50051
+  httpPort: 8080
+  sepaListenerEnabled: true
+  sepaListenerPort: 8444
+  swiftListenerEnabled: true
+  swiftListenerPort: 8443
+  target2ListenerEnabled: true
+  target2ListenerPort: 8446
+  webhookReceiverEnabled: true
+  webhookReceiverPort: 8448
+replicaCount: 1
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+service:
+  grpc:
+    port: 50051
+    targetPort: 50051
+  http:
+    port: 80
+    targetPort: 8080
+  type: ClusterIP
+serviceBus:
+  namespace: korenet-servicebus.servicebus.windows.net
+ssi:
+  requestUpFront: true
+  validateOnInbound: true
+  validateOnOutbound: true

@@ -1,0 +1,32 @@
+enabled: true
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/configuration-snippet: 'more_set_input_headers "X-Forwarded-For:
+      $remote_addr";
+
+      more_set_input_headers "X-Real-IP: $remote_addr";
+
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains;
+      preload";
+
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+
+      more_set_headers "X-Content-Type-Options: nosniff";
+
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+
+      more_set_headers "X-XSS-Protection: 0";
+
+      more_set_headers "Content-Security-Policy: default-src ''self''; script-src
+      ''self'' ''unsafe-inline''; style-src ''self'' ''unsafe-inline''; img-src ''self''
+      data: blob:; font-src ''self'' data:; connect-src ''self'' https:; frame-ancestors
+      ''self'';";
+
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=(),
+      payment=(), usb=()";
+
+      '

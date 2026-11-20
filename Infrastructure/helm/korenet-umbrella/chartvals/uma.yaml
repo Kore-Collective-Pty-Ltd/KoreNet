@@ -1,0 +1,68 @@
+compliance:
+  enableBlockchainAnalysis: true
+  travelRuleCurrency: USD
+  travelRuleThreshold: 1000
+enabled: false
+fabric:
+  grpcEndpoint: fabric-data.default.svc.cluster.local:50051
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+grpcIngress:
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  className: nginx
+  enabled: false
+  hosts:
+  - host: uma-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - hosts:
+    - uma-grpc.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+image:
+  repository: korenetsacr.azurecr.io/uma
+  tag: 77.7.7
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  className: nginx
+  enabled: false
+  hosts:
+  - host: uma.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - hosts:
+    - uma.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+replicaCount: 1
+service:
+  grpcPort: 50051
+  httpPort: 8080
+  type: ClusterIP
+uma:
+  defaultExpirySeconds: 3600
+  enableTravelRule: true
+  protocolVersion: '1.0'
+  supportedCurrencies:
+  - SAT
+  - BTC
+  - USD
+  - EUR
+  - ZAR
+  - USDT
+  - USDC
+  umaMeBaseUrl: https://uma.me
+vasp:
+  callbackUrl: https://uma.korenet.cloud/api/uma/callback
+  domain: korenet.cloud
+  name: KoreNet
