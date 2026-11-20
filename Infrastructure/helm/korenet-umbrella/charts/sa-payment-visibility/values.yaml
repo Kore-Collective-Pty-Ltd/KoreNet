@@ -262,7 +262,7 @@ envFromSecrets:
 - secretName: sa-visibility-secrets
   keys:
   - name: SAPaymentVisibility__DatabaseConnectionString
-    key: pg-connection-string
+    key: database-connection-string
   - name: SAPaymentVisibility__ServiceBusConnectionString
     key: sb-connection-string
   - name: SAPaymentVisibility__BlobStorageConnectionString

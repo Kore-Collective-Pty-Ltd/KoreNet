@@ -48,6 +48,15 @@ env:
       secretKeyRef:
         name: teams-approval-integration-secrets
         key: POSTGRES_CONNECTION_STRING
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
   - name: APPROVALS_SERVICEBUS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
