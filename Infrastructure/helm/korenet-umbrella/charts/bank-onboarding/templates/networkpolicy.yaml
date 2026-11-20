@@ -32,7 +32,7 @@ spec:
             cidr: {{ index .Values.isolation.networkPolicy.allowedCIDRs 0 }}
       ports:
         - protocol: TCP
-          port: 5432
+          port: 1433
         - protocol: TCP
           port: 443
         - protocol: TCP
