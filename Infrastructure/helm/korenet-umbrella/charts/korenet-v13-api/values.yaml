@@ -19,12 +19,20 @@ env:
     value: Production
   - name: KORENET_VERSION
     value: 77.7.7
-  - name: DATABASE_HOST
-    value: korenetprog.postgres.database.azure.com
-  - name: DATABASE_PORT
-    value: "5432"
-  - name: DATABASE_SSL
-    value: "true"
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
   - name: REDIS_HOST
     value: korenet-redis.redis.cache.windows.net
   - name: REDIS_PORT
