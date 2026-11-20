@@ -22,7 +22,7 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
-      {{- if .Values.secretProvider.enabled }}
+      {{- if (.Values.secretProvider | default dict).enabled }}
       volumes:
       - name: secrets-store
         csi:
@@ -43,7 +43,7 @@ spec:
           protocol: TCP
         env:
           {{- toYaml .Values.env | nindent 10 }}
-        {{- if .Values.secretProvider.enabled }}
+        {{- if (.Values.secretProvider | default dict).enabled }}
         volumeMounts:
         - name: secrets-store
           mountPath: /mnt/secrets-store

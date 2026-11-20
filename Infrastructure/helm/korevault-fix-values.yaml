@@ -2,7 +2,7 @@
 
 global:
   korevault:
-    databaseConnectionString: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;SSL Mode=Require"
+    databaseConnectionString: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;User Id=korenet_admin;Encrypt=True;TrustServerCertificate=False"
     jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
     hmacKey: "KoreVault-HMAC-Key-2024-Production"
 

@@ -1,0 +1,157 @@
+env:
+- name: Events__Redis__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__Redis
+      name: korenet-secrets
+- name: ConnectionStrings__PostgresConnection
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__PostgresConnection
+      name: korenet-secrets
+- name: ConnectionStrings__GenesisDb
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__GenesisDb
+      name: korenet-secrets
+- name: VECTOR_ZULU_JWT_SECRET
+  valueFrom:
+    secretKeyRef:
+      key: VECTOR_ZULU_JWT_SECRET
+      name: korenet-api-vector-zulu-credentials
+      optional: true
+- name: VECTOR_ZULU_LICK_KEY
+  valueFrom:
+    secretKeyRef:
+      key: VECTOR_ZULU_LICK_KEY
+      name: korenet-api-vector-zulu-credentials
+      optional: true
+- name: ConnectionStrings__SentinelDb
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__SentinelDb
+      name: korenet-secrets
+      optional: true
+- name: FABRIC_LEDGER_API_URL
+  value: http://fabric-data:8081/api/v1/ledger
+- name: KORENET_JWT_ISSUER
+  value: korenet.cloud
+- name: KORENET_JWT_AUDIENCE
+  value: api.korenet.cloud
+- name: KORENET_API_URL
+  value: https://api.korenet.cloud/api/v1
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: Azure__Storage__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      key: storage-connection-string
+      name: korenet-secrets
+- name: AZURE_TENANT_ID
+  valueFrom:
+    secretKeyRef:
+      key: azure-tenant-id
+      name: korenet-secrets
+- name: AZURE_CLIENT_ID
+  valueFrom:
+    secretKeyRef:
+      key: azure-client-id
+      name: korenet-secrets
+- name: AZURE_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      key: MicrosoftGraph__ClientSecret
+      name: korenet-secrets
+- name: MicrosoftGraph__TenantId
+  valueFrom:
+    secretKeyRef:
+      key: MicrosoftGraph__TenantId
+      name: korenet-secrets
+- name: MicrosoftGraph__ClientId
+  valueFrom:
+    secretKeyRef:
+      key: MicrosoftGraph__ClientId
+      name: korenet-secrets
+- name: MicrosoftGraph__ClientSecret
+  valueFrom:
+    secretKeyRef:
+      key: MicrosoftGraph__ClientSecret
+      name: korenet-secrets
+- name: ConnectionStrings__ServiceBus
+  valueFrom:
+    secretKeyRef:
+      key: SERVICEBUS_CONNECTION_STRING
+      name: korenet-secrets
+- name: DATABASE_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      key: database-connection-string
+      name: korenet-secrets
+- name: ConnectionStrings__FabricDb
+  valueFrom:
+    secretKeyRef:
+      key: sql-connection-string
+      name: korenet-secrets
+- name: ConnectionStrings__KoreNetDb
+  valueFrom:
+    secretKeyRef:
+      key: sql-connection-string
+      name: korenet-secrets
+- name: KORENET_SQL_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      key: sql-connection-string
+      name: korenet-secrets
+- name: REDIS_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      key: REDIS_CONNECTION_STRING
+      name: koreconfigsa
+- name: ConnectionStrings__Redis
+  valueFrom:
+    secretKeyRef:
+      key: REDIS_CONNECTION_STRING
+      name: koreconfigsa
+- name: Redis__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      key: REDIS_CONNECTION_STRING
+      name: koreconfigsa
+- name: JWT__SecretKey
+  valueFrom:
+    secretKeyRef:
+      key: jwt-secret
+      name: korenet-secrets
+- name: ENCRYPTION_KEY
+  valueFrom:
+    secretKeyRef:
+      key: encryption-key
+      name: korenet-secrets
+- name: HMAC_KEY
+  valueFrom:
+    secretKeyRef:
+      key: UNIVERSAL_LICK_HMAC_KEY
+      name: korenet-secrets
+- name: KORENET_ADMIN_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      key: KORENET_ADMIN_PASSWORD
+      name: korenet-secrets
+- name: KORENET_SIGNING_KEY
+  valueFrom:
+    secretKeyRef:
+      key: ENCRYPTION_KEY
+      name: kore-security-secrets
+- name: ConnectionStrings__FabricSqlDb
+  valueFrom:
+    secretKeyRef:
+      key: sql-connection-string
+      name: korenet-secrets
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  digest: ''
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 77.7.7

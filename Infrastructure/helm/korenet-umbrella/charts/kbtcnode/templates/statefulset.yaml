@@ -24,7 +24,7 @@ spec:
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
 
-      {{- if .Values.federation.enabled }}
+      {{- if (.Values.federation | default dict).enabled }}
       # -------------------------------------------------------------------
       # Init container: federation 2-of-3 challenge
       # Runs federation-check.py before bitcoind starts.
@@ -107,7 +107,7 @@ spec:
               mountPath: /home/bitcoin/.bitcoin
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.startupProbe.enabled }}
+          {{- if (.Values.startupProbe | default dict).enabled }}
           startupProbe:
             exec:
               command:
@@ -116,7 +116,7 @@ spec:
             timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
             failureThreshold: {{ .Values.startupProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.livenessProbe.enabled }}
+          {{- if (.Values.livenessProbe | default dict).enabled }}
           livenessProbe:
             exec:
               command:
@@ -126,7 +126,7 @@ spec:
             timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
             failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.readinessProbe.enabled }}
+          {{- if (.Values.readinessProbe | default dict).enabled }}
           readinessProbe:
             exec:
               command:
