@@ -1,0 +1,14 @@
+enabled: true
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+namespaceOverride: korebtc
+node:
+  enabled: false
+rpcCredentialsSecret: korebtc-rpc-auth
+rpcPasswordKey: password
+rpcUserKey: user
+watcher:
+  enabled: true
+  rpcHost: korebtc-node-korebtc-node

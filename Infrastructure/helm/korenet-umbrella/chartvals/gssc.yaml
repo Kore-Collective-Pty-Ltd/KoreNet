@@ -1,0 +1,106 @@
+enabled: true
+env:
+- name: ALPHAOMEGA_ENABLED
+  value: 'true'
+- name: APEX_SOVEREIGN_MODE
+  value: 'true'
+- name: ENHANCED_INTEGRATION
+  value: 'true'
+- name: ENTERPRISE_MODE
+  value: 'true'
+- name: EXPERT_MODE
+  value: 'true'
+- name: GRANDMASTER_MODE
+  value: 'true'
+- name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+  value: 'true'
+- name: MILITARY_MODE
+  value: 'true'
+- name: MILITARY_SOVEREIGN_MODE
+  value: 'true'
+- name: OMEGA777_ENABLED
+  value: 'true'
+- name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+  value: 'true'
+- name: OMNIVERSAL_WORKLOAD_EXPERT
+  value: 'true'
+- name: ORCHESTRATED_MODE
+  value: 'true'
+- name: PRIMEVAL_MODE
+  value: 'true'
+- name: PRIMEVAL_SOVEREIGN_MODE
+  value: 'true'
+- name: QUANTUM_GLOBAL_AUDIT
+  value: 'true'
+- name: QUANTUM_GLOBAL_AUDIT_ENABLED
+  value: 'true'
+- name: QUANTUM_MODE
+  value: 'true'
+- name: SOVEREIGN_APEX_MODE
+  value: 'true'
+- name: WORLD_MODE
+  value: 'true'
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: Azure__Storage__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      key: Azure__Storage__ConnectionString
+      name: korenet-secrets
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: GSSC_DB_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      key: connection-string
+      name: gssc-db-credentials
+      optional: true
+- name: GSSC_STABILITY_LOOP_INTERVAL
+  value: '60'
+- name: GSSC_SRI_RETENTION_DAYS
+  value: '2555'
+- name: GSSC_EVIDENCE_HASH_ALGORITHM
+  value: SHA256
+- name: GSSC_IMMUTABLE_LOG
+  value: 'true'
+- name: GSSC_HUMAN_GATE_ACTOR
+  value: bryan@korenet.cloud
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: KORENET_ADMIN_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      key: KORENET_ADMIN_PASSWORD
+      name: korenet-secrets
+- name: KORENET_SIGNING_KEY
+  valueFrom:
+    secretKeyRef:
+      key: ENCRYPTION_KEY
+      name: kore-security-secrets
+      optional: false
+- name: KORE_DB_PROVIDER
+  value: sqlserver
+- name: FABRIC_DB_PROVIDER
+  value: sqlserver
+- name: CONNECTIONSTRINGS__FABRICSQLDB
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__FabricSqlDb
+      name: korenet-sql-connection
+      optional: true
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  digest: sha256:c28af4b986d1cadac33fc4608f42e5b1c67f7a0709264250cc09b79b9e5a1eef
+  repository: korenetsacr.azurecr.io/gssc
+resources:
+  limits:
+    cpu: '1'
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi

@@ -24,6 +24,9 @@ service:
   http:
     port: 80
     targetPort: 80
+  grpc:
+    port: 50051
+    targetPort: 50051
 ingress:
   # DISABLED (2026-07-21): ingress-only umbrella subchart (no backing Service/
   # Deployment rendered) whose orphan Ingress collided with the healthy

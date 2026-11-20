@@ -1,0 +1,51 @@
+env:
+- name: Azure__Storage__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      key: Azure__Storage__ConnectionString
+      name: korenet-secrets
+- name: Events__Redis__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__Redis
+      name: korenet-secrets
+- name: ConnectionStrings__PostgresConnection
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__PostgresConnection
+      name: korenet-secrets
+- name: ConnectionStrings__GenesisDb
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__GenesisDb
+      name: korenet-secrets
+- name: ConnectionStrings__SentinelDb
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__SentinelDb
+      name: korenet-secrets
+      optional: true
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: SUPERSONIC_ENABLED
+  value: 'true'
+- name: FABRIC_DATA_API_ENDPOINT
+  value: https://fabric.korenet.cloud/api/v1
+- name: KORECHAIN_API_ENDPOINT
+  value: https://api.korenet.cloud/api/v1/korechain
+- name: KORE_DB_PROVIDER
+  value: sqlserver
+- name: FABRIC_DB_PROVIDER
+  value: sqlserver
+- name: CONNECTIONSTRINGS__FABRICSQLDB
+  valueFrom:
+    secretKeyRef:
+      key: ConnectionStrings__FabricSqlDb
+      name: korenet-sql-connection
+      optional: true
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  tag: 77.7.7

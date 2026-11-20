@@ -1,0 +1,32 @@
+enabled: true
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  repository: korenetsacr.azurecr.io/elite-bank
+  tag: 77.7.7-lick
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: optional_no_ca
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  className: nginx
+  enabled: true
+  hosts:
+  - host: elite.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - hosts:
+    - elite.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+replicaCount: 1
+service:
+  port: 80
+  targetPort: 8080
+  type: ClusterIP

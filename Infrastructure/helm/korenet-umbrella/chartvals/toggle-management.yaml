@@ -1,0 +1,91 @@
+enabled: true
+env:
+- name: ALPHAOMEGA_ENABLED
+  value: 'true'
+- name: APEX_SOVEREIGN_MODE
+  value: 'true'
+- name: ENHANCED_INTEGRATION
+  value: 'true'
+- name: ENTERPRISE_MODE
+  value: 'true'
+- name: EXPERT_MODE
+  value: 'true'
+- name: GRANDMASTER_MODE
+  value: 'true'
+- name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+  value: 'true'
+- name: MILITARY_MODE
+  value: 'true'
+- name: MILITARY_SOVEREIGN_MODE
+  value: 'true'
+- name: OMEGA777_ENABLED
+  value: 'true'
+- name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+  value: 'true'
+- name: OMNIVERSAL_WORKLOAD_EXPERT
+  value: 'true'
+- name: ORCHESTRATED_MODE
+  value: 'true'
+- name: PRIMEVAL_MODE
+  value: 'true'
+- name: PRIMEVAL_SOVEREIGN_MODE
+  value: 'true'
+- name: QUANTUM_GLOBAL_AUDIT
+  value: 'true'
+- name: QUANTUM_GLOBAL_AUDIT_ENABLED
+  value: 'true'
+- name: QUANTUM_MODE
+  value: 'true'
+- name: SOVEREIGN_APEX_MODE
+  value: 'true'
+- name: WORLD_MODE
+  value: 'true'
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: TOGGLE_MANAGEMENT_ENABLED
+  value: 'true'
+- name: FABRIC_DATA_API_ENDPOINT
+  value: https://fabric.korenet.cloud/api/v1
+- name: KORECHAIN_API_ENDPOINT
+  value: https://api.korenet.cloud/api/v1/korechain
+- name: ASPNETCORE_URLS
+  value: http://+:8080
+- name: GRPC_PORT
+  value: '50051'
+- name: FABRIC_GRPC_ENDPOINT
+  value: https://fabric.korenet.cloud:443
+- name: LICK_ENDPOINT
+  value: http://lick.korenet.svc:80
+- name: UV_ENDPOINT
+  value: http://uv.korenet.svc:80
+- name: SENTINEL_ENDPOINT
+  value: http://sentinel.korenet.svc:80
+- name: KORECHAIN_ENDPOINT
+  value: http://korechain-api.korenet.svc:80
+- name: TREASURY_ENDPOINT
+  value: http://treasury.korenet.svc:80
+- name: ESCROW_ENDPOINT
+  value: http://escrow.korenet.svc:80
+- name: ULL_ENDPOINT
+  value: http://ull.korenet.svc:80
+- name: COMPLIANCE_ENDPOINT
+  value: http://compliance.korenet.svc:80
+- name: Azure__Storage__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      key: storage-connection-string
+      name: korenet-secrets
+- name: ConnectionStrings__DefaultConnection
+  valueFrom:
+    secretKeyRef:
+      key: sql-connection-string
+      name: korenet-secrets
+global:
+  environment: production
+  imageTag: 20260429-live1
+  region: eastus
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: pattern-hotfix-7.9.35
