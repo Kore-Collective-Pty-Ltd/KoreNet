@@ -123,21 +123,22 @@ env:
         name: korenet-secrets
         key: lick-hmac-key
         optional: true
-  - name: DB_HOST
-    value: korenetprog.postgres.database.azure.com
-  - name: DB_PORT
-    value: '5432'
   - name: DB_NAME
     value: cryptohost
-  - name: DB_USER
-    value: bryanadmin
-  - name: DB_PASSWORD
+  - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-password
-  - name: DB_SSL
-    value: 'true'
+        key: database-connection-string
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BLOCKCHAIN_MODE
