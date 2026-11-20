@@ -49,6 +49,15 @@ spec:
                   name: korenet-secrets
                   key: KORENET_PG_CONNECTION_STRING
                   optional: true
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -112,12 +121,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

@@ -75,7 +75,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

@@ -42,9 +42,18 @@ spec:
           - name: JWT__SecretKey
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: jwt-secret } }
           - name: POSTGRES_CONNECTION_STRING
-            valueFrom: { secretKeyRef: { name: korenet-secrets, key: postgres-connection-string } }
+            valueFrom: { secretKeyRef: { name: korenet-secrets, key: database-connection-string } }
+          - name: ConnectionStrings__FabricSqlDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: KORE_DB_PROVIDER
+            value: sqlserver
+          - name: FABRIC_DB_PROVIDER
+            value: sqlserver
           - name: ConnectionStrings__PostgresConnection
-            valueFrom: { secretKeyRef: { name: korenet-secrets, key: postgres-connection-string } }
+            valueFrom: { secretKeyRef: { name: korenet-secrets, key: database-connection-string } }
           - name: AzureServiceBus__ConnectionString
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING } }
           - name: ConnectionStrings__FabricDb
