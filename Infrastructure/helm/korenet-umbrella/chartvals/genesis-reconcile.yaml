@@ -1,7 +1,0 @@
-enabled: true
-global:
-  environment: production
-  imageTag: 20260429-live1
-  region: eastus
-staticPV:
-  enabled: true

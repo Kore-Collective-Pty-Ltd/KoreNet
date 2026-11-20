@@ -1,8 +1,0 @@
-global:
-  environment: production
-  imageTag: 20260429-live1
-  region: eastus
-grpcIngress:
-  enabled: false
-ingress:
-  enabled: false
