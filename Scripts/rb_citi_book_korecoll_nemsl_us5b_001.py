@@ -71,17 +71,16 @@ def main() -> int:
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
-    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
-    if not conn_str:
-        fail("no Postgres connection string in environment")
-
     import sys as _sqle_sys, pathlib as _sqle_plib
     for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
         if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
             _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+    from _sql_env import connect as _sql_connect, sql_connection_string as _sql_connstr  # noqa: E402
+
+    try:
+        conn_str = _sql_connstr("KORENET_SQL_CONNECTION_STRING")
+    except RuntimeError:
+        conn_str = _sql_connstr("SQL_CONNECTION_STRING")
 
     uetr = corr or hashlib.sha256(
         json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
@@ -90,12 +89,16 @@ def main() -> int:
     conn.autocommit = False
     try:
         with conn.dict_cursor() as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (RUNBOOK,))
-
+            lock = cur.execute(
+                "DECLARE @lock int; EXEC @lock = sp_getapplock"
+                " @Resource = 'rb-citi-book-korecoll-nemsl-us5b-001',"
+                " @LockMode = 'Exclusive', @LockOwner = 'Transaction',"
+                " @LockTimeout = 10000; SELECT @lock AS code")
+            lock.fetchone()
             cur.execute(
-                'SELECT "Id","IsActive" FROM dbo."BankAccountPairings"'
+                'SELECT TOP 1 "Id","IsActive" FROM dbo."BankAccountPairings"'
                 " WHERE \"VaultId\"='CITIUS33_CORRIDOR'"
-                " AND \"BankName\" ILIKE 'Citibank%' LIMIT 1")
+                " AND \"BankName\" LIKE 'Citibank%'")
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"]:
                 fail("source pairing for CITIUS33_CORRIDOR missing/inactive")
@@ -136,7 +139,7 @@ def main() -> int:
                    '418767302989', '85225684935',
                    SYSUTCDATETIME(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING',
-                   ARRAY['DUAL_APPROVAL_REQUIRED','LARGE_VALUE_OWNER_DIRECTED','SAME_BANK_BOOK_TRANSFER'],
+                   '["DUAL_APPROVAL_REQUIRED","LARGE_VALUE_OWNER_DIRECTED","SAME_BANK_BOOK_TRANSFER"]',
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
                    'BOOK_TRANSFER', 'CITIUS33-TREASURY-1095827401',
                    false, false, false,
