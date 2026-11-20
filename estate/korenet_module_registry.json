@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-11-20T06:57:41.330741+00:00",
+ "generated": "2026-11-20T18:44:14.317871+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -95230,11 +95230,11 @@
    "path": "estate",
    "category": "platform",
    "family": null,
-   "files": 1165,
+   "files": 1170,
    "sizeBytes": 48727094,
    "sourceExtCounts": {
     "": 1,
-    ".md": 970,
+    ".md": 975,
     ".txt": 1,
     ".json": 187,
     ".csv": 1,
@@ -95277,7 +95277,7 @@
     },
     "DOCUMENTED": {
      "readme": true,
-     "mdFiles": 970
+     "mdFiles": 975
     },
     "ACADEMY_COVERED": {
      "families": [
