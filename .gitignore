@@ -181,3 +181,5 @@ _verify_main/
 *.sqlite3
 infra/agent-registry/provision-results.json
 
+
+publication_gate_out/
