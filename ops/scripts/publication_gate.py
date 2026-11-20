@@ -197,6 +197,57 @@ def evidence_result(evidence_checks, check_id):
 # Gate evaluation
 # --------------------------------------------------------------------------
 
+LIVE_CHECK_IDS = {"HOSTNAME_ROUTING_CORRECT_WITH_SHARED_IP_IF_APPLICABLE",
+                  "SOURCE_COMMIT_RECORDED"}
+LIVE_SUFFIXES = ("DNS_PASS", "TCP_443_PASS", "TLS_PASS", "HTTP_APP_HEALTH_PASS")
+
+
+def is_live_measured(manifest, check_id):
+    if check_id in LIVE_CHECK_IDS:
+        return True
+    for t in manifest.get("targets", []):
+        name = t["name"].upper()
+        prefixes = [name, name[:-1]] if name.endswith("S") else [name]
+        for prefix in prefixes:
+            if check_id.startswith(f"{prefix}_") and check_id[len(prefix) + 1:] in LIVE_SUFFIXES:
+                return True
+    return False
+
+
+def emit_template(manifest):
+    """Evidence skeleton: every non-live check + receipt fields + programs."""
+    skeleton = {
+        "_instructions": (
+            "Fill each record: status PASS or FAIL, source (where the evidence "
+            "lives), detail, reference. Do NOT edit a record to PASS without "
+            "the corresponding external evidence existing. Leave records out "
+            "entirely for checks with no evidence -- absence is fail-closed."),
+        "receipt": {
+            "releaseId": manifest.get("publicationId", ""),
+            "buildId": "",
+            "imageDigest": "",
+            "deploymentRunId": "",
+            "rollbackReference": "",
+            "correlationId": "",
+        },
+        "checks": {},
+        "programs": {},
+    }
+    for section in manifest.get("releaseChecklists", []):
+        for cid in section.get("checks", []):
+            if not is_live_measured(manifest, cid):
+                skeleton["checks"][cid] = {"status": "", "source": "", "detail": ""}
+    activation = manifest.get("cardProgramActivationChecklist", {}).get("requiredChecks", [])
+    vault = manifest.get("vaultAndFundingChecklist", {}).get("requiredChecks", [])
+    program_names = {e["program"] for e in manifest.get("knownProgramExceptions", [])}
+    for program in sorted(program_names):
+        skeleton["programs"][program] = {
+            "checks": {cid: {"status": "", "source": "", "detail": ""} for cid in activation},
+            "vaultFunding": {cid: {"status": "", "source": "", "detail": ""} for cid in vault},
+        }
+    return skeleton
+
+
 def evaluate_release(manifest, evidence, repo_root):
     evidence_checks = evidence.get("checks", {})
     targets = {t["name"].upper(): t["host"] for t in manifest.get("targets", [])}
@@ -362,7 +413,18 @@ def main(argv=None):
                         help="Operator identity recorded on the receipt")
     parser.add_argument("--repo-root", default=os.getcwd())
     parser.add_argument("--out", default=None, help="Receipt output directory")
+    parser.add_argument("--emit-template", metavar="FILE",
+                        help="Write an evidence skeleton for the manifest to FILE and exit")
     args = parser.parse_args(argv)
+
+    if args.emit_template:
+        with open(args.manifest, "r", encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        with open(args.emit_template, "w", encoding="utf-8") as fh:
+            json.dump(emit_template(manifest), fh, indent=2)
+            fh.write("\n")
+        print(f"evidence template written: {args.emit_template}", file=sys.stderr)
+        return 0
 
     try:
         outcomes = evaluate(args.manifest, args.evidence, args.actor, args.repo_root)
