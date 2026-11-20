@@ -35,13 +35,14 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
-            {{- $envNames := list -}}
-            {{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
-            # Operator-supplied extras from .Values.env (rendered FIRST
-            # so that Kubernetes last-one-wins semantics keep the
-            # critical secret-backed env vars below authoritative).
-            {{- if and .Values.env (kindIs "slice" .Values.env) }}
-            {{- toYaml .Values.env | nindent 12 }}
+            {{- $reservedEnv := dict "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true "ConnectionStrings__Redis" true "SERVICEBUS_CONNECTION_STRING" true "JWT__SecretKey" true "DATABASE_CONNECTION_STRING" true "ConnectionStrings__FabricDb" true "HMAC_KEY" true "AZURE_TENANT_ID" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "ENCRYPTION_KEY" true "POSTGRES_CONNECTION_STRING" true "ConnectionStrings__FabricSqlDb" true "KORE_DB_PROVIDER" true "FABRIC_DB_PROVIDER" true "ConnectionStrings__PostgresConnection" true "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "Azure__Storage__ConnectionString" true "LICK__HmacKey" true }}
+            # Operator-supplied extras from .Values.env (filtered so they
+            # cannot duplicate the critical secret-backed env vars below;
+            # duplicate env keys break ArgoCD structured-merge diff).
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
             {{- end }}
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
