@@ -83,7 +83,8 @@ public sealed class M365ApprovalService : IM365ApprovalService
             : spec.DedupKey.Trim();
 
         await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
-        await AcquireAdvisoryLockAsync(dedupKey, cancellationToken);
+        // Creation also allocates the shared sequential approval reference.
+        await TeamsSqlLock.AcquireAsync(_database.Database, "teams.m365.approval.create", cancellationToken);
 
         var existing = await _database.M365Requests.AsNoTracking()
             .SingleOrDefaultAsync(r => r.DedupKey == dedupKey, cancellationToken);
@@ -423,11 +424,17 @@ public sealed class M365ApprovalService : IM365ApprovalService
     public async Task<int> SweepExpiredAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        var expired = await _database.M365Requests
+        var candidateIds = await _database.M365Requests
             .Where(r => r.Status == M365ApprovalStatusCodes.Pending && r.ExpiresAt <= now)
-            .Take(100).ToListAsync(cancellationToken);
-        foreach (var request in expired)
+            .Select(r => r.Id).Take(100).ToListAsync(cancellationToken);
+        var expiredCount = 0;
+        foreach (var requestId in candidateIds)
         {
+            await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
+            var request = await LockRequestAsync(requestId, cancellationToken);
+            if (request.Status != M365ApprovalStatusCodes.Pending || request.ExpiresAt > now)
+                continue;
+
             var correlationId = request.CorrelationId ?? Guid.NewGuid();
             request.Status = M365ApprovalStatusCodes.Expired;
             request.CompletedAt = now;
@@ -440,9 +447,11 @@ public sealed class M365ApprovalService : IM365ApprovalService
             request.AuditHeadHash = await AppendAuditAsync(request, "request.expired",
                 null, new { reference = request.Reference }, correlationId, cancellationToken);
             MirrorAudit(request, "M365_APPROVAL_EXPIRED", null, new { reference = request.Reference });
+            await _database.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            expiredCount++;
         }
-        await _database.SaveChangesAsync(cancellationToken);
-        return expired.Count;
+        return expiredCount;
     }
 
     /// <inheritdoc />
@@ -814,49 +823,26 @@ public sealed class M365ApprovalService : IM365ApprovalService
         return await query.SingleOrDefaultAsync(r => r.Reference == idOrReference.Trim(), cancellationToken);
     }
 
-    private Task<TeamsM365ApprovalRequestEntity> LockRequestAsync(
+    private async Task<TeamsM365ApprovalRequestEntity> LockRequestAsync(
         string idOrReference, CancellationToken cancellationToken)
     {
+        if (!_database.Database.IsSqlServer() || _database.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("Approval request locks require an active SQL Server transaction");
+
         _database.ChangeTracker.Clear();
-        if (_database.Database.IsNpgsql())
-        {
-            return LockRequestPostgresAsync(idOrReference, cancellationToken);
-        }
-        return FindNonPostgresAsync(idOrReference, cancellationToken);
-    }
+        var query = Guid.TryParse(idOrReference, out var id)
+            ? _database.M365Requests.FromSqlInterpolated(
+                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK) WHERE id = {id}")
+            : _database.M365Requests.FromSqlInterpolated(
+                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK) WHERE reference = {idOrReference.Trim()}");
 
-    private async Task<TeamsM365ApprovalRequestEntity> LockRequestPostgresAsync(
-        string idOrReference, CancellationToken cancellationToken)
-    {
-        TeamsM365ApprovalRequestEntity? locked;
-        if (Guid.TryParse(idOrReference, out var id))
-            locked = await _database.M365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WHERE id = {id} FOR UPDATE")
-                .SingleOrDefaultAsync(cancellationToken);
-        else
-            locked = await _database.M365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WHERE reference = {idOrReference.Trim()} FOR UPDATE")
-                .SingleOrDefaultAsync(cancellationToken);
-        return locked ?? throw new InvalidOperationException("Approval request not found");
-    }
-
-    private async Task<TeamsM365ApprovalRequestEntity> FindNonPostgresAsync(
-        string idOrReference, CancellationToken cancellationToken)
-        => await FindRequestAsync(idOrReference, tracking: true, cancellationToken)
+        return await query.AsTracking().SingleOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException("Approval request not found");
+    }
 
     private Task<TeamsM365ApprovalRequestEntity> LockRequestAsync(
         Guid requestId, CancellationToken cancellationToken)
         => LockRequestAsync(requestId.ToString("D"), cancellationToken);
-
-    private async Task AcquireAdvisoryLockAsync(string dedupKey, CancellationToken cancellationToken)
-    {
-        if (!_database.Database.IsNpgsql()) return;
-        var lockKey = unchecked((long)Convert.ToUInt64(
-            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dedupKey)))[..16], 16));
-        await _database.Database.ExecuteSqlInterpolatedAsync(
-            $"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
-    }
 
     private async Task<string> NextReferenceAsync(DateTime now, CancellationToken cancellationToken)
     {
