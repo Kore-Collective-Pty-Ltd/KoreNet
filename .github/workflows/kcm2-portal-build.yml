@@ -66,14 +66,15 @@ jobs:
             exit 1
           fi
 
-      - name: Azure login with OIDC
+      # Fleet-standard auth: service-principal creds secret (matches build-and-push.yml /
+      # build-brain-layer.yml). OIDC federated assertions expire ~5 min after login and
+      # `az acr build` ran ~16 min, dying mid-build on AADSTS700024.
+      - name: Azure login
         uses: azure/login@v2
         env:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}-${{ github.run_attempt }}
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Prepare minimal KCM2 build context
         shell: bash
