@@ -92,7 +92,16 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS
