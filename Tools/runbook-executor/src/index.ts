@@ -6340,6 +6340,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Records the authorised Fedwire disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the CITIUS33_CORRIDOR source pairing. No bank transmission — an authorised operator places the instruction at Citibank (RM Michael Berkowitz). The beneficiary account carries risk flag BENEFICIARY_COLLISION_UNRESOLVED: the stated BofA IOLTA number collides with KoreNet\'s own recorded BofA treasury corridor account, so placement is gated on bank confirmation of who holds 138135116634. Credit is recognised only on IMAD/debit+credit advice evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
+    runbookId: 'RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001',
+    title: 'Citibank book transfer Kore Collective Operational to NEMSL Operational USD 5,000,000,000.00',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CITI_BOOK_KORECOLL_NEMSL_US5B', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-citi-book-korecoll-nemsl-us5b-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised USD 5,000,000,000.00 same-bank Citibank book transfer (Kore Collective Operational 418767302989 -> NEMSL Operational 85225684935, CITIUS33 internal, rail=BOOK_TRANSFER) in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the CITIUS33_CORRIDOR source pairing. No bank transmission — an authorised operator places the book transfer at Citibank (RM Michael Berkowitz). Settlement is claimed only on Citi statement-line / debit+credit advice evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
     runbookId: 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001',
     title: 'KCSA USDT ERC20 Withdrawal — 10M USDT to Owner Binance Wallet',
     registered: true,
@@ -14809,6 +14829,7 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
       || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
+      || runbookId === 'RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
       || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
       || runbookId === 'RB-ETERNAL-SEAL-001'
@@ -14837,6 +14858,7 @@ function createMcpServer(): McpServer {
         'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001': 'Scripts/rb_fnb_nostro_landhouse_agric_zar50000_001.py',
         'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
+      'RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001': 'Scripts/rb_citi_book_korecoll_nemsl_us5b_001.py',
         'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
         'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
         'sovereign-liquidity-production-deploy-v1': 'Scripts/execute_sovereign_liquidity_production_deploy_v1.py',

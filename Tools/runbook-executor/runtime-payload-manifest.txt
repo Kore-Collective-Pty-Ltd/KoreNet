@@ -4361,6 +4361,7 @@ config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml|config/runbooks/RB-PG-TO-SQL-MIG
 config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml|config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
 config/runbooks/RB-PIPELINE-TREASURY-INIT-001.yaml|config/runbooks/RB-PIPELINE-TREASURY-INIT-001.yaml
 config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml|config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
+config/runbooks/RB-POSTING-ROLLOUT-001.yaml|config/runbooks/RB-POSTING-ROLLOUT-001.yaml
 config/runbooks/RB-POSTMAN-NOMFC-POSTBOX-001.yaml|config/runbooks/RB-POSTMAN-NOMFC-POSTBOX-001.yaml
 config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml|config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml
 config/runbooks/RB-PROLOGIS-TENANT-PROVISION-001.yaml|config/runbooks/RB-PROLOGIS-TENANT-PROVISION-001.yaml
@@ -4441,6 +4442,7 @@ config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml|config/runbooks/rb-capitec-
 config/runbooks/rb-capitec-h2h-pain001-test-001.yaml|config/runbooks/rb-capitec-h2h-pain001-test-001.yaml
 config/runbooks/rb-card-sync-evidence-001.yaml|config/runbooks/rb-card-sync-evidence-001.yaml
 config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml|config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml
+config/runbooks/rb-citi-book-korecoll-nemsl-us5b-001.yaml|config/runbooks/rb-citi-book-korecoll-nemsl-us5b-001.yaml
 config/runbooks/rb-cluster-workload-repair-resync-v1.yaml|config/runbooks/rb-cluster-workload-repair-resync-v1.yaml
 config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml|config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml
 config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml|config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml
