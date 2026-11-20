@@ -112,6 +112,24 @@ def main() -> int:
                       f"finality={existing['finality_state']}")
                 return 0
 
+            meta = json.dumps({
+                "runbookId": RUNBOOK,
+                "correlationId": corr,
+                "sourceVaultId": "CITIUS33_CORRIDOR",
+                "sourcePairingId": str(pairing["Id"]),
+                "placementChannel": "Citibank book-transfer desk — RM Michael Berkowitz",
+                "senderLegalName": "Kore Collective Pty Ltd",
+                "senderRegistration": "2020/118214/07",
+                "senderAccountLabel": "Operational",
+                "beneficiaryLegalName": "Nature Environmental Management and Solutions Private Limited",
+                "beneficiaryShortName": "NEMSL",
+                "beneficiaryAccountLabel": "Operational",
+                "beneficiaryRelationship": "GROUP_ENTITY",
+                "reference": "KORE COLLECTIVE TO NEMSL OPERATIONAL FUNDING",
+                "bankInstructionSent": False,
+                "placementMode": "manual-operator-at-citibank",
+                "evidenceContract": "book-transfer-acceptance-plus-debit-and-credit-advice",
+            })
             cur.execute(
                 """
                 INSERT INTO railsync.canonical_payment
@@ -127,7 +145,7 @@ def main() -> int:
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
                 OUTPUT INSERTED.id VALUES
-                  (NEWID(), 'BEN-NEMSL-85225684935', %(uetr)s,
+                  (NEWID(), 'BEN-NEMSL-85225684935', ?,
                    'outbound', 'CITIUS33-CITIUS33-US',
                    5000000000.00, 5000000000.00, 'USD',
                    'KORE-COLLECTIVE-PTY-LTD',
@@ -137,31 +155,14 @@ def main() -> int:
                    'Nature Environmental Management and Solutions Private Limited (NEMSL)',
                    '85225684935', 'CITIUS33',
                    '418767302989', '85225684935',
-                   SYSUTCDATETIME(), CURRENT_DATE,
+                   SYSUTCDATETIME(), CAST(SYSUTCDATETIME() AS date),
                    'MANUAL_PLACEMENT_PENDING',
                    '["DUAL_APPROVAL_REQUIRED","LARGE_VALUE_OWNER_DIRECTED","SAME_BANK_BOOK_TRANSFER"]',
-                   'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
+                   'INSTRUCTION_RECORDED', 0, 'NOT_SYNCED',
                    'BOOK_TRANSFER', 'CITIUS33-TREASURY-1095827401',
-                   false, false, false,
-                   'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
-                {"uetr": uetr, "meta": json.dumps({
-                    "runbookId": RUNBOOK,
-                    "correlationId": corr,
-                    "sourceVaultId": "CITIUS33_CORRIDOR",
-                    "sourcePairingId": str(pairing["Id"]),
-                    "placementChannel": "Citibank book-transfer desk — RM Michael Berkowitz",
-                    "senderLegalName": "Kore Collective Pty Ltd",
-                    "senderRegistration": "2020/118214/07",
-                    "senderAccountLabel": "Operational",
-                    "beneficiaryLegalName": "Nature Environmental Management and Solutions Private Limited",
-                    "beneficiaryShortName": "NEMSL",
-                    "beneficiaryAccountLabel": "Operational",
-                    "beneficiaryRelationship": "GROUP_ENTITY",
-                    "reference": "KORE COLLECTIVE TO NEMSL OPERATIONAL FUNDING",
-                    "bankInstructionSent": False,
-                    "placementMode": "manual-operator-at-citibank",
-                    "evidenceContract": "book-transfer-acceptance-plus-debit-and-credit-advice",
-                })})
+                   0, 0, 0,
+                   'PENDING_EVIDENCE', SYSUTCDATETIME(), ?)""",
+                (uetr, meta))
             payment_id = cur.fetchone()["id"]
         conn.commit()
     except Exception:
