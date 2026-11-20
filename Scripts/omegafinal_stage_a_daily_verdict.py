@@ -52,8 +52,11 @@ def omegafinal_read(query: str, parameters: dict, correlation_id: str):
         doc = json.loads(resp.read().decode("utf-8"))
     if not doc.get("success"):
         raise RuntimeError(f"omegafinal read refused: {doc.get('error')}")
-    # resultSets is a list of result sets; one query => one set of row dicts.
+    # resultSets shape varies by ifapi build: nested list-of-sets (repo
+    # router) or a flat row list (d690539976-r4+). Handle both.
     result_sets = doc.get("resultSets") or []
+    if result_sets and isinstance(result_sets[0], dict):
+        return result_sets
     return result_sets[0] if result_sets else []
 
 
