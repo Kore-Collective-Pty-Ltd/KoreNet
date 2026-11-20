@@ -9,8 +9,8 @@ primary path — it is reported to the event sink instead (NO_SILENT_FAILURES).
   (Teams Workflows incoming-webhook schema).
 - ``EventGridPublisher``    -> POSTs Event Grid schema events to
   ``EVENTGRID_ENDPOINT`` authenticated with ``aeg-sas-key`` (``EVENTGRID_KEY``).
-- ``PostgresMcpReader``     -> read-only parameterised SELECT/WITH via the
-  ``sql-mcp`` MCP Streamable-HTTP gate (``POSTGRES_MCP_URL``); reuses the
+- ``SqlMcpReader``          -> read-only parameterised SELECT/WITH via the
+  ``sql-mcp`` MCP Streamable-HTTP gate (``SQL_MCP_URL``); reuses the
   same session handshake as the fabric-proxy client.
 """
 
@@ -169,11 +169,11 @@ class EventGridPublisher:
 # --------------------------------------------------------------------------- #
 # sql-mcp (read-only SELECT/WITH via MCP Streamable-HTTP)                 #
 # --------------------------------------------------------------------------- #
-class PostgresMcpError(RuntimeError):
+class SqlMcpError(RuntimeError):
     """Raised when a sql-mcp read cannot be completed."""
 
 
-class PostgresMcpReader:
+class SqlMcpReader:
     """Minimal MCP Streamable-HTTP client for the read-only sql-mcp gate.
 
     Establishes an MCP session (initialize -> Mcp-Session-Id ->
@@ -189,7 +189,7 @@ class PostgresMcpReader:
         timeout: float = 15.0,
         source: str = "benjii-prime",
     ) -> None:
-        self.url = (url or os.getenv("POSTGRES_MCP_URL") or "").strip()
+        self.url = (url or os.getenv("SQL_MCP_URL") or "").strip()
         self.timeout = timeout
         self.source = source
         self._session_id: Optional[str] = None
@@ -254,9 +254,9 @@ class PostgresMcpReader:
                 sid = resp.headers.get("Mcp-Session-Id")
                 self._parse_body(resp)
         except (urllib.error.URLError, OSError, TimeoutError) as exc:
-            raise PostgresMcpError(f"sql-mcp unreachable: {exc}") from exc
+            raise SqlMcpError(f"sql-mcp unreachable: {exc}") from exc
         if not sid:
-            raise PostgresMcpError("sql-mcp did not issue an MCP session id")
+            raise SqlMcpError("sql-mcp did not issue an MCP session id")
         self._session_id = sid
         try:
             with self._raw_post(
@@ -278,7 +278,7 @@ class PostgresMcpReader:
     ) -> Any:
         """Run a read-only SELECT/WITH via sql-mcp and return the payload."""
         if not self.configured:
-            raise PostgresMcpError("POSTGRES_MCP_URL not configured")
+            raise SqlMcpError("SQL_MCP_URL not configured")
         cid = correlation_id or str(uuid.uuid4())
         call = {
             "jsonrpc": "2.0",
@@ -301,21 +301,21 @@ class PostgresMcpReader:
                 if exc.code == 404 and attempt == 0:
                     self._session_id = None
                     continue
-                raise PostgresMcpError(
+                raise SqlMcpError(
                     f"sql-mcp HTTP {exc.code}: {exc.reason}"
                 ) from exc
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
-                raise PostgresMcpError(f"sql-mcp unreachable: {exc}") from exc
+                raise SqlMcpError(f"sql-mcp unreachable: {exc}") from exc
 
         if not isinstance(envelope, dict):
-            raise PostgresMcpError("sql-mcp returned no JSON-RPC envelope")
+            raise SqlMcpError("sql-mcp returned no JSON-RPC envelope")
         if envelope.get("error"):
-            raise PostgresMcpError(f"sql-mcp tool error: {envelope['error']}")
+            raise SqlMcpError(f"sql-mcp tool error: {envelope['error']}")
         result = envelope.get("result")
         if not isinstance(result, dict):
-            raise PostgresMcpError("sql-mcp returned no result")
+            raise SqlMcpError("sql-mcp returned no result")
         if result.get("isError"):
-            raise PostgresMcpError(f"sql-mcp query error: {_text_of(result)}")
+            raise SqlMcpError(f"sql-mcp query error: {_text_of(result)}")
         return _unwrap_tool_result(result)
 
     def ping(self, *, correlation_id: Optional[str] = None) -> Dict[str, Any]:
@@ -339,3 +339,7 @@ def _unwrap_tool_result(result: Dict[str, Any]) -> Any:
         return json.loads(text)
     except (json.JSONDecodeError, TypeError):
         return {"raw": text}
+
+# Back-compat aliases for the pre-rename (PostgreSQL-era) names.
+PostgresMcpError = SqlMcpError
+PostgresMcpReader = SqlMcpReader
