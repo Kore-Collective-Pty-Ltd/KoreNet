@@ -29,7 +29,9 @@ def main() -> int:
 
     context = args.context.resolve()
     try:
-        dockerfile = (context / safe_relative_path(args.dockerfile.as_posix())).resolve()
+        dockerfile = (
+            context / safe_relative_path(args.dockerfile.as_posix())
+        ).resolve()
         dockerfile.relative_to(context)
         if not dockerfile.is_file():
             print(f"missing Dockerfile: {args.dockerfile}")
