@@ -63,6 +63,7 @@ from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
 from .hsbc_canada_connector import HSBCCanadaConnector
+from .abn_amro_connector import ABNAmroConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
@@ -706,7 +707,11 @@ class RailDispatcher:
                 continue
             dedicated_cls = us_dedicated.get(intl_bic)
             ca_cls = ca_dedicated.get(intl_bic)
-            if dedicated_cls is not None:
+            if intl_bic == "ABNANL2AXXX":
+                # ABN AMRO: EBICS (H005) channel + Business Account API
+                # fallback; inherits SWIFT gpi dispatch otherwise.
+                intl_factory = lambda: ABNAmroConnector()
+            elif dedicated_cls is not None:
                 intl_factory = lambda cls=dedicated_cls: cls(
                     rail_type=BankingRailType.FEDWIRE
                 )

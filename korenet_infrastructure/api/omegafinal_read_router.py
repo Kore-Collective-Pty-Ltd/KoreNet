@@ -144,7 +144,7 @@ async def omegafinal_read(request: ReadRequest):
         try:
             cur = db.cursor()
             cur.execute(sql, params)
-            result_sets = [_rows(cur)]
+            result_sets = _rows(cur)
         finally:
             db.close()
     except Exception as exc:  # noqa: BLE001 — error paths must not leak internals
@@ -157,7 +157,7 @@ async def omegafinal_read(request: ReadRequest):
 
     logger.info(
         "omegafinal read query=%s rows=%d agent=%s correlation=%s",
-        request.query, len(result_sets[0]), request.agentId, request.correlationId)
+        request.query, len(result_sets), request.agentId, request.correlationId)
     return {"success": True,
             "resultSets": result_sets,
             "correlationId": request.correlationId}
