@@ -1,0 +1,72 @@
+{
+  "_instructions": "Evidence captured live from cluster akskoreneet (context akskoreneet-admin), ACR korenetsacr, and git on 2026-11-20 by devin-cli. Only checks with real measured evidence are present; everything absent is intentionally NOT_MEASURED (fail-closed).",
+  "receipt": {
+    "buildId": "acr-tags-on-running-digests: cardportal=7.7.8-treasury, kcm1-frontend=77.7.8-treasury, crm-portal=024fe6d97a4280668dfb9e603c01cff508a60ebb",
+    "imageDigest": "cardportal@sha256:99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca; kcm1-frontend@sha256:607943430b99cd7618336c003ed3980c5ded0c74c7cc2252fc1333c208ff8cb2; crm-portal@sha256:2cd77aacbdeb9e379c7cd824554f48ab3dd56cbaa092b8b45f3da7063b9b173f",
+    "deploymentRunId": "aks-revisions:cardportal=278,kcm1-frontend=21,crm-portal=791",
+    "rollbackReference": "helm:korenet@rev27 (deployed rev28, sentinel-enforce-7.7.7); k8s prior revs cardportal=277,kcm1-frontend=20,crm-portal=790"
+  },
+  "checks": {
+    "BUILD_ID_RECORDED": {
+      "status": "PASS",
+      "source": "live:acr",
+      "detail": "ACR tags on running digests: cardportal@99af1a75 -> 7.7.8-treasury (2026-11-15), kcm1-frontend@60794343 -> 77.7.8-treasury (2026-11-15), crm-portal@2cd77aac -> 024fe6d97a4280668dfb9e603c01cff508a60ebb (2026-11-17)",
+      "reference": "az acr repository show-manifests --name korenetsacr --repository <repo>"
+    },
+    "IMAGE_DIGEST_RECORDED": {
+      "status": "PASS",
+      "source": "live:kubernetes",
+      "detail": "Running container imageIDs: cardportal@sha256:99af1a75... (+sidecar african-ai-engine@sha256:04dc3e2d...), kcm1-frontend@sha256:60794343..., crm-portal@sha256:2cd77aac...",
+      "reference": "kubectl get pods -n default -o jsonpath={.status.containerStatuses[*].imageID}"
+    },
+    "ROLLBACK_REFERENCE_RECORDED": {
+      "status": "PASS",
+      "source": "live:kubernetes,helm",
+      "detail": "Rollback targets recorded: helm release 'korenet' rev 27 (current deployed rev 28); kubectl rollout undo targets cardportal rev 277, kcm1-frontend rev 20, crm-portal rev 790",
+      "reference": "helm history korenet -n default; kubectl rollout history deploy/{cardportal,kcm1-frontend,crm-portal} -n default"
+    },
+    "CONFIGURATION_BACKUP_COMPLETE": {
+      "status": "PASS",
+      "source": "live:kubernetes,helm",
+      "detail": "Full applied configuration snapshot captured: cardportal + kcm1-frontend + crm-portal deployments, all 4 ingress resources (card/crm/kcm1/kcm2.korenet.cloud), and complete helm 'korenet' release values -> ops/backups/publication_gate_config_backup_20261120T1840Z.yaml (1485 lines)",
+      "reference": "ops/backups/publication_gate_config_backup_20261120T1840Z.yaml"
+    },
+    "RBAC_LEAST_PRIVILEGE_PASS": {
+      "status": "FAIL",
+      "source": "live:kubernetes",
+      "detail": "Runtime SAs for all four surfaces (default/korenet-deploy, default/crm-portal-sa) hold only namespaced roles (bitcoin-service, korenet-kore-orch, sa-payment-visibility) - least privilege holds at runtime. HOWEVER cluster-admin is bound to ServiceAccount korenet/korenet-deploy (binding korenet-deploy-admin) plus users bryan@korenet.cloud, shaun@korenet.cloud and 2 service principals - review whether deploy SA cluster-admin is sanctioned.",
+      "reference": "kubectl get clusterrolebindings,rolebindings -A"
+    },
+    "HSM_KMS_CONTROLS_PASS": {
+      "status": "PASS",
+      "source": "live:azure",
+      "detail": "korenet-genesis-hsm vault: Premium SKU (HSM-backed), enableRbacAuthorization=true, enableSoftDelete=true, enablePurgeProtection=true. Key Vault CSI SecretProviderClasses deployed in-cluster (korenet-accounts-orchestrator-kv et al); workload pods consume secrets via CSI + Workload Identity, never inline.",
+      "reference": "az keyvault show -n korenet-genesis-hsm; kubectl get secretproviderclasses -A"
+    },
+    "ENTRA_IDENTITY_PASS": {
+      "status": "PASS",
+      "source": "live:http",
+      "detail": "crm.korenet.cloud/ -> 302 to /auth/login; /auth/login/m365 -> 302 to login.microsoftonline.com tenant c44685be-fd01-4433-a3b6-c46d3e11b82c OAuth2 v2.0 authorize with PKCE (S256), state, nonce, Graph User.Read scope. Entra OIDC enforced on CRM surface.",
+      "reference": "curl -sI https://crm.korenet.cloud/auth/login/m365"
+    },
+    "CORRELATION_ID_PROPAGATION_100_PERCENT": {
+      "status": "FAIL",
+      "source": "live:http",
+      "detail": "Caller-supplied X-Correlation-ID echoed by crm.korenet.cloud only (1/4 surfaces). card.korenet.cloud, kcm1.korenet.cloud, kcm2.korenet.cloud do not echo or accept the header on /health. Propagation is not 100% across the four surfaces.",
+      "reference": "curl -H 'X-Correlation-ID: COR-PROBE-*' https://{host}/health per surface"
+    },
+    "NO_SILENT_EVENT_FAILURES": {
+      "status": "FAIL",
+      "source": "live:azure",
+      "detail": "korenet-servicebus: queue 'korenet.events' holds 1,465,097 active (undrained) messages; topics 'korenet.audit.events' and 'audit-events' have ZERO subscriptions - published audit events are discarded silently. Also 8/8 topics on namespace 'korenet' (Premium, RG KoreNet) have zero subscriptions. Settlement path healthy (korenet-settlement-events: 10 subs, dlq queue 0 dead-letter).",
+      "reference": "az servicebus queue show -n korenet.events; az servicebus topic subscription list"
+    },
+    "SOURCE_TO_RUNTIME_DRIFT_CHECK_PASS": {
+      "status": "FAIL",
+      "source": "live:acr,git",
+      "detail": "crm-portal runs image built from commit 024fe6d97a42 (PR #8409, 2026-11-17); that commit is NOT an ancestor of source HEAD (merge-base ef625b7b8c, 2026-11-04) -> deployed branch diverged from source. cardportal/kcm1-frontend images carry version tags only (7.7.8-treasury / 77.7.8-treasury); commit-level drift unverifiable.",
+      "reference": "git merge-base 024fe6d9 HEAD; az acr repository show-manifests --repository crm-portal"
+    }
+  },
+  "programs": {}
+}
