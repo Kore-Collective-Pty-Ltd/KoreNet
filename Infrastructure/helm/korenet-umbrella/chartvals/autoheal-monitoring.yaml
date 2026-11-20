@@ -1,9 +1,0 @@
-enabled: true
-global:
-  environment: production
-  imageTag: 20260429-live1
-  region: eastus
-image:
-  repository: korenetsacr.azurecr.io/autoheal-monitoring
-  tag: 77.7.7
-replicaCount: 1
