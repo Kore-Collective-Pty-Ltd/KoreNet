@@ -7,6 +7,11 @@ acquisition-bond:
 afri-commodity-nexus:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -275,6 +280,11 @@ afri-commodity-nexus:
 afri-token:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -806,6 +816,11 @@ africa-dashboard:
 alie:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -1570,6 +1585,11 @@ banking-module:
 benjii-allocation:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -1685,6 +1705,11 @@ benjii-allocation:
 benjii-commandcenter:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -2121,6 +2146,11 @@ benjii-frontend:
 binance:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -2238,6 +2268,11 @@ bitcoin-service:
 bitcoinservice:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -2515,6 +2550,11 @@ bitcoinservice:
 bonds:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -2788,6 +2828,11 @@ bonds:
 bridge-bsc-polygon:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3051,6 +3096,11 @@ bridge-bsc-polygon:
 bridge-deployment:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3166,6 +3216,11 @@ bridge-deployment:
 bridge-eth-btc:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3434,6 +3489,11 @@ bridge-eth-btc:
 bridge-tron-eth:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3702,6 +3762,11 @@ bridge-tron-eth:
 bullion-backed-carbon:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3970,6 +4035,11 @@ bullion-backed-carbon:
 carbon-credits:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -4238,6 +4308,11 @@ carbon-credits:
 cardcorrespondence:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -4484,6 +4559,11 @@ cardcorrespondence:
 cardprocessor:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -4756,6 +4836,11 @@ cardprocessor:
 cardtokenvault:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5028,6 +5113,11 @@ cardtokenvault:
 certifications:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5301,6 +5391,11 @@ certifications:
 chain-deployment:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5416,6 +5511,11 @@ chain-deployment:
 command-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5682,6 +5782,11 @@ command-dashboard:
 community-projects-tax:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5950,6 +6055,11 @@ community-projects-tax:
 deploy-job:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6218,6 +6328,11 @@ deploy-job:
 dex-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6344,6 +6459,11 @@ dex2:
 diamond-certification:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6612,6 +6732,11 @@ diamond-certification:
 digitalbridge:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6885,6 +7010,11 @@ digitalbridge:
 emirates-islamic-bank-module:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -7150,6 +7280,11 @@ emirates-islamic-bank-module:
 energy-credits:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -7424,6 +7559,11 @@ ethereum-node:
 ethereum-node-api:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -8097,6 +8237,11 @@ flashloan-service:
 flashmint:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -8344,6 +8489,11 @@ flashmint:
 form-43-101:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -8612,6 +8762,11 @@ form-43-101:
 frontliners:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -8885,6 +9040,11 @@ frontliners:
 fux-token:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9157,6 +9317,11 @@ genesis-reconcile:
 gfv-tokens:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9429,6 +9594,11 @@ globalmesh:
 globalmesh-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9673,6 +9843,11 @@ globalmesh-dashboard:
 globalpassport:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9946,6 +10121,11 @@ globalpassport:
 gold-tourism:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10214,6 +10394,11 @@ gold-tourism:
 governance-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10314,6 +10499,11 @@ governance-dashboard:
 grafana-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10588,6 +10778,11 @@ grandmaster:
 green-bonds:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10974,6 +11169,11 @@ gssc:
 help-token:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -11480,6 +11680,11 @@ ifich:
 inspectorgadget:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -11767,6 +11972,11 @@ inspectorgadget:
 iot-rfid-tracking:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -12035,6 +12245,11 @@ iot-rfid-tracking:
 itt:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -12308,6 +12523,11 @@ itt:
 itt-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -12575,6 +12795,11 @@ itt-dashboard:
 jurist:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -12848,6 +13073,11 @@ jurist:
 kcsa:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -13140,6 +13370,11 @@ kcsa:
 kesf:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -13378,6 +13613,11 @@ kesf:
 kip:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -13800,6 +14040,11 @@ kore-jpm-simulator-multiverse:
   # pinned to the live string to avoid a cosmetic OutOfSync restart).
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -13973,6 +14218,11 @@ korebtc-node:
 korecardgateway:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14236,6 +14486,11 @@ korechain-besu:
 korecrm:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14463,6 +14718,11 @@ korecrm:
 koredex:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14747,6 +15007,11 @@ koredex:
 koreexchange:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15020,6 +15285,11 @@ koreexchange:
 korefleet:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15293,6 +15563,11 @@ korefleet:
 korepaymentmirror:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -15538,6 +15813,11 @@ korepaymentmirror:
 korevirtualcardmanager:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15784,6 +16064,11 @@ korevirtualcardmanager:
 kraken:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15899,6 +16184,11 @@ kraken:
 morrison:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16167,6 +16457,11 @@ morrison:
 network-token-service:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16308,6 +16603,11 @@ network-token-service:
 nft:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16423,6 +16723,11 @@ nft:
 nomfc-community:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16690,6 +16995,11 @@ nomfc-community:
 nvidiaaifoundry-integration:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16966,6 +17276,11 @@ nvidiaaifoundry-integration:
 okx:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -17080,6 +17395,11 @@ okx:
 onofframp:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -17338,6 +17658,11 @@ onofframp:
 payblockx:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -17849,6 +18174,11 @@ paylocksx:
 paystack:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18122,6 +18452,11 @@ paystack:
 physical-storage-network:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18390,6 +18725,11 @@ physical-storage-network:
 rememberme:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18663,6 +19003,11 @@ rememberme:
 revolut:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18936,6 +19281,11 @@ revolut:
 rrr:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -19220,6 +19570,11 @@ rrr:
 sahara:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -19493,6 +19848,11 @@ sahara:
 skr-issuance:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -19760,6 +20120,11 @@ skr-issuance:
 smartcity:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20032,6 +20397,11 @@ smartcity:
 spot-commodity-exchange:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20300,6 +20670,11 @@ spot-commodity-exchange:
 stablecoin:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20580,6 +20955,11 @@ stripehook:
 sustainable-gold:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20848,6 +21228,11 @@ sustainable-gold:
 toggle-management:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20936,6 +21321,11 @@ toggle-management:
 token-launch:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21051,6 +21441,11 @@ token-launch:
 tokenization:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21329,6 +21724,11 @@ tokenization:
 ual:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21436,6 +21836,11 @@ ual:
 ucc:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21714,6 +22119,11 @@ ucc:
 ufg:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21992,6 +22402,11 @@ ufg:
 usa:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -22445,6 +22860,12 @@ vale:
       cpu: 100m
       memory: 256Mi
 vip-portal:
+  env:
+    - name: ConnectionStrings__SqlServerConnection
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: sql-connection-string
   enabled: true
   ingress:
     enabled: true

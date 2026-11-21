@@ -96,6 +96,11 @@ affinity:
             - korecard
         topologyKey: kubernetes.io/hostname
 env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -108,7 +113,7 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__FabricDb
   - name: Redis__ConnectionString
     valueFrom:

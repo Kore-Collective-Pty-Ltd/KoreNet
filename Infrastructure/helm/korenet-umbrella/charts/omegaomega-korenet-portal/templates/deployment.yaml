@@ -28,6 +28,12 @@ spec:
           ports:
             - containerPort: 8080
           env:
+            - name: ConnectionStrings__SqlServerConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
+
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: Omega__SqlServer
@@ -38,7 +44,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: KORENET_MSSQL_SP_CONNECTION_STRING
+                  key: aad-sql-connection-string
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
