@@ -78,6 +78,13 @@ affinity:
             - sentinel-live-monitor
         topologyKey: kubernetes.io/hostname
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
