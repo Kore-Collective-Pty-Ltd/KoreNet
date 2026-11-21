@@ -87,11 +87,16 @@ jobs:
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'v0.0.30'
       - name: Set AKS context
         uses: azure/aks-set-context@v4
         with:
           resource-group: korenetprod
           cluster-name: akskoreneet
+          use-kubelogin: 'true'
       - name: Deploy via Helm
         run: |
           IMAGE_TAG=${{ github.sha }}
