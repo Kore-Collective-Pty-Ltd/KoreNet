@@ -3757,6 +3757,7 @@ Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py|Scripts/rb_omegafi
 Scripts/rb_omegafinal_product_fabric_deploy_001.py|Scripts/rb_omegafinal_product_fabric_deploy_001.py
 Scripts/rb_omegafinal_vault_demote_001.py|Scripts/rb_omegafinal_vault_demote_001.py
 Scripts/rb_omegafinal_vault_demote_001.py|Scripts/rb_omegafinal_vault_demote_001.py
+Scripts/rb_omegafinal_vault_pair_backfill_001.py|Scripts/rb_omegafinal_vault_pair_backfill_001.py
 Scripts/rb_onboarding_backfill_purge_001.py|Scripts/rb_onboarding_backfill_purge_001.py
 Scripts/rb_one_kore_blueprint_validate_001.py|Scripts/rb_one_kore_blueprint_validate_001.py
 Scripts/rb_one_kore_blueprint_validate_001.py|Scripts/rb_one_kore_blueprint_validate_001.py
@@ -4695,6 +4696,7 @@ deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompa
 deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json|deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
 docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml|docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml
 docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml|docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml
+docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml|docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
 docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml|docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml|docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml
 docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json|docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json
