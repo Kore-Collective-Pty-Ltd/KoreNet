@@ -239,6 +239,137 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Cancel a settlement leg — the governed operator path for correcting
+        /// duplicate/erroneous settlement records (e.g. two internal legs for one
+        /// payment intent). Internal ledger correction only; it never asserts or
+        /// reverses bank-side state — bank evidence remains the operator's
+        /// responsibility. Idempotent: cancelling an already-cancelled record
+        /// returns success with alreadyCancelled=true.
+        /// </summary>
+        [HttpPost("api/v1/settlement/{settlementId}/cancel")]
+        public async Task<IActionResult> CancelSettlement(
+            string settlementId,
+            [FromBody] SettlementCancelRequest request,
+            CancellationToken ct)
+        {
+            if (!Guid.TryParse(settlementId, out var id))
+                return BadRequest(new { error = "settlementId must be a GUID" });
+            if (string.IsNullOrWhiteSpace(request?.Reason))
+                return BadRequest(new { error = "reason is required" });
+
+            try
+            {
+                var entity = await _settlementRepo.GetAsync(id, ct);
+                if (entity == null)
+                    return NotFound(new { error = "settlement not found", settlementId });
+
+                if (entity.Status == "CANCELLED")
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        data = new
+                        {
+                            settlementId = entity.Id,
+                            koreId = entity.PaymentId,
+                            uetr = entity.Uetr,
+                            status = entity.Status,
+                            alreadyCancelled = true
+                        },
+                        service = "Settlement",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                if (entity.Status is "FAILED" or "REVERSED" or "REJECTED"
+                    or "RETURNED" or "REFUNDED")
+                {
+                    return Conflict(new
+                    {
+                        error = "SETTLEMENT_ALREADY_TERMINAL",
+                        status = entity.Status,
+                        settlementId = entity.Id
+                    });
+                }
+
+                if (!string.IsNullOrWhiteSpace(request.ExpectedStatus)
+                    && !string.Equals(entity.Status, request.ExpectedStatus,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    return Conflict(new
+                    {
+                        error = "STATUS_MISMATCH",
+                        expectedStatus = request.ExpectedStatus,
+                        actualStatus = entity.Status,
+                        settlementId = entity.Id
+                    });
+                }
+
+                var priorStatus = entity.Status;
+                var cancelledBy = string.IsNullOrWhiteSpace(request.CancelledBy)
+                    ? "operator" : request.CancelledBy;
+
+                entity.Status = "CANCELLED";
+                entity.Metadata = JsonSerializer.Serialize(new
+                {
+                    settlementLegCancelled = new
+                    {
+                        priorStatus,
+                        reason = request.Reason,
+                        cancelledBy,
+                        atUtc = DateTime.UtcNow
+                    },
+                    priorMetadata = entity.Metadata
+                });
+
+                var updated = await _settlementRepo.UpdateAsync(entity, ct);
+                if (!updated)
+                    return Conflict(new { error = "CONCURRENCY_CONFLICT", settlementId = entity.Id });
+
+                await _auditTrail.LogAsync("SettlementLegCancelled", new
+                {
+                    settlementId = entity.Id,
+                    koreId = entity.PaymentId,
+                    uetr = entity.Uetr,
+                    amount = entity.Amount,
+                    currency = entity.Currency,
+                    priorStatus,
+                    reason = request.Reason,
+                    cancelledBy,
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogWarning(
+                    "[Settlement] Cancelled leg {SettlementId} ({PaymentId}) prior={PriorStatus} by={By}: {Reason}",
+                    entity.Id, entity.PaymentId, priorStatus, cancelledBy, request.Reason);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        settlementId = entity.Id,
+                        koreId = entity.PaymentId,
+                        uetr = entity.Uetr,
+                        priorStatus,
+                        status = entity.Status,
+                        amount = entity.Amount,
+                        currency = entity.Currency,
+                        reason = request.Reason,
+                        cancelledBy
+                    },
+                    service = "Settlement",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Settlement] Cancel failed for {SettlementId}", settlementId);
+                throw;
+            }
+        }
+
         #endregion
 
         #region MX / ISO 20022
@@ -830,5 +961,13 @@ namespace KoreNet.API.Controllers
         public bool Godmode { get; set; }
         public bool SovereignOverride { get; set; }
         public bool SuperadminOverride { get; set; }
+    }
+
+    public class SettlementCancelRequest
+    {
+        [Required]
+        public string Reason { get; set; } = string.Empty;
+        public string? CancelledBy { get; set; }
+        public string? ExpectedStatus { get; set; }
     }
 }
