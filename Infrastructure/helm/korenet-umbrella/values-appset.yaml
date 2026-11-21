@@ -779,12 +779,12 @@ credit-settlement:
     name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
+        key: ConnectionStrings__FabricDb
         name: korenet-sql-connection
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: postgres-connection-string
         name: korenet-secrets
   - *id001
   - *id002
@@ -1816,11 +1816,11 @@ korecrm:
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricDb
-        name: korenet-secrets
+        name: korenet-postgres-conn
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricDb
+        key: postgres-connection-string
         name: korenet-secrets
   - name: Azure__Storage__ConnectionString
     valueFrom:
@@ -1855,12 +1855,12 @@ korecrm:
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: postgres-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__PostgresConnection
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: postgres-connection-string
         name: korenet-secrets
   - *id001
   - *id002
@@ -2730,8 +2730,8 @@ settlement-authority:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: DB_CONNECTION_STRING
-        name: korenet-api-secrets
+        key: ConnectionStrings__FabricDb
+        name: korenet-postgres-conn
   - name: ConnectionStrings__AzureBlob
     valueFrom:
       secretKeyRef:
@@ -3664,7 +3664,7 @@ sentinel-enforce:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: postgres-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -3680,7 +3680,7 @@ sentinel-enforce:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: postgres-connection-string
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8527,7 +8527,7 @@ ledger-dashboard:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: database-connection-string
+        key: postgres-connection-string
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
@@ -8537,7 +8537,7 @@ ledger-dashboard:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: postgres-connection-string
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
