@@ -66,6 +66,11 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -266,6 +271,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
 livenessProbe: {}
 readinessProbe:
   httpGet:

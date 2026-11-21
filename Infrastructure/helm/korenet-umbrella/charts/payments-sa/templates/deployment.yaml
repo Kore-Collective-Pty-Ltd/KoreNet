@@ -67,7 +67,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: {{ include "payments-sa.fullname" . }}-env
-                key: database-connection-string
+                key: sql-connection-string
           {{- end }}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
