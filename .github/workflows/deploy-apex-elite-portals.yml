@@ -121,7 +121,8 @@ jobs:
             echo "Deploying ${{ matrix.portal }} from $MANIFEST"
             kubectl apply -f "$MANIFEST" -n ${{ inputs.namespace }}
           else
-            echo "No k8s.yaml found for ${{ matrix.portal }} — skipping manifest apply"
+            echo "::error::Missing $MANIFEST"
+            exit 1
           fi
 
       - name: Verify Deployment Rollout
@@ -129,7 +130,7 @@ jobs:
         run: |
           kubectl rollout status deployment/${{ matrix.portal }} \
             --namespace ${{ inputs.namespace }} \
-            --timeout=180s || echo "Rollout status check completed (may not exist yet)"
+            --timeout=180s
 
       - name: Apex Elite Health Check
         if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
@@ -139,10 +140,10 @@ jobs:
             -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || true)
           if [ -n "$POD" ]; then
             kubectl exec -n ${{ inputs.namespace }} "$POD" -- \
-              curl -sf http://localhost:8080/api/apex-elite/master-dashboard || \
-              echo "WARNING: Apex Elite health check failed but pod is running"
+              curl -sf http://localhost:8080/api/apex-elite/master-dashboard
           else
-            echo "No pod found for ${{ matrix.portal }}"
+            echo "::error::No pod found for ${{ matrix.portal }}"
+            exit 1
           fi
 
       - name: Post Deployment Event to Teams
