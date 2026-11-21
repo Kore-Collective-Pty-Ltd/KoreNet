@@ -4299,9 +4299,6 @@ kore-jpm-simulator-multiverse:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
 korenet:
   env:
   - name: Azure__Storage__ConnectionString
