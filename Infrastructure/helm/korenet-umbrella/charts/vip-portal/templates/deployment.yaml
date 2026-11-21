@@ -34,6 +34,12 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
         env:
+          - name: ConnectionStrings__SqlServerConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
