@@ -116,8 +116,13 @@ spec:
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
-              key: postgres-connection-string
+              name: korenet-sql-connection
+              key: ConnectionStrings__FabricDb
+        - name: KORENET_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-sql-connection
+              key: KORENET_SQL_CONNECTION_STRING
         - name: ConnectionStrings__DefaultConnection
           valueFrom:
             secretKeyRef:
