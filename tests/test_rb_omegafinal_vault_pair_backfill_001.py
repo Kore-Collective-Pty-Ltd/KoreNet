@@ -396,3 +396,30 @@ def test_mirror_connect_normalises_ado_encrypt(env, monkeypatch):
     assert "koresql0001.database.windows.net" in connstr
     assert "TrustServerCertificate=no" in connstr
     conn.close()
+
+
+def test_connect_with_retry_recovers_from_hyt00(monkeypatch):
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise Exception("('HYT00', 'Login timeout expired (0)')")
+        return "conn"
+
+    monkeypatch.setattr(rb.time, "sleep", lambda _s: None)
+    assert rb._connect_with_retry(flaky, "mirror") == "conn"
+    assert len(calls) == 3
+
+
+def test_connect_with_retry_does_not_retry_other_errors(monkeypatch):
+    calls = []
+
+    def boom():
+        calls.append(1)
+        raise Exception("('28000', 'Login failed for user')")
+
+    monkeypatch.setattr(rb.time, "sleep", lambda _s: None)
+    with pytest.raises(Exception):
+        rb._connect_with_retry(boom, "mirror")
+    assert len(calls) == 1
