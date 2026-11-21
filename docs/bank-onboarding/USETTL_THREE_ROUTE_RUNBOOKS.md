@@ -54,3 +54,22 @@ independently. Candidate inclusion records rollout scope only.
 
 - [Japan FSA licensed institution register](https://www.fsa.go.jp/en/regulated/licensed/)
 - [KoreNet regional bank namespace inventory](../mqsga/global-banking-discovery-gap-assessment-2026-11-02.md)
+
+
+## Uganda | Proposed KUSDv2 DLT settlement route
+
+Use `RB-USETTL-KUSDV2-DLT-PREFLIGHT-001` to assess the proposed KUSDv2 asset variant of
+DLT-native settlement. Confirm the institution and participant scope, approved
+token issuer, chain and contract, reserve and liability reconciliation,
+enforceable redemption, and controls against double settlement. If a fiat leg
+is contemplated, require a bank-approved, funded redemption path and separate
+bank booking evidence. Record the treatment of severe depegs, shortfalls,
+reversals and suspension before activation.
+
+M1 is a monetary aggregate. An M1 product label does not establish regulatory
+classification or currency issuance authority. Bank of Uganda has exclusive
+authority to issue Uganda's notes and coins. The proposed route neither issues
+fiat nor enables bank posting. Production authorization is outside this preflight.
+
+- [Bank of Uganda Statistical Abstract](https://bou.or.ug/uploads/Bank_of_Uganda_Statistical_Abstract_2026_8e648dd8f0.pdf)
+- [Bank of Uganda annual report](https://www.bou.or.ug/uploads/Bo_U_Annual_Report_2025_2026_83e022e02d.pdf)
