@@ -330,3 +330,56 @@ injected → gpi observations deposit into PCF durable store
 **New open defect:** `teams-approval-outbox` unreachable —
 TeamsApprovalOutboxWorker emits HIGH failures every ~5s (separate from
 ACK retrieval; approval-card delivery path impaired).
+
+---
+
+## Session 6 addendum — 2026-11-21 (finality-sentinel remediation verified end-to-end)
+
+**Scope:** close out the PaymentFinality DI-cycle rollout and the live
+Postgres credential failure it uncovered. No settlement state was mutated;
+all changes were infra/config repair on the running fleet.
+
+**1. DI-cycle fix — verified live.**
+Commit `5001643eac` (`PostingSentinelService` resolves `IPaymentFinalityService`
+lazily) is deployed: the fleet rolled to image tag `74239ef5ca`
+(`sha256:98363ecf`), which descends from the fix. ACR build `dfauu`
+(`20261109-5001643eac`, `sha256:3d4499e8`) also succeeded but was superseded
+by parallel-session builds — the fix is live regardless.
+Zero `circular dependency` errors in any API pod's logs since rollout.
+
+**2. Postgres credential repair — verified live.**
+`PaymentFinalitySentinelWorker` surfaced a real downstream failure after the
+DI fix: `Npgsql 28P01 password authentication failed for user "bryanadmin"`
+in `SettlementSentinelService.GetAwaitingSettlementAsync`. Root cause: the
+`korenet-postgres-conn` secret carried a stale password while
+`korenet-postgres-conn-host` carried the valid one (verified by an ephemeral
+psql pod — A fails / B succeeds; no secret values were exposed).
+
+Remediation applied:
+- Synced all 4 keys in `korenet-postgres-conn` (`ConnectionStrings__FabricDb`,
+  `__SentinelDb`, `__KoreNetDb`, `AZURE_POSTGRESQL_CONNECTION_STRING`) to the
+  verified-working values — durable fix regardless of which secret a future
+  re-roll references.
+- Repointed `ConnectionStrings__SentinelDb` + `CONNECTIONSTRINGS__SENTINELDB`
+  env entries (previously resolving to a SQL Server string via
+  `korenet-secrets`) to `korenet-postgres-conn-host`. Patch files updated and
+  applied: `deploy/k8s/patches/korenet-api-fabricdb-postgres-env.yaml` and
+  `korenet-korenet-api-fabricdb-postgres-env.yaml`.
+
+**Verified (2026-11-21):** `korenet-api` 2/2, `korenet-korenet-api` 2/2;
+zero `28P01` / auth failures / circular-dependency errors across all API pods
+over a 60-minute window; `PaymentFinalitySentinelWorker` cycles without the
+prior exceptions. `TeamsApprovalOutboxWorker` — previously failing HIGH every
+~5s — shows zero `Approval outbox unavailable` events; EF queries against
+`[teams].[teams_approval_outbox]` execute normally.
+
+**Remaining known items (unchanged):**
+- `AuditTrail has no IAuditPersistence registered` — audit entries still not
+  durable in the API pods (warn-level, non-blocking).
+- `mcp-control-plane` / `mcp-treasury-ops` readiness issues in the copilot
+  namespace (separate failure domain, unrelated to this change).
+- External banking dependencies unchanged: real bank confirmations,
+  SWIFT egress, the authorized Modhumoti duplicate-leg cancel
+  (gated operator action), `uv_sync_ledger_default_pending` prod migration.
+- Modhumoti remains `EXTERNAL_CONFIRMATION_PENDING + DUPLICATE_RISK`.
+  Internal recon only — not externally verified.
