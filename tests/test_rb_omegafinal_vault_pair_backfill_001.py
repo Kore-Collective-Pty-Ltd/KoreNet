@@ -336,3 +336,63 @@ def test_main_allowlist_uncovered_refused(monkeypatch, env):
                     "sourceRowSha256": "h", "packSha": "h"}], params=params)
     assert rb.main() == 2 and not conn.inserted
 
+
+
+# ---------- mirror connect DSN normalisation ----------
+
+_SQL_ENV_SPEC = importlib.util.spec_from_file_location(
+    "_sql_env_mod",
+    Path(__file__).resolve().parents[1] / "Scripts" / "_sql_env.py",
+)
+_sql_env_mod = importlib.util.module_from_spec(_SQL_ENV_SPEC)
+_SQL_ENV_SPEC.loader.exec_module(_sql_env_mod)
+
+
+def test_mirror_connect_normalises_ado_encrypt(env, monkeypatch):
+    """The executor pod's canonical DSN is ADO-style (Encrypt=True); ODBC
+    Driver 18 rejects boolean Encrypt values — the connstr reaching pyodbc
+    must already be Driver-18 valid."""
+    monkeypatch.setenv(
+        "OMEGAFINAL_SQL_CONNECTION_STRING",
+        "Server=tcp:koresql0001.database.windows.net,1433;"
+        "Database=KoreNetLedgerDb;"
+        "Authentication=Active Directory Service Principal;"
+        "User Id=u;Password=p;Encrypt=True;TrustServerCertificate=False;"
+        "Connection Timeout=30",
+    )
+    captured = {}
+
+    class _Cur:
+        def execute(self, _q):
+            return self
+
+        def fetchone(self):
+            return ("KoreNetLedgerDb",)
+
+    class _Conn:
+        timeout = 0
+
+        def cursor(self):
+            return _Cur()
+
+        def close(self):
+            pass
+
+    def _fake_connect(connstr, timeout=None, autocommit=None):
+        captured["connstr"] = connstr
+        return _Conn()
+
+    fake_pyodbc = type("pyodbc", (), {"connect": staticmethod(_fake_connect)})
+    monkeypatch.setitem(sys.modules, "pyodbc", fake_pyodbc)
+    monkeypatch.setattr(rb, "_sql_env", lambda: _sql_env_mod)
+
+    conn = rb._mirror_connect()
+    connstr = captured["connstr"]
+    assert "DRIVER={ODBC Driver 18 for SQL Server}" in connstr
+    assert "Encrypt=yes" in connstr
+    assert "Encrypt=True" not in connstr
+    assert "Encrypt=true" not in connstr.lower() or "Encrypt=yes" in connstr
+    assert "Authentication=ActiveDirectoryServicePrincipal" in connstr
+    assert "koresql0001.database.windows.net" in connstr
+    assert "TrustServerCertificate=no" in connstr
+    conn.close()
