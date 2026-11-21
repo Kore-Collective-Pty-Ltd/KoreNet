@@ -248,14 +248,22 @@ def _mirror_connect():
     pod's workload identity, so keep User Id/Password/Authentication."""
     sql = _sql_env()
     dsn, expected_db = _mirror_dsn()
-    connstr = dsn
-    if "Driver=" not in connstr:
-        connstr = "Driver={ODBC Driver 18 for SQL Server};" + connstr
-    connstr = re.sub(r"(?i)\bUser Id\s*=", "UID=", connstr)
-    connstr = re.sub(r"(?i)\bPassword\s*=", "PWD=", connstr)
+    connstr = sql.to_pyodbc(dsn)
+    # ODBC Driver 18 rejects ADO-style boolean values on Encrypt and
+    # TrustServerCertificate (the pod's KORENET_SQL_CONNECTION_STRING carries
+    # Encrypt=True). to_pyodbc normalises ADO-style strings; the boolean
+    # rewrite below covers an already-ODBC dedicated DSN that passes through
+    # verbatim.
+    connstr = re.sub(r"(?i)\bEncrypt\s*=\s*true\b", "Encrypt=yes", connstr)
+    connstr = re.sub(r"(?i)\bEncrypt\s*=\s*false\b", "Encrypt=no", connstr)
     connstr = re.sub(
-        r"(?i)Authentication\s*=\s*Active Directory Service Principal",
-        "Authentication=ActiveDirectoryServicePrincipal",
+        r"(?i)\bTrustServerCertificate\s*=\s*true\b",
+        "TrustServerCertificate=yes",
+        connstr,
+    )
+    connstr = re.sub(
+        r"(?i)\bTrustServerCertificate\s*=\s*false\b",
+        "TrustServerCertificate=no",
         connstr,
     )
     try:
