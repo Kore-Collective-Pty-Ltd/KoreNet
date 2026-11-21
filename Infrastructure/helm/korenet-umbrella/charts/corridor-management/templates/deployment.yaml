@@ -88,8 +88,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricDb
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
