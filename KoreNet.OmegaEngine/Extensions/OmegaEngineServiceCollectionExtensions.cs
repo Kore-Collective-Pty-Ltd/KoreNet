@@ -52,7 +52,8 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaTranscendentalService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaUltraService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaCelestialService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaPrimeService>();
+        services.AddSingleton<OmegaPrimeService>();
+        services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaPrimeService>());
         services.AddSingleton<IOmegaCapabilityService, Omega777Service>();
         services.AddSingleton<IOmegaCapabilityService, OmegaUnificationService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaGenesisService>();
@@ -116,7 +117,7 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaAuditService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSynchronyService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaEvolutionService>();
-        // Advanced register (§4, ΩA01–ΩA16).
+        // Advanced register (ΩA01–ΩA17).
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedCelestialService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedTranscendentalService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAbsoluteService>();
@@ -132,7 +133,9 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaVanguardService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaQuorumService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaOmegaCapabilityService>();
-        services.AddSingleton<IOmegaCapabilityService, OmegaInfinityService>();
+        services.AddSingleton<OmegaInfinityService>();
+        services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaInfinityService>());
+        services.AddSingleton<IOmegaCapabilityService, OmegaInfinityPrimeService>();
         return services;
     }
 
