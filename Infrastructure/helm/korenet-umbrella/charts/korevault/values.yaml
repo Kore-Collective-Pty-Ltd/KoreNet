@@ -105,8 +105,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korevault-secrets
-        key: database-connection-string
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
   - name: KV_DB_DSN
     valueFrom:
       secretKeyRef:

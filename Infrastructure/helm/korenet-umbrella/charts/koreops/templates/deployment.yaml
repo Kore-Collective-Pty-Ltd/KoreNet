@@ -96,8 +96,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             # Redis (Azure Cache for Redis). koreops fail-closes if it targets an
             # in-cluster Redis (redis-service/redis-master/:6379 are forbidden), so
             # these MUST point at managed Azure Redis. koreconfigsa/REDIS_CONNECTION_STRING
