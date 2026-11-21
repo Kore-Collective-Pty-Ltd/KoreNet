@@ -103,7 +103,7 @@ jobs:
           az acr build --registry "$ACR_NAME" \
             --image "$HOST_IMAGE:${{ steps.tag.outputs.tag }}" \
             --file src/KoreNet.AzureSql.Host/Dockerfile \
-            src
+            .
 
   submit-probe-evidence:
     needs: build-and-push
