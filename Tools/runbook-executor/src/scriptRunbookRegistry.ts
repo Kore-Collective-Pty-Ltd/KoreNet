@@ -141,6 +141,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001': 'Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py',
   'RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001': 'Scripts/rb_omegafinal_product_fabric_deploy_001.py',
   'RB-OMEGAFINAL-VAULT-DEMOTE-001': 'Scripts/rb_omegafinal_vault_demote_001.py',
+  'RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001': 'Scripts/rb_omegafinal_vault_pair_backfill_001.py',
   'RB-ONBOARDING-BACKFILL-PURGE-001': 'Scripts/rb_onboarding_backfill_purge_001.py',
   'RB-ONE-KORE-BLUEPRINT-VALIDATE-001': 'Scripts/rb_one_kore_blueprint_validate_001.py',
   'RB-OWNER-SETTLEMENT-DISPATCH-001': 'Scripts/rb_owner_settlement_dispatch_001.py',
