@@ -62,6 +62,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -82,6 +83,34 @@ RUNBOOK_YAML = REPO_ROOT / "docs" / "runbooks" / f"{RUNBOOK_ID}.yaml"
 
 class BackfillRefused(RuntimeError):
     """A gate failed — backfill is refused, fail-closed."""
+
+
+def _connect_with_retry(connect, label: str, attempts: int = 4) -> Any:
+    """Bounded retry for transient HYT00 login timeouts.
+
+    The pod's DSNs authenticate via AAD service principal; Driver 18's
+    token leg intermittently stalls past the login timeout even though
+    TCP 1433 and the token endpoint are healthy (observed 2026-11-21:
+    ~1-in-5 connects timing out at 31s while tcp probes stayed ~0.24s).
+    Only HYT00 is retried - every other failure refuses immediately -
+    and exhaustion still propagates the error into the caller's
+    fail-closed refusal.
+    """
+    for attempt in range(attempts):
+        try:
+            return connect()
+        except Exception as exc:
+            if "HYT00" not in str(exc) or attempt == attempts - 1:
+                raise
+            emit(
+                "Warning",
+                "omegafinal.vault.pair.backfill.connect_retry",
+                f"transient login timeout on {label}; retrying",
+                attempt=attempt + 1,
+                error=str(exc)[:200],
+            )
+            time.sleep(5)
+    raise AssertionError("unreachable")
 
 
 def _utc() -> str:
@@ -166,7 +195,7 @@ def _source_rows() -> Dict[str, Tuple[Any, Any]]:
             "KORENET_SQL_CONNECTION_STRING unset — cannot read source (fail-closed)"
         )
     try:
-        conn = sql.connect(cs)
+        conn = _connect_with_retry(lambda: sql.connect(cs), "source")
         cur = conn.cursor()
         cur.execute('SELECT "Id", "Currency", "Balance" FROM dbo."Vaults"')
         rows = {str(r[0]): (r[1], r[2]) for r in cur.fetchall()}
@@ -190,7 +219,7 @@ def _bank_legs() -> Dict[str, str]:
             "KORENET_SQL_CONNECTION_STRING unset — cannot resolve bank legs (fail-closed)"
         )
     try:
-        conn = sql.connect(cs)
+        conn = _connect_with_retry(lambda: sql.connect(cs), "bank-legs")
         cur = conn.cursor()
         cur.execute(
             'SELECT "VaultId", "NostroAccountReference", "AccountNumber", "Id" '
@@ -269,7 +298,10 @@ def _mirror_connect():
     try:
         import pyodbc
 
-        conn = pyodbc.connect(connstr, timeout=30, autocommit=False)
+        conn = _connect_with_retry(
+            lambda: pyodbc.connect(connstr, timeout=15, autocommit=False),
+            "mirror",
+        )
         conn.timeout = int(os.getenv("KORENET_SQL_QUERY_TIMEOUT", "60") or 60)
         actual = conn.cursor().execute("SELECT DB_NAME()").fetchone()[0]
         if str(actual) != expected_db:
