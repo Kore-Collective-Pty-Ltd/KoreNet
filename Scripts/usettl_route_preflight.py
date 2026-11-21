@@ -13,6 +13,13 @@ COMMON = (
 )
 
 ROUTES = {
+    "RB-USETTL-KUSDV2-DLT-PREFLIGHT-001": (
+        "authorizedPermissionedLedger", "memberAuthorization",
+        "ledgerFinalityTest", "settlementAssetApproval",
+        "externalLegEvidencePath", "tokenIssuerAndContractVerification",
+        "regulatoryAndAccountingTreatment", "reserveAndLiabilityEvidence",
+        "redemptionAndFiatPayoutTerms", "duplicatePayoutPreventionTest",
+    ),
     "RB-USETTL-DLT-BROADCAST-PREFLIGHT-001": (
         "authorizedBroadcastNetwork", "broadcastInclusionProof",
         "replayProtectionTest", "bankBookingEvidencePath",
