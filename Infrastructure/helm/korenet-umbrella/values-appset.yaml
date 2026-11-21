@@ -3245,6 +3245,16 @@ central-orchestration:
     tag: "77.7.7"
 koreoracle:
   env:
+  - name: Entra__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__TenantId
+  - name: Entra__Audience
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__Audience
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
