@@ -26,6 +26,12 @@ spec:
         - containerPort: 80
           name: http
         env:
+          - name: ConnectionStrings__SqlServerConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
