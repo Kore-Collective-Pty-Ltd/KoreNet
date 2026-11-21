@@ -383,3 +383,23 @@ prior exceptions. `TeamsApprovalOutboxWorker` — previously failing HIGH every
   (gated operator action), `uv_sync_ledger_default_pending` prod migration.
 - Modhumoti remains `EXTERNAL_CONFIRMATION_PENDING + DUPLICATE_RISK`.
   Internal recon only — not externally verified.
+
+## Session 7 addendum — 2026-11-21 (duplicate leg CANCELLED — governed endpoint)
+
+**Owner instruction executed:** "cancel the duplicate leg" (Bryan Maiden, this session).
+
+- New governed endpoint `POST api/v1/settlement/{settlementId}/cancel` deployed in
+  image `korenet-api@sha256:dd75d355` (commit `fca287198f`). JWT-only, reason+actor
+  required, refuses terminal/GL-posted states, preserves history, emits audit.
+- Executed in-pod on `korenet-api-6b64498bdf-dws4v` at 2026-11-21T12:16:57Z:
+  - `fd63606e-520c-4610-d88e-08df3b6bd051` (direct leg, UETR `4185c38f-2f14-4b56-a4e8-ac9ce7347813`)
+    → **CANCELLED** (prior `SETTLED`), HTTP 200.
+  - Audit event `SettlementLegCancelled` emitted (TraceId `ID-20261121121657-10944924f52f4d6680235855a3a84cb3`), actor `bryan.maiden`.
+  - Idempotent re-call at 12:17:17Z returned `alreadyCancelled:true` — durable persistence confirmed.
+- Surviving leg `1369aefa-5bc7-4948-d473-08df3b6bc576` (Mashreq, UETR `cde594b6`)
+  remains the sole active internal record.
+- **DUPLICATE_RISK: resolved internally.** Modhumoti remains
+  `EXTERNAL_CONFIRMATION_PENDING` — bank-side confirmation (Barclays debit,
+  SWIFT transmission, Mashreq processing, beneficiary credit) still OPEN.
+  Internal ledger cleanup only; no external dispatch existed.
+- Both deployments 2/2 on `sha256:dd75d355`.
