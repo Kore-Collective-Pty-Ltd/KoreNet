@@ -124,7 +124,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
@@ -188,7 +188,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: postgres-connection-string
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
