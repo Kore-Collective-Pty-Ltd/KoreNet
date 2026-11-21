@@ -30,6 +30,11 @@ ingress:
     hosts:
     - payments-sa.korenet.cloud
 env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
