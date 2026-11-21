@@ -1181,13 +1181,13 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
-// PRODUCTION ENFORCEMENT: IAnomalyRepository requires a managed DB — no in-memory fallback.
-var sentinelDbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetSql.ConnectionString)
+// PRODUCTION ENFORCEMENT: IAnomalyRepository goes through Fabric.Data (FabricDbContext)
+// on a managed SQL endpoint — no direct connection, no in-memory fallback.
+_ = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(
+        Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration, provider: null))
     ?? throw new InvalidOperationException(
         "[PRODUCTION ENFORCEMENT] FabricDb must use a managed database endpoint. No in-cluster DB or in-memory fallback.");
-builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
-    new KoreNet.API.Data.SqlServerAnomalyRepository(sentinelDbCs,
-        sp.GetRequiredService<ILogger<KoreNet.API.Data.SqlServerAnomalyRepository>>()));
+builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository, KoreNet.API.Data.FabricDataAnomalyRepository>();
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
