@@ -33,3 +33,24 @@ For runtime registration, validate the approved executor contract, bind the
 read-only preflight command, and confirm it returns a structured report in the
 target environment. Activation then requires the institution's signed
 authorization, verified live route and acceptance evidence.
+
+
+## Japan rollout candidates
+
+Use Japan as the institution jurisdiction. Japan West is a KoreNet workload
+placement recorded for the three commercial banks in the estate inventory.
+Resolve each legal entity and branch to its canonical Node Desk identifier
+before submitting evidence to any of the three preflight runbooks.
+
+| Institution | Initial preflight scope |
+|---|---|
+| Bank of Japan | Central-bank observer and settlement evidence. Confirm the authorized participation model before evaluating any transaction route. |
+| MUFG Bank, Ltd. | Evaluate DLT broadcast, DLT-native settlement, and bank API/H2H for the approved institutional scope. |
+| Mizuho Bank, Ltd. | Evaluate DLT broadcast, DLT-native settlement, and bank API/H2H for the approved institutional scope. |
+| Sumitomo Mitsui Banking Corporation | Evaluate DLT broadcast, DLT-native settlement, and bank API/H2H for the approved institutional scope. |
+
+Apply the common evidence and route-specific checks to each institution
+independently. Candidate inclusion records rollout scope only.
+
+- [Japan FSA licensed institution register](https://www.fsa.go.jp/en/regulated/licensed/)
+- [KoreNet regional bank namespace inventory](../mqsga/global-banking-discovery-gap-assessment-2026-11-02.md)
