@@ -86,6 +86,11 @@ class _State:
         self.rtn_early_acks_failed = 0
         # instructionId/endToEndId -> latest observed RTN class
         self.instructions: Dict[str, Dict[str, str]] = {}
+        # holdId -> hold record. Node-side claims only; each is forwarded to
+        # the ingestor as evidence and a hold that cannot be evidenced is
+        # never persisted.
+        self.reservations: Dict[str, Dict[str, Any]] = {}
+        self.blocks: Dict[str, Dict[str, Any]] = {}
 
 
 _state = _State()
@@ -531,6 +536,299 @@ async def receive_e2e(
         content={"correlationId": cid, "forwarded": ok, "rtn": rtn_outcome,
                  "e2eSource": doc.get("sourceNode"), **result},
     )
+
+
+# ---------------------------------------------------------------------------
+# Funds holds — reservations and beneficiary blocks.
+#
+# The standing payment flow reserves source-vault funds before dispatch
+# (reserveBeforeInstruction); a block records a hold in favour of a named
+# beneficiary. Both are node-side claims evidenced by an ingestor forward —
+# a hold that cannot be evidenced is never persisted. Releases are one-way:
+# a released hold never returns to ACTIVE.
+# ---------------------------------------------------------------------------
+
+_HOLD_TYPES = {
+    "reservation": ("FUNDS_RESERVATION", "FUNDS_RESERVATION_RELEASE"),
+    "block": ("FUNDS_BLOCK", "FUNDS_BLOCK_RELEASE"),
+}
+
+
+def _hold_store(kind: str) -> Dict[str, Dict[str, Any]]:
+    return _state.reservations if kind == "reservation" else _state.blocks
+
+
+def _parse_amount(raw: Any) -> Optional[str]:
+    """Validate an amount: exact decimal string, strictly positive. Same
+    contract as the ingestor's bank-api parser — floats are refused."""
+    if not isinstance(raw, str):
+        return None
+    try:
+        from decimal import Decimal
+        value = Decimal(raw)
+    except Exception:
+        return None
+    if not value.is_finite() or value <= 0:
+        return None
+    return str(value)
+
+
+def _hold_guard(request: Request, cid: str) -> Optional[JSONResponse]:
+    decision = _guard().check(
+        _cfg().node_id,
+        claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
+        operation="INSTRUCTION_INGEST",
+        message_class=request.headers.get("X-KoreNet-Message-Class"),
+    )
+    if decision.allowed:
+        return None
+    _state.events_rejected += 1
+    return JSONResponse(
+        status_code=403,
+        content={"error": "PAIRING_DENIED", "reason": decision.reason,
+                 "correlationId": cid},
+    )
+
+
+async def _create_hold(request: Request, kind: str) -> JSONResponse:
+    cfg = _cfg()
+    cid = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+    denied = _hold_guard(request, cid)
+    if denied is not None:
+        return denied
+    raw = await request.body()
+    try:
+        doc = json.loads(raw)
+    except json.JSONDecodeError:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "body must be JSON", "correlationId": cid},
+        )
+    account = str(doc.get("account") or "").strip()
+    amount = _parse_amount(doc.get("amount"))
+    currency = str(doc.get("currency") or "").strip().upper()
+    in_favour_of = str(
+        doc.get("inFavourOf") or doc.get("beneficiary") or "").strip()
+    if not account or not amount or not currency:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": "account, amount (decimal string) and currency "
+                         "are required",
+                "correlationId": cid,
+            },
+        )
+    if kind == "block" and not in_favour_of:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": "inFavourOf is required — a block must name the "
+                         "party the funds are held in favour of",
+                "correlationId": cid,
+            },
+        )
+    hold_id = str(
+        doc.get("holdId") or doc.get("reservationId")
+        or doc.get("blockId") or uuid.uuid4())
+    store = _hold_store(kind)
+    existing = store.get(hold_id)
+    if existing is not None:
+        return JSONResponse(
+            status_code=200,
+            content={"correlationId": cid, "existing": True,
+                     "hold": existing},
+        )
+    now = datetime.now(timezone.utc).isoformat()
+    record = {
+        "holdId": hold_id,
+        "kind": kind,
+        "status": "ACTIVE",
+        "account": account,
+        "amount": amount,
+        "currency": currency,
+        "inFavourOf": in_favour_of or None,
+        "purpose": doc.get("purpose"),
+        "paymentReference": doc.get("paymentReference"),
+        "createdAt": now,
+        "correlationId": cid,
+        "pairing": _guard().provenance(),
+    }
+    create_type = _HOLD_TYPES[kind][0]
+    event = {
+        "bankId": cfg.bank_key,
+        "messageType": create_type,
+        "eventType": create_type,
+        "account": account,
+        "direction": "HOLD",
+        "amount": amount,
+        "currency": currency,
+        "reference": hold_id,
+        "valueDate": now[:10],
+        "hold": record,
+        "channel": "bank-agent-node/funds-hold",
+        "observedAt": now,
+        "correlationId": cid,
+        "pairing": _guard().provenance(),
+    }
+    try:
+        result = await asyncio.to_thread(
+            post_statement, cfg.ingestor_url, event, cfg.bank_key,
+            cfg.node_id,
+        )
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        return JSONResponse(
+            status_code=502,
+            content={"error": "INGESTOR_FORWARD_FAILED",
+                     "message": str(exc), "correlationId": cid},
+        )
+    if result["httpStatus"] not in (200, 201):
+        # No unevidenced holds — the ingestor refused the claim, so the node
+        # does not persist it either. The rejection is surfaced, not masked.
+        _state.events_rejected += 1
+        _state.last_error = (
+            f"ingestor {result['httpStatus']}: "
+            f"{result['ingestorResponse'][:120]}")
+        return JSONResponse(
+            status_code=502,
+            content={"error": "INGESTOR_REJECTED_HOLD",
+                     "correlationId": cid, **result},
+        )
+    record["evidenceForwarded"] = True
+    store[hold_id] = record
+    _state.events_received += 1
+    _state.events_forwarded += 1
+    _state.last_event_at = now
+    return JSONResponse(
+        status_code=201,
+        content={"correlationId": cid, "forwarded": True, "hold": record},
+    )
+
+
+async def _release_hold(request: Request, kind: str,
+                        hold_id: str) -> JSONResponse:
+    cfg = _cfg()
+    cid = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+    denied = _hold_guard(request, cid)
+    if denied is not None:
+        return denied
+    record = _hold_store(kind).get(hold_id)
+    if record is None:
+        return JSONResponse(
+            status_code=404,
+            content={"error": "HOLD_NOT_FOUND", "holdId": hold_id,
+                     "correlationId": cid},
+        )
+    if record.get("status") == "RELEASED":
+        return JSONResponse(
+            status_code=409,
+            content={"error": "HOLD_ALREADY_RELEASED", "holdId": hold_id,
+                     "correlationId": cid},
+        )
+    raw = await request.body()
+    try:
+        doc = json.loads(raw) if raw else {}
+    except json.JSONDecodeError:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "body must be JSON", "correlationId": cid},
+        )
+    now = datetime.now(timezone.utc).isoformat()
+    release_type = _HOLD_TYPES[kind][1]
+    event = {
+        "bankId": cfg.bank_key,
+        "messageType": release_type,
+        "eventType": release_type,
+        "account": record["account"],
+        "direction": "RELEASE",
+        "amount": record["amount"],
+        "currency": record["currency"],
+        "reference": hold_id,
+        "valueDate": now[:10],
+        "release": {
+            "holdId": hold_id,
+            "releasedAt": now,
+            "reason": doc.get("reason"),
+        },
+        "channel": "bank-agent-node/funds-hold",
+        "observedAt": now,
+        "correlationId": cid,
+        "pairing": _guard().provenance(),
+    }
+    try:
+        result = await asyncio.to_thread(
+            post_statement, cfg.ingestor_url, event, cfg.bank_key,
+            cfg.node_id,
+        )
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        return JSONResponse(
+            status_code=502,
+            content={"error": "INGESTOR_FORWARD_FAILED",
+                     "message": str(exc), "correlationId": cid},
+        )
+    if result["httpStatus"] not in (200, 201):
+        # Release not evidenced — the hold stays ACTIVE so it can be retried
+        # or reconciled, never silently dropped.
+        _state.events_rejected += 1
+        _state.last_error = (
+            f"ingestor {result['httpStatus']}: "
+            f"{result['ingestorResponse'][:120]}")
+        return JSONResponse(
+            status_code=502,
+            content={"error": "INGESTOR_REJECTED_RELEASE",
+                     "correlationId": cid, **result},
+        )
+    record["status"] = "RELEASED"
+    record["releasedAt"] = now
+    _state.events_received += 1
+    _state.events_forwarded += 1
+    _state.last_event_at = now
+    return JSONResponse(
+        status_code=200,
+        content={"correlationId": cid, "forwarded": True,
+                 "released": True, "hold": record},
+    )
+
+
+@app.post("/api/v1/bank/reservation")
+async def create_reservation(request: Request) -> JSONResponse:
+    """Reserve source-vault funds ahead of dispatch (reserveBeforeInstruction).
+    The reservation is evidenced by the ingestor forward — it is never a
+    settlement claim."""
+    return await _create_hold(request, "reservation")
+
+
+@app.get("/api/v1/bank/reservations")
+def list_reservations() -> Dict[str, Any]:
+    return {"reservations": list(_state.reservations.values())}
+
+
+@app.post("/api/v1/bank/reservation/{hold_id}/release")
+async def release_reservation(hold_id: str, request: Request) -> JSONResponse:
+    return await _release_hold(request, "reservation", hold_id)
+
+
+@app.post("/api/v1/bank/block")
+async def create_block(request: Request) -> JSONResponse:
+    """Block funds in favour of a named beneficiary (inFavourOf required).
+    Same evidence contract as a reservation."""
+    return await _create_hold(request, "block")
+
+
+@app.get("/api/v1/bank/blocks")
+def list_blocks() -> Dict[str, Any]:
+    return {"blocks": list(_state.blocks.values())}
+
+
+@app.post("/api/v1/bank/block/{hold_id}/release")
+async def release_block(hold_id: str, request: Request) -> JSONResponse:
+    return await _release_hold(request, "block", hold_id)
+
 
 
 # ---------------------------------------------------------------------------
