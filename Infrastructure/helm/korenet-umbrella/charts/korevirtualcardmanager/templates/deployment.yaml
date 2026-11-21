@@ -84,7 +84,7 @@ spec:
               secretKeyRef: { name: korenet-secrets, key: database-connection-string }
           - name: ConnectionStrings__FabricDb
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: database-connection-string }
+              secretKeyRef: { name: korenet-postgres-conn, key: ConnectionStrings__FabricDb }
           - name: HMAC_KEY
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: UNIVERSAL_LICK_HMAC_KEY }
