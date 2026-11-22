@@ -5,12 +5,16 @@ on:
     branches: [ "main", "develop" ]
     paths:
       - 'OmegaOmega.KoreNet.PortalModule/**'
+      - 'KoreNet.OmegaEngine/**'
+      - 'KoreNet.OmegaEngine.Tests/**'
       - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
       - '.github/workflows/omegaomega-korenet-portal.yml'
   pull_request:
     branches: [ "main", "develop" ]
     paths:
       - 'OmegaOmega.KoreNet.PortalModule/**'
+      - 'KoreNet.OmegaEngine/**'
+      - 'KoreNet.OmegaEngine.Tests/**'
       - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
       - '.github/workflows/omegaomega-korenet-portal.yml'
   workflow_dispatch:
@@ -83,16 +87,43 @@ jobs:
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'v0.0.30'
       - name: Set AKS context
         uses: azure/aks-set-context@v4
         with:
           resource-group: korenetprod
           cluster-name: akskoreneet
-      - name: Deploy via Helm
+          use-kubelogin: 'true'
+      - name: Update existing portal deployment image
         run: |
-          IMAGE_TAG=${{ github.sha }}
-          helm upgrade --install omegaomega-korenet-portal Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal \
-            --namespace korenet \
-            --create-namespace \
-            --set image.repository=korenetsacr.azurecr.io/omegaomega-korenet-portal \
-            --set image.tag=$IMAGE_TAG
+          set -euo pipefail
+          # The portal Service is managed by the existing KoreNet Helm release.
+          # Change only the workload image and leave resource ownership with that release.
+          deployment=omegaomega-korenet-portal
+          image="korenetsacr.azurecr.io/omegaomega-korenet-portal:$GITHUB_SHA"
+          kubectl -n korenet set image "deployment/$deployment" "$deployment=$image"
+      - name: Verify rollout and capability registration
+        run: |
+          set -euo pipefail
+          deployment=omegaomega-korenet-portal
+          kubectl -n korenet rollout status "deployment/$deployment" --timeout=120s
+
+          expected_image="korenetsacr.azurecr.io/omegaomega-korenet-portal:$GITHUB_SHA"
+          actual_image=$(kubectl -n korenet get "deployment/$deployment" \
+            -o 'jsonpath={.spec.template.spec.containers[?(@.name=="omegaomega-korenet-portal")].image}')
+          test "$actual_image" = "$expected_image"
+
+          kubectl -n korenet port-forward "deployment/$deployment" 18080:8080 &
+          forward_pid=$!
+          trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
+
+          curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 2 \
+            --max-time 10 http://127.0.0.1:18080/health >/dev/null
+          curl --fail --silent --show-error --max-time 10 \
+            http://127.0.0.1:18080/omega/capabilities/OMEGA-A17/probe |
+            jq -e '.capabilityId == "OMEGA-A17" and .operational == true and
+              (.evidenceDigest | test("^[a-fA-F0-9]{64}$"))' >/dev/null
+          echo "Verified Omega Infinity Prime on $expected_image"
