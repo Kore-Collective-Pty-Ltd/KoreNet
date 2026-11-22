@@ -294,6 +294,7 @@ def audit_manifests() -> dict:
                 "declarativeAgent": bool(
                     (manifest.get("copilotAgents") or {}).get("declarativeAgents")
                 ),
+                "plugin": plugin_path.is_file(),
                 "pluginAuth": agent_auth,
                 "pluginFunctions": len(plugin.get("functions") or []),
                 "governanceEmbedded": any(
@@ -302,6 +303,7 @@ def audit_manifests() -> dict:
             }
         )
     delegated = sum(1 for a in per_agent if set(a["pluginAuth"]) & DELEGATED_AUTH_TYPES)
+    plugin_packages = sum(a["plugin"] for a in per_agent)
     flagged = {
         flag: sorted(n for n, f in functions.items() if flag in f["flags"])
         for flag in (
@@ -321,6 +323,7 @@ def audit_manifests() -> dict:
         "githubAgents": len(gh),
         "githubAgentsWithoutPackage": sorted(set(gh) - set(packages)),
         "pluginAuthTypes": dict(sorted(auth.items())),
+        "pluginPackages": plugin_packages,
         "delegatedAuthAgents": delegated,
         "governanceEmbeddedAgents": sum(a["governanceEmbedded"] for a in per_agent),
         "declarativeAgents": sum(a["declarativeAgent"] for a in per_agent),
@@ -341,9 +344,9 @@ def build(contract: dict) -> dict:
             + ", ".join(audit["flaggedFunctions"]["FINANCIAL_EXECUTION"])
         )
     findings = []
-    if audit["delegatedAuthAgents"] < audit["packages"]:
+    if audit["delegatedAuthAgents"] < audit["pluginPackages"]:
         findings.append(
-            f"{audit['packages'] - audit['delegatedAuthAgents']}/{audit['packages']} Copilot API plugins use a shared "
+            f"{audit['pluginPackages'] - audit['delegatedAuthAgents']}/{audit['pluginPackages']} Copilot API plugins use a shared "
             f"key ({', '.join(audit['pluginAuthTypes'])}) instead of delegated OAuth (Part VIII.1)"
         )
     if audit["governanceEmbeddedAgents"] < audit["declarativeAgents"]:

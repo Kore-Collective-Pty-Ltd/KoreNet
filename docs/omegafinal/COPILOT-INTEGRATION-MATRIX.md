@@ -77,7 +77,7 @@ Response capture (`KoreNet.Shared/Teams/DTOs/M365ApprovalDtos.cs`):
 
 ## Findings
 
-- 57/57 Copilot API plugins use a shared key (ApiKeyPluginVault) instead of delegated OAuth (Part VIII.1)
+- 56/56 Copilot API plugins use a shared key (ApiKeyPluginVault) instead of delegated OAuth (Part VIII.1)
 - 56/56 declarative agents do not embed the owner-control/kill-switch section (AGENTS.md 'Governance must travel with the agent')
 - PostgreSQL operations exposed although Azure SQL is the only persistence target: describePostgresTable, listPostgresSchemas, listPostgresTables, runPostgresQuery
 - generic MCP pass-through lets Copilot reach any MCP tool: invokeMcp

@@ -165,3 +165,15 @@ class CopilotIntegrationMatrixTests(TestCase):
             (Path(d) / "x-openapi.json").write_text("{not json", encoding="utf-8")
             with self.assertRaises(gen.ContractError):
                 gen._operations(Path(d))
+
+    def test_shared_key_finding_counts_only_plugin_packages(self):
+        audit = gen.audit_manifests()
+        expected = sum(1 for a in audit["agents"] if a["plugin"])
+        self.assertEqual(audit["pluginPackages"], expected)
+        matrix = gen.build(_contract())
+        shared = [f for f in matrix["findings"] if "shared key" in f]
+        self.assertTrue(
+            shared[0].startswith(
+                f"{expected - audit['delegatedAuthAgents']}/{expected} "
+            )
+        )
