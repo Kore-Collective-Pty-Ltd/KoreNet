@@ -16,32 +16,32 @@ public class LedgerFinalityDbContext : DbContext
     // Core transaction tracking
     public DbSet<LedgerFinalityTransaction> Transactions { get; set; } = null!;
     public DbSet<LedgerStateTransition> StateTransitions { get; set; } = null!;
-    
+
     // Phase 2: Posting Attestation
     public DbSet<PostingAttestation> PostingAttestations { get; set; } = null!;
-    
+
     // Phase 3: Hard SLA Clock
     public DbSet<HardSlaClockEntry> HardSlaClockEntries { get; set; } = null!;
-    
+
     // Phase 4: Regulator Bundle
     public DbSet<RegulatorBundle> RegulatorBundles { get; set; } = null!;
-    
+
     // Phase 5: Narrative Lock
     public DbSet<NarrativeLock> NarrativeLocks { get; set; } = null!;
-    
+
     // Phase 6: Replay Settlement
     public DbSet<ReplaySettlementRecord> ReplaySettlementRecords { get; set; } = null!;
-    
+
     // Phase 7: Spendability Tests
     public DbSet<SpendabilityTest> SpendabilityTests { get; set; } = null!;
-    
+
     // Phase 8: Pattern Tracking
     public DbSet<PatternTracker> PatternTrackers { get; set; } = null!;
     public DbSet<PatternExposureReport> PatternExposureReports { get; set; } = null!;
-    
+
     // Violation Events
     public DbSet<LedgerViolationEvent> ViolationEvents { get; set; } = null!;
-    
+
     // Phase 9: Auto-Execution Logs
     public DbSet<SentinelAutoActionLog> AutoActionLogs { get; set; } = null!;
 
@@ -70,7 +70,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.SettledAt);
             entity.HasIndex(e => new { e.CurrentState, e.IsInViolation });
             entity.HasIndex(e => new { e.ReceiverBankCode, e.CurrentState });
-            
+
             entity.Property(e => e.KoreId).HasMaxLength(100).IsRequired();
             entity.Property(e => e.Uetr).HasMaxLength(50);
             entity.Property(e => e.Imad).HasMaxLength(50);
@@ -84,7 +84,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.FreezeReason).HasMaxLength(500);
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.StateChainHash).HasMaxLength(128);
-            
+
             entity.Property(e => e.StateVersion).IsConcurrencyToken();
         });
 
@@ -96,7 +96,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.TransactionId);
             entity.HasIndex(e => e.TransitionedAt);
             entity.HasIndex(e => new { e.TransactionId, e.TransitionedAt });
-            
+
             entity.Property(e => e.KoreId).HasMaxLength(100).IsRequired();
             entity.Property(e => e.LickSignature).HasMaxLength(500).IsRequired();
             entity.Property(e => e.TransitionHash).HasMaxLength(128).IsRequired();
@@ -105,7 +105,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.TriggerEvidence).HasMaxLength(2000);
             entity.Property(e => e.EvidenceType).HasMaxLength(50);
             entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.StateTransitions)
                 .HasForeignKey(e => e.TransactionId)
@@ -122,7 +122,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.SlaDeadline);
             entity.HasIndex(e => new { e.Status, e.SlaDeadline });
-            
+
             entity.Property(e => e.BankCode).HasMaxLength(20).IsRequired();
             entity.Property(e => e.BankName).HasMaxLength(200).IsRequired();
             entity.Property(e => e.Statement).HasMaxLength(2000);
@@ -133,7 +133,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128);
             entity.Property(e => e.RawResponseJson).HasColumnType("jsonb");
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.PostingAttestations)
                 .HasForeignKey(e => e.TransactionId)
@@ -150,7 +150,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.IsActive);
             entity.HasIndex(e => new { e.IsActive, e.Deadline });
             entity.HasIndex(e => new { e.DeadlineReached, e.ActionExecuted });
-            
+
             entity.Property(e => e.SlaTier).HasMaxLength(20).IsRequired();
             entity.Property(e => e.ActionResult).HasMaxLength(2000);
             entity.Property(e => e.TargetEntity).HasMaxLength(200);
@@ -159,7 +159,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.TreasuryInstructionId).HasMaxLength(100);
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany()
                 .HasForeignKey(e => e.TransactionId)
@@ -176,7 +176,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.RegulatorCode);
             entity.HasIndex(e => e.TargetBankCode);
-            
+
             entity.Property(e => e.RegulatorCode).HasMaxLength(20).IsRequired();
             entity.Property(e => e.RegulatorName).HasMaxLength(200).IsRequired();
             entity.Property(e => e.TargetBankCode).HasMaxLength(20).IsRequired();
@@ -200,7 +200,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.AutoSubmissionResult).HasMaxLength(2000);
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.BundleHash).HasMaxLength(128).IsRequired();
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.RegulatorBundles)
                 .HasForeignKey(e => e.TransactionId)
@@ -217,7 +217,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.NarrativeHash);
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => new { e.TransactionId, e.SequenceNumber });
-            
+
             entity.Property(e => e.BankCode).HasMaxLength(20).IsRequired();
             entity.Property(e => e.NarrativeText).HasMaxLength(5000).IsRequired();
             entity.Property(e => e.NarrativeHash).HasMaxLength(128).IsRequired();
@@ -226,7 +226,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.NarrativeSource).HasMaxLength(50).IsRequired();
             entity.Property(e => e.NarrativeProvider).HasMaxLength(200);
             entity.Property(e => e.LickSignature).HasMaxLength(500);
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.NarrativeLocks)
                 .HasForeignKey(e => e.TransactionId)
@@ -241,7 +241,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.TransactionId);
             entity.HasIndex(e => e.ReplayReference).IsUnique();
             entity.HasIndex(e => e.InitiatedAt);
-            
+
             entity.Property(e => e.ReplayReference).HasMaxLength(100).IsRequired();
             entity.Property(e => e.SettlementProof).HasMaxLength(200).IsRequired();
             entity.Property(e => e.SettlementProofType).HasMaxLength(50).IsRequired();
@@ -256,7 +256,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.InitiatedBy).HasMaxLength(200).IsRequired();
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany()
                 .HasForeignKey(e => e.TransactionId)
@@ -272,7 +272,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.TestType);
             entity.HasIndex(e => e.Result);
             entity.HasIndex(e => new { e.TransactionId, e.TestType });
-            
+
             entity.Property(e => e.TestCurrency).HasMaxLength(10);
             entity.Property(e => e.TestReferenceId).HasMaxLength(100);
             entity.Property(e => e.FailureReason).HasMaxLength(2000);
@@ -280,7 +280,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.RawResponseJson).HasColumnType("jsonb");
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128);
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.SpendabilityTests)
                 .HasForeignKey(e => e.TransactionId)
@@ -299,7 +299,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.IsActive);
             entity.HasIndex(e => e.ConfidenceScore);
             entity.HasIndex(e => new { e.BankCode, e.PatternType });
-            
+
             entity.Property(e => e.PatternCode).HasMaxLength(100).IsRequired();
             entity.Property(e => e.Description).HasMaxLength(2000).IsRequired();
             entity.Property(e => e.BankCode).HasMaxLength(20);
@@ -333,7 +333,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.ReportReference).IsUnique();
             entity.HasIndex(e => e.TargetBankCode);
             entity.HasIndex(e => e.GeneratedAt);
-            
+
             entity.Property(e => e.ReportReference).HasMaxLength(100).IsRequired();
             entity.Property(e => e.Title).HasMaxLength(500).IsRequired();
             entity.Property(e => e.TargetBankCode).HasMaxLength(20);
@@ -361,7 +361,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.IsResolved);
             entity.HasIndex(e => e.ResponsibleBankCode);
             entity.HasIndex(e => new { e.ViolationType, e.IsResolved });
-            
+
             entity.Property(e => e.ViolationCode).HasMaxLength(50).IsRequired();
             entity.Property(e => e.Description).HasMaxLength(2000).IsRequired();
             entity.Property(e => e.BreachedSla).HasMaxLength(50);
@@ -384,7 +384,7 @@ public class LedgerFinalityDbContext : DbContext
                 .WithMany(t => t.ViolationEvents)
                 .HasForeignKey(e => e.TransactionId)
                 .OnDelete(DeleteBehavior.Cascade);
-                
+
             entity.HasOne(e => e.RegulatorBundle)
                 .WithMany(r => r.ViolationEvents)
                 .HasForeignKey(e => e.RegulatorBundleId)
@@ -401,7 +401,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.HasIndex(e => e.InitiatedAt);
             entity.HasIndex(e => e.IsSuccessful);
             entity.HasIndex(e => new { e.ActionType, e.InitiatedAt });
-            
+
             entity.Property(e => e.ActionCode).HasMaxLength(50).IsRequired();
             entity.Property(e => e.Description).HasMaxLength(2000).IsRequired();
             entity.Property(e => e.TriggerType).HasMaxLength(100).IsRequired();
@@ -413,7 +413,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.NotifiedOperator).HasMaxLength(200);
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();
-            
+
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.AutoActionLogs)
                 .HasForeignKey(e => e.TransactionId)
