@@ -28,6 +28,8 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
