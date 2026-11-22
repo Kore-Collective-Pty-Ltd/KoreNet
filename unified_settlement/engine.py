@@ -54,7 +54,13 @@ from .routing import KoreRouter, RouteCandidate, bank_candidates, dlt_candidates
 from .spec import SettlementSpec, load_spec
 from .standard_bank import BANK_BIC
 from .standard_bank import ROUTES as STANDARD_BANK_ROUTES
-from .standard_bank import BankPayment, StandardBankPilot, parse_amount, reject
+from .standard_bank import (
+    BankPayment,
+    StandardBankPilot,
+    parse_amount,
+    reject,
+    transport_failure,
+)
 
 # ---------------------------------------------------------------------------
 # External boundaries (injected; absent => fail closed)
@@ -918,6 +924,8 @@ class UnifiedSettlementEngine:
                     raise reject(
                         "STANDARD_BANK_ROOT_UNVERIFIED",
                         "Standard Bank root is not verified",
+                        rule="BLOCK_IF_BANK_OR_DLT_ROOT_IS_UNVERIFIED",
+                        category="SETTLEMENT",
                     )
                 candidates.append(
                     RouteCandidate(
@@ -1255,10 +1263,23 @@ class UnifiedSettlementEngine:
                         "STANDARD_BANK_PILOT_MISSING",
                         "no Standard Bank pilot provider configured",
                     )
-                self.standard_bank_pilot.submit(payment, self.evidence_verifier)
+                uncertain = self.standard_bank_pilot.submit(
+                    payment, self.evidence_verifier
+                )
                 self._advance(ins, "SUBMITTED")
                 self._advance(ins, "SETTLEMENT_PENDING")
                 self.authorizations.consume(auth_id)
+                if uncertain is not None:
+                    self.error_router.emit(
+                        uncertain,
+                        correlation_id=ins.correlation_id,
+                        payment_id=ins.payment_id,
+                    )
+                    return SettlementResult(
+                        payment_id=payment_id,
+                        state=self.state_of(payment_id),
+                        error_code=uncertain.error_code,
+                    )
                 return SettlementResult(
                     payment_id=payment_id, state=self.state_of(payment_id)
                 )
@@ -1434,8 +1455,18 @@ class UnifiedSettlementEngine:
             )
         try:
             evidence = adapter.availability(payment)
-        except (TimeoutError, ConnectionError):
-            evidence = None
+        except (TimeoutError, ConnectionError) as exc:
+            failure = transport_failure(
+                "STANDARD_BANK_AVAILABILITY_UNAVAILABLE",
+                f"bank availability lookup failed ({type(exc).__name__})",
+            )
+            ins = self.instructions[payment_id]
+            self.error_router.emit(
+                failure, correlation_id=ins.correlation_id, payment_id=ins.payment_id
+            )
+            return SettlementResult(
+                payment_id=payment_id, state=state, error_code=failure.error_code
+            )
         if evidence is None:
             return SettlementResult(payment_id=payment_id, state=state)
         return self.record_external_settlement(payment_id, evidence)
@@ -1653,7 +1684,12 @@ class UnifiedSettlementEngine:
         try:
             route = self.routes.get(payment_id)
             on_us = route is not None and route.route_type in STANDARD_BANK_ROUTES
-            if on_us and self.state_of(payment_id) != "RECONCILIATION_PENDING":
+            # A bank-confirmed booking (external ref) may retry from REVIEW once the ledger catches up.
+            retryable = self.state_of(payment_id) == "RECONCILIATION_PENDING" or (
+                self.state_of(payment_id) == "REVIEW"
+                and payment_id in self._external_refs
+            )
+            if on_us and not retryable:
                 return SettlementResult(
                     payment_id=payment_id,
                     state=self.state_of(payment_id),
@@ -1694,6 +1730,8 @@ class UnifiedSettlementEngine:
                     raise reject(
                         "STANDARD_BANK_RECONCILIATION_MISMATCH",
                         "ledger entry must match the bank booking and both accounts",
+                        rule="BLOCK_IF_RECONCILIATION_FAILS",
+                        category="SETTLEMENT",
                     )
             variance = self._check_ledger_variance(ins, entry)
             if variance:
