@@ -22709,6 +22709,30 @@ wise:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
+  - name: APP_ENV
+    value: production
+  - name: APP_VERSION
+    value: '7.7.7'
+  - name: PUBLIC_BASE_URL
+    value: https://wise.korenet.cloud/
+  - name: REQUIRE_EXTERNAL_FINALITY
+    value: 'true'
+  - name: REQUIRE_ZERO_VARIANCE
+    value: 'true'
+  - name: ENABLE_EVIDENCE_CAPTURE
+    value: 'true'
+  - name: UK_MODULUS_RULESET_PATH
+    value: /app/uk_modulus_ruleset.json
+  - name: WISE_API_TOKEN_SECRET_REF
+    value: korenet-secrets/wise-api-token
+  - name: KORENET_JWT_SECRET_REF
+    value: korenet-secrets/jwt-secret-key
+  - name: LICK_HMAC_KEY_SECRET_REF
+    value: agents/copilot-prime/lick-hmac-key
+  - name: EVENTBUS_CONNECTION_SECRET_REF
+    value: korenet-secrets/service-bus-connection
+  - name: FABRIC_GATEWAY_CREDENTIAL_SECRET_REF
+    value: korenet-secrets/fabric-gateway-credential
   image:
     digest: sha256:c6b17440f329907398c54e31313a5953b250be63bbef683947a8901953f264e9
     repository: korenetsacr.azurecr.io/wise-portal
