@@ -26,14 +26,56 @@ _WRITE_PERMISSION_QUERY = """
 DEFAULT_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
 
 
+_ADO_KEYWORDS = {
+    "user id": "UID",
+    "userid": "UID",
+    "uid": "UID",
+    "password": "PWD",
+    "pwd": "PWD",
+}
+_ADO_AUTHENTICATION = {
+    "activedirectorymanagedidentity": "ActiveDirectoryMsi",
+}
+_ADO_BOOLEAN_KEYWORDS = {"encrypt", "trustservercertificate"}
+_ADO_ONLY_KEYWORDS = {"connection timeout", "connect timeout"}
+
+
 def with_driver(material: str) -> str:
-    """ADO.NET-style strings from Key Vault carry no Driver=; pyodbc needs one."""
-    if any(part.strip().lower().startswith("driver=") for part in material.split(";")):
-        return material
-    driver = (
-        os.environ.get("KORENET_SQL_ODBC_DRIVER", "").strip() or DEFAULT_ODBC_DRIVER
-    )
-    return f"Driver={{{driver}}};{material}"
+    """Translate an ADO.NET-style string from Key Vault into ODBC form.
+
+    pyodbc needs Driver=, UID/PWD, and Authentication values without spaces
+    (ODBC Driver 18 rejects "Active Directory Service Principal").
+    """
+    parts = []
+    has_driver = False
+    for part in material.split(";"):
+        if not part.strip():
+            continue
+        if "=" not in part:
+            parts.append(part)
+            continue
+        key, value = part.split("=", 1)
+        lowered = key.strip().lower()
+        if lowered == "driver":
+            has_driver = True
+        elif lowered in _ADO_ONLY_KEYWORDS:
+            continue
+        elif lowered in _ADO_KEYWORDS:
+            key = _ADO_KEYWORDS[lowered]
+        elif lowered == "authentication":
+            compact = value.strip().replace(" ", "")
+            value = _ADO_AUTHENTICATION.get(compact.lower(), compact)
+        elif lowered in _ADO_BOOLEAN_KEYWORDS:
+            value = {"true": "yes", "false": "no"}.get(
+                value.strip().lower(), value.strip()
+            )
+        parts.append(f"{key}={value}")
+    if not has_driver:
+        driver = (
+            os.environ.get("KORENET_SQL_ODBC_DRIVER", "").strip() or DEFAULT_ODBC_DRIVER
+        )
+        parts.insert(0, f"Driver={{{driver}}}")
+    return ";".join(parts) + ";"
 
 
 def exact_amount(value) -> Decimal:
