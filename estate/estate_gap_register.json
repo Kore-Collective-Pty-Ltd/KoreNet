@@ -1,24 +1,22 @@
 {
  "schema": "korenet.estate-gap-register/v1",
- "generated": "2026-11-09T00:42:16.107407+00:00",
+ "generated": "2026-11-20T06:57:41.330741+00:00",
  "counts": {
-  "total": 623,
+  "total": 325,
   "bySeverity": {
-   "critical": 1,
-   "high": 32,
-   "medium": 590
+   "high": 31,
+   "medium": 294
   },
   "byGap": {
-   "missing-audit": 14,
-   "missing-build": 4,
+   "missing-audit": 12,
+   "missing-build": 2,
    "missing-connected": 5,
-   "missing-deployConfig": 4,
+   "missing-deployConfig": 6,
    "missing-deployed": 160,
-   "missing-docs": 404,
+   "missing-docs": 110,
    "missing-observable": 7,
    "missing-secured": 6,
-   "missing-tests": 18,
-   "syntax-error": 1
+   "missing-tests": 17
   }
  },
  "items": [
@@ -775,15 +773,7 @@
    "path": "african_uk_settlement_results_20251003_034848"
   },
   {
-   "moduleId": "KORE-MOD-00161",
-   "name": "all_payments_omega_lick_uv_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "all_payments_omega_lick_uv_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00163",
+   "moduleId": "KORE-MOD-00162",
    "name": "audit_packs",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -791,7 +781,7 @@
    "path": "audit_packs"
   },
   {
-   "moduleId": "KORE-MOD-00164",
+   "moduleId": "KORE-MOD-00163",
    "name": "auto_settlement_results_20251003_004711",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -799,7 +789,7 @@
    "path": "auto_settlement_results_20251003_004711"
   },
   {
-   "moduleId": "KORE-MOD-00165",
+   "moduleId": "KORE-MOD-00164",
    "name": "autonomous_executions",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -807,7 +797,7 @@
    "path": "autonomous_executions"
   },
   {
-   "moduleId": "KORE-MOD-00166",
+   "moduleId": "KORE-MOD-00165",
    "name": "awanprop_auth_override_execution",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -815,7 +805,7 @@
    "path": "awanprop_auth_override_execution"
   },
   {
-   "moduleId": "KORE-MOD-00167",
+   "moduleId": "KORE-MOD-00166",
    "name": "awanprop_terminal_state_execution",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -823,127 +813,7 @@
    "path": "awanprop_terminal_state_execution"
   },
   {
-   "moduleId": "KORE-MOD-00168",
-   "name": "bank_api_activation_20260326_002813",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_002813"
-  },
-  {
-   "moduleId": "KORE-MOD-00169",
-   "name": "bank_api_activation_20260326_002942",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_002942"
-  },
-  {
-   "moduleId": "KORE-MOD-00170",
-   "name": "bank_api_activation_20260326_003053",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003053"
-  },
-  {
-   "moduleId": "KORE-MOD-00171",
-   "name": "bank_api_activation_20260326_003212",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003212"
-  },
-  {
-   "moduleId": "KORE-MOD-00172",
-   "name": "bank_api_activation_20260326_003347",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003347"
-  },
-  {
-   "moduleId": "KORE-MOD-00173",
-   "name": "bank_api_activation_20260326_003443",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003443"
-  },
-  {
-   "moduleId": "KORE-MOD-00174",
-   "name": "bank_api_activation_20260326_003539",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003539"
-  },
-  {
-   "moduleId": "KORE-MOD-00175",
-   "name": "bank_api_activation_20260326_003632",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003632"
-  },
-  {
-   "moduleId": "KORE-MOD-00176",
-   "name": "bank_api_activation_20260326_003724",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003724"
-  },
-  {
-   "moduleId": "KORE-MOD-00177",
-   "name": "bank_api_activation_20260326_003819",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003819"
-  },
-  {
-   "moduleId": "KORE-MOD-00178",
-   "name": "bank_api_activation_20260326_003944",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_003944"
-  },
-  {
-   "moduleId": "KORE-MOD-00179",
-   "name": "bank_api_activation_20260326_004054",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_004054"
-  },
-  {
-   "moduleId": "KORE-MOD-00180",
-   "name": "bank_api_activation_20260326_004154",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_004154"
-  },
-  {
-   "moduleId": "KORE-MOD-00181",
-   "name": "bank_api_activation_20260326_052842",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260326_052842"
-  },
-  {
-   "moduleId": "KORE-MOD-00182",
-   "name": "bank_api_activation_20260803_212653",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_api_activation_20260803_212653"
-  },
-  {
-   "moduleId": "KORE-MOD-00183",
+   "moduleId": "KORE-MOD-00167",
    "name": "bank_edge_docs_20261030_100423",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -951,7 +821,7 @@
    "path": "bank_edge_docs_20261030_100423"
   },
   {
-   "moduleId": "KORE-MOD-00184",
+   "moduleId": "KORE-MOD-00168",
    "name": "bank_edge_docs_20261030_104002",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -959,7 +829,7 @@
    "path": "bank_edge_docs_20261030_104002"
   },
   {
-   "moduleId": "KORE-MOD-00185",
+   "moduleId": "KORE-MOD-00169",
    "name": "bank_edge_docs_20261030_144359",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -967,7 +837,7 @@
    "path": "bank_edge_docs_20261030_144359"
   },
   {
-   "moduleId": "KORE-MOD-00187",
+   "moduleId": "KORE-MOD-00171",
    "name": "bank_edge_docs_global_20261030_151733",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -975,1383 +845,7 @@
    "path": "bank_edge_docs_global_20261030_151733"
   },
   {
-   "moduleId": "KORE-MOD-00188",
-   "name": "bank_edge_statements_omega_universal_20261029_104735",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_edge_statements_omega_universal_20261029_104735"
-  },
-  {
-   "moduleId": "KORE-MOD-00189",
-   "name": "bank_infrastructure_credentials_20260327_005651",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bank_infrastructure_credentials_20260327_005651"
-  },
-  {
-   "moduleId": "KORE-MOD-00190",
-   "name": "banking_licenses_20260326_213308",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "banking_licenses_20260326_213308"
-  },
-  {
-   "moduleId": "KORE-MOD-00191",
-   "name": "banking_licenses_20260326_215129",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "banking_licenses_20260326_215129"
-  },
-  {
-   "moduleId": "KORE-MOD-00192",
-   "name": "banking_licenses_20260326_220847",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "banking_licenses_20260326_220847"
-  },
-  {
-   "moduleId": "KORE-MOD-00193",
-   "name": "banking_licenses_20260326_224728",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "banking_licenses_20260326_224728"
-  },
-  {
-   "moduleId": "KORE-MOD-00194",
-   "name": "barclays_100k_eur_bryan_maiden_openpyd_malta_20260307_113033",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_100k_eur_bryan_maiden_openpyd_malta_20260307_113033"
-  },
-  {
-   "moduleId": "KORE-MOD-00195",
-   "name": "barclays_10m_gbp_inayat_gfo_t0_20260220_205158",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_10m_gbp_inayat_gfo_t0_20260220_205158"
-  },
-  {
-   "moduleId": "KORE-MOD-00196",
-   "name": "barclays_10m_gbp_inayat_gfo_t0_20260220_205548",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_10m_gbp_inayat_gfo_t0_20260220_205548"
-  },
-  {
-   "moduleId": "KORE-MOD-00197",
-   "name": "barclays_10m_gbp_inayat_gfo_t0_20260220_211916",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_10m_gbp_inayat_gfo_t0_20260220_211916"
-  },
-  {
-   "moduleId": "KORE-MOD-00198",
-   "name": "barclays_10m_gbp_inayat_gfo_t0_20260220_214552",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_10m_gbp_inayat_gfo_t0_20260220_214552"
-  },
-  {
-   "moduleId": "KORE-MOD-00199",
-   "name": "barclays_10m_gbp_inayat_gfo_t0_20260220_215530",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_10m_gbp_inayat_gfo_t0_20260220_215530"
-  },
-  {
-   "moduleId": "KORE-MOD-00200",
-   "name": "barclays_10m_gbp_inayat_gfo_t0_20260220_225642",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_10m_gbp_inayat_gfo_t0_20260220_225642"
-  },
-  {
-   "moduleId": "KORE-MOD-00201",
-   "name": "barclays_10m_gbp_inayat_gfo_t0_20260220_225751",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_10m_gbp_inayat_gfo_t0_20260220_225751"
-  },
-  {
-   "moduleId": "KORE-MOD-00202",
-   "name": "barclays_1b_gbp_foundation_star_redirect_20251002_111804",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_1b_gbp_foundation_star_redirect_20251002_111804"
-  },
-  {
-   "moduleId": "KORE-MOD-00203",
-   "name": "barclays_3t_treasury_coreledger_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_3t_treasury_coreledger_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00204",
-   "name": "barclays_46m_eur_openpayd_malta_marfleet_estate_1771611523",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_46m_eur_openpayd_malta_marfleet_estate_1771611523"
-  },
-  {
-   "moduleId": "KORE-MOD-00205",
-   "name": "barclays_46m_eur_openpayd_malta_marfleet_estate_1771633657",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_46m_eur_openpayd_malta_marfleet_estate_1771633657"
-  },
-  {
-   "moduleId": "KORE-MOD-00206",
-   "name": "barclays_5m_gbp_clear_bank_marfleet_estate_1771611509",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_5m_gbp_clear_bank_marfleet_estate_1771611509"
-  },
-  {
-   "moduleId": "KORE-MOD-00207",
-   "name": "barclays_5m_gbp_clear_bank_marfleet_estate_1771633652",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_5m_gbp_clear_bank_marfleet_estate_1771633652"
-  },
-  {
-   "moduleId": "KORE-MOD-00208",
-   "name": "barclays_abn_amro_50m_eur_treasury_20251229_094615",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_abn_amro_50m_eur_treasury_20251229_094615"
-  },
-  {
-   "moduleId": "KORE-MOD-00209",
-   "name": "barclays_abn_amro_50m_eur_treasury_20260102_110916",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_abn_amro_50m_eur_treasury_20260102_110916"
-  },
-  {
-   "moduleId": "KORE-MOD-00210",
-   "name": "barclays_deep_root_traces",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_deep_root_traces"
-  },
-  {
-   "moduleId": "KORE-MOD-00211",
-   "name": "barclays_jpm_treasury_cis_20260220_183538",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_jpm_treasury_cis_20260220_183538"
-  },
-  {
-   "moduleId": "KORE-MOD-00212",
-   "name": "barclays_jpm_treasury_cis_20260220_184350",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_jpm_treasury_cis_20260220_184350"
-  },
-  {
-   "moduleId": "KORE-MOD-00213",
-   "name": "barclays_kompenza_paypack_v777_20260309_123048",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_kompenza_paypack_v777_20260309_123048"
-  },
-  {
-   "moduleId": "KORE-MOD-00214",
-   "name": "barclays_kompenza_paypack_v777_20260310_184406",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_kompenza_paypack_v777_20260310_184406"
-  },
-  {
-   "moduleId": "KORE-MOD-00215",
-   "name": "barclays_kompenza_paypack_v777_20260310_184609",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_kompenza_paypack_v777_20260310_184609"
-  },
-  {
-   "moduleId": "KORE-MOD-00216",
-   "name": "barclays_kompenza_paypack_v777_20260310_185116",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_kompenza_paypack_v777_20260310_185116"
-  },
-  {
-   "moduleId": "KORE-MOD-00217",
-   "name": "barclays_pmg_partners_hsbc_omnifinal_mx_20260218_193027",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_pmg_partners_hsbc_omnifinal_mx_20260218_193027"
-  },
-  {
-   "moduleId": "KORE-MOD-00218",
-   "name": "barclays_pmg_partners_hsbc_omnifinal_mx_20260218_195020",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_pmg_partners_hsbc_omnifinal_mx_20260218_195020"
-  },
-  {
-   "moduleId": "KORE-MOD-00219",
-   "name": "barclays_pmg_partners_hsbc_omnifinal_mx_20260218_195237",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_pmg_partners_hsbc_omnifinal_mx_20260218_195237"
-  },
-  {
-   "moduleId": "KORE-MOD-00220",
-   "name": "barclays_suisse_5b_foundation_20251005_160125",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_suisse_5b_foundation_20251005_160125"
-  },
-  {
-   "moduleId": "KORE-MOD-00221",
-   "name": "barclays_uk_5b_gbp_ncd_20260317",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "barclays_uk_5b_gbp_ncd_20260317"
-  },
-  {
-   "moduleId": "KORE-MOD-00222",
-   "name": "batch_30x_barclays_20260220_225641",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "batch_30x_barclays_20260220_225641"
-  },
-  {
-   "moduleId": "KORE-MOD-00223",
-   "name": "bidvest_bca_vault_documents_20260303_213516",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bidvest_bca_vault_documents_20260303_213516"
-  },
-  {
-   "moduleId": "KORE-MOD-00224",
-   "name": "blackstone_ncd_final_pack_4pack_20260401_164149",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncd_final_pack_4pack_20260401_164149"
-  },
-  {
-   "moduleId": "KORE-MOD-00225",
-   "name": "blackstone_ncd_final_pack_4pack_20260401_164401",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncd_final_pack_4pack_20260401_164401"
-  },
-  {
-   "moduleId": "KORE-MOD-00226",
-   "name": "blackstone_ncd_final_pack_4pack_20260402_004021",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncd_final_pack_4pack_20260402_004021"
-  },
-  {
-   "moduleId": "KORE-MOD-00227",
-   "name": "blackstone_ncd_final_pack_4pack_20260402_004228",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncd_final_pack_4pack_20260402_004228"
-  },
-  {
-   "moduleId": "KORE-MOD-00228",
-   "name": "blackstone_ncd_final_pack_4pack_20260402_085030",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncd_final_pack_4pack_20260402_085030"
-  },
-  {
-   "moduleId": "KORE-MOD-00229",
-   "name": "blackstone_ncd_final_pack_PRODUCTION",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncd_final_pack_PRODUCTION"
-  },
-  {
-   "moduleId": "KORE-MOD-00230",
-   "name": "blackstone_ncds_3pack_20260325_222457",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncds_3pack_20260325_222457"
-  },
-  {
-   "moduleId": "KORE-MOD-00231",
-   "name": "blackstone_ncds_3pack_20260325_222554",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncds_3pack_20260325_222554"
-  },
-  {
-   "moduleId": "KORE-MOD-00232",
-   "name": "blackstone_ncds_3pack_20260326_060533",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_ncds_3pack_20260326_060533"
-  },
-  {
-   "moduleId": "KORE-MOD-00233",
-   "name": "blackstone_uk_kyc_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "blackstone_uk_kyc_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00234",
-   "name": "bmo_25b_usd_ncd_robert_brian_miller_20260325",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bmo_25b_usd_ncd_robert_brian_miller_20260325"
-  },
-  {
-   "moduleId": "KORE-MOD-00235",
-   "name": "bmo_courtesy_deposit_execution",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bmo_courtesy_deposit_execution"
-  },
-  {
-   "moduleId": "KORE-MOD-00236",
-   "name": "bmo_courtesy_deposit_pack",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bmo_courtesy_deposit_pack"
-  },
-  {
-   "moduleId": "KORE-MOD-00237",
-   "name": "bmo_treasury_50m_robert_miller_1767784979",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bmo_treasury_50m_robert_miller_1767784979"
-  },
-  {
-   "moduleId": "KORE-MOD-00238",
-   "name": "boc_mstar_credit_line_1763896153",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "boc_mstar_credit_line_1763896153"
-  },
-  {
-   "moduleId": "KORE-MOD-00239",
-   "name": "bofa_10m_usd_media_law_group_20260318_133900",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_10m_usd_media_law_group_20260318_133900"
-  },
-  {
-   "moduleId": "KORE-MOD-00240",
-   "name": "bofa_1_3t_treasury_patched_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_1_3t_treasury_patched_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00241",
-   "name": "bofa_500m_trace_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_500m_trace_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00242",
-   "name": "bofa_hk_comprehensive_kip_report",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_hk_comprehensive_kip_report"
-  },
-  {
-   "moduleId": "KORE-MOD-00243",
-   "name": "bofa_kairos_1b_usd_mx_t0_1768361018",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_kairos_1b_usd_mx_t0_1768361018"
-  },
-  {
-   "moduleId": "KORE-MOD-00244",
-   "name": "bofa_media_law_group_iolta_10m_1776464977",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_media_law_group_iolta_10m_1776464977"
-  },
-  {
-   "moduleId": "KORE-MOD-00245",
-   "name": "bofa_media_law_group_iolta_10m_1776468638",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_media_law_group_iolta_10m_1776468638"
-  },
-  {
-   "moduleId": "KORE-MOD-00246",
-   "name": "bofa_treasury_47m_infinite_power_systems_1768332633",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_treasury_47m_infinite_power_systems_1768332633"
-  },
-  {
-   "moduleId": "KORE-MOD-00247",
-   "name": "bofa_treasury_47m_media_law_group_1768329407",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_treasury_47m_media_law_group_1768329407"
-  },
-  {
-   "moduleId": "KORE-MOD-00248",
-   "name": "bofa_treasury_49626000_xenngroup_1768332615",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_treasury_49626000_xenngroup_1768332615"
-  },
-  {
-   "moduleId": "KORE-MOD-00249",
-   "name": "bofa_treasury_50k_each_delta_bozeman_gfo777_1776498863",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_treasury_50k_each_delta_bozeman_gfo777_1776498863"
-  },
-  {
-   "moduleId": "KORE-MOD-00250",
-   "name": "bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373"
-  },
-  {
-   "moduleId": "KORE-MOD-00251",
-   "name": "bounce_linglan_hsbc_hk_to_investec_20260418_011622",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bounce_linglan_hsbc_hk_to_investec_20260418_011622"
-  },
-  {
-   "moduleId": "KORE-MOD-00252",
-   "name": "bounce_linglan_hsbc_hk_to_investec_20260418_014126",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bounce_linglan_hsbc_hk_to_investec_20260418_014126"
-  },
-  {
-   "moduleId": "KORE-MOD-00253",
-   "name": "bounce_linglan_hsbc_hk_to_investec_20260418_023713",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bounce_linglan_hsbc_hk_to_investec_20260418_023713"
-  },
-  {
-   "moduleId": "KORE-MOD-00254",
-   "name": "bounce_linglan_hsbc_hk_to_investec_20260418_052208",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bounce_linglan_hsbc_hk_to_investec_20260418_052208"
-  },
-  {
-   "moduleId": "KORE-MOD-00256",
-   "name": "bulk_finality_closure_output_20251220_214501",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bulk_finality_closure_output_20251220_214501"
-  },
-  {
-   "moduleId": "KORE-MOD-00257",
-   "name": "bw_maiden_r10k_fnb_zar_20260201_014221",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "bw_maiden_r10k_fnb_zar_20260201_014221"
-  },
-  {
-   "moduleId": "KORE-MOD-00258",
-   "name": "caisse_financial_group_ncds_20260309_011433",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "caisse_financial_group_ncds_20260309_011433"
-  },
-  {
-   "moduleId": "KORE-MOD-00259",
-   "name": "caisse_financial_group_ncds_20260310_154232",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "caisse_financial_group_ncds_20260310_154232"
-  },
-  {
-   "moduleId": "KORE-MOD-00260",
-   "name": "caisse_financial_group_ncds_20260310_155648",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "caisse_financial_group_ncds_20260310_155648"
-  },
-  {
-   "moduleId": "KORE-MOD-00261",
-   "name": "caisse_financial_group_ncds_20260310_185715",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "caisse_financial_group_ncds_20260310_185715"
-  },
-  {
-   "moduleId": "KORE-MOD-00262",
-   "name": "caisse_financial_group_ncds_20260311_171811",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "caisse_financial_group_ncds_20260311_171811"
-  },
-  {
-   "moduleId": "KORE-MOD-00263",
-   "name": "caisse_financial_group_ncds_20260318_104514",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "caisse_financial_group_ncds_20260318_104514"
-  },
-  {
-   "moduleId": "KORE-MOD-00264",
-   "name": "caisse_financial_group_ncds_20260318_112946",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "caisse_financial_group_ncds_20260318_112946"
-  },
-  {
-   "moduleId": "KORE-MOD-00265",
-   "name": "capitec_0_zar_test_20251005_170318",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_0_zar_test_20251005_170318"
-  },
-  {
-   "moduleId": "KORE-MOD-00266",
-   "name": "capitec_100m_zar_nkeza_20251005_170320",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_100m_zar_nkeza_20251005_170320"
-  },
-  {
-   "moduleId": "KORE-MOD-00267",
-   "name": "capitec_10m_zar_bw_maiden_intrabank_20260417_233322",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_10m_zar_bw_maiden_intrabank_20260417_233322"
-  },
-  {
-   "moduleId": "KORE-MOD-00268",
-   "name": "capitec_10m_zar_bw_maiden_intrabank_20260418_000257",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_10m_zar_bw_maiden_intrabank_20260418_000257"
-  },
-  {
-   "moduleId": "KORE-MOD-00269",
-   "name": "capitec_1b_zar_absa_samos_t0_20260413_150928",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_1b_zar_absa_samos_t0_20260413_150928"
-  },
-  {
-   "moduleId": "KORE-MOD-00270",
-   "name": "capitec_bc_payshap_20260402_164344",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_164344"
-  },
-  {
-   "moduleId": "KORE-MOD-00271",
-   "name": "capitec_bc_payshap_20260402_164444",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_164444"
-  },
-  {
-   "moduleId": "KORE-MOD-00272",
-   "name": "capitec_bc_payshap_20260402_165400",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_165400"
-  },
-  {
-   "moduleId": "KORE-MOD-00273",
-   "name": "capitec_bc_payshap_20260402_165517",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_165517"
-  },
-  {
-   "moduleId": "KORE-MOD-00274",
-   "name": "capitec_bc_payshap_20260402_165900",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_165900"
-  },
-  {
-   "moduleId": "KORE-MOD-00275",
-   "name": "capitec_bc_payshap_20260402_170536",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_170536"
-  },
-  {
-   "moduleId": "KORE-MOD-00276",
-   "name": "capitec_bc_payshap_20260402_170751",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_170751"
-  },
-  {
-   "moduleId": "KORE-MOD-00277",
-   "name": "capitec_bc_payshap_20260402_171158",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_171158"
-  },
-  {
-   "moduleId": "KORE-MOD-00278",
-   "name": "capitec_bc_payshap_20260402_175256",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260402_175256"
-  },
-  {
-   "moduleId": "KORE-MOD-00279",
-   "name": "capitec_bc_payshap_20260403_171527",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260403_171527"
-  },
-  {
-   "moduleId": "KORE-MOD-00280",
-   "name": "capitec_bc_payshap_20260403_172003",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_bc_payshap_20260403_172003"
-  },
-  {
-   "moduleId": "KORE-MOD-00281",
-   "name": "capitec_credit_line_activation_1763895034",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763895034"
-  },
-  {
-   "moduleId": "KORE-MOD-00282",
-   "name": "capitec_credit_line_activation_1763895389",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763895389"
-  },
-  {
-   "moduleId": "KORE-MOD-00283",
-   "name": "capitec_credit_line_activation_1763895721",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763895721"
-  },
-  {
-   "moduleId": "KORE-MOD-00284",
-   "name": "capitec_credit_line_activation_1763898076",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763898076"
-  },
-  {
-   "moduleId": "KORE-MOD-00285",
-   "name": "capitec_credit_line_activation_1763898375",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763898375"
-  },
-  {
-   "moduleId": "KORE-MOD-00286",
-   "name": "capitec_credit_line_activation_1763898556",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763898556"
-  },
-  {
-   "moduleId": "KORE-MOD-00287",
-   "name": "capitec_credit_line_activation_1763898585",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763898585"
-  },
-  {
-   "moduleId": "KORE-MOD-00288",
-   "name": "capitec_credit_line_activation_1763898719",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763898719"
-  },
-  {
-   "moduleId": "KORE-MOD-00289",
-   "name": "capitec_credit_line_activation_1763898793",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763898793"
-  },
-  {
-   "moduleId": "KORE-MOD-00290",
-   "name": "capitec_credit_line_activation_1763899413",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763899413"
-  },
-  {
-   "moduleId": "KORE-MOD-00291",
-   "name": "capitec_credit_line_activation_1763900714",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763900714"
-  },
-  {
-   "moduleId": "KORE-MOD-00292",
-   "name": "capitec_credit_line_activation_1763901320",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763901320"
-  },
-  {
-   "moduleId": "KORE-MOD-00293",
-   "name": "capitec_credit_line_activation_1763901497",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763901497"
-  },
-  {
-   "moduleId": "KORE-MOD-00294",
-   "name": "capitec_credit_line_activation_1763901539",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_credit_line_activation_1763901539"
-  },
-  {
-   "moduleId": "KORE-MOD-00295",
-   "name": "capitec_nkeza_100m_final_1759938438",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_nkeza_100m_final_1759938438"
-  },
-  {
-   "moduleId": "KORE-MOD-00296",
-   "name": "capitec_nkeza_100m_final_1759938584",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_nkeza_100m_final_1759938584"
-  },
-  {
-   "moduleId": "KORE-MOD-00298",
-   "name": "capitec_nkeza_900m_final_1759938468",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_nkeza_900m_final_1759938468"
-  },
-  {
-   "moduleId": "KORE-MOD-00299",
-   "name": "capitec_omniversal_activation_1763908375",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_omniversal_activation_1763908375"
-  },
-  {
-   "moduleId": "KORE-MOD-00300",
-   "name": "capitec_treasury_3k_payshap_20260402_160012",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "capitec_treasury_3k_payshap_20260402_160012"
-  },
-  {
-   "moduleId": "KORE-MOD-00302",
-   "name": "card_api_credentials_1774619848",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "card_api_credentials_1774619848"
-  },
-  {
-   "moduleId": "KORE-MOD-00303",
-   "name": "card_credentials_20260327_103702",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "card_credentials_20260327_103702"
-  },
-  {
-   "moduleId": "KORE-MOD-00304",
-   "name": "card_credentials_20260327_104649",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "card_credentials_20260327_104649"
-  },
-  {
-   "moduleId": "KORE-MOD-00305",
-   "name": "card_credentials_20260327_132622",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "card_credentials_20260327_132622"
-  },
-  {
-   "moduleId": "KORE-MOD-00306",
-   "name": "card_credentials_20260327_132646",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "card_credentials_20260327_132646"
-  },
-  {
-   "moduleId": "KORE-MOD-00307",
-   "name": "card_issuing_licenses_1774620018",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "card_issuing_licenses_1774620018"
-  },
-  {
-   "moduleId": "KORE-MOD-00308",
-   "name": "card_issuing_licenses_1774620042",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "card_issuing_licenses_1774620042"
-  },
-  {
-   "moduleId": "KORE-MOD-00309",
-   "name": "cc_100eur_20260220_094347",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "cc_100eur_20260220_094347"
-  },
-  {
-   "moduleId": "KORE-MOD-00310",
-   "name": "cc_100eur_20260220_180904",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "cc_100eur_20260220_180904"
-  },
-  {
-   "moduleId": "KORE-MOD-00312",
-   "name": "certs",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "certs"
-  },
-  {
-   "moduleId": "KORE-MOD-00313",
-   "name": "charles_schwab_24b_t0_settlement",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "charles_schwab_24b_t0_settlement"
-  },
-  {
-   "moduleId": "KORE-MOD-00314",
-   "name": "chase_jpm_980k_comprehensive_settlement_20251005_165519",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "chase_jpm_980k_comprehensive_settlement_20251005_165519"
-  },
-  {
-   "moduleId": "KORE-MOD-00315",
-   "name": "chris_visser_250k_zar_capitec_20260304_231401",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "chris_visser_250k_zar_capitec_20260304_231401"
-  },
-  {
-   "moduleId": "KORE-MOD-00316",
-   "name": "chris_visser_300k_zar_sarb_rtgs_capitec_rtgs_20260305_000741",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "chris_visser_300k_zar_sarb_rtgs_capitec_rtgs_20260305_000741"
-  },
-  {
-   "moduleId": "KORE-MOD-00317",
-   "name": "citibank_accounts_regenerated_20260122_222018",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "citibank_accounts_regenerated_20260122_222018"
-  },
-  {
-   "moduleId": "KORE-MOD-00318",
-   "name": "citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857"
-  },
-  {
-   "moduleId": "KORE-MOD-00319",
-   "name": "citibank_ny_1m_usd_funamu_stanbic_uganda_20260131_190204",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "citibank_ny_1m_usd_funamu_stanbic_uganda_20260131_190204"
-  },
-  {
-   "moduleId": "KORE-MOD-00320",
-   "name": "citibank_treasury_dual_fedwire_1767817520",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "citibank_treasury_dual_fedwire_1767817520"
-  },
-  {
-   "moduleId": "KORE-MOD-00321",
-   "name": "citibank_wise_janine_moulton_1767729226",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "citibank_wise_janine_moulton_1767729226"
-  },
-  {
-   "moduleId": "KORE-MOD-00322",
-   "name": "comprehensive_batch_forced_ops_20251126_235500",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "comprehensive_batch_forced_ops_20251126_235500"
-  },
-  {
-   "moduleId": "KORE-MOD-00323",
-   "name": "comprehensive_credentials_20260326_211313",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "comprehensive_credentials_20260326_211313"
-  },
-  {
-   "moduleId": "KORE-MOD-00324",
-   "name": "comprehensive_forced_ops_20251126_201510",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "comprehensive_forced_ops_20251126_201510"
-  },
-  {
-   "moduleId": "KORE-MOD-00325",
-   "name": "comprehensive_traces",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "comprehensive_traces"
-  },
-  {
-   "moduleId": "KORE-MOD-00326",
-   "name": "configs",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "configs"
-  },
-  {
-   "moduleId": "KORE-MOD-00327",
-   "name": "corne_kotze_10m_zar_force_credit",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corne_kotze_10m_zar_force_credit"
-  },
-  {
-   "moduleId": "KORE-MOD-00328",
-   "name": "corporate_ncds",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds"
-  },
-  {
-   "moduleId": "KORE-MOD-00329",
-   "name": "corporate_ncds_pdf_20260524_122302",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds_pdf_20260524_122302"
-  },
-  {
-   "moduleId": "KORE-MOD-00330",
-   "name": "corporate_ncds_pdf_20260524_122337",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds_pdf_20260524_122337"
-  },
-  {
-   "moduleId": "KORE-MOD-00331",
-   "name": "corporate_ncds_pdf_20260524_122426",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds_pdf_20260524_122426"
-  },
-  {
-   "moduleId": "KORE-MOD-00332",
-   "name": "corporate_ncds_pdf_20260524_180911",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds_pdf_20260524_180911"
-  },
-  {
-   "moduleId": "KORE-MOD-00333",
-   "name": "corporate_ncds_pdf_20260524_181000",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds_pdf_20260524_181000"
-  },
-  {
-   "moduleId": "KORE-MOD-00334",
-   "name": "corporate_ncds_pdf_20260524_183053",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds_pdf_20260524_183053"
-  },
-  {
-   "moduleId": "KORE-MOD-00335",
-   "name": "corporate_ncds_pdf_20260524_190529",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "corporate_ncds_pdf_20260524_190529"
-  },
-  {
-   "moduleId": "KORE-MOD-00336",
-   "name": "credit_restore_5000_usd_20260504_202057",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "credit_restore_5000_usd_20260504_202057"
-  },
-  {
-   "moduleId": "KORE-MOD-00337",
-   "name": "currency_cloud_100eur_production_20251206_144832",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "currency_cloud_100eur_production_20251206_144832"
-  },
-  {
-   "moduleId": "KORE-MOD-00338",
-   "name": "currency_cloud_100eur_transfer_20251206_143000",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "currency_cloud_100eur_transfer_20251206_143000"
-  },
-  {
-   "moduleId": "KORE-MOD-00339",
-   "name": "currency_cloud_funding_20251206_150437",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "currency_cloud_funding_20251206_150437"
-  },
-  {
-   "moduleId": "KORE-MOD-00340",
-   "name": "custodial_depository_certificates_20260325",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "custodial_depository_certificates_20260325"
-  },
-  {
-   "moduleId": "KORE-MOD-00341",
-   "name": "custody_verification",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "custody_verification"
-  },
-  {
-   "moduleId": "KORE-MOD-00342",
-   "name": "data",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "data"
-  },
-  {
-   "moduleId": "KORE-MOD-00343",
-   "name": "delta_energis_barclays_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "delta_energis_barclays_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00344",
-   "name": "deutsche_120m_eur_attijariwafa_genomia_mdata_1771617146",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_120m_eur_attijariwafa_genomia_mdata_1771617146"
-  },
-  {
-   "moduleId": "KORE-MOD-00345",
-   "name": "deutsche_120m_eur_attijariwafa_genomia_mdata_1771633661",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_120m_eur_attijariwafa_genomia_mdata_1771633661"
-  },
-  {
-   "moduleId": "KORE-MOD-00346",
-   "name": "deutsche_bank_ncd_5m_eur_frank_kewitz_1767715032",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_bank_ncd_5m_eur_frank_kewitz_1767715032"
-  },
-  {
-   "moduleId": "KORE-MOD-00347",
-   "name": "deutsche_corp_sovereign_iban_20260309_080044",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_corp_sovereign_iban_20260309_080044"
-  },
-  {
-   "moduleId": "KORE-MOD-00348",
-   "name": "deutsche_corp_sovereign_iban_20260326_185435",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_corp_sovereign_iban_20260326_185435"
-  },
-  {
-   "moduleId": "KORE-MOD-00349",
-   "name": "deutsche_kompenza_paypack_v777_20260307_162950",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_kompenza_paypack_v777_20260307_162950"
-  },
-  {
-   "moduleId": "KORE-MOD-00350",
-   "name": "deutsche_kompenza_paypack_v777_20260307_164046",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_kompenza_paypack_v777_20260307_164046"
-  },
-  {
-   "moduleId": "KORE-MOD-00351",
-   "name": "deutsche_kompenza_paypack_v777_20260308_093532",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_kompenza_paypack_v777_20260308_093532"
-  },
-  {
-   "moduleId": "KORE-MOD-00352",
-   "name": "deutsche_wieglia_40m_eur_ma906_1768317558",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_wieglia_40m_eur_ma906_1768317558"
-  },
-  {
-   "moduleId": "KORE-MOD-00353",
-   "name": "deutsche_wieglia_40m_eur_mx_t0_1767789204",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "deutsche_wieglia_40m_eur_mx_t0_1767789204"
-  },
-  {
-   "moduleId": "KORE-MOD-00354",
-   "name": "devin_credits_15k_enforcement_20260504_212725",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "devin_credits_15k_enforcement_20260504_212725"
-  },
-  {
-   "moduleId": "KORE-MOD-00355",
-   "name": "dissolution_100b_gbp_georgia_20260222_113800",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "dissolution_100b_gbp_georgia_20260222_113800"
-  },
-  {
-   "moduleId": "KORE-MOD-00356",
-   "name": "distribution_25b_20251229_234144",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "distribution_25b_20251229_234144"
-  },
-  {
-   "moduleId": "KORE-MOD-00357",
-   "name": "documentation_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "documentation_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00359",
-   "name": "dqs_separate_ncds_20260106_223806",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "dqs_separate_ncds_20260106_223806"
-  },
-  {
-   "moduleId": "KORE-MOD-00360",
-   "name": "dstar_vault_certificate_20251202_130142",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "dstar_vault_certificate_20251202_130142"
-  },
-  {
-   "moduleId": "KORE-MOD-00361",
-   "name": "ecb_1_7t_sovereign_grant_pack_20260501_225509",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "ecb_1_7t_sovereign_grant_pack_20260501_225509"
-  },
-  {
-   "moduleId": "KORE-MOD-00362",
-   "name": "ecb_1_7t_sovereign_grant_pack_20260501_225957",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "ecb_1_7t_sovereign_grant_pack_20260501_225957"
-  },
-  {
-   "moduleId": "KORE-MOD-00363",
-   "name": "ecb_fed_clearance_docs_20260106_161525",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "ecb_fed_clearance_docs_20260106_161525"
-  },
-  {
-   "moduleId": "KORE-MOD-00364",
-   "name": "ecosystem_proof_of_reserves_20260524_090307",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "ecosystem_proof_of_reserves_20260524_090307"
-  },
-  {
-   "moduleId": "KORE-MOD-00365",
+   "moduleId": "KORE-MOD-00177",
    "name": "efg_lu_10m_usd_shadow_20261009T131457",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -2359,615 +853,7 @@
    "path": "efg_lu_10m_usd_shadow_20261009T131457"
   },
   {
-   "moduleId": "KORE-MOD-00366",
-   "name": "emirates_5b_barclays_suisse_redirect_20251002_100900",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_5b_barclays_suisse_redirect_20251002_100900"
-  },
-  {
-   "moduleId": "KORE-MOD-00367",
-   "name": "emirates_5b_barclays_suisse_redirect_20251010_000403",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_5b_barclays_suisse_redirect_20251010_000403"
-  },
-  {
-   "moduleId": "KORE-MOD-00368",
-   "name": "emirates_comprehensive_settlement_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_comprehensive_settlement_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00369",
-   "name": "emirates_deep_root_traces",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_deep_root_traces"
-  },
-  {
-   "moduleId": "KORE-MOD-00370",
-   "name": "emirates_islamic_bank_registration",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_islamic_bank_registration"
-  },
-  {
-   "moduleId": "KORE-MOD-00371",
-   "name": "emirates_kip_pdfs",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_kip_pdfs"
-  },
-  {
-   "moduleId": "KORE-MOD-00372",
-   "name": "emirates_nbd_10t_andile_nyhonyha_20260620_073213",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_nbd_10t_andile_nyhonyha_20260620_073213"
-  },
-  {
-   "moduleId": "KORE-MOD-00373",
-   "name": "emirates_settlement_info",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_settlement_info"
-  },
-  {
-   "moduleId": "KORE-MOD-00374",
-   "name": "emirates_uetr_app_screenshots",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_uetr_app_screenshots"
-  },
-  {
-   "moduleId": "KORE-MOD-00375",
-   "name": "emirates_uetr_console_screenshots",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_uetr_console_screenshots"
-  },
-  {
-   "moduleId": "KORE-MOD-00376",
-   "name": "emirates_uetr_tracker_consoles",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "emirates_uetr_tracker_consoles"
-  },
-  {
-   "moduleId": "KORE-MOD-00377",
-   "name": "escrow_dissolution_20251229_225541",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "escrow_dissolution_20251229_225541"
-  },
-  {
-   "moduleId": "KORE-MOD-00378",
-   "name": "escrow_fund_release_20251228_014642",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "escrow_fund_release_20251228_014642"
-  },
-  {
-   "moduleId": "KORE-MOD-00380",
-   "name": "fabric-config",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fabric-config"
-  },
-  {
-   "moduleId": "KORE-MOD-00381",
-   "name": "fiat_payment_proofs_20251226",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fiat_payment_proofs_20251226"
-  },
-  {
-   "moduleId": "KORE-MOD-00382",
-   "name": "final_bank_overlay_execution_20260118_154324",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "final_bank_overlay_execution_20260118_154324"
-  },
-  {
-   "moduleId": "KORE-MOD-00383",
-   "name": "final_bank_overlay_execution_20260118_181656",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "final_bank_overlay_execution_20260118_181656"
-  },
-  {
-   "moduleId": "KORE-MOD-00384",
-   "name": "fitzgerald_rea_250k_gbp_fps_1768496444",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fitzgerald_rea_250k_gbp_fps_1768496444"
-  },
-  {
-   "moduleId": "KORE-MOD-00385",
-   "name": "fixlick_global_coreledger_sync_20251228_060354",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fixlick_global_coreledger_sync_20251228_060354"
-  },
-  {
-   "moduleId": "KORE-MOD-00386",
-   "name": "fixlick_global_coreledger_sync_20260108_192823",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fixlick_global_coreledger_sync_20260108_192823"
-  },
-  {
-   "moduleId": "KORE-MOD-00387",
-   "name": "fixlick_global_coreledger_sync_20260430_125711",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fixlick_global_coreledger_sync_20260430_125711"
-  },
-  {
-   "moduleId": "KORE-MOD-00388",
-   "name": "fixlick_global_coreledger_sync_20260525_205841",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fixlick_global_coreledger_sync_20260525_205841"
-  },
-  {
-   "moduleId": "KORE-MOD-00389",
-   "name": "fnb_100k_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_100k_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00390",
-   "name": "fnb_1m_zar_bw_maiden_1767729233",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_1m_zar_bw_maiden_1767729233"
-  },
-  {
-   "moduleId": "KORE-MOD-00392",
-   "name": "fnb_60k_global_investment_partners_20260501_105448",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_60k_global_investment_partners_20260501_105448"
-  },
-  {
-   "moduleId": "KORE-MOD-00393",
-   "name": "fnb_950m_audit_trail_pack",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_950m_audit_trail_pack"
-  },
-  {
-   "moduleId": "KORE-MOD-00394",
-   "name": "fnb_950m_forensic_deep_dive",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_950m_forensic_deep_dive"
-  },
-  {
-   "moduleId": "KORE-MOD-00395",
-   "name": "fnb_950m_internal_transfer_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_950m_internal_transfer_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00396",
-   "name": "fnb_950m_rory_loader_zizhou_e2e_t0_20260105_094412",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_950m_rory_loader_zizhou_e2e_t0_20260105_094412"
-  },
-  {
-   "moduleId": "KORE-MOD-00397",
-   "name": "fnb_bank_docs_29_9m_enloprox_20260612_123354",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bank_docs_29_9m_enloprox_20260612_123354"
-  },
-  {
-   "moduleId": "KORE-MOD-00398",
-   "name": "fnb_bank_docs_29_9m_enloprox_20260612_123531",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bank_docs_29_9m_enloprox_20260612_123531"
-  },
-  {
-   "moduleId": "KORE-MOD-00399",
-   "name": "fnb_bank_docs_29_9m_enloprox_20260612_124020",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bank_docs_29_9m_enloprox_20260612_124020"
-  },
-  {
-   "moduleId": "KORE-MOD-00400",
-   "name": "fnb_bank_docs_60k_gip_20260501_120724",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bank_docs_60k_gip_20260501_120724"
-  },
-  {
-   "moduleId": "KORE-MOD-00401",
-   "name": "fnb_bw_maiden_0_zar_initialization_20251005_232511",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_0_zar_initialization_20251005_232511"
-  },
-  {
-   "moduleId": "KORE-MOD-00402",
-   "name": "fnb_bw_maiden_0_zar_initialization_20251008_101850",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_0_zar_initialization_20251008_101850"
-  },
-  {
-   "moduleId": "KORE-MOD-00403",
-   "name": "fnb_bw_maiden_0_zar_initialization_20251008_103220",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_0_zar_initialization_20251008_103220"
-  },
-  {
-   "moduleId": "KORE-MOD-00404",
-   "name": "fnb_bw_maiden_0_zar_initialization_20251008_105701",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_0_zar_initialization_20251008_105701"
-  },
-  {
-   "moduleId": "KORE-MOD-00405",
-   "name": "fnb_bw_maiden_0_zar_initialization_20251008_110416",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_0_zar_initialization_20251008_110416"
-  },
-  {
-   "moduleId": "KORE-MOD-00406",
-   "name": "fnb_bw_maiden_0_zar_initialization_20251008_110509",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_0_zar_initialization_20251008_110509"
-  },
-  {
-   "moduleId": "KORE-MOD-00407",
-   "name": "fnb_bw_maiden_0_zar_initialization_20251008_110709",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_0_zar_initialization_20251008_110709"
-  },
-  {
-   "moduleId": "KORE-MOD-00408",
-   "name": "fnb_bw_maiden_4b_zar_production_20251005_232512",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_4b_zar_production_20251005_232512"
-  },
-  {
-   "moduleId": "KORE-MOD-00409",
-   "name": "fnb_bw_maiden_4b_zar_production_20251008_101851",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_4b_zar_production_20251008_101851"
-  },
-  {
-   "moduleId": "KORE-MOD-00410",
-   "name": "fnb_bw_maiden_4b_zar_production_20251008_103237",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_4b_zar_production_20251008_103237"
-  },
-  {
-   "moduleId": "KORE-MOD-00411",
-   "name": "fnb_bw_maiden_4b_zar_production_20251008_115759",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_bw_maiden_4b_zar_production_20251008_115759"
-  },
-  {
-   "moduleId": "KORE-MOD-00412",
-   "name": "fnb_ewallet_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_ewallet_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00413",
-   "name": "fnb_infinity_nomfc_gfo777_20260430_131448",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260430_131448"
-  },
-  {
-   "moduleId": "KORE-MOD-00414",
-   "name": "fnb_infinity_nomfc_gfo777_20260501_192612",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260501_192612"
-  },
-  {
-   "moduleId": "KORE-MOD-00415",
-   "name": "fnb_infinity_nomfc_gfo777_20260501_194035",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260501_194035"
-  },
-  {
-   "moduleId": "KORE-MOD-00416",
-   "name": "fnb_infinity_nomfc_gfo777_20260501_194137",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260501_194137"
-  },
-  {
-   "moduleId": "KORE-MOD-00417",
-   "name": "fnb_infinity_nomfc_gfo777_20260501_195718",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260501_195718"
-  },
-  {
-   "moduleId": "KORE-MOD-00418",
-   "name": "fnb_infinity_nomfc_gfo777_20260502_043351",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260502_043351"
-  },
-  {
-   "moduleId": "KORE-MOD-00419",
-   "name": "fnb_infinity_nomfc_gfo777_20260502_044406",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260502_044406"
-  },
-  {
-   "moduleId": "KORE-MOD-00420",
-   "name": "fnb_infinity_nomfc_gfo777_20260503_012504",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260503_012504"
-  },
-  {
-   "moduleId": "KORE-MOD-00421",
-   "name": "fnb_infinity_nomfc_gfo777_20260503_012622",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260503_012622"
-  },
-  {
-   "moduleId": "KORE-MOD-00422",
-   "name": "fnb_infinity_nomfc_gfo777_20260503_015041",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260503_015041"
-  },
-  {
-   "moduleId": "KORE-MOD-00423",
-   "name": "fnb_infinity_nomfc_gfo777_20260503_020718",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260503_020718"
-  },
-  {
-   "moduleId": "KORE-MOD-00424",
-   "name": "fnb_infinity_nomfc_gfo777_20260503_020843",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_infinity_nomfc_gfo777_20260503_020843"
-  },
-  {
-   "moduleId": "KORE-MOD-00425",
-   "name": "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_sa_300k_zar_system_ledger_deposit_20260519_113428"
-  },
-  {
-   "moduleId": "KORE-MOD-00426",
-   "name": "fnb_treasury_200m_zar_fine_uniform_clothing_20260227_094324",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_treasury_200m_zar_fine_uniform_clothing_20260227_094324"
-  },
-  {
-   "moduleId": "KORE-MOD-00427",
-   "name": "fnb_treasury_950m_farouk_mowzer_20260204_093530",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_treasury_950m_farouk_mowzer_20260204_093530"
-  },
-  {
-   "moduleId": "KORE-MOD-00428",
-   "name": "fnb_treasury_bw_maiden_100k_20260322_193307",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_treasury_bw_maiden_100k_20260322_193307"
-  },
-  {
-   "moduleId": "KORE-MOD-00429",
-   "name": "fnb_treasury_bw_maiden_100k_20260323_205637",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_treasury_bw_maiden_100k_20260323_205637"
-  },
-  {
-   "moduleId": "KORE-MOD-00430",
-   "name": "fnb_treasury_linking_FNB-TREAS-LINK-20260322_151838-8AF6DE2B",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_treasury_linking_FNB-TREAS-LINK-20260322_151838-8AF6DE2B"
-  },
-  {
-   "moduleId": "KORE-MOD-00431",
-   "name": "fnb_treasury_observability_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fnb_treasury_observability_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00432",
-   "name": "force_credit_barclays",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "force_credit_barclays"
-  },
-  {
-   "moduleId": "KORE-MOD-00433",
-   "name": "force_credit_boc",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "force_credit_boc"
-  },
-  {
-   "moduleId": "KORE-MOD-00434",
-   "name": "force_mt910_all_transactions",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "force_mt910_all_transactions"
-  },
-  {
-   "moduleId": "KORE-MOD-00435",
-   "name": "forced_credit_release_settle_20251126_182850",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "forced_credit_release_settle_20251126_182850"
-  },
-  {
-   "moduleId": "KORE-MOD-00436",
-   "name": "forced_credit_release_settle_20251126_190542",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "forced_credit_release_settle_20251126_190542"
-  },
-  {
-   "moduleId": "KORE-MOD-00437",
-   "name": "forensic_packages",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "forensic_packages"
-  },
-  {
-   "moduleId": "KORE-MOD-00438",
-   "name": "forensic_report_KORE_TXN_7C469610_0D00",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "forensic_report_KORE_TXN_7C469610_0D00"
-  },
-  {
-   "moduleId": "KORE-MOD-00439",
-   "name": "fourteen_banks_forced_ops_20251126_235841",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "fourteen_banks_forced_ops_20251126_235841"
-  },
-  {
-   "moduleId": "KORE-MOD-00440",
-   "name": "gapa_patch_20251219_214513",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gapa_patch_20251219_214513"
-  },
-  {
-   "moduleId": "KORE-MOD-00442",
-   "name": "gbcc_escalation_E99838C2_20260120_145634",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gbcc_escalation_E99838C2_20260120_145634"
-  },
-  {
-   "moduleId": "KORE-MOD-00443",
-   "name": "gbcc_tier2_escalation_E99838C2_20260120_161704",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gbcc_tier2_escalation_E99838C2_20260120_161704"
-  },
-  {
-   "moduleId": "KORE-MOD-00444",
-   "name": "gbcc_tier3_compliance_E99838C2_20260120_220825",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gbcc_tier3_compliance_E99838C2_20260120_220825"
-  },
-  {
-   "moduleId": "KORE-MOD-00445",
+   "moduleId": "KORE-MOD-00181",
    "name": "genesis_master_output",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -2975,223 +861,7 @@
    "path": "genesis_master_output"
   },
   {
-   "moduleId": "KORE-MOD-00446",
-   "name": "genesis_reconcile_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "genesis_reconcile_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00447",
-   "name": "genesis_solutions_ap_5x10b_tbill_reissue_20260411",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "genesis_solutions_ap_5x10b_tbill_reissue_20260411"
-  },
-  {
-   "moduleId": "KORE-MOD-00448",
-   "name": "genesis_solutions_ap_5x10b_tbill_reissue_20260412",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "genesis_solutions_ap_5x10b_tbill_reissue_20260412"
-  },
-  {
-   "moduleId": "KORE-MOD-00449",
-   "name": "genesis_solutions_ap_ncd_final_pack_20260402",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "genesis_solutions_ap_ncd_final_pack_20260402"
-  },
-  {
-   "moduleId": "KORE-MOD-00450",
-   "name": "genesis_solutions_ap_tbill_50b_usd_20260402",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "genesis_solutions_ap_tbill_50b_usd_20260402"
-  },
-  {
-   "moduleId": "KORE-MOD-00451",
-   "name": "genesis_solutions_ap_tbill_final_pack_20260402",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "genesis_solutions_ap_tbill_final_pack_20260402"
-  },
-  {
-   "moduleId": "KORE-MOD-00452",
-   "name": "gfo_global_release_sync_20251226_120543",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gfo_global_release_sync_20251226_120543"
-  },
-  {
-   "moduleId": "KORE-MOD-00453",
-   "name": "gfo_global_resend_20251228_040057",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gfo_global_resend_20251228_040057"
-  },
-  {
-   "moduleId": "KORE-MOD-00454",
-   "name": "gfo_orchestration",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gfo_orchestration"
-  },
-  {
-   "moduleId": "KORE-MOD-00455",
-   "name": "gfo_replay_KORE-TXN-10082559_7A0A-E05A_20260108_193419",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "gfo_replay_KORE-TXN-10082559_7A0A-E05A_20260108_193419"
-  },
-  {
-   "moduleId": "KORE-MOD-00457",
-   "name": "global_bank_summaries_20261102_012802",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_bank_summaries_20261102_012802"
-  },
-  {
-   "moduleId": "KORE-MOD-00458",
-   "name": "global_comprehensive_release_20251002_231124",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_comprehensive_release_20251002_231124"
-  },
-  {
-   "moduleId": "KORE-MOD-00459",
-   "name": "global_comprehensive_release_20251002_233149",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_comprehensive_release_20251002_233149"
-  },
-  {
-   "moduleId": "KORE-MOD-00460",
-   "name": "global_comprehensive_release_20251002_234109",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_comprehensive_release_20251002_234109"
-  },
-  {
-   "moduleId": "KORE-MOD-00461",
-   "name": "global_comprehensive_release_20251013_092752",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_comprehensive_release_20251013_092752"
-  },
-  {
-   "moduleId": "KORE-MOD-00462",
-   "name": "global_comprehensive_release_20251013_132214",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_comprehensive_release_20251013_132214"
-  },
-  {
-   "moduleId": "KORE-MOD-00463",
-   "name": "global_comprehensive_release_20251016_202928",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_comprehensive_release_20251016_202928"
-  },
-  {
-   "moduleId": "KORE-MOD-00464",
-   "name": "global_forced_ops_20251126_202049",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_forced_ops_20251126_202049"
-  },
-  {
-   "moduleId": "KORE-MOD-00465",
-   "name": "global_forced_ops_20260221_213305",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_forced_ops_20260221_213305"
-  },
-  {
-   "moduleId": "KORE-MOD-00466",
-   "name": "global_forced_ops_20260221_213428",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_forced_ops_20260221_213428"
-  },
-  {
-   "moduleId": "KORE-MOD-00467",
-   "name": "global_ledger_merge_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_ledger_merge_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00468",
-   "name": "global_orchestration_20251202_131920",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_orchestration_20251202_131920"
-  },
-  {
-   "moduleId": "KORE-MOD-00469",
-   "name": "global_payments_reexecution_20260220_111741",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_payments_reexecution_20260220_111741"
-  },
-  {
-   "moduleId": "KORE-MOD-00470",
-   "name": "global_release_lift_blanket_20260323_224550",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_release_lift_blanket_20260323_224550"
-  },
-  {
-   "moduleId": "KORE-MOD-00471",
-   "name": "global_release_lift_blanket_20260323_230556",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_release_lift_blanket_20260323_230556"
-  },
-  {
-   "moduleId": "KORE-MOD-00472",
-   "name": "global_release_lift_blanket_20260323_230656",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_release_lift_blanket_20260323_230656"
-  },
-  {
-   "moduleId": "KORE-MOD-00473",
-   "name": "global_sovereign_binder_output",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "global_sovereign_binder_output"
-  },
-  {
-   "moduleId": "KORE-MOD-00477",
+   "moduleId": "KORE-MOD-00185",
    "name": "kore_diagnostics_20261013_174119",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -3199,7 +869,7 @@
    "path": "kore_diagnostics_20261013_174119"
   },
   {
-   "moduleId": "KORE-MOD-00479",
+   "moduleId": "KORE-MOD-00187",
    "name": "korenet-env",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -3207,15 +877,7 @@
    "path": "korenet-env"
   },
   {
-   "moduleId": "KORE-MOD-00481",
-   "name": "macquarie_confirmations_statements_bank_edge_20261030_093830",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "macquarie_confirmations_statements_bank_edge_20261030_093830"
-  },
-  {
-   "moduleId": "KORE-MOD-00483",
+   "moduleId": "KORE-MOD-00190",
    "name": "payment_confirmations",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -3223,15 +885,7 @@
    "path": "payment_confirmations"
   },
   {
-   "moduleId": "KORE-MOD-00487",
-   "name": "regional_bank_summaries_20261101_093733",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "regional_bank_summaries_20261101_093733"
-  },
-  {
-   "moduleId": "KORE-MOD-00488",
+   "moduleId": "KORE-MOD-00194",
    "name": "registries",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -3239,7 +893,7 @@
    "path": "registries"
   },
   {
-   "moduleId": "KORE-MOD-00491",
+   "moduleId": "KORE-MOD-00197",
    "name": "run-artifacts",
    "kind": "artifact-bundle",
    "gap": "missing-docs",
@@ -3247,15 +901,7 @@
    "path": "run-artifacts"
   },
   {
-   "moduleId": "KORE-MOD-00492",
-   "name": "runbook_artifacts",
-   "kind": "artifact-bundle",
-   "gap": "missing-docs",
-   "severity": "medium",
-   "path": "runbook_artifacts"
-  },
-  {
-   "moduleId": "KORE-MOD-00499",
+   "moduleId": "KORE-MOD-00204",
    "name": "admiral-togo",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3263,7 +909,7 @@
    "path": ".github/agents/admiral-togo.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00500",
+   "moduleId": "KORE-MOD-00205",
    "name": "ananzi",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3271,7 +917,7 @@
    "path": ".github/agents/ananzi.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00501",
+   "moduleId": "KORE-MOD-00206",
    "name": "anna",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3279,7 +925,7 @@
    "path": ".github/agents/anna.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00502",
+   "moduleId": "KORE-MOD-00207",
    "name": "automation-architect",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3287,7 +933,7 @@
    "path": ".github/agents/automation-architect.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00503",
+   "moduleId": "KORE-MOD-00208",
    "name": "autonomous-operator",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3295,7 +941,7 @@
    "path": ".github/agents/autonomous-operator.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00505",
+   "moduleId": "KORE-MOD-00210",
    "name": "bob-the-builder",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3303,7 +949,7 @@
    "path": ".github/agents/bob-the-builder.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00506",
+   "moduleId": "KORE-MOD-00211",
    "name": "bryan-fury",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3311,7 +957,7 @@
    "path": ".github/agents/bryan-fury.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00507",
+   "moduleId": "KORE-MOD-00212",
    "name": "builder-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3319,7 +965,7 @@
    "path": ".github/agents/builder-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00508",
+   "moduleId": "KORE-MOD-00213",
    "name": "bunny",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3327,7 +973,7 @@
    "path": ".github/agents/bunny.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00509",
+   "moduleId": "KORE-MOD-00214",
    "name": "captain-balto",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3335,7 +981,7 @@
    "path": ".github/agents/captain-balto.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00510",
+   "moduleId": "KORE-MOD-00215",
    "name": "captain-benton",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3343,7 +989,7 @@
    "path": ".github/agents/captain-benton.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00511",
+   "moduleId": "KORE-MOD-00216",
    "name": "chain-index-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3351,7 +997,7 @@
    "path": ".github/agents/chain-index-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00512",
+   "moduleId": "KORE-MOD-00217",
    "name": "copilot-prime",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3359,7 +1005,7 @@
    "path": ".github/agents/copilot-prime.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00513",
+   "moduleId": "KORE-MOD-00218",
    "name": "corridor-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3367,7 +1013,7 @@
    "path": ".github/agents/corridor-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00514",
+   "moduleId": "KORE-MOD-00219",
    "name": "csob-sk-bank",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3375,7 +1021,7 @@
    "path": ".github/agents/csob-sk-bank.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00515",
+   "moduleId": "KORE-MOD-00220",
    "name": "csob-sk-edge",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3383,7 +1029,7 @@
    "path": ".github/agents/csob-sk-edge.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00516",
+   "moduleId": "KORE-MOD-00221",
    "name": "csob-sk-rail",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3391,7 +1037,7 @@
    "path": ".github/agents/csob-sk-rail.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00517",
+   "moduleId": "KORE-MOD-00222",
    "name": "deployer-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3399,7 +1045,7 @@
    "path": ".github/agents/deployer-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00518",
+   "moduleId": "KORE-MOD-00223",
    "name": "efg-lu-bank",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3407,7 +1053,7 @@
    "path": ".github/agents/efg-lu-bank.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00518",
+   "moduleId": "KORE-MOD-00223",
    "name": "efg-lu-bank",
    "kind": "fleet-agent",
    "gap": "missing-audit",
@@ -3415,7 +1061,7 @@
    "path": ".github/agents/efg-lu-bank.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00519",
+   "moduleId": "KORE-MOD-00224",
    "name": "efg-lu-edge",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3423,7 +1069,7 @@
    "path": ".github/agents/efg-lu-edge.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00519",
+   "moduleId": "KORE-MOD-00224",
    "name": "efg-lu-edge",
    "kind": "fleet-agent",
    "gap": "missing-audit",
@@ -3431,7 +1077,7 @@
    "path": ".github/agents/efg-lu-edge.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00520",
+   "moduleId": "KORE-MOD-00225",
    "name": "efg-lu-rail",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3439,7 +1085,7 @@
    "path": ".github/agents/efg-lu-rail.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00520",
+   "moduleId": "KORE-MOD-00225",
    "name": "efg-lu-rail",
    "kind": "fleet-agent",
    "gap": "missing-audit",
@@ -3447,7 +1093,7 @@
    "path": ".github/agents/efg-lu-rail.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00522",
+   "moduleId": "KORE-MOD-00227",
    "name": "eternal-dragon-kingdom",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3455,7 +1101,7 @@
    "path": ".github/agents/eternal-dragon-kingdom.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00524",
+   "moduleId": "KORE-MOD-00229",
    "name": "graph-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3463,7 +1109,7 @@
    "path": ".github/agents/graph-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00525",
+   "moduleId": "KORE-MOD-00230",
    "name": "hachiko",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3471,7 +1117,7 @@
    "path": ".github/agents/hachiko.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00526",
+   "moduleId": "KORE-MOD-00231",
    "name": "hardkore-team",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3479,7 +1125,7 @@
    "path": ".github/agents/hardkore-team.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00528",
+   "moduleId": "KORE-MOD-00233",
    "name": "hydration-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3487,7 +1133,7 @@
    "path": ".github/agents/hydration-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00530",
+   "moduleId": "KORE-MOD-00235",
    "name": "invisible-force",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3495,7 +1141,7 @@
    "path": ".github/agents/invisible-force.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00531",
+   "moduleId": "KORE-MOD-00236",
    "name": "invisible-hand",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3503,7 +1149,7 @@
    "path": ".github/agents/invisible-hand.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00532",
+   "moduleId": "KORE-MOD-00237",
    "name": "kalef",
    "kind": "fleet-agent",
    "gap": "missing-audit",
@@ -3511,7 +1157,7 @@
    "path": ".github/agents/kalef.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00533",
+   "moduleId": "KORE-MOD-00238",
    "name": "king-kong",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3519,7 +1165,7 @@
    "path": ".github/agents/king-kong.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00534",
+   "moduleId": "KORE-MOD-00239",
    "name": "kore-ops-01",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3527,7 +1173,7 @@
    "path": ".github/agents/kore-ops-01.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00538",
+   "moduleId": "KORE-MOD-00243",
    "name": "korenet-fleet",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3535,7 +1181,7 @@
    "path": ".github/agents/korenet-fleet.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00539",
+   "moduleId": "KORE-MOD-00244",
    "name": "krypto",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3543,7 +1189,7 @@
    "path": ".github/agents/krypto.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00540",
+   "moduleId": "KORE-MOD-00245",
    "name": "lex",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3551,7 +1197,7 @@
    "path": ".github/agents/lex.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00541",
+   "moduleId": "KORE-MOD-00246",
    "name": "liquidity-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3559,7 +1205,7 @@
    "path": ".github/agents/liquidity-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00542",
+   "moduleId": "KORE-MOD-00247",
    "name": "liquidity-oracle-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3567,7 +1213,7 @@
    "path": ".github/agents/liquidity-oracle-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00543",
+   "moduleId": "KORE-MOD-00248",
    "name": "livinci-codex",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3575,7 +1221,7 @@
    "path": ".github/agents/livinci-codex.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00544",
+   "moduleId": "KORE-MOD-00249",
    "name": "livinci",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3583,7 +1229,7 @@
    "path": ".github/agents/livinci.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00545",
+   "moduleId": "KORE-MOD-00250",
    "name": "lord-vader",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3591,7 +1237,7 @@
    "path": ".github/agents/lord-vader.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00546",
+   "moduleId": "KORE-MOD-00251",
    "name": "mass",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3599,7 +1245,7 @@
    "path": ".github/agents/mass.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00548",
+   "moduleId": "KORE-MOD-00253",
    "name": "omegafinal-certification-authority",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3607,7 +1253,7 @@
    "path": ".github/agents/omegafinal-certification-authority.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00549",
+   "moduleId": "KORE-MOD-00254",
    "name": "omegafinal-librarian",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3615,7 +1261,7 @@
    "path": ".github/agents/omegafinal-librarian.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00550",
+   "moduleId": "KORE-MOD-00255",
    "name": "omegafinal-training-director",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3623,7 +1269,7 @@
    "path": ".github/agents/omegafinal-training-director.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00552",
+   "moduleId": "KORE-MOD-00257",
    "name": "quantum-satellite-mesh",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3631,7 +1277,7 @@
    "path": ".github/agents/quantum-satellite-mesh.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00554",
+   "moduleId": "KORE-MOD-00259",
    "name": "settlement-reconciliation-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3639,7 +1285,7 @@
    "path": ".github/agents/settlement-reconciliation-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00555",
+   "moduleId": "KORE-MOD-00260",
    "name": "sgbd-bh-bank",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3647,7 +1293,7 @@
    "path": ".github/agents/sgbd-bh-bank.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00555",
+   "moduleId": "KORE-MOD-00260",
    "name": "sgbd-bh-bank",
    "kind": "fleet-agent",
    "gap": "missing-audit",
@@ -3655,7 +1301,7 @@
    "path": ".github/agents/sgbd-bh-bank.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00556",
+   "moduleId": "KORE-MOD-00261",
    "name": "sgbd-bh-edge",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3663,7 +1309,7 @@
    "path": ".github/agents/sgbd-bh-edge.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00556",
+   "moduleId": "KORE-MOD-00261",
    "name": "sgbd-bh-edge",
    "kind": "fleet-agent",
    "gap": "missing-audit",
@@ -3671,7 +1317,7 @@
    "path": ".github/agents/sgbd-bh-edge.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00557",
+   "moduleId": "KORE-MOD-00262",
    "name": "sgbd-bh-rail",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3679,7 +1325,7 @@
    "path": ".github/agents/sgbd-bh-rail.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00557",
+   "moduleId": "KORE-MOD-00262",
    "name": "sgbd-bh-rail",
    "kind": "fleet-agent",
    "gap": "missing-audit",
@@ -3687,7 +1333,7 @@
    "path": ".github/agents/sgbd-bh-rail.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00558",
+   "moduleId": "KORE-MOD-00263",
    "name": "smart-contract-auditor",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3695,7 +1341,7 @@
    "path": ".github/agents/smart-contract-auditor.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00560",
+   "moduleId": "KORE-MOD-00265",
    "name": "sovereign-cloud",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3703,7 +1349,7 @@
    "path": ".github/agents/sovereign-cloud.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00561",
+   "moduleId": "KORE-MOD-00266",
    "name": "the-commander",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3711,7 +1357,7 @@
    "path": ".github/agents/the-commander.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00562",
+   "moduleId": "KORE-MOD-00267",
    "name": "the-dominatrix",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3719,7 +1365,7 @@
    "path": ".github/agents/the-dominatrix.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00563",
+   "moduleId": "KORE-MOD-00268",
    "name": "the-jurist",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3727,7 +1373,7 @@
    "path": ".github/agents/the-jurist.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00564",
+   "moduleId": "KORE-MOD-00269",
    "name": "the-oracle",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3735,7 +1381,7 @@
    "path": ".github/agents/the-oracle.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00565",
+   "moduleId": "KORE-MOD-00270",
    "name": "the-scribe",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3743,7 +1389,7 @@
    "path": ".github/agents/the-scribe.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00566",
+   "moduleId": "KORE-MOD-00271",
    "name": "the-tart",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3751,7 +1397,7 @@
    "path": ".github/agents/the-tart.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00567",
+   "moduleId": "KORE-MOD-00272",
    "name": "tokoloshe",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3759,7 +1405,7 @@
    "path": ".github/agents/tokoloshe.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00568",
+   "moduleId": "KORE-MOD-00273",
    "name": "topology-agent",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3767,7 +1413,7 @@
    "path": ".github/agents/topology-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00569",
+   "moduleId": "KORE-MOD-00274",
    "name": "worker-swarm",
    "kind": "fleet-agent",
    "gap": "missing-deployed",
@@ -3775,7 +1421,7 @@
    "path": ".github/agents/worker-swarm.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00661",
+   "moduleId": "KORE-MOD-00366",
    "name": "CelestialQuantumOrchestrator.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3783,7 +1429,7 @@
    "path": "CelestialQuantumOrchestrator.Module"
   },
   {
-   "moduleId": "KORE-MOD-00663",
+   "moduleId": "KORE-MOD-00368",
    "name": "_root",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3791,7 +1437,7 @@
    "path": "Chart.yaml"
   },
   {
-   "moduleId": "KORE-MOD-00663",
+   "moduleId": "KORE-MOD-00368",
    "name": "_root",
    "kind": "module",
    "gap": "missing-secured",
@@ -3799,7 +1445,7 @@
    "path": "Chart.yaml"
   },
   {
-   "moduleId": "KORE-MOD-00665",
+   "moduleId": "KORE-MOD-00370",
    "name": "Complete_Investec_Deliverables_Final",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3807,7 +1453,7 @@
    "path": "Complete_Investec_Deliverables_Final"
   },
   {
-   "moduleId": "KORE-MOD-00665",
+   "moduleId": "KORE-MOD-00370",
    "name": "Complete_Investec_Deliverables_Final",
    "kind": "module",
    "gap": "missing-connected",
@@ -3815,7 +1461,7 @@
    "path": "Complete_Investec_Deliverables_Final"
   },
   {
-   "moduleId": "KORE-MOD-00665",
+   "moduleId": "KORE-MOD-00370",
    "name": "Complete_Investec_Deliverables_Final",
    "kind": "module",
    "gap": "missing-observable",
@@ -3823,7 +1469,7 @@
    "path": "Complete_Investec_Deliverables_Final"
   },
   {
-   "moduleId": "KORE-MOD-00675",
+   "moduleId": "KORE-MOD-00380",
    "name": "ESSL",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3831,7 +1477,7 @@
    "path": "ESSL"
   },
   {
-   "moduleId": "KORE-MOD-00676",
+   "moduleId": "KORE-MOD-00381",
    "name": "EdgeNode.Service",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3839,7 +1485,7 @@
    "path": "EdgeNode.Service"
   },
   {
-   "moduleId": "KORE-MOD-00686",
+   "moduleId": "KORE-MOD-00391",
    "name": "ExecuteCapitecCreditLine",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3847,7 +1493,7 @@
    "path": "ExecuteCapitecCreditLine"
   },
   {
-   "moduleId": "KORE-MOD-00690",
+   "moduleId": "KORE-MOD-00395",
    "name": "Fabric.Host",
    "kind": "module",
    "gap": "missing-deployConfig",
@@ -3855,7 +1501,7 @@
    "path": "Fabric.Host"
   },
   {
-   "moduleId": "KORE-MOD-00690",
+   "moduleId": "KORE-MOD-00395",
    "name": "Fabric.Host",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3863,7 +1509,7 @@
    "path": "Fabric.Host"
   },
   {
-   "moduleId": "KORE-MOD-00690",
+   "moduleId": "KORE-MOD-00395",
    "name": "Fabric.Host",
    "kind": "module",
    "gap": "missing-tests",
@@ -3871,7 +1517,7 @@
    "path": "Fabric.Host"
   },
   {
-   "moduleId": "KORE-MOD-00691",
+   "moduleId": "KORE-MOD-00396",
    "name": "Fabric.LedgerApi",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3879,7 +1525,7 @@
    "path": "Fabric.LedgerApi"
   },
   {
-   "moduleId": "KORE-MOD-00703",
+   "moduleId": "KORE-MOD-00408",
    "name": "GeneralBenjii.Allocation.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3887,7 +1533,7 @@
    "path": "GeneralBenjii.Allocation.Module"
   },
   {
-   "moduleId": "KORE-MOD-00704",
+   "moduleId": "KORE-MOD-00409",
    "name": "GeneralBenjii.CommandCenter.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3895,7 +1541,7 @@
    "path": "GeneralBenjii.CommandCenter.Module"
   },
   {
-   "moduleId": "KORE-MOD-00713",
+   "moduleId": "KORE-MOD-00418",
    "name": "ITT-Transmission-Settlement-Escrow",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3903,7 +1549,7 @@
    "path": "ITT-Transmission-Settlement-Escrow"
   },
   {
-   "moduleId": "KORE-MOD-00727",
+   "moduleId": "KORE-MOD-00432",
    "name": "KoreApprovals.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3911,7 +1557,7 @@
    "path": "KoreApprovals.Module"
   },
   {
-   "moduleId": "KORE-MOD-00737",
+   "moduleId": "KORE-MOD-00442",
    "name": "KoreCompliance.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3919,7 +1565,7 @@
    "path": "KoreCompliance.Module"
   },
   {
-   "moduleId": "KORE-MOD-00738",
+   "moduleId": "KORE-MOD-00443",
    "name": "KoreConsensus.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3927,7 +1573,7 @@
    "path": "KoreConsensus.Module"
   },
   {
-   "moduleId": "KORE-MOD-00739",
+   "moduleId": "KORE-MOD-00444",
    "name": "KoreConsensus.Rootmetric",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3935,7 +1581,7 @@
    "path": "KoreConsensus.Rootmetric"
   },
   {
-   "moduleId": "KORE-MOD-00743",
+   "moduleId": "KORE-MOD-00448",
    "name": "KoreEcoSystem",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3943,7 +1589,7 @@
    "path": "KoreEcoSystem"
   },
   {
-   "moduleId": "KORE-MOD-00752",
+   "moduleId": "KORE-MOD-00457",
    "name": "KoreNation.Genesis",
    "kind": "module",
    "gap": "missing-secured",
@@ -3951,7 +1597,7 @@
    "path": "KoreNation.Genesis"
   },
   {
-   "moduleId": "KORE-MOD-00753",
+   "moduleId": "KORE-MOD-00458",
    "name": "KoreNation.Genesis.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3959,7 +1605,7 @@
    "path": "KoreNation.Genesis.Module"
   },
   {
-   "moduleId": "KORE-MOD-00756",
+   "moduleId": "KORE-MOD-00461",
    "name": "KoreNet.API.BounceHarness",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3967,7 +1613,7 @@
    "path": "KoreNet.API.BounceHarness"
   },
   {
-   "moduleId": "KORE-MOD-00757",
+   "moduleId": "KORE-MOD-00462",
    "name": "KoreNet.API.HealthProbe",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3975,7 +1621,7 @@
    "path": "KoreNet.API.HealthProbe"
   },
   {
-   "moduleId": "KORE-MOD-00765",
+   "moduleId": "KORE-MOD-00470",
    "name": "KoreNet.CrossIntegration",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3983,7 +1629,7 @@
    "path": "KoreNet.CrossIntegration"
   },
   {
-   "moduleId": "KORE-MOD-00767",
+   "moduleId": "KORE-MOD-00472",
    "name": "KoreNet.Data.Migrator",
    "kind": "module",
    "gap": "missing-deployConfig",
@@ -3991,7 +1637,7 @@
    "path": "KoreNet.Data.Migrator"
   },
   {
-   "moduleId": "KORE-MOD-00767",
+   "moduleId": "KORE-MOD-00472",
    "name": "KoreNet.Data.Migrator",
    "kind": "module",
    "gap": "missing-deployed",
@@ -3999,7 +1645,7 @@
    "path": "KoreNet.Data.Migrator"
   },
   {
-   "moduleId": "KORE-MOD-00768",
+   "moduleId": "KORE-MOD-00473",
    "name": "KoreNet.Data.Reconciler",
    "kind": "module",
    "gap": "missing-deployConfig",
@@ -4007,7 +1653,7 @@
    "path": "KoreNet.Data.Reconciler"
   },
   {
-   "moduleId": "KORE-MOD-00768",
+   "moduleId": "KORE-MOD-00473",
    "name": "KoreNet.Data.Reconciler",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4015,15 +1661,7 @@
    "path": "KoreNet.Data.Reconciler"
   },
   {
-   "moduleId": "KORE-MOD-00768",
-   "name": "KoreNet.Data.Reconciler",
-   "kind": "module",
-   "gap": "missing-tests",
-   "severity": "high",
-   "path": "KoreNet.Data.Reconciler"
-  },
-  {
-   "moduleId": "KORE-MOD-00772",
+   "moduleId": "KORE-MOD-00477",
    "name": "KoreNet.JPM.Totality",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4031,7 +1669,7 @@
    "path": "KoreNet.JPM.Totality"
   },
   {
-   "moduleId": "KORE-MOD-00775",
+   "moduleId": "KORE-MOD-00480",
    "name": "KoreNet.OmegaEngine.Host",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4039,7 +1677,7 @@
    "path": "KoreNet.OmegaEngine.Host"
   },
   {
-   "moduleId": "KORE-MOD-00775",
+   "moduleId": "KORE-MOD-00480",
    "name": "KoreNet.OmegaEngine.Host",
    "kind": "module",
    "gap": "missing-tests",
@@ -4047,7 +1685,7 @@
    "path": "KoreNet.OmegaEngine.Host"
   },
   {
-   "moduleId": "KORE-MOD-00776",
+   "moduleId": "KORE-MOD-00481",
    "name": "KoreNet.Persistence.Postgres",
    "kind": "module",
    "gap": "missing-tests",
@@ -4055,7 +1693,7 @@
    "path": "KoreNet.Persistence.Postgres"
   },
   {
-   "moduleId": "KORE-MOD-00778",
+   "moduleId": "KORE-MOD-00483",
    "name": "KoreNet.Platform.Host",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4063,7 +1701,7 @@
    "path": "KoreNet.Platform.Host"
   },
   {
-   "moduleId": "KORE-MOD-00779",
+   "moduleId": "KORE-MOD-00484",
    "name": "KoreNet.QuantumV13",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4071,7 +1709,7 @@
    "path": "KoreNet.QuantumV13"
   },
   {
-   "moduleId": "KORE-MOD-00786",
+   "moduleId": "KORE-MOD-00491",
    "name": "KoreNet.Tools.LickSigner",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4079,7 +1717,7 @@
    "path": "KoreNet.Tools.LickSigner"
   },
   {
-   "moduleId": "KORE-MOD-00789",
+   "moduleId": "KORE-MOD-00494",
    "name": "KoreNetMobileApp",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4087,7 +1725,7 @@
    "path": "KoreNetMobileApp"
   },
   {
-   "moduleId": "KORE-MOD-00794",
+   "moduleId": "KORE-MOD-00499",
    "name": "KoreOps.PNR.StandaloneHost",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4095,7 +1733,7 @@
    "path": "KoreOps.PNR.StandaloneHost"
   },
   {
-   "moduleId": "KORE-MOD-00802",
+   "moduleId": "KORE-MOD-00507",
    "name": "KorePerformance.Benchmarking",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4103,7 +1741,7 @@
    "path": "KorePerformance.Benchmarking"
   },
   {
-   "moduleId": "KORE-MOD-00803",
+   "moduleId": "KORE-MOD-00508",
    "name": "KorePerformance.Monitoring",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4111,7 +1749,7 @@
    "path": "KorePerformance.Monitoring"
   },
   {
-   "moduleId": "KORE-MOD-00807",
+   "moduleId": "KORE-MOD-00512",
    "name": "KoreQuantum.Security",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4119,7 +1757,7 @@
    "path": "KoreQuantum.Security"
   },
   {
-   "moduleId": "KORE-MOD-00816",
+   "moduleId": "KORE-MOD-00521",
    "name": "KoreSettlement",
    "kind": "module",
    "gap": "missing-observable",
@@ -4127,7 +1765,7 @@
    "path": "KoreSettlement"
   },
   {
-   "moduleId": "KORE-MOD-00848",
+   "moduleId": "KORE-MOD-00553",
    "name": "NodeManagement.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4135,7 +1773,7 @@
    "path": "NodeManagement.Module"
   },
   {
-   "moduleId": "KORE-MOD-00849",
+   "moduleId": "KORE-MOD-00554",
    "name": "NostroManagement.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4143,7 +1781,7 @@
    "path": "NostroManagement.Module"
   },
   {
-   "moduleId": "KORE-MOD-00852",
+   "moduleId": "KORE-MOD-00557",
    "name": "OmegaOmega.KoreNet.PortalModule",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4151,7 +1789,7 @@
    "path": "OmegaOmega.KoreNet.PortalModule"
   },
   {
-   "moduleId": "KORE-MOD-00866",
+   "moduleId": "KORE-MOD-00571",
    "name": "Quarantine",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4159,7 +1797,7 @@
    "path": "Quarantine"
   },
   {
-   "moduleId": "KORE-MOD-00866",
+   "moduleId": "KORE-MOD-00571",
    "name": "Quarantine",
    "kind": "module",
    "gap": "missing-connected",
@@ -4167,7 +1805,7 @@
    "path": "Quarantine"
   },
   {
-   "moduleId": "KORE-MOD-00873",
+   "moduleId": "KORE-MOD-00578",
    "name": "Rtn.Module",
    "kind": "module",
    "gap": "missing-deployConfig",
@@ -4175,7 +1813,7 @@
    "path": "Rtn.Module"
   },
   {
-   "moduleId": "KORE-MOD-00873",
+   "moduleId": "KORE-MOD-00578",
    "name": "Rtn.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4183,7 +1821,7 @@
    "path": "Rtn.Module"
   },
   {
-   "moduleId": "KORE-MOD-00877",
+   "moduleId": "KORE-MOD-00582",
    "name": "Scripts",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4191,7 +1829,7 @@
    "path": "Scripts"
   },
   {
-   "moduleId": "KORE-MOD-00877",
+   "moduleId": "KORE-MOD-00582",
    "name": "Scripts",
    "kind": "module",
    "gap": "missing-tests",
@@ -4199,7 +1837,7 @@
    "path": "Scripts"
   },
   {
-   "moduleId": "KORE-MOD-00885",
+   "moduleId": "KORE-MOD-00590",
    "name": "Sentinel.ForceClear.Smoke",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4207,7 +1845,7 @@
    "path": "Sentinel.ForceClear.Smoke"
   },
   {
-   "moduleId": "KORE-MOD-00892",
+   "moduleId": "KORE-MOD-00597",
    "name": "SentinelDesktop",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4215,7 +1853,7 @@
    "path": "SentinelDesktop"
   },
   {
-   "moduleId": "KORE-MOD-00894",
+   "moduleId": "KORE-MOD-00599",
    "name": "SentinelMobileApp",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4223,7 +1861,7 @@
    "path": "SentinelMobileApp"
   },
   {
-   "moduleId": "KORE-MOD-00899",
+   "moduleId": "KORE-MOD-00604",
    "name": "SmartContractDeployment.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4231,7 +1869,7 @@
    "path": "SmartContractDeployment.Module"
   },
   {
-   "moduleId": "KORE-MOD-00902",
+   "moduleId": "KORE-MOD-00607",
    "name": "SovereignDomains.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4239,7 +1877,7 @@
    "path": "SovereignDomains.Module"
   },
   {
-   "moduleId": "KORE-MOD-00904",
+   "moduleId": "KORE-MOD-00609",
    "name": "SovereignEscrow.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4247,7 +1885,7 @@
    "path": "SovereignEscrow.Module"
   },
   {
-   "moduleId": "KORE-MOD-00910",
+   "moduleId": "KORE-MOD-00615",
    "name": "TestCanonical",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4255,7 +1893,7 @@
    "path": "TestCanonical"
   },
   {
-   "moduleId": "KORE-MOD-00911",
+   "moduleId": "KORE-MOD-00616",
    "name": "TestLickSignature",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4263,7 +1901,7 @@
    "path": "TestLickSignature"
   },
   {
-   "moduleId": "KORE-MOD-00913",
+   "moduleId": "KORE-MOD-00618",
    "name": "TokenLaunch.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4271,7 +1909,7 @@
    "path": "TokenLaunch.Module"
   },
   {
-   "moduleId": "KORE-MOD-00915",
+   "moduleId": "KORE-MOD-00620",
    "name": "Tools",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4279,7 +1917,7 @@
    "path": "Tools"
   },
   {
-   "moduleId": "KORE-MOD-00925",
+   "moduleId": "KORE-MOD-00630",
    "name": "UnifiedAccountView.Module",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4287,7 +1925,7 @@
    "path": "UnifiedAccountView.Module"
   },
   {
-   "moduleId": "KORE-MOD-00931",
+   "moduleId": "KORE-MOD-00636",
    "name": "WCF-Integration",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4295,7 +1933,7 @@
    "path": "WCF-Integration"
   },
   {
-   "moduleId": "KORE-MOD-00933",
+   "moduleId": "KORE-MOD-00638",
    "name": "_publish",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4303,7 +1941,7 @@
    "path": "_publish"
   },
   {
-   "moduleId": "KORE-MOD-00934",
+   "moduleId": "KORE-MOD-00639",
    "name": "aed_1m_barclays_adcb_20260220_094018",
    "kind": "module",
    "gap": "missing-secured",
@@ -4311,7 +1949,7 @@
    "path": "aed_1m_barclays_adcb_20260220_094018"
   },
   {
-   "moduleId": "KORE-MOD-00935",
+   "moduleId": "KORE-MOD-00640",
    "name": "agents",
    "kind": "module",
    "gap": "missing-secured",
@@ -4319,7 +1957,7 @@
    "path": "agents"
   },
   {
-   "moduleId": "KORE-MOD-00936",
+   "moduleId": "KORE-MOD-00641",
    "name": "api",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4327,7 +1965,7 @@
    "path": "api"
   },
   {
-   "moduleId": "KORE-MOD-00937",
+   "moduleId": "KORE-MOD-00642",
    "name": "apps",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4335,7 +1973,7 @@
    "path": "apps"
   },
   {
-   "moduleId": "KORE-MOD-00938",
+   "moduleId": "KORE-MOD-00643",
    "name": "archive",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4343,7 +1981,7 @@
    "path": "archive"
   },
   {
-   "moduleId": "KORE-MOD-00939",
+   "moduleId": "KORE-MOD-00644",
    "name": "artifacts",
    "kind": "module",
    "gap": "missing-tests",
@@ -4351,7 +1989,7 @@
    "path": "artifacts"
   },
   {
-   "moduleId": "KORE-MOD-00942",
+   "moduleId": "KORE-MOD-00647",
    "name": "bank-korenet-deployment",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4359,7 +1997,7 @@
    "path": "bank-korenet-deployment"
   },
   {
-   "moduleId": "KORE-MOD-00944",
+   "moduleId": "KORE-MOD-00649",
    "name": "branding",
    "kind": "module",
    "gap": "missing-observable",
@@ -4367,7 +2005,7 @@
    "path": "branding"
   },
   {
-   "moduleId": "KORE-MOD-00944",
+   "moduleId": "KORE-MOD-00649",
    "name": "branding",
    "kind": "module",
    "gap": "missing-secured",
@@ -4375,7 +2013,7 @@
    "path": "branding"
   },
   {
-   "moduleId": "KORE-MOD-00945",
+   "moduleId": "KORE-MOD-00650",
    "name": "canvases",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4383,7 +2021,7 @@
    "path": "canvases"
   },
   {
-   "moduleId": "KORE-MOD-00945",
+   "moduleId": "KORE-MOD-00650",
    "name": "canvases",
    "kind": "module",
    "gap": "missing-connected",
@@ -4391,7 +2029,7 @@
    "path": "canvases"
   },
   {
-   "moduleId": "KORE-MOD-00945",
+   "moduleId": "KORE-MOD-00650",
    "name": "canvases",
    "kind": "module",
    "gap": "missing-observable",
@@ -4399,7 +2037,7 @@
    "path": "canvases"
   },
   {
-   "moduleId": "KORE-MOD-00998",
+   "moduleId": "KORE-MOD-00703",
    "name": "clients",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4407,7 +2045,7 @@
    "path": "clients"
   },
   {
-   "moduleId": "KORE-MOD-00999",
+   "moduleId": "KORE-MOD-00704",
    "name": "cmd",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4415,7 +2053,7 @@
    "path": "cmd"
   },
   {
-   "moduleId": "KORE-MOD-01000",
+   "moduleId": "KORE-MOD-00705",
    "name": "compliance",
    "kind": "module",
    "gap": "missing-observable",
@@ -4423,7 +2061,7 @@
    "path": "compliance"
   },
   {
-   "moduleId": "KORE-MOD-01002",
+   "moduleId": "KORE-MOD-00707",
    "name": "core",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4431,7 +2069,7 @@
    "path": "core"
   },
   {
-   "moduleId": "KORE-MOD-01003",
+   "moduleId": "KORE-MOD-00708",
    "name": "dashboards",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4439,7 +2077,7 @@
    "path": "dashboards"
   },
   {
-   "moduleId": "KORE-MOD-01005",
+   "moduleId": "KORE-MOD-00710",
    "name": "deliverables",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4447,7 +2085,7 @@
    "path": "deliverables"
   },
   {
-   "moduleId": "KORE-MOD-01007",
+   "moduleId": "KORE-MOD-00712",
    "name": "deploy_packages",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4455,7 +2093,7 @@
    "path": "deploy_packages"
   },
   {
-   "moduleId": "KORE-MOD-01016",
+   "moduleId": "KORE-MOD-00720",
    "name": "infra",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4463,7 +2101,7 @@
    "path": "infra"
   },
   {
-   "moduleId": "KORE-MOD-01017",
+   "moduleId": "KORE-MOD-00721",
    "name": "internal",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4471,7 +2109,7 @@
    "path": "internal"
   },
   {
-   "moduleId": "KORE-MOD-01018",
+   "moduleId": "KORE-MOD-00722",
    "name": "iso20022",
    "kind": "module",
    "gap": "missing-observable",
@@ -4479,7 +2117,7 @@
    "path": "iso20022"
   },
   {
-   "moduleId": "KORE-MOD-01018",
+   "moduleId": "KORE-MOD-00722",
    "name": "iso20022",
    "kind": "module",
    "gap": "missing-secured",
@@ -4487,7 +2125,7 @@
    "path": "iso20022"
   },
   {
-   "moduleId": "KORE-MOD-01021",
+   "moduleId": "KORE-MOD-00725",
    "name": "k8s",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4495,7 +2133,7 @@
    "path": "k8s"
   },
   {
-   "moduleId": "KORE-MOD-01022",
+   "moduleId": "KORE-MOD-00726",
    "name": "k8s-deploy",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4503,7 +2141,7 @@
    "path": "k8s-deploy"
   },
   {
-   "moduleId": "KORE-MOD-01023",
+   "moduleId": "KORE-MOD-00727",
    "name": "kip",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4511,7 +2149,7 @@
    "path": "kip"
   },
   {
-   "moduleId": "KORE-MOD-01025",
+   "moduleId": "KORE-MOD-00729",
    "name": "korechain_dlt_integration_20260218_162539",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4519,7 +2157,7 @@
    "path": "korechain_dlt_integration_20260218_162539"
   },
   {
-   "moduleId": "KORE-MOD-01026",
+   "moduleId": "KORE-MOD-00730",
    "name": "koreid-portal",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4527,7 +2165,7 @@
    "path": "koreid-portal"
   },
   {
-   "moduleId": "KORE-MOD-01027",
+   "moduleId": "KORE-MOD-00731",
    "name": "korenet-omega777",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4535,7 +2173,7 @@
    "path": "korenet-omega777"
   },
   {
-   "moduleId": "KORE-MOD-01028",
+   "moduleId": "KORE-MOD-00732",
    "name": "korenet_autonomous_final (1)",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4543,7 +2181,7 @@
    "path": "korenet_autonomous_final (1)"
   },
   {
-   "moduleId": "KORE-MOD-01040",
+   "moduleId": "KORE-MOD-00744",
    "name": "live-transaction-dashboard",
    "kind": "module",
    "gap": "missing-tests",
@@ -4551,7 +2189,7 @@
    "path": "live-transaction-dashboard"
   },
   {
-   "moduleId": "KORE-MOD-01041",
+   "moduleId": "KORE-MOD-00745",
    "name": "local-manual-payment",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4559,7 +2197,7 @@
    "path": "local-manual-payment"
   },
   {
-   "moduleId": "KORE-MOD-01042",
+   "moduleId": "KORE-MOD-00746",
    "name": "manifests",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4567,7 +2205,7 @@
    "path": "manifests"
   },
   {
-   "moduleId": "KORE-MOD-01043",
+   "moduleId": "KORE-MOD-00747",
    "name": "migrations-sql",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4575,7 +2213,7 @@
    "path": "migrations-sql"
   },
   {
-   "moduleId": "KORE-MOD-01043",
+   "moduleId": "KORE-MOD-00747",
    "name": "migrations-sql",
    "kind": "module",
    "gap": "missing-connected",
@@ -4583,7 +2221,7 @@
    "path": "migrations-sql"
   },
   {
-   "moduleId": "KORE-MOD-01043",
+   "moduleId": "KORE-MOD-00747",
    "name": "migrations-sql",
    "kind": "module",
    "gap": "missing-observable",
@@ -4591,7 +2229,7 @@
    "path": "migrations-sql"
   },
   {
-   "moduleId": "KORE-MOD-01045",
+   "moduleId": "KORE-MOD-00749",
    "name": "nostro-operations",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4599,7 +2237,7 @@
    "path": "nostro-operations"
   },
   {
-   "moduleId": "KORE-MOD-01048",
+   "moduleId": "KORE-MOD-00752",
    "name": "ops",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4607,7 +2245,7 @@
    "path": "ops"
   },
   {
-   "moduleId": "KORE-MOD-01053",
+   "moduleId": "KORE-MOD-00757",
    "name": "patch",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4615,7 +2253,7 @@
    "path": "patch"
   },
   {
-   "moduleId": "KORE-MOD-01054",
+   "moduleId": "KORE-MOD-00758",
    "name": "patches",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4623,7 +2261,7 @@
    "path": "patches"
   },
   {
-   "moduleId": "KORE-MOD-01055",
+   "moduleId": "KORE-MOD-00759",
    "name": "pipelines",
    "kind": "module",
    "gap": "missing-build",
@@ -4631,7 +2269,7 @@
    "path": "pipelines"
   },
   {
-   "moduleId": "KORE-MOD-01055",
+   "moduleId": "KORE-MOD-00759",
    "name": "pipelines",
    "kind": "module",
    "gap": "missing-tests",
@@ -4639,7 +2277,7 @@
    "path": "pipelines"
   },
   {
-   "moduleId": "KORE-MOD-01055",
+   "moduleId": "KORE-MOD-00759",
    "name": "pipelines",
    "kind": "module",
    "gap": "missing-audit",
@@ -4647,7 +2285,7 @@
    "path": "pipelines"
   },
   {
-   "moduleId": "KORE-MOD-01056",
+   "moduleId": "KORE-MOD-00760",
    "name": "portals",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4655,7 +2293,7 @@
    "path": "portals"
   },
   {
-   "moduleId": "KORE-MOD-01058",
+   "moduleId": "KORE-MOD-00762",
    "name": "protos",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4663,7 +2301,7 @@
    "path": "protos"
   },
   {
-   "moduleId": "KORE-MOD-01059",
+   "moduleId": "KORE-MOD-00763",
    "name": "release",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4671,15 +2309,7 @@
    "path": "release"
   },
   {
-   "moduleId": "KORE-MOD-01061",
-   "name": "retired",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "retired"
-  },
-  {
-   "moduleId": "KORE-MOD-01063",
+   "moduleId": "KORE-MOD-00766",
    "name": "simple-validator-api",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4687,7 +2317,7 @@
    "path": "simple-validator-api"
   },
   {
-   "moduleId": "KORE-MOD-01064",
+   "moduleId": "KORE-MOD-00767",
    "name": "simple-validator-api-production",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4695,7 +2325,7 @@
    "path": "simple-validator-api-production"
   },
   {
-   "moduleId": "KORE-MOD-01065",
+   "moduleId": "KORE-MOD-00768",
    "name": "src",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4703,7 +2333,7 @@
    "path": "src"
   },
   {
-   "moduleId": "KORE-MOD-01066",
+   "moduleId": "KORE-MOD-00769",
    "name": "swagger-static",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4711,7 +2341,7 @@
    "path": "swagger-static"
   },
   {
-   "moduleId": "KORE-MOD-01067",
+   "moduleId": "KORE-MOD-00770",
    "name": "symbolic",
    "kind": "module",
    "gap": "missing-tests",
@@ -4719,7 +2349,7 @@
    "path": "symbolic"
   },
   {
-   "moduleId": "KORE-MOD-01068",
+   "moduleId": "KORE-MOD-00771",
    "name": "symbolic-login",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4727,23 +2357,7 @@
    "path": "symbolic-login"
   },
   {
-   "moduleId": "KORE-MOD-01071",
-   "name": "tmp",
-   "kind": "module",
-   "gap": "missing-tests",
-   "severity": "high",
-   "path": "tmp"
-  },
-  {
-   "moduleId": "KORE-MOD-01071",
-   "name": "tmp",
-   "kind": "module",
-   "gap": "missing-audit",
-   "severity": "medium",
-   "path": "tmp"
-  },
-  {
-   "moduleId": "KORE-MOD-01072",
+   "moduleId": "KORE-MOD-00774",
    "name": "tools",
    "kind": "module",
    "gap": "missing-tests",
@@ -4751,7 +2365,7 @@
    "path": "tools"
   },
   {
-   "moduleId": "KORE-MOD-01078",
+   "moduleId": "KORE-MOD-00781",
    "name": "user-portal",
    "kind": "module",
    "gap": "missing-deployed",
@@ -4759,15 +2373,7 @@
    "path": "user-portal"
   },
   {
-   "moduleId": "KORE-MOD-01092",
-   "name": "",
-   "kind": "python-component",
-   "gap": "missing-build",
-   "severity": "high",
-   "path": "korenet_infrastructure/.dockerignore"
-  },
-  {
-   "moduleId": "KORE-MOD-06903",
+   "moduleId": "KORE-MOD-06607",
    "name": "RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -4775,7 +2381,7 @@
    "path": "runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06904",
+   "moduleId": "KORE-MOD-06608",
    "name": "RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -4783,7 +2389,7 @@
    "path": "runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06905",
+   "moduleId": "KORE-MOD-06609",
    "name": "RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -4791,7 +2397,7 @@
    "path": "runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06907",
+   "moduleId": "KORE-MOD-06611",
    "name": "RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -4799,23 +2405,7 @@
    "path": "runbooks/RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06912",
-   "name": "Dockerfile.command-dashboard",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/Dockerfile.command-dashboard"
-  },
-  {
-   "moduleId": "KORE-MOD-06912",
-   "name": "Dockerfile.command-dashboard",
-   "kind": "service-app",
-   "gap": "missing-audit",
-   "severity": "medium",
-   "path": "services/Dockerfile.command-dashboard"
-  },
-  {
-   "moduleId": "KORE-MOD-06913",
+   "moduleId": "KORE-MOD-06616",
    "name": "LickFundDissolutionService.cs",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4823,7 +2413,7 @@
    "path": "services/LickFundDissolutionService.cs"
   },
   {
-   "moduleId": "KORE-MOD-06913",
+   "moduleId": "KORE-MOD-06616",
    "name": "LickFundDissolutionService.cs",
    "kind": "service-app",
    "gap": "missing-connected",
@@ -4831,7 +2421,7 @@
    "path": "services/LickFundDissolutionService.cs"
   },
   {
-   "moduleId": "KORE-MOD-06914",
+   "moduleId": "KORE-MOD-06617",
    "name": "TransactionService.cs",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4839,7 +2429,7 @@
    "path": "services/TransactionService.cs"
   },
   {
-   "moduleId": "KORE-MOD-06934",
+   "moduleId": "KORE-MOD-06637",
    "name": "continental-bridge",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -4847,7 +2437,7 @@
    "path": "services/continental-bridge"
   },
   {
-   "moduleId": "KORE-MOD-06937",
+   "moduleId": "KORE-MOD-06640",
    "name": "database",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4855,7 +2445,7 @@
    "path": "services/database"
   },
   {
-   "moduleId": "KORE-MOD-06942",
+   "moduleId": "KORE-MOD-06645",
    "name": "escrow-mirror-sync",
    "kind": "service-app",
    "gap": "missing-build",
@@ -4863,7 +2453,7 @@
    "path": "services/escrow-mirror-sync"
   },
   {
-   "moduleId": "KORE-MOD-06942",
+   "moduleId": "KORE-MOD-06645",
    "name": "escrow-mirror-sync",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4871,7 +2461,7 @@
    "path": "services/escrow-mirror-sync"
   },
   {
-   "moduleId": "KORE-MOD-06942",
+   "moduleId": "KORE-MOD-06645",
    "name": "escrow-mirror-sync",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -4879,7 +2469,7 @@
    "path": "services/escrow-mirror-sync"
   },
   {
-   "moduleId": "KORE-MOD-06977",
+   "moduleId": "KORE-MOD-06680",
    "name": "koreinternal",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4887,7 +2477,7 @@
    "path": "services/koreinternal"
   },
   {
-   "moduleId": "KORE-MOD-06977",
+   "moduleId": "KORE-MOD-06680",
    "name": "koreinternal",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -4895,7 +2485,7 @@
    "path": "services/koreinternal"
   },
   {
-   "moduleId": "KORE-MOD-06993",
+   "moduleId": "KORE-MOD-06696",
    "name": "koreshadow",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4903,7 +2493,7 @@
    "path": "services/koreshadow"
   },
   {
-   "moduleId": "KORE-MOD-06998",
+   "moduleId": "KORE-MOD-06701",
    "name": "koreup",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4911,7 +2501,7 @@
    "path": "services/koreup"
   },
   {
-   "moduleId": "KORE-MOD-06998",
+   "moduleId": "KORE-MOD-06701",
    "name": "koreup",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -4919,7 +2509,7 @@
    "path": "services/koreup"
   },
   {
-   "moduleId": "KORE-MOD-07003",
+   "moduleId": "KORE-MOD-06706",
    "name": "mcp-entra-edge",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -4927,7 +2517,7 @@
    "path": "services/mcp-entra-edge"
   },
   {
-   "moduleId": "KORE-MOD-07007",
+   "moduleId": "KORE-MOD-06710",
    "name": "omega10",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4935,7 +2525,7 @@
    "path": "services/omega10"
   },
   {
-   "moduleId": "KORE-MOD-07008",
+   "moduleId": "KORE-MOD-06711",
    "name": "omega20",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4943,7 +2533,7 @@
    "path": "services/omega20"
   },
   {
-   "moduleId": "KORE-MOD-07009",
+   "moduleId": "KORE-MOD-06712",
    "name": "omega30",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4951,7 +2541,7 @@
    "path": "services/omega30"
   },
   {
-   "moduleId": "KORE-MOD-07010",
+   "moduleId": "KORE-MOD-06713",
    "name": "omega40",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4959,7 +2549,7 @@
    "path": "services/omega40"
   },
   {
-   "moduleId": "KORE-MOD-07020",
+   "moduleId": "KORE-MOD-06723",
    "name": "qsm-relay",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -4967,7 +2557,23 @@
    "path": "services/qsm-relay"
   },
   {
-   "moduleId": "KORE-MOD-07022",
+   "moduleId": "KORE-MOD-06724",
+   "name": "quantum-v13-router",
+   "kind": "service-app",
+   "gap": "missing-deployConfig",
+   "severity": "high",
+   "path": "services/quantum-v13-router"
+  },
+  {
+   "moduleId": "KORE-MOD-06725",
+   "name": "quest-console",
+   "kind": "service-app",
+   "gap": "missing-deployConfig",
+   "severity": "high",
+   "path": "services/quest-console"
+  },
+  {
+   "moduleId": "KORE-MOD-06725",
    "name": "quest-console",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4975,7 +2581,7 @@
    "path": "services/quest-console"
   },
   {
-   "moduleId": "KORE-MOD-07023",
+   "moduleId": "KORE-MOD-06726",
    "name": "quest-dashboard",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -4983,7 +2589,7 @@
    "path": "services/quest-dashboard"
   },
   {
-   "moduleId": "KORE-MOD-07023",
+   "moduleId": "KORE-MOD-06726",
    "name": "quest-dashboard",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -4991,26 +2597,28 @@
    "path": "services/quest-dashboard"
   },
   {
-   "moduleId": "KORE-MOD-08089",
-   "name": "deploy_korevault_full_scale.sh",
-   "kind": "utility-script",
-   "gap": "syntax-error",
-   "severity": "critical",
-   "path": "deploy_korevault_full_scale.sh",
-   "detail": [
-    {
-     "file": "deploy_korevault_full_scale.sh",
-     "error": "deploy_korevault_full_scale.sh: line 897: syntax error near unexpected token `|'"
-    }
-   ]
+   "moduleId": "KORE-MOD-06746",
+   "name": "treasury-token-control-plane",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/treasury-token-control-plane"
   },
   {
-   "moduleId": "KORE-MOD-08089",
-   "name": "deploy_korevault_full_scale.sh",
-   "kind": "utility-script",
-   "gap": "missing-build",
+   "moduleId": "KORE-MOD-06747",
+   "name": "uetr-event-reader",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/uetr-event-reader"
+  },
+  {
+   "moduleId": "KORE-MOD-06747",
+   "name": "uetr-event-reader",
+   "kind": "service-app",
+   "gap": "missing-tests",
    "severity": "high",
-   "path": "deploy_korevault_full_scale.sh"
+   "path": "services/uetr-event-reader"
   }
  ]
 }
