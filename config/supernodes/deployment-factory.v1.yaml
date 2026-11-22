@@ -1,0 +1,292 @@
+# KoreNet Universal SuperNode Deployment Factory (OMEGA777 Workstream C).
+#
+# Declares the common class, lifecycle and deployment-control contract that
+# every SuperNode class (directive Part III A-L) implements, and the
+# hierarchical federation topology (Part II) the factory derives network
+# policy from. Consumed by:
+#   * Scripts/supernode_infrastructure.py   - lifecycle controller + topology
+#   * Scripts/supernode_deployment_factory.py - desired-state manifest renderer
+#
+# Rules (enforced by the scripts, fail-closed):
+#   * a lifecycle stage PASSes only when the canonical registry
+#     (config/supernodes/supernode-registry.v1.yaml) or an OBSERVED cluster
+#     placement (config/supernodes/cluster-placement.v1.yaml) carries the
+#     evidence named here; stages are never self-asserted;
+#   * stages are sequential: a node sits at the last contiguous PASS;
+#   * the factory renders manifests only; it never applies them, never
+#     deploys EXTERNAL_OPERATOR nodes, and renders BANK_RESIDENT nodes only
+#     after bank-authored INSTITUTION_AGREEMENT evidence exists (rule XX.3);
+#   * AI federation nodes never get a topology edge to institutional,
+#     settlement or treasury nodes (rule XX.12).
+#
+# This file is a declaration only. It moves no money and grants no authority.
+schema: korenet.supernode-deployment-factory/v1
+version: "1.0.0"
+mode: FAIL_CLOSED
+owner: Kore Collective Pty Ltd
+sources:
+  registry: config/supernodes/supernode-registry.v1.yaml
+  placement: config/supernodes/cluster-placement.v1.yaml
+  directive: OMEGA777 Parts II, III, IV, XVII, XVIII
+
+# ------------------------------------------------------------------ classes
+# Part III 3.1. A class is resolved from the registry node's (category,
+# hosting). `coordinatedBy` builds the hierarchical federation tree; a class
+# whose coordinator class has no registered node falls back to the topology
+# root and the gap is reported.
+classes:
+  - id: A
+    name: Global Sovereign SuperNode
+    category: GLOBAL_SOVEREIGN
+    hosting: [KORENET_HOSTED]
+    profile: ha
+  - id: B
+    name: Continental and Regional SuperNode
+    category: REGIONAL
+    hosting: [KORENET_HOSTED]
+    coordinatedBy: A
+    profile: ha
+  - id: C
+    name: Country SuperNode
+    category: COUNTRY
+    hosting: [KORENET_HOSTED]
+    coordinatedBy: B
+    profile: ha
+  - id: D
+    name: Institutional SuperNode (KoreNet-hosted, bank-facing)
+    category: INSTITUTIONAL
+    hosting: [KORENET_HOSTED_BANK_FACING]
+    coordinatedBy: C
+    profile: standard
+  - id: E
+    name: Bank-Resident SuperNode
+    category: INSTITUTIONAL
+    hosting: [BANK_RESIDENT]
+    coordinatedBy: C
+    profile: standard
+    requiresStage: INSTITUTIONAL_AUTHORIZATION
+  - id: F
+    name: Settlement SuperNode
+    category: SETTLEMENT
+    hosting: [KORENET_HOSTED]
+    coordinatedBy: A
+    profile: ha
+  - id: G
+    name: Treasury SuperNode
+    category: TREASURY
+    hosting: [KORENET_HOSTED]
+    coordinatedBy: A
+    profile: ha
+  - id: H
+    name: Blockchain SuperNode
+    category: BLOCKCHAIN
+    hosting: [KORENET_HOSTED]
+    coordinatedBy: A
+    profile: ha
+  - id: I
+    name: AI Federation SuperNode
+    category: AI_FEDERATION
+    hosting: [KORENET_HOSTED, EXTERNAL_OPERATOR]
+    coordinatedBy: AI_ORCHESTRATOR
+    profile: standard
+  - id: J
+    name: Security and Compliance SuperNode
+    category: SECURITY_COMPLIANCE
+    hosting: [KORENET_HOSTED, EXTERNAL_OPERATOR]
+    coordinatedBy: A
+    profile: ha
+  - id: K
+    name: Observer SuperNode
+    category: OBSERVER
+    hosting: [KORENET_HOSTED]
+    coordinatedBy: A
+    profile: standard
+  - id: L
+    name: Specialized Ecosystem SuperNode
+    category: ECOSYSTEM
+    hosting: [KORENET_HOSTED]
+    coordinatedBy: A
+    profile: standard
+
+# Resource / resilience profiles applied by the renderer (Part XVII 17.2:
+# resource quotas, horizontal scaling, PDBs, anti-affinity, multi-zone).
+profiles:
+  standard:
+    replicas: 2
+    maxReplicas: 4
+    pdbMinAvailable: 1
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  ha:
+    replicas: 3
+    maxReplicas: 6
+    pdbMinAvailable: 2
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "2", memory: 2Gi }
+
+# ----------------------------------------------------------------- topology
+topology:
+  # KoreMesh is the service-discovery / topology coordinator (agent
+  # .github/agents/koremesh.agent.md). It does not claim authority over any
+  # bank or sovereign state.
+  root: SN-CORE-KOREMESH
+  # Benjii Prime is the single master orchestrator (AGENTS.md); every AI
+  # federation node, internal or external, routes through it (rule XX.9).
+  aiOrchestrator: SN-AI-BENJII-PRIME
+  # External AI federations reach KoreNet only through a gateway node.
+  # A group without a gateway has no edge (BLOCKED), never a direct one.
+  federationGateways:
+    GENERAL_BENJII: SN-AI-BENJII-PRIME
+    CHATGPT_COPILOT: null
+  # Shared control points that are not registry nodes.
+  controlPoints:
+    - id: CP-KOREFABRIC-WRITE-GATE
+      name: KoreFabric write gate (mcp-fabric-proxy / PNR preflight)
+      ref: deploy/k8s/mcp-runbook-executor/pnr-preflight-networkpolicy.yaml
+      podSelector: { app.kubernetes.io/name: mcp-fabric-proxy }
+      edgeWhenCapability: WRITE_GATED
+  forbiddenEdges:
+    - from: [AI_FEDERATION]
+      to: [INSTITUTIONAL, SETTLEMENT, TREASURY]
+      rule: "XX.12 / Part II hierarchical federation"
+
+# ---------------------------------------------------------------- lifecycle
+# Part IV. `anyOf` lists alternative evidence-kind sets; a set PASSes when
+# every kind in it is present with an authority the registry validator
+# allows for that kind (failed probes never count). `when.categories`
+# selects a category-specific requirement; the first match wins.
+lifecycle:
+  onboarding:
+    - id: DISCOVERY
+      rule: discovered
+      owner: Engineering
+    - id: CLASSIFICATION
+      rule: classified
+      owner: Engineering
+    - id: PROVISIONING
+      rule: provisioned
+      owner: Engineering
+      ownerExternal: External operator
+    - id: REGISTRATION
+      rule: registered
+      owner: Engineering
+    - id: IDENTITY_ISSUANCE
+      owner: Engineering (KoreID / Entra workload identity)
+      ownerExternal: External operator
+      requirements:
+        - anyOf: [[ENROLLMENT]]
+    - id: CERTIFICATE_ATTESTATION
+      owner: Engineering (Key Vault certificate issuance)
+      requirements:
+        - when: { categories: [INSTITUTIONAL] }
+          anyOf: [[CREDENTIAL_VALIDATION], [BANK_STATEMENT]]
+        - anyOf: [[CREDENTIAL_VALIDATION]]
+    - id: TRUST_ENROLLMENT
+      owner: Engineering (KSSCP trust fabric)
+      requirements:
+        - anyOf: [[TRUST_RELATIONSHIP]]
+    - id: HANDSHAKE
+      owner: Engineering
+      requirements:
+        - when: { categories: [AI_FEDERATION] }
+          anyOf: [[FEDERATION_HANDSHAKE]]
+        - when: { categories: [INSTITUTIONAL] }
+          anyOf: [[BIDIRECTIONAL_CONNECTIVITY], [BANK_STATEMENT]]
+        - anyOf: [[BIDIRECTIONAL_CONNECTIVITY]]
+    - id: CAPABILITY_NEGOTIATION
+      owner: Engineering
+      requirements:
+        - when: { categories: [AI_FEDERATION] }
+          anyOf: [[AI_CAPABILITY]]
+        - anyOf: [[DATA_CONTRACT]]
+    - id: TOPOLOGY_INTEGRATION
+      owner: Engineering (KoreMesh)
+      requirements:
+        - anyOf: [[SERVICE_INTEGRATION]]
+    - id: SECURITY_VALIDATION
+      owner: Security and Compliance
+      requirements:
+        - anyOf: [[AUDIT_TRAIL]]
+    - id: INSTITUTIONAL_AUTHORIZATION
+      owner: Bryan (owner)
+      ownerByCategory: { INSTITUTIONAL: Institution (bank) }
+      requirements:
+        - when: { categories: [INSTITUTIONAL] }
+          anyOf: [[INSTITUTION_AGREEMENT]]
+        - anyOf: [[GOVERNANCE_APPROVAL]]
+    - id: PRODUCTION_READINESS
+      owner: Engineering
+      requirements:
+        - anyOf: [[OBSERVABILITY, EVENT_DELIVERY, FAILOVER_TEST]]
+    - id: ACTIVATION
+      owner: Bryan (owner)
+      ownerByCategory: { INSTITUTIONAL: Institution (bank) }
+      requirements:
+        - anyOf: [[PRODUCTION_ACCEPTANCE]]
+  operate:
+    - id: CONTINUOUS_MONITORING
+      owner: Engineering
+      requirements:
+        - anyOf: [[OBSERVABILITY]]
+    - id: RECONCILIATION
+      owner: Institution (bank)
+      requirements:
+        - when: { categories: [INSTITUTIONAL, SETTLEMENT, TREASURY] }
+          anyOf: [[SETTLEMENT_FINALITY]]
+        - anyOf: [[AUDIT_TRAIL]]
+    - id: UPGRADE
+      owner: Engineering
+      requirements:
+        - anyOf: [[SERVICE_INTEGRATION, OBSERVABILITY]]
+    - id: RECOVERY
+      owner: Engineering
+      requirements:
+        - anyOf: [[FAILOVER_TEST]]
+  exit:
+    - id: CONTROLLED_RETIREMENT
+      rule: retirement_decision
+      owner: Bryan (owner)
+
+# -------------------------------------------------------- deployment controls
+# Part XVII 17.2. `status` is what exists today, not intent:
+#   ENFORCED_BY_FACTORY - the renderer refuses or always emits it
+#   PARTIAL             - exists somewhere in the repo, not enforced for SuperNodes
+#   NOT_IMPLEMENTED     - nothing in the repo; owner + requirement recorded
+deploymentControls:
+  - { id: immutableImages, status: ENFORCED_BY_FACTORY, detail: "image must be <acr>/<repo>@sha256:<64 hex>; tags are refused" }
+  - { id: versionedManifests, status: ENFORCED_BY_FACTORY, detail: "every render records factory version and sha256 of the manifest set" }
+  - { id: resourceQuotas, status: ENFORCED_BY_FACTORY, detail: "requests/limits from the class profile on every container" }
+  - { id: horizontalScaling, status: ENFORCED_BY_FACTORY, detail: "HorizontalPodAutoscaler per node" }
+  - { id: podDisruptionBudgets, status: ENFORCED_BY_FACTORY, detail: "PodDisruptionBudget per node" }
+  - { id: antiAffinity, status: ENFORCED_BY_FACTORY, detail: "preferred pod anti-affinity on hostname" }
+  - { id: multiZone, status: ENFORCED_BY_FACTORY, detail: "topologySpreadConstraints on topology.kubernetes.io/zone" }
+  - { id: automatedHealthGates, status: ENFORCED_BY_FACTORY, detail: "readiness, liveness and startup probes on every node" }
+  - { id: networkPolicy, status: ENFORCED_BY_FACTORY, detail: "default-deny NetworkPolicy derived from the federation topology" }
+  - { id: workloadIdentity, status: ENFORCED_BY_FACTORY, detail: "ServiceAccount with azure.workload.identity client-id; no inline secrets" }
+  - { id: dependencyAwareDeployments, status: ENFORCED_BY_FACTORY, detail: "plan orders nodes coordinator-first from the topology" }
+  - { id: sbom, status: PARTIAL, ref: .github/workflows/build-and-push.yml, detail: "syft SBOM is non-blocking and not attached to the image", owner: Engineering }
+  - { id: signedArtifacts, status: NOT_IMPLEMENTED, ref: .github/workflows/policy-ci.yml, detail: "cosign signing is a disabled phase-2 note; no ACR signature policy", owner: Engineering }
+  - { id: canaryReleases, status: PARTIAL, ref: Infrastructure/helm/README-flagger-setup.md, detail: "Flagger documented for one service; not installed for SuperNodes", owner: Engineering }
+  - { id: blueGreen, status: NOT_IMPLEMENTED, owner: Engineering }
+  - { id: rollback, status: PARTIAL, ref: .agents/skills/golive-orchestration, detail: "health-gated rollout with auto-rollback exists via the governed runbook-executor", owner: Engineering }
+  - { id: geographicFailover, status: NOT_IMPLEMENTED, detail: "only one cluster is observed; see cluster-placement.v1.yaml", owner: Engineering }
+  - { id: disasterRecovery, status: NOT_IMPLEMENTED, owner: Engineering }
+  - { id: backupValidation, status: NOT_IMPLEMENTED, owner: Engineering }
+  - { id: restorationTesting, status: NOT_IMPLEMENTED, owner: Engineering }
+
+# ------------------------------------------------------------------ pipelines
+# Part XVIII. Each pipeline is the factory plus a class filter; all share the
+# lifecycle, deployment controls, audit record and approval workflow above.
+pipelines:
+  - { id: node-deployment, classes: [A, B, C, D, F, G, H, I, J, K, L] }
+  - { id: supernode-deployment, classes: [A, B, C] }
+  - { id: bank-enrollment, classes: [D, E] }
+  - { id: institutional-federation, classes: [E] }
+  - { id: agent-registration, classes: [I] }
+  - { id: external-ai-federation, classes: [I] }
+  - { id: regional-deployment, classes: [B] }
+  - { id: country-deployment, classes: [C] }
+  - { id: treasury-integration, classes: [G] }
+  - { id: settlement-integration, classes: [F] }
+  - { id: compliance-integration, classes: [J] }
+  - { id: ecosystem-onboarding, classes: [L] }
