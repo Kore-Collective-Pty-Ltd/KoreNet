@@ -31,6 +31,7 @@ import json
 import logging
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Tuple
@@ -324,7 +325,10 @@ def post_rtn_evidence(
     url = universal_settlement_url.rstrip("/") + evidence_path
     request = urllib.request.Request(url, data=body, method="POST", headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as resp:
+        if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+            raise ValueError("universal settlement URL must be http(s)")
+        # Scheme checked above; only http(s) reaches urlopen.
+        with urllib.request.urlopen(request, timeout=timeout) as resp:  # nosec B310
             return {
                 "httpStatus": resp.status,
                 "correlationId": envelope["correlationId"],

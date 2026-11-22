@@ -24,6 +24,7 @@ import hmac
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -929,7 +930,12 @@ def _forward_to_inward_confirmation(
                 "X-Correlation-Id": correlation_id,
             },
         )
-        with urllib.request.urlopen(request, timeout=_config.timeout_s) as resp:
+        if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+            raise ValueError("ingestor URL must be http(s)")
+        # Scheme checked above; only http(s) reaches urlopen.
+        with urllib.request.urlopen(  # nosec B310
+            request, timeout=_config.timeout_s
+        ) as resp:
             ok = 200 <= resp.status < 300
             if not ok:
                 _log(
