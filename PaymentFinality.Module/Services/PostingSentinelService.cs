@@ -335,6 +335,8 @@ namespace PaymentFinality.Module.Services
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
+            var escalationDelivered = true;
+
             // Real escalation via IEscalationService - no mocks, no stubs
             try
             {
@@ -368,6 +370,7 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send escalation via IEscalationService for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             // Real notification via Azure Service Bus - no mocks, no stubs
@@ -390,6 +393,7 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send notification via Azure Service Bus for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             // Real customer status freeze via ICustomerPortalService - no mocks, no stubs
@@ -411,6 +415,12 @@ namespace PaymentFinality.Module.Services
 
             _logger.LogWarning("Posting SLA breach escalated for {KoreId}. Type: {BreachType}, Level: {Level}, Target: {Target}",
                 koreId, breachType, escalationLevel, escalationTarget);
+
+            if (escalationDelivered)
+            {
+                alert.EscalatedAt = DateTime.UtcNow;
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
 
             return alert;
         }
