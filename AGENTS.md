@@ -612,17 +612,23 @@ in a separate PR.
 
 ---
 
-## PostgreSQL MCP Tools
+## Azure SQL / Fabric Data MCP Tools
 
-The `postgres.*` READ tools expose the KoreNet PostgreSQL persistence layer (via `KoreNet.Persistence.Postgres`)
-over MCP. All queries are **read-only** — no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
-Authentication uses Workload Identity (`KORENET_PG_CONNECTION_STRING` sourced from Key Vault — never embedded in manifests).
+PostgreSQL is retired (owner directive, epic #7978). Azure SQL (KoreNetProd) is
+the only persistence target, and `Fabric.Data` is the only sanctioned accessor
+of the fabric DB. The retired `postgres-mcp` server has been replaced by the
+Azure SQL MCP (`Tools/mcp-sql-server`) and the `fabric-proxy-mcp` surface
+(`https://mcp-fabric-proxy.korenet.cloud/mcp`). All queries are **read-only** —
+no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
+Authentication uses Workload Identity (`KORENET_SQL_CONNECTION_STRING` sourced
+from Key Vault — never embedded in manifests).
 
-### Authorized PostgreSQL Consumer Agents
+### Authorized Azure SQL / Fabric Data Consumer Agents
 
-The `postgres-mcp` READ tools are visible to ALL fleet agents via the Quantum
-Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
-consumers needing schema or data context for SITREP, audit, or code generation:
+The Azure SQL / fabric-data READ tools are visible to ALL fleet agents via the
+Quantum Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology).
+Primary consumers needing schema or data context for SITREP, audit, or code
+generation:
 
 - Sovereign Cloud
 - Copilot Prime
