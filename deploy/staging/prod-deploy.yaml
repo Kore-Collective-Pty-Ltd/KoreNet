@@ -24339,12 +24339,30 @@ items:
             value: korechain
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+          - name: REDIS_HOST
+            value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+          - name: REDIS_PORT
+            value: "6380"
+          - name: REDIS_SSL
+            value: "true"
+          - name: REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                key: REDIS_PASSWORD
+                name: korenet-secrets
           envFrom:
           - secretRef:
               name: korenet-servicebus-secret
           image: korenetsacr.azurecr.io/korechain-api@sha256:38822356ab9f7ab75560a59741de4976b469046a31916cb10b9a83d67b5ff407
           imagePullPolicy: IfNotPresent
           name: korechain-api
+          ports:
+          - containerPort: 8080
+            name: http
+            protocol: TCP
+          - containerPort: 50051
+            name: grpc
+            protocol: TCP
           resources: {}
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
