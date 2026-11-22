@@ -48,8 +48,8 @@ renamePolicy:
     swift / bic / bank_id / bank_code columns.
   preserved: >-
     Tables whose name contains audit, history, event, log, outbox, archive, snapshot, receipt,
-    evidence or confirmation, and the append-only railsync evidence tables
-    (shadow_ledger, ledger_sync, reconciliation, readiness), are never rewritten; their hits are reported in the dry run.
+    evidence or confirmation, and tables guarded by an enabled UPDATE trigger whose
+    definition says append-only or immutable, are never rewritten; their hits are reported in the dry run.
   vaultPrimaryKey: >-
     fabric.Vaults.Id is renamed by copying the row under the new id, repointing every referencing
     column, then deleting the old row, so foreign keys stay valid.

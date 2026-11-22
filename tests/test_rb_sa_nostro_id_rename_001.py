@@ -28,7 +28,7 @@ LEDGER_ACCOUNT = rb.Column("ledger", "accounts", "account_id", unique=True)
 NODE_ID = rb.Column("railsync", "bank_agent_node", "node_id", unique=True)
 AUDIT_BIC = rb.Column("fabric", "PaymentAuditLog", "creditor_bic")
 NAME = rb.Column("fabric", "Vaults", "VaultName")
-SHADOW_BANK = rb.Column("railsync", "bank_shadow_ledger", "bank_id")
+SHADOW_BANK = rb.Column("railsync", "bank_shadow_ledger", "bank_id", append_only=True)
 
 
 class MemoryStore:
@@ -263,3 +263,27 @@ def test_database_error_emits_structured_failure(capsys, monkeypatch):
     event = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert event["status"] == "FAILED" and event["correlationId"] == "c-1"
     assert event["errorType"] == "RuntimeError"
+
+
+def test_sql_store_columns_reads_unique_and_append_only_flags():
+    class Cursor:
+        def execute(self, sql, *params):
+            self.sql = sql
+
+        def fetchall(self):
+            return [
+                ("settlement", "inward_statements", "swift", 0, 1),
+                ("ledger", "accounts", "account_id", 1, 0),
+            ]
+
+    class Conn:
+        def cursor(self):
+            return Cursor()
+
+    cols = rb.SqlStore(Conn()).columns()
+    assert cols == [
+        rb.Column("settlement", "inward_statements", "swift", False, True),
+        rb.Column("ledger", "accounts", "account_id", True, False),
+    ]
+    preserved = rb.candidate_columns(type("S", (), {"columns": lambda self: cols})())[1]
+    assert preserved == [cols[0]]
