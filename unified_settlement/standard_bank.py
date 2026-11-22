@@ -1,4 +1,5 @@
 """Standard Bank on-us pilot routing and bank evidence contract."""
+
 from __future__ import annotations
 
 import hashlib
@@ -16,11 +17,13 @@ from .errors import SettlementBlocked
 BANK_BIC = "SBZAZAJJ"
 TRIAL_AMOUNT = Decimal("7777.77")
 PAYROLL_LIMIT = Decimal("10000000.00")
-ROUTES = frozenset({
-    "STANDARD_BANK_DLT_BROADCAST",
-    "STANDARD_BANK_DLT_NATIVE",
-    "STANDARD_BANK_H2H",
-})
+ROUTES = frozenset(
+    {
+        "STANDARD_BANK_DLT_BROADCAST",
+        "STANDARD_BANK_DLT_NATIVE",
+        "STANDARD_BANK_H2H",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -64,8 +67,14 @@ class SqliteSubmissionJournal:
             )
 
     def claim(self, payment: BankPayment, trial_scope: str | None) -> bool:
-        terms = [payment.route, payment.purpose, payment.debit_account,
-                 payment.beneficiary_account, format(payment.amount, ".2f"), payment.currency]
+        terms = [
+            payment.route,
+            payment.purpose,
+            payment.debit_account,
+            payment.beneficiary_account,
+            format(payment.amount, ".2f"),
+            payment.currency,
+        ]
         digest = hashlib.sha256(json.dumps(terms).encode()).hexdigest()
         with closing(sqlite3.connect(self.path)) as db, db:
             inserted = db.execute(
@@ -81,13 +90,18 @@ class SqliteSubmissionJournal:
             ).fetchone()
             if existing == (digest,):
                 return False
-            raise reject("STANDARD_BANK_DUPLICATE_SUBMISSION",
-                         "a conflicting route, payment or trial has already been claimed")
+            raise reject(
+                "STANDARD_BANK_DUPLICATE_SUBMISSION",
+                "a conflicting route, payment or trial has already been claimed",
+            )
 
 
 def reject(code: str, detail: str) -> SettlementBlocked:
     return SettlementBlocked(
-        "BLOCK_IF_PAYMENT_NOT_AUTHORIZED", code, detail, category="PAYMENT",
+        "BLOCK_IF_PAYMENT_NOT_AUTHORIZED",
+        code,
+        detail,
+        category="PAYMENT",
         review=True,
     )
 
@@ -100,7 +114,10 @@ def parse_amount(value: Any, *, limit: Decimal | None = PAYROLL_LIMIT) -> Decima
                 return amount
     except InvalidOperation:
         pass
-    raise reject("STANDARD_BANK_AMOUNT_INVALID", "expected a positive ZAR amount within the pilot cap")
+    raise reject(
+        "STANDARD_BANK_AMOUNT_INVALID",
+        "expected a positive ZAR amount within the pilot cap",
+    )
 
 
 def _matches(payload: dict[str, Any], **fields: Any) -> bool:
@@ -108,8 +125,13 @@ def _matches(payload: dict[str, Any], **fields: Any) -> bool:
 
 
 class StandardBankPilot:
-    def __init__(self, adapters: dict[str, StandardBankRouteAdapter],
-                 journal: SubmissionJournal, *, bank_evidence_source: str):
+    def __init__(
+        self,
+        adapters: dict[str, StandardBankRouteAdapter],
+        journal: SubmissionJournal,
+        *,
+        bank_evidence_source: str,
+    ):
         if not bank_evidence_source.strip():
             raise ValueError("Standard Bank evidence source must be configured")
         self.adapters = dict(adapters)
@@ -128,40 +150,79 @@ class StandardBankPilot:
     def submit(self, payment: BankPayment, verifier) -> None:
         adapter = self.adapters.get(payment.route)
         if adapter is None:
-            raise reject("STANDARD_BANK_ADAPTER_MISSING", "selected route has no configured bank adapter")
+            raise reject(
+                "STANDARD_BANK_ADAPTER_MISSING",
+                "selected route has no configured bank adapter",
+            )
         try:
             approval = adapter.approval(payment)
         except (TimeoutError, ConnectionError) as exc:
-            raise reject("STANDARD_BANK_APPROVAL_UNAVAILABLE", "bank approval could not be retrieved") from exc
-        if not self._authenticate(approval, verifier) or not _matches(
-            approval, bank_bic=BANK_BIC, route=payment.route,
-            debit_account=payment.debit_account, beneficiary_account=payment.beneficiary_account,
-            currency=payment.currency, purpose=payment.purpose,
-            reference=payment.reference,
-        ) or approval.get("approved") is not True or not approval.get("mandate_id"):
-            raise reject("STANDARD_BANK_APPROVAL_MISSING", "authenticated approval for these payment terms is required")
+            raise reject(
+                "STANDARD_BANK_APPROVAL_UNAVAILABLE",
+                "bank approval could not be retrieved",
+            ) from exc
+        if (
+            not self._authenticate(approval, verifier)
+            or not _matches(
+                approval,
+                bank_bic=BANK_BIC,
+                route=payment.route,
+                debit_account=payment.debit_account,
+                beneficiary_account=payment.beneficiary_account,
+                currency=payment.currency,
+                purpose=payment.purpose,
+                reference=payment.reference,
+            )
+            or approval.get("approved") is not True
+            or not approval.get("mandate_id")
+        ):
+            raise reject(
+                "STANDARD_BANK_APPROVAL_MISSING",
+                "authenticated approval for these payment terms is required",
+            )
 
         try:
             expires = datetime.fromisoformat(approval["expires_at"])
-            current = expires.tzinfo is not None and expires > datetime.now(timezone.utc)
+            current = expires.tzinfo is not None and expires > datetime.now(
+                timezone.utc
+            )
         except (KeyError, TypeError, ValueError):
             current = False
-        if (not current or payment.amount != parse_amount(approval.get("amount"))
-                or payment.amount > parse_amount(approval.get("transaction_limit"), limit=None)):
-            raise reject("STANDARD_BANK_APPROVAL_LIMIT", "bank approval is expired or its limit is insufficient")
+        if (
+            not current
+            or payment.amount != parse_amount(approval.get("amount"))
+            or payment.amount
+            > parse_amount(approval.get("transaction_limit"), limit=None)
+        ):
+            raise reject(
+                "STANDARD_BANK_APPROVAL_LIMIT",
+                "bank approval is expired or its limit is insufficient",
+            )
 
         trial_scope = None
         if payment.purpose == "TRIAL":
             if payment.amount != TRIAL_AMOUNT:
-                raise reject("STANDARD_BANK_TRIAL_AMOUNT", "trial amount must be ZAR 7777.77")
+                raise reject(
+                    "STANDARD_BANK_TRIAL_AMOUNT", "trial amount must be ZAR 7777.77"
+                )
             trial_scope = f"{payment.route}:{payment.debit_account}"
         else:
             trial_reference = approval.get("trial_reference")
-            if (not trial_reference or trial_reference == payment.reference
-                    or not _matches(approval, trial_status="AVAILABLE",
-                                    trial_amount=str(TRIAL_AMOUNT), trial_route=payment.route,
-                                    trial_debit_account=payment.debit_account)):
-                raise reject("STANDARD_BANK_TRIAL_UNVERIFIED", "bank approval must attest to the completed route trial")
+            if (
+                not trial_reference
+                or trial_reference == payment.reference
+                or not _matches(
+                    approval,
+                    trial_status="AVAILABLE",
+                    trial_amount=str(TRIAL_AMOUNT),
+                    trial_route=payment.route,
+                    trial_debit_account=payment.debit_account,
+                )
+            ):
+                raise reject(
+                    "STANDARD_BANK_TRIAL_UNVERIFIED",
+                    "bank approval must attest to the completed route trial",
+                )
 
         if not self.journal.claim(payment, trial_scope):
             # A restarted engine can recover this reference through availability().
@@ -174,15 +235,21 @@ class StandardBankPilot:
 
     def is_available(self, payment: BankPayment, payload, verifier) -> bool:
         if not self._authenticate(payload, verifier) or not _matches(
-            payload, bank_bic=BANK_BIC, route=payment.route,
-            reference=payment.reference, debit_account=payment.debit_account,
-            beneficiary_account=payment.beneficiary_account, currency=payment.currency,
+            payload,
+            bank_bic=BANK_BIC,
+            route=payment.route,
+            reference=payment.reference,
+            debit_account=payment.debit_account,
+            beneficiary_account=payment.beneficiary_account,
+            currency=payment.currency,
             availability_status="AVAILABLE",
         ):
             return False
         try:
-            return (parse_amount(payload.get("amount")) == payment.amount
-                    and bool(payload.get("booking_reference"))
-                    and bool(payload.get("debit_reference")))
+            return (
+                parse_amount(payload.get("amount")) == payment.amount
+                and bool(payload.get("booking_reference"))
+                and bool(payload.get("debit_reference"))
+            )
         except SettlementBlocked:
             return False
