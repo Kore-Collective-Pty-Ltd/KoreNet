@@ -254,7 +254,7 @@ jobs:
           PY
           )"
 
-          STALE_INDEX="$(CONTAINER_INDEX="${CONTAINER_INDEX}" python - "${DEPLOY_JSON}" <<'PY'
+          STALE_PATCH="$(CONTAINER_INDEX="${CONTAINER_INDEX}" DEPLOY_HOLDER="${DEPLOY_HOLDER}" python - "${DEPLOY_JSON}" <<'PY'
           import json
           import os
           import sys
@@ -268,13 +268,30 @@ jobs:
               if v.get("name") == "sovereign-evidence"
               and v.get("mountPath") != "/var/lib/runbook-executor/evidence"
           ]
-          print(stale[0] if stale else -1)
+          if not stale:
+              print("")
+              sys.exit(0)
+          ops = [
+              {
+                  "op": "add",
+                  "path": "/metadata/annotations/deploy.korenet~1lock-holder",
+                  "value": os.environ["DEPLOY_HOLDER"],
+              }
+          ]
+          # Remove highest index first so earlier removals don't shift targets.
+          ops.extend(
+              {
+                  "op": "remove",
+                  "path": f"/spec/template/spec/containers/{ci}/volumeMounts/{i}",
+              }
+              for i in sorted(stale, reverse=True)
+          )
+          print(json.dumps(ops))
           PY
           )"
 
-          if [ "${STALE_INDEX}" != "-1" ]; then
-            kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=json -p \
-              "[{\"op\":\"add\",\"path\":\"/metadata/annotations/deploy.korenet~1lock-holder\",\"value\":\"${DEPLOY_HOLDER}\"},{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/${CONTAINER_INDEX}/volumeMounts/${STALE_INDEX}\"}]"
+          if [ -n "${STALE_PATCH}" ]; then
+            kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=json -p "${STALE_PATCH}"
             kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json > "${DEPLOY_JSON}"
           fi
 
