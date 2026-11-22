@@ -80,8 +80,98 @@ class BenjiiInspectorTests(TestCase):
     )
     def test_unresolved_dns_is_inconclusive_not_false_federation(self, _):
         output = inspector.report(timeout=1, kubernetes=False)
-        self.assertEqual(len(output["endpoints"]), 3)
+        self.assertEqual(len(output["endpoints"]), len(inspector.HOSTS))
         self.assertEqual(output["endpoints"][0]["paths"], [])
+        self.assertEqual(output["endpoints"][0]["route_classification"], "NOT_PROBED")
+        self.assertEqual(
+            output["original_koreai_general_benjii"]["federation_status"],
+            "NOT_VERIFIED",
+        )
+
+
+class _FakeResponse:
+    def __init__(self, status, content_type):
+        self.status = status
+        self.headers = {"Content-Type": content_type}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class BenjiiInspectorWildcardTests(TestCase):
+    def test_hosts_cover_real_control_plane_and_koreai_routes(self):
+        for host in (
+            "benjii-prime.korenet.cloud",
+            "benjiiprime.korenet.cloud",
+            "koreai-integration.korenet.cloud",
+            "ai.korenet.cloud",
+        ):
+            self.assertIn(host, inspector.HOSTS)
+
+    def test_control_host_is_random_under_wildcard_zone(self):
+        first, second = inspector.control_host(), inspector.control_host()
+        self.assertNotEqual(first, second)
+        self.assertTrue(first.endswith(".korenet.cloud"))
+        self.assertNotIn(first, inspector.HOSTS)
+
+    def test_route_matching_control_is_unclaimed(self):
+        control = [
+            {"path": p, "http_status": 400, "result": "OTHER_HTTP_RESPONSE"}
+            for p in inspector.PATHS
+        ]
+        live = [dict(row) for row in control]
+        live[1] = {"path": "/health", "http_status": 200, "result": "HTTP_REACHABLE"}
+        self.assertEqual(
+            inspector.route_classification(control, control),
+            "UNCLAIMED_MATCHES_WILDCARD_CONTROL",
+        )
+        self.assertEqual(
+            inspector.route_classification(live, control), "DISTINCT_FROM_CONTROL"
+        )
+        self.assertEqual(
+            inspector.route_classification(live, []), "CONTROL_UNAVAILABLE"
+        )
+
+    @patch.object(inspector, "build_opener")
+    def test_html_agent_card_is_spa_fallback_not_discovery(self, build_opener):
+        build_opener.return_value.open.return_value = _FakeResponse(
+            200, "text/html; charset=utf-8"
+        )
+        row = inspector.probe_http(
+            "gadget.korenet.cloud", "/.well-known/agent-card.json", 1
+        )
+        self.assertEqual(row["result"], "HTML_FALLBACK_NOT_JSON")
+        self.assertEqual(row["content_type"], "text/html")
+
+    @patch.object(inspector, "build_opener")
+    def test_json_agent_card_is_reachable(self, build_opener):
+        build_opener.return_value.open.return_value = _FakeResponse(
+            200, "application/json"
+        )
+        row = inspector.probe_http("x.example", "/.well-known/agent-card.json", 1)
+        self.assertEqual(row["result"], "HTTP_REACHABLE")
+
+    @patch.object(
+        inspector,
+        "probe_dns",
+        return_value={"status": "RESOLVED", "address_count": 1},
+    )
+    @patch.object(inspector, "probe_http")
+    def test_report_includes_wildcard_control(self, probe_http, _):
+        probe_http.side_effect = lambda host, path, timeout: {
+            "path": path,
+            "http_status": 400,
+            "result": "OTHER_HTTP_RESPONSE",
+        }
+        output = inspector.report(timeout=1, kubernetes=False)
+        self.assertIn("wildcard_control", output)
+        self.assertEqual(
+            {e["route_classification"] for e in output["endpoints"]},
+            {"UNCLAIMED_MATCHES_WILDCARD_CONTROL"},
+        )
         self.assertEqual(
             output["original_koreai_general_benjii"]["federation_status"],
             "NOT_VERIFIED",

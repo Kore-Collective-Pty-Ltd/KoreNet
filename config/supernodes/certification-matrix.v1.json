@@ -1363,16 +1363,14 @@
     },
     {
       "id": "SN-AI-BENJII-MIRROR",
-      "displayName": "Benjii Mirror",
+      "displayName": "Benjii Mirror (host alias of internal Benjii Prime)",
       "category": "AI_FEDERATION",
       "hosting": "KORENET_HOSTED",
-      "status": "UNCLAIMED",
+      "status": "LIVE_HTTP",
       "federationGroup": "GENERAL_BENJII",
       "bic": null,
       "certification": "NOT_CERTIFIED",
       "outstandingDimensions": [
-        "Discovery",
-        "Identity",
         "Enrollment",
         "Security",
         "Networking",
@@ -1391,16 +1389,16 @@
         "Omega"
       ],
       "dimensions": {
-        "Discovery": "FAIL",
-        "Identity": "FAIL",
+        "Discovery": "PASS",
+        "Identity": "PASS",
         "Ownership": "PASS",
         "Registration": "PASS",
         "Enrollment": "NOT_EVIDENCED",
-        "Security": "FAIL",
-        "Networking": "FAIL",
+        "Security": "NOT_EVIDENCED",
+        "Networking": "PARTIAL",
         "Trust": "NOT_EVIDENCED",
         "Federation": "FAIL",
-        "Services": "FAIL",
+        "Services": "PARTIAL",
         "Data": "NOT_EVIDENCED",
         "Events": "NOT_EVIDENCED",
         "AI": "NOT_EVIDENCED",
@@ -1408,7 +1406,7 @@
         "Banking": "N/A",
         "Settlement": "N/A",
         "Audit": "NOT_EVIDENCED",
-        "Observability": "NOT_EVIDENCED",
+        "Observability": "PARTIAL",
         "Resilience": "NOT_EVIDENCED",
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
@@ -1765,14 +1763,14 @@
       "requirement": "SWIFT channel and statement evidence"
     },
     {
-      "node": "SN-AI-BENJII-MIRROR",
-      "owner": "Engineering",
-      "requirement": "Deploy an ingress rule and workload, or retire the name"
-    },
-    {
       "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
       "owner": "Bryan (owner) / original Kore.ai operator",
       "requirement": "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant"
+    },
+    {
+      "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
+      "owner": "Bryan (owner)",
+      "requirement": "Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file"
     },
     {
       "node": "SN-AI-CHATGPT",

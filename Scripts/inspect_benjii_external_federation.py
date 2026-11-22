@@ -4,11 +4,18 @@
 An HTTP 200, Swagger page, or Agent Card is not proof of external Kore.ai
 federation. No response bodies, Kubernetes environment values, or credentials
 are collected or output.
+
+*.korenet.cloud is a wildcard DNS record, so DNS resolution proves nothing.
+Every run also probes a random nonexistent-host control: a host whose status
+signature matches the control has no ingress rule of its own (UNCLAIMED).
+JSON discovery paths that answer 2xx with a non-JSON content type are
+reported as HTML_FALLBACK_NOT_JSON (an SPA catch-all, not a document).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import secrets
 import shutil
 import socket
 import subprocess
@@ -21,7 +28,13 @@ HOSTS = (
     "benjiimirror.korenet.cloud",
     "benji-prime.korenet.cloud",
     "gadget.korenet.cloud",
+    "benjii-prime.korenet.cloud",
+    "benjiiprime.korenet.cloud",
+    "koreai-integration.korenet.cloud",
+    "ai.korenet.cloud",
 )
+WILDCARD_ZONE = "korenet.cloud"
+JSON_PATHS = ("/openapi.json", "/.well-known/agent-card.json")
 PATHS = (
     "/",
     "/health",
@@ -68,6 +81,15 @@ def probe_dns(host: str) -> dict:
         return {"status": "UNRESOLVED", "error_kind": type(exc).__name__}
 
 
+def control_host() -> str:
+    return f"benjii-federation-control-{secrets.token_hex(6)}.{WILDCARD_ZONE}"
+
+
+def _media_type(headers) -> str:
+    value = (headers.get("Content-Type") or "") if headers is not None else ""
+    return value.split(";", 1)[0].strip().lower()
+
+
 def probe_http(host: str, path: str, timeout: float) -> dict:
     req = Request(
         "https://" + host + path,
@@ -80,10 +102,19 @@ def probe_http(host: str, path: str, timeout: float) -> dict:
     try:
         with opener.open(req, timeout=timeout) as response:
             status = response.status
+            result = classify_status(status)
+            media_type = _media_type(response.headers)
+            if (
+                result == "HTTP_REACHABLE"
+                and path in JSON_PATHS
+                and not media_type.endswith("json")
+            ):
+                result = "HTML_FALLBACK_NOT_JSON"
             return {
                 "path": path,
                 "http_status": status,
-                "result": classify_status(status),
+                "result": result,
+                "content_type": media_type or None,
             }
     except HTTPError as exc:
         return {
@@ -153,20 +184,54 @@ def inspect_kubernetes(timeout: float = 10.0) -> dict:
     return {"status": "INVENTORIED", "matches": matches}
 
 
+def _signature(paths: list) -> tuple:
+    return tuple((p["path"], p["http_status"], p["result"]) for p in paths)
+
+
+def route_classification(paths: list, control_paths: list) -> str:
+    if not paths:
+        return "NOT_PROBED"
+    if not control_paths:
+        return "CONTROL_UNAVAILABLE"
+    if _signature(paths) == _signature(control_paths):
+        return "UNCLAIMED_MATCHES_WILDCARD_CONTROL"
+    return "DISTINCT_FROM_CONTROL"
+
+
+def _probe_host(host: str, timeout: float) -> tuple[dict, list]:
+    dns = probe_dns(host)
+    paths = (
+        [probe_http(host, p, timeout) for p in PATHS]
+        if dns["status"] == "RESOLVED"
+        else []
+    )
+    return dns, paths
+
+
 def report(timeout: float, kubernetes: bool) -> dict:
+    control = control_host()
+    control_dns, control_paths = _probe_host(control, timeout)
     entries = []
     for host in HOSTS:
-        dns = probe_dns(host)
-        paths = (
-            [probe_http(host, p, timeout) for p in PATHS]
-            if dns["status"] == "RESOLVED"
-            else []
+        dns, paths = _probe_host(host, timeout)
+        entries.append(
+            {
+                "host": host,
+                "dns": dns,
+                "paths": paths,
+                "route_classification": route_classification(paths, control_paths),
+            }
         )
-        entries.append({"host": host, "dns": dns, "paths": paths})
     return {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "scope": "read_only_benjii_external_federation_discovery",
         "endpoints": entries,
+        "wildcard_control": {
+            "host": control,
+            "dns": control_dns,
+            "paths": control_paths,
+            "note": "DNS resolution under the *.korenet.cloud wildcard proves nothing",
+        },
         "kubernetes": (
             inspect_kubernetes() if kubernetes else {"status": "NOT_REQUESTED"}
         ),
@@ -178,7 +243,7 @@ def report(timeout: float, kubernetes: bool) -> dict:
             "federation_status": "NOT_VERIFIED",
             "reason": "No authenticated owner-provided upstream identity/permission evidence supplied",
         },
-        "interpretation": "HTTP success proves only route reachability; internal mirrors and Swagger do not prove external Kore.ai federation",
+        "interpretation": "HTTP success proves only route reachability; internal mirrors and Swagger do not prove external Kore.ai federation. Every probed host is KoreNet-owned, so none can be the original external General Benjii; see config/federation/general-benjii-external-enrollment.v1.yaml",
     }
 
 
