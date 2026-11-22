@@ -35,7 +35,10 @@ keeps running without any chat, IDE or agent session: a Kubernetes CronJob
    for, or changes the status of, bank or external-operator dependencies.
 6. **Work orders.** One per (node, finding), with a deterministic id
    `AUTOOPS-<sha256[:16]>`, so reruns hit OmegaPrime's 409 and are not
-   duplicated. Capped at `AUTOOPS_MAX_WORKORDERS` (25) per cycle. Financial
+   duplicated. If that mission is already terminal (completed, cancelled, rolled
+   back), the recurrence is registered as `<id>-R<n>`. At most
+   `AUTOOPS_MAX_WORKORDERS` (25) new proposals per cycle; open missions do not
+   count against the cap. Financial
    categories are always `HIGH` risk. Each one needs a human approval in
    OmegaPrime before any work is queued.
 7. **Recommendations.** Outstanding certification dimensions, live nodes

@@ -12,9 +12,11 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 
 CREATED, EXISTS = "CREATED", "EXISTS"
+TERMINAL_STATUSES = ("COMPLETED", "CANCELLED", "ROLLED_BACK")
+MAX_RECURRENCES = 20
 
 
 class SinkError(RuntimeError):
@@ -63,7 +65,23 @@ class OmegaPrimeSink:
             "correlationId": correlation_id,
         }
 
-    def register(self, wo: Dict[str, Any], correlation_id: str) -> str:
+    def register(self, wo: Dict[str, Any], correlation_id: str) -> Tuple[str, str]:
+        """Register the work order; returns (state, missionId).
+
+        A 409 on an open mission is EXISTS. A 409 on a terminal mission means
+        the finding recurred after closure, so the next recurrence id
+        (``<id>-R<n>``) is registered instead.
+        """
+        base = wo["workOrderId"]
+        for n in range(MAX_RECURRENCES + 1):
+            mission_id = base if n == 0 else f"{base}-R{n}"
+            if self._post(dict(wo, workOrderId=mission_id), correlation_id):
+                return CREATED, mission_id
+            if self._status(mission_id) not in TERMINAL_STATUSES:
+                return EXISTS, mission_id
+        raise SinkError(f"{base}: more than {MAX_RECURRENCES} recurrences")
+
+    def _post(self, wo: Dict[str, Any], correlation_id: str) -> bool:
         body = json.dumps(self.mission_body(wo, correlation_id)).encode("utf-8")
         req = urllib.request.Request(
             f"{self._base}/api/v1/missions",
@@ -79,7 +97,7 @@ class OmegaPrimeSink:
                 status = getattr(resp, "status", None) or resp.getcode()
         except urllib.error.HTTPError as exc:
             if exc.code == 409:
-                return EXISTS
+                return False
             detail = exc.read().decode("utf-8", "replace")[:300]
             raise SinkError(f"OmegaPrime HTTP {exc.code}: {detail}") from exc
         except Exception as exc:  # noqa: BLE001
@@ -87,5 +105,19 @@ class OmegaPrimeSink:
                 f"OmegaPrime unreachable: {type(exc).__name__}: {exc}"
             ) from exc
         if status in (200, 201):
-            return CREATED
+            return True
         raise SinkError(f"OmegaPrime unexpected HTTP {status}")
+
+    def _status(self, mission_id: str) -> Optional[str]:
+        req = urllib.request.Request(
+            f"{self._base}/api/v1/missions/{mission_id}", method="GET"
+        )
+        try:
+            with self._open(req, timeout=self._timeout) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            raise SinkError(
+                f"OmegaPrime status read failed for {mission_id}: "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
+        return body.get("executionStatus") if isinstance(body, dict) else None

@@ -470,44 +470,48 @@ def run_cycle(
     report["recommendations"] = recommendations(registry, matrix, results)
 
     work_orders = [to_work_order(f, registry) for f in findings if f.workOrder]
-    deferred = work_orders[settings.max_work_orders :]
-    work_orders = work_orders[: settings.max_work_orders]
-    for wo in deferred:
-        wo["state"] = "DEFERRED_CAP"
     sink_ready = sink is not None and sink.configured()
-    for wo in work_orders:
-        if mode != FULL:
-            wo["state"] = "HELD_OBSERVE_ONLY"
-        elif not sink_ready:
-            wo["state"] = "HELD_NO_SINK"
-    report["workOrders"] = work_orders + deferred
+    report["workOrders"] = work_orders
 
+    # The cap bounds new proposals per cycle; already-open missions do not
+    # consume it, so lower-ranked findings are reached on later cycles.
+    created = 0
     try:
-        if mode == FULL and sink_ready:
-            for wo in work_orders:
-                wo["state"] = sink.register(wo, cid)
-                if wo["state"] == CREATED:
-                    emit(
-                        TOPIC_AUDIT,
-                        "korenet.supernode.autoops.workorder.proposed.v1",
-                        wo,
-                    )
-                    if SEVERITY_RANK.get(wo["severity"], 0) >= SEVERITY_RANK["HIGH"]:
-                        emit(
-                            TOPIC_ALERTS,
-                            "korenet.supernode.autoops.alert.v1",
-                            {
-                                k: wo[k]
-                                for k in (
-                                    "workOrderId",
-                                    "nodeId",
-                                    "code",
-                                    "severity",
-                                    "title",
-                                )
-                            },
-                            wo["severity"],
+        for wo in work_orders:
+            if mode != FULL:
+                wo["state"] = "HELD_OBSERVE_ONLY"
+                continue
+            if not sink_ready:
+                wo["state"] = "HELD_NO_SINK"
+                continue
+            if created >= settings.max_work_orders:
+                wo["state"] = "DEFERRED_CAP"
+                continue
+            wo["state"], wo["workOrderId"] = sink.register(wo, cid)
+            if wo["state"] != CREATED:
+                continue
+            created += 1
+            emit(
+                TOPIC_AUDIT,
+                "korenet.supernode.autoops.workorder.proposed.v1",
+                wo,
+            )
+            if SEVERITY_RANK.get(wo["severity"], 0) >= SEVERITY_RANK["HIGH"]:
+                emit(
+                    TOPIC_ALERTS,
+                    "korenet.supernode.autoops.alert.v1",
+                    {
+                        k: wo[k]
+                        for k in (
+                            "workOrderId",
+                            "nodeId",
+                            "code",
+                            "severity",
+                            "title",
                         )
+                    },
+                    wo["severity"],
+                )
     except SinkError as exc:
         return fail("omegaprime", exc, 1)
     except PublishError as exc:

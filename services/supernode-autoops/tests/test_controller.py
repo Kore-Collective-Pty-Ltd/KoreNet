@@ -110,9 +110,9 @@ class FakeSink:
             raise SinkError("OmegaPrime unreachable: boom")
         self.calls.append((wo["workOrderId"], cid))
         if wo["workOrderId"] in self.existing:
-            return EXISTS
+            return EXISTS, wo["workOrderId"]
         self.existing.add(wo["workOrderId"])
-        return CREATED
+        return CREATED, wo["workOrderId"]
 
 
 class FakePublisher:
@@ -423,19 +423,24 @@ def test_omegaprime_sink_contract():
         "desired": "x",
         "acceptance": "x",
     }
-    assert sink.register(wo, "corr") == CREATED
+    assert sink.register(wo, "corr") == (CREATED, "AUTOOPS-1")
     assert seen["url"] == "http://op/api/v1/missions"
     assert seen["body"]["missionId"] == "AUTOOPS-1"
     assert seen["body"]["approvalRequirements"]["humanApprovalRequired"] is True
     assert seen["body"]["correlationId"] == "corr"
 
     def conflict(req, timeout):
+        if req.get_method() == "GET":
+            return _Resp(b'{"executionStatus": "PROPOSED"}')
         raise _HTTPError(409)
 
     def server_error(req, timeout):
         raise _HTTPError(500)
 
-    assert OmegaPrimeSink("http://op", opener=conflict).register(wo, "c") == EXISTS
+    assert OmegaPrimeSink("http://op", opener=conflict).register(wo, "c") == (
+        EXISTS,
+        "AUTOOPS-1",
+    )
     with pytest.raises(SinkError):
         OmegaPrimeSink("http://op", opener=server_error).register(wo, "c")
 
@@ -506,9 +511,7 @@ def _serve(handler_body):
 def test_probe_malformed_response_is_a_result_not_a_crash():
     from supernode_autoops.probes import ProbeTarget, probe
 
-    srv = _serve(
-        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n"
-    )
+    srv = _serve(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n")
     try:
         r = probe(
             ProbeTarget("N", "127.0.0.1", "/health"),
@@ -545,3 +548,53 @@ def test_probe_reads_cert_before_connection_close(monkeypatch):
         srv.server_close()
     assert r.outcome == OK and captured["sock"] is not None
     assert r.certDaysRemaining == 10
+
+
+def test_recurrence_after_terminal_mission_opens_new_work_order():
+    missions = {"AUTOOPS-1": "COMPLETED", "AUTOOPS-1-R1": "CANCELLED"}
+    posted = []
+
+    def opener(req, timeout):
+        mid = req.full_url.rsplit("/", 1)[-1]
+        if req.get_method() == "GET":
+            return _Resp(json.dumps({"executionStatus": missions[mid]}).encode())
+        mid = json.loads(req.data)["missionId"]
+        posted.append(mid)
+        if mid in missions:
+            raise _HTTPError(409)
+        missions[mid] = "PROPOSED"
+        resp = _Resp(b"{}")
+        resp.status = 201
+        return resp
+
+    wo = {
+        "workOrderId": "AUTOOPS-1",
+        "missionType": "operational",
+        "title": "t",
+        "description": "d",
+        "priority": 300,
+        "risk": "HIGH",
+        "observed": "o",
+        "desired": "x",
+        "acceptance": "x",
+    }
+    sink = OmegaPrimeSink("http://op", opener=opener)
+    assert sink.register(wo, "c") == (CREATED, "AUTOOPS-1-R2")
+    assert sink.register(wo, "c") == (EXISTS, "AUTOOPS-1-R2")
+    assert posted == ["AUTOOPS-1", "AUTOOPS-1-R1", "AUTOOPS-1-R2"] + [
+        "AUTOOPS-1",
+        "AUTOOPS-1-R1",
+        "AUTOOPS-1-R2",
+    ]
+
+
+def test_open_missions_do_not_consume_cap(tmp_path):
+    out = {"SN-LIVE": (CONNECTION_ERROR, None, None), "SN-REPO": (OK, 200, 5)}
+    sink = FakeSink()
+    first = _run(tmp_path, outcomes=out, sink=sink, max_work_orders=2)
+    total = len(first.report["workOrders"])
+    assert total > 2
+    for _ in range(total):
+        r = _run(tmp_path, outcomes=out, sink=sink, max_work_orders=2)
+    assert len(sink.existing) == total
+    assert {w["state"] for w in r.report["workOrders"]} == {EXISTS}
