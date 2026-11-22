@@ -2,6 +2,8 @@ using Common.Fabric.Messaging;
 using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Posting.Services;
 using Common.Fabric;
+using Common.Fabric.Genesis.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
@@ -39,6 +41,18 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddScoped<IPostingEngine, PostingEngine>();
 builder.Services.AddSingleton<IPostingEventPublisher, PostingEventPublisher>();
+
+// PostingEngine -> IActivationRepository / IVaultPostingRepository
+// (Common.Fabric.Genesis) resolve a base DbContext; back it with the Genesis
+// activation context (activation_records / vault_postings / vault_balance_snapshots)
+var genesisDbCs = builder.Configuration.GetConnectionString("GenesisDb")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration.GetConnectionString("FabricSqlDb")
+    ?? throw new InvalidOperationException("[DB-CONNECTION] GenesisDb/DefaultConnection/FabricSqlDb connection string required for posting persistence");
+builder.Services.AddDbContext<GenesisActivationDbContext>(o => o.UseSqlServer(genesisDbCs,
+    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "posting_core")));
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<GenesisActivationDbContext>());
 
 builder.Services.AddActivationServices(builder.Configuration);
 
@@ -83,6 +97,18 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
+// Reconcile Genesis activation persistence: the posting_core schema may already
+// exist; otherwise the baseline migration provisions it on first run.
+try
+{
+    await Common.Fabric.Genesis.Persistence.GenesisSchemaBootstrapper
+        .EnsureSchemaAsync(app.Services, app.Logger);
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(ex, "GENESIS-PERSISTENCE: failed to apply GenesisActivationDbContext migrations");
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -107,7 +133,7 @@ app.MapGet("/", () => Results.Json(new
     version = "7.7.7",
     phase = "Phase 2 - Posting Engine",
     status = "operational",
-    supportedCurrencies = new[] { "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" },
+    supportedCurrencies = new[] { "EUR", "USD", "ZAR", "CAD", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" },
     endpoints = new[]
     {
         "POST /api/posting/apply",
@@ -129,7 +155,7 @@ Console.WriteLine("  gRPC:      http://0.0.0.0:50051");
 Console.WriteLine("  Health:    http://0.0.0.0:8080/health");
 Console.WriteLine("===========================================");
 Console.WriteLine("  Supported Currencies:");
-Console.WriteLine("  EUR, USD, ZAR, USDT, USDC, BTC, ETH, BNB, SOL");
+Console.WriteLine("  EUR, USD, ZAR, CAD, USDT, USDC, BTC, ETH, BNB, SOL");
 Console.WriteLine("===========================================");
 
 app.Run();
