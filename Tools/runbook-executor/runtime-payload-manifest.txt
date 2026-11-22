@@ -3209,6 +3209,7 @@ Scripts/execute_ull_runbook_dispatch.py|Scripts/execute_ull_runbook_dispatch.py
 Scripts/execute_unified_ecosystem_master_orchestrator_v1.py|Scripts/execute_unified_ecosystem_master_orchestrator_v1.py
 Scripts/execute_wise_gbp_transfer.py|Scripts/execute_wise_gbp_transfer.py
 Scripts/execute_zar1_proving_transaction.py|Scripts/execute_zar1_proving_transaction.py
+Scripts/executor_azure_auth.py|Scripts/executor_azure_auth.py
 Scripts/expand-akskoreneet-global.ps1|Scripts/expand-akskoreneet-global.ps1
 Scripts/expand_global_sovereign_corridors.py|Scripts/expand_global_sovereign_corridors.py
 Scripts/export_telemetry_to_blob.py|Scripts/export_telemetry_to_blob.py
