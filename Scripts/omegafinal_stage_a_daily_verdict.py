@@ -36,7 +36,7 @@ EVIDENCE_DIR = Path(
 VERDICTS_FILE = EVIDENCE_DIR / "omegafinal-stage-a-daily-verdicts.json"
 READ_URL = os.getenv(
     "OMEGAFINAL_READ_URL",
-    "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000/internal/omegafinal/read",
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/internal/omegafinal/read",
 )
 
 

@@ -83,12 +83,6 @@ spec:
           value: "gpt-4.1-mini"
         - name: AZURE_OPENAI_API_VERSION
           value: "2024-06-01"
-        - name: OMEGAFINAL_READ_TOKEN
-          valueFrom:
-            secretKeyRef:
-              name: omegafinal-read-token
-              key: token
-              optional: true
         - name: KORENET_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
