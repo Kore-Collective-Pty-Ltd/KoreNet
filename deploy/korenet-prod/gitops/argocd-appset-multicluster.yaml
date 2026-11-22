@@ -70,12 +70,33 @@ spec:
             - .spec.template.spec.containers[].livenessProbe
             - .spec.template.spec.containers[].readinessProbe
             - .spec.template.spec.nodeSelector
+        # Image pins are applied to the live fleet out-of-band (digest pinning
+        # freezes mutable tags); do not flag tag-vs-digest drift.
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.spec.containers[].image
+            - .spec.template.spec.initContainers[].image
         - group: apps
           kind: StatefulSet
           jqPathExpressions:
             - .spec.template.spec.containers[].env
             - .spec.template.spec.containers[].envFrom
             - .spec.template.spec.nodeSelector
+        # StatefulSet identity/claim fields are immutable once created; flagging
+        # them cannot be resolved without a data-bearing delete+recreate.
+        - group: apps
+          kind: StatefulSet
+          jsonPointers:
+            - /spec/volumeClaimTemplates
+            - /spec/podManagementPolicy
+            - /spec/updateStrategy
+        # cert-manager normalizes durations server-side (2160h -> 2160h0m0s);
+        # the drift is cosmetic.
+        - kind: Certificate
+          jsonPointers:
+            - /spec/duration
+            - /spec/renewBefore
         - group: batch
           kind: CronJob
           jqPathExpressions:
