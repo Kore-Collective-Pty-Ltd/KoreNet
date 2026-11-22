@@ -310,6 +310,18 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.ContributingTransactionIdsJson).HasColumnType("jsonb");
             entity.Property(e => e.AnalysisDataJson).HasColumnType("jsonb");
             entity.Property(e => e.LickSignature).HasMaxLength(500);
+            // TimeOfDayStart/End are nvarchar in the DB (like violation_events.SlaOverage);
+            // reading them as `time` throws InvalidCastException(String -> TimeSpan).
+            entity.Property(e => e.TimeOfDayStart)
+                .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => v != null ? TimeSpan.Parse(v) : (TimeSpan?)null)
+                .HasColumnType("nvarchar(max)");
+            entity.Property(e => e.TimeOfDayEnd)
+                .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => v != null ? TimeSpan.Parse(v) : (TimeSpan?)null)
+                .HasColumnType("nvarchar(max)");
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();
         });
 
