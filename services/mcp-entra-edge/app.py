@@ -1,23 +1,34 @@
-"""KoreNet MCP Entra edge — validates Microsoft Entra OAuth JWTs and proxies
-to the sovereign MCP gateway with its static bearer token injected upstream.
+"""KoreNet MCP Entra edge — the governed ChatGPT entry point.
 
 ChatGPT (or any MCP client) completes OAuth against login.microsoftonline.com;
 the resulting Bearer JWT is verified here (signature via Entra JWKS, issuer,
-audience, tenant, expiry) and the request is forwarded to the sovereign MCP
-endpoint with the gateway credential attached server-side. The gateway token
-never leaves the cluster.
+audience, tenant, expiry). Each JSON-RPC message is then checked against the
+ChatGPT tool policy (chatgpt-tool-policy.v1.yaml, see chatgpt_policy.py)
+before it is forwarded to the sovereign MCP gateway with the gateway credential
+attached server-side. tools/list responses are filtered to the tools ChatGPT
+may use. The gateway token never leaves the cluster.
+
+Fail-closed: if the policy cannot be loaded, /mcp answers 503 and nothing is
+forwarded. Every policy decision is logged as a structured audit event with a
+correlationId, which is also passed upstream.
 """
-import os, time, json, urllib.request, logging
-import jwt
-from jwt import PyJWKClient
-from fastapi import FastAPI, Request, Response
+
+import json
+import logging
+import os
+from pathlib import Path
+
+import chatgpt_policy
 import httpx
+import jwt
+from fastapi import FastAPI, Request, Response
+from jwt import PyJWKClient
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("mcp-entra-edge")
 
 TENANT_ID = os.environ["ENTRA_TENANT_ID"]
-CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]          # app registration (client) id
+CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]  # app registration (client) id
 ACCEPTED_AUDIENCES = {
     CLIENT_ID,
     f"api://{CLIENT_ID}",
@@ -27,14 +38,58 @@ UPSTREAM = os.environ.get("MCP_UPSTREAM", "https://mcp-sovereign.korenet.cloud/m
 UPSTREAM_TOKEN = os.environ["MCP_UPSTREAM_TOKEN"]
 ISSUER = f"https://login.microsoftonline.com/{TENANT_ID}/v2.0"
 JWKS_URL = f"https://login.microsoftonline.com/{TENANT_ID}/discovery/v2.0/keys"
+POLICY_PATH = Path(
+    os.environ.get(
+        "CHATGPT_TOOL_POLICY_PATH",
+        Path(__file__).resolve().parent / "chatgpt-tool-policy.v1.yaml",
+    )
+)
+
+try:
+    POLICY = chatgpt_policy.load_policy(POLICY_PATH)
+    POLICY_ERROR = None
+except chatgpt_policy.PolicyError as exc:
+    POLICY = None
+    POLICY_ERROR = str(exc)
+    log.critical("ChatGPT tool policy unavailable, /mcp fails closed: %s", exc)
 
 jwks = PyJWKClient(JWKS_URL, cache_keys=True, lifespan=3600)
 app = FastAPI(title="korenet-mcp-entra-edge")
 
 
+def _json(status: int, body: dict) -> Response:
+    return Response(json.dumps(body), status_code=status, media_type="application/json")
+
+
+def audit(event: str, corr_id: str, **fields) -> None:
+    log.info(
+        json.dumps(
+            {
+                "event": event,
+                "source": "mcp-entra-edge",
+                "correlationId": corr_id,
+                **fields,
+            },
+            separators=(",", ":"),
+        )
+    )
+
+
 @app.get("/health")
 def health():
-    return {"ok": True, "upstream": UPSTREAM.split("/")[2]}
+    return {
+        "ok": True,
+        "upstream": UPSTREAM.split("/")[2],
+        "policyLoaded": POLICY is not None,
+        "policyVersion": POLICY.version if POLICY else None,
+    }
+
+
+@app.get("/readyz")
+def readyz():
+    if POLICY is None:
+        return _json(503, {"status": "not ready", "reason": POLICY_ERROR})
+    return {"status": "ready", "policyVersion": POLICY.version}
 
 
 @app.get("/.well-known/oauth-protected-resource")
@@ -43,7 +98,10 @@ def protected_resource():
         "resource": "https://mcp-sovereign-entra.korenet.cloud/mcp",
         "authorization_servers": [ISSUER],
         "scopes_supported": [
-            "openid", "profile", "email", "offline_access",
+            "openid",
+            "profile",
+            "email",
+            "offline_access",
             f"api://{CLIENT_ID}/user_impersonation",
         ],
         "bearer_methods_supported": ["header"],
@@ -62,64 +120,176 @@ def auth_server():
         "code_challenge_methods_supported": ["S256"],
         "token_endpoint_auth_methods_supported": ["none", "client_secret_post"],
         "scopes_supported": [
-            "openid", "profile", "email", "offline_access",
+            "openid",
+            "profile",
+            "email",
+            "offline_access",
             f"api://{CLIENT_ID}/user_impersonation",
         ],
     }
 
 
+def verify_token(token: str) -> dict:
+    signing_key = jwks.get_signing_key_from_jwt(token)
+    claims = jwt.decode(
+        token,
+        signing_key.key,
+        algorithms=["RS256"],
+        audience=None,
+        issuer=ISSUER,
+        options={"require": ["exp", "iss", "aud", "tid"], "verify_aud": False},
+    )
+    aud = claims.get("aud")
+    auds = aud if isinstance(aud, list) else [aud]
+    if not any(a in ACCEPTED_AUDIENCES for a in auds):
+        raise jwt.InvalidAudienceError("unrecognised audience")
+    if claims.get("tid") != TENANT_ID:
+        raise jwt.InvalidTokenError("wrong tenant")
+    return claims
+
+
+async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        return await client.request(method, UPSTREAM, content=body, headers=headers)
+
+
 @app.api_route("/mcp", methods=["GET", "POST", "DELETE"])
 async def mcp_proxy(request: Request):
+    header_corr = request.headers.get("x-correlation-id")
+    if POLICY is None:
+        corr_id = chatgpt_policy.correlation_id(None, header_corr)
+        audit("chatgpt.policy.unavailable", corr_id, reason=POLICY_ERROR)
+        return _json(
+            503,
+            {
+                "error": "ChatGPT tool policy unavailable",
+                "status": "FAIL_CLOSED",
+                "correlationId": corr_id,
+            },
+        )
+
     auth = request.headers.get("authorization", "")
     if not auth.lower().startswith("bearer "):
-        return Response(json.dumps({"error": "missing bearer token"}), status_code=401,
-                        media_type="application/json")
+        return _json(401, {"error": "missing bearer token"})
     token = auth[7:].strip()
     try:
-        signing_key = jwks.get_signing_key_from_jwt(token)
-        header = jwt.get_unverified_header(token)
-        claims = jwt.decode(
-            token, signing_key.key,
-            algorithms=["RS256"],
-            audience=None,
-            issuer=ISSUER,
-            options={"require": ["exp", "iss", "aud", "tid"]},
-        )
-        aud = claims.get("aud")
-        auds = aud if isinstance(aud, list) else [aud]
-        if not any(a in ACCEPTED_AUDIENCES for a in auds):
-            raise jwt.InvalidAudienceError("unrecognised audience")
-        if claims.get("tid") != TENANT_ID:
-            raise jwt.InvalidTokenError("wrong tenant")
+        claims = verify_token(token)
     except Exception as exc:
         try:
             unverified = jwt.decode(token, options={"verify_signature": False})
-            log.warning("token rejected: %s | iss=%s aud=%s tid=%s azp=%s",
-                        exc, unverified.get("iss"), unverified.get("aud"),
-                        unverified.get("tid"), unverified.get("azp"))
+            log.warning(
+                "token rejected: %s | iss=%s aud=%s tid=%s azp=%s",
+                exc,
+                unverified.get("iss"),
+                unverified.get("aud"),
+                unverified.get("tid"),
+                unverified.get("azp"),
+            )
         except Exception:
             log.warning("token rejected: %s", exc)
-        return Response(json.dumps({"error": "invalid token", "detail": str(exc)[:120]}),
-                        status_code=401, media_type="application/json")
+        return _json(401, {"error": "invalid token", "detail": str(exc)[:120]})
 
+    subject = {
+        "oid": claims.get("oid"),
+        "tid": claims.get("tid"),
+        "azp": claims.get("azp"),
+    }
     body = await request.body()
+    corr_id = chatgpt_policy.correlation_id(None, header_corr)
+
+    if request.method == "POST":
+        try:
+            payload = json.loads(body or b"null")
+        except ValueError:
+            audit(
+                "chatgpt.policy.decision",
+                corr_id,
+                decision="DENY",
+                reason="invalid JSON",
+                subject=subject,
+            )
+            return _json(
+                400,
+                {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32700, "message": "Parse error"},
+                },
+            )
+        batch = payload if isinstance(payload, list) else [payload]
+        if not batch:
+            return _json(
+                400,
+                {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32600, "message": "Empty batch"},
+                },
+            )
+        forwarded = []
+        for message in batch:
+            msg_corr = chatgpt_policy.correlation_id(message, header_corr)
+            decision = POLICY.decide(message)
+            audit(
+                "chatgpt.policy.decision",
+                msg_corr,
+                decision="ALLOW" if decision.allowed else "DENY",
+                method=decision.method,
+                tool=decision.tool,
+                tier=decision.tier,
+                reason=decision.reason,
+                subject=subject,
+            )
+            if not decision.allowed:
+                # Fail closed on the whole batch: nothing is forwarded.
+                return _json(200, chatgpt_policy.denial(message, decision, msg_corr))
+            if decision.tool:
+                message = chatgpt_policy.with_correlation(message, msg_corr)
+                corr_id = msg_corr
+            forwarded.append(message)
+        body = json.dumps(
+            forwarded if isinstance(payload, list) else forwarded[0]
+        ).encode()
+
     headers = {
         "Authorization": f"Bearer {UPSTREAM_TOKEN}",
         "Content-Type": request.headers.get("content-type", "application/json"),
         "Accept": request.headers.get("accept", "application/json, text/event-stream"),
+        "X-Correlation-Id": corr_id,
     }
     for h in ("mcp-session-id", "mcp-protocol-version"):
         v = request.headers.get(h)
         if v:
             headers[h] = v
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        upstream = await client.request(
-            request.method, UPSTREAM, content=body, headers=headers)
+    upstream = await forward(request.method, body, headers)
     log.info("proxied %s /mcp -> upstream %s", request.method, upstream.status_code)
-    resp_headers = {"content-type": upstream.headers.get("content-type", "application/json")}
-    for h in ("mcp-session-id",):
-        v = upstream.headers.get(h)
-        if v:
-            resp_headers[h] = v
-    return Response(content=upstream.content, status_code=upstream.status_code,
-                    headers=resp_headers)
+
+    content = upstream.content
+    content_type = upstream.headers.get("content-type", "application/json")
+    removed: list[str] = []
+    if content_type.startswith("text/event-stream"):
+        text, removed = chatgpt_policy.rewrite_sse(
+            content.decode("utf-8", "replace"), POLICY
+        )
+        content = text.encode()
+    elif content_type.startswith("application/json") and content:
+        try:
+            filtered, removed = POLICY.filter_tools_list(json.loads(content))
+            content = json.dumps(filtered).encode()
+        except ValueError:
+            pass
+    if removed:
+        audit(
+            "chatgpt.policy.tools_filtered",
+            corr_id,
+            hidden=sorted(removed),
+            subject=subject,
+        )
+
+    resp_headers = {"content-type": content_type, "x-correlation-id": corr_id}
+    v = upstream.headers.get("mcp-session-id")
+    if v:
+        resp_headers["mcp-session-id"] = v
+    return Response(
+        content=content, status_code=upstream.status_code, headers=resp_headers
+    )

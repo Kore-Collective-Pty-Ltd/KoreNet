@@ -395,6 +395,10 @@ nodes:
     capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     blockers:
       - { owner: Bryan (owner), requirement: "Decide on integration; OpenAI workspace + app registration, read-only tool scopes" }
+      - { owner: Bryan (owner), requirement: "Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI" }
+      - { owner: Entra admin (Kore Collective tenant), requirement: "Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered" }
+      - { owner: Platform engineering, requirement: "Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence" }
+      - { owner: Bryan (owner), requirement: "Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then" }
   - id: SN-AI-COPILOT-TEAMS
     federationGroup: CHATGPT_COPILOT
     displayName: Microsoft Copilot / Teams agent apps

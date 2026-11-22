@@ -106,4 +106,8 @@ that are not bank-authoritative settlement evidence (rule XX.4).
 | SN-AI-BENJII-MIRROR | Engineering | Deploy an ingress rule and workload, or retire the name |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) / original Kore.ai operator | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
 | SN-AI-CHATGPT | Bryan (owner) | Decide on integration; OpenAI workspace + app registration, read-only tool scopes |
+| SN-AI-CHATGPT | Bryan (owner) | Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI |
+| SN-AI-CHATGPT | Entra admin (Kore Collective tenant) | Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered |
+| SN-AI-CHATGPT | Platform engineering | Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence |
+| SN-AI-CHATGPT | Bryan (owner) | Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then |
 | SN-AI-COPILOT-TEAMS | Engineering | Read tenant app catalog via Graph; generate manifests for 14 agents without one |
