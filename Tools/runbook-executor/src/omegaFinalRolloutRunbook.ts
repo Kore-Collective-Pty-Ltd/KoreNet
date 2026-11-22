@@ -16,6 +16,8 @@ export const MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-CONTROL-PLANE-ROLLOUT-001';
 export const MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-TREASURY-OPS-ROLLOUT-001';
+export const WISE_PORTAL_ROLLOUT_RUNBOOK_ID =
+  'RB-WISE-PORTAL-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -185,6 +187,22 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       return payload['status'] === 'ready' && payload['service'] === 'mcp-treasury-ops-server'
         ? null
         : 'mcp-treasury-ops readiness must report status=ready and service=mcp-treasury-ops-server';
+    },
+  },
+  [WISE_PORTAL_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_WISE_PORTAL',
+    namespace: 'default',
+    deployment: 'wise',
+    container: 'wise',
+    verifyPodImages: true,
+    imagePattern: /^korenetsacr\.azurecr\.io\/wise-portal@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://wise.korenet.cloud/health/ready',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'wise-portal'
+        ? null
+        : 'wise portal readiness must report status=ready and service=wise-portal';
     },
   },
 };
