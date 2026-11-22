@@ -39,6 +39,15 @@ def _federated(record, endpoint="https://agents.example-operator.com/v1"):
     return record
 
 
+def _registry_at(level):
+    registry = copy.deepcopy(REGISTRY)
+    node = next(
+        n for n in registry["nodes"] if n["id"] == "SN-AI-GENERAL-BENJII-EXTERNAL"
+    )
+    node["externalIdentity"]["level"] = level
+    return registry
+
+
 def test_committed_enrollment_is_valid_and_consistent_with_registry(record):
     assert adapter.validate(record, REGISTRY) == []
     assert adapter.achieved_level(record) == 0
@@ -95,8 +104,8 @@ def test_external_https_endpoint_accepted():
 
 def test_fully_evidenced_enrollment_allows_activation(record):
     rec = _federated(record)
-    assert adapter.validate(rec) == []
-    decision = adapter.activation_decision(rec)
+    assert adapter.validate(rec, _registry_at(6)) == []
+    decision = adapter.activation_decision(rec, _registry_at(6))
     assert decision["allowed"] is True
     assert decision["level"] == 6
     assert decision["memoryAllowed"] is False
@@ -105,7 +114,7 @@ def test_fully_evidenced_enrollment_allows_activation(record):
 def test_memory_needs_level_seven(record):
     rec = _federated(record)
     rec["verificationLevels"][7] = {"status": "MET", "evidenceRef": "ev-7"}
-    assert adapter.activation_decision(rec)["memoryAllowed"] is True
+    assert adapter.activation_decision(rec, _registry_at(7))["memoryAllowed"] is True
 
 
 def test_internal_relay_endpoint_blocks_activation(record):
@@ -199,3 +208,37 @@ def test_malformed_records_report_errors_instead_of_crashing(record, mutate):
     data = adapter.report(rec, REGISTRY)
     assert data["errors"]
     assert data["activation"]["allowed"] is False
+
+
+@pytest.mark.parametrize("requested", ["false", "true", 1, "yes"])
+def test_activation_requested_must_be_boolean_true(record, requested):
+    rec = _federated(record)
+    rec["activation"]["requested"] = requested
+    decision = adapter.activation_decision(rec, _registry_at(6))
+    assert decision["allowed"] is False
+    assert any("must be a boolean" in e for e in decision["errors"])
+
+
+def test_activation_refused_without_registry_cross_check(record):
+    rec = _federated(record)
+    decision = adapter.activation_decision(rec)
+    assert decision["allowed"] is False
+    assert any("registry" in r for r in decision["reasons"])
+
+
+def test_cli_missing_registry_fails_closed(tmp_path, record):
+    import yaml
+
+    path = tmp_path / "enrollment.yaml"
+    path.write_text(yaml.safe_dump(_federated(record)))
+    missing = tmp_path / "missing.yaml"
+    assert (
+        adapter.main(["--enrollment", str(path), "--registry", str(missing), "--check"])
+        == 1
+    )
+    assert (
+        adapter.main(
+            ["--enrollment", str(path), "--registry", str(missing), "--require-active"]
+        )
+        == 3
+    )
