@@ -223,7 +223,7 @@ import {
   PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID,
 } from './paylockxSiteDeployRunbook';
 import { SCRIPT_RUNBOOK_SCRIPTS } from './scriptRunbookRegistry';
-import { scriptRunbookCliArgs } from './scriptRunbookCli';
+import { workflowOnlyScriptRunbookWorkflow } from './workflowOnlyScriptRunbooks';
 import { CHAT_GADGET_SCRIPT_HANDLERS, chatGadgetRolloutRegistrations } from './chatGadgetRolloutRegistration';
 import { INVESTEC_PB_DIAGNOSTIC_ROLLOUT_ID, INVESTEC_PB_DIAGNOSTIC_ROLLOUT_SCRIPT,
   investecPbDiagnosticRolloutRegistration } from './investecPbDiagnosticRolloutRegistration';
@@ -1906,13 +1906,12 @@ function dispatchSimplePythonRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
-  parameters: Record<string, unknown>,
-  cliArgs: string[] = []
+  parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
 
   assertHandlerPresent(scriptPath, runbookId);
-  const proc = spawnSync('python', [scriptPath, ...cliArgs], {
+  const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 1_800_000,
@@ -9594,14 +9593,16 @@ function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
   // preflight, approval envelope — still apply.
   const scriptPath = SCRIPT_RUNBOOK_SCRIPTS[runbookId];
   if (scriptPath) {
+    const workflowPath = workflowOnlyScriptRunbookWorkflow(runbookId);
     return {
       runbookId,
       title: runbookId,
       registered: true,
-      disabledForExecution: false,
+      disabledForExecution: workflowPath !== undefined,
       eligibleOnlyAfterArming: true,
       executionIntentRequired: true,
-      executable: true,
+      executable: workflowPath === undefined,
+      ...(workflowPath ? { executionPath: 'github-actions-workflow', note: `Runs only through ${workflowPath}.` } : {}),
       scriptPath,
       registrationStatus: 'ACTIVE',
       implementationStatus: 'READY',
@@ -17556,8 +17557,7 @@ function createMcpServer(): McpServer {
       }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const dispatched = dispatchSimplePythonRunbook(
-        SCRIPT_RUNBOOK_SCRIPTS[runbookId]!, corrId, confirmationPhrase, runbookId, parameters,
-        scriptRunbookCliArgs(runbookId, corrId, confirmationPhrase, parameters)
+        SCRIPT_RUNBOOK_SCRIPTS[runbookId]!, corrId, confirmationPhrase, runbookId, parameters
       );
       result = {
         status: dispatched.status,
