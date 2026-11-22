@@ -319,7 +319,20 @@ jobs:
 
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_SOVEREIGN_EVIDENCE_DIR")].value}')" = "/var/lib/runbook-executor/evidence"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].volumeMounts[?(@.name=="sovereign-evidence")].mountPath}')" = "/var/lib/runbook-executor/evidence"
-          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
+          # A full converge takes tens of minutes here: maxUnavailable=0,
+          # maxSurge=1, and old replicas drain gracefully under a 1900s grace
+          # period (observed live: run 45019075182 timed out at 180s while the
+          # rollout completed ~50m later). The spec assertions above already
+          # prove the patch landed; tolerate the wait expiring while the
+          # controller still reports Progressing and no pod is wedged.
+          # The final rollout step performs the authoritative wait.
+          if ! kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s; then
+            WEDGED="$(kubectl -n "${NAMESPACE}" get pods -l app=mcp-runbook-executor -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.state.waiting.reason}{end}{end}' | grep -oE 'CrashLoopBackOff|ImagePullBackOff|ErrImagePull' | sort -u || true)"
+            test -z "${WEDGED}" || { echo "::error::rollout wedged: ${WEDGED}"; exit 1; }
+            PROGRESSING="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.conditions[?(@.type=="Progressing")].status}')"
+            test "${PROGRESSING}" = "True" || { echo "::error::deployment no longer progressing"; exit 1; }
+            echo "::notice::rollout still converging after 300s; subsequent steps re-patch and the final rollout step performs the authoritative wait"
+          fi
 
       - name: Wire KORENET_JWT_SECRET so self-minted service JWTs validate
         shell: bash
@@ -339,7 +352,20 @@ jobs:
             '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"'"${DEPLOY_HOLDER}"'"}},"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"name":"korenet-api-jwt","key":"jwt-secret","optional":true}}}]}]}}}}'
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.name}')" = "korenet-api-jwt"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.key}')" = "jwt-secret"
-          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
+          # A full converge takes tens of minutes here: maxUnavailable=0,
+          # maxSurge=1, and old replicas drain gracefully under a 1900s grace
+          # period (observed live: run 45019075182 timed out at 180s while the
+          # rollout completed ~50m later). The spec assertions above already
+          # prove the patch landed; tolerate the wait expiring while the
+          # controller still reports Progressing and no pod is wedged.
+          # The final rollout step performs the authoritative wait.
+          if ! kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s; then
+            WEDGED="$(kubectl -n "${NAMESPACE}" get pods -l app=mcp-runbook-executor -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.state.waiting.reason}{end}{end}' | grep -oE 'CrashLoopBackOff|ImagePullBackOff|ErrImagePull' | sort -u || true)"
+            test -z "${WEDGED}" || { echo "::error::rollout wedged: ${WEDGED}"; exit 1; }
+            PROGRESSING="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.conditions[?(@.type=="Progressing")].status}')"
+            test "${PROGRESSING}" = "True" || { echo "::error::deployment no longer progressing"; exit 1; }
+            echo "::notice::rollout still converging after 300s; subsequent steps re-patch and the final rollout step performs the authoritative wait"
+          fi
 
       - name: Wire GOLIVE_API_URL to the internal kors-golive service
         shell: bash
@@ -356,7 +382,20 @@ jobs:
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
             '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"'"${DEPLOY_HOLDER}"'"}},"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"GOLIVE_API_URL","value":"http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"}]}]}}}}'
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="GOLIVE_API_URL")].value}')" = "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
-          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
+          # A full converge takes tens of minutes here: maxUnavailable=0,
+          # maxSurge=1, and old replicas drain gracefully under a 1900s grace
+          # period (observed live: run 45019075182 timed out at 180s while the
+          # rollout completed ~50m later). The spec assertions above already
+          # prove the patch landed; tolerate the wait expiring while the
+          # controller still reports Progressing and no pod is wedged.
+          # The final rollout step performs the authoritative wait.
+          if ! kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s; then
+            WEDGED="$(kubectl -n "${NAMESPACE}" get pods -l app=mcp-runbook-executor -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.state.waiting.reason}{end}{end}' | grep -oE 'CrashLoopBackOff|ImagePullBackOff|ErrImagePull' | sort -u || true)"
+            test -z "${WEDGED}" || { echo "::error::rollout wedged: ${WEDGED}"; exit 1; }
+            PROGRESSING="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.conditions[?(@.type=="Progressing")].status}')"
+            test "${PROGRESSING}" = "True" || { echo "::error::deployment no longer progressing"; exit 1; }
+            echo "::notice::rollout still converging after 300s; subsequent steps re-patch and the final rollout step performs the authoritative wait"
+          fi
 
       - name: Apply and verify detached self-rollout RBAC
         shell: bash
@@ -922,7 +961,7 @@ jobs:
           JSON
           )"
           kubectl -n "${NAMESPACE}" rollout status \
-            "deployment/${DEPLOYMENT}" --timeout=10m
+            "deployment/${DEPLOYMENT}" --timeout=3000s
 
           ACTUAL_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
