@@ -1,9 +1,9 @@
 """SQL Server connections for evidence persistence and SELECT-only provenance."""
 
+import os
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, localcontext
-import os
 
 
 def connection_string(explicit: str = "", *, read_only: bool = False) -> str:
@@ -13,6 +13,19 @@ def connection_string(explicit: str = "", *, read_only: bool = False) -> str:
         else "KORENET_SQL_CONNECTION_STRING"
     )
     return explicit or os.environ.get(name, "").strip()
+
+
+DEFAULT_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
+
+
+def with_driver(material: str) -> str:
+    """ADO.NET-style strings from Key Vault carry no Driver=; pyodbc needs one."""
+    if any(part.strip().lower().startswith("driver=") for part in material.split(";")):
+        return material
+    driver = (
+        os.environ.get("KORENET_SQL_ODBC_DRIVER", "").strip() or DEFAULT_ODBC_DRIVER
+    )
+    return f"Driver={{{driver}}};{material}"
 
 
 def exact_amount(value) -> Decimal:
@@ -44,7 +57,7 @@ def connect(material: str, *, read_only: bool = False):
         raise RuntimeError("SQL Server datastore not configured")
     import pyodbc
 
-    connection = pyodbc.connect(material, timeout=10, autocommit=False)
+    connection = pyodbc.connect(with_driver(material), timeout=10, autocommit=False)
     try:
         cursor = connection.cursor()
         try:
