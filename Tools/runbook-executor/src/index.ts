@@ -286,6 +286,7 @@ import {
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+  WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
 import {
   dispatchVerificationMcpRolloutRunbook,
@@ -4886,6 +4887,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Exact target korenet-copilot/mcp-github only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, authenticated GitHub App readiness, and automatic rollback.',
+  },
+  {
+    runbookId: WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
+    title: 'Wise Portal Immutable Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_WISE_PORTAL_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target default/wise only. Image-only upgrade of the wise.korenet.cloud portal. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, https://wise.korenet.cloud/health/ready verification (status=ready, service=wise-portal), and automatic rollback. Never changes credentials, RBAC, replicas, or configuration.',
   },
   {
     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
@@ -11968,6 +11992,7 @@ function createMcpServer(): McpServer {
       || runbookId === MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_BOB_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
+      || runbookId === WISE_PORTAL_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = dispatchOmegaFinalRolloutRunbook(
         corrId,
