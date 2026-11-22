@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging.Abstractions;
 using Sentinel.OmniView.Console.Models;
@@ -175,6 +176,19 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
         service.Load();
 
         Assert.Equal(2, errors.Published.Count);
+    }
+
+    [Theory]
+    [InlineData("ConnectionStrings:ServiceBus")]
+    [InlineData("AzureServiceBus:ConnectionString")]
+    [InlineData("ServiceBus:ConnectionString")]
+    public void ResolvesServiceBusConnectionFromHelmInjectedKeys(string key)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { [key] = "Endpoint=sb://example/" })
+            .Build();
+
+        Assert.Equal("Endpoint=sb://example/", ServiceBusInfrastructureErrorPublisher.ResolveConnectionString(configuration));
     }
 
     [Fact]

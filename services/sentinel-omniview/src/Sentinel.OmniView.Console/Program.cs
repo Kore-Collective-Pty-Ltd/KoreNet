@@ -5,6 +5,12 @@ using Sentinel.OmniView.Console.Models;
 using Sentinel.OmniView.Console.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.TimestampFormat = "O";
+    options.UseUtcTimestamp = true;
+});
 
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();

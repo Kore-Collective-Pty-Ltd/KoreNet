@@ -28,18 +28,30 @@ public sealed class ServiceBusInfrastructureErrorPublisher : IInfrastructureErro
     public ServiceBusInfrastructureErrorPublisher(ILogger<ServiceBusInfrastructureErrorPublisher> logger, IConfiguration configuration)
     {
         _logger = logger;
-        var connectionString = configuration["ServiceBus:ConnectionString"]
-            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION");
+        var connectionString = ResolveConnectionString(configuration);
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             _logger.LogError(
-                "Infrastructure error routing to {Topic} is not configured: set ServiceBus:ConnectionString or KORENET_SERVICEBUS_CONNECTION.",
+                "Infrastructure error routing to {Topic} is not configured: set ServiceBus:ConnectionString, ConnectionStrings:ServiceBus or SERVICEBUS_CONNECTION_STRING.",
                 Topic);
             return;
         }
         _client = new ServiceBusClient(connectionString);
         _sender = _client.CreateSender(Topic);
     }
+
+    /// <summary>
+    /// Resolves the Service Bus connection string from the console's own keys and the
+    /// names the umbrella Helm chart injects from korenet-secrets.
+    /// </summary>
+    public static string? ResolveConnectionString(IConfiguration configuration) => new[]
+    {
+        configuration["ServiceBus:ConnectionString"],
+        Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION"),
+        configuration.GetConnectionString("ServiceBus"),
+        configuration["AzureServiceBus:ConnectionString"],
+        Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING"),
+    }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
 
     public static string Serialize(InfrastructureError error, DateTimeOffset timestamp) => JsonSerializer.Serialize(new
     {

@@ -48,6 +48,11 @@ public sealed class SuperNodeCommandCenterService : ISuperNodeCommandCenterServi
     public SuperNodeSnapshotResult Load(string? correlationId = null)
     {
         correlationId = string.IsNullOrWhiteSpace(correlationId) ? Guid.NewGuid().ToString("N") : correlationId;
+        using var scope = _logger.BeginScope(new Dictionary<string, object>
+        {
+            ["correlationId"] = correlationId,
+            ["source"] = ServiceBusInfrastructureErrorPublisher.Source,
+        });
         lock (_gate)
         {
             if (!File.Exists(_path))
