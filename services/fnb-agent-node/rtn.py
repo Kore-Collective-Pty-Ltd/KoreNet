@@ -38,12 +38,12 @@ from typing import Any, Dict, Optional, Tuple
 logger = logging.getLogger("fnb-agent.rtn")
 
 # RTN observation classes — the universalSettlement contract's evidence types.
-CLASS_INSTRUCTION = "INSTRUCTION"          # dispatch leg seen by the RTN
-CLASS_STATUS_UPDATE = "STATUS_UPDATE"      # intermediate bank status (PDNG/ACCP)
-CLASS_DEBIT_ADVICE = "DEBIT_ADVICE"        # source-side debit evidence (MT900/DBIT)
+CLASS_INSTRUCTION = "INSTRUCTION"  # dispatch leg seen by the RTN
+CLASS_STATUS_UPDATE = "STATUS_UPDATE"  # intermediate bank status (PDNG/ACCP)
+CLASS_DEBIT_ADVICE = "DEBIT_ADVICE"  # source-side debit evidence (MT900/DBIT)
 CLASS_CREDIT_EVIDENCE = "CREDIT_EVIDENCE"  # terminal beneficiary credit (pacs.002 ACCC / MT910 / camt.054 CRDT)
-CLASS_REJECTION = "REJECTION"              # bank rejection (pacs.002 RJCT / pain.002 RJCT)
-CLASS_UNKNOWN = "UNKNOWN"                  # observed but not classifiable
+CLASS_REJECTION = "REJECTION"  # bank rejection (pacs.002 RJCT / pain.002 RJCT)
+CLASS_UNKNOWN = "UNKNOWN"  # observed but not classifiable
 
 # Early acknowledgement — NOT a finality evidence class. Emitted when the
 # beneficiary-side node reports ACCEPTANCE of the instruction (pacs.002
@@ -59,17 +59,34 @@ EVIDENCE_CLASSES = frozenset(
 
 # messageType/type/status tokens observed on the rails, mapped to RTN classes.
 _CREDIT_TOKENS = {
-    "ACCC", "CRDT_CONFIRMED", "CREDIT_CONFIRMED", "DESTINATION_CREDIT_CONFIRMED",
-    "MT910", "PACS002_ACCC", "CAMT054_CRDT",
+    "ACCC",
+    "CRDT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "DESTINATION_CREDIT_CONFIRMED",
+    "MT910",
+    "PACS002_ACCC",
+    "CAMT054_CRDT",
 }
 _DEBIT_TOKENS = {"MT900", "DBIT_CONFIRMED", "DEBIT_CONFIRMED", "CAMT054_DBIT"}
 _REJECT_TOKENS = {"RJCT", "REJECTED", "NRTG", "PACS002_RJCT", "PAIN002_RJCT"}
 _STATUS_TOKENS = {
-    "ACCP", "ACSC", "ACSP", "PDNG", "RCVD", "ACWC", "ACWP",
-    "PAIN002", "PACS002", "ACK",
+    "ACCP",
+    "ACSC",
+    "ACSP",
+    "PDNG",
+    "RCVD",
+    "ACWC",
+    "ACWP",
+    "PAIN002",
+    "PACS002",
+    "ACK",
 }
 _INSTRUCTION_TOKENS = {
-    "INSTRUCTION", "PAYMENT_INSTRUCTION", "PACS008", "PAIN001", "DISPATCH",
+    "INSTRUCTION",
+    "PAYMENT_INSTRUCTION",
+    "PACS008",
+    "PAIN001",
+    "DISPATCH",
     "INSTRUCTION_DISPATCHED",
 }
 # ISO 20022 accepted-for-settlement statuses: the destination agent has
@@ -90,9 +107,18 @@ def _event_tokens(event: Dict[str, Any]) -> Dict[str, str]:
     fields.update(event)
     out: Dict[str, str] = {}
     for key in (
-        "messageType", "message_type", "type", "status", "ackStatus",
-        "documentType", "msgType", "eventType", "groupStatus",
-        "transactionStatus", "txStatus", "creditDebit",
+        "messageType",
+        "message_type",
+        "type",
+        "status",
+        "ackStatus",
+        "documentType",
+        "msgType",
+        "eventType",
+        "groupStatus",
+        "transactionStatus",
+        "txStatus",
+        "creditDebit",
     ):
         v = fields.get(key)
         if v is not None:
@@ -176,8 +202,14 @@ def build_early_ack_envelope(
     consumer cannot mistake acceptance for posted-credit finality.
     """
     envelope = build_evidence_envelope(
-        event, CLASS_EARLY_ACK, basis,
-        bank_key, bank_slug, bank_bic, node_id, correlation_id,
+        event,
+        CLASS_EARLY_ACK,
+        basis,
+        bank_key,
+        bank_slug,
+        bank_bic,
+        node_id,
+        correlation_id,
     )
     envelope["messageType"] = "RTN_EARLY_ACK"
     envelope["earlyAck"] = True
@@ -217,10 +249,12 @@ def build_evidence_envelope(
         merged.update(raw)
     merged.update(canon)
     merged.update(entry)
-    merged.update({k: v for k, v in event.items()
-                   if k not in ("canonical", "entry", "raw")})
-    raw_bytes = json.dumps(event, separators=(",", ":"), sort_keys=True,
-                           default=str).encode("utf-8")
+    merged.update(
+        {k: v for k, v in event.items() if k not in ("canonical", "entry", "raw")}
+    )
+    raw_bytes = json.dumps(
+        event, separators=(",", ":"), sort_keys=True, default=str
+    ).encode("utf-8")
     return {
         "messageType": f"RTN_{rtn_class}",
         "rtnClass": rtn_class,
@@ -237,8 +271,12 @@ def build_evidence_envelope(
         "uetr": _first_present(merged, "uetr", "UETR"),
         "koreId": _first_present(merged, "koreId", "kore_id"),
         "providerReference": _first_present(
-            merged, "providerReference", "bankReference", "bankTransactionId",
-            "accountServicerReference", "reference",
+            merged,
+            "providerReference",
+            "bankReference",
+            "bankTransactionId",
+            "accountServicerReference",
+            "reference",
         ),
         "amount": merged.get("amount"),
         "currency": merged.get("currency"),
@@ -269,16 +307,18 @@ def post_rtn_evidence(
     """
     secret = secret or os.environ.get("ICI_WEBHOOK_SECRET", "")
     token = token or os.environ.get("RTN_CALLBACK_TOKEN", "")
-    body = json.dumps(envelope, separators=(",", ":"), sort_keys=True,
-                      default=str).encode("utf-8")
+    body = json.dumps(
+        envelope, separators=(",", ":"), sort_keys=True, default=str
+    ).encode("utf-8")
     headers = {
         "Content-Type": "application/json; charset=utf-8",
         "X-Correlation-Id": envelope["correlationId"],
     }
     if secret:
-        headers["X-Kore-Signature"] = "sha256=" + hmac.new(
-            secret.encode("utf-8"), body, hashlib.sha256
-        ).hexdigest()
+        headers["X-Kore-Signature"] = (
+            "sha256="
+            + hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+        )
     if token:
         headers["Authorization"] = f"Bearer {token}"
     url = universal_settlement_url.rstrip("/") + evidence_path

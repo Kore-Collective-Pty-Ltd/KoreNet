@@ -15,6 +15,14 @@ def connection_string(explicit: str = "", *, read_only: bool = False) -> str:
     return explicit or os.environ.get(name, "").strip()
 
 
+_WRITE_PERMISSION_QUERY = """
+                    SELECT permission_name FROM sys.fn_my_permissions(NULL, 'DATABASE')
+                    WHERE permission_name IN ('CONTROL', 'ALTER', 'TAKE OWNERSHIP',
+                        'INSERT', 'UPDATE', 'DELETE', 'CREATE TABLE', 'ALTER ANY USER',
+                        'ALTER ANY ROLE', 'IMPERSONATE ANY USER', 'EXECUTE')
+"""
+
+
 DEFAULT_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
 
 
@@ -68,14 +76,7 @@ def connect(material: str, *, read_only: bool = False):
             if cursor.fetchone()[0] != "KoreNetProd":
                 raise RuntimeError("canonical SQL Server database unavailable")
             if read_only:
-                cursor.execute(
-                    """
-                    SELECT permission_name FROM sys.fn_my_permissions(NULL, 'DATABASE')
-                    WHERE permission_name IN ('CONTROL', 'ALTER', 'TAKE OWNERSHIP',
-                        'INSERT', 'UPDATE', 'DELETE', 'CREATE TABLE', 'ALTER ANY USER',
-                        'ALTER ANY ROLE', 'IMPERSONATE ANY USER', 'EXECUTE')
-                    """
-                )
+                cursor.execute(_WRITE_PERMISSION_QUERY)
                 if cursor.fetchall():
                     raise RuntimeError(
                         "read-only SQL principal has database write authority"
