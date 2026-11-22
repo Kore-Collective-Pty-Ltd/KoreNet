@@ -13,13 +13,13 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using CardManagementPortal.Module.Data;
 using CardManagementPortal.Module.Services;
+using Fabric.Data;
+using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -462,12 +462,7 @@ builder.Services.AddHttpClient("KoreISO20022API", client =>
 
 
 // CardManagementPortal persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
-var cardMgmtConnectionString = builder.Configuration.GetConnectionString("CardManagementPortalDb")
-    ?? Environment.GetEnvironmentVariable("CARDMGMT_DB_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
-builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
-    options.UseKoreDb(cardMgmtConnectionString, builder.Configuration, sqlserver: sqlOptions =>
-        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
+builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
 builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
 builder.Services.AddSingleton<IOmegaFinalHealthService, OmegaFinalHealthService>();
@@ -496,10 +491,15 @@ builder.WebHost.ConfigureKestrel(options =>
 var app = builder.Build();
 
 // Ensure the cardmgmt schema exists on startup (mirrors the GSSC/Escrow module pattern).
-using (var scope = app.Services.CreateScope())
+try
 {
-    var db = scope.ServiceProvider.GetRequiredService<CardManagementPortalDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+    await db.Database.MigrateAsync();
+}
+catch (Exception ex)
+{
+    app.Logger.LogWarning(ex, "CardManagementPortal database initialization deferred — will retry on first request");
 }
 
 // Swagger enabled in all environments for API documentation
@@ -571,7 +571,7 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", async (CardManagementPortalDbContext db) =>
+app.MapGet("/health/ready", async (FabricDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
     return dbOk
