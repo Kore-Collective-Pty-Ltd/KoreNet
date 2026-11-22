@@ -104,7 +104,8 @@ def load(path: Path) -> dict:
 
 
 def _fact(record: dict, name: str):
-    return (record.get("externalSystem") or {}).get(name)
+    ext = record.get("externalSystem")
+    return ext.get(name) if isinstance(ext, dict) else None
 
 
 def _supplied(record: dict, name: str) -> bool:
@@ -154,8 +155,35 @@ def financial_actions(values) -> list[str]:
 
 
 def _levels(record: dict) -> dict[int, dict]:
-    raw = record.get("verificationLevels") or {}
-    return {int(k): (v or {}) for k, v in raw.items()}
+    raw = record.get("verificationLevels")
+    if not isinstance(raw, dict):
+        return {}
+    levels = {}
+    for key, row in raw.items():
+        try:
+            n = int(key)
+        except (TypeError, ValueError):
+            continue
+        levels[n] = row if isinstance(row, dict) else {}
+    return levels
+
+
+def _malformed_levels(record: dict) -> list[str]:
+    raw = record.get("verificationLevels")
+    if not isinstance(raw, dict):
+        return [
+            "verificationLevels must be a mapping of level -> {status, evidenceRef}"
+        ]
+    errors = []
+    for key, row in raw.items():
+        try:
+            int(key)
+        except (TypeError, ValueError):
+            errors.append(f"verificationLevels key {key!r} is not a level number")
+            continue
+        if not isinstance(row, dict):
+            errors.append(f"verificationLevels.{key} must be a mapping")
+    return errors
 
 
 def achieved_level(record: dict) -> int:
@@ -228,6 +256,7 @@ def validate(record: dict, registry: dict | None = None) -> list[str]:
                 "credentialKeyVaultSecretName must be a Key Vault secret name, never a value"
             )
 
+    errors.extend(_malformed_levels(record))
     levels = _levels(record)
     if set(levels) != set(range(1, 9)):
         err("verificationLevels must declare levels 1..8")
@@ -263,10 +292,14 @@ def validate(record: dict, registry: dict | None = None) -> list[str]:
         err("activation.requested needs an ownerApprovalRef")
 
     routes = record.get("candidateRoutes") or []
-    if not routes:
+    if not isinstance(routes, list) or not routes:
         err("candidateRoutes must record the existing routes examined (§5.2)")
+        routes = []
     seen = set()
     for route in routes:
+        if not isinstance(route, dict):
+            err("each candidateRoutes entry must be a mapping")
+            continue
         rid = route.get("id")
         if not rid or rid in seen:
             err(f"candidateRoutes id {rid!r} missing or duplicated")
@@ -285,8 +318,12 @@ def validate(record: dict, registry: dict | None = None) -> list[str]:
                 err(f"route {rid}: VERIFIED_EXTERNAL_ROUTE needs an evidenceRef")
     if level < ACTIVATION_LEVEL and not record.get("blockers"):
         err("an unverified enrollment must name its blockers (owner + requirement)")
-    for b in record.get("blockers") or []:
-        if not b.get("owner") or not b.get("requirement"):
+    blockers = record.get("blockers") or []
+    if not isinstance(blockers, list):
+        err("blockers must be a list")
+        blockers = []
+    for b in blockers:
+        if not isinstance(b, dict) or not b.get("owner") or not b.get("requirement"):
             err("each blocker needs an owner and a requirement")
 
     if registry is not None:
@@ -342,6 +379,10 @@ def activation_decision(record: dict, registry: dict | None = None) -> dict:
     }
 
 
+def _list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
 def report(record: dict, registry: dict | None) -> dict:
     decision = activation_decision(record, registry)
     return {
@@ -358,9 +399,10 @@ def report(record: dict, registry: dict | None) -> dict:
         ],
         "candidateRoutes": {
             r.get("id"): r.get("classification")
-            for r in record.get("candidateRoutes") or []
+            for r in _list(record.get("candidateRoutes"))
+            if isinstance(r, dict)
         },
-        "blockers": record.get("blockers") or [],
+        "blockers": _list(record.get("blockers")),
         "interpretation": (
             "allowed=true only means the operator-supplied evidence is complete; "
             "this gate performs no network call and proves no connectivity"
