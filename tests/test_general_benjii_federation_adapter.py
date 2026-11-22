@@ -179,3 +179,23 @@ def test_cli_check_and_require_active(capsys):
     assert adapter.main(["--check"]) == 0
     assert adapter.main(["--require-active"]) == 3
     assert '"allowed": false' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda r: r.__setitem__("externalSystem", "oops"),
+        lambda r: r.__setitem__("verificationLevels", "oops"),
+        lambda r: r["verificationLevels"].__setitem__("x", {"status": "MET"}),
+        lambda r: r["verificationLevels"].__setitem__(3, "MET"),
+        lambda r: r.__setitem__("candidateRoutes", ["oops"]),
+        lambda r: r.__setitem__("blockers", "oops"),
+    ],
+)
+def test_malformed_records_report_errors_instead_of_crashing(record, mutate):
+    rec = copy.deepcopy(record)
+    mutate(rec)
+    assert adapter.validate(rec)
+    data = adapter.report(rec, REGISTRY)
+    assert data["errors"]
+    assert data["activation"]["allowed"] is False
