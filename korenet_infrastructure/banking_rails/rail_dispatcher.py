@@ -1082,6 +1082,9 @@ class RailDispatcher:
             (StandardBankConnector, "SBZAZAJJ"),
             (InvestecConnector, "IVESZAJJXXX"),
             (ABSAConnector, "ABSAZAJJXXX"),
+            (NedbankConnector, "NEDSZAJJ"),
+            (TymeBankConnector, "CBZAZAJJ"),
+            (BankZeroConnector, "ZERMZAJJ"),
         ):
             if self.get_connector(bic) is None:
                 try:
