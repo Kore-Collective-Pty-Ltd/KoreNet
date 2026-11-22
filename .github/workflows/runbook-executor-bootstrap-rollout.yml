@@ -307,6 +307,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-app-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-treasury-control-plane-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-universal-settlement-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
@@ -655,6 +656,17 @@ jobs:
           test "$(kubectl auth can-i watch deployment/treasury-token-control-plane \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
+          for NS in korenet default; do
+            test "$(kubectl auth can-i get deployment/universal-settlement \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n ${NS})" = "yes"
+            test "$(kubectl auth can-i patch deployment/universal-settlement \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n ${NS})" = "yes"
+            test "$(kubectl auth can-i watch deployment/universal-settlement \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n ${NS})" = "yes"
+          done
           test "$(kubectl auth can-i get secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-api-vector-zulu-credentials \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
