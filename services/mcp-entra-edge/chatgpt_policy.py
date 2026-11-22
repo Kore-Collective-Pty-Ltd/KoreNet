@@ -145,7 +145,7 @@ def load_policy(path: Path) -> Policy:
     if not isinstance(tools, dict) or not tools:
         raise PolicyError("tools must be a non-empty mapping")
     for tool, tier in tools.items():
-        if tier not in tiers:
+        if not isinstance(tool, str) or not isinstance(tier, str) or tier not in tiers:
             raise PolicyError(f"tool {tool} has unknown tier {tier!r}")
 
     return Policy(

@@ -154,6 +154,8 @@ def _write(tmp_path, mutate):
         lambda r: r["tiers"]["READ"].pop("exposed"),
         lambda r: r["tools"].update({"korenet.discover": "NO_SUCH_TIER"}),
         lambda r: r.update(tools={}),
+        lambda r: r["tools"].update({"korenet.discover": ["READ"]}),
+        lambda r: r["tools"].update({"korenet.discover": {"tier": "READ"}}),
     ],
 )
 def test_invalid_policy_is_rejected(tmp_path, mutate):
