@@ -420,3 +420,6 @@ nodes:
     capabilities: { alertWrite: WRITE_GATED, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     blockers:
       - { owner: Engineering, requirement: "Read tenant app catalog via Graph; generate manifests for 14 agents without one" }
+      - { owner: Kore Collective M365 tenant admin (Bryan Maiden), requirement: "Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md)" }
+      - { owner: Kore Collective M365 tenant admin (Bryan Maiden), requirement: "Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key" }
+      - { owner: Kore Collective Power Platform admin (Bryan Maiden), requirement: "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced" }
