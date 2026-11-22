@@ -1413,6 +1413,18 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Setup Python (sentinel-omniview snapshot)
+        if: matrix.service == 'sentinel-omniview'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate SuperNode command-center snapshot
+        if: matrix.service == 'sentinel-omniview'
+        run: |
+          pip install "pyyaml>=6.0"
+          python Scripts/build_supernode_command_center.py --source-revision "${{ github.sha }}"
+
       - name: Build and push ${{ matrix.service }} to ACR
         run: |
           IMAGE_TAG="${{ vars.ACR_LOGIN_SERVER }}/${{ matrix.image }}:${{ github.sha }}"
