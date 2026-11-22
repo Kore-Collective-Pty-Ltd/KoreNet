@@ -6,6 +6,7 @@ currency, asset, network, beneficiary, beneficiary account, wallet or smart
 contract invalidates it. Maker and checker must be different principals and
 authorizations expire.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -15,13 +16,23 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
 INVALIDATION_FIELDS = [
-    "route", "rail", "amount", "currency", "asset", "network",
-    "beneficiary", "beneficiary_account", "wallet", "smart_contract",
+    "route",
+    "rail",
+    "amount",
+    "currency",
+    "asset",
+    "network",
+    "beneficiary",
+    "beneficiary_account",
+    "wallet",
+    "smart_contract",
 ]
 
 
 def fingerprint(fields: Dict[str, Any]) -> str:
-    canonical = "|".join(f"{k}={fields.get(k, '')}" for k in sorted(INVALIDATION_FIELDS))
+    canonical = "|".join(
+        f"{k}={fields.get(k, '')}" for k in sorted(INVALIDATION_FIELDS)
+    )
     if fields.get("bank_route"):
         import json
 
@@ -41,8 +52,9 @@ class Authorization:
     expires_at: Optional[datetime] = None
     consumed: bool = False
 
-    def is_valid(self, current_fields: Dict[str, Any], *,
-                 now: Optional[datetime] = None) -> tuple[bool, str]:
+    def is_valid(
+        self, current_fields: Dict[str, Any], *, now: Optional[datetime] = None
+    ) -> tuple[bool, str]:
         now = now or datetime.now(timezone.utc)
         if self.consumed:
             return False, "authorization already consumed"
@@ -65,9 +77,15 @@ class AuthorizationService:
         self._default_ttl = default_ttl
         self._issued: Dict[str, Authorization] = {}
 
-    def authorize(self, payment_id: str, fields: Dict[str, Any], *,
-                  maker: str, checker: str,
-                  ttl: Optional[timedelta] = None) -> Authorization:
+    def authorize(
+        self,
+        payment_id: str,
+        fields: Dict[str, Any],
+        *,
+        maker: str,
+        checker: str,
+        ttl: Optional[timedelta] = None,
+    ) -> Authorization:
         auth = Authorization(
             payment_id=payment_id,
             maker=maker,
@@ -81,8 +99,13 @@ class AuthorizationService:
     def get(self, authorization_id: str) -> Optional[Authorization]:
         return self._issued.get(authorization_id)
 
-    def validate(self, authorization_id: str, current_fields: Dict[str, Any],
-                 *, now: Optional[datetime] = None) -> tuple[bool, str]:
+    def validate(
+        self,
+        authorization_id: str,
+        current_fields: Dict[str, Any],
+        *,
+        now: Optional[datetime] = None,
+    ) -> tuple[bool, str]:
         auth = self._issued.get(authorization_id)
         if auth is None:
             return False, "unknown authorization"
