@@ -34,11 +34,11 @@ export async function getJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function postJson<T>(path: string, body: unknown, headers?: Record<string, string>): Promise<T> {
   const correlationId = crypto.randomUUID();
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json", "x-correlation-id": correlationId, ...(await authHeaders()) },
+    headers: { "content-type": "application/json", accept: "application/json", "x-correlation-id": correlationId, ...(headers ?? (await authHeaders())) },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });
@@ -50,7 +50,8 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 
 export const api = {
   login: (username: string, password: string) => postJson<unknown>("/session/login", { username, password }),
-  logout: () => postJson<unknown>("/session/logout", {}),
+  // KoreNet JWT only: the backend can't revoke Entra tokens (they are cleared client-side).
+  logout: () => postJson<unknown>("/session/logout", {}, sessionHeaders()),
   health: () => getJson<Health>("/health"),
   overview: () => getJson<Overview>("/api/v1/gadget/overview"),
   graphSearch: (query: string, limit = 10) =>

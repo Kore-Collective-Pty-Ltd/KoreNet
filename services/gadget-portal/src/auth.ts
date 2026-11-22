@@ -46,8 +46,27 @@ export function getPca(): Promise<PublicClientApplication> {
 export async function completeRedirect(): Promise<AccountInfo | null> {
   const pca = await getPca();
   const result = await pca.handleRedirectPromise();
-  return result?.account ?? pca.getActiveAccount();
+  const account = result?.account ?? pca.getActiveAccount() ?? pca.getAllAccounts()[0] ?? null;
+  if (account) pca.setActiveAccount(account);
+  return account;
 }
+
+const reauthEvents = new EventTarget();
+const REAUTH_REQUIRED = "m365-reauth-required";
+
+/** Subscribes to "Microsoft needs fresh interaction" signals; returns an unsubscribe. */
+export function onMicrosoftReauthRequired(listener: () => void): () => void {
+  reauthEvents.addEventListener(REAUTH_REQUIRED, listener);
+  return () => reauthEvents.removeEventListener(REAUTH_REQUIRED, listener);
+}
+
+/** Re-runs the interactive redirect for the cached account (e.g. Conditional Access). */
+export async function renewMicrosoftSession(): Promise<void> {
+  const pca = await getPca();
+  const account = pca.getActiveAccount() ?? pca.getAllAccounts()[0] ?? undefined;
+  await pca.acquireTokenRedirect({ scopes: SCOPES, account });
+}
+
 
 export async function signInWithMicrosoft(): Promise<void> {
   const pca = await getPca();
@@ -58,6 +77,7 @@ export async function signOutMicrosoft(): Promise<void> {
   const pca = await getPca();
   const account = pca.getActiveAccount() ?? pca.getAllAccounts()[0] ?? undefined;
   await pca.clearCache({ account });
+  pca.setActiveAccount(null);
 }
 
 /**
@@ -73,7 +93,10 @@ export async function microsoftAccessToken(): Promise<string | null> {
     const result = await pca.acquireTokenSilent({ scopes: SCOPES, account });
     return result.accessToken;
   } catch (error) {
-    if (error instanceof InteractionRequiredAuthError) return null;
+    if (error instanceof InteractionRequiredAuthError) {
+      reauthEvents.dispatchEvent(new Event(REAUTH_REQUIRED));
+      return null;
+    }
     // eslint-disable-next-line no-console
     console.warn("M365 token acquisition failed", error);
     return null;
