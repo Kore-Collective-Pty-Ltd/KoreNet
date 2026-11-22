@@ -242,3 +242,84 @@ class StandardBankTests(TestCase):
             )
         )
         self.assertTrue(engine.reconcile(pid).settled)
+
+    def _available(self, engine, route):
+        pid = self.run_payment(engine, route).payment_id
+        self.adapters[route].status = "AVAILABLE"
+        self.assertEqual(
+            engine.refresh_standard_bank_availability(pid).state,
+            "RECONCILIATION_PENDING",
+        )
+        return pid
+
+    def _ledger_entry(self, pid, **overrides):
+        return dict(
+            dict(
+                payment_id=pid,
+                amount="7777.77",
+                currency="ZAR",
+                beneficiary_endpoint_token="TOKENIZED-ACC-42",
+                debit_account="DEBIT-ACCT",
+                external_reference="CREDIT-1",
+            ),
+            **overrides,
+        )
+
+    def test_reconciliation_retries_after_late_ledger_entry(self):
+        engine = self.engine()
+        pid = self._available(engine, self.first)
+        self.assertEqual(engine.reconcile(pid).state, "REVIEW")
+        self.assertEqual(engine.error_router.emitted[-1].category, "SETTLEMENT")
+        engine.ledger.record_entry(self._ledger_entry(pid))
+        self.assertTrue(engine.reconcile(pid).settled)
+
+    def test_reconciliation_mismatch_routes_to_settlement(self):
+        engine = self.engine()
+        pid = self._available(engine, self.first)
+        engine.ledger.record_entry(self._ledger_entry(pid, external_reference="OTHER"))
+        self.assertEqual(engine.reconcile(pid).state, "REVIEW")
+        event = engine.error_router.emitted[-1]
+        self.assertEqual(
+            (event.error_code, event.category, event.rule),
+            (
+                "STANDARD_BANK_RECONCILIATION_MISMATCH",
+                "SETTLEMENT",
+                "BLOCK_IF_RECONCILIATION_FAILS",
+            ),
+        )
+
+    def test_unverified_root_routes_to_settlement(self):
+        engine = self.engine()
+        engine.bank_registry = BankRootRegistry([])
+        self.run_payment(engine, self.first)
+        event = engine.error_router.emitted[-1]
+        self.assertEqual(
+            (event.error_code, event.category),
+            ("STANDARD_BANK_ROOT_UNVERIFIED", "SETTLEMENT"),
+        )
+
+    def test_transport_failures_emit_errors_and_stay_pending(self):
+        self.adapters[self.first].timeout = True
+        engine = self.engine()
+        report = self.run_payment(engine, self.first)
+        self.assertEqual(report.state, "SETTLEMENT_PENDING")
+        event = engine.error_router.emitted[-1]
+        self.assertEqual(
+            (event.error_code, event.category, event.correlation_id),
+            (
+                "STANDARD_BANK_HANDOFF_UNCERTAIN",
+                "INFRASTRUCTURE",
+                engine.instructions[report.payment_id].correlation_id,
+            ),
+        )
+
+        def unreachable(payment):
+            raise ConnectionError()
+
+        self.adapters[self.first].availability = unreachable
+        result = engine.refresh_standard_bank_availability(report.payment_id)
+        self.assertEqual(
+            (result.state, result.error_code),
+            ("SETTLEMENT_PENDING", "STANDARD_BANK_AVAILABILITY_UNAVAILABLE"),
+        )
+        self.assertEqual(engine.error_router.emitted[-1].category, "INFRASTRUCTURE")
