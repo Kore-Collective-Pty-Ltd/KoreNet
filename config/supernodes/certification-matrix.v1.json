@@ -1783,6 +1783,21 @@
       "node": "SN-AI-COPILOT-TEAMS",
       "owner": "Engineering",
       "requirement": "Read tenant app catalog via Graph; generate manifests for 14 agents without one"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md)"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective Power Platform admin (Bryan Maiden)",
+      "requirement": "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced"
     }
   ]
 }
