@@ -7,6 +7,9 @@ on:
       - 'devin/**'
     paths:
       - 'services/sentinel-omniview/**'
+      - 'config/supernodes/**'
+      - 'Scripts/build_supernode_command_center.py'
+      - 'tests/test_build_supernode_command_center.py'
       - '.github/workflows/sentinel-omniview-console-ci.yml'
   workflow_dispatch:
 
@@ -38,6 +41,17 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate SuperNode command-center snapshot
+        run: |
+          pip install "pyyaml>=6.0" pytest
+          python -m pytest tests/test_build_supernode_command_center.py -q --noconftest -o addopts='' -p no:cacheprovider
+          python Scripts/build_supernode_command_center.py --source-revision "${{ github.sha }}"
 
       - name: Restore dependencies
         run: dotnet restore services/sentinel-omniview/Sentinel.OmniView.Console.sln
