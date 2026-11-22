@@ -437,7 +437,7 @@ def test_driver_is_added_to_ado_style_connection_string(monkeypatch):
     monkeypatch.delenv("KORENET_SQL_ODBC_DRIVER", raising=False)
     material = "Server=tcp:example.database.windows.net,1433;Database=KoreNetProd"
     assert sqlserver.with_driver(material) == (
-        "Driver={ODBC Driver 18 for SQL Server};" + material
+        "Driver={ODBC Driver 18 for SQL Server};" + material + ";"
     )
 
 
@@ -445,7 +445,7 @@ def test_existing_driver_is_preserved(monkeypatch):
     material = (
         "DRIVER={ODBC Driver 17 for SQL Server};Server=tcp:x;Database=KoreNetProd"
     )
-    assert sqlserver.with_driver(material) == material
+    assert sqlserver.with_driver(material) == material + ";"
 
 
 def test_driver_override_from_environment(monkeypatch):
@@ -453,3 +453,26 @@ def test_driver_override_from_environment(monkeypatch):
     assert sqlserver.with_driver("Server=tcp:x").startswith(
         "Driver={ODBC Driver 17 for SQL Server};"
     )
+
+
+def test_ado_keywords_are_translated_to_odbc(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_ODBC_DRIVER", raising=False)
+    material = (
+        "Server=tcp:x,1433;Database=KoreNetProd;"
+        "Authentication=Active Directory Service Principal;"
+        "User Id=app-id;Password=s;Encrypt=True;"
+        "TrustServerCertificate=False;Connection Timeout=30;"
+    )
+    assert sqlserver.with_driver(material) == (
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x,1433;"
+        "Database=KoreNetProd;Authentication=ActiveDirectoryServicePrincipal;"
+        "UID=app-id;PWD=s;Encrypt=yes;TrustServerCertificate=no;"
+    )
+
+
+def test_managed_identity_maps_to_odbc_msi():
+    out = sqlserver.with_driver(
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x;"
+        "Authentication=Active Directory Managed Identity"
+    )
+    assert "Authentication=ActiveDirectoryMsi;" in out
