@@ -96,13 +96,25 @@ class SqliteSubmissionJournal:
             )
 
 
-def reject(code: str, detail: str) -> SettlementBlocked:
+def reject(
+    code: str,
+    detail: str,
+    *,
+    rule: str = "BLOCK_IF_PAYMENT_NOT_AUTHORIZED",
+    category: str = "PAYMENT",
+) -> SettlementBlocked:
+    return SettlementBlocked(rule, code, detail, category=category, review=True)
+
+
+def transport_failure(code: str, detail: str) -> SettlementBlocked:
+    """Non-blocking error for an uncertain bank handoff or lookup; the payment stays pending."""
     return SettlementBlocked(
-        "BLOCK_IF_PAYMENT_NOT_AUTHORIZED",
+        "BLOCK_IF_ROUTE_IS_NOT_ELIGIBLE",
         code,
         detail,
-        category="PAYMENT",
-        review=True,
+        category="INFRASTRUCTURE",
+        retryable=True,
+        review=False,
     )
 
 
@@ -147,7 +159,11 @@ class StandardBankPilot:
             and verifier.verify_evidence_hash(payload)
         )
 
-    def submit(self, payment: BankPayment, verifier) -> None:
+    def submit(self, payment: BankPayment, verifier) -> SettlementBlocked | None:
+        """Hand the payment to its route adapter once.
+
+        Returns a transport error to report when the handoff outcome is uncertain.
+        """
         adapter = self.adapters.get(payment.route)
         if adapter is None:
             raise reject(
@@ -226,12 +242,16 @@ class StandardBankPilot:
 
         if not self.journal.claim(payment, trial_scope):
             # A restarted engine can recover this reference through availability().
-            return
+            return None
         # Claim before handoff. A timeout leaves the claim intact across routes.
         try:
             adapter.submit(payment)
-        except (TimeoutError, ConnectionError):
-            return
+        except (TimeoutError, ConnectionError) as exc:
+            return transport_failure(
+                "STANDARD_BANK_HANDOFF_UNCERTAIN",
+                f"bank handoff outcome unknown ({type(exc).__name__})",
+            )
+        return None
 
     def is_available(self, payment: BankPayment, payload, verifier) -> bool:
         if not self._authenticate(payload, verifier) or not _matches(
