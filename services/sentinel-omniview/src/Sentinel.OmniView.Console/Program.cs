@@ -14,6 +14,14 @@ builder.Services.AddSingleton<IOmniViewJobStore, SqlOmniViewJobStore>();
 builder.Services.AddSingleton<IKrptPublisherService, KrptPublisherService>();
 builder.Services.AddSingleton<IPlaybookService, PlaybookService>();
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<ISuperNodeCommandCenterService>(sp =>
+{
+    var configured = builder.Configuration["SuperNodes:SnapshotPath"];
+    var path = string.IsNullOrWhiteSpace(configured)
+        ? Path.Combine(builder.Environment.ContentRootPath, SuperNodeCommandCenterService.DefaultRelativePath)
+        : configured;
+    return new SuperNodeCommandCenterService(path, sp.GetRequiredService<ILogger<SuperNodeCommandCenterService>>());
+});
 
 builder.Services.AddHttpClient<OmniViewClient>(client =>
 {
@@ -118,6 +126,33 @@ krptApi.MapGet("/count", async (
     return Results.Ok(new { count });
 })
 .WithName("GetKrptEventCount");
+
+var superNodeApi = app.MapGroup("/api/supernodes");
+
+superNodeApi.MapGet("/command-center", (HttpContext context, ISuperNodeCommandCenterService centre) =>
+{
+    var correlationId = SuperNodeCorrelation.Apply(context);
+    var result = centre.Load();
+    return result.Available
+        ? Results.Ok(result.Snapshot)
+        : Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
+})
+.WithName("GetSuperNodeCommandCenter");
+
+superNodeApi.MapGet("/nodes/{nodeId}", (HttpContext context, ISuperNodeCommandCenterService centre, string nodeId) =>
+{
+    var correlationId = SuperNodeCorrelation.Apply(context);
+    var result = centre.Load();
+    if (!result.Available)
+    {
+        return Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
+    }
+    var node = result.Snapshot!.Nodes.FirstOrDefault(n => string.Equals(n.Id, nodeId, StringComparison.OrdinalIgnoreCase));
+    return node is null
+        ? Results.NotFound(new { error = $"SuperNode {nodeId} is not in the registry", correlationId })
+        : Results.Ok(node);
+})
+.WithName("GetSuperNode");
 
 var omniviewApi = app.MapGroup("/api/omniview");
 

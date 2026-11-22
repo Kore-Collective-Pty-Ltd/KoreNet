@@ -1,0 +1,130 @@
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging.Abstractions;
+using Sentinel.OmniView.Console.Models;
+using Sentinel.OmniView.Console.Services;
+using Xunit;
+
+namespace Sentinel.OmniView.Console.Tests;
+
+public sealed class SuperNodeCommandCenterServiceTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("supernode-cc-").FullName;
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    private static JsonObject ValidSnapshot() => new()
+    {
+        ["schema"] = SuperNodeCommandCenterSnapshot.ExpectedSchema,
+        ["mode"] = "READ_ONLY",
+        ["source"] = new JsonObject { ["registrySha256"] = "abc123", ["registry"] = "config/supernodes/supernode-registry.v1.yaml" },
+        ["controls"] = new JsonObject { ["mutatingControls"] = new JsonArray(), ["approvalsRecordedInConsole"] = false },
+        ["summary"] = new JsonObject { ["nodes"] = 1, ["byCertification"] = new JsonObject { ["NOT_CERTIFIED"] = 1 } },
+        ["nodes"] = new JsonArray
+        {
+            new JsonObject
+            {
+                ["id"] = "SN-AI-GENERAL-BENJII-EXTERNAL",
+                ["certification"] = "NOT_CERTIFIED",
+                ["externalIdentity"] = new JsonObject { ["verified"] = false, ["level"] = 0 },
+                ["blockers"] = new JsonArray { new JsonObject { ["owner"] = "Bryan", ["requirement"] = "agent ID" } },
+                ["dimensions"] = new JsonObject { ["Identity"] = "FAIL", ["Omega"] = "FAIL" },
+            },
+        },
+    };
+
+    private SuperNodeCommandCenterService ServiceFor(string? json)
+    {
+        var path = Path.Combine(_dir, "snapshot.json");
+        if (json is not null)
+        {
+            File.WriteAllText(path, json);
+        }
+        return new SuperNodeCommandCenterService(path, NullLogger<SuperNodeCommandCenterService>.Instance);
+    }
+
+    [Fact]
+    public void LoadsValidSnapshot()
+    {
+        var result = ServiceFor(ValidSnapshot().ToJsonString()).Load();
+
+        Assert.True(result.Available);
+        var node = Assert.Single(result.Snapshot!.Nodes);
+        Assert.Equal("NOT_CERTIFIED", node.Certification);
+        Assert.False(node.ExternalIdentity!.Verified);
+        Assert.Equal("Bryan", Assert.Single(node.Blockers).Owner);
+    }
+
+    [Fact]
+    public void MissingSnapshotFailsClosed()
+    {
+        var result = ServiceFor(null).Load();
+
+        Assert.False(result.Available);
+        Assert.Null(result.Snapshot);
+        Assert.Contains("not found", result.Error);
+    }
+
+    [Fact]
+    public void MalformedSnapshotFailsClosed()
+    {
+        var result = ServiceFor("{ not json").Load();
+
+        Assert.False(result.Available);
+        Assert.Contains("could not be read", result.Error);
+    }
+
+    [Theory]
+    [InlineData("schema")]
+    [InlineData("mode")]
+    [InlineData("mutatingControls")]
+    [InlineData("approvalsRecordedInConsole")]
+    [InlineData("nodeCount")]
+    [InlineData("registrySha256")]
+    public void RejectsSnapshotsThatAreNotTrustworthyReadOnlyViews(string defect)
+    {
+        var snapshot = ValidSnapshot();
+        switch (defect)
+        {
+            case "schema": snapshot["schema"] = "korenet.supernode-command-center/v0"; break;
+            case "mode": snapshot["mode"] = "READ_WRITE"; break;
+            case "mutatingControls": snapshot["controls"]!["mutatingControls"] = new JsonArray("approve"); break;
+            case "approvalsRecordedInConsole": snapshot["controls"]!["approvalsRecordedInConsole"] = true; break;
+            case "nodeCount": snapshot["summary"]!["nodes"] = 2; break;
+            case "registrySha256": snapshot["source"]!["registrySha256"] = ""; break;
+        }
+
+        var result = ServiceFor(snapshot.ToJsonString()).Load();
+
+        Assert.False(result.Available);
+        Assert.NotNull(result.Error);
+    }
+
+    [Fact]
+    public void ReloadsWhenSnapshotChanges()
+    {
+        var service = ServiceFor("{ not json");
+        Assert.False(service.Load().Available);
+
+        var path = Path.Combine(_dir, "snapshot.json");
+        File.WriteAllText(path, ValidSnapshot().ToJsonString());
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+
+        Assert.True(service.Load().Available);
+    }
+
+    [Fact]
+    public void GeneratedSnapshotFromRegistryLoadsWhenPresent()
+    {
+        var generated = Path.Combine(AppContext.BaseDirectory, SuperNodeCommandCenterService.DefaultRelativePath);
+        if (!File.Exists(generated))
+        {
+            return;
+        }
+
+        var result = new SuperNodeCommandCenterService(generated, NullLogger<SuperNodeCommandCenterService>.Instance).Load();
+
+        Assert.True(result.Available, result.Error);
+        Assert.All(result.Snapshot!.Nodes, n => Assert.NotEqual("CERTIFIED", n.Certification));
+        Assert.All(result.Snapshot.Approvals, a => Assert.NotEqual("APPROVED", a.State));
+    }
+}
