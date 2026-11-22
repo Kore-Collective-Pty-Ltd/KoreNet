@@ -78,25 +78,28 @@ spec:
                   key: KORENET_SIGNING_KEY
           startupProbe:
             httpGet:
-              path: /api/v1/health
-              port: 8000
+              path: /health/live
+              port: 8080
             initialDelaySeconds: 30
             periodSeconds: 15
+            timeoutSeconds: 5
             failureThreshold: 20
           livenessProbe:
             httpGet:
-              path: /api/v1/health
+              path: /health/live
               port: 8080
             initialDelaySeconds: 0
             periodSeconds: 20
+            timeoutSeconds: 5
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /api/v1/health
+              path: /health/ready
               port: 8080
             initialDelaySeconds: 0
             periodSeconds: 10
-            failureThreshold: 3
+            timeoutSeconds: 10
+            failureThreshold: 6
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
