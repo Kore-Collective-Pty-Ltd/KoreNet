@@ -129,6 +129,8 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20261101000010_AddLiquidityRegistry": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
     "20261031_AddM365UniversalApprovalSchema": "STALE - PostgreSQL dialect (JSONB, TIMESTAMPTZ, gen_random_uuid); superseded by the .mssql variant for Azure SQL",
     "20261031_AddM365UniversalApprovalSchema.mssql": "adds approval request/stage/decision tables with uniqueness constraints; requires duplicate and approval lifecycle review",
+    "20261122_TeamsApprovalOutboxPendingIndexes": "STALE - PostgreSQL dialect; superseded by the .mssql variant for Azure SQL",
+    "20261122_TeamsApprovalOutboxPendingIndexes.mssql": "adds filtered pending indexes on teams.teams_approval_outbox (ONLINE build on a live table); requires owner-approved apply on KoreNetProd",
 }
 
 
