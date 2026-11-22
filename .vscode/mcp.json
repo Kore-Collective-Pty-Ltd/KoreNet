@@ -1,32 +1,15 @@
 {
   "inputs": [
     {
-      "id": "kalef_mcp_token",
-      "type": "promptString",
-      "description": "K-ALEF MCP bearer token (KALEF_MCP_TOKEN, from Key Vault)",
-      "password": true
-    },
-    {
-      "id": "kalef_mcp_lick_key_id",
-      "type": "promptString",
-      "description": "K-ALEF MCP LICK key id (entry in kalef-secrets/mcp-lick-keys; with a fleet JWT, its sub)"
-    },
-    {
-      "id": "kalef_mcp_lick_key",
-      "type": "promptString",
-      "description": "K-ALEF MCP LICK HMAC key for that key id (Key Vault koreconfigsa/kalef-mcp-lick-keys)",
-      "password": true
-    },
-    {
       "id": "github_pat",
       "type": "promptString",
       "description": "GitHub Personal Access Token (fine-grained, repo-scoped)",
       "password": true
     },
     {
-      "id": "postgres_connection_string",
+      "id": "sql_connection_string",
       "type": "promptString",
-      "description": "PostgreSQL connection string",
+      "description": "Azure SQL / Fabric SQL connection string",
       "password": true
     },
     {
@@ -361,13 +344,6 @@
       "type": "http",
       "url": "https://mcp-redis.korenet.cloud/mcp"
     },
-    "postgres-mcp": {
-      "type": "http",
-      "url": "https://mcp-postgres.korenet.cloud/mcp"
-    },    "postgres-crm-mcp": {
-      "type": "http",
-      "url": "https://mcp-postgres-crm.korenet.cloud/mcp"
-    },
     "vectormesh-mcp": {
       "type": "http",
       "url": "https://mcp-vectormesh.korenet.cloud/mcp"
@@ -419,7 +395,7 @@
         "${workspaceFolder}/Tools/mcp-memory-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "genesis-mcp-local": {
@@ -429,7 +405,7 @@
         "${workspaceFolder}/Tools/mcp-genesis-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "economic-brain-mcp-local": {
@@ -439,7 +415,7 @@
         "${workspaceFolder}/Tools/mcp-economic-brain-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "dream-mcp-local": {
@@ -449,7 +425,7 @@
         "${workspaceFolder}/Tools/mcp-dream-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "coordinator-mcp-local": {
@@ -459,7 +435,7 @@
         "${workspaceFolder}/Tools/mcp-coordinator-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "knowledge-graph-mcp-local": {
@@ -469,7 +445,7 @@
         "${workspaceFolder}/Tools/mcp-knowledge-graph-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "presence-mcp-local": {
@@ -479,7 +455,7 @@
         "${workspaceFolder}/Tools/mcp-presence-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "intent-mcp-local": {
@@ -489,7 +465,7 @@
         "${workspaceFolder}/Tools/mcp-intent-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "sovereign-signing-mcp-local": {
@@ -510,7 +486,7 @@
         "${workspaceFolder}/Tools/mcp-simulation-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "korevaults-mcp": {
@@ -853,36 +829,6 @@
       "url": "https://mcp-workiq-sharepoint.korenet.cloud/mcp"
     },
     "workiq-teams-mcp": {
-      "type": "http",
-      "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
-    },
-    "sql-mcp": {
-      "type": "http",
-      "url": "https://mcp-sql.korenet.cloud/mcp"
-    },
-    "kalef-mcp": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["${workspaceFolder}/Tools/kalef-mcp-lick-bridge/bridge.js"],
-      "env": {
-        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mcp",
-        "KALEF_MCP_TOKEN": "${input:kalef_mcp_token}",
-        "KALEF_MCP_LICK_KEY_ID": "${input:kalef_mcp_lick_key_id}",
-        "KALEF_MCP_LICK_KEY": "${input:kalef_mcp_lick_key}"
-      }
-    },
-    "mqsga-mcp": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["${workspaceFolder}/Tools/kalef-mcp-lick-bridge/bridge.js"],
-      "env": {
-        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mqsga/mcp",
-        "KALEF_MCP_TOKEN": "${input:kalef_mcp_token}",
-        "KALEF_MCP_LICK_KEY_ID": "${input:kalef_mcp_lick_key_id}",
-        "KALEF_MCP_LICK_KEY": "${input:kalef_mcp_lick_key}"
-      }
-    },
-    "teams-mcp": {
       "type": "http",
       "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
     }
