@@ -152,6 +152,9 @@ jobs:
         env:
           PNR_PREFLIGHT_URL: http://127.0.0.1:28080
           PNR_PREFLIGHT_DISABLED: 'false'
+          PNR_PREFLIGHT_TIMEOUT: '30'
+          PNR_PREFLIGHT_ATTEMPTS: '5'
+          PNR_PREFLIGHT_RETRY_DELAY: '2'
         run: |
           set -euo pipefail
           PNR_PORT_FORWARD_LOG="${RUNNER_TEMP}/pnr-port-forward.log"
