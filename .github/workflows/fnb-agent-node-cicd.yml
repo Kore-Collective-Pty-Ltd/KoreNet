@@ -241,8 +241,10 @@ jobs:
           # Apply + set image each add a revision, so a bare 'rollout undo'
           # lands on the half-applied manifest, not on what was running.
           for d in fnb-agent-node fnb-bank-node fnb-ledger-sync-worker; do
-            rev=$(kubectl get deployment/$d -n "$NAMESPACE" \
-              -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}' 2>/dev/null || true)
+            # Empty only for a first deploy; any other lookup error fails the job
+            # before apply, so a deploy never proceeds without a rollback target.
+            rev=$(kubectl get deployment/$d -n "$NAMESPACE" --ignore-not-found \
+              -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')
             echo "$d=$rev" >> "$RUNNER_TEMP/pre-deploy-revisions"
           done
       - name: Apply manifests
