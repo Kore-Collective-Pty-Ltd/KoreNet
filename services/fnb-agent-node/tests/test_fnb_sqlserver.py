@@ -476,3 +476,19 @@ def test_managed_identity_maps_to_odbc_msi():
         "Authentication=Active Directory Managed Identity"
     )
     assert "Authentication=ActiveDirectoryMsi;" in out
+
+
+def test_braced_values_with_semicolons_are_preserved():
+    material = (
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x;"
+        "UID=app;PWD={alpha;;beta}}x};Database=KoreNetProd"
+    )
+    out = sqlserver.with_driver(material)
+    assert "PWD={alpha;;beta}}x};" in out
+    assert out == material + ";"
+
+
+def test_braced_driver_value_is_not_duplicated(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_ODBC_DRIVER", raising=False)
+    out = sqlserver.with_driver("Server=tcp:x;Password={a;b}")
+    assert out == "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x;PWD={a;b};"
