@@ -122,6 +122,80 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
         Assert.True(service.Load().Available);
     }
 
+    private sealed class RecordingErrorPublisher : IInfrastructureErrorPublisher
+    {
+        public List<InfrastructureError> Published { get; } = new();
+
+        public Task PublishAsync(InfrastructureError error, CancellationToken ct = default)
+        {
+            Published.Add(error);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Theory]
+    [InlineData(null, "SUPERNODE_SNAPSHOT_MISSING")]
+    [InlineData("{ not json", "SUPERNODE_SNAPSHOT_UNREADABLE")]
+    [InlineData("{\"schema\": \"other\"}", "SUPERNODE_SNAPSHOT_INVALID")]
+    public void RoutesSnapshotFailuresToInfrastructureErrors(string? json, string expectedCode)
+    {
+        var path = Path.Combine(_dir, "snapshot.json");
+        if (json is not null)
+        {
+            File.WriteAllText(path, json);
+        }
+        var errors = new RecordingErrorPublisher();
+        var service = new SuperNodeCommandCenterService(path, NullLogger<SuperNodeCommandCenterService>.Instance, errors);
+
+        var result = service.Load("corr-123");
+
+        Assert.False(result.Available);
+        var routed = Assert.Single(errors.Published);
+        Assert.Equal(expectedCode, routed.Code);
+        Assert.Equal("HIGH", routed.Severity);
+        Assert.Equal("corr-123", routed.CorrelationId);
+        Assert.Equal(result.Error, routed.Message);
+    }
+
+    [Fact]
+    public void RoutesEachFailureReasonOnceUntilRecovered()
+    {
+        var path = Path.Combine(_dir, "snapshot.json");
+        var errors = new RecordingErrorPublisher();
+        var service = new SuperNodeCommandCenterService(path, NullLogger<SuperNodeCommandCenterService>.Instance, errors);
+
+        service.Load();
+        service.Load();
+        Assert.Single(errors.Published);
+        Assert.False(string.IsNullOrWhiteSpace(errors.Published[0].CorrelationId));
+
+        File.WriteAllText(path, ValidSnapshot().ToJsonString());
+        Assert.True(service.Load().Available);
+        File.Delete(path);
+        service.Load();
+
+        Assert.Equal(2, errors.Published.Count);
+    }
+
+    [Fact]
+    public void InfrastructureErrorEnvelopeMatchesRoutingContract()
+    {
+        var error = new InfrastructureError(
+            "SUPERNODE_SNAPSHOT_MISSING", "missing", "HIGH", "corr-1",
+            new Dictionary<string, string> { ["component"] = "supernode-command-center" });
+
+        var envelope = JsonNode.Parse(ServiceBusInfrastructureErrorPublisher.Serialize(error, DateTimeOffset.UnixEpoch))!;
+
+        Assert.Equal("corr-1", (string?)envelope["correlationId"]);
+        Assert.Equal("HIGH", (string?)envelope["severity"]);
+        Assert.Equal("korenet-infrastructure-errors", (string?)envelope["topic"]);
+        Assert.Equal("Sentinel.OmniView.Console", (string?)envelope["source"]);
+        Assert.Equal("SUPERNODE_SNAPSHOT_MISSING", (string?)envelope["error"]!["code"]);
+        Assert.Equal("infrastructure", (string?)envelope["error"]!["category"]);
+        Assert.Equal("supernode-command-center", (string?)envelope["context"]!["component"]);
+        Assert.NotNull(envelope["timestamp"]);
+    }
+
     [Fact]
     public void GeneratedSnapshotFromRegistryLoadsWhenPresent()
     {

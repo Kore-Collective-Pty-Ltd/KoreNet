@@ -14,13 +14,17 @@ builder.Services.AddSingleton<IOmniViewJobStore, SqlOmniViewJobStore>();
 builder.Services.AddSingleton<IKrptPublisherService, KrptPublisherService>();
 builder.Services.AddSingleton<IPlaybookService, PlaybookService>();
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<IInfrastructureErrorPublisher, ServiceBusInfrastructureErrorPublisher>();
 builder.Services.AddSingleton<ISuperNodeCommandCenterService>(sp =>
 {
     var configured = builder.Configuration["SuperNodes:SnapshotPath"];
     var path = string.IsNullOrWhiteSpace(configured)
         ? Path.Combine(builder.Environment.ContentRootPath, SuperNodeCommandCenterService.DefaultRelativePath)
         : configured;
-    return new SuperNodeCommandCenterService(path, sp.GetRequiredService<ILogger<SuperNodeCommandCenterService>>());
+    return new SuperNodeCommandCenterService(
+        path,
+        sp.GetRequiredService<ILogger<SuperNodeCommandCenterService>>(),
+        sp.GetRequiredService<IInfrastructureErrorPublisher>());
 });
 
 builder.Services.AddHttpClient<OmniViewClient>(client =>
@@ -161,7 +165,7 @@ superNodeApi.AddEndpointFilter(async (invocation, next) =>
 superNodeApi.MapGet("/command-center", (HttpContext context, ISuperNodeCommandCenterService centre) =>
 {
     var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
-    var result = centre.Load();
+    var result = centre.Load(correlationId);
     return result.Available
         ? Results.Ok(result.Snapshot)
         : Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
@@ -171,7 +175,7 @@ superNodeApi.MapGet("/command-center", (HttpContext context, ISuperNodeCommandCe
 superNodeApi.MapGet("/nodes/{nodeId}", (HttpContext context, ISuperNodeCommandCenterService centre, string nodeId) =>
 {
     var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
-    var result = centre.Load();
+    var result = centre.Load(correlationId);
     if (!result.Available)
     {
         return Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
