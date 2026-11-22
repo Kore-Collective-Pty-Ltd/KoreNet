@@ -31,6 +31,9 @@ for _d in [*pathlib.Path(__file__).resolve().parents, pathlib.Path.cwd()]:
         sys.path.insert(0, str(_d / "Scripts"))
         break
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 RUNBOOK_ID = "RB-SA-NOSTRO-ID-RENAME-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "RENAME_SA_NOSTRO_STABLE_IDS"
@@ -313,6 +316,7 @@ class SqlStore:
         return int(count), total
 
     def copy_vault(self, old: str, new: str) -> int:
+        require_autonomy(self.cursor, REQUESTED_ACTION, dialect="mssql")
         self.cursor.execute(
             """SELECT c.name FROM sys.columns c JOIN sys.types ty ON ty.user_type_id = c.user_type_id
                 WHERE c.object_id = OBJECT_ID('fabric.Vaults') AND c.is_computed = 0 AND c.is_identity = 0
@@ -335,6 +339,7 @@ class SqlStore:
         return self.cursor.rowcount
 
     def delete_vault(self, old: str) -> int:
+        require_autonomy(self.cursor, REQUESTED_ACTION, dialect="mssql")
         self.cursor.execute("DELETE FROM fabric.Vaults WHERE Id = ?", (old,))
         return self.cursor.rowcount
 

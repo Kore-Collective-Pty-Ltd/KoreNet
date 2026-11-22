@@ -4189,6 +4189,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Tools/runbook-executor/public/thorium/index.html ./public/thorium/index.html
 # COPY Tools/runbook-executor/public/thorium/style.css ./public/thorium/style.css
 # COPY Tools/runbook-executor/runtime/executor-persistence.mssql.sql ./runtime/executor-persistence.mssql.sql
+# COPY Tools/runbook-executor/runtime/python-package/gates-init.py ./korenet_infrastructure/gates/__init__.py
 # COPY Tools/runbook-executor/runtime/python-package/middleware-init.py ./korenet_infrastructure/middleware/__init__.py
 # COPY Tools/runbook-executor/runtime/python-package/services-init.py ./korenet_infrastructure/services/__init__.py
 # COPY _all_employees_extracted.json ./_all_employees_extracted.json
@@ -4851,6 +4852,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY korenet_infrastructure/banking_rails/us_gl_journal.py ./korenet_infrastructure/banking_rails/us_gl_journal.py
 # COPY korenet_infrastructure/banking_rails/wells_fargo_connector.py ./korenet_infrastructure/banking_rails/wells_fargo_connector.py
 # COPY korenet_infrastructure/banking_rails/zig_rail_connector.py ./korenet_infrastructure/banking_rails/zig_rail_connector.py
+# COPY korenet_infrastructure/gates/autonomy_latch.py ./korenet_infrastructure/gates/autonomy_latch.py
 # COPY korenet_infrastructure/genesis/__init__.py ./korenet_infrastructure/genesis/__init__.py
 # COPY korenet_infrastructure/genesis/block07_canonical.py ./korenet_infrastructure/genesis/block07_canonical.py
 # COPY korenet_infrastructure/genesis/block07_signature.py ./korenet_infrastructure/genesis/block07_signature.py

@@ -4140,6 +4140,7 @@ Tools/runbook-executor/runtime/dc10-writer-interlock.mssql.sql|runtime/dc10-writ
 Tools/runbook-executor/runtime/executor-persistence.mssql.sql|runtime/executor-persistence.mssql.sql
 Tools/runbook-executor/runtime/executor-persistence.sqlserver.sql|runtime/executor-persistence.sqlserver.sql
 Tools/runbook-executor/runtime/executor-persistence.sql|runtime/executor-persistence.sql
+Tools/runbook-executor/runtime/python-package/gates-init.py|korenet_infrastructure/gates/__init__.py
 Tools/runbook-executor/runtime/python-package/middleware-init.py|korenet_infrastructure/middleware/__init__.py
 Tools/runbook-executor/runtime/python-package/services-init.py|korenet_infrastructure/services/__init__.py
 _all_employees_extracted.json|_all_employees_extracted.json
@@ -4804,6 +4805,7 @@ korenet_infrastructure/banking_rails/us_bancorp_connector.py|korenet_infrastruct
 korenet_infrastructure/banking_rails/us_gl_journal.py|korenet_infrastructure/banking_rails/us_gl_journal.py
 korenet_infrastructure/banking_rails/wells_fargo_connector.py|korenet_infrastructure/banking_rails/wells_fargo_connector.py
 korenet_infrastructure/banking_rails/zig_rail_connector.py|korenet_infrastructure/banking_rails/zig_rail_connector.py
+korenet_infrastructure/gates/autonomy_latch.py|korenet_infrastructure/gates/autonomy_latch.py
 korenet_infrastructure/genesis/__init__.py|korenet_infrastructure/genesis/__init__.py
 korenet_infrastructure/genesis/block07_canonical.py|korenet_infrastructure/genesis/block07_canonical.py
 korenet_infrastructure/genesis/block07_signature.py|korenet_infrastructure/genesis/block07_signature.py
