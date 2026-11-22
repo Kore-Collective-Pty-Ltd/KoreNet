@@ -3,6 +3,8 @@ using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Activation;
 using KoreNet.Activation.Services;
 using Common.Fabric;
+using Common.Fabric.Genesis.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
@@ -40,6 +42,18 @@ builder.Services.AddScoped<KoreNet.Activation.Services.IActivationService, KoreN
 builder.Services.AddSingleton<KoreNet.Activation.Services.IActivationEventPublisher, KoreNet.Activation.Services.ActivationEventPublisher>();
 
 builder.Services.AddActivationServices(builder.Configuration);
+
+// IActivationRepository (Common.Fabric.Genesis) resolves a base DbContext; back
+// it with the Genesis activation context (activation_records, vault_postings,
+// vault_balance_snapshots, ...) on the GenesisDb connection.
+var genesisDbCs = builder.Configuration.GetConnectionString("GenesisDb")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration.GetConnectionString("FabricSqlDb")
+    ?? throw new InvalidOperationException("[DB-CONNECTION] GenesisDb/DefaultConnection/FabricSqlDb connection string required for activation persistence");
+builder.Services.AddDbContext<GenesisActivationDbContext>(o => o.UseSqlServer(genesisDbCs,
+    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "posting_core")));
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<GenesisActivationDbContext>());
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
@@ -81,6 +95,18 @@ builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementM
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
+
+// Reconcile Genesis activation persistence: the posting_core schema may already
+// exist; otherwise the baseline migration provisions it on first run.
+try
+{
+    await Common.Fabric.Genesis.Persistence.GenesisSchemaBootstrapper
+        .EnsureSchemaAsync(app.Services, app.Logger);
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(ex, "GENESIS-PERSISTENCE: failed to apply GenesisActivationDbContext migrations");
+}
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>
