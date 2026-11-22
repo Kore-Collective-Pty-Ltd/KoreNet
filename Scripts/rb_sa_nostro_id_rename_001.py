@@ -10,7 +10,7 @@ This runbook rewrites exact values only (never substrings) in KoreNetProd column
 mark them as vault / ledger / node / bank / BIC keys. fabric.Vaults.Id is renamed by copying the
 row under the new id, repointing every referencing column, then deleting the old row, so foreign
 keys stay valid. Balances are copied unchanged; the runbook moves no money. Dry run by default;
-one SERIALIZABLE transaction; any failed pre/postcondition rolls everything back.
+one SERIALIZABLE transaction (after an unlocked scan that picks the tables to lock); any failed pre/postcondition rolls everything back.
 """
 
 from __future__ import annotations
@@ -89,6 +89,7 @@ class Column:
 
 class Store(Protocol):
     def columns(self) -> list[Column]: ...
+    def begin_locked(self) -> None: ...
     def counts(self, column: Column, values: list[str]) -> dict[str, int]: ...
     def vault_rows(self, ids: list[str]) -> dict[str, tuple]: ...
     def vault_totals(self) -> tuple[int, Any]: ...
@@ -155,11 +156,19 @@ def run(store: Store, execute: bool) -> dict[str, Any]:
             "fabric.Vaults.Id not found; refusing to run against an unexpected schema"
         )
     before = survey(store, columns)
+    preserved_hits = survey(store, preserved)
+    if execute:
+        # The full scan runs without locks; only the tables that hold old ids are
+        # re-surveyed under SERIALIZABLE update locks, so production writers are
+        # blocked for the short rename window rather than the whole scan.
+        columns = [c for c in columns if c.key in before or c.is_vault_pk]
+        store.begin_locked()
+        before = survey(store, columns)
     plan = build_plan(columns, before)
     result: dict[str, Any] = {
         "mappingSha256": mapping_sha256(),
         "columnsScanned": len(columns),
-        "preservedHistoricalReferences": survey(store, preserved),
+        "preservedHistoricalReferences": preserved_hits,
         **plan,
     }
     if plan["conflicts"]:
@@ -245,14 +254,26 @@ class SqlStore:
        AND t.is_ms_shipped = 0
     """
 
+    LOCK_TIMEOUT_MS = 10000
+
     def __init__(self, connection) -> None:
         self.connection = connection
         self.cursor = connection.cursor()
+        self.locked = False
+        self.cursor.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+
+    def begin_locked(self) -> None:
+        self.connection.rollback()
+        self.cursor.execute(f"SET LOCK_TIMEOUT {self.LOCK_TIMEOUT_MS}")
         self.cursor.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+        self.locked = True
 
     @staticmethod
     def _q(name: str) -> str:
         return "[" + name.replace("]", "]]") + "]"
+
+    def _hint(self, hints: str) -> str:
+        return f" WITH ({hints})" if self.locked else ""
 
     def _table(self, column: Column) -> str:
         return f"{self._q(column.schema)}.{self._q(column.table)}"
@@ -268,7 +289,7 @@ class SqlStore:
         marks = ",".join("?" for _ in values)
         col = self._q(column.column)
         self.cursor.execute(
-            f"SELECT {col}, COUNT(*) FROM {self._table(column)} WITH (UPDLOCK, HOLDLOCK) "
+            f"SELECT {col}, COUNT(*) FROM {self._table(column)}{self._hint('UPDLOCK, HOLDLOCK')} "
             f"WHERE {col} IN ({marks}) GROUP BY {col}",
             tuple(values),
         )
@@ -286,7 +307,7 @@ class SqlStore:
 
     def vault_totals(self) -> tuple[int, Any]:
         self.cursor.execute(
-            "SELECT COUNT(*), SUM(Balance) FROM fabric.Vaults WITH (HOLDLOCK)"
+            f"SELECT COUNT(*), SUM(Balance) FROM fabric.Vaults{self._hint('HOLDLOCK')}"
         )
         count, total = self.cursor.fetchone()
         return int(count), total
