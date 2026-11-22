@@ -111,3 +111,6 @@ that are not bank-authoritative settlement evidence (rule XX.4).
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) / original Kore.ai operator | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
 | SN-AI-CHATGPT | Bryan (owner) | Decide on integration; OpenAI workspace + app registration, read-only tool scopes |
 | SN-AI-COPILOT-TEAMS | Engineering | Read tenant app catalog via Graph; generate manifests for 14 agents without one |
+| SN-AI-COPILOT-TEAMS | Kore Collective M365 tenant admin (Bryan Maiden) | Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md) |
+| SN-AI-COPILOT-TEAMS | Kore Collective M365 tenant admin (Bryan Maiden) | Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key |
+| SN-AI-COPILOT-TEAMS | Kore Collective Power Platform admin (Bryan Maiden) | Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced |
