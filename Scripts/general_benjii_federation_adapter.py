@@ -288,7 +288,12 @@ def validate(record: dict, registry: dict | None = None) -> list[str]:
         err("status NOT_VERIFIED contradicts operator-identified evidence (level >= 4)")
 
     activation = record.get("activation") or {}
-    if activation.get("requested") and not activation.get("ownerApprovalRef"):
+    if not isinstance(activation, dict):
+        err("activation must be a mapping")
+        activation = {}
+    if not isinstance(activation.get("requested", False), bool):
+        err("activation.requested must be a boolean")
+    if activation.get("requested") is True and not activation.get("ownerApprovalRef"):
         err("activation.requested needs an ownerApprovalRef")
 
     routes = record.get("candidateRoutes") or []
@@ -356,16 +361,20 @@ def registry_errors(record: dict, registry: dict, level: int) -> list[str]:
 def activation_decision(record: dict, registry: dict | None = None) -> dict:
     errors = validate(record, registry)
     level = achieved_level(record)
-    activation = record.get("activation") or {}
+    activation = record.get("activation")
+    if not isinstance(activation, dict):
+        activation = {}
     reasons = []
     if errors:
         reasons.append("enrollment record is invalid")
+    if registry is None:
+        reasons.append("no SuperNode registry to cross-check the enrollment against")
     if level < ACTIVATION_LEVEL:
         reasons.append(
             f"verification level {level} < {ACTIVATION_LEVEL}: no attributable "
             "round trip to the original external General Benjii"
         )
-    if not activation.get("requested"):
+    if activation.get("requested") is not True:
         reasons.append("activation not requested")
     if not activation.get("ownerApprovalRef"):
         reasons.append("no owner approval reference")
@@ -434,8 +443,17 @@ def main(argv=None) -> int:
     registry_path = args.registry
     if registry_path is None and record.get("registry"):
         registry_path = ROOT / record["registry"]
-    registry = load(registry_path) if registry_path and registry_path.exists() else None
+    registry = None
+    registry_error = None
+    if registry_path is None:
+        registry_error = "no registry declared or given"
+    elif not registry_path.exists():
+        registry_error = f"registry {registry_path} not found"
+    else:
+        registry = load(registry_path)
     data = report(record, registry)
+    if registry_error:
+        data["errors"].append(registry_error)
     sys.stdout.write(json.dumps(data, indent=2, sort_keys=True) + "\n")
     if args.check and data["errors"]:
         return 1
