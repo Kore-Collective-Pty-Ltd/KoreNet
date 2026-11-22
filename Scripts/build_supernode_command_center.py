@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -65,6 +66,18 @@ APPROVAL_PATH = (
 )
 
 
+_ACCOUNT_LIKE = re.compile(r"\d{6,}")
+
+
+def _redact(text: str | None) -> str | None:
+    """Mask account-like digit runs so the console never serves full account numbers."""
+    if text is None:
+        return None
+    return _ACCOUNT_LIKE.sub(
+        lambda m: "\u2022\u2022\u2022\u2022" + m.group()[-4:], text
+    )
+
+
 def _count(values) -> dict[str, int]:
     out: dict[str, int] = {}
     for v in values:
@@ -100,12 +113,12 @@ def _node_view(node: dict, row: dict) -> dict:
                 "kind": ev.get("kind"),
                 "authority": ev.get("authority"),
                 "result": ev.get("result"),
-                "ref": ev.get("ref"),
+                "ref": _redact(ev.get("ref")),
             }
             for ev in node.get("evidence") or []
         ],
         "blockers": [
-            {"owner": b["owner"], "requirement": b["requirement"]}
+            {"owner": b["owner"], "requirement": _redact(b["requirement"])}
             for b in node.get("blockers") or []
         ],
         "certification": row["certification"],
@@ -160,7 +173,7 @@ def build(registry: dict, registry_sha256: str, source_revision: str | None) -> 
     owners: dict[str, list[dict]] = {}
     for b in matrix["blockers"]:
         owners.setdefault(b["owner"], []).append(
-            {"node": b["node"], "requirement": b["requirement"]}
+            {"node": b["node"], "requirement": _redact(b["requirement"])}
         )
     blockers_by_owner = [
         {"owner": owner, "count": len(items), "items": items}

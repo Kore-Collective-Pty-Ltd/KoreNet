@@ -4,6 +4,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import re
 import tempfile
 from pathlib import Path
 from unittest import TestCase
@@ -70,7 +71,7 @@ class CommandCenterSnapshotTests(TestCase):
             for item in owner["items"]
         )
         expected = sorted(
-            (n["id"], b["owner"], b["requirement"])
+            (n["id"], b["owner"], cc._redact(b["requirement"]))
             for n in REGISTRY["nodes"]
             for b in n.get("blockers") or []
         )
@@ -120,3 +121,11 @@ class CommandCenterSnapshotTests(TestCase):
             out = Path(tmp) / "snapshot.json"
             self.assertEqual(cc.main(["--registry", str(bad), "--out", str(out)]), 1)
             self.assertFalse(out.exists())
+
+    def test_account_numbers_are_masked(self):
+        text = json.dumps(_build(), ensure_ascii=False)
+        self.assertIsNone(re.search(r"\d{6,}", text.replace(SHA, "")))
+        self.assertEqual(
+            cc._redact("STMT-63002389385"), "STMT-\u2022\u2022\u2022\u20229385"
+        )
+        self.assertEqual(cc._redact("7 pending accounts"), "7 pending accounts")

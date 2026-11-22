@@ -127,33 +127,6 @@ krptApi.MapGet("/count", async (
 })
 .WithName("GetKrptEventCount");
 
-var superNodeApi = app.MapGroup("/api/supernodes");
-
-superNodeApi.MapGet("/command-center", (HttpContext context, ISuperNodeCommandCenterService centre) =>
-{
-    var correlationId = SuperNodeCorrelation.Apply(context);
-    var result = centre.Load();
-    return result.Available
-        ? Results.Ok(result.Snapshot)
-        : Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
-})
-.WithName("GetSuperNodeCommandCenter");
-
-superNodeApi.MapGet("/nodes/{nodeId}", (HttpContext context, ISuperNodeCommandCenterService centre, string nodeId) =>
-{
-    var correlationId = SuperNodeCorrelation.Apply(context);
-    var result = centre.Load();
-    if (!result.Available)
-    {
-        return Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
-    }
-    var node = result.Snapshot!.Nodes.FirstOrDefault(n => string.Equals(n.Id, nodeId, StringComparison.OrdinalIgnoreCase));
-    return node is null
-        ? Results.NotFound(new { error = $"SuperNode {nodeId} is not in the registry", correlationId })
-        : Results.Ok(node);
-})
-.WithName("GetSuperNode");
-
 var omniviewApi = app.MapGroup("/api/omniview");
 
 var omniviewApiKey = Environment.GetEnvironmentVariable("SENTINEL_OMNIVIEW_API_KEY")
@@ -166,6 +139,49 @@ var godModeRoles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "SystemAdministrator",
     "ComplianceOfficer"
 };
+
+var superNodeApi = app.MapGroup("/api/supernodes");
+
+superNodeApi.AddEndpointFilter(async (invocation, next) =>
+{
+    var context = invocation.HttpContext;
+    var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
+    if (!string.IsNullOrWhiteSpace(omniviewApiKey))
+    {
+        var providedKey = context.Request.Headers["X-OMNIVIEW-API-KEY"].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(providedKey) || providedKey != omniviewApiKey)
+        {
+            return Results.Unauthorized();
+        }
+    }
+    using var scope = app.Logger.BeginScope(new Dictionary<string, object> { ["correlationId"] = correlationId });
+    return await next(invocation);
+});
+
+superNodeApi.MapGet("/command-center", (HttpContext context, ISuperNodeCommandCenterService centre) =>
+{
+    var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
+    var result = centre.Load();
+    return result.Available
+        ? Results.Ok(result.Snapshot)
+        : Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
+})
+.WithName("GetSuperNodeCommandCenter");
+
+superNodeApi.MapGet("/nodes/{nodeId}", (HttpContext context, ISuperNodeCommandCenterService centre, string nodeId) =>
+{
+    var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
+    var result = centre.Load();
+    if (!result.Available)
+    {
+        return Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
+    }
+    var node = result.Snapshot!.Nodes.FirstOrDefault(n => string.Equals(n.Id, nodeId, StringComparison.OrdinalIgnoreCase));
+    return node is null
+        ? Results.NotFound(new { error = $"SuperNode {nodeId} is not in the registry", correlationId })
+        : Results.Ok(node);
+})
+.WithName("GetSuperNode");
 
 omniviewApi.MapPost("/trigger", async (
     HttpContext context,
