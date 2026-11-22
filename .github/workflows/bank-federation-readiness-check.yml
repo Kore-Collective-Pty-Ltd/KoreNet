@@ -1,0 +1,45 @@
+name: bank-federation-readiness-check
+
+# Workstream D: regenerates the bank federation readiness report from the
+# activation-gates file, the canonical registry and the connector source, and
+# fails if the committed report drifts. Offline and read-only.
+
+on:
+  pull_request:
+    paths:
+      - "config/banking/**"
+      - "config/supernodes/supernode-registry.v1.yaml"
+      - "korenet_infrastructure/banking_rails/**"
+      - "Scripts/build_bank_federation_readiness.py"
+      - "tests/test_build_bank_federation_readiness.py"
+      - "docs/omegafinal/BANK-FEDERATION-READINESS.md"
+      - ".github/workflows/bank-federation-readiness-check.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install deps
+        run: pip install pyyaml
+
+      - name: Readiness report is current
+        run: python Scripts/build_bank_federation_readiness.py --check
+
+      - name: Unit tests
+        run: python -m unittest tests.test_build_bank_federation_readiness -v
