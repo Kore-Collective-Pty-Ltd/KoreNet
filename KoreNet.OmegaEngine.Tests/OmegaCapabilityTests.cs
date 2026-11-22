@@ -41,7 +41,7 @@ public class OmegaCapabilityTests
              "OMEGA-A01", "OMEGA-A02", "OMEGA-A03", "OMEGA-A04", "OMEGA-A05",
              "OMEGA-A06", "OMEGA-A07", "OMEGA-A08", "OMEGA-A09", "OMEGA-A10",
              "OMEGA-A11", "OMEGA-A12", "OMEGA-A13", "OMEGA-A14", "OMEGA-A15",
-             "OMEGA-A16"]);
+             "OMEGA-A16", "OMEGA-A17"]);
     }
 
     [Fact]
@@ -331,6 +331,29 @@ public class OmegaCapabilityTests
             .Authorized.Should().BeFalse("OmegaPrime can never authorise fund movement");
     }
 
+    [Theory]
+    [InlineData("integrated", "deployed", "operator", true, "approval", null, true, true)]
+    [InlineData("operational", "verified", "operator", true, "approval", "assurer", true, true)]
+    [InlineData("verified", "certified", "operator", true, "approval", "assurer", true, true)]
+    [InlineData("implemented", "certified", "operator", true, "approval", "assurer", true, false)]
+    [InlineData("verified", "certified", "operator", true, "  ", "assurer", true, false)]
+    [InlineData("verified", "certified", "operator", false, "approval", "assurer", true, false)]
+    [InlineData("verified", "certified", "operator", true, "approval", "assurer", false, false)]
+    [InlineData("operational", "verified", "operator", true, "approval", " OPERATOR ", true, false)]
+    [InlineData("verified", "certified", "operator", true, "approval", null, true, false)]
+    [InlineData("integrated", "deployed", " ", true, "approval", null, true, false)]
+    public void InfinityPrime_evaluates_lifecycle_preflight(
+        string from, string to, string requester, bool hasPermission, string? approval,
+        string? assurer, bool validEvidence, bool expected)
+    {
+        var service = Registry().GetServices<IOmegaCapabilityService>().OfType<OmegaInfinityPrimeService>().Single();
+        var request = new OmegaInfinityPrimeService.TransitionRequest(
+            from, to, requester, hasPermission ? ["orchestrate"] : [], approval,
+            new string(validEvidence ? 'a' : 'z', 64), assurer);
+
+        service.AssessTransition(request).Eligible.Should().Be(expected);
+    }
+
     [Fact]
     public void Omega777_blocks_anchor_without_settlement_final_truth()
     {
@@ -380,7 +403,7 @@ public class OmegaCapabilityTests
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         var probes = await OmegaProbeRunner.RunAllAsync(caps);
 
-        probes.Should().HaveCount(76);
+        probes.Should().HaveCount(77);
         probes.Select(p => p.CapabilityId).Should().BeInAscendingOrder();
         probes.Should().OnlyContain(p => p.EvidenceDigest.Length == 64,
             "every probe must commit to a sha256 digest the registry can store");
