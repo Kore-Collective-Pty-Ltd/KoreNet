@@ -58,9 +58,18 @@ def test_cert_pack_identity_and_manifest_link():
         cert = _load(rel)
         manifest = _load(MANIFEST_REL)
         key = _INFRA_KEY.get(cert['adapterId'])
-        assert key is not None, cert['adapterId']
-        assert cert['adapterId'] == manifest[
-            'southAfricaPaymentInfrastructure'][key]['adapterId']
+        if key is not None:
+            assert cert['adapterId'] == manifest[
+                'southAfricaPaymentInfrastructure'][key]['adapterId']
+        else:
+            # DLT packs are gated by the manifest's dlt section, not
+            # southAfricaPaymentInfrastructure.
+            assert cert['rail'] == 'DLT', cert['adapterId']
+            assert cert['enablement']['governingGate'] == \
+                'GATE-DLT-NETWORK-ALLOWLIST-FINALITY', rel
+            entry = os.path.join(
+                _root(), *cert['networkAllowlistEntry'].split('/'))
+            assert os.path.isfile(entry), rel
         assert cert['country'] == 'ZA'
         assert cert['environment'] == 'PRODUCTION'
         assert cert['governingManifest'] == MANIFEST_REL.replace(os.sep, '/')
@@ -80,10 +89,11 @@ def test_all_manifest_requirements_tracked_pending():
     manifest = _load(MANIFEST_REL)
     for rel in _cert_files():
         cert = _load(rel)
-        key = _INFRA_KEY[cert['adapterId']]
-        required = manifest['southAfricaPaymentInfrastructure'][key][
-            'requirements']
-        assert set(cert['manifestRequirements']) == set(required), rel
+        key = _INFRA_KEY.get(cert['adapterId'])
+        if key is not None:
+            required = manifest['southAfricaPaymentInfrastructure'][key][
+                'requirements']
+            assert set(cert['manifestRequirements']) == set(required), rel
         for req, slot in cert['manifestRequirements'].items():
             assert slot['status'] == 'PENDING_EVIDENCE', (rel, req)
 
@@ -112,8 +122,25 @@ def test_no_check_run_without_evidence():
 def test_iso20022_gate_pending():
     for rel in _cert_files():
         iso = _load(rel)['iso20022Certification']
-        assert iso['gateId'] == 'GATE-PER-RAIL-ISO20022-CERTIFICATION', rel
+        assert iso['gateId'] in ('GATE-PER-RAIL-ISO20022-CERTIFICATION',
+                                 'GATE-DLT-NETWORK-ALLOWLIST-FINALITY'), rel
         assert iso['status'] == 'PENDING_EVIDENCE', rel
+
+
+def test_dlt_allowlist_entry_covers_required_fields():
+    required = _load(MANIFEST_REL)['dlt']['requiredPerNetwork']
+    for rel in _cert_files():
+        cert = _load(rel)
+        if cert['rail'] != 'DLT':
+            continue
+        entry_rel = os.path.join(
+            *cert['networkAllowlistEntry'].split('/'))
+        entry = _load(entry_rel)['allowlistEntry']
+        for field in required:
+            assert field in entry, (rel, field)
+        assert cert['safetyInvariants']['writesEnabled'] is False, rel
+        assert cert['safetyInvariants'][
+            'silentCrossChainFallback'] is False, rel
 
 
 def test_safety_invariants_zero_variance():

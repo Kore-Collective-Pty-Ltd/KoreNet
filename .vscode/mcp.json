@@ -7,9 +7,9 @@
       "password": true
     },
     {
-      "id": "postgres_connection_string",
+      "id": "sql_connection_string",
       "type": "promptString",
-      "description": "PostgreSQL connection string",
+      "description": "Azure SQL / Fabric SQL connection string",
       "password": true
     },
     {
@@ -344,13 +344,6 @@
       "type": "http",
       "url": "https://mcp-redis.korenet.cloud/mcp"
     },
-    "postgres-mcp": {
-      "type": "http",
-      "url": "https://mcp-postgres.korenet.cloud/mcp"
-    },    "postgres-crm-mcp": {
-      "type": "http",
-      "url": "https://mcp-postgres-crm.korenet.cloud/mcp"
-    },
     "vectormesh-mcp": {
       "type": "http",
       "url": "https://mcp-vectormesh.korenet.cloud/mcp"
@@ -402,7 +395,7 @@
         "${workspaceFolder}/Tools/mcp-memory-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "genesis-mcp-local": {
@@ -412,7 +405,7 @@
         "${workspaceFolder}/Tools/mcp-genesis-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "economic-brain-mcp-local": {
@@ -422,7 +415,7 @@
         "${workspaceFolder}/Tools/mcp-economic-brain-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "dream-mcp-local": {
@@ -432,7 +425,7 @@
         "${workspaceFolder}/Tools/mcp-dream-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "coordinator-mcp-local": {
@@ -442,7 +435,7 @@
         "${workspaceFolder}/Tools/mcp-coordinator-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "knowledge-graph-mcp-local": {
@@ -452,7 +445,7 @@
         "${workspaceFolder}/Tools/mcp-knowledge-graph-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "presence-mcp-local": {
@@ -462,7 +455,7 @@
         "${workspaceFolder}/Tools/mcp-presence-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "intent-mcp-local": {
@@ -472,7 +465,7 @@
         "${workspaceFolder}/Tools/mcp-intent-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "sovereign-signing-mcp-local": {
@@ -493,7 +486,7 @@
         "${workspaceFolder}/Tools/mcp-simulation-server/dist/index.js"
       ],
       "env": {
-        "POSTGRES_CONNECTION_STRING": "${input:postgres_connection_string}"
+        "KORENET_SQL_CONNECTION_STRING": "${input:sql_connection_string}"
       }
     },
     "korevaults-mcp": {
