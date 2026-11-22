@@ -9527,6 +9527,13 @@ function isIngressWaveRunbookId(runbookId: string): boolean {
   return INGRESS_WAVE_PARALLEL30_RUNBOOK_PATTERN.test(runbookId);
 }
 
+function parsePositiveIntEnv(name: string, defaultValue: number): number {
+  const raw = process.env[name];
+  if (raw === undefined) return defaultValue;
+  const parsed = Number(raw.trim());
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : defaultValue;
+}
+
 function parseBooleanEnv(name: string, defaultValue: boolean): boolean {
   const raw = process.env[name];
   if (raw === undefined) return defaultValue;
@@ -17881,6 +17888,10 @@ app.get(['/health', '/healthz'], (_req, res) => {
 
 const checkExecutorReadiness = createExecutorReadiness({
   correlationId: uuidv4,
+  // Executor persistence is a cross-region SQL dependency (~0.7-1.1s warm RTT
+  // to korenet-sql-san-prod observed); the legacy 750ms default wedges pods at
+  // 0/1 for entire rollouts. Bounded, env-tunable.
+  budgetMs: parsePositiveIntEnv('EXECUTOR_READINESS_BUDGET_MS', 5_000),
   configuration: async () => {
     if (!SB_NAMESPACE_FQDN) throw new Error('SERVICE_BUS_NAMESPACE_FQDN not set');
     z.string().uuid().parse(process.env['EXECUTOR_TENANT_ID']);
