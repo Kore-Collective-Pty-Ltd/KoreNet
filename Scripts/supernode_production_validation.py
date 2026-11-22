@@ -71,7 +71,7 @@ SECRET_PATTERNS = (
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\."),
     re.compile(
-        r"(?i)\b(password|passwd|secret|client_secret|api[_-]?key|token)\s*[:=]\s*['\"]?[A-Za-z0-9+/_\-]{16,}"
+        r"(?i)\b(password|passwd|secret|client_secret|api[_-]?key|token)['\"]?\s*[:=]\s*['\"]?[A-Za-z0-9+/_\-]{16,}"
     ),
     re.compile(r"(?i)AccountKey=[A-Za-z0-9+/=]{20,}"),
 )

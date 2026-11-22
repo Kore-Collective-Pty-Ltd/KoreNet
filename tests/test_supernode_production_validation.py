@@ -178,3 +178,7 @@ class ProductionValidationTests(TestCase):
         md = pv.PACK_DIR / f"PRODUCTION-VALIDATION-{stamp}.md"
         self.assertTrue(md.exists())
         self.assertIn("NOT_PRODUCTION_CERTIFIED", md.read_text(encoding="utf-8"))
+
+    def test_inline_secret_in_credential_field_is_detected(self):
+        node = {"id": "SN-X", "client_secret": "y" * 32}  # synthetic, not a key
+        self.assertEqual(pv._secret_check(node)["result"], pv.FAIL)
