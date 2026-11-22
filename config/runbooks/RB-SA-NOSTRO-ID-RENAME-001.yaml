@@ -65,6 +65,8 @@ postConditions:
   - fabric.Vaults row count and SUM(Balance) are unchanged.
   - Each renamed vault keeps its Balance, Currency, VaultType, IsLocked and OwnerId.
   - Re-run changes nothing (NO_CHANGE).
+  - After commit, an unlocked sweep of every scanned column finds no old id; otherwise the run
+    reports RESIDUAL_OLD_IDS, exits non-zero, and a re-run repoints the late writes.
 implementation:
   handler: Scripts/rb_sa_nostro_id_rename_001.py
   dispatcher: Tools/runbook-executor/src/index.ts
