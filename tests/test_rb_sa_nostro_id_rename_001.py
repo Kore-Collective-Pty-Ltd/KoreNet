@@ -28,6 +28,7 @@ LEDGER_ACCOUNT = rb.Column("ledger", "accounts", "account_id", unique=True)
 NODE_ID = rb.Column("railsync", "bank_agent_node", "node_id", unique=True)
 AUDIT_BIC = rb.Column("fabric", "PaymentAuditLog", "creditor_bic")
 NAME = rb.Column("fabric", "Vaults", "VaultName")
+SHADOW_BANK = rb.Column("railsync", "bank_shadow_ledger", "bank_id", immutable=True)
 
 
 class MemoryStore:
@@ -100,6 +101,7 @@ def legacy_store():
             NODE_ID.key: ["BANK_TYMEZAJJ", "BANK_SBZAZAJJ"],
             AUDIT_BIC.key: ["TYMEZAJJ"],
             NAME.key: ["TYMEZAJJ"],
+            SHADOW_BANK.key: ["TYMEZAJJ"],
         },
         {OLD_VAULT: (0, "ZAR"), "OTHER": (100, "ZAR")},
     )
@@ -139,7 +141,11 @@ def test_bare_bic_only_rewritten_in_bic_columns_and_history_preserved():
     result = rb.run(store, execute=True)
     assert store.tables[NAME.key] == ["TYMEZAJJ"]
     assert store.tables[AUDIT_BIC.key] == ["TYMEZAJJ"]
-    assert result["preservedHistoricalReferences"] == {AUDIT_BIC.key: {"TYMEZAJJ": 1}}
+    assert store.tables[SHADOW_BANK.key] == ["TYMEZAJJ"]
+    assert result["preservedHistoricalReferences"] == {
+        AUDIT_BIC.key: {"TYMEZAJJ": 1},
+        SHADOW_BANK.key: {"TYMEZAJJ": 1},
+    }
 
 
 def test_rerun_is_no_change():
