@@ -189,3 +189,9 @@ class ProductionValidationTests(TestCase):
         report = pv.build_report(reg)
         self.assertEqual(report["hardFailures"][0]["check"], "REGISTRY-VALID")
         self.assertEqual(report["summary"], {"nodes": 0})
+
+    def test_transport_failures_are_not_catch_all(self):
+        fetch = _fetcher({"koreid.korenet.cloud": None}, control=None)
+        live = pv.run_live_probes(REGISTRY, fetch, NOW)
+        node = _node(pv.build_report(REGISTRY, live), "SN-CORE-KOREID")
+        self.assertEqual(node["endToEnd"]["verdict"], pv.FAILED)

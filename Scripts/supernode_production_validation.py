@@ -178,7 +178,8 @@ def classify_host(live: dict, host: str) -> dict:
         for path, p in sorted(by_path.items())
     )
     same_as_control = bool(by_path) and all(
-        (control.get(path) or {}).get("status") == p.get("status")
+        p.get("status") is not None
+        and (control.get(path) or {}).get("status") == p.get("status")
         for path, p in by_path.items()
     )
     if ok_paths:
