@@ -403,3 +403,23 @@ prior exceptions. `TeamsApprovalOutboxWorker` — previously failing HIGH every
   SWIFT transmission, Mashreq processing, beneficiary credit) still OPEN.
   Internal ledger cleanup only; no external dispatch existed.
 - Both deployments 2/2 on `sha256:dd75d355`.
+
+## Session 8 addendum — 2026-11-22 (durable audit + build-graph remediation)
+
+- **IAuditPersistence gap closed.** `SqlServerAuditPersistence` existed but was never
+  registered — audit entries (incl. SettlementLegCancelled) were log-only. Now
+  registered conditionally in `Program.cs` when a SQL Server FabricDb string
+  resolves; hosts without one keep the fail-open log-only posture. Zero
+  `no IAuditPersistence` warnings on all new pods — audit now persists to
+  `audit_trail`.
+- **Committed build break fixed.** A parallel provider-flip stripped Npgsql refs
+  from 6 csprojs (KoreNet.Persistence.Postgres, KoreReconcile.Data,
+  OmniView.Ingestion, KoreNet.Topology, RailSync.Module, KoreNet.Sentinel) while
+  leaving Npgsql-dependent code — 35 compile errors at HEAD. Refs restored;
+  `dotnet build KoreNet.API` → 0 errors.
+- **Rolled 4 surfaces** to `korenet-api@sha256:a02ac73b` (build `dfb67`,
+  tag `20261122-e1327e34a5`, commit `e1327e34a5`): korenet-api 2/2,
+  korenet-korenet-api 2/2, plus previously-pinned-stale korenet-api-client 1/1
+  and korenet-korenet-api-client 1/1 (were on Nov-17 digest `d37d6058`).
+- Note: the leg-cancel audit predates persistence registration — it survives in
+  pod logs (TraceId `ID-20261121121657-…`); all subsequent entries are durable.
