@@ -522,6 +522,20 @@ const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
 // readiness verdict + audit receipt. CANNOT execute payroll, move money, or
 // change any state. Always dispatched with forced dry-run.
 const KCM1_PAYROLL_READINESS_RUNBOOK_ID = 'RB-KCM1-PAYROLL-READINESS-001';
+// No executable dispatcher is bound for KCM1 payroll readiness. The runbook is
+// registration-only and this stub keeps the dispatch branch fail-closed until
+// the owner binds a real readiness-verification implementation.
+function dispatchKcm1PayrollReadiness(
+  runbookId: string,
+  correlationId: string
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  return {
+    status: 'FAILED',
+    exitCode: 1,
+    stdoutTail: JSON.stringify({ correlationId, runbookId }),
+    stderrTail: 'KCM1 payroll readiness dispatcher not implemented; fail closed',
+  };
+}
 // Continuity-Governance migration runbook (DRAFT). REGISTRATION-ONLY: no
 // executable script is bound, it is disabled for execution, and it moves no
 // money / sets no customer-visible state. Step-9 import stays Tier-2

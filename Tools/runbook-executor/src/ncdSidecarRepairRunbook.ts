@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { hashApprovalParameters } from './approvalEnvelope';
 import type { NcdPortalKubectlRunner, NcdPortalRolloutResult } from './ncdPortalRolloutRunbook';
 
 export const NCD_SIDECAR_REPAIR_RUNBOOK_ID = 'RB-NCD-SIDECAR-PORT-REPAIR-001';
@@ -170,6 +171,184 @@ export function dispatchNcdSidecarRepairRunbook(
       return outcome(false, 'Repair failed; original sidecar fields restored; baseline health remains unverified');
     } catch {
       return outcome(false, 'Repair failed; rollback failed; operator intervention required');
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// RB-SA-FNB-SIDECAR-REMOVAL-001 — container-removal variant of the sidecar
+// repair pattern. Bound to deployment/fnb-agent-node in namespace korenet on
+// aks-korenet-banks-southafricanorth only. Removes exactly one injected
+// bank-agent-node container via UID/resourceVersion/name-tested JSON patch;
+// every other pod-template field is preserved byte-for-byte.
+// ---------------------------------------------------------------------------
+
+export const SA_FNB_SIDECAR_REMOVAL_RUNBOOK_ID = 'RB-SA-FNB-SIDECAR-REMOVAL-001';
+const saFnbContext = 'aks-korenet-banks-southafricanorth';
+const saFnbNamespace = 'korenet';
+const saFnbDeployment = 'fnb-agent-node';
+const saFnbSidecarName = 'bank-agent-node';
+const saFnbSidecarBaselineImage = 'korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter';
+const saFnbParametersSchema = z.object({
+  tenantId: z.string().uuid(),
+  execute: z.boolean().default(false),
+  expectedDeploymentUid: z.string().uuid(),
+  expectedResourceVersion: z.string().regex(/^[0-9]+$/),
+  expectedSpecSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  executionIntentObject: z.object({
+    runbookId: z.literal(SA_FNB_SIDECAR_REMOVAL_RUNBOOK_ID),
+    requestedAction: z.literal('REMOVE_FNB_AGENT_NODE_UNAUTHORIZED_SIDECAR'),
+    movesMoney: z.literal(false),
+    enablesPaymentRails: z.literal(false),
+    changesPermissions: z.literal(false),
+    changesSecrets: z.literal(false),
+  }).strict(),
+}).strict();
+const saFnbDeploymentSchema = z.object({
+  metadata: z.object({
+    uid: z.string().min(1), resourceVersion: z.string().min(1), generation: z.number().int(),
+    deletionTimestamp: z.string().nullable().optional(),
+    annotations: z.record(z.string()).optional(), labels: z.record(z.string()).optional(),
+  }).passthrough(),
+  spec: z.object({
+    replicas: z.literal(2),
+    strategy: z.object({ type: z.literal('RollingUpdate') }).passthrough(),
+    template: z.object({ spec: z.object({ containers: z.array(containerSchema).min(1) }).passthrough() }).passthrough(),
+  }).passthrough(),
+  status: z.object({
+    observedGeneration: z.number().optional(),
+    replicas: z.number().optional(), readyReplicas: z.number().optional(),
+    updatedReplicas: z.number().optional(), availableReplicas: z.number().optional(),
+  }).optional(),
+});
+type SaFnbWorkload = z.infer<typeof saFnbDeploymentSchema>;
+type SaFnbTemplate = SaFnbWorkload['spec']['template'];
+type SaFnbContainer = SaFnbWorkload['spec']['template']['spec']['containers'][number];
+
+const saFnbDefaultRunner: NcdPortalKubectlRunner = (args) => {
+  const result = spawnSync('kubectl', args, {
+    encoding: 'utf8', timeout: args.includes('rollout') ? 660_000 : 60_000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
+  return { status: result.status, stdout: String(result.stdout ?? ''), stderr: result.error ? 'kubectl invocation failed' : String(result.stderr ?? '') };
+};
+
+export function dispatchSaFnbSidecarRemovalRunbook(
+  correlationId: string, confirmationPhrase: string, runbookId: string,
+  parameters: Record<string, unknown>, runner: NcdPortalKubectlRunner = saFnbDefaultRunner,
+): NcdPortalRolloutResult {
+  const outcome = (ok: boolean, detail: string): NcdPortalRolloutResult => ({
+    status: ok ? 'COMPLETED' : 'FAILED', exitCode: ok ? 0 : 1,
+    stdoutTail: JSON.stringify({ correlationId, runbookId, detail }), stderrTail: ok ? '' : detail,
+  });
+  const parsed = saFnbParametersSchema.safeParse(parameters);
+  if (runbookId !== SA_FNB_SIDECAR_REMOVAL_RUNBOOK_ID || !z.string().uuid().safeParse(correlationId).success || !parsed.success) {
+    return outcome(false, 'Invalid sidecar removal request');
+  }
+  if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) return outcome(false, 'Confirmation mismatch');
+  const plan = parsed.data;
+  const run = (args: string[]): string => {
+    const result = runner(['--context', saFnbContext, '-n', saFnbNamespace, ...args]);
+    if (result.status !== 0) {
+      const detail = result.stderr;
+      const code = /context.*(?:does not exist|not found)|no context exists/i.test(detail) ? 'KUBE_CONTEXT_MISSING'
+        : /forbidden/i.test(detail) ? 'KUBE_ACCESS_DENIED'
+        : /unauthorized|must be logged in/i.test(detail) ? 'KUBE_AUTHENTICATION_FAILED'
+        : /unable to connect|connection refused|i\/o timeout|deadline exceeded/i.test(detail) ? 'KUBE_CONNECTION_FAILED'
+        : 'KUBE_COMMAND_FAILED';
+      throw new NcdRepairCommandError(code);
+    }
+    return result.stdout;
+  };
+  const read = (): SaFnbWorkload => saFnbDeploymentSchema.parse(JSON.parse(run(['get', 'deployment', saFnbDeployment, '-o', 'json'])));
+  const healthy = (current: SaFnbWorkload): boolean => !!current.status &&
+    (current.status.observedGeneration ?? -1) >= current.metadata.generation &&
+    current.status.replicas === 2 && current.status.updatedReplicas === 2 &&
+    current.status.readyReplicas === 2 && current.status.availableReplicas === 2;
+  const wait = (): void => { run(['rollout', 'status', `deployment/${saFnbDeployment}`, '--timeout=600s']); };
+  const remove = (current: SaFnbWorkload, index: number, dryRun = false): void => {
+    run(['patch', 'deployment', saFnbDeployment, '--type=json', '--patch', JSON.stringify([
+      { op: 'test', path: '/metadata/uid', value: current.metadata.uid },
+      { op: 'test', path: '/metadata/resourceVersion', value: current.metadata.resourceVersion },
+      { op: 'test', path: `/spec/template/spec/containers/${index}/name`, value: saFnbSidecarName },
+      { op: 'remove', path: `/spec/template/spec/containers/${index}` },
+    ]), ...(dryRun ? ['--dry-run=server'] : []), '-o', 'name']);
+  };
+  const restore = (current: SaFnbWorkload, index: number, container: SaFnbContainer): void => {
+    run(['patch', 'deployment', saFnbDeployment, '--type=json', '--patch', JSON.stringify([
+      { op: 'test', path: '/metadata/uid', value: current.metadata.uid },
+      { op: 'test', path: '/metadata/resourceVersion', value: current.metadata.resourceVersion },
+      { op: 'add', path: `/spec/template/spec/containers/${index}`, value: container },
+    ]), '-o', 'name']);
+  };
+  let previous: SaFnbWorkload | undefined;
+  let proposed: SaFnbTemplate | undefined;
+  let removed: SaFnbContainer | undefined;
+  let sidecarIndex = -1;
+  let attempted = false;
+  let stage = 'preflight';
+  try {
+    previous = read();
+    if (previous.metadata.deletionTimestamp ||
+        previous.metadata.annotations?.['argocd.argoproj.io/tracking-id'] ||
+        previous.metadata.labels?.['argocd.argoproj.io/instance']) {
+      return outcome(false, 'GitOps-owned or terminating deployment');
+    }
+    if (previous.metadata.uid !== plan.expectedDeploymentUid ||
+        previous.metadata.resourceVersion !== plan.expectedResourceVersion ||
+        hashApprovalParameters(previous.spec) !== plan.expectedSpecSha256) {
+      return outcome(false, 'Deployment baseline mismatch');
+    }
+    const containers = previous.spec.template.spec.containers;
+    const applications = containers.filter(container => container.name === saFnbDeployment);
+    const sidecars = containers.filter(container => container.name === saFnbSidecarName);
+    if (applications.length !== 1) return outcome(false, 'Required unique containers missing');
+    if (sidecars.length === 0) {
+      if (containers.length !== 1) return outcome(false, 'Required unique containers missing');
+      return outcome(healthy(previous),
+        healthy(previous) ? 'Already repaired and ready' : 'Configuration already applied but workload is not ready');
+    }
+    if (sidecars.length !== 1 || containers.length !== 2) return outcome(false, 'Required unique containers missing');
+    if (sidecars[0].image !== saFnbSidecarBaselineImage) return outcome(false, 'Sidecar image baseline mismatch');
+    sidecarIndex = containers.findIndex(container => container.name === saFnbSidecarName);
+    removed = JSON.parse(JSON.stringify(containers[sidecarIndex])) as SaFnbContainer;
+    proposed = JSON.parse(JSON.stringify(previous.spec.template)) as SaFnbTemplate;
+    proposed.spec.containers.splice(sidecarIndex, 1);
+    stage = 'server dry-run';
+    remove(previous, sidecarIndex, true);
+    if (!plan.execute) return outcome(true, 'DRY_RUN: removes the unauthorized bank-agent-node sidecar container only');
+    stage = 'apply';
+    attempted = true;
+    remove(previous, sidecarIndex);
+    stage = 'rollout';
+    wait();
+    const current = read();
+    if (current.metadata.uid !== previous.metadata.uid ||
+        !isDeepStrictEqual(current.spec.template, proposed) || !healthy(current)) {
+      throw new Error('Post-repair verification failed');
+    }
+    return outcome(true, 'APPLIED: unauthorized bank-agent-node sidecar removed; fnb-agent-node container unchanged; two updated ready replicas');
+  } catch (error: unknown) {
+    const code = error instanceof NcdRepairCommandError ? error.code
+      : error instanceof z.ZodError ? 'WORKLOAD_SCHEMA_INVALID'
+      : error instanceof SyntaxError ? 'WORKLOAD_JSON_INVALID'
+      : 'REPAIR_STEP_FAILED';
+    if (!attempted || !previous || !proposed || removed === undefined) {
+      return outcome(false, `Removal failed during ${stage}; ${code}; no mutation attempted`);
+    }
+    try {
+      const current = read();
+      if (current.metadata.uid !== previous.metadata.uid) return outcome(false, 'Removal failed; rollback refused: workload replaced');
+      if (isDeepStrictEqual(current.spec.template, previous.spec.template)) return outcome(false, 'Removal failed; original template retained');
+      if (!isDeepStrictEqual(current.spec.template, proposed)) return outcome(false, 'Removal failed; rollback refused: concurrent template change');
+      restore(current, sidecarIndex, removed);
+      const restored = read();
+      if (restored.metadata.uid !== previous.metadata.uid || !isDeepStrictEqual(restored.spec.template, previous.spec.template)) {
+        return outcome(false, 'Removal failed; rollback verification failed');
+      }
+      return outcome(false, 'Removal failed; original pod template restored; baseline health remains unverified');
+    } catch {
+      return outcome(false, 'Removal failed; rollback failed; operator intervention required');
     }
   }
 }

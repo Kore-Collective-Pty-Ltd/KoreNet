@@ -4362,6 +4362,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml ./config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml
 # COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
 # COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
+# COPY config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml ./config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml ./config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml
 # COPY config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml ./config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml ./config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml
@@ -4417,6 +4418,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-OMEGA-001.yaml ./config/runbooks/RB-OMEGA-001.yaml
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
+# COPY config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml ./config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml
@@ -4434,6 +4436,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml ./config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml ./config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml
 # COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+# COPY config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml ./config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml
 # COPY config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml ./config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml
 # COPY config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml ./config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml
 # COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
