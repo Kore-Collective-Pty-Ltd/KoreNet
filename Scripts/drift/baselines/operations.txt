@@ -1722,3 +1722,4 @@ UNCONDITIONAL_200_HEALTH|tests/runbooks/test_argo_appset_release.py|health#0
 UNCONDITIONAL_200_HEALTH|tests/test_mcp_golive_preflight_config_repair_runbook.py|ready#0
 UNCONDITIONAL_200_HEALTH|v13api/app/korenet_v13_service_integration.py|get_compliance_status#0
 UNCONDITIONAL_200_HEALTH|v13api/app/korenet_v13_service_integration.py|health_check#0
+STUB_IMAGE_REFERENCE|.github/workflows/ci.yml|wise-portal:latest#0

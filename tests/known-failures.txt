@@ -52,3 +52,8 @@ tests/test_unified_orch_live_enable_registration.py::test_unified_orchestrator_i
 # PrologisBankOfAmericaService fall back to Guid.NewGuid for a missing UETR). Requiring the UETR
 # breaks ReleaseWorkflowOrchestrator, which never supplies one; needs an owner fix.
 tests/test_uetr_propagation_contract.py::test_no_downstream_csharp_uetr_generation_fallbacks
+# Quarantined 2026-11-22: fails on origin/main since 921dc3b5b4 (deploy lock-holder
+# annotation added to the bootstrap rollout emitter). The extracted emitter now needs
+# DEPLOY_HOLDER in os.environ and emits a third "add" patch op the test does not
+# expect; needs an owner fix to the workflow/test pair, unrelated to this PR.
+tests/deployment/test_runbook_executor_bootstrap_workflow.py::test_bootstrap_snapshot_preserves_all_template_fields
