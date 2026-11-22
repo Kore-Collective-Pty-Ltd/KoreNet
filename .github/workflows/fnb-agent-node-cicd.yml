@@ -222,8 +222,13 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
       - name: Get AKS credentials (SA bank cluster)
-        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+        run: |
+          az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
       - name: Validate manifests (server dry-run)
         run: |
           kubectl apply --dry-run=server -n "$NAMESPACE" \
@@ -283,8 +288,13 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
       - name: Get AKS credentials
-        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+        run: |
+          az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
       - name: Post-deploy health check
         run: |
           POD=$(kubectl get pods -n "$NAMESPACE" -l app=fnb-agent-node \
