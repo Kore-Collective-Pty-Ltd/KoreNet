@@ -598,3 +598,30 @@ def test_open_missions_do_not_consume_cap(tmp_path):
         r = _run(tmp_path, outcomes=out, sink=sink, max_work_orders=2)
     assert len(sink.existing) == total
     assert {w["state"] for w in r.report["workOrders"]} == {EXISTS}
+
+
+def test_recurrence_limit_is_reported_not_fatal_and_correlated():
+    from supernode_autoops.omegaprime import MAX_RECURRENCES, RECURRENCE_LIMIT
+
+    headers = []
+
+    def opener(req, timeout):
+        headers.append(req.get_header("X-correlation-id"))
+        if req.get_method() == "GET":
+            return _Resp(b'{"executionStatus": "COMPLETED"}')
+        raise _HTTPError(409)
+
+    wo = {
+        "workOrderId": "AUTOOPS-1",
+        "missionType": "operational",
+        "title": "t",
+        "description": "d",
+        "priority": 300,
+        "risk": "HIGH",
+        "observed": "o",
+        "desired": "x",
+        "acceptance": "x",
+    }
+    state, mid = OmegaPrimeSink("http://op", opener=opener).register(wo, "corr-9")
+    assert state == RECURRENCE_LIMIT and mid == f"AUTOOPS-1-R{MAX_RECURRENCES}"
+    assert headers and set(headers) == {"corr-9"}
