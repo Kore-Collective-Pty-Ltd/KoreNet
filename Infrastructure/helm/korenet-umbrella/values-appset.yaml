@@ -3765,7 +3765,7 @@ configmap-governance:
 credit-reconciler:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-2ac799d07e"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -4036,13 +4036,28 @@ credit-reconciler:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-sql-connection
         key: ConnectionStrings__FabricDb
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
+        name: korenet-sql-connection
+        key: KORENET_SQL_CONNECTION_STRING
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: azure-tenant-id
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: MicrosoftGraph__ClientSecret
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
 frontend-server:
