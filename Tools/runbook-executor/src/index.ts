@@ -223,6 +223,7 @@ import {
   PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID,
 } from './paylockxSiteDeployRunbook';
 import { SCRIPT_RUNBOOK_SCRIPTS } from './scriptRunbookRegistry';
+import { scriptRunbookCliArgs } from './scriptRunbookCli';
 import { CHAT_GADGET_SCRIPT_HANDLERS, chatGadgetRolloutRegistrations } from './chatGadgetRolloutRegistration';
 import { INVESTEC_PB_DIAGNOSTIC_ROLLOUT_ID, INVESTEC_PB_DIAGNOSTIC_ROLLOUT_SCRIPT,
   investecPbDiagnosticRolloutRegistration } from './investecPbDiagnosticRolloutRegistration';
@@ -1894,17 +1895,24 @@ function dispatchIngressWaveRunbook(
 // Shared dispatcher for fail-closed python-script runbooks that follow the
 // standard KORENET_* env-var contract. The invoked script is responsible for its
 // own phrase check, dry-run-by-default posture, and secret hygiene.
+// Detached/async dispatches are still running when the handler returns; they are
+// recorded as ACCEPTED and never receive a signed completion receipt.
+const IN_FLIGHT_RESULT_STATUSES = new Set([
+  'ACCEPTED', 'DISPATCH_STARTED', 'DISPATCH_ALREADY_RUNNING', 'SIGNOFF_STARTED', 'SIGNOFF_ALREADY_RUNNING',
+]);
+
 function dispatchSimplePythonRunbook(
   scriptRelPath: string,
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
-  parameters: Record<string, unknown>
+  parameters: Record<string, unknown>,
+  cliArgs: string[] = []
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
 
   assertHandlerPresent(scriptPath, runbookId);
-  const proc = spawnSync('python', [scriptPath], {
+  const proc = spawnSync('python', [scriptPath, ...cliArgs], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 1_800_000,
@@ -17548,7 +17556,8 @@ function createMcpServer(): McpServer {
       }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const dispatched = dispatchSimplePythonRunbook(
-        SCRIPT_RUNBOOK_SCRIPTS[runbookId]!, corrId, confirmationPhrase, runbookId, parameters
+        SCRIPT_RUNBOOK_SCRIPTS[runbookId]!, corrId, confirmationPhrase, runbookId, parameters,
+        scriptRunbookCliArgs(runbookId, corrId, confirmationPhrase, parameters)
       );
       result = {
         status: dispatched.status,
@@ -17611,7 +17620,7 @@ function createMcpServer(): McpServer {
       );
     }
 
-      const resultStatus = 'status' in result && result.status === 'ACCEPTED'
+      const resultStatus = 'status' in result && IN_FLIGHT_RESULT_STATUSES.has(String(result.status))
         ? 'ACCEPTED'
         : 'COMPLETED';
       let cascadeCompletionReceipt = null;
