@@ -1,0 +1,54 @@
+name: financial-infrastructure-contract-check
+
+# Validates the OMEGA777 Workstream I financial-infrastructure contract against
+# the repository (sources, GET routes, PCF/Sentinel states, SuperNode registry)
+# and checks the generated evidence projection is current. Fail-closed.
+
+on:
+  pull_request:
+    paths:
+      - "config/supernodes/financial-infrastructure-*.yaml"
+      - "config/supernodes/financial-infrastructure-*.json"
+      - "config/supernodes/supernode-registry.v1.yaml"
+      - "config/omegafinal/payment-confirmation-fabric.v1.yaml"
+      - "services/payment-confirmation-fabric/pcf/**"
+      - "services/korechain-settlement/app.py"
+      - "services/vault-dashboard/app.py"
+      - "ULL.Module/Program.cs"
+      - "Sentinel.LedgerFinality/**"
+      - "KoreNet.API/Controllers/UniversalSettlementController.cs"
+      - "KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs"
+      - "KoreNet.API/Controllers/LedgerFinalityController.cs"
+      - "Scripts/build_financial_infrastructure_evidence.py"
+      - "tests/test_financial_infrastructure_contract.py"
+      - "docs/omegafinal/FINANCIAL-INFRASTRUCTURE-INTEGRATION.md"
+      - ".github/workflows/financial-infrastructure-contract-check.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install deps
+        run: pip install "pyyaml>=6.0"
+
+      - name: Contract valid and projection current
+        run: python Scripts/build_financial_infrastructure_evidence.py --check
+
+      - name: Unit tests
+        run: python -m unittest tests.test_financial_infrastructure_contract -v
