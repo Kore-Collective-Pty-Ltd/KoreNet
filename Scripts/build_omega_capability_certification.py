@@ -149,10 +149,17 @@ def certify(entry: dict, live: dict | None) -> dict:
         reasons.append(f"live state is {state}, not Certified")
     if verification != "Verified":
         reasons.append(f"evidence is {verification}, not independently Verified")
-    reasons += [f"unmet: {c}" for c in live.get("unmetCriteria") or []]
-    reasons += [f"blocker: {b}" for b in live.get("externalBlockers") or []]
-    reasons += [f"compliance: {f}" for f in live.get("complianceFindings") or []]
-    reasons += [f"failure: {f}" for f in live.get("failureFindings") or []]
+    for field, label in (
+        ("unmetCriteria", "unmet"),
+        ("externalBlockers", "blocker"),
+        ("complianceFindings", "compliance"),
+        ("failureFindings", "failure"),
+    ):
+        values = live.get(field)
+        if not isinstance(values, list):
+            reasons.append(f"evidence incomplete: {field} not reported")
+            continue
+        reasons += [f"{label}: {v}" for v in values]
     row["reasons"] = reasons
     if not reasons:
         row["certification"] = CERTIFIED
@@ -361,10 +368,10 @@ def capture(endpoint: str) -> dict:
                 **{k: e.get(k) for k in ("catalogueId", "name", "tier")},
                 "state": _enum(END_STATES, e["state"]),
                 "verification": _enum(VERIFICATION, e["verification"]),
-                "unmetCriteria": e.get("unmetCriteria") or [],
-                "externalBlockers": e.get("externalBlockers") or [],
-                "complianceFindings": e.get("complianceFindings") or [],
-                "failureFindings": e.get("failureFindings") or [],
+                "unmetCriteria": e.get("unmetCriteria"),
+                "externalBlockers": e.get("externalBlockers"),
+                "complianceFindings": e.get("complianceFindings"),
+                "failureFindings": e.get("failureFindings"),
                 "evidenceSource": ev.get("source"),
                 "mqsgaAuditId": ev.get("mqsgaAuditId"),
             }

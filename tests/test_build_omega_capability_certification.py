@@ -79,6 +79,21 @@ class OmegaCertificationTests(TestCase):
                 gen.certify(entry, live)["certification"], gen.NOT_CERTIFIED, field
             )
 
+    def test_missing_findings_never_certify(self):
+        entry = CATALOGUE[0]
+        for field in (
+            "unmetCriteria",
+            "externalBlockers",
+            "complianceFindings",
+            "failureFindings",
+        ):
+            for live in (
+                _certified_live(entry) | {field: None},
+                {k: v for k, v in _certified_live(entry).items() if k != field},
+            ):
+                row = gen.certify(entry, live)
+                self.assertEqual(row["certification"], gen.NOT_CERTIFIED, field)
+
     def test_catalogue_drift_never_certifies(self):
         entry = CATALOGUE[0]
         live = _certified_live(entry) | {"name": "Renamed"}
