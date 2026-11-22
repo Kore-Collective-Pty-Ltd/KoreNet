@@ -47,11 +47,12 @@ an authorised signatory before dispatch.
 > **Currencies/corridors requested:** `[REQUIRED — OWNER: e.g. SADC corridors, ZAR/USD, ZAR/EUR]`
 > **Estimated volumes / values:** `[REQUIRED — OWNER]`
 > **Requested effective window:** `[REQUIRED — OWNER]`
-> **Primary business contact:** `[REQUIRED — OWNER]`
-> **Compliance officer contact:** `[REQUIRED — OWNER]`
+> **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
+> **Compliance officer contact:** Thabiso Morrison Mokoena — `[REQUIRED — OWNER: contact details]`
 >
 > Signed,
-> `[REQUIRED — OWNER: authorised signatory, capacity, date]`
+> Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
+> Counter-signatory (if required): Millicent Abigail Boseman, Director
 
 ---
 
@@ -62,9 +63,9 @@ an authorised signatory before dispatch.
 | Legal name | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
 | Licence status (bank / non-bank) | `[REQUIRED — OWNER — determines AD vs ADLA]` |
-| Registered address | `[REQUIRED — OWNER]` |
+| Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
 | FICA/RMCP status | `[REQUIRED — OWNER]` |
-| FIC accountable-institution registration | `[REQUIRED — OWNER]` |
+| FIC accountable-institution registration | `[PENDING — see fic-accountable-institution-registration-za.md]` |
 | Sponsoring authorised dealer (if ADLA) | `[REQUIRED — OWNER]` |
 
 ## Annexure B — Controls submitted for assessment
