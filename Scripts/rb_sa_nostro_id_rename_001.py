@@ -244,8 +244,16 @@ def run(store: Store, execute: bool) -> dict[str, Any]:
     store.commit()
     # A writer can add an old id to a column that held none during the unlocked scan;
     # that column was never locked, so check every scanned column once more.
-    residual = old_id_hits(all_columns, survey(store, all_columns))
-    store.rollback()
+    try:
+        residual = old_id_hits(all_columns, survey(store, all_columns))
+        store.rollback()
+    except Exception as exc:  # noqa: BLE001 - the rename is already committed
+        return {
+            "status": "RESIDUAL_SWEEP_FAILED",
+            **result,
+            "vaultsRenamed": vault_olds,
+            "errorType": type(exc).__name__,
+        }
     if residual:
         return {
             "status": "RESIDUAL_OLD_IDS",
@@ -446,12 +454,18 @@ def main(argv: list[str] | None = None) -> int:
             errorType=type(exc).__name__,
         )
         return 1
-    if result["status"] == "RESIDUAL_OLD_IDS":
+    committed_failures = {
+        "RESIDUAL_OLD_IDS": "rename committed, but old ids were written to unlocked columns "
+        "during the run; re-run to repoint them",
+        "RESIDUAL_SWEEP_FAILED": "rename committed, but the post-commit residual sweep failed; "
+        "re-run (dry run first) to check for old ids",
+    }
+    if result["status"] in committed_failures:
         emit(
             result["status"],
             correlation_id,
-            "rename committed, but old ids were written to unlocked columns during the run; "
-            "re-run to repoint them",
+            committed_failures[result["status"]],
+            committed=True,
             **{k: v for k, v in result.items() if k != "status"},
         )
         return 1

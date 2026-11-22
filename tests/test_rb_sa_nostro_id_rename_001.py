@@ -439,3 +439,35 @@ def test_sql_store_commit_drops_lock_hints():
     assert "READ COMMITTED" in conn.c.sqls[-1]
     store.counts(VAULT_ID, ["A"])
     assert "WITH (" not in conn.c.sqls[-1]
+
+
+def test_sweep_error_after_commit_is_not_reported_as_rollback(capsys, monkeypatch):
+    import _sql_env
+
+    class Conn:
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    store = legacy_store()
+    original = store.counts
+
+    def counts(column, values):
+        if store.committed:
+            raise RuntimeError("connection lost")
+        return original(column, values)
+
+    store.counts = counts
+    monkeypatch.setattr(
+        _sql_env, "try_sql_connection_string", lambda env=None: "Server=x"
+    )
+    monkeypatch.setattr(_sql_env, "connect", lambda _: Conn())
+    monkeypatch.setattr(rb, "SqlStore", lambda _: store)
+    assert rb.main(_args() + ["--execute"]) == 1
+    event = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert store.committed and NEW_VAULT in store.vaults
+    assert event["status"] == "RESIDUAL_SWEEP_FAILED" and event["committed"] is True
+    assert "rolled back" not in event["reason"]
+    assert event["errorType"] == "RuntimeError"
