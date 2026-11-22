@@ -311,6 +311,18 @@ class DeploymentFactoryTests(TestCase):
             p["namespaceSelector"]["matchLabels"]["kubernetes.io/metadata.name"]
             for p in manifests[-1]["spec"]["ingress"][0]["from"]
         }
+        self.assertEqual(names, {"default", "korenet-copilot"})
+
+    def test_unplaced_peer_defaults_to_render_namespace(self):
+        reg, fac, pla = _inputs()
+        pla["placements"] = [
+            p for p in pla["placements"] if p["node"] != "SN-CORE-KOREMESH"
+        ]
+        manifests, _ = self.render(inputs=(reg, fac, pla))
+        names = {
+            p["namespaceSelector"]["matchLabels"]["kubernetes.io/metadata.name"]
+            for p in manifests[-1]["spec"]["ingress"][0]["from"]
+        }
         self.assertEqual(names, {"korenet", "korenet-copilot"})
 
     def test_retired_node_is_not_renderable(self):

@@ -115,7 +115,15 @@ def _ns(name: str) -> dict:
     return {"matchLabels": {"kubernetes.io/metadata.name": name}}
 
 
-def _peer_selector(peer: str, factory: dict, namespace: str) -> dict:
+def _peer_namespace(peer: str, placement: dict, namespace: str) -> str:
+    """A peer's namespace from cluster placement; else the render namespace."""
+    for p in placement.get("placements") or []:
+        if p["node"] == peer and p.get("namespace"):
+            return p["namespace"]
+    return namespace
+
+
+def _peer_selector(peer: str, factory: dict, placement: dict, namespace: str) -> dict:
     for cp in factory["topology"].get("controlPoints") or []:
         if cp["id"] == peer:
             return {
@@ -123,7 +131,7 @@ def _peer_selector(peer: str, factory: dict, namespace: str) -> dict:
                 "podSelector": {"matchLabels": cp["podSelector"]},
             }
     return {
-        "namespaceSelector": _ns(namespace),
+        "namespaceSelector": _ns(_peer_namespace(peer, placement, namespace)),
         "podSelector": {"matchLabels": {LABEL_ID: k8s_name(peer)}},
     }
 
@@ -274,7 +282,9 @@ def render_node(
         },
     }
     topo = infra.topology(registry, factory)
-    peers = [_peer_selector(p, factory, namespace) for p in _peers(node_id, topo)]
+    peers = [
+        _peer_selector(p, factory, placement, namespace) for p in _peers(node_id, topo)
+    ]
     netpol = {
         "apiVersion": "networking.k8s.io/v1",
         "kind": "NetworkPolicy",
