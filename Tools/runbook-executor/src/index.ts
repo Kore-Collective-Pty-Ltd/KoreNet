@@ -517,6 +517,10 @@ const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 // Verification-only EMP-001 payroll runbook. CANNOT move money or set
 // customer-visible state. Always dispatched with forced dry-run.
 const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
+// Readiness-verification-only KCM1 payroll control block. Emits a PASS/BLOCKED
+// readiness verdict + audit receipt. CANNOT execute payroll, move money, or
+// change any state. Always dispatched with forced dry-run.
+const KCM1_PAYROLL_READINESS_RUNBOOK_ID = 'RB-KCM1-PAYROLL-READINESS-001';
 // Continuity-Governance migration runbook (DRAFT). REGISTRATION-ONLY: no
 // executable script is bound, it is disabled for execution, and it moves no
 // money / sets no customer-visible state. Step-9 import stays Tier-2
@@ -10055,6 +10059,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${SOVEREIGN_CUTOVER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review evidence under deployments/sovereign_evidence.`
+        );
+      }
+    } else if (runbookId === KCM1_PAYROLL_READINESS_RUNBOOK_ID) {
+      // Readiness-verification only: evaluates dependency probes and emits a
+      // PASS/BLOCKED verdict + receipt. Never executes payroll or moves money.
+      const dispatched = dispatchKcm1PayrollReadiness(runbookId, corrId);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} readiness verification failed (exit ${dispatched.exitCode}). ` +
+            `This runbook moves no money; review script stderr/stdout and the readiness receipt.`
         );
       }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {

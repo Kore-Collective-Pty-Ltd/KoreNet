@@ -41,11 +41,12 @@ must be completed by an authorised signatory before dispatch.
 > **Sponsoring participant bank (if indirect):** `[REQUIRED — OWNER]`
 > **Estimated volumes / values:** `[REQUIRED — OWNER]`
 > **Requested go-live window:** `[REQUIRED — OWNER]`
-> **Primary business contact:** `[REQUIRED — OWNER]`
+> **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
 > **Technical contact:** `[REQUIRED — OWNER]`
 >
 > Signed,
-> `[REQUIRED — OWNER: authorised signatory, capacity, date]`
+> Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
+> Counter-signatory (if required): Millicent Abigail Boseman, Director
 
 ---
 
@@ -55,7 +56,7 @@ must be completed by an authorised signatory before dispatch.
 |---|---|
 | Legal name | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
-| Registered address | `[REQUIRED — OWNER]` |
+| Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
 | FICA/RMCP status | `[REQUIRED — OWNER]` |
 | Sponsoring participant bank (if indirect) | `[REQUIRED — OWNER]` |
 
