@@ -1,0 +1,68 @@
+runbookId: RB-SA-NOSTRO-ID-RENAME-001
+version: "1.0.0"
+status: ACTIVE
+title: Rename TymeBank / Bank Zero Stable IDs To Their Correct BICs
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-NOSTRO-ID-RENAME-001"
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  changesBalances: false
+  mutatesExistingVaults: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+requiredParameters: [executionIntentObject, mappingSha256]
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-SA-NOSTRO-ID-RENAME-001
+  requestedAction: RENAME_SA_NOSTRO_STABLE_IDS
+  movesMoney: false
+mappingSha256: 16e237f52174855593e60f95d59fdc71c38afbe48b984acabb4a794a37edb724
+renamePolicy:
+  reason: >-
+    TymeBank's BIC is CBZAZAJJ and Bank Zero's is ZERMZAJJ (config/banks/*.yaml). Stable ids still
+    embedded the retired TYMEZAJJ / ZERBZAJJ codes, and SettlementLedgerPostingService derives
+    LEDGER-{BIC}-NOSTRO-{ccy} from the current BIC, so postings would miss the existing accounts.
+  ids:
+    OMEGA777-NOSTRO-TYMEZAJJ-ZAR: OMEGA777-NOSTRO-CBZAZAJJ-ZAR
+    OMEGA777-NOSTRO-ZERBZAJJ-ZAR: OMEGA777-NOSTRO-ZERMZAJJ-ZAR
+    LEDGER-TYMEZAJJ-NOSTRO-ZAR: LEDGER-CBZAZAJJ-NOSTRO-ZAR
+    LEDGER-ZERBZAJJ-NOSTRO-ZAR: LEDGER-ZERMZAJJ-NOSTRO-ZAR
+    BANK_TYMEZAJJ: BANK_CBZAZAJJ
+    BANK_ZERBZAJJ: BANK_ZERMZAJJ
+    SN-TYMEZAJJ: SN-CBZAZAJJ
+    SN-ZERBZAJJ: SN-ZERMZAJJ
+  bareBics:
+    TYMEZAJJ: CBZAZAJJ
+    ZERBZAJJ: ZERMZAJJ
+  matching: exact value only, never substrings
+  scope: >-
+    KoreNetProd char/varchar/nchar/nvarchar columns whose name contains vault, account, ledger,
+    nostro, node, bank, bridge, fleet, supernode, swift or bic. Bare BICs are rewritten only in
+    swift / bic / bank_id / bank_code columns.
+  preserved: >-
+    Tables whose name contains audit, history, event, log, outbox, archive, snapshot, receipt,
+    evidence or confirmation are never rewritten; their hits are reported in the dry run.
+  vaultPrimaryKey: >-
+    fabric.Vaults.Id is renamed by copying the row under the new id, repointing every referencing
+    column, then deleting the old row, so foreign keys stay valid.
+  ordering: >-
+    Run before any re-run of RB-VAULT-RECON-BACKFILL-001; its manifest now carries the new ids and
+    would otherwise insert a second, empty vault.
+preConditions:
+  - fabric.Vaults.Id exists.
+  - No unique column holds both an old id and its new id (fails closed; resolve manually).
+postConditions:
+  - No scanned column still holds an old id.
+  - Each new id count equals its prior count plus the rows renamed.
+  - fabric.Vaults row count and SUM(Balance) are unchanged.
+  - Each renamed vault keeps its Balance, Currency, VaultType, IsLocked and OwnerId.
+  - Re-run changes nothing (NO_CHANGE).
+implementation:
+  handler: Scripts/rb_sa_nostro_id_rename_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  auditTopic: korenet-infrastructure-errors

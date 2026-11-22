@@ -3840,6 +3840,7 @@ Scripts/rb_vault_attribute_confirmed_credit_001.py|Scripts/rb_vault_attribute_co
 Scripts/rb_vault_canonical_import_001.py|Scripts/rb_vault_canonical_import_001.py
 Scripts/rb_vault_canonical_import_001.py|Scripts/rb_vault_canonical_import_001.py
 Scripts/rb_vault_ownership_backfill_001.py|Scripts/rb_vault_ownership_backfill_001.py
+Scripts/rb_sa_nostro_id_rename_001.py|Scripts/rb_sa_nostro_id_rename_001.py
 Scripts/rb_vault_recon_backfill_001.py|Scripts/rb_vault_recon_backfill_001.py
 Scripts/rb_vault_recon_backfill_001.py|Scripts/rb_vault_recon_backfill_001.py
 Scripts/rb_vault_seed_journal_backfill_001.py|Scripts/rb_vault_seed_journal_backfill_001.py
@@ -4447,6 +4448,7 @@ config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml|config/runbooks/RB-UN
 config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml|config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml
 config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml|config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml
 config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml|config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml
+config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml|config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml
 config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml|config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml
 config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml|config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml
 config/runbooks/RB-VENUE-LIQUIDITY-SEED-001.yaml|config/runbooks/RB-VENUE-LIQUIDITY-SEED-001.yaml
