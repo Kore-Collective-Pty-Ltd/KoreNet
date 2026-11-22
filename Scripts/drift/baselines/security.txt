@@ -214,3 +214,8 @@ PLAINTEXT_SECRET_IN_MANIFEST|kip/vaults-deployment.yaml|VAULT_DEV_ROOT_TOKEN_ID#
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RPO#0
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RTO#0
 PLAINTEXT_SECRET_IN_MANIFEST|services/korekyc-register-sync/k8s.yaml|KOREBANK_KYC_REGISTER_SECRET#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|EVENTBUS_CONNECTION_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|FABRIC_GATEWAY_CREDENTIAL_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|KORENET_JWT_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|LICK_HMAC_KEY_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|WISE_API_TOKEN_SECRET_REF#0
