@@ -1125,16 +1125,16 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
-// PRODUCTION ENFORCEMENT: IAnomalyRepository requires PostgreSQL — no in-memory fallback.
-var sentinelDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
-        builder.Configuration.GetConnectionString("FabricDb")
-        ?? builder.Configuration.GetConnectionString("SentinelDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"))
+// PRODUCTION ENFORCEMENT: IAnomalyRepository requires a durable store — no in-memory fallback.
+// Migrated off PostgreSQL: SqlAnomalyRepository persists to fabric.sentinel_* on Azure SQL
+// (same shape as the standalone Sentinel host registration).
+var sentinelDbCs = global::Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(
+        builder.Configuration, "sqlserver")
     ?? throw new InvalidOperationException(
-        "[PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreSQL (managed). No in-cluster Postgres or in-memory fallback.");
+        "[PRODUCTION ENFORCEMENT] A SQL Server FabricDb connection string is required for the anomaly repository. No in-memory fallback.");
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
-    new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
-        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
+    new KoreNet.Sentinel.Services.SqlAnomalyRepository(sentinelDbCs,
+        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.SqlAnomalyRepository>>()));
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
