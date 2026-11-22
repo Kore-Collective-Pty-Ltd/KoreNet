@@ -90,25 +90,27 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.ChangeTracker.Clear();
         var isSqlServer = database.Database.IsSqlServer();
-        // SQL Server cannot use a filtered index for an OR predicate, so each pending
-        // flag is polled separately against IX_teams_approval_outbox_{bus,teams}_pending.
-        var entries = isSqlServer
-            ? await database.Outbox.FromSqlRaw("""
-                SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
-                WHERE bus_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
-                ORDER BY next_attempt_at, id
-                """).ToListAsync(cancellationToken)
-            : await database.Outbox.FromSqlRaw("""
-                SELECT * FROM teams.teams_approval_outbox
-                WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
-                ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
-                """).ToListAsync(cancellationToken);
-        if (entries.Count == 0 && isSqlServer)
-            entries = await database.Outbox.FromSqlRaw("""
-                SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
-                WHERE teams_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
-                ORDER BY next_attempt_at, id
-                """).ToListAsync(cancellationToken);
+        // SQL Server cannot use a filtered index for an OR predicate, so each pending flag
+        // is seeked separately (IX_teams_approval_outbox_{bus,teams}_pending) and the
+        // earliest due row of the two wins, preserving next_attempt_at order.
+        var entries = await database.Outbox.FromSqlRaw(isSqlServer ? """
+            SELECT TOP 1 * FROM (
+                SELECT * FROM (
+                    SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
+                    WHERE bus_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                    ORDER BY next_attempt_at, id) AS bus_pending
+                UNION ALL
+                SELECT * FROM (
+                    SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
+                    WHERE teams_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                    ORDER BY next_attempt_at, id) AS teams_pending
+            ) AS pending
+            ORDER BY next_attempt_at, id
+            """ : """
+            SELECT * FROM teams.teams_approval_outbox
+            WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
+            ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
+            """).ToListAsync(cancellationToken);
         if (entries.Count == 0) return false;
         var entry = entries[0];
         entry.Attempts++;
