@@ -236,6 +236,15 @@ jobs:
             -f services/fnb-agent-node/k8s.yaml \
             -f services/fnb-agent-node/k8s-sync-worker.yaml \
             -f services/fnb-bank-node/k8s.yaml
+      - name: Record pre-deploy revisions
+        run: |
+          # Apply + set image each add a revision, so a bare 'rollout undo'
+          # lands on the half-applied manifest, not on what was running.
+          for d in fnb-agent-node fnb-bank-node fnb-ledger-sync-worker; do
+            rev=$(kubectl get deployment/$d -n "$NAMESPACE" \
+              -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}' 2>/dev/null || true)
+            echo "$d=$rev" >> "$RUNNER_TEMP/pre-deploy-revisions"
+          done
       - name: Apply manifests
         run: |
           kubectl apply -n "$NAMESPACE" \
@@ -265,9 +274,10 @@ jobs:
       - name: Rollback on failure
         if: failure()
         run: |
-          kubectl rollout undo deployment/fnb-agent-node -n "$NAMESPACE" || true
-          kubectl rollout undo deployment/fnb-bank-node -n "$NAMESPACE" || true
-          kubectl rollout undo deployment/fnb-ledger-sync-worker -n "$NAMESPACE" || true
+          while IFS='=' read -r d rev; do
+            [ -n "$rev" ] || continue
+            kubectl rollout undo deployment/$d -n "$NAMESPACE" --to-revision="$rev" || true
+          done < "$RUNNER_TEMP/pre-deploy-revisions"
 
   # ------------------------------------------------------ POST-DEPLOY READINESS
   readiness:
