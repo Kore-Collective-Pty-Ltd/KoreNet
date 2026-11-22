@@ -105,6 +105,20 @@ class ContractValidationTests(TestCase):
         )
         self.assertTrue(any("must be GET" in e for e in gen.validate(c)))
 
+    def test_route_method_must_match_declaration(self):
+        flask = '@app.route("/a")\n@app.route("/b", methods=["POST"])\n'
+        self.assertTrue(gen.declares(flask, "GET", "/a"))
+        self.assertFalse(gen.declares(flask, "POST", "/a"))
+        self.assertFalse(gen.declares(flask, "GET", "/b"))
+        self.assertTrue(gen.declares(flask, "POST", "/b"))
+        self.assertFalse(gen.declares('[HttpPost("x")]', "PUT", "x"))
+        self.assertFalse(gen.declares('@app.post("/x")', "GET", "/x"))
+
+    def test_gated_surface_method_must_match(self):
+        c = _contract()
+        _component(c, "FIN-ULL")["gatedSurfaces"][0]["method"] = "PUT"
+        self.assertTrue(any("PUT /api/v1/ledger/sync" in e for e in gen.validate(c)))
+
     def test_bank_states_require_bank_authority(self):
         c = _contract()
         step = next(s for s in c["finalityLadder"] if s["state"] == "SETTLED")

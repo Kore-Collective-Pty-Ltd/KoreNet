@@ -65,11 +65,7 @@ COMPONENT_REQUIRED = (
     "runtime",
     "blockers",
 )
-_GET_DECL = r"(?:HttpGet|MapGet|\.get|\.route)\(\s*[\"']{route}[\"']"
-_WRITE_DECL = (
-    r"(?:HttpPost|HttpPut|HttpPatch|HttpDelete|MapPost|MapPut|MapPatch|MapDelete"
-    r"|\.post|\.put|\.patch|\.delete|\.route)\(\s*[\"']{route}[\"']"
-)
+_FLASK_ROUTE = r"\.route\(\s*[\"']{route}[\"']([^)]*)\)"
 
 
 def load(path: Path = DEFAULT_CONTRACT) -> dict:
@@ -79,6 +75,29 @@ def load(path: Path = DEFAULT_CONTRACT) -> dict:
 
 def _rank(authority: str) -> int:
     return AUTHORITY_ORDER.index(authority) if authority in AUTHORITY_ORDER else -1
+
+
+def declares(text: str, method: str, route: str) -> bool:
+    """True if ``text`` declares exactly ``method`` on ``route``.
+
+    Covers ASP.NET attributes (``[HttpPost("x")]``), minimal APIs
+    (``MapPost("x")``), FastAPI (``@app.post("x")``) and Flask
+    ``.route("x", methods=[...])``, whose method list defaults to GET.
+    """
+    quoted = r"\(\s*[\"']" + re.escape(route) + r"[\"']"
+    verb = method.capitalize()
+    if re.search(rf"(?:Http{verb}|Map{verb}|\.{method.lower()}){quoted}", text):
+        return True
+    for match in re.finditer(_FLASK_ROUTE.format(route=re.escape(route)), text):
+        listed = re.search(r"methods\s*=\s*[\[(]([^\])]*)", match.group(1))
+        verbs = (
+            {m.upper() for m in re.findall(r"[\"'](\w+)[\"']", listed.group(1))}
+            if listed
+            else {"GET"}
+        )
+        if method.upper() in verbs:
+            return True
+    return False
 
 
 def _read(root: Path, rel: str) -> str | None:
@@ -207,7 +226,7 @@ def validate(contract: dict, root: Path = ROOT) -> list[str]:
             text = _read(root, rel)
             if text is None:
                 err(f"{cid}: read surface file {rel} does not exist")
-            elif not re.search(_GET_DECL.format(route=re.escape(route)), text):
+            elif not declares(text, "GET", route):
                 err(f"{cid}: GET {route} is not declared in {rel}")
         for surface in comp.get("gatedSurfaces") or []:
             route, rel = surface.get("route", ""), surface.get("file", "")
@@ -218,7 +237,7 @@ def validate(contract: dict, root: Path = ROOT) -> list[str]:
             text = _read(root, rel)
             if text is None:
                 err(f"{cid}: gated surface file {rel} does not exist")
-            elif not re.search(_WRITE_DECL.format(route=re.escape(route)), text):
+            elif not declares(text, surface.get("method", ""), route):
                 err(f"{cid}: {surface.get('method')} {route} is not declared in {rel}")
 
         corpus = "\n".join(texts.values())
