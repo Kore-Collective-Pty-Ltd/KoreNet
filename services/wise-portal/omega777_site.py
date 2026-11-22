@@ -43,24 +43,75 @@ RELEASE_ID = "wise-omega-777-prod"
 SIMPLE_MODE = ["SEND", "TRACK", "FIX", "MORE"]
 
 ADMIN_MODE: Dict[str, Any] = {
-    "send": ["New Transfer", "Beneficiaries", "Quote / FX", "Review & Send",
-             "Track / Receipts"],
-    "sendControls": ["Auto Validate", "Beneficiary Validate", "Live Quote",
-                     "Auto Route", "Reserve Funds", "Escrow When Required",
-                     "Auto Reconcile", "Evidence Capture LOCKED"],
-    "paymentRails": ["Wise", "ISO 20022", "SWIFT / CBPR+", "ACH", "Fedwire",
-                     "EFT", "RTGS", "USETTLE", "DLT Bridge", "Book Transfer"],
+    "send": [
+        "New Transfer",
+        "Beneficiaries",
+        "Quote / FX",
+        "Review & Send",
+        "Track / Receipts",
+    ],
+    "sendControls": [
+        "Auto Validate",
+        "Beneficiary Validate",
+        "Live Quote",
+        "Auto Route",
+        "Reserve Funds",
+        "Escrow When Required",
+        "Auto Reconcile",
+        "Evidence Capture LOCKED",
+    ],
+    "paymentRails": [
+        "Wise",
+        "ISO 20022",
+        "SWIFT / CBPR+",
+        "ACH",
+        "Fedwire",
+        "EFT",
+        "RTGS",
+        "USETTLE",
+        "DLT Bridge",
+        "Book Transfer",
+    ],
     "currencies": ["All", "Transfer", "Balance", "Send", "Receive", "Hold"],
-    "funding": ["Balances / Accounts", "Funding Sources", "Royal Vaults",
-                "Escrow", "Reservations"],
-    "repair": ["Diagnose", "Repair Cases", "Webhook Recovery", "Safe Retry",
-               "State Resync", "Route Recovery", "Reservation Recovery",
-               "Ledger Check", "Reconciliation", "Exceptions", "Quarantine"],
-    "monitor": ["Live Transfers", "Wise", "Orchestrator", "Vault", "Escrow",
-                "USETTLE", "EventBus", "KoreLedger", "Reconciliation",
-                "Alerts"],
-    "certification": ["WISE-T01-T13", "CAP-001-CAP-077", "Evidence",
-                      "Retests", "Build / Version"],
+    "funding": [
+        "Balances / Accounts",
+        "Funding Sources",
+        "Royal Vaults",
+        "Escrow",
+        "Reservations",
+    ],
+    "repair": [
+        "Diagnose",
+        "Repair Cases",
+        "Webhook Recovery",
+        "Safe Retry",
+        "State Resync",
+        "Route Recovery",
+        "Reservation Recovery",
+        "Ledger Check",
+        "Reconciliation",
+        "Exceptions",
+        "Quarantine",
+    ],
+    "monitor": [
+        "Live Transfers",
+        "Wise",
+        "Orchestrator",
+        "Vault",
+        "Escrow",
+        "USETTLE",
+        "EventBus",
+        "KoreLedger",
+        "Reconciliation",
+        "Alerts",
+    ],
+    "certification": [
+        "WISE-T01-T13",
+        "CAP-001-CAP-077",
+        "Evidence",
+        "Retests",
+        "Build / Version",
+    ],
 }
 
 RESPONSIVE = {
@@ -78,8 +129,16 @@ REPAIR_ENGINE = {
         "AR-3": "HUMAN_REQUIRED",
         "AR-4": "PROHIBITED",
     },
-    "lifecycle": ["DETECT", "DIAGNOSE", "CLASSIFY", "REPAIR", "VERIFY",
-                  "RETEST", "EVIDENCE", "PASS_ELIGIBLE"],
+    "lifecycle": [
+        "DETECT",
+        "DIAGNOSE",
+        "CLASSIFY",
+        "REPAIR",
+        "VERIFY",
+        "RETEST",
+        "EVIDENCE",
+        "PASS_ELIGIBLE",
+    ],
     "autoSafeActions": [
         "refresh currency catalogue",
         "refresh profile/corridor availability",
@@ -126,7 +185,7 @@ LOCKED_PRODUCTION_INTEGRITY = {
     "zeroVarianceReconciliation": True,
     "auditTrail": True,
     "finalityRule": "externalFinalityVerified && ledgerPostingVerified "
-                    "&& reconciliationVariance == 0.00",
+    "&& reconciliationVariance == 0.00",
     "manualOverrideAllowed": False,
 }
 
@@ -148,8 +207,7 @@ def _correlation_id() -> str:
     return request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
 
 
-def register_omega777_site(app: Flask,
-                           url_prefix: str = "/api/wise/portal") -> None:
+def register_omega777_site(app: Flask, url_prefix: str = "/api/wise/portal") -> None:
     if getattr(app, "_omega777_site_registered", False):
         return
     app._omega777_site_registered = True  # type: ignore[attr-defined]
@@ -160,11 +218,15 @@ def register_omega777_site(app: Flask,
 
     @app.route(f"{url_prefix}/repair/spec")
     def _repair_spec():
-        return jsonify({"repairEngine": REPAIR_ENGINE,
-                        "lockedProductionIntegrity": LOCKED_PRODUCTION_INTEGRITY,
-                        "executionPath": "governed runbook-executor only; "
-                                         "this surface never executes repairs",
-                        "correlationId": _correlation_id()})
+        return jsonify(
+            {
+                "repairEngine": REPAIR_ENGINE,
+                "lockedProductionIntegrity": LOCKED_PRODUCTION_INTEGRITY,
+                "executionPath": "governed runbook-executor only; "
+                "this surface never executes repairs",
+                "correlationId": _correlation_id(),
+            }
+        )
 
 
 # ── HTML shell ─────────────────────────────────────────────────────────────
@@ -429,7 +491,7 @@ function ukCard(){
   const sc=el('input');sc.placeholder='Sort code (NN-NN-NN)';sc.id='uk-sc';
   const an=el('input');an.placeholder='Account number (6\u201310 digits)';an.id='uk-an';
   const l1=el('label',null,'sort code'),l2=el('label',null,'account number');
-  const go=el('button','go','Validate'); 
+  const go=el('button','go','Validate');
   const res=el('div','result');
   go.onclick=async()=>{
     const r=await fetchJSON('/api/wise/portal/uk/modulus-check',{method:'POST',
@@ -473,6 +535,6 @@ buildSimple();buildSidebar();setMode('simple');
 def render_shell(info: Optional[dict] = None, api_base: str = "") -> str:
     """Render the omega-777 shell for the "/" route."""
     import json as _json
-    html = _SHELL_HTML.replace(
-        "__SITE_CONFIG__", _json.dumps(site_config()))
+
+    html = _SHELL_HTML.replace("__SITE_CONFIG__", _json.dumps(site_config()))
     return html.replace("{{ version }}", SITE_VERSION)

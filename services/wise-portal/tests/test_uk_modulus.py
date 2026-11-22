@@ -5,6 +5,7 @@ licensed signed artifact loaded at runtime, never embedded). Covers
 MOD10/MOD11/DBLAL, exception behaviour, standardisation, and the
 UNCHECKED paths required by the spec.
 """
+
 import json
 import os
 import sys
@@ -17,9 +18,13 @@ import uk_modulus as m  # noqa: E402
 
 def _ruleset(rules=None, subs=None):
     return m.RuleSet(
-        version="test-v1", generated_at="2026-11-22T00:00:00Z",
-        source_hash="sha256:test", signature_ref="test/sig",
-        weights=rules or [], sort_code_substitutions=subs or {})
+        version="test-v1",
+        generated_at="2026-11-22T00:00:00Z",
+        source_hash="sha256:test",
+        signature_ref="test/sig",
+        weights=rules or [],
+        sort_code_substitutions=subs or {},
+    )
 
 
 def _rule(start, end, algo, weights, exc=None):
@@ -58,9 +63,9 @@ def test_account_9_digit_santander_only():
 
 def test_account_10_digit_natwest_coop_only():
     r = m.standardise_account("010000", "0012345678")
-    assert r["account"] == "12345678"        # NatWest: last 8
+    assert r["account"] == "12345678"  # NatWest: last 8
     r = m.standardise_account("080000", "1234567890")
-    assert r["account"] == "12345678"        # Co-op: first 8
+    assert r["account"] == "12345678"  # Co-op: first 8
     r = m.standardise_account("200000", "1234567890")
     assert r["error"] == m.RESULT_UNCHECKED  # institution-specific
 
@@ -144,7 +149,7 @@ def test_exception_14_retry():
     # first check fails; h in {0,1,9} -> prepend 0 and retry
     rs = _ruleset([_rule("200000", "200000", m.ALGO_MOD11, W_MOD11, exc=14)])
     # account 00000010 (h=0): first run total = g(1)*2 = 2 -> fail; retry with
-    # '00000001' -> a..h shifted: '0'+'0000001' = 00000001 -> total = h? 
+    # '00000001' -> a..h shifted: '0'+'0000001' = 00000001 -> total = h?
     # retry account digits: 0,0,0,0,0,0,0,1 -> total = 1*1 = 1 -> still fail
     r = m.modulus_check("200000", "00000010", ruleset=rs)
     assert r["result"] == m.RESULT_FAIL
@@ -158,10 +163,12 @@ def test_exception_14_retry():
 
 def test_second_check_redeems():
     # exception 12: first fail -> second check can pass
-    rs = _ruleset([
-        _rule("200000", "200000", m.ALGO_MOD11, W_MOD11, exc=12),
-        _rule("200000", "200000", m.ALGO_MOD10, W_MOD10),
-    ])
+    rs = _ruleset(
+        [
+            _rule("200000", "200000", m.ALGO_MOD11, W_MOD11, exc=12),
+            _rule("200000", "200000", m.ALGO_MOD10, W_MOD10),
+        ]
+    )
     # first check: a*8 = 8 % 11 != 0 -> fail; second check a*7=7 %10 !=0 fail
     r = m.modulus_check("200000", "10000000", ruleset=rs)
     assert r["result"] == m.RESULT_FAIL and len(r["checks"]) == 2
@@ -172,20 +179,30 @@ def test_second_check_redeems():
 
 
 def test_no_exception_first_fail_no_retry():
-    rs = _ruleset([
-        _rule("200000", "200000", m.ALGO_MOD11, W_MOD11),
-        _rule("200000", "200000", m.ALGO_MOD10, W_MOD10),
-    ])
+    rs = _ruleset(
+        [
+            _rule("200000", "200000", m.ALGO_MOD11, W_MOD11),
+            _rule("200000", "200000", m.ALGO_MOD10, W_MOD10),
+        ]
+    )
     r = m.modulus_check("200000", "10000000", ruleset=rs)
     assert r["result"] == m.RESULT_FAIL and len(r["checks"]) == 1
 
 
 def test_ruleset_load_and_retain(tmp_path=None):
     doc = {
-        "ruleSetVersion": "v-test", "generatedAt": "2026-11-22T00:00:00Z",
-        "sourceHash": "sha256:abc", "signatureRef": "kv/sig",
-        "weights": [{"start": "200000", "end": "209999",
-                     "algorithm": "MOD11", "weights": W_MOD11}],
+        "ruleSetVersion": "v-test",
+        "generatedAt": "2026-11-22T00:00:00Z",
+        "sourceHash": "sha256:abc",
+        "signatureRef": "kv/sig",
+        "weights": [
+            {
+                "start": "200000",
+                "end": "209999",
+                "algorithm": "MOD11",
+                "weights": W_MOD11,
+            }
+        ],
         "sortCodeSubstitutions": {"200000": "200001"},
     }
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
@@ -204,8 +221,10 @@ def test_ruleset_load_and_retain(tmp_path=None):
 
 
 def test_ruleset_requires_version_and_hash():
-    for bad in ({"sourceHash": "x", "weights": []},
-                {"ruleSetVersion": "v", "weights": []}):
+    for bad in (
+        {"sourceHash": "x", "weights": []},
+        {"ruleSetVersion": "v", "weights": []},
+    ):
         try:
             m._parse_ruleset_doc(bad)
             assert False, "expected ValueError"

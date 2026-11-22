@@ -62,8 +62,7 @@ from flask import Flask, jsonify, request  # type: ignore
 
 # ── positions in the 14-digit combined string u v w x y z a b c d e f g h ──
 # indices 0..5 are the six sort-code digits, 6..13 the eight account digits.
-POS = dict(u=0, v=1, w=2, x=3, y=4, z=5,
-           a=6, b=7, c=8, d=9, e=10, f=11, g=12, h=13)
+POS = dict(u=0, v=1, w=2, x=3, y=4, z=5, a=6, b=7, c=8, d=9, e=10, f=11, g=12, h=13)
 
 ALGO_MOD10 = "MOD10"
 ALGO_MOD11 = "MOD11"
@@ -88,20 +87,24 @@ _EX2_WEIGHTS_G9 = [0, 0, 0, 0, 0, 0, 0, 0, 8, 7, 10, 9, 3, 1]
 
 # Institution rules for non-standard account lengths (documented; we never
 # guess outside these per the omega-777 spec).
-_NATWEST_SORT_PREFIX = "01"   # 10-digit NatWest: use last 8
-_COOP_SORT_PREFIX = "08"      # 10-digit Co-op: use first 8
-_SANTANDER_RANGES = (("090000", "091900"), ("720000", "729999"),
-                     ("890000", "892999"), ("165710", "165710"))
+_NATWEST_SORT_PREFIX = "01"  # 10-digit NatWest: use last 8
+_COOP_SORT_PREFIX = "08"  # 10-digit Co-op: use first 8
+_SANTANDER_RANGES = (
+    ("090000", "091900"),
+    ("720000", "729999"),
+    ("890000", "892999"),
+    ("165710", "165710"),
+)
 
 _LOCK = threading.Lock()
 
 
 @dataclass(frozen=True)
 class WeightRule:
-    start: str            # inclusive, canonical 6-digit
-    end: str              # inclusive, canonical 6-digit
+    start: str  # inclusive, canonical 6-digit
+    end: str  # inclusive, canonical 6-digit
     algorithm: str
-    weights: tuple        # 14 ints
+    weights: tuple  # 14 ints
     exception: Optional[int] = None
 
     def covers(self, sort_code: str) -> bool:
@@ -184,8 +187,13 @@ def _parse_ruleset_doc(doc: Dict[str, Any]) -> RuleSet:
 def load_ruleset(path: Optional[str] = None) -> RuleSet:
     """Load the signed snapshot from disk. Retains the last good snapshot on
     failure (cachePolicy: retain last successful signed snapshot)."""
-    path = path or os.environ.get("UK_MODULUS_RULESET_PATH") or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "uk_modulus_ruleset.json")
+    path = (
+        path
+        or os.environ.get("UK_MODULUS_RULESET_PATH")
+        or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "uk_modulus_ruleset.json"
+        )
+    )
     global _RULESET
     try:
         with open(path, "r", encoding="utf-8-sig") as fh:
@@ -228,39 +236,51 @@ def standardise_account(sort_code: str, account: Any) -> Dict[str, Any]:
     if ln == 8:
         return {"account": digits, "sortCode": sort_code, "note": None}
     if ln == 7:
-        return {"account": "0" + digits, "sortCode": sort_code,
-                "note": "left-pad-0"}
+        return {"account": "0" + digits, "sortCode": sort_code, "note": "left-pad-0"}
     if ln == 6:
-        return {"account": "00" + digits, "sortCode": sort_code,
-                "note": "left-pad-00"}
+        return {"account": "00" + digits, "sortCode": sort_code, "note": "left-pad-00"}
     if ln == 9:
         santander = any(lo <= sort_code <= hi for lo, hi in _SANTANDER_RANGES)
         if santander:
             # Santander: first account digit replaces the last sort-code digit,
             # remaining 8 digits are the account.
-            return {"account": digits[1:], "sortCode": sort_code[:5] + digits[0],
-                    "note": "santander-9-digit"}
-        return {"error": RESULT_UNCHECKED,
-                "reason": "9-digit account numbers are institution-specific; "
-                          "only documented Santander sort-code ranges are standardised"}
+            return {
+                "account": digits[1:],
+                "sortCode": sort_code[:5] + digits[0],
+                "note": "santander-9-digit",
+            }
+        return {
+            "error": RESULT_UNCHECKED,
+            "reason": "9-digit account numbers are institution-specific; "
+            "only documented Santander sort-code ranges are standardised",
+        }
     if ln == 10:
         if sort_code.startswith(_NATWEST_SORT_PREFIX):
-            return {"account": digits[-8:], "sortCode": sort_code,
-                    "note": "natwest-10-digit-last8"}
+            return {
+                "account": digits[-8:],
+                "sortCode": sort_code,
+                "note": "natwest-10-digit-last8",
+            }
         if sort_code.startswith(_COOP_SORT_PREFIX):
-            return {"account": digits[:8], "sortCode": sort_code,
-                    "note": "coop-10-digit-first8"}
-        return {"error": RESULT_UNCHECKED,
-                "reason": "10-digit account numbers are institution-specific; "
-                          "only documented NatWest/Co-op rules are standardised"}
-    return {"error": "INVALID",
-            "reason": "accountNumber must be 6-10 digits"}
+            return {
+                "account": digits[:8],
+                "sortCode": sort_code,
+                "note": "coop-10-digit-first8",
+            }
+        return {
+            "error": RESULT_UNCHECKED,
+            "reason": "10-digit account numbers are institution-specific; "
+            "only documented NatWest/Co-op rules are standardised",
+        }
+    return {"error": "INVALID", "reason": "accountNumber must be 6-10 digits"}
 
 
 # ── core modulus checks ────────────────────────────────────────────────────
 
-def _combined(sort_code: str, account: str, rule: WeightRule,
-              subs: Dict[str, str]) -> str:
+
+def _combined(
+    sort_code: str, account: str, rule: WeightRule, subs: Dict[str, str]
+) -> str:
     if rule.exception == 5 and sort_code in subs:
         sort_code = subs[sort_code]
     elif rule.exception == 8:
@@ -274,8 +294,9 @@ def _skip_check(rule: WeightRule, combined: str) -> bool:
     if rule.exception == 3:
         return combined[POS["c"]] in "69"
     if rule.exception == 6:
-        return (combined[POS["a"]] in "45678"
-                and combined[POS["g"]] == combined[POS["h"]])
+        return (
+            combined[POS["a"]] in "45678" and combined[POS["g"]] == combined[POS["h"]]
+        )
     return False
 
 
@@ -283,15 +304,16 @@ def _weights_for(rule: WeightRule, combined: str) -> tuple:
     w = rule.weights
     if rule.exception == 2:
         if combined[POS["a"]] != "0":
-            return tuple(_EX2_WEIGHTS_G9 if combined[POS["g"]] == "9"
-                         else _EX2_WEIGHTS_NON9)
+            return tuple(
+                _EX2_WEIGHTS_G9 if combined[POS["g"]] == "9" else _EX2_WEIGHTS_NON9
+            )
     elif rule.exception in (7, 10):
         zero = rule.exception == 7 and combined[POS["g"]] == "9"
         if rule.exception == 10:
             ab = combined[POS["a"]] + combined[POS["b"]]
             zero = ab in ("09", "99") and combined[POS["g"]] == "9"
         if zero:
-            return (0,) * (POS["b"] + 1) + w[POS["b"] + 1:]
+            return (0,) * (POS["b"] + 1) + w[POS["b"] + 1 :]
     return w
 
 
@@ -307,8 +329,9 @@ def _exception5_pass(rule: WeightRule, combined: str, remainder: int) -> bool:
     return 11 - remainder == int(combined[POS["g"]])
 
 
-def _run_single_check(sort_code: str, account: str, rule: WeightRule,
-                      subs: Dict[str, str]) -> Dict[str, Any]:
+def _run_single_check(
+    sort_code: str, account: str, rule: WeightRule, subs: Dict[str, str]
+) -> Dict[str, Any]:
     combined = _combined(sort_code, account, rule, subs)
     detail: Dict[str, Any] = {
         "algorithm": rule.algorithm,
@@ -340,40 +363,57 @@ def _run_single_check(sort_code: str, account: str, rule: WeightRule,
     return detail
 
 
-def modulus_check(sort_code_input: Any, account_input: Any,
-                  ruleset: Optional[RuleSet] = None) -> Dict[str, Any]:
+def modulus_check(
+    sort_code_input: Any, account_input: Any, ruleset: Optional[RuleSet] = None
+) -> Dict[str, Any]:
     """Run the full Vocalink procedure. Always returns a result dict —
     validation problems are reported, never raised — fail-closed."""
     rs = ruleset if ruleset is not None else current_ruleset()
     base: Dict[str, Any] = {"ruleSet": rs.meta()}
     canonical = canonicalise_sort_code(sort_code_input)
     if canonical is None:
-        return {**base, "result": "INVALID",
-                "reason": "sortCode must canonicalise to 6 digits "
-                          "(display format NN-NN-NN)"}
-    if not str(account_input or "").strip() or \
-            not re.sub(r"[^0-9]", "", str(account_input)):
+        return {
+            **base,
+            "result": "INVALID",
+            "reason": "sortCode must canonicalise to 6 digits "
+            "(display format NN-NN-NN)",
+        }
+    if not str(account_input or "").strip() or not re.sub(
+        r"[^0-9]", "", str(account_input)
+    ):
         return {**base, "result": "INVALID", "reason": "accountNumber required"}
 
     std = standardise_account(canonical, account_input)
     if "error" in std:
-        result = {**base, "result": std["error"], "reason": std.get("reason"),
-                  "sortCode": canonical, "sortCodeDisplay": display_sort_code(canonical)}
+        result = {
+            **base,
+            "result": std["error"],
+            "reason": std.get("reason"),
+            "sortCode": canonical,
+            "sortCodeDisplay": display_sort_code(canonical),
+        }
         return result
     account, effective_sort = std["account"], std["sortCode"]
 
     covering = [r for r in rs.weights if r.covers(effective_sort)]
-    out = {**base,
-           "sortCode": canonical,
-           "sortCodeDisplay": display_sort_code(canonical),
-           "effectiveSortCode": effective_sort,
-           "standardisation": std.get("note"),
-           "checks": []}
+    out = {
+        **base,
+        "sortCode": canonical,
+        "sortCodeDisplay": display_sort_code(canonical),
+        "effectiveSortCode": effective_sort,
+        "standardisation": std.get("note"),
+        "checks": [],
+    }
     if not covering:
-        return {**out, "result": RESULT_UNCHECKED,
-                "reason": "no modulus weight range covers this sort code"
-                          if rs.weights else
-                          "no signed modulus rule-set snapshot is loaded"}
+        return {
+            **out,
+            "result": RESULT_UNCHECKED,
+            "reason": (
+                "no modulus weight range covers this sort code"
+                if rs.weights
+                else "no signed modulus rule-set snapshot is loaded"
+            ),
+        }
 
     first = covering[0]
     d1 = _run_single_check(effective_sort, account, first, rs.sort_code_substitutions)
@@ -381,25 +421,31 @@ def modulus_check(sort_code_input: Any, account_input: Any,
     if d1["passed"]:
         if len(covering) == 1 or (first.exception or 0) in _EITHER_CHECK_EXCEPTIONS:
             return {**out, "result": RESULT_PASS}
-        d2 = _run_single_check(effective_sort, account, covering[1],
-                               rs.sort_code_substitutions)
+        d2 = _run_single_check(
+            effective_sort, account, covering[1], rs.sort_code_substitutions
+        )
         out["checks"].append(d2)
         return {**out, "result": RESULT_PASS if d2["passed"] else RESULT_FAIL}
 
     if first.exception == 14:
         if account[7] not in "019":
-            return {**out, "result": RESULT_FAIL,
-                    "reason": "exception-14: h not in {0,1,9}, no retry permitted"}
+            return {
+                **out,
+                "result": RESULT_FAIL,
+                "reason": "exception-14: h not in {0,1,9}, no retry permitted",
+            }
         account = ("0" + account)[:8]
         out["standardisation"] = "exception-14-retry"
-        d1r = _run_single_check(effective_sort, account, first,
-                                rs.sort_code_substitutions)
+        d1r = _run_single_check(
+            effective_sort, account, first, rs.sort_code_substitutions
+        )
         out["checks"].append(d1r)
         return {**out, "result": RESULT_PASS if d1r["passed"] else RESULT_FAIL}
 
     if len(covering) > 1 and (first.exception or 0) in _EITHER_CHECK_EXCEPTIONS:
-        d2 = _run_single_check(effective_sort, account, covering[1],
-                               rs.sort_code_substitutions)
+        d2 = _run_single_check(
+            effective_sort, account, covering[1], rs.sort_code_substitutions
+        )
         out["checks"].append(d2)
         return {**out, "result": RESULT_PASS if d2["passed"] else RESULT_FAIL}
     return {**out, "result": RESULT_FAIL}
@@ -408,15 +454,23 @@ def modulus_check(sort_code_input: Any, account_input: Any,
 # ── flask registration ─────────────────────────────────────────────────────
 
 UK_LOCAL_FIELDS = [
-    "accountHolderName", "sortCode", "accountNumber", "iban", "bic",
-    "bankName", "paymentReference",
+    "accountHolderName",
+    "sortCode",
+    "accountNumber",
+    "iban",
+    "bic",
+    "bankName",
+    "paymentReference",
 ]
 
 UK_ACCOUNT_SPEC = {
     "currency": "GBP",
     "fields": UK_LOCAL_FIELDS,
-    "sortCode": {"displayFormat": "NN-NN-NN", "canonicalFormat": "NNNNNN",
-                 "jsonSchemaPattern": "^\\d{6}$"},
+    "sortCode": {
+        "displayFormat": "NN-NN-NN",
+        "canonicalFormat": "NNNNNN",
+        "jsonSchemaPattern": "^\\d{6}$",
+    },
     "accountNumber": {
         "canonical": "digits only",
         "acceptedInputLengths": [6, 7, 8, 9, 10],
@@ -437,8 +491,7 @@ UK_ACCOUNT_SPEC = {
         "results": [RESULT_PASS, RESULT_FAIL, RESULT_UNCHECKED],
         "confirmationOfPayeeSeparate": True,
     },
-    "eligibleRails": ["WISE_LOCAL_GBP", "FASTER_PAYMENTS", "CHAPS",
-                      "SWIFT_CBPR_PLUS"],
+    "eligibleRails": ["WISE_LOCAL_GBP", "FASTER_PAYMENTS", "CHAPS", "SWIFT_CBPR_PLUS"],
     "certificationTest": "WISE-T13",
 }
 
@@ -458,20 +511,24 @@ def register_uk_modulus(app: Flask, url_prefix: str = "/api/wise/portal") -> Non
 
     @app.route(f"{url_prefix}/uk/spec")
     def _uk_spec():
-        return jsonify({**UK_ACCOUNT_SPEC,
-                        "ruleSet": current_ruleset().meta(),
-                        "correlationId": _correlation_id()})
+        return jsonify(
+            {
+                **UK_ACCOUNT_SPEC,
+                "ruleSet": current_ruleset().meta(),
+                "correlationId": _correlation_id(),
+            }
+        )
 
     @app.route(f"{url_prefix}/uk/ruleset")
     def _uk_ruleset():
-        return jsonify({"ruleSet": current_ruleset().meta(),
-                        "correlationId": _correlation_id()})
+        return jsonify(
+            {"ruleSet": current_ruleset().meta(), "correlationId": _correlation_id()}
+        )
 
     @app.route(f"{url_prefix}/uk/ruleset/reload", methods=["POST"])
     def _uk_ruleset_reload():
         rs = load_ruleset()
-        return jsonify({"ruleSet": rs.meta(),
-                        "correlationId": _correlation_id()})
+        return jsonify({"ruleSet": rs.meta(), "correlationId": _correlation_id()})
 
     @app.route(f"{url_prefix}/uk/modulus-check", methods=["POST"])
     def _uk_modulus_check():

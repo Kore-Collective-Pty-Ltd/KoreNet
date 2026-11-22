@@ -18,13 +18,19 @@ if _shared not in sys.path:
 from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": ["https://wise.korenet.cloud", "https://api.korenet.cloud"]}})
+CORS(
+    app,
+    resources={
+        r"/*": {"origins": ["https://wise.korenet.cloud", "https://api.korenet.cloud"]}
+    },
+)
 
 register_auth(app, service_name="Wise Payments Portal - wise.korenet.cloud")
 
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
     _apex_cp = register_apex_elite(app, "wise")
 except Exception:  # pragma: no cover
     pass
@@ -32,18 +38,21 @@ except Exception:  # pragma: no cover
 # ─────────────── Omega-777 site surface ─────────────────────────────────────
 try:
     from omega777_site import register_omega777_site, render_shell  # noqa: E402
+
     register_omega777_site(app)
 except Exception:  # pragma: no cover
     render_shell = None
 
 try:
     from currency_controls import register_currency_controls  # noqa: E402
+
     register_currency_controls(app)
 except Exception:  # pragma: no cover
     pass
 
 try:
     from uk_modulus import register_uk_modulus  # noqa: E402
+
     register_uk_modulus(app)
 except Exception:  # pragma: no cover
     pass
