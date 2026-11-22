@@ -18,7 +18,6 @@
     <PackageReference Include="Npgsql" Version="10.0.0" />
     <PackageReference Include="Dapper" Version="2.*" />
     <PackageReference Include="OpenTelemetry.Api" Version="1.15.3" />
-    <PackageReference Include="Npgsql" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
