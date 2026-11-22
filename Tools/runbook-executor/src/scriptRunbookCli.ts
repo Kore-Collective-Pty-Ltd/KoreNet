@@ -1,10 +1,23 @@
 // Script handlers that read argparse flags instead of KORENET_* environment variables.
-const CLI_ARGV_SCRIPT_RUNBOOKS: Record<string, { supportsSourcePins: boolean }> = {
-  'RB-EXECUTOR-GRAPH-AUTHORIZATION-BOOTSTRAP-001': { supportsSourcePins: true },
-  'RB-EXECUTOR-GRAPH-USER-READ-BOOTSTRAP-001': { supportsSourcePins: true },
-  'RB-EXECUTOR-SERVICEBUS-AUTHORIZATION-BOOTSTRAP-001': { supportsSourcePins: true },
-  'RB-RUNBOOK-EXECUTOR-GRAPH-IDENTITY-001': { supportsSourcePins: false },
+// Their live path is bound to a dedicated GitHub workflow; the executor runs dry runs only.
+const CLI_ARGV_SCRIPT_RUNBOOKS: Record<string, { supportsSourcePins: boolean; liveWorkflow: string }> = {
+  'RB-EXECUTOR-GRAPH-AUTHORIZATION-BOOTSTRAP-001': {
+    supportsSourcePins: true, liveWorkflow: 'executor-graph-authorization-bootstrap.yml',
+  },
+  'RB-EXECUTOR-GRAPH-USER-READ-BOOTSTRAP-001': {
+    supportsSourcePins: true, liveWorkflow: 'executor-graph-user-read-bootstrap.yml',
+  },
+  'RB-EXECUTOR-SERVICEBUS-AUTHORIZATION-BOOTSTRAP-001': {
+    supportsSourcePins: true, liveWorkflow: 'executor-servicebus-authorization-bootstrap.yml',
+  },
+  'RB-RUNBOOK-EXECUTOR-GRAPH-IDENTITY-001': {
+    supportsSourcePins: false, liveWorkflow: 'runbook-executor-graph-identity.yml',
+  },
 };
+
+export function scriptRunbookLiveWorkflow(runbookId: string): string | undefined {
+  return CLI_ARGV_SCRIPT_RUNBOOKS[runbookId]?.liveWorkflow;
+}
 
 export function scriptRunbookCliArgs(
   runbookId: string,
