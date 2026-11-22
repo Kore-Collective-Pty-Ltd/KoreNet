@@ -257,7 +257,10 @@ class SqlStore:
 
     def columns(self) -> list[Column]:
         self.cursor.execute(self.COLUMNS_SQL)
-        return [Column(s, t, c, bool(u), bool(i)) for s, t, c, u, i in self.cursor.fetchall()]
+        return [
+            Column(s, t, c, bool(u), bool(i))
+            for s, t, c, u, i in self.cursor.fetchall()
+        ]
 
     def counts(self, column: Column, values: list[str]) -> dict[str, int]:
         marks = ",".join("?" for _ in values)
@@ -340,7 +343,8 @@ def emit(status: str, correlation_id: str, reason: str, **extra: Any) -> None:
 
 def validate_gate(args: argparse.Namespace) -> None:
     """The executor checks PNR, the approval envelope and the execution intent before dispatch;
-    the generic script dispatcher forwards only correlation id, confirmation phrase and --execute."""
+    the generic script dispatcher forwards only correlation id, confirmation phrase and --execute.
+    """
     if not args.correlation_id:
         raise RunbookFailure("correlation id is required")
     if args.confirmation_phrase != EXPECTED_PHRASE:
@@ -374,6 +378,16 @@ def main(argv: list[str] | None = None) -> int:
             connection.close()
     except RunbookFailure as exc:
         emit("FAILED", correlation_id, exc.reason, **exc.extra)
+        return 1
+    except (
+        Exception
+    ) as exc:  # noqa: BLE001 - database errors still need a structured event
+        emit(
+            "FAILED",
+            correlation_id,
+            "database error; transaction rolled back",
+            errorType=type(exc).__name__,
+        )
         return 1
     emit(
         result["status"],

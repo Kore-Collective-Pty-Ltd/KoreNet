@@ -211,7 +211,9 @@ def test_gate_rejects_before_connecting(override, reason, capsys, monkeypatch):
 def test_spec_binds_the_shipped_rename_map():
     import yaml
 
-    spec = yaml.safe_load((ROOT / "config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml").read_text())
+    spec = yaml.safe_load(
+        (ROOT / "config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml").read_text()
+    )
     assert spec["mappingSha256"] == rb.mapping_sha256()
     assert spec["renamePolicy"]["ids"] == rb.ID_RENAMES
     assert spec["renamePolicy"]["bareBics"] == rb.BIC_RENAMES
@@ -244,3 +246,20 @@ def test_repo_config_uses_renamed_ids():
     ids = {v["id"] for v in manifest["vaults"]}
     assert {NEW_VAULT, "OMEGA777-NOSTRO-ZERMZAJJ-ZAR"} <= ids
     assert not ids & set(rb.VAULT_IDS)
+
+
+def test_database_error_emits_structured_failure(capsys, monkeypatch):
+    import _sql_env
+
+    monkeypatch.setattr(
+        _sql_env, "try_sql_connection_string", lambda env=None: "Server=x"
+    )
+
+    def boom(_):
+        raise RuntimeError("login timeout")
+
+    monkeypatch.setattr(_sql_env, "connect", boom)
+    assert rb.main(_args()) == 1
+    event = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert event["status"] == "FAILED" and event["correlationId"] == "c-1"
+    assert event["errorType"] == "RuntimeError"
