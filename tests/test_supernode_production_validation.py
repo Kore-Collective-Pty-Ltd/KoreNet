@@ -182,3 +182,10 @@ class ProductionValidationTests(TestCase):
     def test_inline_secret_in_credential_field_is_detected(self):
         node = {"id": "SN-X", "client_secret": "y" * 32}  # synthetic, not a key
         self.assertEqual(pv._secret_check(node)["result"], pv.FAIL)
+
+    def test_invalid_registry_reports_instead_of_crashing(self):
+        reg = copy.deepcopy(REGISTRY)
+        reg["nodes"][0]["status"] = "NOT_A_STATUS"
+        report = pv.build_report(reg)
+        self.assertEqual(report["hardFailures"][0]["check"], "REGISTRY-VALID")
+        self.assertEqual(report["summary"], {"nodes": 0})

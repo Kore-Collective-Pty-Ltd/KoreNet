@@ -446,9 +446,14 @@ def build_report(registry: dict, live: dict | None = None, root: Path = ROOT) ->
     if errors:
         return {
             "schema": SCHEMA,
+            "registryValid": False,
+            "liveEvidenceObservedAt": live["observedAt"] if live else None,
             "verdict": "NOT_PRODUCTION_CERTIFIED",
+            "summary": {"nodes": 0},
             "checks": checks,
+            "hardFailures": checks,
             "nodes": [],
+            "acceptanceBlockers": [],
         }
     matrix = matrix_gen.build(registry)
     committed = matrix_gen.JSON_OUT
@@ -701,6 +706,8 @@ def main(argv: list[str] | None = None) -> int:
             live = json.loads(path.read_text(encoding="utf-8"))
 
     report = build_report(registry, live)
+    if report.get("registryValid") is False:
+        args.candidate_evidence = args.write_pack = False
     if args.candidate_evidence:
         print(json.dumps(candidate_evidence(report), indent=2))
     elif args.write_pack:
