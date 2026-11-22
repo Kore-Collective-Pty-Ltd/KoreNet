@@ -31,6 +31,7 @@ while SERVICE_DIR in sys.path:
 sys.path.insert(0, SERVICE_DIR)
 
 import rtn  # noqa: E402
+
 import config as config_module  # noqa: E402
 
 
@@ -87,9 +88,7 @@ def test_terminal_status_token_wins_over_direction():
 
 
 def test_rejection_token_classifies_rejection():
-    cls, _ = rtn.classify_event(
-        _observed(_canonical(direction=None, bankState="RJCT"))
-    )
+    cls, _ = rtn.classify_event(_observed(_canonical(direction=None, bankState="RJCT")))
     assert cls == rtn.CLASS_REJECTION
 
 
@@ -150,8 +149,8 @@ def test_envelope_carries_correlation_and_digest_not_raw():
 # ------------------------------------------------------- transport (urllib)
 def test_post_returns_http_status_on_refusal(monkeypatch):
     """A non-2xx is returned verbatim — the real wire status, never hidden."""
-    import urllib.error
     import io
+    import urllib.error
 
     def _raise(*a, **k):
         raise urllib.error.HTTPError(
@@ -160,7 +159,8 @@ def test_post_returns_http_status_on_refusal(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", _raise)
     result = rtn.post_rtn_evidence(
-        "http://universal-settlement", "/api/settlement/callback/rtn",
+        "http://universal-settlement",
+        "/api/settlement/callback/rtn",
         {"correlationId": "c", "messageType": "RTN_CREDIT_EVIDENCE"},
         secret="s",
     )
@@ -189,7 +189,8 @@ def test_post_signs_with_ici_secret(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", _open)
     rtn.post_rtn_evidence(
-        "http://universal-settlement", "/api/settlement/callback/rtn",
+        "http://universal-settlement",
+        "/api/settlement/callback/rtn",
         {"correlationId": "c", "messageType": "RTN_CREDIT_EVIDENCE"},
         secret="abc",
     )
@@ -199,8 +200,11 @@ def test_post_signs_with_ici_secret(monkeypatch):
 
 # -------------------------------------------------------------------- config
 def _build_config(**overrides):
-    env = {"FNB_ENVIRONMENT": "production", "KORENET_REGION": "southafricanorth",
-           **overrides}
+    env = {
+        "FNB_ENVIRONMENT": "production",
+        "KORENET_REGION": "southafricanorth",
+        **overrides,
+    }
     saved = {k: os.environ.get(k) for k in env}
     os.environ.update({k: v for k, v in env.items() if v is not None})
     for k, v in env.items():
