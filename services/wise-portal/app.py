@@ -28,6 +28,25 @@ try:
     _apex_cp = register_apex_elite(app, "wise")
 except Exception:  # pragma: no cover
     pass
+
+# ─────────────── Omega-777 site surface ─────────────────────────────────────
+try:
+    from omega777_site import register_omega777_site, render_shell  # noqa: E402
+    register_omega777_site(app)
+except Exception:  # pragma: no cover
+    render_shell = None
+
+try:
+    from currency_controls import register_currency_controls  # noqa: E402
+    register_currency_controls(app)
+except Exception:  # pragma: no cover
+    pass
+
+try:
+    from uk_modulus import register_uk_modulus  # noqa: E402
+    register_uk_modulus(app)
+except Exception:  # pragma: no cover
+    pass
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 WISE_INFO_PATH = "/api/wise/portal/info"
 
@@ -102,6 +121,17 @@ a{color:#58a6ff}
 
 @app.route("/")
 def home():
+    if render_shell is not None:
+        return render_shell(info=_fetch_wise_info(), api_base=API_BASE)
+    return render_template_string(
+        _PORTAL_HTML,
+        info=_fetch_wise_info(),
+        api_base=API_BASE,
+    )
+
+
+@app.route("/classic")
+def classic_home():
     return render_template_string(
         _PORTAL_HTML,
         info=_fetch_wise_info(),

@@ -19,7 +19,7 @@ def _root():
 
 ROOT = _root()
 UNIT = 'services/wise-portal'
-PY_FILES = ['services/wise-portal/apex_elite_control_plane.py', 'services/wise-portal/app.py', 'services/wise-portal/korenet_auth.py', 'services/wise-portal/ux_enhancements.py', 'services/wise-portal/tests/test_wise_portal_smoke.py']
+PY_FILES = ['services/wise-portal/apex_elite_control_plane.py', 'services/wise-portal/app.py', 'services/wise-portal/currency_controls.py', 'services/wise-portal/korenet_auth.py', 'services/wise-portal/omega777_site.py', 'services/wise-portal/uk_modulus.py', 'services/wise-portal/ux_enhancements.py', 'services/wise-portal/tests/test_currency_controls.py', 'services/wise-portal/tests/test_omega777_site.py', 'services/wise-portal/tests/test_uk_modulus.py', 'services/wise-portal/tests/test_wise_portal_smoke.py']
 MANIFESTS = []
 
 
