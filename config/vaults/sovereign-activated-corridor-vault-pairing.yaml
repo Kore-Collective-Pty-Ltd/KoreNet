@@ -178,8 +178,8 @@ primaryCorridors:
   bank: Bank of America, N.A.
   vault_id: BOFAUS3N_CORRIDOR
   currency: USD
-  account_ref: '138135116634'
-  treasury_account_id: SOV-BOFAUS3N-138135116634
+  account_ref: '4881349780280985'
+  treasury_account_id: SOV-BOFAUS3N-4881349780280985
   liquidity_pool_id: POOL-BOFAUS3N
   bank_pairing_id: PAIR-BOFAUS3N
   state: ACTIVE
