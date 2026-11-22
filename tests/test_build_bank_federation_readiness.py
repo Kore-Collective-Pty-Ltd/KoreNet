@@ -92,6 +92,19 @@ class BankFederationReadinessTests(TestCase):
         bank = _evaluate(_node("SN-BANK-ZA-NEDBANK"))
         self.assertEqual(bank["gates"]["NETWORK_PATH"]["state"], "NOT_EVIDENCED")
 
+    def test_ok_connector_probe_passes_network(self):
+        node = _node("SN-BANK-ZA-NEDBANK")
+        node["evidence"] = [
+            {
+                "kind": "CONNECTOR_PROBE",
+                "authority": "INTERNAL",
+                "result": "OK",
+                "ref": "t",
+            }
+        ]
+        bank = _evaluate(node)
+        self.assertEqual(bank["gates"]["NETWORK_PATH"]["state"], "PASS")
+
     def test_nxdomain_default_host_fails_network(self):
         bank = _evaluate(_node("SN-BANK-ZA-TYMEBANK"))
         self.assertEqual(bank["gates"]["NETWORK_PATH"]["state"], "FAIL")

@@ -115,7 +115,7 @@ def _has(evidence, kind, authorities, result=None):
     return any(
         e.get("kind") == kind
         and e.get("authority") in authorities
-        and (result is None or e.get("result", "PASSED") == result)
+        and (result is None or e.get("result", "OK") == result)
         for e in evidence
     )
 
@@ -180,7 +180,7 @@ def evaluate_bank(node: dict, spec: dict, classes: dict, registered: set) -> dic
             evidence,
             "CREDENTIAL_VALIDATION",
             {"BANK", "OPERATOR", "INTERNAL"},
-            "PASSED",
+            "OK",
         )
         or statement
     ):
@@ -199,7 +199,7 @@ def evaluate_bank(node: dict, spec: dict, classes: dict, registered: set) -> dic
         or _has(
             evidence, "BIDIRECTIONAL_CONNECTIVITY", {"BANK", "OPERATOR", "INTERNAL"}
         )
-        or _has(evidence, "CONNECTOR_PROBE", {"INTERNAL"}, "PASSED")
+        or _has(evidence, "CONNECTOR_PROBE", {"INTERNAL"}, "OK")
     ):
         gates["NETWORK_PATH"] = (PASS, "bank channel answered")
     elif any(h.get("dns") == "NXDOMAIN" for h in hosts):
