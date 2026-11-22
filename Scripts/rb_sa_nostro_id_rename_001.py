@@ -47,6 +47,8 @@ ID_RENAMES: dict[str, str] = {
 }
 BIC_RENAMES: dict[str, str] = {"TYMEZAJJ": "CBZAZAJJ", "ZERBZAJJ": "ZERMZAJJ"}
 VAULT_IDS = {k: v for k, v in ID_RENAMES.items() if k.startswith("OMEGA777-NOSTRO-")}
+# SettlementLedgerPostingService.VaultAccount derives VAULT-{vaultId} ledger accounts.
+ID_RENAMES.update({f"VAULT-{old}": f"VAULT-{new}" for old, new in VAULT_IDS.items()})
 
 KEY_COLUMN = re.compile(
     r"vault|account|ledger|nostro|node|bank|bridge|fleet|supernode|swift|bic", re.I

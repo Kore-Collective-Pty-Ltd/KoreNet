@@ -21,7 +21,7 @@ executionIntent:
   runbookId: RB-SA-NOSTRO-ID-RENAME-001
   requestedAction: RENAME_SA_NOSTRO_STABLE_IDS
   movesMoney: false
-mappingSha256: 16e237f52174855593e60f95d59fdc71c38afbe48b984acabb4a794a37edb724
+mappingSha256: 3e364ccaa95180c9489b10ce3983235594afc5dbef654a1c8bcfeed04c9adb56
 renamePolicy:
   reason: >-
     TymeBank's BIC is CBZAZAJJ and Bank Zero's is ZERMZAJJ (config/banks/*.yaml). Stable ids still
@@ -36,6 +36,8 @@ renamePolicy:
     BANK_ZERBZAJJ: BANK_ZERMZAJJ
     SN-TYMEZAJJ: SN-CBZAZAJJ
     SN-ZERBZAJJ: SN-ZERMZAJJ
+    VAULT-OMEGA777-NOSTRO-TYMEZAJJ-ZAR: VAULT-OMEGA777-NOSTRO-CBZAZAJJ-ZAR
+    VAULT-OMEGA777-NOSTRO-ZERBZAJJ-ZAR: VAULT-OMEGA777-NOSTRO-ZERMZAJJ-ZAR
   bareBics:
     TYMEZAJJ: CBZAZAJJ
     ZERBZAJJ: ZERMZAJJ

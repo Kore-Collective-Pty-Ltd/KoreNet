@@ -96,7 +96,7 @@ def legacy_store():
             BAL_VAULT.key: [OLD_VAULT, "OTHER"],
             NOSTRO_VAULT.key: [OLD_VAULT],
             NOSTRO_SWIFT.key: ["TYMEZAJJ", "FIRNZAJJ"],
-            LEDGER_ACCOUNT.key: [OLD_LEDGER],
+            LEDGER_ACCOUNT.key: [OLD_LEDGER, "VAULT-" + OLD_VAULT],
             NODE_ID.key: ["BANK_TYMEZAJJ", "BANK_SBZAZAJJ"],
             AUDIT_BIC.key: ["TYMEZAJJ"],
             NAME.key: ["TYMEZAJJ"],
@@ -130,7 +130,7 @@ def test_execute_renames_vault_and_references_and_preserves_balances():
     assert store.tables[BAL_VAULT.key] == [NEW_VAULT, "OTHER"]
     assert store.tables[NOSTRO_VAULT.key] == [NEW_VAULT]
     assert store.tables[NOSTRO_SWIFT.key] == ["CBZAZAJJ", "FIRNZAJJ"]
-    assert store.tables[LEDGER_ACCOUNT.key] == [NEW_LEDGER]
+    assert store.tables[LEDGER_ACCOUNT.key] == [NEW_LEDGER, "VAULT-" + NEW_VAULT]
     assert store.tables[NODE_ID.key] == ["BANK_CBZAZAJJ", "BANK_SBZAZAJJ"]
 
 
@@ -215,6 +215,7 @@ def test_mapping_matches_bank_profiles():
     tyme = (ROOT / "config/banks/tyme-bank.yaml").read_text()
     zero = (ROOT / "config/banks/bank-zero.yaml").read_text()
     assert 'swiftCode: "CBZAZAJJ"' in tyme and 'swiftCode: "ZERMZAJJ"' in zero
+    assert rb.ID_RENAMES["VAULT-" + OLD_VAULT] == "VAULT-" + NEW_VAULT
     for old, new in rb.ID_RENAMES.items():
         assert (
             old.replace("TYMEZAJJ", "CBZAZAJJ").replace("ZERBZAJJ", "ZERMZAJJ") == new
