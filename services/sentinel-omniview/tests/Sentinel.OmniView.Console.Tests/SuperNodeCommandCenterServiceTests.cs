@@ -80,6 +80,11 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
     [InlineData("approvalsRecordedInConsole")]
     [InlineData("nodeCount")]
     [InlineData("registrySha256")]
+    [InlineData("nullControls")]
+    [InlineData("nullSource")]
+    [InlineData("nullSummary")]
+    [InlineData("nullNodes")]
+    [InlineData("nullNode")]
     public void RejectsSnapshotsThatAreNotTrustworthyReadOnlyViews(string defect)
     {
         var snapshot = ValidSnapshot();
@@ -91,6 +96,11 @@ public sealed class SuperNodeCommandCenterServiceTests : IDisposable
             case "approvalsRecordedInConsole": snapshot["controls"]!["approvalsRecordedInConsole"] = true; break;
             case "nodeCount": snapshot["summary"]!["nodes"] = 2; break;
             case "registrySha256": snapshot["source"]!["registrySha256"] = ""; break;
+            case "nullControls": snapshot["controls"] = null; break;
+            case "nullSource": snapshot["source"] = null; break;
+            case "nullSummary": snapshot["summary"] = null; break;
+            case "nullNodes": snapshot["nodes"] = null; break;
+            case "nullNode": snapshot["nodes"] = new JsonArray((JsonNode?)null); snapshot["summary"]!["nodes"] = 1; break;
         }
 
         var result = ServiceFor(snapshot.ToJsonString()).Load();

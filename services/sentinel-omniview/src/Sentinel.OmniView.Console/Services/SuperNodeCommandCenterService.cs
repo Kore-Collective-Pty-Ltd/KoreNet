@@ -89,15 +89,15 @@ public sealed class SuperNodeCommandCenterService : ISuperNodeCommandCenterServi
         {
             return Fail($"Unexpected snapshot schema '{snapshot.Schema}'.");
         }
-        if (snapshot.Mode != "READ_ONLY" || snapshot.Controls.MutatingControls.Count > 0 || snapshot.Controls.ApprovalsRecordedInConsole)
+        if (snapshot.Mode != "READ_ONLY" || snapshot.Controls is not { MutatingControls: { Count: 0 }, ApprovalsRecordedInConsole: false })
         {
             return Fail("Snapshot does not declare a read-only console; refusing to render it.");
         }
-        if (snapshot.Nodes.Count == 0 || snapshot.Nodes.Count != snapshot.Summary.Nodes)
+        if (snapshot.Nodes is null || snapshot.Summary is null || snapshot.Nodes.Count == 0 || snapshot.Nodes.Count != snapshot.Summary.Nodes || snapshot.Nodes.Any(n => n is null))
         {
             return Fail("Snapshot node list is empty or disagrees with its summary.");
         }
-        if (string.IsNullOrWhiteSpace(snapshot.Source.RegistrySha256))
+        if (string.IsNullOrWhiteSpace(snapshot.Source?.RegistrySha256))
         {
             return Fail("Snapshot does not record the registry digest it was built from.");
         }
