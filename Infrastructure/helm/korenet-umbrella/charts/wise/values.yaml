@@ -271,7 +271,7 @@ env:
   - name: ENABLE_EVIDENCE_CAPTURE
     value: 'true'
   - name: UK_MODULUS_RULESET_PATH
-    value: /etc/korenet/wise-portal/uk_modulus_ruleset.json
+    value: /app/uk_modulus_ruleset.json
   - name: WISE_API_TOKEN_SECRET_REF
     value: korenet-secrets/wise-api-token
   - name: KORENET_JWT_SECRET_REF
