@@ -49,7 +49,7 @@ const NAMESPACE = 'default';
 const ROLLOUT_TIMEOUT = '600s';
 const OMEGAPRIME_API_INTERNAL_URLS = [
   'http://omegaprime.default.svc.cluster.local/health',
-  'http://omegaprime.default.svc.cluster.local/api/v1/agents',
+  'http://omegaprime.default.svc.cluster.local/api/v1/capabilities',
 ] as const;
 
 function parseJsonObject(label: string, value: string): Record<string, unknown> {
@@ -79,16 +79,22 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
         'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:416b3d501fd4bb6e7c224a1d067429a0af9d196ff21e79bd440340ccb69a3d8d',
       'ba486e7fcb551e65f6822b15a54b791f8a081724':
         'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:5228c6ec7c0c1b896424023c6cfcae86a4a07f80c5331a6d0a43ff5c1cf5fb76',
+      'ed66cfbb8ddadf29b4f2782014f2458ab6967a05':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:ccdf2fbebda81a2f9a2a58526e6eb6db6750d43cfb03dbac8f193d00119bf698',
     },
     rollbackImage: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:1dce3695698d692a8b4f41aa23b05f24981a265b44def33350b52afcb3093638',
-    rollbackImagePattern: /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$/,
+    rollbackImagePattern: /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:(?:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c|edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1))$/,
     allowedCurrentImages: [
       'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+      'korenetsacr.azurecr.io/korenet/cardportal@sha256:edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1',
       'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
+      'korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559',
     ],
     attestedCurrentImages: {
       'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3':
         'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
+      'korenetsacr.azurecr.io/korenet/cardportal:7.7.8-msal':
+        'korenetsacr.azurecr.io/korenet/cardportal@sha256:edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1',
     },
     podSelector: 'app=cardportal',
     verificationUrls: [
@@ -203,13 +209,13 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       ) {
         return 'health response must report status=healthy, service=omegaprime, durable=true and mssqlConnected=true';
       }
-      const agents = parseJsonObject(
-        'agents',
-        responses.get('http://omegaprime.default.svc.cluster.local/api/v1/agents') ?? '',
+      const caps = parseJsonObject(
+        'capabilities',
+        responses.get('http://omegaprime.default.svc.cluster.local/api/v1/capabilities') ?? '',
       );
-      return Array.isArray(agents['agents'])
+      return Array.isArray(caps['capabilities'])
         ? null
-        : 'agents response must contain an agents array (KUAO agent-registry surface present)';
+        : 'capabilities response must contain a capabilities array (KUAO surface present)';
     },
   },
   [OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID]: {
