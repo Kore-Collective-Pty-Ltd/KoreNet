@@ -326,7 +326,7 @@ def post_rtn_evidence(
     request = urllib.request.Request(url, data=body, method="POST", headers=headers)
     try:
         if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
-            raise ValueError("universal settlement URL must be http(s)")
+            raise urllib.error.URLError("universal settlement URL must be http(s)")
         # Scheme checked above; only http(s) reaches urlopen.
         with urllib.request.urlopen(request, timeout=timeout) as resp:  # nosec B310
             return {

@@ -931,7 +931,7 @@ def _forward_to_inward_confirmation(
             },
         )
         if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
-            raise ValueError("ingestor URL must be http(s)")
+            raise urllib.error.URLError("ingestor URL must be http(s)")
         # Scheme checked above; only http(s) reaches urlopen.
         with urllib.request.urlopen(  # nosec B310
             request, timeout=_config.timeout_s
