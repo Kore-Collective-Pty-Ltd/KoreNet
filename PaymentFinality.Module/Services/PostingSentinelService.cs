@@ -411,6 +411,7 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to freeze customer status via ICustomerPortalService for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             _logger.LogWarning("Posting SLA breach escalated for {KoreId}. Type: {BreachType}, Level: {Level}, Target: {Target}",
