@@ -20,9 +20,9 @@ MODULES=(
 for module in "${MODULES[@]}"; do
   MODULE_DIR="${module}.Module"
   DOCKERFILE="${MODULE_DIR}/Dockerfile.root"
-  
+
   echo "Creating ${DOCKERFILE}..."
-  
+
   cat > ${DOCKERFILE} << 'EOF'
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 WORKDIR /app
@@ -61,7 +61,7 @@ EOF
   # Replace placeholders
   sed -i "s/MODULE_NAME/${module}/g" ${DOCKERFILE}
   sed -i "s/MODULE_DIR/${module}.Module/g" ${DOCKERFILE}
-  
+
   echo "✓ Created ${DOCKERFILE}"
 done
 
