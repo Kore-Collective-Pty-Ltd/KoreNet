@@ -37,6 +37,7 @@ ACCEPTED_AUDIENCES = {
 UPSTREAM = os.environ.get("MCP_UPSTREAM", "https://mcp-sovereign.korenet.cloud/mcp")
 UPSTREAM_TOKEN = os.environ["MCP_UPSTREAM_TOKEN"]
 ISSUER = f"https://login.microsoftonline.com/{TENANT_ID}/v2.0"
+REQUIRED_SCOPE = "user_impersonation"
 JWKS_URL = f"https://login.microsoftonline.com/{TENANT_ID}/discovery/v2.0/keys"
 POLICY_PATH = Path(
     os.environ.get(
@@ -145,6 +146,9 @@ def verify_token(token: str) -> dict:
         raise jwt.InvalidAudienceError("unrecognised audience")
     if claims.get("tid") != TENANT_ID:
         raise jwt.InvalidTokenError("wrong tenant")
+    # ID tokens and tokens for other apps carry no delegated connector scope.
+    if REQUIRED_SCOPE not in str(claims.get("scp", "")).split():
+        raise jwt.InvalidTokenError(f"missing {REQUIRED_SCOPE} scope")
     return claims
 
 

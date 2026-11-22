@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import httpx
+import jwt
 import pytest
 import yaml
 from fastapi.testclient import TestClient
@@ -28,7 +29,7 @@ TENANT = "00000000-0000-0000-0000-000000000001"
 CORR = "6f1c7c1e-2b7a-4a43-9d5c-2c9f7a1b0e11"
 
 
-def _load_app(monkeypatch, policy_path=POLICY_FILE):
+def _load_app(monkeypatch, policy_path=POLICY_FILE, stub_auth=True):
     monkeypatch.setenv("ENTRA_TENANT_ID", TENANT)
     monkeypatch.setenv("ENTRA_CLIENT_ID", "00000000-0000-0000-0000-000000000002")
     monkeypatch.setenv("MCP_UPSTREAM", "https://upstream.invalid/mcp")
@@ -39,7 +40,8 @@ def _load_app(monkeypatch, policy_path=POLICY_FILE):
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.verify_token = lambda token: {"oid": "user", "tid": TENANT, "azp": "chatgpt"}
+    if stub_auth:
+        module.verify_token = lambda token: {"oid": "user", "tid": TENANT, "azp": "chatgpt"}
     return module
 
 
@@ -311,3 +313,46 @@ def test_upstream_errors_pass_through_unchanged(edge):
     }
     resp = client.post("/mcp", headers=AUTH, json=_call("korenet.discover"))
     assert resp.json()["error"]["message"] == "gateway down"
+
+
+# --- token validation ----------------------------------------------------
+
+
+def _signed(module, **claims):
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    class _Jwks:
+        def get_signing_key_from_jwt(self, token):
+            return type("SigningKey", (), {"key": key.public_key()})()
+
+    module.jwks = _Jwks()
+    base = {
+        "iss": module.ISSUER,
+        "aud": f"api://{module.CLIENT_ID}",
+        "tid": TENANT,
+        "exp": 4102444800,
+        "scp": "user_impersonation",
+    }
+    return jwt.encode({**base, **claims}, key, algorithm="RS256")
+
+
+def test_delegated_connector_token_is_accepted(monkeypatch):
+    module = _load_app(monkeypatch, stub_auth=False)
+    assert module.verify_token(_signed(module))["tid"] == TENANT
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"scp": ""},
+        {"scp": "openid profile"},
+        {"aud": "00000000-0000-0000-0000-00000000000f"},
+        {"tid": "00000000-0000-0000-0000-00000000000e"},
+    ],
+)
+def test_id_tokens_and_foreign_tokens_are_rejected(monkeypatch, claims):
+    module = _load_app(monkeypatch, stub_auth=False)
+    with pytest.raises(jwt.PyJWTError):
+        module.verify_token(_signed(module, **claims))
