@@ -180,22 +180,7 @@ def test_fails_closed_when_balance_changes_mid_run():
 
 
 def _args(**overrides):
-    base = [
-        "--correlation-id",
-        "c-1",
-        "--confirmation-phrase",
-        rb.EXPECTED_PHRASE,
-        "--execution-intent",
-        json.dumps(
-            {
-                "runbookId": rb.RUNBOOK_ID,
-                "requestedAction": rb.REQUESTED_ACTION,
-                "movesMoney": False,
-            }
-        ),
-        "--mapping-sha256",
-        rb.mapping_sha256(),
-    ]
+    base = ["--correlation-id", "c-1", "--confirmation-phrase", rb.EXPECTED_PHRASE]
     for flag, value in overrides.items():
         i = base.index("--" + flag.replace("_", "-"))
         base[i + 1] = value
@@ -206,11 +191,7 @@ def _args(**overrides):
     "override,reason",
     [
         ({"confirmation_phrase": "nope"}, "confirmation phrase mismatch"),
-        (
-            {"execution_intent": json.dumps({"runbookId": rb.RUNBOOK_ID})},
-            "execution intent mismatch",
-        ),
-        ({"mapping_sha256": "0" * 64}, "mapping sha256"),
+        ({"correlation_id": ""}, "correlation id is required"),
     ],
 )
 def test_gate_rejects_before_connecting(override, reason, capsys, monkeypatch):
@@ -218,6 +199,16 @@ def test_gate_rejects_before_connecting(override, reason, capsys, monkeypatch):
     assert rb.main(_args(**override)) == 1
     event = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert event["status"] == "FAILED" and reason in event["reason"]
+
+
+def test_spec_binds_the_shipped_rename_map():
+    import yaml
+
+    spec = yaml.safe_load((ROOT / "config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml").read_text())
+    assert spec["mappingSha256"] == rb.mapping_sha256()
+    assert spec["renamePolicy"]["ids"] == rb.ID_RENAMES
+    assert spec["renamePolicy"]["bareBics"] == rb.BIC_RENAMES
+    assert spec["executionIntent"]["requestedAction"] == rb.REQUESTED_ACTION
 
 
 def test_mapping_matches_bank_profiles():

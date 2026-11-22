@@ -330,30 +330,18 @@ def emit(status: str, correlation_id: str, reason: str, **extra: Any) -> None:
 
 
 def validate_gate(args: argparse.Namespace) -> None:
+    """The executor checks PNR, the approval envelope and the execution intent before dispatch;
+    the generic script dispatcher forwards only correlation id, confirmation phrase and --execute."""
     if not args.correlation_id:
         raise RunbookFailure("correlation id is required")
     if args.confirmation_phrase != EXPECTED_PHRASE:
         raise RunbookFailure("confirmation phrase mismatch")
-    try:
-        intent = json.loads(args.execution_intent or "null")
-    except json.JSONDecodeError as exc:
-        raise RunbookFailure("execution intent is not valid JSON") from exc
-    if intent != {
-        "runbookId": RUNBOOK_ID,
-        "requestedAction": REQUESTED_ACTION,
-        "movesMoney": False,
-    }:
-        raise RunbookFailure("execution intent mismatch")
-    if args.mapping_sha256 != mapping_sha256():
-        raise RunbookFailure("mapping sha256 does not match the shipped rename map")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=RUNBOOK_ID)
     parser.add_argument("--correlation-id")
     parser.add_argument("--confirmation-phrase")
-    parser.add_argument("--execution-intent", help="JSON execution intent object")
-    parser.add_argument("--mapping-sha256")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)

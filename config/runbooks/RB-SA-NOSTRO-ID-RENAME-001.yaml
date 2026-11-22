@@ -15,7 +15,7 @@ contract:
   executionIntentRequired: true
   dryRunByDefault: true
   rollbackOnFailure: true
-requiredParameters: [executionIntentObject, mappingSha256]
+requiredParameters: [executionIntentObject]
 optionalParameters: [execute]
 executionIntent:
   runbookId: RB-SA-NOSTRO-ID-RENAME-001
