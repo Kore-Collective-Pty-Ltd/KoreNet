@@ -486,3 +486,62 @@ def test_gate_malformed_status_is_unreadable():
     for body in (b"{}", b'{"killSwitchArmed": "false"}', b"[]", b"null"):
         st = read_kill_switch("http://pnr", opener=lambda r, timeout, b=body: _Resp(b))
         assert st.state == UNREADABLE, body
+
+
+def _serve(handler_body):
+    import socketserver
+    import threading
+
+    class H(socketserver.BaseRequestHandler):
+        def handle(self):
+            self.request.recv(4096)
+            self.request.sendall(handler_body)
+            self.request.close()
+
+    srv = socketserver.TCPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def test_probe_malformed_response_is_a_result_not_a_crash():
+    from supernode_autoops.probes import ProbeTarget, probe
+
+    srv = _serve(
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n"
+    )
+    try:
+        r = probe(
+            ProbeTarget("N", "127.0.0.1", "/health"),
+            scheme="http",
+            port=srv.server_address[1],
+            timeout=2,
+        )
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    assert r.outcome == CONNECTION_ERROR
+
+
+def test_probe_reads_cert_before_connection_close(monkeypatch):
+    from supernode_autoops import probes
+
+    captured = {}
+
+    def fake_expiry(sock, now):
+        captured["sock"] = sock
+        return ("2027-01-01T00:00:00+00:00", 10)
+
+    monkeypatch.setattr(probes, "_cert_expiry", fake_expiry)
+    srv = _serve(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok")
+    try:
+        r = probes.probe(
+            probes.ProbeTarget("N", "127.0.0.1", "/health"),
+            scheme="http",
+            port=srv.server_address[1],
+            timeout=2,
+        )
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    assert r.outcome == OK and captured["sock"] is not None
+    assert r.certDaysRemaining == 10

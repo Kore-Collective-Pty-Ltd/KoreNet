@@ -116,10 +116,13 @@ def probe(
         conn = http.client.HTTPConnection(target.host, port=port, timeout=timeout)
     base = dict(nodeId=target.node_id, host=target.host, path=target.path)
     try:
+        conn.connect()
+        # Read the certificate before the request: a Connection: close
+        # response clears conn.sock inside getresponse().
+        not_after, days = _cert_expiry(conn.sock, now)
         conn.request("GET", target.path, headers={"User-Agent": USER_AGENT})
         resp = conn.getresponse()
         resp.read(4096)
-        not_after, days = _cert_expiry(conn.sock, now)
         latency = int((time.monotonic() - started) * 1000)
         ok = 200 <= resp.status < 300
         return ProbeResult(
@@ -143,7 +146,7 @@ def probe(
         return ProbeResult(
             **base, outcome=TIMEOUT, detail=f"{type(exc).__name__}: {exc}"
         )
-    except OSError as exc:
+    except (OSError, http.client.HTTPException) as exc:
         return ProbeResult(
             **base, outcome=CONNECTION_ERROR, detail=f"{type(exc).__name__}: {exc}"
         )
