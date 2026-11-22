@@ -287,3 +287,19 @@ def test_sql_store_columns_reads_unique_and_append_only_flags():
     ]
     preserved = rb.candidate_columns(type("S", (), {"columns": lambda self: cols})())[1]
     assert preserved == [cols[0]]
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        "bank_shadow_ledger",
+        "bank_ledger_sync",
+        "bank_reconciliation",
+        "bank_node_readiness",
+        "inward_statements",
+    ],
+)
+def test_bank_evidence_tables_preserved_without_triggers(table):
+    col = rb.Column("railsync", table, "bank_id")
+    store = type("S", (), {"columns": lambda self: [col]})()
+    assert rb.candidate_columns(store) == ([], [col])

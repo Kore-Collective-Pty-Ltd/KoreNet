@@ -56,7 +56,8 @@ KEY_COLUMN = re.compile(
 BIC_COLUMN = re.compile(r"swift|bic|bank_?id|bank_?code", re.I)
 # Records of what already happened keep the ids they were written with.
 PRESERVED_TABLE = re.compile(
-    r"audit|history|event|log|outbox|archive|snapshot|receipt|evidence|confirmation",
+    r"audit|history|event|log|outbox|archive|snapshot|receipt|evidence|confirmation"
+    r"|shadow_ledger|ledger_sync|bank_reconciliation|node_readiness|inward_|state_transition",
     re.I,
 )
 VAULTS_TABLE = ("fabric", "Vaults")
