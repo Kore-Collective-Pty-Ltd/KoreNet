@@ -42,7 +42,9 @@ def read_kill_switch(
                 req.add_header("Authorization", f"Bearer {token}")
             with (opener or urllib.request.urlopen)(req, timeout=timeout) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
-            armed = bool(body.get("killSwitchArmed"))
+            armed = body.get("killSwitchArmed") if isinstance(body, dict) else None
+            if not isinstance(armed, bool):
+                raise ValueError("killSwitchArmed missing or not a boolean")
             result = GateState(
                 ARMED if armed else CLEAR,
                 f"pnr killSwitchArmed={armed} state={body.get('state')}",

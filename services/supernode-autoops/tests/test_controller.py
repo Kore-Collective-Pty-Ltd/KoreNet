@@ -480,3 +480,9 @@ def test_cli_dry_run_writes_report(tmp_path, monkeypatch, capsys):
         "omegaprime": "NOT_CONFIGURED",
         "eventBus": "NOT_CONFIGURED",
     }
+
+
+def test_gate_malformed_status_is_unreadable():
+    for body in (b"{}", b'{"killSwitchArmed": "false"}', b"[]", b"null"):
+        st = read_kill_switch("http://pnr", opener=lambda r, timeout, b=body: _Resp(b))
+        assert st.state == UNREADABLE, body
