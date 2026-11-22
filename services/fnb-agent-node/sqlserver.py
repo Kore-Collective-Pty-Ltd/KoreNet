@@ -40,6 +40,31 @@ _ADO_BOOLEAN_KEYWORDS = {"encrypt", "trustservercertificate"}
 _ADO_ONLY_KEYWORDS = {"connection timeout", "connect timeout"}
 
 
+def _split_attributes(material: str) -> list[str]:
+    """Split on ';' outside ODBC {braced} values; '}}' escapes a brace."""
+    parts, current, i, braced = [], [], 0, False
+    while i < len(material):
+        ch = material[i]
+        if braced:
+            current.append(ch)
+            if ch == "}":
+                if material[i + 1 : i + 2] == "}":
+                    current.append("}")
+                    i += 1
+                else:
+                    braced = False
+        elif ch == ";":
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(ch)
+            if ch == "{" and "".join(current).split("=", 1)[-1].strip() == "{":
+                braced = True
+        i += 1
+    parts.append("".join(current))
+    return parts
+
+
 def with_driver(material: str) -> str:
     """Translate an ADO.NET-style string from Key Vault into ODBC form.
 
@@ -48,7 +73,7 @@ def with_driver(material: str) -> str:
     """
     parts = []
     has_driver = False
-    for part in material.split(";"):
+    for part in _split_attributes(material):
         if not part.strip():
             continue
         if "=" not in part:
