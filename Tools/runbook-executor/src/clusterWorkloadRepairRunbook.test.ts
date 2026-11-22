@@ -6,7 +6,9 @@ import {
   SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID,
   SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID,
   SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID,
+  OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID,
   dispatchClusterWorkloadRepairRunbook as dispatch,
+  executorClusterConnectionArgs,
 } from './clusterWorkloadRepairRunbook';
 import { hashApprovalParameters } from './approvalEnvelope';
 
@@ -163,6 +165,72 @@ test.each([
   expect(get).toContain(deploymentName);
 });
 
+test('wave accepts the public target keys published in the runbook spec', () => {
+  const document = saDeployment('lickcli');
+  const id = SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID;
+  const params = saParameters(id, 'RESTORE_SA_WORKLOAD_IMAGES_WAVE1', document, {
+    target: 'lickcli', container: 'lickcli', image: `korenetsacr.azurecr.io/lickcli:77.7.7@sha256:${'b'.repeat(64)}`,
+  });
+  spawn.mockReturnValueOnce(success(JSON.stringify(document))).mockReturnValue(success());
+  const result = dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, params);
+  expect(result.exitCode).toBe(0);
+  expect(JSON.parse(result.stdoutTail).target).toBe('sa-lickcli');
+  expect(spawn.mock.calls[0][1]).toContain('lickcli');
+});
+
+test('public wave target keys stay scoped to the wave runbook', () => {
+  const document = saDeployment('lickcli');
+  const id = SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID;
+  const params = saParameters(id, 'RESTORE_SA_BANKING_MODULE_IMAGE', document, {
+    target: 'lickcli', container: 'lickcli', image: `korenetsacr.azurecr.io/lickcli:77.7.7@sha256:${'b'.repeat(64)}`,
+  });
+  expect(dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, params).status).toBe('FAILED');
+  expect(spawn).not.toHaveBeenCalled();
+});
+
+test('omega engine rollout intent is accepted and dry-runs against akskoreneet/default', () => {
+  const document = saDeployment('omega-engine');
+  const id = OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID;
+  const params = saParameters(id, 'ROLLOUT_OMEGA_ENGINE_IMAGE', document, {
+    target: 'omega-engine', container: 'omega-engine', image: `korenetsacr.azurecr.io/omega-engine@sha256:${'e'.repeat(64)}`,
+  });
+  spawn.mockReturnValueOnce(success(JSON.stringify(document))).mockReturnValue(success());
+  const result = dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, params);
+  expect(result.exitCode).toBe(0);
+  expect(spawn.mock.calls[0][1].slice(0, 4)).toEqual(['--context', 'akskoreneet', '-n', 'default']);
+  expect(spawn.mock.calls[1][1]).toContain('--dry-run=server');
+});
+
+test('executor pod connection uses in-cluster credentials only for its own cluster', () => {
+  const pod = { KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' };
+  expect(executorClusterConnectionArgs('akskoreneet', {})).toEqual(['--context', 'akskoreneet']);
+  expect(executorClusterConnectionArgs('akskoreneet', pod, () => 'korenet-copilot\n')).toEqual(['--kubeconfig=/dev/null']);
+  expect(() => executorClusterConnectionArgs('aks-korenet-banks-southafricanorth', pod, () => 'korenet-copilot'))
+    .toThrow('KUBE_CONTEXT_UNAVAILABLE');
+  expect(() => executorClusterConnectionArgs('akskoreneet', pod, () => 'default')).toThrow('Invalid executor pod environment');
+  expect(() => executorClusterConnectionArgs('akskoreneet', { KUBERNETES_SERVICE_HOST: '10.0.0.1' }, () => 'korenet-copilot'))
+    .toThrow('Invalid executor pod environment');
+});
+
+test('SA runbooks fail closed before kubectl inside the executor pod', () => {
+  const document = saDeployment('banking-module');
+  const id = SA_BANKING_MODULE_IMAGE_RESTORE_RUNBOOK_ID;
+  const params = saParameters(id, 'RESTORE_SA_BANKING_MODULE_IMAGE', document, {
+    target: 'sa-banking-module', container: 'banking-module',
+    image: `korenetsacr.azurecr.io/banking-module:77.7.7@sha256:${'d'.repeat(64)}`,
+  });
+  const saved = { host: process.env['KUBERNETES_SERVICE_HOST'], port: process.env['KUBERNETES_SERVICE_PORT'] };
+  process.env['KUBERNETES_SERVICE_HOST'] = '10.0.0.1';
+  process.env['KUBERNETES_SERVICE_PORT'] = '443';
+  try {
+    expect(dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, params).status).toBe('FAILED');
+    expect(spawn).not.toHaveBeenCalled();
+  } finally {
+    if (saved.host === undefined) delete process.env['KUBERNETES_SERVICE_HOST']; else process.env['KUBERNETES_SERVICE_HOST'] = saved.host;
+    if (saved.port === undefined) delete process.env['KUBERNETES_SERVICE_PORT']; else process.env['KUBERNETES_SERVICE_PORT'] = saved.port;
+  }
+});
+
 test('cryptohost imagePullSecrets dry-run verifies the docker config key and never mutates', () => {
   const document = saDeployment('cryptohost');
   const id = SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID;
@@ -170,14 +238,16 @@ test('cryptohost imagePullSecrets dry-run verifies the docker config key and nev
     target: 'sa-cryptohost', container: 'cryptohost', imagePullSecrets: ['korenetsacr-secret'],
   });
   spawn.mockReturnValueOnce(success(JSON.stringify(document)))
-    .mockReturnValueOnce(success('.dockerconfigjson\n'))
+    .mockReturnValueOnce(success('korenetsacr-secret   kubernetes.io/dockerconfigjson   1     5d\n'))
     .mockReturnValue(success());
   const result = dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, params);
   expect(result.exitCode).toBe(0);
   expect(spawn).toHaveBeenCalledTimes(3);
   const secretKeys = spawn.mock.calls[1][1] as string[];
   expect(secretKeys).toContain('korenetsacr-secret');
-  expect(secretKeys.join(' ')).toContain('range $key, $value := .data');
+  expect(secretKeys).toContain('--no-headers');
+  expect(secretKeys).not.toContain('-o');
+  expect(secretKeys.join(' ')).not.toContain('.data');
   expect(spawn.mock.calls[2][1]).toContain('--dry-run=server');
 });
 
@@ -187,7 +257,8 @@ test('cryptohost fails closed before any patch when the pull Secret lacks a dock
   const params = saParameters(id, 'RESTORE_SA_CRYPTOHOST_IMAGEPULLSECRET_REFERENCE', document, {
     target: 'sa-cryptohost', container: 'cryptohost', imagePullSecrets: ['korenetsacr-secret'],
   });
-  spawn.mockReturnValueOnce(success(JSON.stringify(document))).mockReturnValueOnce(success('other\n'));
+  spawn.mockReturnValueOnce(success(JSON.stringify(document)))
+    .mockReturnValueOnce(success('korenetsacr-secret   Opaque   1     5d\n'));
   const result = dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, params);
   expect(result.status).toBe('FAILED');
   expect(spawn.mock.calls.some((call) => call[1].includes('patch'))).toBe(false);
