@@ -27,9 +27,9 @@
     "Omega"
   ],
   "summary": {
-    "nodes": 32,
+    "nodes": 33,
     "byCertification": {
-      "NOT_CERTIFIED": 32
+      "NOT_CERTIFIED": 33
     }
   },
   "nodes": [
@@ -1310,6 +1310,55 @@
       }
     },
     {
+      "id": "SN-CORE-OMEGA-ENDSTATE",
+      "displayName": "OmegaOmega end-state evaluator (Omega capability host)",
+      "category": "GLOBAL_SOVEREIGN",
+      "hosting": "KORENET_HOSTED",
+      "status": "LIVE_HTTP",
+      "federationGroup": null,
+      "bic": null,
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "dimensions": {
+        "Discovery": "PASS",
+        "Identity": "PASS",
+        "Ownership": "PASS",
+        "Registration": "PASS",
+        "Enrollment": "NOT_EVIDENCED",
+        "Security": "NOT_EVIDENCED",
+        "Networking": "PARTIAL",
+        "Trust": "NOT_EVIDENCED",
+        "Federation": "N/A",
+        "Services": "PARTIAL",
+        "Data": "NOT_EVIDENCED",
+        "Events": "NOT_EVIDENCED",
+        "AI": "N/A",
+        "Memory": "N/A",
+        "Banking": "N/A",
+        "Settlement": "N/A",
+        "Audit": "NOT_EVIDENCED",
+        "Observability": "PARTIAL",
+        "Resilience": "NOT_EVIDENCED",
+        "Governance": "NOT_EVIDENCED",
+        "Production": "NOT_EVIDENCED",
+        "Omega": "FAIL"
+      }
+    },
+    {
       "id": "SN-AI-BENJII-PRIME",
       "displayName": "Benjii Prime (internal orchestrator)",
       "category": "AI_FEDERATION",
@@ -1763,6 +1812,11 @@
       "requirement": "SWIFT channel and statement evidence"
     },
     {
+      "node": "SN-CORE-OMEGA-ENDSTATE",
+      "owner": "KoreNet platform engineering",
+      "requirement": "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers"
+    },
+    {
       "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
       "owner": "Bryan (owner) / original Kore.ai operator",
       "requirement": "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant"
@@ -1778,9 +1832,44 @@
       "requirement": "Decide on integration; OpenAI workspace + app registration, read-only tool scopes"
     },
     {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Bryan (owner)",
+      "requirement": "Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI"
+    },
+    {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Entra admin (Kore Collective tenant)",
+      "requirement": "Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered"
+    },
+    {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Platform engineering",
+      "requirement": "Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence"
+    },
+    {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Bryan (owner)",
+      "requirement": "Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then"
+    },
+    {
       "node": "SN-AI-COPILOT-TEAMS",
       "owner": "Engineering",
       "requirement": "Read tenant app catalog via Graph; generate manifests for 14 agents without one"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md)"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective Power Platform admin (Bryan Maiden)",
+      "requirement": "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced"
     }
   ]
 }

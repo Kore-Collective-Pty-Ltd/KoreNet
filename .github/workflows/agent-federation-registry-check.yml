@@ -1,0 +1,51 @@
+name: agent-federation-registry-check
+
+# Joins the agent fleet's registries (.github/agents, AGENTS.md, agents.yaml,
+# config/fleet/*, K-ALEF, Teams manifests, SuperNode registry agent nodes) into
+# the generated Agent Federation Registry (OMEGA777 Workstream H) and fails
+# closed on drift or on any federation-authority violation.
+
+on:
+  pull_request:
+    paths:
+      - ".github/agents/**"
+      - "AGENTS.md"
+      - "infra/agent-registry/agents.yaml"
+      - "config/fleet/**"
+      - "config/kalef/agent-registry.v1.yaml"
+      - "config/supernodes/supernode-registry.v1.yaml"
+      - "MSTeamsNotification.Module/TeamsAgentManifests/**"
+      - ".devin/agents/**"
+      - "Scripts/build_agent_federation_registry.py"
+      - "tests/test_build_agent_federation_registry.py"
+      - "docs/omegafinal/AGENT-FEDERATION-REGISTRY.md"
+      - ".github/workflows/agent-federation-registry-check.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install deps
+        run: pip install "pyyaml>=6.0"
+
+      - name: Federation registry is valid and current
+        run: python Scripts/build_agent_federation_registry.py --check
+
+      - name: Unit tests
+        run: python -m unittest tests.test_build_agent_federation_registry -v
