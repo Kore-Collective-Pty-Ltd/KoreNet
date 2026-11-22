@@ -75,9 +75,9 @@ def reconcile_beneficiary_bank_credit(
     bank_name = str(mt950_doc.get("issuedBy") if mt950_doc else rail.get("destinationBankName") or "")
 
     bank_credit: Decimal | None = None
-    source = "ASSUMED_FULL_BANK_CREDIT"
-    evidence = "korenet_settlement_equals_beneficiary_credit"
-    notes = "No partial beneficiary bank credit recorded; M1 availability equals settled amount."
+    source = "UNVERIFIED"
+    evidence = "beneficiary_credit_evidence_missing"
+    notes = "Beneficiary bank credit is unverified. Obtain evidence of posting to the instructed account."
 
     if override:
         bank_credit = Decimal(str(override.get("bankCreditReported") or override.get("bank_credit_reported") or 0))
@@ -99,8 +99,8 @@ def reconcile_beneficiary_bank_credit(
             notes = "MT950 :61: credit line below KoreNet settled amount."
 
     if bank_credit is None:
-        bank_credit = settled
-        status = "FULL_BANK_CREDIT"
+        bank_credit = Decimal("0.00")
+        status = "BANK_CREDIT_UNVERIFIED"
     elif bank_credit >= settled:
         bank_credit = settled
         status = "FULL_BANK_CREDIT"
@@ -184,6 +184,7 @@ def reconcile_runbook(
         "employeeCount": len(rows),
         "partialBankCreditCount": partial_count,
         "fullBankCreditCount": sum(1 for r in rows if r.get("status") == "FULL_BANK_CREDIT"),
+        "unverifiedBankCreditCount": sum(1 for r in rows if r.get("status") == "BANK_CREDIT_UNVERIFIED"),
         "totalSettled": float(
             sum(Decimal(str(r.get("settledAmount") or 0)) for r in rows).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP
@@ -256,6 +257,7 @@ def reconcile_from_last_run(
         "employeeCount": len(rows),
         "partialBankCreditCount": partial_count,
         "fullBankCreditCount": sum(1 for r in rows if r.get("status") == "FULL_BANK_CREDIT"),
+        "unverifiedBankCreditCount": sum(1 for r in rows if r.get("status") == "BANK_CREDIT_UNVERIFIED"),
         "totalSettled": float(
             sum(Decimal(str(r.get("settledAmount") or 0)) for r in rows).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP
