@@ -145,7 +145,13 @@ class StandardBankTests(TestCase):
         )
 
     def run_payment(
-        self, engine, route, amount="7777.77", purpose="TRIAL", ref="E2E-001"
+        self,
+        engine,
+        route,
+        amount="7777.77",
+        purpose="TRIAL",
+        ref="E2E-001",
+        payment_id=None,
     ):
         xml = (
             PACS008_XML.replace("USD", "ZAR")
@@ -164,6 +170,8 @@ class StandardBankTests(TestCase):
             standard_bank_route=route,
             standard_bank_purpose=purpose,
         )
+        if payment_id:
+            instruction.payment_id = payment_id
         return UnifiedSettlementOrchestrator(engine).orchestrate(
             instruction, maker="maker", checker="checker", submit=True
         )
@@ -323,3 +331,15 @@ class StandardBankTests(TestCase):
             ("SETTLEMENT_PENDING", "STANDARD_BANK_AVAILABILITY_UNAVAILABLE"),
         )
         self.assertEqual(engine.error_router.emitted[-1].category, "INFRASTRUCTURE")
+
+    def test_rejected_cross_route_retry_cannot_settle_on_prior_booking(self):
+        engine = self.engine()
+        pid = self._available(engine, self.first)
+        engine.ledger.record_entry(self._ledger_entry(pid))
+        retry = self.run_payment(engine, self.second, payment_id=pid)
+        self.assertEqual(retry.error_code, "STANDARD_BANK_DUPLICATE_SUBMISSION")
+        self.assertEqual(retry.state, "REVIEW")
+        result = engine.reconcile(pid)
+        self.assertFalse(result.settled)
+        self.assertEqual(result.state, "REVIEW")
+        self.assertEqual(len(self.adapters[self.second].sent), 0)

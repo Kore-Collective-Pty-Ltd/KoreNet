@@ -271,6 +271,8 @@ class UnifiedSettlementEngine:
         self.suspended: Dict[str, str] = {}
         self._pending_auth: Dict[str, str] = {}
         self._external_refs: Dict[str, str] = {}
+        self._standard_bank_bookings: Dict[str, BankPayment] = {}
+        self._standard_bank_reconcile_failed: set = set()
 
     # -- state machine ------------------------------------------------------
 
@@ -335,6 +337,9 @@ class UnifiedSettlementEngine:
     def ingest(self, instruction: SettlementInstruction) -> SettlementResult:
         self.instructions[instruction.payment_id] = instruction
         self.states[instruction.payment_id] = "RECEIVED"
+        self._external_refs.pop(instruction.payment_id, None)
+        self._standard_bank_bookings.pop(instruction.payment_id, None)
+        self._standard_bank_reconcile_failed.discard(instruction.payment_id)
         try:
             if instruction.origin == "ISO20022":
                 self._ingest_iso20022(instruction)
@@ -1421,6 +1426,7 @@ class UnifiedSettlementEngine:
             self._check_evidence_matches(ins, evidence)
             if route and route.route_type in STANDARD_BANK_ROUTES:
                 self._external_refs[payment_id] = evidence["booking_reference"]
+                self._standard_bank_bookings[payment_id] = payment
             self._advance(ins, "EXTERNAL_SETTLEMENT_CONFIRMED")
             self._advance(ins, "RECONCILIATION_PENDING")
         except SettlementBlocked as exc:
@@ -1684,10 +1690,10 @@ class UnifiedSettlementEngine:
         try:
             route = self.routes.get(payment_id)
             on_us = route is not None and route.route_type in STANDARD_BANK_ROUTES
-            # A bank-confirmed booking (external ref) may retry from REVIEW once the ledger catches up.
+            # Only a failed on-us reconciliation may retry from REVIEW once the ledger catches up.
             retryable = self.state_of(payment_id) == "RECONCILIATION_PENDING" or (
                 self.state_of(payment_id) == "REVIEW"
-                and payment_id in self._external_refs
+                and payment_id in self._standard_bank_reconcile_failed
             )
             if on_us and not retryable:
                 return SettlementResult(
@@ -1720,6 +1726,7 @@ class UnifiedSettlementEngine:
                 payment = self._standard_bank_payment(ins, check_enabled=False)
                 if (
                     not reference
+                    or self._standard_bank_bookings.get(payment_id) != payment
                     or entry.get("external_reference") != reference
                     or entry.get("beneficiary_endpoint_token")
                     != payment.beneficiary_account
@@ -1748,8 +1755,11 @@ class UnifiedSettlementEngine:
                 )
             self._advance(ins, "RECONCILED")
             self._advance(ins, "SETTLED")
+            self._standard_bank_reconcile_failed.discard(payment_id)
         except SettlementBlocked as exc:
             self._block(ins, exc)
+            if payment_id in self._standard_bank_bookings:
+                self._standard_bank_reconcile_failed.add(payment_id)
         return SettlementResult(
             payment_id=payment_id,
             state=self.state_of(payment_id),
