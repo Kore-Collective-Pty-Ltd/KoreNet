@@ -29,9 +29,6 @@ SEARCH_SUFFIXES = {".yml", ".yaml", ".json"}
 KNOWN_CHART_SOURCES = {
     "Infrastructure/helm/benjii-prime/values-production.yaml",
     "Infrastructure/helm/korenet-umbrella/charts/cryptohost/values.yaml",
-    # Added by #8373 (a8707b6339). Recorded so any further spread still fails;
-    # koretradex needs its own identity before this line can go.
-    "Infrastructure/helm/korenet-umbrella/charts/koretradex/values.yaml",
     "Infrastructure/helm/korenet-umbrella/values-prod.yaml",
 }
 
