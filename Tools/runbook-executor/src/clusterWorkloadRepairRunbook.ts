@@ -228,6 +228,11 @@ export function dispatchClusterWorkloadRepairRunbook(
       expectedSpecSha256: plan.expectedSpecSha256,
     }];
   }
+  if (runbookId === SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID && units.some((unit) =>
+    unit.image || unit.serviceAccount || Object.keys(unit.secretEnvironment).length || Object.keys(unit.configMapVolumes).length ||
+    !isDeepStrictEqual(unit.imagePullSecrets, ['korenetsacr-secret']))) {
+    return failed('Pull-secret repair is reference-only');
+  }
   if (config.signedBaselineRequired &&
       (!plan.tenantId ||
         units.some((unit) => !unit.expectedDeploymentUid || !unit.expectedResourceVersion || !unit.expectedSpecSha256))) {

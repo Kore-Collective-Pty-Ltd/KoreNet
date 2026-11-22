@@ -251,6 +251,21 @@ test('cryptohost imagePullSecrets dry-run verifies the docker config key and nev
   expect(spawn.mock.calls[2][1]).toContain('--dry-run=server');
 });
 
+test.each([
+  [{ image: `korenetsacr.azurecr.io/cryptohost@sha256:${'f'.repeat(64)}` }],
+  [{ imagePullSecrets: ['other-secret'] }],
+  [{ serviceAccount: 'cryptohost' }],
+])('cryptohost pull-secret repair rejects non-reference changes %p before kubectl', (extra) => {
+  const document = saDeployment('cryptohost');
+  const id = SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID;
+  const params = saParameters(id, 'RESTORE_SA_CRYPTOHOST_IMAGEPULLSECRET_REFERENCE', document, {
+    target: 'sa-cryptohost', container: 'cryptohost', imagePullSecrets: ['korenetsacr-secret'], ...extra,
+  });
+  const result = dispatch(correlationId, `CONFIRM RUNBOOK EXECUTION: ${id}`, id, params);
+  expect(result.stderrTail).toBe('Pull-secret repair is reference-only');
+  expect(spawn).not.toHaveBeenCalled();
+});
+
 test('cryptohost fails closed before any patch when the pull Secret lacks a docker config key', () => {
   const document = saDeployment('cryptohost');
   const id = SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID;

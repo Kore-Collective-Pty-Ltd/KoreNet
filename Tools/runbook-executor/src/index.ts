@@ -7281,7 +7281,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'in-process-exact-target-repair',
     requiredParams: ['tenantId', 'target', 'container', 'imagePullSecrets', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'executionIntentObject'],
-    optionalParams: ['execute', 'image'],
+    optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: false,
     directExecutionSupported: true,
@@ -15580,7 +15580,7 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
         });
-        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}${runbookId === SA_IMAGE_RESTORE_WAVE_RUNBOOK_ID ? `; waveResult=${dispatched.stdoutTail}` : ''}`);
       }
     } else if (runbookId === PCF_SERVICE_CREATE_RUNBOOK_ID) {
       const dispatched = dispatchPcfServiceCreateRunbook(corrId, confirmationPhrase, runbookId, parameters);
