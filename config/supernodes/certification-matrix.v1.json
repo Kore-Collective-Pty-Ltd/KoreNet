@@ -27,9 +27,9 @@
     "Omega"
   ],
   "summary": {
-    "nodes": 32,
+    "nodes": 33,
     "byCertification": {
-      "NOT_CERTIFIED": 32
+      "NOT_CERTIFIED": 33
     }
   },
   "nodes": [
@@ -1310,6 +1310,55 @@
       }
     },
     {
+      "id": "SN-CORE-OMEGA-ENDSTATE",
+      "displayName": "OmegaOmega end-state evaluator (Omega capability host)",
+      "category": "GLOBAL_SOVEREIGN",
+      "hosting": "KORENET_HOSTED",
+      "status": "LIVE_HTTP",
+      "federationGroup": null,
+      "bic": null,
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "dimensions": {
+        "Discovery": "PASS",
+        "Identity": "PASS",
+        "Ownership": "PASS",
+        "Registration": "PASS",
+        "Enrollment": "NOT_EVIDENCED",
+        "Security": "NOT_EVIDENCED",
+        "Networking": "PARTIAL",
+        "Trust": "NOT_EVIDENCED",
+        "Federation": "N/A",
+        "Services": "PARTIAL",
+        "Data": "NOT_EVIDENCED",
+        "Events": "NOT_EVIDENCED",
+        "AI": "N/A",
+        "Memory": "N/A",
+        "Banking": "N/A",
+        "Settlement": "N/A",
+        "Audit": "NOT_EVIDENCED",
+        "Observability": "PARTIAL",
+        "Resilience": "NOT_EVIDENCED",
+        "Governance": "NOT_EVIDENCED",
+        "Production": "NOT_EVIDENCED",
+        "Omega": "FAIL"
+      }
+    },
+    {
       "id": "SN-AI-BENJII-PRIME",
       "displayName": "Benjii Prime (internal orchestrator)",
       "category": "AI_FEDERATION",
@@ -1763,6 +1812,11 @@
       "node": "SN-BANK-BH-SGBD",
       "owner": "Singapore Gulf Bank",
       "requirement": "SWIFT channel and statement evidence"
+    },
+    {
+      "node": "SN-CORE-OMEGA-ENDSTATE",
+      "owner": "KoreNet platform engineering",
+      "requirement": "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers"
     },
     {
       "node": "SN-AI-BENJII-MIRROR",

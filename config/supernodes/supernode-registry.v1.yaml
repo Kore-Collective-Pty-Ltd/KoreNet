@@ -318,6 +318,19 @@ nodes:
     agent: .github/agents/koremesh.agent.md
     status: REPO_ONLY
     capabilities: { topologyRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+  - id: SN-CORE-OMEGA-ENDSTATE
+    displayName: OmegaOmega end-state evaluator (Omega capability host)
+    category: GLOBAL_SOVEREIGN
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: omega-portal.korenet.cloud
+    source: OmegaOmega.KoreNet.PortalModule
+    status: LIVE_HTTP
+    capabilities: { telemetryRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200; GET /omega/endstate 200 (see config/supernodes/omega-endstate-evidence.v1.json)" }
+    blockers:
+      - { owner: KoreNet platform engineering, requirement: "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers" }
 
   # ------------------------------------------------------------- AI federation
   - id: SN-AI-BENJII-PRIME
