@@ -3263,6 +3263,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/execute_unified_ecosystem_master_orchestrator_v1.py ./Scripts/execute_unified_ecosystem_master_orchestrator_v1.py
 # COPY Scripts/execute_wise_gbp_transfer.py ./Scripts/execute_wise_gbp_transfer.py
 # COPY Scripts/execute_zar1_proving_transaction.py ./Scripts/execute_zar1_proving_transaction.py
+# COPY Scripts/executor_azure_auth.py ./Scripts/executor_azure_auth.py
 # COPY Scripts/expand-akskoreneet-global.ps1 ./Scripts/expand-akskoreneet-global.ps1
 # COPY Scripts/expand_global_sovereign_corridors.py ./Scripts/expand_global_sovereign_corridors.py
 # COPY Scripts/export_telemetry_to_blob.py ./Scripts/export_telemetry_to_blob.py
@@ -4963,6 +4964,17 @@ RUN apt-get -o Acquire::Retries=5 update \
   && ACCEPT_EULA=Y apt-get -o Acquire::Retries=5 install -y --no-install-recommends msodbcsql18 \
   && rm -rf /var/lib/apt/lists/* \
   && python3 -c "import importlib.util; assert importlib.util.find_spec('psycopg') is None; assert importlib.util.find_spec('psycopg2') is None; import pyodbc"
+
+# Azure CLI for the governed executor bootstrap handlers (Graph / Service Bus
+# authorization and Graph identity dry runs). Signed in per process from the pod's
+# Workload Identity by Scripts/executor_azure_auth.py; live runs stay workflow-only.
+ARG AZURE_CLI_VERSION=2.93.0-1~bookworm
+RUN echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/repos/azure-cli/ bookworm main" \
+    > /etc/apt/sources.list.d/azure-cli.list \
+  && apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends "azure-cli=${AZURE_CLI_VERSION}" \
+  && rm -rf /var/lib/apt/lists/* \
+  && az version --output none
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
