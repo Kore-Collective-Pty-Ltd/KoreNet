@@ -79,7 +79,7 @@ vaults:
     state: REGISTERED
     hydrated_balance_zar: null
     hydration_source: NOSTRO-TYME-ZAR-001 (nostro registry — no balance declared)
-    swift_bic: CBZAZAJJ   # nostro registry BIC; supernode wiring lists TYMEZAJJ — reconcile at bank confirmation
+    swift_bic: CBZAZAJJ   # nostro registry BIC (matches config/banks/tyme-bank.yaml)
     bank_name: TymeBank
     account_ref: null
     nostro_ref: NOSTRO-TYME-ZAR-001

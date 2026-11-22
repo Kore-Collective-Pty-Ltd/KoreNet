@@ -149,7 +149,10 @@ namespace Common.Fabric.Messaging
             return PublishCoreAsync(topic, message, messageId);
         }
 
-        private async Task PublishCoreAsync<T>(string topic, T message, string messageId)
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, string.IsNullOrWhiteSpace(messageId) ? Guid.NewGuid().ToString("N") : messageId);
+
+        private async Task<bool> PublishCoreAsync<T>(string topic, T message, string messageId)
         {
             await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name, messageId });
 
@@ -180,6 +183,7 @@ namespace Common.Fabric.Messaging
             {
                 await sender.SendMessageAsync(serviceBusMessage);
                 Console.WriteLine($"MessageBus: Published message to Azure Service Bus queue: {topic}");
+                return true;
             }
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
@@ -190,7 +194,7 @@ namespace Common.Fabric.Messaging
                         ex,
                         "MessageBus: Service Bus entity '{Topic}' does not exist; publish skipped (sovereign tolerance).",
                         topic);
-                    return;
+                    return false;
                 }
 
                 // Topic/queue missing on the broker is a configuration error, not a transient
