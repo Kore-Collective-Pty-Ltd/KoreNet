@@ -145,7 +145,7 @@ var superNodeApi = app.MapGroup("/api/supernodes");
 superNodeApi.AddEndpointFilter(async (invocation, next) =>
 {
     var context = invocation.HttpContext;
-    var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
+    var correlationId = SuperNodeCorrelation.Apply(context);
     if (!string.IsNullOrWhiteSpace(omniviewApiKey))
     {
         var providedKey = context.Request.Headers["X-OMNIVIEW-API-KEY"].FirstOrDefault();
