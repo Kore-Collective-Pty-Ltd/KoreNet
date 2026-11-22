@@ -94,6 +94,7 @@ class MemoryStore:
 
     def commit(self):
         self.committed = True
+        self.locked = False
 
     def rollback(self):
         self.rolled_back = True
@@ -321,7 +322,7 @@ def test_dry_run_takes_no_locks():
 def test_execute_locks_only_tables_holding_old_ids():
     store = legacy_store()
     rb.run(store, execute=True)
-    assert store.locked
+    assert store.surveyed_locked and not store.locked
     locked = set(store.surveyed_locked)
     assert VAULT_ID.key in locked and LEDGER_ACCOUNT.key in locked
     assert AUDIT_BIC.key not in locked and SHADOW_BANK.key not in locked
@@ -359,3 +360,114 @@ def test_sql_store_lock_hints_only_after_begin_locked():
     assert any("LOCK_TIMEOUT" in s for s in conn.c.sqls)
     assert any("SERIALIZABLE" in s for s in conn.c.sqls)
     assert "WITH (UPDLOCK, HOLDLOCK)" in conn.c.sqls[-1]
+
+
+def _late_writer_store():
+    store = legacy_store()
+    original = store.begin_locked
+
+    def begin_locked_after_late_write():
+        store.tables[NAME.key].append(OLD_VAULT)
+        original()
+
+    store.begin_locked = begin_locked_after_late_write
+    return store
+
+
+def test_late_write_to_unlocked_column_is_reported_after_commit():
+    store = _late_writer_store()
+    result = rb.run(store, execute=True)
+    assert store.committed and NAME.key not in store.surveyed_locked
+    assert result["status"] == "RESIDUAL_OLD_IDS"
+    assert result["residualOldIds"] == {NAME.key: {OLD_VAULT: 1}}
+    store.begin_locked = lambda: setattr(store, "locked", True)
+    healed = rb.run(store, execute=True)
+    assert healed["status"] == "COMPLETED"
+    assert OLD_VAULT not in store.tables[NAME.key]
+    assert NEW_VAULT in store.tables[NAME.key] and NEW_VAULT in store.vaults
+
+
+def test_residual_old_ids_exit_non_zero(capsys, monkeypatch):
+    import _sql_env
+
+    class Conn:
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        _sql_env, "try_sql_connection_string", lambda env=None: "Server=x"
+    )
+    monkeypatch.setattr(_sql_env, "connect", lambda _: Conn())
+    monkeypatch.setattr(rb, "SqlStore", lambda _: _late_writer_store())
+    assert rb.main(_args() + ["--execute"]) == 1
+    event = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert event["status"] == "RESIDUAL_OLD_IDS"
+    assert event["residualOldIds"] == {NAME.key: {OLD_VAULT: 1}}
+
+
+def test_sql_store_commit_drops_lock_hints():
+    class Cursor:
+        def __init__(self):
+            self.sqls = []
+
+        def execute(self, sql, *params):
+            self.sqls.append(sql)
+
+        def fetchall(self):
+            return []
+
+    class Conn:
+        def __init__(self):
+            self.c = Cursor()
+
+        def cursor(self):
+            return self.c
+
+        def rollback(self):
+            pass
+
+        def commit(self):
+            pass
+
+    conn = Conn()
+    store = rb.SqlStore(conn)
+    store.begin_locked()
+    store.commit()
+    assert "READ COMMITTED" in conn.c.sqls[-1]
+    store.counts(VAULT_ID, ["A"])
+    assert "WITH (" not in conn.c.sqls[-1]
+
+
+def test_sweep_error_after_commit_is_not_reported_as_rollback(capsys, monkeypatch):
+    import _sql_env
+
+    class Conn:
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    store = legacy_store()
+    original = store.counts
+
+    def counts(column, values):
+        if store.committed:
+            raise RuntimeError("connection lost")
+        return original(column, values)
+
+    store.counts = counts
+    monkeypatch.setattr(
+        _sql_env, "try_sql_connection_string", lambda env=None: "Server=x"
+    )
+    monkeypatch.setattr(_sql_env, "connect", lambda _: Conn())
+    monkeypatch.setattr(rb, "SqlStore", lambda _: store)
+    assert rb.main(_args() + ["--execute"]) == 1
+    event = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert store.committed and NEW_VAULT in store.vaults
+    assert event["status"] == "RESIDUAL_SWEEP_FAILED" and event["committed"] is True
+    assert "rolled back" not in event["reason"]
+    assert event["errorType"] == "RuntimeError"
