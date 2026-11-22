@@ -1,0 +1,49 @@
+name: supernode-infrastructure-check
+
+# OMEGA777 Workstream C: validates the SuperNode deployment factory, cluster
+# placement and federation topology, and checks that the derived lifecycle /
+# topology state is regenerated from the registry. Render-only; never deploys.
+
+on:
+  pull_request:
+    paths:
+      - "config/supernodes/**"
+      - "Infrastructure/helm/cluster-topology.yaml"
+      - "Scripts/validate_supernode_registry.py"
+      - "Scripts/supernode_infrastructure.py"
+      - "Scripts/supernode_deployment_factory.py"
+      - "tests/test_supernode_infrastructure.py"
+      - "docs/omegafinal/SUPERNODE-INFRASTRUCTURE.md"
+      - ".github/workflows/supernode-infrastructure-check.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install deps
+        run: pip install "pyyaml>=6.0"
+
+      - name: Infrastructure state is current
+        run: python Scripts/supernode_infrastructure.py --check
+
+      - name: Deployment plan renders
+        run: python Scripts/supernode_deployment_factory.py --plan > /dev/null
+
+      - name: Unit tests
+        run: python -m unittest tests.test_supernode_infrastructure -v

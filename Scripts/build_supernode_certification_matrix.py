@@ -23,6 +23,12 @@ _spec = importlib.util.spec_from_file_location(
 )
 registry_validator = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(registry_validator)
+_omega_spec = importlib.util.spec_from_file_location(
+    "build_omega_capability_certification",
+    ROOT / "Scripts" / "build_omega_capability_certification.py",
+)
+omega_certification = importlib.util.module_from_spec(_omega_spec)
+_omega_spec.loader.exec_module(omega_certification)
 
 JSON_OUT = ROOT / "config" / "supernodes" / "certification-matrix.v1.json"
 MD_OUT = ROOT / "docs" / "omegafinal" / "SUPERNODE-CERTIFICATION-MATRIX.md"
@@ -107,7 +113,7 @@ def _uses_memory(node: dict) -> bool:
     return any(caps.get(c, "NONE") != "NONE" for c in ("memoryRead", "memoryWrite"))
 
 
-def evaluate(node: dict) -> dict[str, str]:
+def evaluate(node: dict, omega_uncertified: int = 0) -> dict[str, str]:
     status = node.get("status")
     category = node.get("category")
     institutional = category == "INSTITUTIONAL"
@@ -220,7 +226,9 @@ def evaluate(node: dict) -> dict[str, str]:
         node.get("blockers")
     )
     cells["Omega"] = (
-        PASS if not blocked and all(v == PASS for v in applicable) else FAIL
+        PASS
+        if not blocked and not omega_uncertified and all(v == PASS for v in applicable)
+        else FAIL
     )
     return {d: cells[d] for d in DIMENSIONS}
 
@@ -230,8 +238,9 @@ def build(registry: dict) -> dict:
     if errors:
         raise ValueError("registry is invalid: " + "; ".join(errors))
     rows, blockers = [], []
+    omega_gaps = omega_certification.uncertified_by_node(registry)
     for node in registry["nodes"]:
-        cells = evaluate(node)
+        cells = evaluate(node, omega_gaps.get(node["id"], 0))
         missing = [d for d, v in cells.items() if v not in (PASS, NA)]
         rows.append(
             {
@@ -292,6 +301,8 @@ def render_markdown(matrix: dict, registry: dict) -> str:
         "A cell is `PASS` only when the registry carries evidence of the required",
         "kind and authority; `INTERNAL_ASSERTION` marks internal ledger figures",
         "that are not bank-authoritative settlement evidence (rule XX.4).",
+        "`Omega` also requires every applicable Omega capability to be CERTIFIED",
+        "(see `docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md`).",
         "",
         f"**Nodes:** {matrix['summary']['nodes']}. "
         + ", ".join(
