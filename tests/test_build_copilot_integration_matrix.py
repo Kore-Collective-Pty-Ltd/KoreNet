@@ -1,6 +1,7 @@
 """Unit tests for the OMEGA777 Part VIII (Workstream G) Copilot integration matrix."""
 
 import copy
+import fnmatch
 import importlib.util
 from pathlib import Path
 from unittest import TestCase
@@ -128,3 +129,31 @@ class CopilotIntegrationMatrixTests(TestCase):
         c = _contract()
         c["registryNode"] = "SN-DOES-NOT-EXIST"
         self.assertTrue(any("not in supernode registry" in e for e in gen.validate(c)))
+
+    def test_workflow_triggers_on_every_evidence_path(self):
+        wf = yaml.safe_load(
+            (
+                ROOT / ".github" / "workflows" / "copilot-integration-matrix-check.yml"
+            ).read_text(encoding="utf-8")
+        )
+        globs = wf[True]["pull_request"]["paths"]
+        evidence = {
+            gen.SUPERNODE_REGISTRY.relative_to(ROOT).as_posix(),
+            CONTRACT["responseCapture"]["dtoPath"],
+        }
+
+        def walk(node):
+            if isinstance(node, dict):
+                if "path" in node and "contains" in node:
+                    evidence.add(node["path"])
+                for v in node.values():
+                    walk(v)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v)
+
+        walk(CONTRACT)
+        uncovered = sorted(
+            p for p in evidence if not any(fnmatch.fnmatch(p, g) for g in globs)
+        )
+        self.assertEqual(uncovered, [])

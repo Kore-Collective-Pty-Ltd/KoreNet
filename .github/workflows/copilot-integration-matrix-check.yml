@@ -8,6 +8,17 @@ on:
   pull_request:
     paths:
       - "config/copilot/**"
+      - "config/supernodes/supernode-registry.v1.yaml"
+      - "config/kalef/approval-cards.v1.yaml"
+      - "config/power-automate/korenet-approval-tools/**"
+      - "KoreNet.Teams/Services/**"
+      - "KoreNet.Shared/Teams/**"
+      - "Teams.Integration.Module/Controllers/**"
+      - "Fabric.Data/Migrations/**"
+      - "AzureAIFoundry.Module/Services/**"
+      - "MSTeamsNotification.Module/**"
+      - "Tools/mcp-workiq-copilot-server/**"
+      - "deploy/k8s/mcp-workiq.yaml"
       - "MSTeamsNotification.Module/TeamsAgentManifests/**"
       - "infra/agent-registry/agents.yaml"
       - ".github/agents/**"
