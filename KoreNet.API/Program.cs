@@ -681,7 +681,12 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionL
 // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
 // or triggers automated escalation with evidentiary force.
 builder.Services.AddSentinelLedgerFinality(builder.Configuration);
-builder.Services.AddSentinelLedgerFinalityWorkers();
+// Every korenet-api deployment shares one database, so the fleet chart runs these
+// workers on a designated deployment only (SentinelLedgerFinality__WorkersEnabled=false elsewhere).
+if (builder.Configuration.GetValue("SentinelLedgerFinality:WorkersEnabled", true))
+{
+    builder.Services.AddSentinelLedgerFinalityWorkers();
+}
 
 // OmegaFinal Stage C dual-write — mirrors FabricDbContext VaultRecord saves to
 // omegafinal.vault_pair when OmegaFinal:DualWrite=true (non-fatal on mirror error)
