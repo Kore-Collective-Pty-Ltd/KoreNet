@@ -135,6 +135,23 @@ class BenjiiInspectorWildcardTests(TestCase):
             inspector.route_classification(live, []), "CONTROL_UNAVAILABLE"
         )
 
+    def test_network_failures_are_inconclusive_not_unclaimed(self):
+        failed = [
+            {"path": p, "http_status": None, "result": "NETWORK_OR_TLS_ERROR"}
+            for p in inspector.PATHS
+        ]
+        control = [
+            {"path": p, "http_status": 400, "result": "OTHER_HTTP_RESPONSE"}
+            for p in inspector.PATHS
+        ]
+        self.assertEqual(
+            inspector.route_classification(failed, failed), "CONTROL_UNAVAILABLE"
+        )
+        self.assertEqual(
+            inspector.route_classification(failed, control),
+            "INCONCLUSIVE_PROBE_FAILED",
+        )
+
     @patch.object(inspector, "build_opener")
     def test_html_agent_card_is_spa_fallback_not_discovery(self, build_opener):
         build_opener.return_value.open.return_value = _FakeResponse(
