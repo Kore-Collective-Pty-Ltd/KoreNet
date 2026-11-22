@@ -1,0 +1,5267 @@
+{
+  "schema": "korenet.agent-federation-registry/v1",
+  "generator": "Scripts/build_agent_federation_registry.py",
+  "source": "config/fleet/agent-federation.v1.yaml",
+  "binding": false,
+  "summary": {
+    "agents": 71,
+    "byLifecycle": {
+      "CANDIDATE": 15,
+      "PRODUCTION": 56
+    },
+    "byIntegrationStatus": {
+      "LIVE_HTTP": 2,
+      "REPO_ONLY": 69
+    },
+    "byGap": {
+      "DISPLAY_NAME_DRIFT": 4,
+      "ENTRA_PROVISIONING_UNRECORDED": 52,
+      "NO_CAPABILITY_TAGS": 7,
+      "NO_DEVIN_PROFILE": 4,
+      "NO_LIVE_IDENTITY": 15,
+      "NO_TEAMS_MANIFEST": 15
+    },
+    "externalPeers": 6,
+    "externalPeersVerified": 0
+  },
+  "masterOrchestrator": "benjii-prime",
+  "masterOrchestratorClaims": {
+    "orchestration-agents.option3.yaml orchestrator.authority": "benjii-prime",
+    "benjii-prime-fleet-inheritance.option3.yaml fleet.prime": "benjii-prime",
+    "benjii-prime-fleet-inheritance.option3.yaml fleet.commander": "benjii-prime",
+    "agent-runtime-contract.v1.yaml sovereign-single-authority": "benjii-prime",
+    "quantum-sovereign-mesh-topology.option3.yaml sovereign authority": "benjii-prime"
+  },
+  "authorityMatrix": {
+    "internalInfrastructure": {
+      "MASTER_ORCHESTRATOR": "GATED",
+      "ENGINEERING_PRIME": "GATED",
+      "DELEGATED_WORKER": "PROPOSE",
+      "SPECIALIST": "PROPOSE",
+      "EXTERNAL": "NONE"
+    },
+    "institutional": {
+      "MASTER_ORCHESTRATOR": "PROPOSE",
+      "ENGINEERING_PRIME": "PROPOSE",
+      "DELEGATED_WORKER": "PROPOSE",
+      "SPECIALIST": "PROPOSE",
+      "EXTERNAL": "NONE"
+    },
+    "financialExecution": {
+      "MASTER_ORCHESTRATOR": "GATED",
+      "ENGINEERING_PRIME": "PROPOSE",
+      "DELEGATED_WORKER": "PROPOSE",
+      "SPECIALIST": "PROPOSE",
+      "EXTERNAL": "NONE"
+    },
+    "security": {
+      "MASTER_ORCHESTRATOR": "PROPOSE",
+      "ENGINEERING_PRIME": "PROPOSE",
+      "DELEGATED_WORKER": "PROPOSE",
+      "SPECIALIST": "PROPOSE",
+      "EXTERNAL": "NONE"
+    },
+    "externalIntelligence": {
+      "MASTER_ORCHESTRATOR": "ADVISORY",
+      "ENGINEERING_PRIME": "ADVISORY",
+      "DELEGATED_WORKER": "ADVISORY",
+      "SPECIALIST": "ADVISORY",
+      "EXTERNAL": "ADVISORY"
+    },
+    "humanApproval": {
+      "MASTER_ORCHESTRATOR": "NONE",
+      "ENGINEERING_PRIME": "NONE",
+      "DELEGATED_WORKER": "NONE",
+      "SPECIALIST": "NONE",
+      "EXTERNAL": "NONE"
+    }
+  },
+  "directiveRoster": [
+    {
+      "name": "Benjii Prime",
+      "kind": "agent",
+      "ref": "benjii-prime",
+      "note": null
+    },
+    {
+      "name": "KoreNet Prime",
+      "kind": "agent",
+      "ref": "copilot-prime",
+      "note": null
+    },
+    {
+      "name": "General Benjii",
+      "kind": "externalPeer",
+      "ref": "general-benjii",
+      "note": null
+    },
+    {
+      "name": "Bryan Fury",
+      "kind": "agent",
+      "ref": "bryan-fury",
+      "note": null
+    },
+    {
+      "name": "Admiral Togo",
+      "kind": "agent",
+      "ref": "admiral-togo",
+      "note": null
+    },
+    {
+      "name": "Inspector Gadget",
+      "kind": "agent",
+      "ref": "inspector-gadget",
+      "note": null
+    },
+    {
+      "name": "Captain Balto",
+      "kind": "agent",
+      "ref": "captain-balto",
+      "note": null
+    },
+    {
+      "name": "Morrison",
+      "kind": "agent",
+      "ref": "morrison",
+      "note": null
+    },
+    {
+      "name": "Bob the Builder",
+      "kind": "agent",
+      "ref": "bob-the-builder",
+      "note": null
+    },
+    {
+      "name": "Quantum Legal",
+      "kind": "agent",
+      "ref": "lex",
+      "note": "K-ALEF alias quantum-legal; Benjii Prime routes quantum-legal matters to The Jurist"
+    },
+    {
+      "name": "Ananzi",
+      "kind": "agent",
+      "ref": "ananzi",
+      "note": null
+    },
+    {
+      "name": "Tokoloshe",
+      "kind": "agent",
+      "ref": "tokoloshe",
+      "note": null
+    },
+    {
+      "name": "The Scribe",
+      "kind": "agent",
+      "ref": "the-scribe",
+      "note": null
+    },
+    {
+      "name": "The Oracle",
+      "kind": "agent",
+      "ref": "the-oracle",
+      "note": null
+    },
+    {
+      "name": "The Eternal Dragon",
+      "kind": "agent",
+      "ref": "eternal-dragon-kingdom",
+      "note": null
+    },
+    {
+      "name": "Emperor Satoshi",
+      "kind": "agent",
+      "ref": "emperor-satoshi",
+      "note": null
+    }
+  ],
+  "agents": [
+    {
+      "slug": "admiral-togo",
+      "displayName": "Admiral Togo",
+      "aliases": [],
+      "names": [
+        "Admiral Togo"
+      ],
+      "manifest": ".github/agents/admiral-togo.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "corridors",
+          "routing",
+          "settlement"
+        ],
+        "domains": [
+          "payments",
+          "settlement"
+        ],
+        "domainTopics": [
+          "settlement.route.decided"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "ananzi",
+      "displayName": "Ananzi",
+      "aliases": [],
+      "names": [
+        "Ananzi"
+      ],
+      "manifest": ".github/agents/ananzi.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "chaos",
+          "resilience",
+          "stress"
+        ],
+        "domains": [
+          "engineering",
+          "infrastructure"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "anna",
+      "displayName": "Anna",
+      "aliases": [],
+      "names": [
+        "Anna"
+      ],
+      "manifest": ".github/agents/anna.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "accounts",
+          "analytics"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "automation-architect",
+      "displayName": "Automation Architect",
+      "aliases": [],
+      "names": [
+        "Automation Architect"
+      ],
+      "manifest": ".github/agents/automation-architect.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "candidateSupport"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "automation"
+        ],
+        "domains": [
+          "engineering"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 14,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST"
+      ]
+    },
+    {
+      "slug": "autonomous-operator",
+      "displayName": "Autonomous Operator",
+      "aliases": [],
+      "names": [
+        "Autonomous Operator"
+      ],
+      "manifest": ".github/agents/autonomous-operator.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "governed-recovery-operator",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "dedicated",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "autonomy",
+          "operations"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-infrastructure-errors",
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 148,
+        "gatedSurfaces": [
+          "golive-mcp/*",
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "benjii-prime",
+      "displayName": "Benjii Prime",
+      "aliases": [],
+      "names": [
+        "Benjii Prime"
+      ],
+      "manifest": ".github/agents/benjii-prime.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "MASTER_ORCHESTRATOR",
+      "orchestrationRole": "orchestrator",
+      "runtimeClass": "sovereign-single-authority",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "dedicated",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "arming",
+          "coordination",
+          "orchestration",
+          "strategy"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "prime.orchestration.cycle",
+          "settlement.route.decided",
+          "settlement.state.changed"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-infrastructure-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 153,
+        "gatedSurfaces": [
+          "golive-mcp/*",
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [
+        "SN-AI-BENJII-PRIME"
+      ],
+      "integrationStatus": "LIVE_HTTP",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "bob-the-builder",
+      "displayName": "Bob The Builder",
+      "aliases": [],
+      "names": [
+        "Bob The Builder"
+      ],
+      "manifest": ".github/agents/bob-the-builder.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "delegatedAuthority",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "aks",
+          "devops",
+          "infrastructure"
+        ],
+        "domains": [
+          "engineering",
+          "infrastructure"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 143,
+        "gatedSurfaces": [
+          "golive-mcp/*",
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "bryan-fury",
+      "displayName": "Bryan Fury",
+      "aliases": [],
+      "names": [
+        "Bryan Fury"
+      ],
+      "manifest": ".github/agents/bryan-fury.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "delegatedAuthority",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "architecture",
+          "deployment",
+          "gpu",
+          "payments"
+        ],
+        "domains": [
+          "engineering",
+          "infrastructure"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 149,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "builder-agent",
+      "displayName": "Builder Agent",
+      "aliases": [],
+      "names": [
+        "Builder Agent"
+      ],
+      "manifest": ".github/agents/builder-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportWorker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "candidateSupport"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "build"
+        ],
+        "domains": [
+          "engineering"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 13,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST"
+      ]
+    },
+    {
+      "slug": "bunny",
+      "displayName": "Bunny",
+      "aliases": [],
+      "names": [
+        "Bunny"
+      ],
+      "manifest": ".github/agents/bunny.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportedOpsTeam",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "support",
+          "triage"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "captain-balto",
+      "displayName": "Captain Balto",
+      "aliases": [],
+      "names": [
+        "Captain Balto"
+      ],
+      "manifest": ".github/agents/captain-balto.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "routing",
+          "treasury"
+        ],
+        "domains": [
+          "payments",
+          "treasury"
+        ],
+        "domainTopics": [
+          "arctic.expedition.dispatched",
+          "frontier.treasury.settled"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "captain-benton",
+      "displayName": "Captain Benton",
+      "aliases": [],
+      "names": [
+        "Captain Benton"
+      ],
+      "manifest": ".github/agents/captain-benton.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "anomalies",
+          "monitoring"
+        ],
+        "domains": [
+          "operations",
+          "payments"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "chain-index-agent",
+      "displayName": "Chain Index Agent",
+      "aliases": [],
+      "names": [
+        "Chain Index Agent"
+      ],
+      "manifest": ".github/agents/chain-index-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "blockchain",
+          "finality",
+          "indexing"
+        ],
+        "domains": [
+          "crypto"
+        ],
+        "domainTopics": [
+          "chain.tx.indexed"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 24,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "copilot-prime",
+      "displayName": "KoreNet Prime",
+      "aliases": [
+        "korenet-prime"
+      ],
+      "names": [
+        "Copilot Prime",
+        "KoreNet Prime"
+      ],
+      "manifest": ".github/agents/copilot-prime.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "ENGINEERING_PRIME",
+      "orchestrationRole": "delegatedAuthority",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "engineering",
+          "fullstack",
+          "sovereign-stack"
+        ],
+        "domains": [
+          "engineering"
+        ],
+        "domainTopics": [
+          "code.architecture.reviewed",
+          "deployment.pipeline.validated"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-vault-errors"
+        ],
+        "toolGrantCount": 81,
+        "gatedSurfaces": [
+          "golive-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "DISPLAY_NAME_DRIFT",
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "corridor-agent",
+      "displayName": "Corridor Agent",
+      "aliases": [],
+      "names": [
+        "Corridor Agent"
+      ],
+      "manifest": ".github/agents/corridor-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "corridors",
+          "evidence",
+          "routing"
+        ],
+        "domains": [
+          "payments",
+          "settlement"
+        ],
+        "domainTopics": [
+          "corridor.scored"
+        ],
+        "errorTopics": [
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 23,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "csob-sk-bank",
+      "displayName": "CSOB SK Bank Agent",
+      "aliases": [
+        "csob-sk-agent-set"
+      ],
+      "names": [
+        "CSOB SK Bank Agent"
+      ],
+      "manifest": ".github/agents/csob-sk-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "banking",
+          "csob",
+          "multicash"
+        ],
+        "domains": [
+          "banking"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 24,
+        "gatedSurfaces": []
+      },
+      "supernodes": [
+        "SN-BANK-SK-CSOB"
+      ],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST"
+      ]
+    },
+    {
+      "slug": "csob-sk-edge",
+      "displayName": "CSOB SK Edge Agent",
+      "aliases": [],
+      "names": [
+        "CSOB SK Edge Agent"
+      ],
+      "manifest": ".github/agents/csob-sk-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 19,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS"
+      ]
+    },
+    {
+      "slug": "csob-sk-rail",
+      "displayName": "CSOB SK Rail Agent",
+      "aliases": [],
+      "names": [
+        "CSOB SK Rail Agent"
+      ],
+      "manifest": ".github/agents/csob-sk-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 22,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS"
+      ]
+    },
+    {
+      "slug": "deployer-agent",
+      "displayName": "Deployer Agent",
+      "aliases": [],
+      "names": [
+        "Deployer Agent"
+      ],
+      "manifest": ".github/agents/deployer-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportWorker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "candidateSupport"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "deployment"
+        ],
+        "domains": [
+          "engineering",
+          "infrastructure"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 10,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST"
+      ]
+    },
+    {
+      "slug": "efg-lu-bank",
+      "displayName": "EFG LU Bank Agent",
+      "aliases": [
+        "efg-lu-agent-set"
+      ],
+      "names": [
+        "EFG LU Bank Agent"
+      ],
+      "manifest": ".github/agents/efg-lu-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "banking",
+          "efg",
+          "swift"
+        ],
+        "domains": [
+          "banking"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 24,
+        "gatedSurfaces": []
+      },
+      "supernodes": [
+        "SN-BANK-LU-EFG"
+      ],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST"
+      ]
+    },
+    {
+      "slug": "efg-lu-edge",
+      "displayName": "EFG LU Edge Agent",
+      "aliases": [],
+      "names": [
+        "EFG LU Edge Agent"
+      ],
+      "manifest": ".github/agents/efg-lu-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 19,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS"
+      ]
+    },
+    {
+      "slug": "efg-lu-rail",
+      "displayName": "EFG LU Rail Agent",
+      "aliases": [],
+      "names": [
+        "EFG LU Rail Agent"
+      ],
+      "manifest": ".github/agents/efg-lu-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 22,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS"
+      ]
+    },
+    {
+      "slug": "emperor-satoshi",
+      "displayName": "Emperor Satoshi",
+      "aliases": [],
+      "names": [
+        "Emperor Satoshi"
+      ],
+      "manifest": ".github/agents/emperor-satoshi.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "delegatedAuthority",
+      "runtimeClass": "settlement-observability-host",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": "2026-06-08T22:10:49.822213Z",
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "dedicated",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "bitcoin",
+          "crypto",
+          "settlement",
+          "utxo"
+        ],
+        "domains": [
+          "crypto",
+          "settlement"
+        ],
+        "domainTopics": [
+          "bitcoin.block.confirmed",
+          "settlement.state.changed"
+        ],
+        "errorTopics": [
+          "korenet-settlement-errors",
+          "korenet-vault-errors"
+        ],
+        "toolGrantCount": 149,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": []
+    },
+    {
+      "slug": "eternal-dragon-kingdom",
+      "displayName": "Eternal Dragon Kingdom",
+      "aliases": [],
+      "names": [
+        "Eternal Dragon Kingdom"
+      ],
+      "manifest": ".github/agents/eternal-dragon-kingdom.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "royal-treasury-domain-host",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "dedicated",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "settlement",
+          "treasury",
+          "vaults"
+        ],
+        "domains": [
+          "settlement",
+          "treasury"
+        ],
+        "domainTopics": [
+          "royal.treasury.settled",
+          "settlement.state.changed"
+        ],
+        "errorTopics": [
+          "korenet-settlement-errors",
+          "korenet-vault-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "frontliners",
+      "displayName": "Frontliners",
+      "aliases": [],
+      "names": [
+        "Frontliners"
+      ],
+      "manifest": ".github/agents/frontliners.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportedOpsTeam",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "escalation",
+          "support"
+        ],
+        "domains": [
+          "banking",
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "graph-agent",
+      "displayName": "Graph Agent",
+      "aliases": [],
+      "names": [
+        "Graph Agent"
+      ],
+      "manifest": ".github/agents/graph-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "graph-webhook-bridge",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "dedicated",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "comms",
+          "graph",
+          "teams"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-graph-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-vault-errors"
+        ],
+        "toolGrantCount": 24,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "hachiko",
+      "displayName": "Hachiko",
+      "aliases": [],
+      "names": [
+        "Hachiko"
+      ],
+      "manifest": ".github/agents/hachiko.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "monitoring",
+          "watchdog"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "hardkore-team",
+      "displayName": "HardKore Team",
+      "aliases": [],
+      "names": [
+        "HardKore Team"
+      ],
+      "manifest": ".github/agents/hardkore-team.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportedOpsTeam",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "hotfix",
+          "incidents",
+          "rca"
+        ],
+        "domains": [
+          "engineering",
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "hummingbird",
+      "displayName": "Hummingbird",
+      "aliases": [],
+      "names": [
+        "Hummingbird"
+      ],
+      "manifest": ".github/agents/hummingbird.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "latency",
+          "monitoring",
+          "payments"
+        ],
+        "domains": [
+          "operations",
+          "payments"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "hydration-agent",
+      "displayName": "Hydration Agent",
+      "aliases": [],
+      "names": [
+        "Hydration Agent"
+      ],
+      "manifest": ".github/agents/hydration-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "hydration",
+          "ingest",
+          "vectormesh"
+        ],
+        "domains": [
+          "data"
+        ],
+        "domainTopics": [
+          "bank.transaction.visible",
+          "chain.tx.indexed",
+          "corridor.scored",
+          "liquidity.snapshot"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 21,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "inspector-gadget",
+      "displayName": "Inspector Gadget",
+      "aliases": [],
+      "names": [
+        "Inspector Gadget"
+      ],
+      "manifest": ".github/agents/inspector-gadget.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "audit",
+          "compliance",
+          "evidence"
+        ],
+        "domains": [
+          "compliance",
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [
+        "SN-AI-INSPECTOR-GADGET"
+      ],
+      "integrationStatus": "LIVE_HTTP",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "invisible-force",
+      "displayName": "Invisible Force",
+      "aliases": [],
+      "names": [
+        "Invisible Force"
+      ],
+      "manifest": ".github/agents/invisible-force.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "compliance",
+          "enforcement",
+          "policy"
+        ],
+        "domains": [
+          "compliance"
+        ],
+        "domainTopics": [
+          "policy.enforcement.applied"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "invisible-hand",
+      "displayName": "Invisible Hand",
+      "aliases": [],
+      "names": [
+        "Invisible Hand"
+      ],
+      "manifest": ".github/agents/invisible-hand.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "liquidity",
+          "markets"
+        ],
+        "domains": [
+          "liquidity",
+          "treasury"
+        ],
+        "domainTopics": [
+          "liquidity.snapshot.published",
+          "market.stability.event"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "kalef",
+      "displayName": "K-ALEF",
+      "aliases": [],
+      "names": [
+        "K-ALEF"
+      ],
+      "manifest": ".github/agents/kalef.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 23,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
+      "slug": "king-kong",
+      "displayName": "King Kong",
+      "aliases": [],
+      "names": [
+        "King Kong"
+      ],
+      "manifest": ".github/agents/king-kong.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "batch",
+          "settlement",
+          "volume"
+        ],
+        "domains": [
+          "settlement"
+        ],
+        "domainTopics": [
+          "liquidity.reservation.created",
+          "settlement.state.changed"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "kore-ops-01",
+      "displayName": "KORE-OPS-01",
+      "aliases": [],
+      "names": [
+        "KORE-OPS-01"
+      ],
+      "manifest": ".github/agents/kore-ops-01.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "alerts",
+          "audit",
+          "observability"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "settlement.route.decided"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "koredoctor",
+      "displayName": "KoreDoctor",
+      "aliases": [],
+      "names": [
+        "KoreDoctor"
+      ],
+      "manifest": ".github/agents/koredoctor.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "diagnostics",
+          "health",
+          "remediation"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "korehq",
+      "displayName": "KoreHQ",
+      "aliases": [],
+      "names": [
+        "KoreHQ"
+      ],
+      "manifest": ".github/agents/korehq.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportedOpsTeam",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "command",
+          "dashboards"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "koremesh",
+      "displayName": "KoreMesh",
+      "aliases": [],
+      "names": [
+        "KoreMesh"
+      ],
+      "manifest": ".github/agents/koremesh.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "discovery",
+          "mesh",
+          "networking"
+        ],
+        "domains": [
+          "infrastructure"
+        ],
+        "domainTopics": [
+          "liquidity.snapshot.published"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [
+        "SN-CORE-KOREMESH"
+      ],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "korenet-fleet",
+      "displayName": "KoreNet Fleet Intel",
+      "aliases": [],
+      "names": [
+        "KoreNet Fleet Intel"
+      ],
+      "manifest": ".github/agents/korenet-fleet.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": "2026-05-24T08:59:43.4750202Z",
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "observability",
+          "settlement",
+          "sitrep"
+        ],
+        "domains": [
+          "operations",
+          "settlement"
+        ],
+        "domainTopics": [
+          "korenet-fleet-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-payment-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": []
+    },
+    {
+      "slug": "krypto",
+      "displayName": "Krypto",
+      "aliases": [],
+      "names": [
+        "Krypto"
+      ],
+      "manifest": ".github/agents/krypto.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "bridges",
+          "crypto",
+          "rails"
+        ],
+        "domains": [
+          "crypto"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "lex",
+      "displayName": "Lex",
+      "aliases": [
+        "quantum-legal"
+      ],
+      "names": [
+        "Lex"
+      ],
+      "manifest": ".github/agents/lex.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "compliance",
+          "forensics",
+          "legal"
+        ],
+        "domains": [
+          "compliance"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "liquidity-agent",
+      "displayName": "Liquidity Agent",
+      "aliases": [],
+      "names": [
+        "Liquidity Agent"
+      ],
+      "manifest": ".github/agents/liquidity-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "liquidity",
+          "monitoring"
+        ],
+        "domains": [
+          "liquidity",
+          "treasury"
+        ],
+        "domainTopics": [
+          "liquidity.snapshot"
+        ],
+        "errorTopics": [
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 25,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "liquidity-oracle-agent",
+      "displayName": "Liquidity Oracle Agent",
+      "aliases": [],
+      "names": [
+        "Liquidity Oracle Agent"
+      ],
+      "manifest": ".github/agents/liquidity-oracle-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "liquidity",
+          "oracle",
+          "reserves"
+        ],
+        "domains": [
+          "liquidity"
+        ],
+        "domainTopics": [
+          "liquidity.snapshot"
+        ],
+        "errorTopics": [
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 25,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "livinci",
+      "displayName": "Livinci",
+      "aliases": [],
+      "names": [
+        "Livinci"
+      ],
+      "manifest": ".github/agents/livinci.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "ml",
+          "observability",
+          "pipelines"
+        ],
+        "domains": [
+          "ml",
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "livinci-codex",
+      "displayName": "LiVinci Codex",
+      "aliases": [],
+      "names": [
+        "LiVinci Codex"
+      ],
+      "manifest": ".github/agents/livinci-codex.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "delegatedAuthority",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "gpu",
+          "ml",
+          "mlflow",
+          "orchestration"
+        ],
+        "domains": [
+          "engineering",
+          "ml"
+        ],
+        "domainTopics": [
+          "inference.fleet.scaled",
+          "ml.model.trained"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "lord-vader",
+      "displayName": "Lord Vader",
+      "aliases": [],
+      "names": [
+        "Lord Vader",
+        "Treasury Operations"
+      ],
+      "manifest": ".github/agents/lord-vader.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "banking",
+          "nostro",
+          "transfers"
+        ],
+        "domains": [
+          "banking",
+          "treasury"
+        ],
+        "domainTopics": [
+          "settlement.route.decided",
+          "settlement.state.changed"
+        ],
+        "errorTopics": [
+          "korenet-payment-errors",
+          "korenet-vault-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "DISPLAY_NAME_DRIFT",
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "mass",
+      "displayName": "MASS",
+      "aliases": [],
+      "names": [
+        "MASS"
+      ],
+      "manifest": ".github/agents/mass.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "analytics",
+          "surveillance"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-payment-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "morrison",
+      "displayName": "Morrison",
+      "aliases": [],
+      "names": [
+        "Morrison"
+      ],
+      "manifest": ".github/agents/morrison.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "analytics",
+          "reporting",
+          "trends"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "omegafinal-certification-authority",
+      "displayName": "OMEGAFINAL Certification Authority",
+      "aliases": [],
+      "names": [
+        "OMEGAFINAL Certification Authority"
+      ],
+      "manifest": ".github/agents/omegafinal-certification-authority.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "certification",
+          "evidence",
+          "mqsga"
+        ],
+        "domains": [
+          "compliance"
+        ],
+        "domainTopics": [
+          "agent.certification.issued",
+          "agent.certification.revoked"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 15,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "omegafinal-librarian",
+      "displayName": "OMEGAFINAL Librarian",
+      "aliases": [],
+      "names": [
+        "OMEGAFINAL Librarian"
+      ],
+      "manifest": ".github/agents/omegafinal-librarian.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "knowledge",
+          "library"
+        ],
+        "domains": [
+          "data"
+        ],
+        "domainTopics": [
+          "library.catalog.updated",
+          "library.integrity.finding"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 15,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "omegafinal-training-director",
+      "displayName": "OMEGAFINAL Training Director",
+      "aliases": [],
+      "names": [
+        "OMEGAFINAL Training Director"
+      ],
+      "manifest": ".github/agents/omegafinal-training-director.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "training"
+        ],
+        "domains": [
+          "ml"
+        ],
+        "domainTopics": [
+          "training.assessment.recorded",
+          "training.recertification.due"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 15,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "orchestrator",
+      "displayName": "Orchestrator",
+      "aliases": [],
+      "names": [
+        "Orchestrator"
+      ],
+      "manifest": ".github/agents/orchestrator.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "DELEGATED_WORKER",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "delegation",
+          "orchestration"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 23,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "quantum-satellite-mesh",
+      "displayName": "Quantum Satellite Mesh",
+      "aliases": [],
+      "names": [
+        "Quantum Satellite Mesh"
+      ],
+      "manifest": ".github/agents/quantum-satellite-mesh.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "dr",
+          "quantum",
+          "relay"
+        ],
+        "domains": [
+          "infrastructure"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "sentinel",
+      "displayName": "Sentinel",
+      "aliases": [],
+      "names": [
+        "Sentinel"
+      ],
+      "manifest": ".github/agents/sentinel.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "krpt",
+          "security",
+          "threats"
+        ],
+        "domains": [
+          "operations",
+          "security"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-vault-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [
+        "SN-CORE-SENTINEL"
+      ],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "settlement-reconciliation-agent",
+      "displayName": "Settlement Reconciliation Agent",
+      "aliases": [],
+      "names": [
+        "Settlement Reconciliation Agent"
+      ],
+      "manifest": ".github/agents/settlement-reconciliation-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "reconciliation",
+          "settlement"
+        ],
+        "domains": [
+          "settlement"
+        ],
+        "domainTopics": [
+          "bank.transaction.visible"
+        ],
+        "errorTopics": [
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 25,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "sgbd-bh-bank",
+      "displayName": "SGBD BH Bank Agent",
+      "aliases": [
+        "sgbd-bh-agent-set"
+      ],
+      "names": [
+        "SGBD BH Bank Agent"
+      ],
+      "manifest": ".github/agents/sgbd-bh-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [
+          "banking",
+          "sgbd"
+        ],
+        "domains": [
+          "banking"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 24,
+        "gatedSurfaces": []
+      },
+      "supernodes": [
+        "SN-BANK-BH-SGBD"
+      ],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
+      "slug": "sgbd-bh-edge",
+      "displayName": "SGBD BH Edge Agent",
+      "aliases": [],
+      "names": [
+        "SGBD BH Edge Agent"
+      ],
+      "manifest": ".github/agents/sgbd-bh-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 19,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
+      "slug": "sgbd-bh-rail",
+      "displayName": "SGBD BH Rail Agent",
+      "aliases": [],
+      "names": [
+        "SGBD BH Rail Agent"
+      ],
+      "manifest": ".github/agents/sgbd-bh-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 22,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
+      "slug": "smart-contract-auditor",
+      "displayName": "Smart Contract Auditor",
+      "aliases": [],
+      "names": [
+        "Smart Contract Auditor"
+      ],
+      "manifest": ".github/agents/smart-contract-auditor.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "candidateSupport"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "audit",
+          "contracts"
+        ],
+        "domains": [
+          "compliance",
+          "crypto"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 14,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST"
+      ]
+    },
+    {
+      "slug": "sniff-sniff",
+      "displayName": "Sniff Sniff",
+      "aliases": [],
+      "names": [
+        "Sniff Sniff"
+      ],
+      "manifest": ".github/agents/sniff-sniff.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "detection"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 25,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "sovereign-cloud",
+      "displayName": "Sovereign Cloud",
+      "aliases": [],
+      "names": [
+        "Sovereign Cloud"
+      ],
+      "manifest": ".github/agents/sovereign-cloud.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": true,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": "2026-05-24T08:59:18.5789086Z",
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "apex",
+          "azure",
+          "fullstack"
+        ],
+        "domains": [
+          "engineering",
+          "infrastructure"
+        ],
+        "domainTopics": [
+          "agent-fleet-events",
+          "code.architecture.reviewed"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-settlement-errors",
+          "korenet-vault-errors"
+        ],
+        "toolGrantCount": 151,
+        "gatedSurfaces": [
+          "golive-mcp/*",
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": []
+    },
+    {
+      "slug": "the-commander",
+      "displayName": "The Commander",
+      "aliases": [],
+      "names": [
+        "The Commander"
+      ],
+      "manifest": ".github/agents/the-commander.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportedOpsTeam",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": true,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "command"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "sovereign.operation.executed",
+          "tactical.command.issued"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 148,
+        "gatedSurfaces": [
+          "golive-mcp/*",
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "the-dominatrix",
+      "displayName": "The Dominatrix",
+      "aliases": [],
+      "names": [
+        "Compliance Director",
+        "The Dominatrix"
+      ],
+      "manifest": ".github/agents/the-dominatrix.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "enforcement"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "DISPLAY_NAME_DRIFT",
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "the-jurist",
+      "displayName": "The Jurist",
+      "aliases": [],
+      "names": [
+        "The Jurist"
+      ],
+      "manifest": ".github/agents/the-jurist.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "legal"
+        ],
+        "domains": [
+          "compliance"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "the-oracle",
+      "displayName": "The Oracle",
+      "aliases": [],
+      "names": [
+        "The Oracle"
+      ],
+      "manifest": ".github/agents/the-oracle.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "oracle",
+          "provenance"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "liquidity.snapshot.published"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-payment-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "the-scribe",
+      "displayName": "The Scribe",
+      "aliases": [],
+      "names": [
+        "Records Agent",
+        "The Scribe"
+      ],
+      "manifest": ".github/agents/the-scribe.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "documentation",
+          "records"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-settlement-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "DISPLAY_NAME_DRIFT",
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "the-tart",
+      "displayName": "The Tart",
+      "aliases": [],
+      "names": [
+        "The Tart"
+      ],
+      "manifest": ".github/agents/the-tart.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "fleet"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors",
+          "korenet-payment-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "tokoloshe",
+      "displayName": "Tokoloshe",
+      "aliases": [],
+      "names": [
+        "Tokoloshe"
+      ],
+      "manifest": ".github/agents/tokoloshe.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": "2026-06-07T07:37:27.058961Z",
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "diagnostics"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [
+          "korenet-infrastructure-events"
+        ],
+        "errorTopics": [
+          "korenet-compliance-errors",
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 147,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": []
+    },
+    {
+      "slug": "topology-agent",
+      "displayName": "Topology Agent",
+      "aliases": [],
+      "names": [
+        "Topology Agent"
+      ],
+      "manifest": ".github/agents/topology-agent.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "PRODUCTION",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "worker",
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": true,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": true,
+        "runtimeContract": "default",
+        "capabilityRegistry": true,
+        "teamsManifest": true,
+        "declarativeAgent": true,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "topology"
+        ],
+        "domains": [
+          "infrastructure"
+        ],
+        "domainTopics": [
+          "corridor.scored"
+        ],
+        "errorTopics": [
+          "korenet-infrastructure-errors"
+        ],
+        "toolGrantCount": 23,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "worker-swarm",
+      "displayName": "Worker Swarm",
+      "aliases": [],
+      "names": [
+        "Worker Swarm"
+      ],
+      "manifest": ".github/agents/worker-swarm.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": "supportWorker",
+      "runtimeClass": "bounded-worker-pool",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "candidateSupport"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": true,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": true
+      },
+      "capabilities": {
+        "tags": [
+          "swarm",
+          "workers"
+        ],
+        "domains": [
+          "operations"
+        ],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST"
+      ]
+    }
+  ],
+  "externalPeers": [
+    {
+      "id": "general-benjii",
+      "name": "General Benjii Prime (external)",
+      "provider": "external-provider",
+      "supernode": "SN-AI-GENERAL-BENJII-EXTERNAL",
+      "status": "NOT_VERIFIED",
+      "identityVerified": false,
+      "verificationLevel": 0,
+      "authority": {
+        "internalInfrastructure": "NONE",
+        "institutional": "NONE",
+        "financialExecution": "NONE",
+        "security": "NONE",
+        "externalIntelligence": "ADVISORY",
+        "humanApproval": "NONE"
+      },
+      "blockers": [
+        "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant"
+      ]
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT (external)",
+      "provider": "openai",
+      "supernode": "SN-AI-CHATGPT",
+      "status": "NOT_FOUND",
+      "identityVerified": false,
+      "verificationLevel": 0,
+      "authority": {
+        "internalInfrastructure": "NONE",
+        "institutional": "NONE",
+        "financialExecution": "NONE",
+        "security": "NONE",
+        "externalIntelligence": "ADVISORY",
+        "humanApproval": "NONE"
+      },
+      "blockers": [
+        "Decide on integration; OpenAI workspace + app registration, read-only tool scopes"
+      ]
+    },
+    {
+      "id": "m365-copilot",
+      "name": "Microsoft 365 Copilot (external)",
+      "provider": "microsoft",
+      "supernode": "SN-AI-COPILOT-TEAMS",
+      "status": "REPO_ONLY",
+      "identityVerified": false,
+      "verificationLevel": 0,
+      "authority": {
+        "internalInfrastructure": "NONE",
+        "institutional": "NONE",
+        "financialExecution": "NONE",
+        "security": "NONE",
+        "externalIntelligence": "ADVISORY",
+        "humanApproval": "NONE"
+      },
+      "blockers": [
+        "Read tenant app catalog via Graph; generate manifests for 14 agents without one"
+      ]
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot (external)",
+      "provider": "github",
+      "supernode": null,
+      "status": "NOT_VERIFIED",
+      "identityVerified": false,
+      "verificationLevel": 0,
+      "authority": {
+        "internalInfrastructure": "NONE",
+        "institutional": "NONE",
+        "financialExecution": "NONE",
+        "security": "NONE",
+        "externalIntelligence": "ADVISORY",
+        "humanApproval": "NONE"
+      },
+      "blockers": [
+        "No SuperNode record; operator identity, endpoint and scopes not supplied"
+      ]
+    },
+    {
+      "id": "foundry-agents",
+      "name": "Microsoft Foundry agent estate",
+      "provider": "azure-foundry",
+      "supernode": null,
+      "status": "NOT_VERIFIED",
+      "identityVerified": false,
+      "verificationLevel": 0,
+      "authority": {
+        "internalInfrastructure": "NONE",
+        "institutional": "NONE",
+        "financialExecution": "NONE",
+        "security": "NONE",
+        "externalIntelligence": "ADVISORY",
+        "humanApproval": "NONE"
+      },
+      "blockers": [
+        "No SuperNode record; operator identity, endpoint and scopes not supplied"
+      ]
+    },
+    {
+      "id": "jarvis",
+      "name": "Jarvis (external)",
+      "provider": "external-provider",
+      "supernode": null,
+      "status": "NOT_VERIFIED",
+      "identityVerified": false,
+      "verificationLevel": 0,
+      "authority": {
+        "internalInfrastructure": "NONE",
+        "institutional": "NONE",
+        "financialExecution": "NONE",
+        "security": "NONE",
+        "externalIntelligence": "ADVISORY",
+        "humanApproval": "NONE"
+      },
+      "blockers": [
+        "No SuperNode record; operator identity, endpoint and scopes not supplied"
+      ]
+    }
+  ],
+  "capabilityIndex": {
+    "byTag": {
+      "accounts": [
+        "anna"
+      ],
+      "aks": [
+        "bob-the-builder"
+      ],
+      "alerts": [
+        "kore-ops-01"
+      ],
+      "analytics": [
+        "anna",
+        "mass",
+        "morrison"
+      ],
+      "anomalies": [
+        "captain-benton"
+      ],
+      "apex": [
+        "sovereign-cloud"
+      ],
+      "architecture": [
+        "bryan-fury"
+      ],
+      "arming": [
+        "benjii-prime"
+      ],
+      "audit": [
+        "inspector-gadget",
+        "kore-ops-01",
+        "smart-contract-auditor"
+      ],
+      "automation": [
+        "automation-architect"
+      ],
+      "autonomy": [
+        "autonomous-operator"
+      ],
+      "azure": [
+        "sovereign-cloud"
+      ],
+      "banking": [
+        "csob-sk-bank",
+        "efg-lu-bank",
+        "lord-vader",
+        "sgbd-bh-bank"
+      ],
+      "batch": [
+        "king-kong"
+      ],
+      "bitcoin": [
+        "emperor-satoshi"
+      ],
+      "blockchain": [
+        "chain-index-agent"
+      ],
+      "bridges": [
+        "krypto"
+      ],
+      "build": [
+        "builder-agent"
+      ],
+      "certification": [
+        "omegafinal-certification-authority"
+      ],
+      "chaos": [
+        "ananzi"
+      ],
+      "command": [
+        "korehq",
+        "the-commander"
+      ],
+      "comms": [
+        "graph-agent"
+      ],
+      "compliance": [
+        "inspector-gadget",
+        "invisible-force",
+        "lex"
+      ],
+      "contracts": [
+        "smart-contract-auditor"
+      ],
+      "coordination": [
+        "benjii-prime"
+      ],
+      "corridors": [
+        "admiral-togo",
+        "corridor-agent"
+      ],
+      "crypto": [
+        "emperor-satoshi",
+        "krypto"
+      ],
+      "csob": [
+        "csob-sk-bank"
+      ],
+      "dashboards": [
+        "korehq"
+      ],
+      "delegation": [
+        "orchestrator"
+      ],
+      "deployment": [
+        "bryan-fury",
+        "deployer-agent"
+      ],
+      "detection": [
+        "sniff-sniff"
+      ],
+      "devops": [
+        "bob-the-builder"
+      ],
+      "diagnostics": [
+        "koredoctor",
+        "tokoloshe"
+      ],
+      "discovery": [
+        "koremesh"
+      ],
+      "documentation": [
+        "the-scribe"
+      ],
+      "dr": [
+        "quantum-satellite-mesh"
+      ],
+      "efg": [
+        "efg-lu-bank"
+      ],
+      "enforcement": [
+        "invisible-force",
+        "the-dominatrix"
+      ],
+      "engineering": [
+        "copilot-prime"
+      ],
+      "escalation": [
+        "frontliners"
+      ],
+      "evidence": [
+        "corridor-agent",
+        "inspector-gadget",
+        "omegafinal-certification-authority"
+      ],
+      "finality": [
+        "chain-index-agent"
+      ],
+      "fleet": [
+        "the-tart"
+      ],
+      "forensics": [
+        "lex"
+      ],
+      "fullstack": [
+        "copilot-prime",
+        "sovereign-cloud"
+      ],
+      "gpu": [
+        "bryan-fury",
+        "livinci-codex"
+      ],
+      "graph": [
+        "graph-agent"
+      ],
+      "health": [
+        "koredoctor"
+      ],
+      "hotfix": [
+        "hardkore-team"
+      ],
+      "hydration": [
+        "hydration-agent"
+      ],
+      "incidents": [
+        "hardkore-team"
+      ],
+      "indexing": [
+        "chain-index-agent"
+      ],
+      "infrastructure": [
+        "bob-the-builder"
+      ],
+      "ingest": [
+        "hydration-agent"
+      ],
+      "knowledge": [
+        "omegafinal-librarian"
+      ],
+      "krpt": [
+        "sentinel"
+      ],
+      "latency": [
+        "hummingbird"
+      ],
+      "legal": [
+        "lex",
+        "the-jurist"
+      ],
+      "library": [
+        "omegafinal-librarian"
+      ],
+      "liquidity": [
+        "invisible-hand",
+        "liquidity-agent",
+        "liquidity-oracle-agent"
+      ],
+      "markets": [
+        "invisible-hand"
+      ],
+      "mesh": [
+        "koremesh"
+      ],
+      "ml": [
+        "livinci",
+        "livinci-codex"
+      ],
+      "mlflow": [
+        "livinci-codex"
+      ],
+      "monitoring": [
+        "captain-benton",
+        "hachiko",
+        "hummingbird",
+        "liquidity-agent"
+      ],
+      "mqsga": [
+        "omegafinal-certification-authority"
+      ],
+      "multicash": [
+        "csob-sk-bank"
+      ],
+      "networking": [
+        "koremesh"
+      ],
+      "nostro": [
+        "lord-vader"
+      ],
+      "observability": [
+        "kore-ops-01",
+        "korenet-fleet",
+        "livinci"
+      ],
+      "operations": [
+        "autonomous-operator"
+      ],
+      "oracle": [
+        "liquidity-oracle-agent",
+        "the-oracle"
+      ],
+      "orchestration": [
+        "benjii-prime",
+        "livinci-codex",
+        "orchestrator"
+      ],
+      "payments": [
+        "bryan-fury",
+        "hummingbird"
+      ],
+      "pipelines": [
+        "livinci"
+      ],
+      "policy": [
+        "invisible-force"
+      ],
+      "provenance": [
+        "the-oracle"
+      ],
+      "quantum": [
+        "quantum-satellite-mesh"
+      ],
+      "rails": [
+        "krypto"
+      ],
+      "rca": [
+        "hardkore-team"
+      ],
+      "reconciliation": [
+        "settlement-reconciliation-agent"
+      ],
+      "records": [
+        "the-scribe"
+      ],
+      "relay": [
+        "quantum-satellite-mesh"
+      ],
+      "remediation": [
+        "koredoctor"
+      ],
+      "reporting": [
+        "morrison"
+      ],
+      "reserves": [
+        "liquidity-oracle-agent"
+      ],
+      "resilience": [
+        "ananzi"
+      ],
+      "routing": [
+        "admiral-togo",
+        "captain-balto",
+        "corridor-agent"
+      ],
+      "security": [
+        "sentinel"
+      ],
+      "settlement": [
+        "admiral-togo",
+        "emperor-satoshi",
+        "eternal-dragon-kingdom",
+        "king-kong",
+        "korenet-fleet",
+        "settlement-reconciliation-agent"
+      ],
+      "sgbd": [
+        "sgbd-bh-bank"
+      ],
+      "sitrep": [
+        "korenet-fleet"
+      ],
+      "sovereign-stack": [
+        "copilot-prime"
+      ],
+      "strategy": [
+        "benjii-prime"
+      ],
+      "stress": [
+        "ananzi"
+      ],
+      "support": [
+        "bunny",
+        "frontliners"
+      ],
+      "surveillance": [
+        "mass"
+      ],
+      "swarm": [
+        "worker-swarm"
+      ],
+      "swift": [
+        "efg-lu-bank"
+      ],
+      "teams": [
+        "graph-agent"
+      ],
+      "threats": [
+        "sentinel"
+      ],
+      "topology": [
+        "topology-agent"
+      ],
+      "training": [
+        "omegafinal-training-director"
+      ],
+      "transfers": [
+        "lord-vader"
+      ],
+      "treasury": [
+        "captain-balto",
+        "eternal-dragon-kingdom"
+      ],
+      "trends": [
+        "morrison"
+      ],
+      "triage": [
+        "bunny"
+      ],
+      "utxo": [
+        "emperor-satoshi"
+      ],
+      "vaults": [
+        "eternal-dragon-kingdom"
+      ],
+      "vectormesh": [
+        "hydration-agent"
+      ],
+      "volume": [
+        "king-kong"
+      ],
+      "watchdog": [
+        "hachiko"
+      ],
+      "workers": [
+        "worker-swarm"
+      ]
+    },
+    "byDomainTopic": {
+      "agent-fleet-events": [
+        "sovereign-cloud"
+      ],
+      "agent.certification.issued": [
+        "omegafinal-certification-authority"
+      ],
+      "agent.certification.revoked": [
+        "omegafinal-certification-authority"
+      ],
+      "arctic.expedition.dispatched": [
+        "captain-balto"
+      ],
+      "bank.transaction.visible": [
+        "hydration-agent",
+        "settlement-reconciliation-agent"
+      ],
+      "bitcoin.block.confirmed": [
+        "emperor-satoshi"
+      ],
+      "chain.tx.indexed": [
+        "chain-index-agent",
+        "hydration-agent"
+      ],
+      "code.architecture.reviewed": [
+        "copilot-prime",
+        "sovereign-cloud"
+      ],
+      "corridor.scored": [
+        "corridor-agent",
+        "hydration-agent",
+        "topology-agent"
+      ],
+      "deployment.pipeline.validated": [
+        "copilot-prime"
+      ],
+      "frontier.treasury.settled": [
+        "captain-balto"
+      ],
+      "inference.fleet.scaled": [
+        "livinci-codex"
+      ],
+      "korenet-fleet-events": [
+        "korenet-fleet"
+      ],
+      "korenet-graph-events": [
+        "graph-agent"
+      ],
+      "korenet-infrastructure-events": [
+        "ananzi",
+        "anna",
+        "autonomous-operator",
+        "bob-the-builder",
+        "bryan-fury",
+        "bunny",
+        "captain-benton",
+        "frontliners",
+        "hachiko",
+        "hardkore-team",
+        "hummingbird",
+        "inspector-gadget",
+        "koredoctor",
+        "korehq",
+        "krypto",
+        "lex",
+        "livinci",
+        "mass",
+        "morrison",
+        "quantum-satellite-mesh",
+        "sentinel",
+        "sniff-sniff",
+        "the-dominatrix",
+        "the-jurist",
+        "the-scribe",
+        "the-tart",
+        "tokoloshe"
+      ],
+      "library.catalog.updated": [
+        "omegafinal-librarian"
+      ],
+      "library.integrity.finding": [
+        "omegafinal-librarian"
+      ],
+      "liquidity.reservation.created": [
+        "king-kong"
+      ],
+      "liquidity.snapshot": [
+        "hydration-agent",
+        "liquidity-agent",
+        "liquidity-oracle-agent"
+      ],
+      "liquidity.snapshot.published": [
+        "invisible-hand",
+        "koremesh",
+        "the-oracle"
+      ],
+      "market.stability.event": [
+        "invisible-hand"
+      ],
+      "ml.model.trained": [
+        "livinci-codex"
+      ],
+      "policy.enforcement.applied": [
+        "invisible-force"
+      ],
+      "prime.orchestration.cycle": [
+        "benjii-prime"
+      ],
+      "royal.treasury.settled": [
+        "eternal-dragon-kingdom"
+      ],
+      "settlement.route.decided": [
+        "admiral-togo",
+        "benjii-prime",
+        "kore-ops-01",
+        "lord-vader"
+      ],
+      "settlement.state.changed": [
+        "benjii-prime",
+        "emperor-satoshi",
+        "eternal-dragon-kingdom",
+        "king-kong",
+        "lord-vader"
+      ],
+      "sovereign.operation.executed": [
+        "the-commander"
+      ],
+      "tactical.command.issued": [
+        "the-commander"
+      ],
+      "training.assessment.recorded": [
+        "omegafinal-training-director"
+      ],
+      "training.recertification.due": [
+        "omegafinal-training-director"
+      ]
+    }
+  },
+  "policyFindings": [
+    {
+      "rule": "XX.10 (no unrestricted memory sharing between agents)",
+      "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities.persistentMemory",
+      "observed": "namespaceStrategy=shared-benjii-prime, acrossUsers=True",
+      "recommendation": "Scope VectorMesh namespaces per agent and per tenant, with explicit read grants between agents; owner decision.",
+      "owner": "Bryan (owner)"
+    },
+    {
+      "rule": "No PostgreSQL (Azure SQL is the only persistence target)",
+      "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities (postgres_read)",
+      "observed": "fleet-wide inherited tool postgres_read",
+      "recommendation": "Replace with an Azure SQL read tool; this is a tool-grant change, so the owner must approve it.",
+      "owner": "Bryan (owner)"
+    },
+    {
+      "rule": "XX.2 (do not represent internal agents as the original external General Benjii)",
+      "source": "config/kalef/agent-registry.v1.yaml general-benjii",
+      "observed": "agentName 'General Benjii Prime (external)' reuses the internal 'Benjii Prime' name",
+      "recommendation": "Rename to 'General Benjii (original external)' so the external peer cannot be confused with benjii-prime.",
+      "owner": "Engineering (K-ALEF registry)"
+    },
+    {
+      "rule": "XX.2 / IX.2 (distinct external identity)",
+      "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml retired.identities",
+      "observed": "'general-benjii' is listed as a retired internal identity absorbed by benjii-prime, while K-ALEF lists the same id as the external peer",
+      "recommendation": "Use a distinct id for the retired internal persona (e.g. general-benjii-internal) so retirement cannot be read as absorbing the external agent.",
+      "owner": "Bryan (owner)"
+    }
+  ],
+  "observations": [
+    {
+      "host": "benjii-prime.korenet.cloud",
+      "at": "2026-11-22T21:20Z",
+      "result": "GET /health 200; /.well-known/agent.json, /.well-known/agent-card.json and /openapi.json 404"
+    },
+    {
+      "host": "gadget.korenet.cloud",
+      "at": "2026-11-22T21:20Z",
+      "result": "GET /.well-known/agent.json 200 text/html, identical to a nonexistent path (SPA catch-all), so no agent card"
+    },
+    {
+      "host": "mcp-vectormesh.korenet.cloud",
+      "at": "2026-11-22T21:20Z",
+      "result": "GET /health 200; agent card and /openapi.json 404"
+    }
+  ],
+  "blockers": [
+    {
+      "agent": "automation-architect",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "automation-architect",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "builder-agent",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "builder-agent",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "csob-sk-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "csob-sk-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "csob-sk-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "csob-sk-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "csob-sk-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "csob-sk-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "csob-sk-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "csob-sk-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "deployer-agent",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "deployer-agent",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "efg-lu-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "efg-lu-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "efg-lu-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "efg-lu-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "efg-lu-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "efg-lu-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "efg-lu-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "efg-lu-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "kalef",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "kalef",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "kalef",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "kalef",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "sgbd-bh-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "sgbd-bh-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "sgbd-bh-bank",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "sgbd-bh-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "sgbd-bh-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "sgbd-bh-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "sgbd-bh-edge",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "sgbd-bh-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "sgbd-bh-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "sgbd-bh-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "sgbd-bh-rail",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "smart-contract-auditor",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "smart-contract-auditor",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "worker-swarm",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "worker-swarm",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    }
+  ]
+}
