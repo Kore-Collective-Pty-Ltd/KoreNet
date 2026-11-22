@@ -95,14 +95,16 @@ def https_get(host: str, path: str, timeout: float = 10.0) -> dict:
     try:
         conn = http.client.HTTPSConnection(host, 443, timeout=timeout, context=ctx)
         conn.request("GET", path, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+        # Read TLS state before getresponse(): it drops conn.sock on Connection: close.
+        sock = conn.sock
+        tls_version = sock.version() if sock else None
+        cert = sock.getpeercert() if sock else {}
         resp = conn.getresponse()
         body = resp.read(MAX_BODY)
-        sock = conn.sock
-        cert = sock.getpeercert() if sock else {}
         result.update(
             status=resp.status,
             bodySha256=hashlib.sha256(body).hexdigest(),
-            tlsVersion=sock.version() if sock else None,
+            tlsVersion=tls_version,
             certNotAfter=_cert_not_after(cert),
             certIssuer=_issuer(cert),
             hostnameVerified=True,
