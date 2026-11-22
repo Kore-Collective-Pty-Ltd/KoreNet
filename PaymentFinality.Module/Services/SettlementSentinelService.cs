@@ -186,6 +186,9 @@ namespace PaymentFinality.Module.Services
                 _dbContext, koreId, SentinelTypes.SETTLEMENT, SentinelAlertTypes.SETTLEMENT_NOT_CONFIRMED, escalationLevel, cancellationToken);
             if (activeAlert != null)
             {
+                _logger.LogInformation(
+                    "Settlement SLA breach for {KoreId} already covered by active alert {AlertId} at tier {Tier}; not re-escalating. correlationId={CorrelationId}",
+                    koreId, activeAlert.Id, activeAlert.EscalationLevel, activeAlert.CorrelationId);
                 return activeAlert;
             }
 

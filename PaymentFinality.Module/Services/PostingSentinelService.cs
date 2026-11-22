@@ -281,6 +281,9 @@ namespace PaymentFinality.Module.Services
                 _dbContext, koreId, SentinelTypes.POSTING, alertType, escalationLevel, cancellationToken);
             if (activeAlert != null)
             {
+                _logger.LogInformation(
+                    "Posting SLA breach for {KoreId} already covered by active alert {AlertId} at tier {Tier}; not re-escalating. correlationId={CorrelationId}",
+                    koreId, activeAlert.Id, activeAlert.EscalationLevel, activeAlert.CorrelationId);
                 return activeAlert;
             }
 
