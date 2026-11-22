@@ -197,7 +197,12 @@ class FNBConnector(BankingRailConnector):
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
     def _http_post(
-        self, url: str, payload: dict, token: str = "", timeout: int = 15
+        self,
+        url: str,
+        payload: dict,
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
     ) -> dict:
         if (
             self._is_production()
@@ -218,6 +223,7 @@ class FNBConnector(BankingRailConnector):
             "X-Lick-Sig": self._lick_sign(payload),
             "X-Request-Id": str(uuid.uuid4()),
         }
+        headers.update(extra_headers or {})
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
@@ -529,37 +535,83 @@ class FNBConnector(BankingRailConnector):
         rail_payment_id = f"FNB-{uuid.uuid4().hex.upper()[:16]}"
         rail = request.rail_type or self._rail_type
 
+        # FNB-issued OpenAPI contract (KORE_COLLECTIVE.yaml, verified live
+        # 2026-11-22): payment initiation is a pain.001-shaped credit transfer
+        # POSTed to /paymentExecution/initiate/v1 with an X-Idempotency-ID
+        # header. The legacy /transfers path returns a real bank-side 404.
+        stamp = datetime.now(timezone.utc)
+        message_id = (
+            f"API.PAY.{stamp.strftime('%y%m%d.%H%M%S')}.{stamp.microsecond // 1000:03d}"
+        )
+        amount = float(request.amount)
         payment_payload = {
-            "sovereign_version": VERSION,
-            "rail_payment_id": rail_payment_id,
-            "amount": float(request.amount),
-            "currency": request.currency,
-            "debtor_account": request.sender_account,
-            "debtor_branch": request.sender_branch or FNB_BRANCH,
-            "creditor_account": request.beneficiary_account,
-            "creditor_bic": request.beneficiary_bic or FNB_BIC,
-            "creditor_bank": request.beneficiary_bank,
-            "creditor_name": request.beneficiary_name,
-            "reference": request.payment_reference,
-            "remittance_info": request.remittance_info,
-            "payment_method": self._RAIL_TO_METHOD.get(
-                rail, "RTGS" if float(request.amount) >= 1_000_000 else "EFT"
-            ),
-            "idempotency_key": request.idempotency_key,
-            "uetr": request.uetr,
-            "initiated_at": datetime.now(timezone.utc).isoformat(),
+            "groupHeader": {
+                "messageId": message_id,
+                "creationDateTime": stamp.isoformat(timespec="milliseconds").replace(
+                    "+00:00", "Z"
+                ),
+                "initiatingPartyName": request.sender_name or "Kore Collective",
+                "initiatingPartyBIC": request.sender_bic or FNB_BIC,
+                "totalNumberOfTransactions": 1,
+                "totalControlSum": amount,
+            },
+            "paymentInformation": [
+                {
+                    "paymentInformationId": message_id,
+                    "paymentInformationMethod": "TRF",
+                    "batchBooking": True,
+                    "numberOfTransactions": 1,
+                    "controlSum": amount,
+                    "paymentTypeInformationServiceLevelCode": "SDVA",
+                    "requestedExecutionDate": stamp.date().isoformat(),
+                    "debtor": {"name": request.sender_name or "Kore Collective"},
+                    "debtorAccount": {
+                        "accountNumber": request.sender_account,
+                        "accountType": "CACC",
+                    },
+                    "creditTransferTransactionInformation": [
+                        {
+                            "endToEndId": request.kore_id
+                            or f"E2E-{uuid.uuid4().hex[:12].upper()}",
+                            "amount": {"currency": request.currency, "value": amount},
+                            "creditor": {
+                                "name": request.beneficiary_name
+                                or request.beneficiary_account
+                            },
+                            "creditorAccount": {
+                                "accountNumber": request.beneficiary_account,
+                                "accountType": "CACC",
+                            },
+                            "creditorAgent": {
+                                "branchId": request.beneficiary_branch or FNB_BRANCH
+                            },
+                            "remittanceInformationUnstructured": (
+                                request.payment_reference or request.remittance_info or ""
+                            ),
+                        }
+                    ],
+                }
+            ],
         }
 
         result = self._http_post(
-            f"{FNB_API_BASE}/transfers",
+            f"{FNB_API_BASE}/paymentExecution/initiate/v1",
             payment_payload,
             token=self._oauth_token or "",
+            extra_headers={
+                "X-Idempotency-ID": request.idempotency_key or rail_payment_id
+            },
         )
 
+        bank_instruction_id = (
+            result["body"].get("instructionId", "")
+            if result["ok"] and isinstance(result["body"], dict)
+            else ""
+        )
         response = PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
-            rail_payment_id=rail_payment_id,
+            rail_payment_id=bank_instruction_id or rail_payment_id,
             status=PaymentStatus.SUBMITTED if result["ok"] else PaymentStatus.FAILED,
             rail_type=rail,
             submitted_at=datetime.now(timezone.utc).isoformat(),
@@ -583,7 +635,7 @@ class FNBConnector(BankingRailConnector):
         """Poll payment status from FNB API."""
         self._authenticate()
         result = self._http_get(
-            f"{FNB_API_BASE}/transfers/{rail_payment_id}",
+            f"{FNB_API_BASE}/paymentExecution/retrieveReport/v1/{rail_payment_id}",
             token=self._oauth_token or "",
         )
         body = result["body"]
@@ -610,7 +662,7 @@ class FNBConnector(BankingRailConnector):
         """Capture payment receipt from FNB."""
         self._authenticate()
         result = self._http_get(
-            f"{FNB_API_BASE}/transfers/{rail_payment_id}/receipt",
+            f"{FNB_API_BASE}/paymentExecution/retrieveReport/v1/{rail_payment_id}",
             token=self._oauth_token or "",
         )
         body = result["body"]
@@ -633,6 +685,23 @@ class FNBConnector(BankingRailConnector):
             {"account": account, "branch": branch, "account_type": account_type},
             token=self._oauth_token or "",
         )
+        if result.get("status_code") == 404:
+            # FNB gateway has no beneficiary-validation endpoint (verified
+            # live 2026-11-22). Fall back to local format checks; the real
+            # account check happens bank-side on paymentExecution submit.
+            errors = []
+            if not (account and account.isdigit() and 8 <= len(account) <= 12):
+                errors.append("account must be 8-12 digits")
+            if branch and not (branch.isdigit() and len(branch) == 6):
+                errors.append("branch must be 6 digits")
+            return {
+                "valid": not errors,
+                "account": account,
+                "branch": branch,
+                "account_type": account_type,
+                "errors": errors,
+                "message": "local format validation (FNB remote validation endpoint unavailable)",
+            }
         body = result.get("body", {})
         return {
             "valid": body.get("valid", result.get("ok", False)),

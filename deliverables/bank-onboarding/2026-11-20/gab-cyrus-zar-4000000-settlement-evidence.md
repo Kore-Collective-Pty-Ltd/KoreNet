@@ -14,7 +14,7 @@
 | FX basis | USD/ZAR 17.409621 (2026-11-20) — KUSDv2 is USD-denominated |
 | Beneficiary | Cyrus Technology (Pty) Ltd |
 | Bank leg beneficiary ref | `GAB-LGR-CYRUS-ZAR-201516062407` (Capitec `1053638477`, BIC `CABLZAJJ`) |
-| DLT destination | owner_wallet `0xaAC15c77540e62dB653AbEBEe2852E2f4C00567f` (canonical treasury registry) |
+| DLT destination (final) | Cyrus beneficiary Safe `0xBd74d25BB7ABE7C958c6be0A85efa0E3bC05b76A` (Etherscan-verified SafeProxy, owner-provided) |
 | KoreNet leg ID | `KORE-GAB-CYRUS-ZAR-4000000` |
 | UETR (remittance) | `c5a2c8b4-3f1e-4a9b-8c2d-9e7f5a1b2c3d` |
 
@@ -44,26 +44,25 @@
 
 Evidence: `rb-gab-cyrus-zar-4000000-001.evidence.json`; pod path `/var/lib/runbook-executor/evidence/gab_cyrus_zar_4000000/rb-gab-cyrus-zar-4000000-001.json`.
 
-## 3. Leg B — KUSDv2 DLT transfer (internal leg, Ethereum)
+## 3. Leg B — KUSDv2 DLT transfers (internal legs, Ethereum)
 
-| Field | Value |
-|---|---|
-| Token | KUSDv2 `0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1` (ERC-20, 6dp) |
-| From | KoreCosignatoryMultisig `0xaf3e508335c7853ba433fa2543fa22db8cfbcec5` (2-of-3) |
-| To | `0xaAC15c77540e62dB653AbEBEe2852E2f4C00567f` (owner_wallet) |
-| Amount | 229,758.017133 KUSDv2 (= ZAR 4,000,000 @ 17.409621) |
-| Multisig txId | 9 |
-| Submit tx | `0xed4e0c3a8796f0fd2687f770425e749630c0cdfad2f65da0cfa6060b42956d91` |
-| Confirm tx | `0x07f0b182d0a275caaf04d4fb7acd4d3c0fbadddf0baf714e45a45f17737ed447` |
-| Signers | admin `0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E` (submit) + Bryan `0xfded8728b1FD7518Be6E0945F14beF342C242721` (confirm) |
-| Script | `KoreNet.Blockchain/scripts/rb_kusdv2_transfer_to_owner.js` |
+**3a. Final transfers to the Cyrus beneficiary Safe** (`0xBd74d25BB7ABE7C958c6be0A85efa0E3bC05b76A`, owner-provided address):
 
-**Balance proof (post-tx, chainHead ~26455784):**
+| Field | Leg B1 — ZAR 4M equiv | Leg B2 — USD 9.5M |
+|---|---|---|
+| Amount | 229,758.017133 KUSDv2 | 9,500,000.000000 KUSDv2 |
+| Multisig txId | 10 | 11 |
+| Submit tx | `0xb10176219d04ad035772c77fa4c17ed1f83c8fc4158108489052240f7f0ce880` | `0xe5a3bb2dd28420e4ecdf561f28aa3674047f5639aaddea8905fa313cecf72383` |
+| Execute tx | `0x2340e6ba014f07820222f120461e7305155e78691cd1bb5b4fbfd4650ed6f0e3` | `0xedb33d089a8bd3c9234f1b9a2241df124b363de748993852948ec26eb6784339` |
+| Counterpart | `RB-GAB-CYRUS-ZAR-4000000-001` / `GFS-09406eac-…` | `RB-GAB-CYRUS-USD-9500000-001` / `GFS-13a9df67-…` |
 
-- Multisig KUSDv2: 9,949,994,400.0 → 9,949,764,641.982867
-- Destination KUSDv2: 600.0 → **230,358.017133** (delta exactly 229,758.017133)
+- Signers: admin `0xEd15…e49E` (submit) + Bryan `0xfded…2721` (confirm) — 2-of-3 on both
+- Cyrus Safe KUSDv2 balance: **9,729,758.017133** (verified on-chain)
+- Multisig KUSDv2: 9,940,034,883.965734
+- Gas top-ups (deployer → owner EOAs): `0x88e4181e…` (Bryan), `0x93730102…` (admin)
+- Evidence: `kusdv2-cyrus-safe-transfers-final.json`
 
-Evidence: `kusdv2-cyrus-zar-equiv-transfer-1795171409039.json`.
+**3b. Superseded transfer — kept for audit.** Multisig txId 9 earlier moved 229,758.017133 KUSDv2 to `owner_wallet` `0xaAC15c77540e62dB653AbEBEe2852E2f4C00567f` (submit `0xed4e0c3a…6d91`, confirm `0x07f0b182…d447`) before the Cyrus Safe address was provided. Those funds remain in owner custody; recovery or retention is an owner decision. Evidence: `kusdv2-cyrus-zar-equiv-transfer-1795171409039.json`.
 
 ## 4. Custody / key notes
 
