@@ -1,8 +1,8 @@
 """Offline SQL contract tests; no network or bank execution."""
 
 import importlib.util
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -218,8 +218,9 @@ def observation():
 
 
 def test_observation_insert_exact_money_and_source_timestamp(monkeypatch):
-    import shadow_ledger
     from decimal import Decimal
+
+    import shadow_ledger
 
     cursor = LedgerCursor([None])
     store = shadow_ledger.LedgerStore("offline")
@@ -430,3 +431,25 @@ def test_native_tsql_parser_for_migration_and_runtime():
             timeout=30,
         )
         assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_driver_is_added_to_ado_style_connection_string(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_ODBC_DRIVER", raising=False)
+    material = "Server=tcp:example.database.windows.net,1433;Database=KoreNetProd"
+    assert sqlserver.with_driver(material) == (
+        "Driver={ODBC Driver 18 for SQL Server};" + material
+    )
+
+
+def test_existing_driver_is_preserved(monkeypatch):
+    material = (
+        "DRIVER={ODBC Driver 17 for SQL Server};Server=tcp:x;Database=KoreNetProd"
+    )
+    assert sqlserver.with_driver(material) == material
+
+
+def test_driver_override_from_environment(monkeypatch):
+    monkeypatch.setenv("KORENET_SQL_ODBC_DRIVER", "ODBC Driver 17 for SQL Server")
+    assert sqlserver.with_driver("Server=tcp:x").startswith(
+        "Driver={ODBC Driver 17 for SQL Server};"
+    )
