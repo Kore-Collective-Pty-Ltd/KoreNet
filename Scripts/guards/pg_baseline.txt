@@ -3373,8 +3373,6 @@ PayLocksX.Module/Services/PayLocksXUetrSearchService.cs:6: [Npgsql/.NET PG drive
 PayLocksX.Module/Services/PayLocksXUetrSearchService.cs:86: [Npgsql/.NET PG driver]
 PayLocksX.Module/packages.lock.json:11: [Npgsql/.NET PG driver]
 PayLocksX.Module/packages.lock.json:652: [Npgsql/.NET PG driver]
-PaymentConfirmationFabric.Module/packages.lock.json:471: [Npgsql/.NET PG driver]
-PaymentConfirmationFabric.Module/packages.lock.json:672: [Npgsql/.NET PG driver]
 PaymentFinality.Module/Data/Migrations/20260127020133_AddPaymentFinalityEntityProperties.Designer.cs:27: [Npgsql/.NET PG driver]
 PaymentFinality.Module/Data/Migrations/20260127020133_AddPaymentFinalityEntityProperties.Designer.cs:7: [EF Core PG provider]
 PaymentFinality.Module/Data/Migrations/20260127020133_AddPaymentFinalityEntityProperties.Designer.cs:7: [Npgsql/.NET PG driver]
