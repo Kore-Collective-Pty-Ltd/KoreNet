@@ -12,21 +12,21 @@ namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Posting Sentinel Service Implementation.
-    /// 
+    ///
     /// Version 7.7.7 - Production Ready
-    
-    /// 
+
+    ///
     /// Continuously monitors:
     /// - MT910 / MT950
     /// - Core banking GL credits
     /// - Customer sub-ledger updates
-    /// 
+    ///
     /// If posting not confirmed within SLA:
     /// - Auto-escalate to treasury + ops via real IEscalationService
     /// - Freeze customer-facing status via real ICustomerPortalService
     /// - Generate audit log entry
     /// - Send notifications via Azure Service Bus
-    /// 
+    ///
     /// Integrates with:
     /// - IEscalationService for 6-tier escalation
     /// - IFinalityNotificationService for alerts
@@ -342,7 +342,7 @@ namespace PaymentFinality.Module.Services
             {
                 // Parse KoreId to Guid for escalation service
                 Guid.TryParse(koreId.Replace("KORE-", ""), out var koreIdGuid);
-                
+
                 await _escalationService.EscalateAsync(new EscalationServiceRequest
                 {
                     TriggerId = alert.OpsIncidentId,

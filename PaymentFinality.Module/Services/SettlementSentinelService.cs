@@ -11,21 +11,21 @@ namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Settlement Sentinel Service Implementation.
-    /// 
+    ///
     /// Version 7.7.7 - Production Ready
-    
-    /// 
+
+    ///
     /// Continuously monitors:
     /// - MT202 / CHIPS / Fedwire reports
     /// - Nostro balances
     /// - External settlement confirmations
-    /// 
+    ///
     /// If settlement not confirmed within SLA:
     /// - Auto-escalate via real IEscalationService
     /// - Block downstream assumptions
     /// - Generate ops incident
     /// - Send notifications via Azure Service Bus
-    /// 
+    ///
     /// Integrates with:
     /// - IEscalationService for 6-tier escalation
     /// - IFinalityNotificationService for alerts
@@ -91,7 +91,7 @@ namespace PaymentFinality.Module.Services
             if (payment.InterbankSlaDeadline.HasValue && now > payment.InterbankSlaDeadline.Value)
             {
                 result.SlaBreached = true;
-                _logger.LogWarning("Settlement SLA breached for {KoreId}. Deadline was {Deadline}", 
+                _logger.LogWarning("Settlement SLA breached for {KoreId}. Deadline was {Deadline}",
                     koreId, payment.InterbankSlaDeadline);
 
                 // Auto-escalate
@@ -117,8 +117,8 @@ namespace PaymentFinality.Module.Services
             }
 
             var now = DateTime.UtcNow;
-            var timeToSla = payment.InterbankSlaDeadline.HasValue 
-                ? payment.InterbankSlaDeadline.Value - now 
+            var timeToSla = payment.InterbankSlaDeadline.HasValue
+                ? payment.InterbankSlaDeadline.Value - now
                 : (TimeSpan?)null;
 
             return new SettlementCheckResult
@@ -144,7 +144,7 @@ namespace PaymentFinality.Module.Services
 
         public async Task<PaymentFinalityResult> ProcessSettlementConfirmationAsync(SettlementConfirmationMessage message, CancellationToken cancellationToken = default)
         {
-            _logger.LogInformation("Processing settlement confirmation for {KoreId} from {System}", 
+            _logger.LogInformation("Processing settlement confirmation for {KoreId} from {System}",
                 message.KoreId, message.SettlementSystem);
 
             var eventData = new InterbankSettlementEvent
@@ -242,7 +242,7 @@ namespace PaymentFinality.Module.Services
             {
                 // Parse KoreId to Guid for escalation service
                 Guid.TryParse(koreId.Replace("KORE-", ""), out var koreIdGuid);
-                
+
                 await _escalationService.EscalateAsync(new EscalationServiceRequest
                 {
                     TriggerId = alert.OpsIncidentId,
