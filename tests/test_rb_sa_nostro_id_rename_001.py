@@ -49,6 +49,7 @@ class MemoryStore:
             NODE_ID,
             AUDIT_BIC,
             NAME,
+            SHADOW_BANK,
         ]
 
     def _values(self, column):
