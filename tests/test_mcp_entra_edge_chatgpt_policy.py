@@ -41,7 +41,11 @@ def _load_app(monkeypatch, policy_path=POLICY_FILE, stub_auth=True):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     if stub_auth:
-        module.verify_token = lambda token: {"oid": "user", "tid": TENANT, "azp": "chatgpt"}
+        module.verify_token = lambda token: {
+            "oid": "user",
+            "tid": TENANT,
+            "azp": "chatgpt",
+        }
     return module
 
 
@@ -255,6 +259,14 @@ def test_batch_with_one_denied_call_forwards_nothing(edge):
     batch = [_call("korenet.discover", msg_id=1), _call("korenet.mcp_call", msg_id=2)]
     resp = client.post("/mcp", headers=AUTH, json=batch)
     assert resp.json()["error"]["data"]["tool"] == "korenet.mcp_call"
+    assert upstream.calls == []
+
+
+def test_get_event_stream_is_not_offered(edge):
+    _, upstream, client = edge
+    resp = client.get("/mcp", headers={**AUTH, "accept": "text/event-stream"})
+    assert resp.status_code == 405
+    assert resp.headers["allow"] == "POST, DELETE"
     assert upstream.calls == []
 
 

@@ -172,6 +172,11 @@ async def mcp_proxy(request: Request):
             },
         )
 
+    if request.method == "GET":
+        # No standalone SSE stream: the buffered proxy cannot hold one open and
+        # filter it. Streamable-HTTP clients fall back to POST responses.
+        return Response(status_code=405, headers={"allow": "POST, DELETE"})
+
     auth = request.headers.get("authorization", "")
     if not auth.lower().startswith("bearer "):
         return _json(401, {"error": "missing bearer token"})
