@@ -91,3 +91,23 @@ def test_operator_shell_without_pod_identity_is_a_no_op(monkeypatch):
     )
     MODULE.ensure_cli_signed_in("az")
     assert MODULE.workload_identity_graph_token() is None
+
+
+def test_cli_session_directory_is_removed_at_exit(monkeypatch, fresh_state):
+    pod_identity(monkeypatch, fresh_state)
+    registered = []
+    monkeypatch.setattr(
+        MODULE.atexit, "register", lambda fn, *a, **k: registered.append((fn, a, k))
+    )
+
+    class Done:
+        returncode = 0
+        stdout = stderr = ""
+
+    monkeypatch.setattr(MODULE.subprocess, "run", lambda *a, **k: Done())
+    MODULE.ensure_cli_signed_in("az")
+    config_dir = Path(MODULE.os.environ["AZURE_CONFIG_DIR"])
+    assert config_dir.is_dir()
+    fn, args, kwargs = registered[0]
+    fn(*args, **kwargs)
+    assert not config_dir.exists()

@@ -8,7 +8,9 @@ private AZURE_CONFIG_DIR), and Microsoft Graph tokens come from azure-identity.
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -40,7 +42,9 @@ def ensure_cli_signed_in(cli: str) -> None:
     if _cli_signed_in or identity is None:
         return
     client_id, tenant_id, token_file = identity
-    os.environ["AZURE_CONFIG_DIR"] = tempfile.mkdtemp(prefix="korenet-az-")
+    config_dir = tempfile.mkdtemp(prefix="korenet-az-")
+    atexit.register(shutil.rmtree, config_dir, ignore_errors=True)
+    os.environ["AZURE_CONFIG_DIR"] = config_dir
     result = subprocess.run(
         [
             cli,
