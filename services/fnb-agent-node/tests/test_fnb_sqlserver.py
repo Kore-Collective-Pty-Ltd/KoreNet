@@ -121,33 +121,43 @@ def test_read_cursor_never_enters_driver_commit_context(monkeypatch):
 def test_yaml_storage_bindings():
     import yaml
 
-    documents = [
-        document
+    # fnb-agent-node-secrets carries no SQL keys; FNB reads the shared strings.
+    fnb = {
+        "KORENET_SQL_CONNECTION_STRING": (
+            "korenet-secrets",
+            "KORENET_SQL_ODBC_CONNECTION_STRING",
+        ),
+        "KORENET_SQL_READ_CONNECTION_STRING": (
+            "korenet-secrets",
+            "KORENET_SQL_READ_CONNECTION_STRING",
+        ),
+    }
+    bank_workers = {
+        "KORENET_SQL_CONNECTION_STRING": (
+            "bank-ledger-sync-secrets",
+            "sqlConnectionString",
+        ),
+        "KORENET_SQL_READ_CONNECTION_STRING": (
+            "bank-ledger-sync-secrets",
+            "sqlReadConnectionString",
+        ),
+    }
+    containers = [
+        (path.name, container)
         for path in ROOT.glob("k8s*.yaml")
         for document in yaml.safe_load_all(path.read_text(encoding="utf-8"))
-    ]
-    containers = [
-        container
-        for document in documents
         if document and document.get("kind") == "Deployment"
         for container in document["spec"]["template"]["spec"]["containers"]
     ]
     assert len(containers) == 15
-    for container in containers:
+    for filename, container in containers:
         bindings = {entry["name"]: entry for entry in container.get("env", [])}
         assert "KORENET_PG_CONNECTION_STRING" not in bindings
-        assert (
-            bindings["KORENET_SQL_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"][
-                "key"
-            ]
-            == "sqlConnectionString"
-        )
-        assert (
-            bindings["KORENET_SQL_READ_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"][
-                "key"
-            ]
-            == "sqlReadConnectionString"
-        )
+        expected = bank_workers if filename == "k8s-ledger-sync-workers.yaml" else fnb
+        for name, (secret, key) in expected.items():
+            ref = bindings[name]["valueFrom"]["secretKeyRef"]
+            assert (ref["name"], ref["key"]) == (secret, key), (filename, name)
+            assert ref["optional"] is True
 
 
 def test_static_schema_only_and_provenance_guards():
