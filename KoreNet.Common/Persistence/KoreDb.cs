@@ -296,6 +296,36 @@ public static partial class KoreDb
         return exists;
     }
 
+    /// <summary>
+    /// Provider-neutral column-existence check against information_schema, cached
+    /// like <see cref="RelationExistsAsync"/>.
+    /// </summary>
+    public static async Task<bool> ColumnExistsAsync(
+        DbConnection conn, string? schema, string table, string column, CancellationToken ct = default,
+        DbTransaction? tx = null)
+    {
+        var cacheKey = $"{conn.Database}|col|{schema ?? "*"}|{table}|{column}";
+        if (tx is null && TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
+        await using var cmd = conn.Command(
+            "SELECT COUNT(*) FROM information_schema.columns " +
+            "WHERE table_name = @t AND column_name = @c AND (@s IS NULL OR table_schema = @s) " +
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')", tx);
+        cmd.AddParam("@t", table);
+        cmd.AddParam("@c", column);
+        cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
+        var result = await cmd.ExecuteScalarAsync(ct);
+        var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        if (tx is null)
+        {
+            CacheSchemaCheck(cacheKey, exists);
+        }
+        return exists;
+    }
+
     /// <summary>Resolved <see cref="DbDataSource"/> for the active provider.</summary>
     public static DbDataSource CreateDataSourceResolved(
         string? pgConnectionString, IConfiguration? cfg = null, string? csName = null)

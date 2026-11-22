@@ -323,6 +323,10 @@ jobs:
             context: services/ncd-portal
             dockerfile: services/ncd-portal/Dockerfile
             image: ncd-portal
+          - service: wise-portal
+            context: .
+            dockerfile: services/wise-portal/Dockerfile
+            image: wise-portal
           - service: korenet-api
             context: .
             dockerfile: KoreNet.API/Dockerfile
