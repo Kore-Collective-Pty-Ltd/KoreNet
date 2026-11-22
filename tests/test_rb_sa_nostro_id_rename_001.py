@@ -28,7 +28,7 @@ LEDGER_ACCOUNT = rb.Column("ledger", "accounts", "account_id", unique=True)
 NODE_ID = rb.Column("railsync", "bank_agent_node", "node_id", unique=True)
 AUDIT_BIC = rb.Column("fabric", "PaymentAuditLog", "creditor_bic")
 NAME = rb.Column("fabric", "Vaults", "VaultName")
-SHADOW_BANK = rb.Column("railsync", "bank_shadow_ledger", "bank_id", immutable=True)
+SHADOW_BANK = rb.Column("railsync", "bank_shadow_ledger", "bank_id")
 
 
 class MemoryStore:

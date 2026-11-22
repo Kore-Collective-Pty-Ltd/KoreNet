@@ -56,7 +56,8 @@ KEY_COLUMN = re.compile(
 BIC_COLUMN = re.compile(r"swift|bic|bank_?id|bank_?code", re.I)
 # Records of what already happened keep the ids they were written with.
 PRESERVED_TABLE = re.compile(
-    r"audit|history|event|log|outbox|archive|snapshot|receipt|evidence|confirmation",
+    r"audit|history|event|log|outbox|archive|snapshot|receipt|evidence|confirmation"
+    r"|shadow_ledger|ledger_sync|reconciliation|readiness",
     re.I,
 )
 VAULTS_TABLE = ("fabric", "Vaults")
@@ -75,7 +76,6 @@ class Column:
     table: str
     column: str
     unique: bool = False
-    immutable: bool = False
 
     @property
     def key(self) -> str:
@@ -114,7 +114,7 @@ def renames_for(column: Column) -> dict[str, str]:
 
 def candidate_columns(store: Store) -> tuple[list[Column], list[Column]]:
     keyed = [c for c in store.columns() if KEY_COLUMN.search(c.column) or c.is_vault_pk]
-    preserved = [c for c in keyed if c.immutable or PRESERVED_TABLE.search(c.table)]
+    preserved = [c for c in keyed if PRESERVED_TABLE.search(c.table)]
     return [c for c in keyed if c not in preserved], preserved
 
 
@@ -228,12 +228,6 @@ class SqlStore:
                 WHERE i.object_id = t.object_id AND i.is_unique = 1 AND ic.column_id = c.column_id
                   AND (SELECT COUNT(*) FROM sys.index_columns x
                         WHERE x.object_id = i.object_id AND x.index_id = i.index_id AND x.is_included_column = 0) = 1)
-           THEN 1 ELSE 0 END,
-           CASE WHEN EXISTS (
-               SELECT 1 FROM sys.triggers tr
-                WHERE tr.parent_id = t.object_id AND tr.is_disabled = 0
-                  AND EXISTS (SELECT 1 FROM sys.trigger_events e WHERE e.object_id = tr.object_id AND e.type_desc = 'UPDATE')
-                  AND EXISTS (SELECT 1 FROM sys.trigger_events e WHERE e.object_id = tr.object_id AND e.type_desc = 'DELETE'))
            THEN 1 ELSE 0 END
       FROM sys.tables t
       JOIN sys.schemas s ON s.schema_id = t.schema_id
