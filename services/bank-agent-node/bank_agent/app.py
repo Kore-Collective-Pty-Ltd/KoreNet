@@ -145,10 +145,21 @@ def _emit_rtn_evidence(
         or envelope["uetr"] or ""
     )
     if instruction_key:
+        prior = _state.instructions.get(instruction_key) or {}
+        history = list(prior.get("history") or [])
+        history.append({"rtnClass": rtn_class, "observedAt": envelope["observedAt"]})
         _state.instructions[instruction_key] = {
             "class": rtn_class,
             "observedAt": envelope["observedAt"],
-            "correlationId": cid,
+            "correlationId": prior.get("correlationId") or cid,
+            "amount": envelope.get("amount") or prior.get("amount"),
+            "currency": envelope.get("currency") or prior.get("currency"),
+            "uetr": envelope.get("uetr") or prior.get("uetr"),
+            "providerReference": (
+                envelope.get("providerReference")
+                or prior.get("providerReference")
+            ),
+            "history": history[-20:],
         }
     outcome: Dict[str, Any] = {
         "rtnClass": rtn_class,
@@ -327,6 +338,73 @@ def status() -> Dict[str, Any]:
     }
 
 
+# RTN class -> instruction lifecycle status. CREDIT_EVIDENCE is the only
+# terminal "paid" state; everything else is an intermediate observation.
+_INSTRUCTION_STATUS = {
+    rtn.CLASS_INSTRUCTION: "LODGED",
+    rtn.CLASS_STATUS_UPDATE: "IN_PROGRESS",
+    rtn.CLASS_DEBIT_ADVICE: "DEBIT_CONFIRMED",
+    rtn.CLASS_CREDIT_EVIDENCE: "DELIVERED",
+    rtn.CLASS_REJECTION: "REJECTED",
+    rtn.CLASS_EARLY_ACK: "ACCEPTED_FOR_SETTLEMENT",
+    rtn.CLASS_UNKNOWN: "OBSERVED",
+}
+
+
+def _instruction_record(key: str, entry: Dict[str, str]) -> Dict[str, Any]:
+    latest_class = entry.get("class", rtn.CLASS_UNKNOWN)
+    return {
+        "instructionId": key,
+        "status": _INSTRUCTION_STATUS.get(latest_class, "OBSERVED"),
+        "rtnClass": latest_class,
+        "delivered": latest_class == rtn.CLASS_CREDIT_EVIDENCE,
+        "observedAt": entry.get("observedAt"),
+        "correlationId": entry.get("correlationId"),
+        "amount": entry.get("amount"),
+        "currency": entry.get("currency"),
+        "uetr": entry.get("uetr"),
+        "providerReference": entry.get("providerReference"),
+        "history": entry.get("history") or [],
+    }
+
+
+@app.get("/api/v1/bank/instructions")
+def list_instructions() -> Dict[str, Any]:
+    """Read surface for the instruction tracker: every instructionId/UETR the
+    node has classified, with its latest observed RTN class. A key absent here
+    was never observed by this node — absence is not 'unknown', it is 'not seen'."""
+    items = [
+        _instruction_record(k, v) for k, v in _state.instructions.items()
+    ]
+    items.sort(key=lambda i: i.get("observedAt") or "")
+    return {"count": len(items), "instructions": items}
+
+
+@app.get("/api/v1/bank/instructions/{instruction_id}")
+def instruction_status(instruction_id: str) -> JSONResponse:
+    """Status check for one instruction. DELIVERED means terminal beneficiary
+    credit evidence (CREDIT_EVIDENCE) was observed — not merely accepted."""
+    entry = _state.instructions.get(instruction_id)
+    if entry is None:
+        # Also match on correlationId — callers often only have the dispatch cid.
+        for key, value in _state.instructions.items():
+            if value.get("correlationId") == instruction_id:
+                entry, instruction_id = value, key
+                break
+    if entry is None:
+        return JSONResponse(
+            status_code=404,
+            content={
+                "error": "INSTRUCTION_NOT_OBSERVED",
+                "instructionId": instruction_id,
+            },
+        )
+    return JSONResponse(
+        status_code=200,
+        content=_instruction_record(instruction_id, entry),
+    )
+
+
 @app.post("/api/v1/bank/event")
 async def receive_event(
     request: Request,
@@ -339,7 +417,7 @@ async def receive_event(
     decision = guard.check(
         cfg.node_id,
         claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
-        operation="payment_receive",
+        operation="PAYMENT_INSTRUCTION",
         message_class=request.headers.get("X-KoreNet-Message-Class"),
     )
     if not decision.allowed:
@@ -413,7 +491,7 @@ async def ingest_ledger_event(
     decision = _guard().check(
         cfg.node_id,
         claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
-        operation="ledger_observation",
+        operation="LEDGER_SYNC",
         message_class=request.headers.get("X-KoreNet-Message-Class"),
     )
     if not decision.allowed:
