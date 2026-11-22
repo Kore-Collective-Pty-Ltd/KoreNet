@@ -8831,8 +8831,8 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
   },
   {
-    runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
-    title: 'KoreOracle Entra and MCP Repair',
+    runbookId: PCF_AUTHORITY_CUTOVER_RUNBOOK_ID,
+    title: 'PCF In-Process Authority Cutover',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_AUTHORITY_CUTOVER', true),
     eligibleOnlyAfterArming: true,
