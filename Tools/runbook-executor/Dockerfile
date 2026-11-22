@@ -4504,6 +4504,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml ./config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
 # COPY config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml ./config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
+# COPY config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml ./config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml
 # COPY config/runbooks/rb-abnamro-sandbox-test-001.yaml ./config/runbooks/rb-abnamro-sandbox-test-001.yaml
 # COPY config/runbooks/rb-abnamro-swift-initiate-001.yaml ./config/runbooks/rb-abnamro-swift-initiate-001.yaml
