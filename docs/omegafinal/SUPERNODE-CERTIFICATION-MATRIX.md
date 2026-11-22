@@ -38,7 +38,7 @@ that are not bank-authoritative settlement evidence (rule XX.4).
 | SN-CORE-OMEGAPRIME | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | N/A | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-CORE-KOREMESH | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | N/A | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-BENJII-PRIME | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
-| SN-AI-BENJII-MIRROR | FAIL | FAIL | PASS | PASS | NOT_EVIDENCED | FAIL | FAIL | NOT_EVIDENCED | FAIL | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-AI-BENJII-MIRROR | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-INSPECTOR-GADGET | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-VECTORMESH | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-GENERAL-BENJII-EXTERNAL | PARTIAL | FAIL | FAIL | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | FAIL | FAIL | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL | N/A | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
@@ -71,7 +71,7 @@ that are not bank-authoritative settlement evidence (rule XX.4).
 | Node | Host | Hosting | Identity | Status | Permissions | Federation | Memory | Certification |
 |---|---|---|---|---|---|---|---|---|
 | SN-AI-BENJII-PRIME | benjii-prime.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | memoryRead=READ, orchestration=WRITE_GATED | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
-| SN-AI-BENJII-MIRROR | benjiimirror.korenet.cloud | KORENET_HOSTED | internal | UNCLAIMED | none | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-AI-BENJII-MIRROR | benjiimirror.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | none | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-AI-INSPECTOR-GADGET | gadget.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | auditRead=READ | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-AI-VECTORMESH | mcp-vectormesh.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | memoryRead=READ, memoryWrite=WRITE_GATED | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-AI-GENERAL-BENJII-EXTERNAL | none | EXTERNAL_OPERATOR | external level 0 | NOT_VERIFIED | none | FAIL | FAIL | NOT_CERTIFIED |
@@ -103,7 +103,7 @@ that are not bank-authoritative settlement evidence (rule XX.4).
 | SN-BANK-SK-CSOB | ČSOB | MultiCash channel credentials and statement evidence |
 | SN-BANK-LU-EFG | EFG Bank | SWIFT channel and statement evidence |
 | SN-BANK-BH-SGBD | Singapore Gulf Bank | SWIFT channel and statement evidence |
-| SN-AI-BENJII-MIRROR | Engineering | Deploy an ingress rule and workload, or retire the name |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) / original Kore.ai operator | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
+| SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) | Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file |
 | SN-AI-CHATGPT | Bryan (owner) | Decide on integration; OpenAI workspace + app registration, read-only tool scopes |
 | SN-AI-COPILOT-TEAMS | Engineering | Read tenant app catalog via Graph; generate manifests for 14 agents without one |
