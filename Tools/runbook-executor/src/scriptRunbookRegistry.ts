@@ -192,6 +192,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-TEAMS-ESTATE-CONVERGE-001': 'Scripts/rb_teams_estate_converge_001.py',
   'RB-WATCHDOG-ROUTE-REPAIR-001': 'Scripts/rb_watchdog_route_repair_001.py',
   'RB-TIER-ONE-TRADING-IMAGE-BUILD-001': 'Scripts/rb_tier_one_trading_image_build_001.py',
+  'RB-SA-NOSTRO-ID-RENAME-001': 'Scripts/rb_sa_nostro_id_rename_001.py',
   'RB-TIER-ONE-TRADING-ROLLOUT-001': 'Scripts/rb_tier_one_trading_rollout_001.py',
   'RB-TOKEN-MINT-SUPPLY-UPLIFT-001': 'runbooks/RB-TOKEN-MINT-SUPPLY-UPLIFT-001.py',
   'RB-TREASURY-MIRROR-IMAGE-BUILD-001': 'Scripts/rb_treasury_mirror_image_build_001.py',
