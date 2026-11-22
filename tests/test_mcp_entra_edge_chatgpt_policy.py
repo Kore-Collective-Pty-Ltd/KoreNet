@@ -89,7 +89,7 @@ def _call(name, args=None, msg_id=7):
 def test_policy_file_loads_and_only_read_tier_is_exposed():
     policy = chatgpt_policy.load_policy(POLICY_FILE)
     assert policy.exposed_tiers == {"READ"}
-    for tool in ("korenet.mcp_invoke", "korenet.mcp_call"):
+    for tool in ("korenet.mcp_invoke", "korenet.mcp_call", "korenet.mcp_tools"):
         assert policy.tier_of(tool) == "UNBOUNDED_PROXY"
     assert policy.tier_of("benjii.ask") == "WORKFLOW_INITIATION"
     assert policy.tier_of("global_benjii.ask") == "FEDERATION_QUERY"
@@ -216,6 +216,7 @@ def test_read_tool_is_forwarded_with_correlation_id(edge):
     [
         ("korenet.mcp_invoke", "UNBOUNDED_PROXY"),
         ("korenet.mcp_call", "UNBOUNDED_PROXY"),
+        ("korenet.mcp_tools", "UNBOUNDED_PROXY"),
         ("benjii.ask", "WORKFLOW_INITIATION"),
         ("global_benjii.ask", "FEDERATION_QUERY"),
         ("agents.memory_search", "MEMORY_READ"),

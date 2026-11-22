@@ -65,7 +65,6 @@ tools:
   korenet.discover: READ
   korenet.system_status: READ
   korenet.service_health: READ
-  korenet.mcp_tools: READ
   agents.discover: READ
   treasury.transaction_status: READ
   treasury.settlement_totals: READ
@@ -91,3 +90,5 @@ tools:
   benjii.ask: WORKFLOW_INITIATION
   korenet.mcp_invoke: UNBOUNDED_PROXY
   korenet.mcp_call: UNBOUNDED_PROXY
+  # caller-supplied `server` is interpolated into the fleet MCP URL unvalidated
+  korenet.mcp_tools: UNBOUNDED_PROXY
