@@ -38,6 +38,11 @@ class MemoryStore:
         self.committed = False
         self.rolled_back = False
         self.mutations = 0
+        self.locked = False
+        self.surveyed_locked = []
+
+    def begin_locked(self):
+        self.locked = True
 
     def columns(self):
         return [
@@ -58,6 +63,8 @@ class MemoryStore:
         return self.tables.setdefault(column.key, [])
 
     def counts(self, column, values):
+        if self.locked:
+            self.surveyed_locked.append(column.key)
         data = self._values(column)
         return {v: data.count(v) for v in values if v in data}
 
@@ -303,3 +310,52 @@ def test_bank_evidence_tables_preserved_without_triggers(table):
     col = rb.Column("railsync", table, "bank_id")
     store = type("S", (), {"columns": lambda self: [col]})()
     assert rb.candidate_columns(store) == ([], [col])
+
+
+def test_dry_run_takes_no_locks():
+    store = legacy_store()
+    rb.run(store, execute=False)
+    assert not store.locked and store.surveyed_locked == []
+
+
+def test_execute_locks_only_tables_holding_old_ids():
+    store = legacy_store()
+    rb.run(store, execute=True)
+    assert store.locked
+    locked = set(store.surveyed_locked)
+    assert VAULT_ID.key in locked and LEDGER_ACCOUNT.key in locked
+    assert AUDIT_BIC.key not in locked and SHADOW_BANK.key not in locked
+
+
+def test_sql_store_lock_hints_only_after_begin_locked():
+    class Cursor:
+        def __init__(self):
+            self.sqls = []
+
+        def execute(self, sql, *params):
+            self.sqls.append(sql)
+
+        def fetchall(self):
+            return []
+
+    class Conn:
+        def __init__(self):
+            self.c = Cursor()
+            self.rolled_back = 0
+
+        def cursor(self):
+            return self.c
+
+        def rollback(self):
+            self.rolled_back += 1
+
+    conn = Conn()
+    store = rb.SqlStore(conn)
+    store.counts(VAULT_ID, ["A"])
+    assert "READ COMMITTED" in conn.c.sqls[0] and "WITH (" not in conn.c.sqls[-1]
+    store.begin_locked()
+    store.counts(VAULT_ID, ["A"])
+    assert conn.rolled_back == 1
+    assert any("LOCK_TIMEOUT" in s for s in conn.c.sqls)
+    assert any("SERIALIZABLE" in s for s in conn.c.sqls)
+    assert "WITH (UPDLOCK, HOLDLOCK)" in conn.c.sqls[-1]
