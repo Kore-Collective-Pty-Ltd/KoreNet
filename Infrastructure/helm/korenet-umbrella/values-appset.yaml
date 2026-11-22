@@ -2832,7 +2832,28 @@ token-launch:
   image:
     tag: "77.7.7"
 universal-settlement:
+  serviceAccountName: korenet-deploy
   env:
+  - name: Events__ServiceBus__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: AZURE_SERVICEBUS_BOND_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-bond-connection-string
+  - name: PnrControlPlane__ErrorConsumer__ServiceBusConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
