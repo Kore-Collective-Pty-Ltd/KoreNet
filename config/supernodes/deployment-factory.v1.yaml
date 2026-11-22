@@ -143,6 +143,7 @@ topology:
     - id: CP-KOREFABRIC-WRITE-GATE
       name: KoreFabric write gate (mcp-fabric-proxy / PNR preflight)
       ref: deploy/k8s/mcp-runbook-executor/pnr-preflight-networkpolicy.yaml
+      namespace: korenet-copilot
       podSelector: { app.kubernetes.io/name: mcp-fabric-proxy }
       edgeWhenCapability: WRITE_GATED
   forbiddenEdges:

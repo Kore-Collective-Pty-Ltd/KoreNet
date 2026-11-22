@@ -421,9 +421,9 @@ def validate(registry: dict, factory: dict, placement: dict) -> list[str]:
             if not (p.get("observedAt") and p.get("ref")):
                 errors.append(f"placement {p['node']}: OBSERVED needs observedAt+ref")
             obs_cluster = next(
-                c for c in placement["clusters"] if c["id"] == p["cluster"]
+                (c for c in placement["clusters"] if c["id"] == p["cluster"]), None
             )
-            if obs_cluster["status"] != "OBSERVED":
+            if obs_cluster is not None and obs_cluster["status"] != "OBSERVED":
                 errors.append(
                     f"placement {p['node']}: OBSERVED on unobserved cluster {p['cluster']}"
                 )

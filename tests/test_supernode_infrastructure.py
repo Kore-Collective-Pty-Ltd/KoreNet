@@ -178,9 +178,26 @@ class InfrastructureStateTests(TestCase):
 
 
 class DeploymentFactoryTests(TestCase):
-    def render(self, node="SN-CORE-KOREID", image=IMAGE, client=CLIENT, inputs=None):
+    def render(
+        self,
+        node="SN-CORE-KOREID",
+        image=IMAGE,
+        client=CLIENT,
+        inputs=None,
+        uid=10001,
+        live="/health",
+        ready=None,
+    ):
         return factory_mod.render_node(
-            node, image, client, "corr-test-0001", "korenet", *(inputs or _inputs())
+            node,
+            image,
+            client,
+            "corr-test-0001",
+            "korenet",
+            *(inputs or _inputs()),
+            run_as_user=uid,
+            live_path=live,
+            ready_path=ready,
         )
 
     def test_renders_full_control_set(self):
@@ -269,3 +286,60 @@ class DeploymentFactoryTests(TestCase):
             sorted(p["node"] for p in plan), sorted(n["id"] for n in REGISTRY["nodes"])
         )
         self.assertEqual(plan[0]["node"], FACTORY["topology"]["root"])
+
+    def test_uses_caller_uid_and_health_paths(self):
+        manifests, _ = self.render(uid=1000, live="/healthz", ready="/ready")
+        pod = manifests[1]["spec"]["template"]["spec"]
+        self.assertEqual(pod["securityContext"]["runAsUser"], 1000)
+        c = pod["containers"][0]
+        self.assertEqual(c["livenessProbe"]["httpGet"]["path"], "/healthz")
+        self.assertEqual(c["startupProbe"]["httpGet"]["path"], "/healthz")
+        self.assertEqual(c["readinessProbe"]["httpGet"]["path"], "/ready")
+
+    def test_refuses_root_or_missing_uid_and_bad_path(self):
+        for kwargs in ({"uid": 0}, {"uid": None}, {"live": "health"}):
+            with self.assertRaises(factory_mod.Refused):
+                self.render(**kwargs)
+
+    def test_peers_are_namespace_scoped(self):
+        manifests, _ = self.render()
+        for peer in manifests[-1]["spec"]["ingress"][0]["from"]:
+            self.assertIn(
+                "kubernetes.io/metadata.name", peer["namespaceSelector"]["matchLabels"]
+            )
+        names = {
+            p["namespaceSelector"]["matchLabels"]["kubernetes.io/metadata.name"]
+            for p in manifests[-1]["spec"]["ingress"][0]["from"]
+        }
+        self.assertEqual(names, {"korenet", "korenet-copilot"})
+
+    def test_retired_node_is_not_renderable(self):
+        reg, fac, pla = _inputs()
+        pla["retirements"] = [
+            {"node": "SN-CORE-KOREID", "decidedBy": "Bryan", "ref": "r"}
+        ]
+        ok, why = factory_mod.eligibility(_node(reg, "SN-CORE-KOREID"), fac, pla)
+        self.assertFalse(ok)
+        self.assertIn("retired", why)
+
+    def test_plan_refuses_invalid_topology(self):
+        reg, fac, pla = _inputs()
+        fac["topology"]["root"] = "SN-BANK-ZA-FNB"
+        with self.assertRaises(factory_mod.Refused):
+            factory_mod.plan(reg, fac, pla)
+
+    def test_unknown_cluster_is_reported_not_raised(self):
+        reg, fac, pla = _inputs()
+        pla["placements"].append(
+            {
+                "node": "SN-CORE-KOREMESH",
+                "cluster": "no-such-cluster",
+                "namespace": "k",
+                "workload": "w",
+                "status": "OBSERVED",
+                "observedAt": "2026-11-22",
+                "ref": "r",
+            }
+        )
+        errors = infra.validate(reg, fac, pla)
+        self.assertTrue(any("unknown cluster" in e for e in errors))

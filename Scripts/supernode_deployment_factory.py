@@ -14,12 +14,16 @@ the output is a human / Azure DevOps pipeline step. It refuses (exit 2):
   * nodes whose lifecycle has not passed DISCOVERY and CLASSIFICATION;
   * BANK_RESIDENT nodes before INSTITUTIONAL_AUTHORIZATION is evidenced;
   * images that are not <registry>/<repo>@sha256:<digest>;
-  * a workload identity client id that is not a UUID.
+  * a workload identity client id that is not a UUID;
+  * retired nodes, and any input set that fails validation.
+The caller supplies the image's numeric non-root UID and its real health
+path(s); the factory does not guess them.
 
   python Scripts/supernode_deployment_factory.py --plan
   python Scripts/supernode_deployment_factory.py --node SN-CORE-KOREID \\
       --image korenetsacr.azurecr.io/korenet/koreid@sha256:<64 hex> \\
-      --client-id <entra app client id> --correlation-id <id> --out build/sn
+      --client-id <entra app client id> --correlation-id <id> \\
+      --run-as-user <uid> --live-path <path> [--ready-path <path>] --out build/sn
 """
 from __future__ import annotations
 
@@ -47,6 +51,7 @@ IMAGE_RE = re.compile(
     + r"/[a-z0-9]+(?:[._/-][a-z0-9]+)*@sha256:[0-9a-f]{64}$"
 )
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+HEALTH_PATH_RE = re.compile(r"^/[A-Za-z0-9._~/-]*$")
 CORRELATION_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 LABEL_ID = "korenet.cloud/supernode-id"
 LABEL_CLASS = "korenet.cloud/supernode-class"
@@ -70,6 +75,8 @@ def eligibility(node: dict, factory: dict, placement: dict) -> tuple[bool, str]:
     if node.get("hosting") == "EXTERNAL_OPERATOR":
         return False, "EXTERNAL_OPERATOR: deployed and owned by the external operator"
     lc = infra.lifecycle(node, factory, placement)
+    if lc["currentStage"] == "CONTROLLED_RETIREMENT":
+        return False, "node is retired (CONTROLLED_RETIREMENT recorded)"
     for stage in ("DISCOVERY", "CLASSIFICATION"):
         if _stage(lc, stage) != infra.PASS:
             return False, f"lifecycle {stage} not passed"
@@ -81,6 +88,9 @@ def eligibility(node: dict, factory: dict, placement: dict) -> tuple[bool, str]:
 
 
 def plan(registry: dict, factory: dict, placement: dict) -> list[dict]:
+    errors = infra.validate(registry, factory, placement)
+    if errors:
+        raise Refused("; ".join(errors))
     nodes = {n["id"]: n for n in registry["nodes"]}
     order = infra.dependency_order(registry, factory)
     rest = sorted(set(nodes) - set(order))
@@ -101,15 +111,19 @@ def _peers(node_id: str, topo: dict) -> list[str]:
     return sorted(peers)
 
 
-def _peer_selector(peer: str, factory: dict) -> dict:
+def _ns(name: str) -> dict:
+    return {"matchLabels": {"kubernetes.io/metadata.name": name}}
+
+
+def _peer_selector(peer: str, factory: dict, namespace: str) -> dict:
     for cp in factory["topology"].get("controlPoints") or []:
         if cp["id"] == peer:
             return {
-                "namespaceSelector": {},
+                "namespaceSelector": _ns(cp["namespace"]),
                 "podSelector": {"matchLabels": cp["podSelector"]},
             }
     return {
-        "namespaceSelector": {},
+        "namespaceSelector": _ns(namespace),
         "podSelector": {"matchLabels": {LABEL_ID: k8s_name(peer)}},
     }
 
@@ -123,6 +137,9 @@ def render_node(
     registry: dict,
     factory: dict,
     placement: dict,
+    run_as_user: int,
+    live_path: str,
+    ready_path: str | None = None,
     port: int = 8080,
 ) -> tuple[list[dict], dict]:
     errors = infra.validate(registry, factory, placement)
@@ -142,6 +159,16 @@ def render_node(
         raise Refused("client id must be a lowercase UUID")
     if not CORRELATION_RE.match(correlation_id):
         raise Refused("correlation id must match [A-Za-z0-9._:-]{8,128}")
+    if (
+        not isinstance(run_as_user, int)
+        or isinstance(run_as_user, bool)
+        or run_as_user < 1
+    ):
+        raise Refused("run-as-user must be the image's numeric non-root UID")
+    ready_path = ready_path or live_path
+    for path in (live_path, ready_path):
+        if not HEALTH_PATH_RE.match(path or ""):
+            raise Refused(f"health path must be an absolute URL path; got {path!r}")
 
     cls = infra.resolve_class(node, factory)
     prof = factory["profiles"][cls["profile"]]
@@ -191,6 +218,8 @@ def render_node(
                     "automountServiceAccountToken": True,
                     "securityContext": {
                         "runAsNonRoot": True,
+                        "runAsUser": run_as_user,
+                        "runAsGroup": run_as_user,
                         "seccompProfile": {"type": "RuntimeDefault"},
                     },
                     "affinity": {
@@ -229,10 +258,10 @@ def render_node(
                                 "requests": prof["requests"],
                                 "limits": prof["limits"],
                             },
-                            "startupProbe": probe("/health/live", 0)
+                            "startupProbe": probe(live_path, 0)
                             | {"failureThreshold": 30},
-                            "livenessProbe": probe("/health/live", 10),
-                            "readinessProbe": probe("/health/ready", 5),
+                            "livenessProbe": probe(live_path, 10),
+                            "readinessProbe": probe(ready_path, 5),
                             "securityContext": {
                                 "allowPrivilegeEscalation": False,
                                 "readOnlyRootFilesystem": True,
@@ -245,7 +274,7 @@ def render_node(
         },
     }
     topo = infra.topology(registry, factory)
-    peers = [_peer_selector(p, factory) for p in _peers(node_id, topo)]
+    peers = [_peer_selector(p, factory, namespace) for p in _peers(node_id, topo)]
     netpol = {
         "apiVersion": "networking.k8s.io/v1",
         "kind": "NetworkPolicy",
@@ -360,17 +389,31 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--client-id")
     ap.add_argument("--correlation-id")
     ap.add_argument("--namespace", default="korenet")
+    ap.add_argument("--run-as-user", type=int, help="image's numeric non-root UID")
+    ap.add_argument("--live-path", help="liveness/startup HTTP path the image serves")
+    ap.add_argument("--ready-path", help="readiness HTTP path (default: --live-path)")
     ap.add_argument(
         "--out", type=Path, help="directory for manifests.yaml + factory-record.json"
     )
     args = ap.parse_args(argv)
     inputs = infra.load_inputs()
     if args.plan:
-        print(json.dumps(plan(*inputs), indent=2))
+        try:
+            print(json.dumps(plan(*inputs), indent=2))
+        except Refused as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 2
         return 0
     missing = [
         f
-        for f in ("node", "image", "client_id", "correlation_id")
+        for f in (
+            "node",
+            "image",
+            "client_id",
+            "correlation_id",
+            "run_as_user",
+            "live_path",
+        )
         if not getattr(args, f)
     ]
     if missing:
@@ -383,6 +426,9 @@ def main(argv: list[str] | None = None) -> int:
             args.correlation_id,
             args.namespace,
             *inputs,
+            run_as_user=args.run_as_user,
+            live_path=args.live_path,
+            ready_path=args.ready_path,
         )
     except Refused as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
@@ -390,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
     text = yaml.safe_dump_all(manifests, sort_keys=False)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "manifests.yaml").write_text(text, encoding="utf-8")
+        (args.out / "manifests.yaml").write_text(text, encoding="utf-8", newline="\n")
         (args.out / "factory-record.json").write_text(
             json.dumps(record, indent=2) + "\n", encoding="utf-8"
         )
