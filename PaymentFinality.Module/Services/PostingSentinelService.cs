@@ -277,6 +277,13 @@ namespace PaymentFinality.Module.Services
                 _ => PaymentFinalityStates.GL_POSTED
             };
 
+            var activeAlert = await SentinelAlertDedup.FindActiveAlertAsync(
+                _dbContext, koreId, SentinelTypes.POSTING, alertType, escalationLevel, cancellationToken);
+            if (activeAlert != null)
+            {
+                return activeAlert;
+            }
+
             var alert = new SentinelAlertEntity
             {
                 Id = Guid.NewGuid(),

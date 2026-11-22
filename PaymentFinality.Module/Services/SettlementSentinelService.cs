@@ -182,6 +182,13 @@ namespace PaymentFinality.Module.Services
             var escalationLevel = DetermineEscalationLevel(slaBreachMinutes);
             var escalationTarget = EscalationTargets.GetTargetForLevel(escalationLevel);
 
+            var activeAlert = await SentinelAlertDedup.FindActiveAlertAsync(
+                _dbContext, koreId, SentinelTypes.SETTLEMENT, SentinelAlertTypes.SETTLEMENT_NOT_CONFIRMED, escalationLevel, cancellationToken);
+            if (activeAlert != null)
+            {
+                return activeAlert;
+            }
+
             var alert = new SentinelAlertEntity
             {
                 Id = Guid.NewGuid(),
