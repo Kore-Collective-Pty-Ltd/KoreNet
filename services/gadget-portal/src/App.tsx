@@ -12,7 +12,7 @@ import { AuditWorkspace } from "./AuditWorkspace";
 import { SignIn } from "./SignIn";
 import { DiagnosticStatus } from "./DiagnosticStatus";
 import { clearSession, hasSession } from "./session";
-import { completeRedirect, signOutMicrosoft } from "./auth";
+import { completeRedirect, onMicrosoftReauthRequired, renewMicrosoftSession, signOutMicrosoft } from "./auth";
 import { errorMessage } from "./audit";
 import { reportClientError } from "./diagnostics";
 
@@ -54,11 +54,15 @@ function AuthenticatedApp({ onSignedOut }: { onSignedOut: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [streamError, setStreamError] = useState(false);
+  const [reauthRequired, setReauthRequired] = useState(false);
+  useEffect(() => onMicrosoftReauthRequired(() => setReauthRequired(true)), []);
   const signOut = async () => {
     try {
-      await api.logout();
-      clearSession();
-      await signOutMicrosoft().catch(() => undefined);
+      if (hasSession()) {
+        await api.logout();
+        clearSession();
+      }
+      await signOutMicrosoft();
       onSignedOut();
     } catch (reason) {
       setError(`Sign-out failed: ${errorMessage(reason)}. Retry to revoke this session.`);
@@ -105,6 +109,22 @@ function AuthenticatedApp({ onSignedOut }: { onSignedOut: () => void }) {
       <Header health={health} lastUpdated={lastUpdated} onRefresh={refresh} />
       <button className="btn" onClick={() => void signOut()}>Sign out and revoke session</button>
       <DiagnosticStatus />
+      {reauthRequired && (
+        <p className="error-banner" role="alert">
+          Microsoft 365 needs you to sign in again.{" "}
+          <button
+            className="btn btn-m365"
+            type="button"
+            onClick={() =>
+              void renewMicrosoftSession().catch((reason) =>
+                setError(`Microsoft sign-in failed: ${errorMessage(reason)}`),
+              )
+            }
+          >
+            Sign in again with Microsoft 365
+          </button>
+        </p>
+      )}
       {error && <div className="error-banner">Connection issue: {error}</div>}
       {streamError && <p className="error-banner" role="alert">Live stream unavailable or invalid; polling every 15 seconds.</p>}
       {health && (health.trust === "ephemeral-keys" ||
