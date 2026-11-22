@@ -2857,7 +2857,9 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/_scan_cluster_alt_urls.py ./Scripts/_scan_cluster_alt_urls.py
 # COPY Scripts/_scan_noncanonical_urls.py ./Scripts/_scan_noncanonical_urls.py
 # COPY Scripts/_scan_remaining.py ./Scripts/_scan_remaining.py
-# COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
+# COPY Scripts/rb_omegafinal_vault_pair_backfill_001.py ./Scripts/rb_omegafinal_vault_pair_backfill_001.py
+COPY docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
+COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/_tmp_crm_emp_count.py ./Scripts/_tmp_crm_emp_count.py
 # COPY Scripts/_tmp_fix_absa_canvas.py ./Scripts/_tmp_fix_absa_canvas.py
 # COPY Scripts/_tmp_fnb_h2h_retry.py ./Scripts/_tmp_fnb_h2h_retry.py
@@ -3261,6 +3263,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/execute_unified_ecosystem_master_orchestrator_v1.py ./Scripts/execute_unified_ecosystem_master_orchestrator_v1.py
 # COPY Scripts/execute_wise_gbp_transfer.py ./Scripts/execute_wise_gbp_transfer.py
 # COPY Scripts/execute_zar1_proving_transaction.py ./Scripts/execute_zar1_proving_transaction.py
+# COPY Scripts/executor_azure_auth.py ./Scripts/executor_azure_auth.py
 # COPY Scripts/expand-akskoreneet-global.ps1 ./Scripts/expand-akskoreneet-global.ps1
 # COPY Scripts/expand_global_sovereign_corridors.py ./Scripts/expand_global_sovereign_corridors.py
 # COPY Scripts/export_telemetry_to_blob.py ./Scripts/export_telemetry_to_blob.py
@@ -4186,6 +4189,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Tools/runbook-executor/public/thorium/index.html ./public/thorium/index.html
 # COPY Tools/runbook-executor/public/thorium/style.css ./public/thorium/style.css
 # COPY Tools/runbook-executor/runtime/executor-persistence.mssql.sql ./runtime/executor-persistence.mssql.sql
+# COPY Tools/runbook-executor/runtime/python-package/gates-init.py ./korenet_infrastructure/gates/__init__.py
 # COPY Tools/runbook-executor/runtime/python-package/middleware-init.py ./korenet_infrastructure/middleware/__init__.py
 # COPY Tools/runbook-executor/runtime/python-package/services-init.py ./korenet_infrastructure/services/__init__.py
 # COPY _all_employees_extracted.json ./_all_employees_extracted.json
@@ -4502,6 +4506,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml ./config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
 # COPY config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml ./config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
+# COPY config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml ./config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml
 # COPY config/runbooks/rb-abnamro-sandbox-test-001.yaml ./config/runbooks/rb-abnamro-sandbox-test-001.yaml
 # COPY config/runbooks/rb-abnamro-swift-initiate-001.yaml ./config/runbooks/rb-abnamro-swift-initiate-001.yaml
@@ -4847,6 +4852,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY korenet_infrastructure/banking_rails/us_gl_journal.py ./korenet_infrastructure/banking_rails/us_gl_journal.py
 # COPY korenet_infrastructure/banking_rails/wells_fargo_connector.py ./korenet_infrastructure/banking_rails/wells_fargo_connector.py
 # COPY korenet_infrastructure/banking_rails/zig_rail_connector.py ./korenet_infrastructure/banking_rails/zig_rail_connector.py
+# COPY korenet_infrastructure/gates/autonomy_latch.py ./korenet_infrastructure/gates/autonomy_latch.py
 # COPY korenet_infrastructure/genesis/__init__.py ./korenet_infrastructure/genesis/__init__.py
 # COPY korenet_infrastructure/genesis/block07_canonical.py ./korenet_infrastructure/genesis/block07_canonical.py
 # COPY korenet_infrastructure/genesis/block07_signature.py ./korenet_infrastructure/genesis/block07_signature.py
@@ -4960,6 +4966,17 @@ RUN apt-get -o Acquire::Retries=5 update \
   && ACCEPT_EULA=Y apt-get -o Acquire::Retries=5 install -y --no-install-recommends msodbcsql18 \
   && rm -rf /var/lib/apt/lists/* \
   && python3 -c "import importlib.util; assert importlib.util.find_spec('psycopg') is None; assert importlib.util.find_spec('psycopg2') is None; import pyodbc"
+
+# Azure CLI for the governed executor bootstrap handlers (Graph / Service Bus
+# authorization and Graph identity dry runs). Signed in per process from the pod's
+# Workload Identity by Scripts/executor_azure_auth.py; live runs stay workflow-only.
+ARG AZURE_CLI_VERSION=2.93.0-1~bookworm
+RUN echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/repos/azure-cli/ bookworm main" \
+    > /etc/apt/sources.list.d/azure-cli.list \
+  && apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends "azure-cli=${AZURE_CLI_VERSION}" \
+  && rm -rf /var/lib/apt/lists/* \
+  && az version --output none
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 

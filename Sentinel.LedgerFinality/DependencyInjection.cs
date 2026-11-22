@@ -107,16 +107,49 @@ public static class DependencyInjection
     /// Ensures the database is created and migrations are applied.
     /// Call this during application startup.
     /// </summary>
-    public static async Task EnsureLedgerFinalityDatabaseAsync(this IServiceProvider serviceProvider)
+    public static Task EnsureLedgerFinalityDatabaseAsync(this IServiceProvider serviceProvider) =>
+        RetryStartupAsync(async () =>
+        {
+            using var scope = serviceProvider.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LedgerFinalityDbContext>();
+
+            await BaselinePreSqlServerMigrationsAsync(dbContext);
+
+            // Apply any pending migrations
+            await dbContext.Database.MigrateAsync();
+        });
+
+    /// <summary>
+    /// Retries a startup database step on connection-level failures (for example an
+    /// Entra token request timing out while the pod's network comes up). Still
+    /// fail-closed: the last failure is rethrown once the attempts are exhausted.
+    /// </summary>
+    public static async Task RetryStartupAsync(
+        Func<Task> step,
+        int maxAttempts = 6,
+        Func<int, TimeSpan>? delay = null)
     {
-        using var scope = serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<LedgerFinalityDbContext>();
-
-        await BaselinePreSqlServerMigrationsAsync(dbContext);
-
-        // Apply any pending migrations
-        await dbContext.Database.MigrateAsync();
+        delay ??= attempt => TimeSpan.FromSeconds(Math.Min(30, Math.Pow(2, attempt)));
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await step();
+                return;
+            }
+            catch (Exception ex) when (attempt < maxAttempts && IsTransientStartupFailure(ex))
+            {
+                var wait = delay(attempt);
+                Console.Error.WriteLine(
+                    $"[LEDGER-FINALITY-DB] startup attempt {attempt}/{maxAttempts} failed ({ex.GetType().Name}: {ex.Message}); retrying in {wait.TotalSeconds:0}s");
+                await Task.Delay(wait);
+            }
+        }
     }
+
+    private static bool IsTransientStartupFailure(Exception ex) =>
+        ex is System.Data.Common.DbException or TimeoutException or TaskCanceledException
+        || (ex.InnerException is not null && IsTransientStartupFailure(ex.InnerException));
 
     /// <summary>
     /// The pre-2026-10-06 migrations were scaffolded against Npgsql (jsonb column
