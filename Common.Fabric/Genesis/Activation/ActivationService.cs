@@ -699,7 +699,7 @@ namespace Common.Fabric.Genesis.Activation
         Task InsertPostingAsync(VaultPostingEntry posting, CancellationToken ct = default);
         Task<VaultPostingEntry?> GetLastPostingAsync(string vaultId, string epochId, CancellationToken ct = default);
         Task<VaultBalanceSnapshot?> GetBalanceSnapshotAsync(string vaultId, string epochId, CancellationToken ct = default);
-        Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, CancellationToken ct = default);
+        Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, CancellationToken ct = default, string? currency = null);
         Task<List<VaultPostingEntry>> GetPostingHistoryAsync(string vaultId, string epochId, int limit = 100, CancellationToken ct = default);
     }
 
