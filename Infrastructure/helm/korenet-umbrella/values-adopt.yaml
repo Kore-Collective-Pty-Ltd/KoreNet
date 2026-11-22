@@ -14216,6 +14216,7 @@ korecardorchestrator:
     repository: korenetsacr.azurecr.io/korecardorchestrator
 korechain-besu:
   enabled: true
+  replicaCount: 0
   keyVault:
     userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
 korecrm:
@@ -22753,3 +22754,13 @@ wise:
     requests:
       cpu: 250m
       memory: 256Mi
+korenet-api:
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: 8080
+      scheme: HTTP
+    initialDelaySeconds: 3
+    periodSeconds: 5
+    timeoutSeconds: 10
+    failureThreshold: 6
