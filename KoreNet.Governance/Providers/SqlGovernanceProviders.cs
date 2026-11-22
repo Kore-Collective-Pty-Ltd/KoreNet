@@ -14,11 +14,19 @@ internal static class SqlGovernanceCompatibility
         string relation,
         CancellationToken ct = default)
     {
+        var cacheKey = SchemaCacheKey(connectionString, "rel", null, relation);
+        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         try
         {
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(ct);
-            return await RelationExistsAsync(conn, relation, ct);
+            var exists = await RelationExistsAsync(conn, relation, ct);
+            KoreDb.CacheSchemaCheck(cacheKey, exists);
+            return exists;
         }
         catch (Exception ex)
         {
@@ -26,6 +34,13 @@ internal static class SqlGovernanceCompatibility
             return false;
         }
     }
+
+    /// <summary>
+    /// Schema-check cache key for callers that hold only a connection string, so a cached
+    /// answer skips opening a connection. Failed checks are never cached.
+    /// </summary>
+    internal static string SchemaCacheKey(string connectionString, string kind, string? schema, string table, string? column = null)
+        => $"gov:{StringComparer.Ordinal.GetHashCode(connectionString):x8}|{kind}|{schema ?? "*"}|{table}|{column}";
 
     public static async Task<decimal> QueryVaultBalanceAsync(
         string connectionString,
@@ -196,27 +211,11 @@ internal static class SqlGovernanceCompatibility
         return "vault_id";
     }
 
-    private static async Task<bool> RelationExistsAsync(DbConnection conn, string relation, CancellationToken ct)
-    {
-        await using var cmd = conn.Command(
-            "SELECT COUNT(*) FROM information_schema.tables " +
-            "WHERE table_name = @relation AND table_schema NOT IN ('pg_catalog', 'information_schema')");
-        cmd.AddParam("@relation", relation);
-        var result = await cmd.ExecuteScalarAsync(ct);
-        return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
-    }
+    private static Task<bool> RelationExistsAsync(DbConnection conn, string relation, CancellationToken ct)
+        => KoreDb.RelationExistsAsync(conn, null, relation, ct);
 
-    private static async Task<bool> ColumnExistsAsync(DbConnection conn, string table, string column, CancellationToken ct)
-    {
-        await using var cmd = conn.Command(
-            "SELECT COUNT(*) FROM information_schema.columns " +
-            "WHERE table_name = @table AND column_name = @column " +
-            "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
-        cmd.AddParam("@table", table);
-        cmd.AddParam("@column", column);
-        var result = await cmd.ExecuteScalarAsync(ct);
-        return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
-    }
+    private static Task<bool> ColumnExistsAsync(DbConnection conn, string table, string column, CancellationToken ct)
+        => KoreDb.ColumnExistsAsync(conn, null, table, column, ct);
 
     /// <summary>
     /// Extracts FROM/JOIN/INTO/UPDATE table refs from a SQL statement and returns
@@ -868,19 +867,19 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
 
     private async Task<bool> RelationExistsAsync(string? schema, string relation, CancellationToken ct)
     {
+        var cacheKey = SqlGovernanceCompatibility.SchemaCacheKey(_connectionString, "rel", schema, relation);
+        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(
-                "SELECT COUNT(*) FROM information_schema.tables " +
-                "WHERE table_name = @relation " +
-                "AND (@schema IS NULL OR table_schema = @schema) " +
-                "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
-            cmd.AddParam("@relation", relation);
-            cmd.AddParam("@schema", (object?)schema ?? DBNull.Value);
-            var result = await cmd.ExecuteScalarAsync(ct);
-            return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+            var exists = await KoreDb.RelationExistsAsync(conn, schema, relation, ct);
+            KoreDb.CacheSchemaCheck(cacheKey, exists);
+            return exists;
         }
         catch (Exception ex)
         {
@@ -946,20 +945,19 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
 
     private async Task<bool> ColumnExistsAsync(string? schema, string table, string column, CancellationToken ct)
     {
+        var cacheKey = SqlGovernanceCompatibility.SchemaCacheKey(_connectionString, "col", schema, table, column);
+        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(
-                "SELECT COUNT(*) FROM information_schema.columns " +
-                "WHERE table_name = @table AND column_name = @column " +
-                "AND (@schema IS NULL OR table_schema = @schema) " +
-                "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
-            cmd.AddParam("@table", table);
-            cmd.AddParam("@column", column);
-            cmd.AddParam("@schema", (object?)schema ?? DBNull.Value);
-            var result = await cmd.ExecuteScalarAsync(ct);
-            return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+            var exists = await KoreDb.ColumnExistsAsync(conn, schema, table, column, ct);
+            KoreDb.CacheSchemaCheck(cacheKey, exists);
+            return exists;
         }
         catch (Exception ex)
         {
@@ -1061,18 +1059,19 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
 
     private async Task<bool> ColumnExistsInSchemaAsync(string table, string column, CancellationToken ct)
     {
+        var cacheKey = SqlGovernanceCompatibility.SchemaCacheKey(_connectionString, "col", null, table, column);
+        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(
-                "SELECT COUNT(*) FROM information_schema.columns " +
-                "WHERE table_name = @table AND column_name = @column " +
-                "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
-            cmd.AddParam("@table", table);
-            cmd.AddParam("@column", column);
-            var result = await cmd.ExecuteScalarAsync(ct);
-            return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+            var exists = await KoreDb.ColumnExistsAsync(conn, null, table, column, ct);
+            KoreDb.CacheSchemaCheck(cacheKey, exists);
+            return exists;
         }
         catch (Exception ex)
         {
