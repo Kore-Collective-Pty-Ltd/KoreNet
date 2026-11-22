@@ -223,7 +223,7 @@ import {
   PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID,
 } from './paylockxSiteDeployRunbook';
 import { SCRIPT_RUNBOOK_SCRIPTS } from './scriptRunbookRegistry';
-import { scriptRunbookCliArgs } from './scriptRunbookCli';
+import { scriptRunbookCliArgs, scriptRunbookLiveWorkflow } from './scriptRunbookCli';
 import { CHAT_GADGET_SCRIPT_HANDLERS, chatGadgetRolloutRegistrations } from './chatGadgetRolloutRegistration';
 import { INVESTEC_PB_DIAGNOSTIC_ROLLOUT_ID, INVESTEC_PB_DIAGNOSTIC_ROLLOUT_SCRIPT,
   investecPbDiagnosticRolloutRegistration } from './investecPbDiagnosticRolloutRegistration';
@@ -17555,6 +17555,15 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated Investec rollout and rollback diagnostics`);
       }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
+      const liveWorkflow = scriptRunbookLiveWorkflow(runbookId);
+      if (liveWorkflow && parameters.execute === true) {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REFUSED', runbookId, reason: 'LIVE_EXECUTION_WORKFLOW_ONLY', workflow: liveWorkflow,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} live execution runs only in .github/workflows/${liveWorkflow}; the executor runs its dry run`
+        );
+      }
       const dispatched = dispatchSimplePythonRunbook(
         SCRIPT_RUNBOOK_SCRIPTS[runbookId]!, corrId, confirmationPhrase, runbookId, parameters,
         scriptRunbookCliArgs(runbookId, corrId, confirmationPhrase, parameters)
