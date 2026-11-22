@@ -53,6 +53,8 @@ export async function completeRedirect(): Promise<AccountInfo | null> {
 
 const reauthEvents = new EventTarget();
 const REAUTH_REQUIRED = "m365-reauth-required";
+// Claims challenge from the last interaction-required error; the interactive retry must carry it.
+let pendingClaims: string | undefined;
 
 /** Subscribes to "Microsoft needs fresh interaction" signals; returns an unsubscribe. */
 export function onMicrosoftReauthRequired(listener: () => void): () => void {
@@ -64,7 +66,7 @@ export function onMicrosoftReauthRequired(listener: () => void): () => void {
 export async function renewMicrosoftSession(): Promise<void> {
   const pca = await getPca();
   const account = pca.getActiveAccount() ?? pca.getAllAccounts()[0] ?? undefined;
-  await pca.acquireTokenRedirect({ scopes: SCOPES, account });
+  await pca.acquireTokenRedirect({ scopes: SCOPES, account, claims: pendingClaims });
 }
 
 
@@ -91,9 +93,11 @@ export async function microsoftAccessToken(): Promise<string | null> {
   if (!account) return null;
   try {
     const result = await pca.acquireTokenSilent({ scopes: SCOPES, account });
+    pendingClaims = undefined;
     return result.accessToken;
   } catch (error) {
     if (error instanceof InteractionRequiredAuthError) {
+      pendingClaims = error.claims || undefined;
       reauthEvents.dispatchEvent(new Event(REAUTH_REQUIRED));
       return null;
     }
