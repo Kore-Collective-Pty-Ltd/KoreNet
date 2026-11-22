@@ -11,6 +11,8 @@ mark them as vault / ledger / node / bank / BIC keys. fabric.Vaults.Id is rename
 row under the new id, repointing every referencing column, then deleting the old row, so foreign
 keys stay valid. Balances are copied unchanged; the runbook moves no money. Dry run by default;
 one SERIALIZABLE transaction (after an unlocked scan that picks the tables to lock); any failed pre/postcondition rolls everything back.
+Columns left unlocked can gain an old id from a concurrent writer, so after commit every scanned
+column is swept again and any old id found fails the run (RESIDUAL_OLD_IDS); a re-run repoints it.
 """
 
 from __future__ import annotations
@@ -134,6 +136,18 @@ def survey(store: Store, columns: list[Column]) -> dict[str, dict[str, int]]:
     return found
 
 
+def old_id_hits(
+    columns: list[Column], found: dict[str, dict[str, int]]
+) -> dict[str, dict[str, int]]:
+    residual: dict[str, dict[str, int]] = {}
+    for col in columns:
+        olds = renames_for(col)
+        hits = {v: n for v, n in found.get(col.key, {}).items() if v in olds}
+        if hits:
+            residual[col.key] = hits
+    return residual
+
+
 def build_plan(
     columns: list[Column], found: dict[str, dict[str, int]]
 ) -> dict[str, Any]:
@@ -160,6 +174,7 @@ def run(store: Store, execute: bool) -> dict[str, Any]:
         )
     before = survey(store, columns)
     preserved_hits = survey(store, preserved)
+    all_columns = columns
     if execute:
         # The full scan runs without locks; only the tables that hold old ids are
         # re-surveyed under SERIALIZABLE update locks, so production writers are
@@ -227,6 +242,17 @@ def run(store: Store, execute: bool) -> dict[str, Any]:
         if left or after.get(u["column"], {}).get(u["new"], 0) != expected_new:
             raise RunbookFailure("postcondition failed", **u, oldLeft=left)
     store.commit()
+    # A writer can add an old id to a column that held none during the unlocked scan;
+    # that column was never locked, so check every scanned column once more.
+    residual = old_id_hits(all_columns, survey(store, all_columns))
+    store.rollback()
+    if residual:
+        return {
+            "status": "RESIDUAL_OLD_IDS",
+            **result,
+            "vaultsRenamed": vault_olds,
+            "residualOldIds": residual,
+        }
     return {"status": "COMPLETED", **result, "vaultsRenamed": vault_olds}
 
 
@@ -345,6 +371,9 @@ class SqlStore:
 
     def commit(self) -> None:
         self.connection.commit()
+        if self.locked:
+            self.cursor.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+            self.locked = False
 
     def rollback(self) -> None:
         self.connection.rollback()
@@ -415,6 +444,15 @@ def main(argv: list[str] | None = None) -> int:
             correlation_id,
             "database error; transaction rolled back",
             errorType=type(exc).__name__,
+        )
+        return 1
+    if result["status"] == "RESIDUAL_OLD_IDS":
+        emit(
+            result["status"],
+            correlation_id,
+            "rename committed, but old ids were written to unlocked columns during the run; "
+            "re-run to repoint them",
+            **{k: v for k, v in result.items() if k != "status"},
         )
         return 1
     emit(
