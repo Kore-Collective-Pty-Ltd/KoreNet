@@ -191,8 +191,10 @@ def _signature(paths: list) -> tuple:
 def route_classification(paths: list, control_paths: list) -> str:
     if not paths:
         return "NOT_PROBED"
-    if not control_paths:
+    if not control_paths or all(p["http_status"] is None for p in control_paths):
         return "CONTROL_UNAVAILABLE"
+    if all(p["http_status"] is None for p in paths):
+        return "INCONCLUSIVE_PROBE_FAILED"
     if _signature(paths) == _signature(control_paths):
         return "UNCLAIMED_MATCHES_WILDCARD_CONTROL"
     return "DISTINCT_FROM_CONTROL"
