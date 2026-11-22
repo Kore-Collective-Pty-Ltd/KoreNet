@@ -157,3 +157,11 @@ class CopilotIntegrationMatrixTests(TestCase):
             p for p in evidence if not any(fnmatch.fnmatch(p, g) for g in globs)
         )
         self.assertEqual(uncovered, [])
+
+    def test_malformed_openapi_fails_closed(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "x-openapi.json").write_text("{not json", encoding="utf-8")
+            with self.assertRaises(gen.ContractError):
+                gen._operations(Path(d))

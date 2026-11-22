@@ -233,8 +233,10 @@ def _operations(folder: Path) -> dict[str, str]:
     for spec in sorted(folder.glob("*openapi*.json")):
         try:
             doc = _load_json(spec)
-        except ValueError:
-            continue
+        except ValueError as exc:
+            raise ContractError(
+                f"{spec.parent.name}/{spec.name}: invalid OpenAPI JSON ({exc})"
+            )
         for item in (doc.get("paths") or {}).values():
             for method, op in (item or {}).items():
                 if isinstance(op, dict) and op.get("operationId"):
