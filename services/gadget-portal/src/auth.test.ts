@@ -12,7 +12,9 @@ const pca = vi.hoisted(() => ({
 }));
 
 vi.mock("@azure/msal-browser", () => {
-  class InteractionRequiredAuthError extends Error {}
+  class InteractionRequiredAuthError extends Error {
+    claims = "";
+  }
   return {
     InteractionRequiredAuthError,
     PublicClientApplication: vi.fn(() => pca),
@@ -66,6 +68,19 @@ describe("Microsoft 365 auth", () => {
     await renewMicrosoftSession();
     expect(pca.acquireTokenRedirect).toHaveBeenCalledWith(
       expect.objectContaining({ account, scopes: ["api://korenet-api/access_as_user"] }),
+    );
+  });
+
+  it("forwards the Entra claims challenge to the interactive retry", async () => {
+    pca.getActiveAccount.mockReturnValue(account);
+    const challenge = '{"access_token":{"acrs":{"essential":true,"value":"c1"}}}';
+    const error = new InteractionRequiredAuthError("interaction_required", "claims");
+    error.claims = challenge;
+    pca.acquireTokenSilent.mockRejectedValue(error);
+    await microsoftAccessToken();
+    await renewMicrosoftSession();
+    expect(pca.acquireTokenRedirect).toHaveBeenCalledWith(
+      expect.objectContaining({ account, claims: challenge }),
     );
   });
 
