@@ -294,7 +294,7 @@ def gate_stage_a_window() -> Tuple[bool, str]:
 
 OMEGAFINAL_READ_URL = os.getenv(
     "OMEGAFINAL_READ_URL",
-    "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000/internal/omegafinal/read",
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/internal/omegafinal/read",
 )
 
 

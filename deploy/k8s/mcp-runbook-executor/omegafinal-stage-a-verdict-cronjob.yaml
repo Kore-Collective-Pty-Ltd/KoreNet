@@ -9,6 +9,13 @@
 #
 # Read-only: SELECT on fabric.Vaults (KoreNetProd) + whitelisted internal
 # omegafinal read. No writes, no money movement.
+#
+# Rollout prerequisite: the read endpoint (default/korenet-infrastructure-fastapi,
+# the deployment that carries the OMEGAFINAL_SQL_* mirror target) is fail-closed
+# on OMEGAFINAL_READ_TOKEN. Create Secret `omegafinal-read-token` (key `token`,
+# same value, sourced from Key Vault koreconfigsa) in BOTH `default` and
+# `korenet-copilot` before expecting a verdict; until then reads return 503/401
+# and no verdict is written.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -56,7 +63,7 @@ data:
     VERDICTS_FILE = EVIDENCE_DIR / "omegafinal-stage-a-daily-verdicts.json"
     READ_URL = os.getenv(
         "OMEGAFINAL_READ_URL",
-        "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000/internal/omegafinal/read",
+        "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/internal/omegafinal/read",
     )
 
 
@@ -258,7 +265,7 @@ spec:
                 - name: KORENET_SOVEREIGN_EVIDENCE_DIR
                   value: /var/lib/runbook-executor/evidence
                 - name: OMEGAFINAL_READ_URL
-                  value: http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000/internal/omegafinal/read
+                  value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/internal/omegafinal/read
                 - name: OMEGAFINAL_READ_TOKEN
                   valueFrom:
                     secretKeyRef:
