@@ -154,6 +154,42 @@ class AgentFederationRegistryTests(unittest.TestCase):
             any("verified without operator evidence" in e for e in errors), errors
         )
 
+    def test_rejects_registration_without_manifest(self):
+        s = copy.deepcopy(self.sources)
+        s["canonical"]["agents"].append({"slug": "ghost-agent", "tier": "production"})
+        s["runtime"]["candidateAgents"].append({"slug": "ghost-candidate"})
+        _, errors = self.build(sources=s)
+        self.assertTrue(
+            any("'ghost-agent' with no agent manifest" in e for e in errors), errors
+        )
+        self.assertTrue(
+            any("'ghost-candidate' with no agent manifest" in e for e in errors), errors
+        )
+
+    def test_rejects_duplicate_registration(self):
+        s = copy.deepcopy(self.sources)
+        s["canonical"]["agents"].append(dict(s["canonical"]["agents"][0]))
+        _, errors = self.build(sources=s)
+        self.assertTrue(any("more than once" in e for e in errors), errors)
+
+    def test_empty_capability_tags_are_a_gap(self):
+        s = copy.deepcopy(self.sources)
+        for a in s["kalef"]["agents"]:
+            if (a.get("manifest") or "").endswith("/admiral-togo.agent.md"):
+                a["capabilityTags"] = []
+        reg, _ = self.build(sources=s)
+        togo = next(a for a in reg["agents"] if a["slug"] == "admiral-togo")
+        self.assertIn("NO_CAPABILITY_TAGS", togo["gaps"])
+
+    def test_resolved_supernode_blockers_are_not_replaced(self):
+        s = copy.deepcopy(self.sources)
+        for node in s["supernodes"]["nodes"]:
+            if node["id"] == "SN-AI-CHATGPT":
+                node["blockers"] = []
+        reg, _ = self.build(sources=s)
+        peer = next(p for p in reg["externalPeers"] if p["id"] == "chatgpt")
+        self.assertEqual(peer["blockers"], [])
+
     def test_output_is_valid_json_and_not_binding(self):
         data = json.loads(fed.JSON_OUT.read_text(encoding="utf-8"))
         self.assertFalse(data["binding"])

@@ -247,17 +247,42 @@ def _policy_findings(sources: dict) -> list[dict]:
     return findings
 
 
+def _index(entries: list | None, label: str, errors: list[str]) -> dict[str, dict]:
+    index: dict[str, dict] = {}
+    for entry in entries or []:
+        slug = entry["slug"]
+        if slug in index:
+            errors.append(f"{label} registers '{slug}' more than once")
+        index[slug] = entry
+    return index
+
+
 def build(federation: dict, sources: dict) -> tuple[dict, list[str]]:
     errors: list[str] = []
     matrix = federation["authorityMatrix"]
     manifests = sources["manifests"]
     slugs = set(manifests)
 
-    canonical = {a["slug"]: a for a in sources["canonical"].get("agents") or []}
-    candidates = {a["slug"]: a for a in sources["runtime"].get("candidateAgents") or []}
+    canonical = _index(
+        sources["canonical"].get("agents"), "infra/agent-registry/agents.yaml", errors
+    )
+    candidates = _index(
+        sources["runtime"].get("candidateAgents"),
+        "agent-runtime-contract.v1.yaml candidateAgents",
+        errors,
+    )
     dedicated = sources["runtime"].get("dedicatedBoundaries") or {}
     operators = sources["runtime"].get("operatorBindings") or {}
     orch_roles = _orchestration_roles(sources["orchestration"])
+    for label, registered in (
+        ("infra/agent-registry/agents.yaml", canonical),
+        ("agent-runtime-contract.v1.yaml candidateAgents", candidates),
+        ("agent-runtime-contract.v1.yaml dedicatedBoundaries", dedicated),
+        ("agent-runtime-contract.v1.yaml operatorBindings", operators),
+        ("orchestration-agents.option3.yaml", orch_roles),
+    ):
+        for slug in sorted(set(registered) - slugs):
+            errors.append(f"{label} registers '{slug}' with no agent manifest")
     kalef_by_slug: dict[str, list[dict]] = {}
     kalef_ids = {}
     for a in sources["kalef"].get("agents") or []:
@@ -408,11 +433,11 @@ def build(federation: dict, sources: dict) -> tuple[dict, list[str]]:
                 "Engineering",
                 "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered",
             )
-        if not kalef:
+        if not tags:
             gap(
                 "NO_CAPABILITY_TAGS",
                 "Engineering (K-ALEF registry)",
-                "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml",
+                "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml",
             )
         if slug not in sources["devin"]:
             gap(
@@ -519,12 +544,13 @@ def build(federation: dict, sources: dict) -> tuple[dict, list[str]]:
                     d: domains.get(d, {}).get("levels", {}).get("EXTERNAL")
                     for d in DOMAINS
                 },
-                "blockers": [
-                    b["requirement"] for b in (node or {}).get("blockers") or []
-                ]
-                or [
-                    "No SuperNode record; operator identity, endpoint and scopes not supplied"
-                ],
+                "blockers": (
+                    [b["requirement"] for b in node.get("blockers") or []]
+                    if node
+                    else [
+                        "No SuperNode record; operator identity, endpoint and scopes not supplied"
+                    ]
+                ),
             }
         )
     for k in kalef_ids.values():

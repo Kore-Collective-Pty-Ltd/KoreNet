@@ -5069,7 +5069,7 @@
       "agent": "csob-sk-edge",
       "gap": "NO_CAPABILITY_TAGS",
       "owner": "Engineering (K-ALEF registry)",
-      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
       "agent": "csob-sk-rail",
@@ -5087,7 +5087,7 @@
       "agent": "csob-sk-rail",
       "gap": "NO_CAPABILITY_TAGS",
       "owner": "Engineering (K-ALEF registry)",
-      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
       "agent": "deployer-agent",
@@ -5129,7 +5129,7 @@
       "agent": "efg-lu-edge",
       "gap": "NO_CAPABILITY_TAGS",
       "owner": "Engineering (K-ALEF registry)",
-      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
       "agent": "efg-lu-rail",
@@ -5147,7 +5147,7 @@
       "agent": "efg-lu-rail",
       "gap": "NO_CAPABILITY_TAGS",
       "owner": "Engineering (K-ALEF registry)",
-      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
       "agent": "kalef",
@@ -5165,7 +5165,7 @@
       "agent": "kalef",
       "gap": "NO_CAPABILITY_TAGS",
       "owner": "Engineering (K-ALEF registry)",
-      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
       "agent": "kalef",
@@ -5207,7 +5207,7 @@
       "agent": "sgbd-bh-edge",
       "gap": "NO_CAPABILITY_TAGS",
       "owner": "Engineering (K-ALEF registry)",
-      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
       "agent": "sgbd-bh-edge",
@@ -5231,7 +5231,7 @@
       "agent": "sgbd-bh-rail",
       "gap": "NO_CAPABILITY_TAGS",
       "owner": "Engineering (K-ALEF registry)",
-      "requirement": "Add the agent with capabilityTags to config/kalef/agent-registry.v1.yaml"
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
       "agent": "sgbd-bh-rail",
