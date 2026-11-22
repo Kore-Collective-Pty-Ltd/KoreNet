@@ -152,6 +152,8 @@ spec:
                 secretKeyRef:
                   name: korenet-sql-connection
                   key: KORENET_SQL_CONNECTION_STRING
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             - name: Encryption__Key
               valueFrom:
                 secretKeyRef:
