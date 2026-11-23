@@ -12,6 +12,12 @@ from pathlib import Path
 
 from adapters import AdapterError, TierOneUpstreamAdapter
 from contracts import ACTIONS, PANELS
+import os as _os
+import sys as _sys
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, session
 from workspace_store import (
     ORCHESTRATION_COMMANDS,
@@ -254,15 +260,15 @@ def create_app(
     @app.get("/health")
     @app.get("/healthz")
     def health():
-        return jsonify(
+        payload = truth_panel.process_health("tier-one-trading")
+        payload.update(
             {
-                "status": "healthy",
-                "service": "tier-one-trading",
                 "financialExecution": False,
                 "autonomousMint": False,
                 "workspaceWrites": True,
             }
         )
+        return jsonify(payload)
 
     @app.get("/readyz")
     def ready():

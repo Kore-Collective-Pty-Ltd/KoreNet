@@ -1,0 +1,798 @@
+{
+  "run_id": "NOSTRO-DEPLOY-20260505235028-7DF43DCB",
+  "dry_run": true,
+  "deployed_at": "2026-05-05T23:50:28.369090+00:00",
+  "total_accounts": 116,
+  "total_routes": 141,
+  "rail_toggles": 53,
+  "account_categories": {
+    "sa_nostro": 2,
+    "sa_vostro": 10,
+    "intl_vostro": 14,
+    "intl_nostro": 43,
+    "correspondent": 10,
+    "treasury_sub": 12,
+    "operational": 12,
+    "settlement": 13
+  },
+  "accounts": [
+    {
+      "key": "INVESTEC_ZAR_NOSTRO",
+      "category": "SA_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ABSA_ZAR_NOSTRO",
+      "category": "SA_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "STDBANK_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "STDBANK_VOSTRO_COMMERCIAL",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "FNB_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "NEDBANK_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "INVESTEC_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "CAPITEC_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "AFRICAN_BANK_VOSTRO",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BIDVEST_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ITHALA_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ABSA_VOSTRO_MAIN",
+      "category": "SA_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "CITIBANK_USD_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "JPM_USD_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOA_USD_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "HSBC_USD_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "DEUTSCHE_EUR_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ABN_EUR_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "SANT_EUR_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "HSBC_GBP_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "LLOYDS_GBP_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "UBS_CHF_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "MACQ_AUD_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOCHK_HKD_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOCHK_CNY_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "METRO_PHP_VOSTRO",
+      "category": "INTL_VOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "CITIBANK_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOA_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "JPM_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "WELLS_FARGO_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "HAMILTON_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "UBS_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "HSBC_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "DEUTSCHE_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "SANT_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "SOCGEN_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "MACQ_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "METRO_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOCHK_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "TRUST_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ABN_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ING_USD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "DEUTSCHE_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ABN_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ING_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "CITIBANK_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "JPM_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "SANT_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "SOCGEN_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "UBS_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ZKB_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "LGT_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "LLOYDS_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "WF_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOA_EUR_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "HSBC_GBP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "LLOYDS_GBP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "TRUST_GBP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "REVOLUT_GBP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "WISE_GBP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "JPM_GBP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "SANT_GBP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "UBS_CHF_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "ZKB_CHF_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "LGT_CHF_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "MACQ_AUD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOCHK_HKD_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "BOCHK_CNY_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "METRO_PHP_NOSTRO",
+      "category": "INTERNATIONAL_NOSTRO",
+      "dry_run": true
+    },
+    {
+      "key": "CITI_CORR_USD",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "JPM_CORR_USD",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "DEUTSCHE_CORR_EUR",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "HSBC_CORR_GBP",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "UBS_CORR_CHF",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "MACQ_CORR_AUD",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "BOCHK_CORR_HKD",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "BOCHK_CORR_CNY",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "METRO_CORR_PHP",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "INVESTEC_CORR_ZAR",
+      "category": "CORRESPONDENT",
+      "dry_run": true
+    },
+    {
+      "key": "CITI_USD_TREASURY_RESERVE",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "CITI_USD_TREASURY_FX",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "CITI_USD_TREASURY_COLLATERAL",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "JPM_USD_TREASURY_LIQUIDITY",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "DEUTSCHE_EUR_TREASURY_RESERVE",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "DEUTSCHE_EUR_TREASURY_FX",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "HSBC_GBP_TREASURY_RESERVE",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "HSBC_GBP_TREASURY_FX",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "UBS_CHF_TREASURY_RESERVE",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "STDBANK_ZAR_TREASURY_RESERVE",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "FNB_ZAR_TREASURY_LIQUIDITY",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "ABSA_ZAR_TREASURY_COLLATERAL",
+      "category": "TREASURY_SUB",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_USD_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_USD_SECONDARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_EUR_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_EUR_SECONDARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_GBP_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_GBP_SECONDARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_CHF_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_AUD_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_HKD_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_PHP_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_ZAR_PRIMARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "OPS_ZAR_SECONDARY",
+      "category": "OPERATIONAL",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_USD_FEDWIRE",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_USD_ACH",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_EUR_TARGET2",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_EUR_SEPA",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_GBP_CHAPS",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_GBP_FPS",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_CHF_SIC",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_AUD_RITS",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_HKD_RTGS",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_CNY_CIPS",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_PHP_PCHC",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_ZAR_RTGS",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    },
+    {
+      "key": "SETTLE_ZAR_EFT",
+      "category": "SETTLEMENT",
+      "dry_run": true
+    }
+  ],
+  "routing_table": {
+    "ZAR/DOMESTIC": "ABSA_VOSTRO_MAIN",
+    "ZAR/RTGS": "STDBANK_VOSTRO_MAIN",
+    "ZAR/EFT": "FNB_VOSTRO_MAIN",
+    "ZAR/SARB": "STDBANK_VOSTRO_MAIN",
+    "ZAR/ABSA": "ABSA_VOSTRO_MAIN",
+    "ZAR/FNB": "FNB_VOSTRO_MAIN",
+    "ZAR/NEDBANK": "NEDBANK_VOSTRO_MAIN",
+    "ZAR/CROSSBORDER": "INVESTEC_ZAR_NOSTRO",
+    "ZAR/SWIFT": "INVESTEC_ZAR_NOSTRO",
+    "ZAR/SEPA": "INVESTEC_ZAR_NOSTRO",
+    "ZAR/MT103": "INVESTEC_ZAR_NOSTRO",
+    "ZAR/MT199": "INVESTEC_ZAR_NOSTRO",
+    "USD/INTERNATIONAL": "CITIBANK_USD_NOSTRO",
+    "USD/SWIFT": "CITIBANK_USD_NOSTRO",
+    "USD/FEDWIRE": "CITIBANK_USD_NOSTRO",
+    "USD/ACH": "BOA_USD_NOSTRO",
+    "USD/MT103": "CITIBANK_USD_NOSTRO",
+    "USD/CROSSBORDER": "CITIBANK_USD_NOSTRO",
+    "USD/UK": "HSBC_USD_NOSTRO",
+    "USD/GERMANY": "DEUTSCHE_USD_NOSTRO",
+    "USD/SWITZERLAND": "UBS_USD_NOSTRO",
+    "USD/APAC": "BOCHK_USD_NOSTRO",
+    "USD/PHILIPPINES": "METRO_USD_NOSTRO",
+    "USD/AUSTRALIA": "MACQ_USD_NOSTRO",
+    "EUR/INTERNATIONAL": "DEUTSCHE_EUR_NOSTRO",
+    "EUR/SWIFT": "DEUTSCHE_EUR_NOSTRO",
+    "EUR/TARGET2": "DEUTSCHE_EUR_NOSTRO",
+    "EUR/SEPA": "ABN_EUR_NOSTRO",
+    "EUR/MT103": "DEUTSCHE_EUR_NOSTRO",
+    "EUR/CROSSBORDER": "DEUTSCHE_EUR_NOSTRO",
+    "EUR/SPAIN": "SANT_EUR_NOSTRO",
+    "EUR/FRANCE": "SOCGEN_EUR_NOSTRO",
+    "EUR/NETHERLANDS": "ABN_EUR_NOSTRO",
+    "EUR/SWITZERLAND": "UBS_EUR_NOSTRO",
+    "GBP/INTERNATIONAL": "HSBC_GBP_NOSTRO",
+    "GBP/SWIFT": "HSBC_GBP_NOSTRO",
+    "GBP/CHAPS": "HSBC_GBP_NOSTRO",
+    "GBP/FASTER_PAYMENTS": "HSBC_GBP_NOSTRO",
+    "GBP/MT103": "HSBC_GBP_NOSTRO",
+    "GBP/CROSSBORDER": "HSBC_GBP_NOSTRO",
+    "CHF/INTERNATIONAL": "UBS_CHF_NOSTRO",
+    "CHF/SWIFT": "UBS_CHF_NOSTRO",
+    "CHF/SIC": "UBS_CHF_NOSTRO",
+    "CHF/MT103": "UBS_CHF_NOSTRO",
+    "CHF/CROSSBORDER": "UBS_CHF_NOSTRO",
+    "AUD/INTERNATIONAL": "MACQ_AUD_NOSTRO",
+    "AUD/SWIFT": "MACQ_AUD_NOSTRO",
+    "AUD/RITS": "MACQ_AUD_NOSTRO",
+    "AUD/MT103": "MACQ_AUD_NOSTRO",
+    "AUD/CROSSBORDER": "MACQ_AUD_NOSTRO",
+    "HKD/INTERNATIONAL": "BOCHK_HKD_NOSTRO",
+    "HKD/SWIFT": "BOCHK_HKD_NOSTRO",
+    "HKD/RTGS": "BOCHK_HKD_NOSTRO",
+    "HKD/MT103": "BOCHK_HKD_NOSTRO",
+    "HKD/CROSSBORDER": "BOCHK_HKD_NOSTRO",
+    "CNY/INTERNATIONAL": "BOCHK_CNY_NOSTRO",
+    "CNY/SWIFT": "BOCHK_CNY_NOSTRO",
+    "CNY/CIPS": "BOCHK_CNY_NOSTRO",
+    "CNY/OFFSHORE": "BOCHK_CNY_NOSTRO",
+    "CNY/CROSSBORDER": "BOCHK_CNY_NOSTRO",
+    "PHP/INTERNATIONAL": "METRO_PHP_NOSTRO",
+    "PHP/SWIFT": "METRO_PHP_NOSTRO",
+    "PHP/PCHC": "METRO_PHP_NOSTRO",
+    "PHP/MT103": "METRO_PHP_NOSTRO",
+    "PHP/CROSSBORDER": "METRO_PHP_NOSTRO",
+    "USD/VOSTRO": "CITIBANK_USD_VOSTRO",
+    "USD/VOSTRO_MIRROR": "CITIBANK_USD_VOSTRO",
+    "EUR/VOSTRO": "DEUTSCHE_EUR_VOSTRO",
+    "EUR/VOSTRO_MIRROR": "DEUTSCHE_EUR_VOSTRO",
+    "GBP/VOSTRO": "HSBC_GBP_VOSTRO",
+    "GBP/VOSTRO_MIRROR": "HSBC_GBP_VOSTRO",
+    "CHF/VOSTRO": "UBS_CHF_VOSTRO",
+    "CHF/VOSTRO_MIRROR": "UBS_CHF_VOSTRO",
+    "AUD/VOSTRO": "MACQ_AUD_VOSTRO",
+    "AUD/VOSTRO_MIRROR": "MACQ_AUD_VOSTRO",
+    "HKD/VOSTRO": "BOCHK_HKD_VOSTRO",
+    "HKD/VOSTRO_MIRROR": "BOCHK_HKD_VOSTRO",
+    "CNY/VOSTRO": "BOCHK_CNY_VOSTRO",
+    "CNY/VOSTRO_MIRROR": "BOCHK_CNY_VOSTRO",
+    "PHP/VOSTRO": "METRO_PHP_VOSTRO",
+    "PHP/VOSTRO_MIRROR": "METRO_PHP_VOSTRO",
+    "USD/MT202": "CITI_CORR_USD",
+    "USD/CORRESPONDENT": "CITI_CORR_USD",
+    "EUR/MT202": "DEUTSCHE_CORR_EUR",
+    "EUR/CORRESPONDENT": "DEUTSCHE_CORR_EUR",
+    "GBP/MT202": "HSBC_CORR_GBP",
+    "GBP/CORRESPONDENT": "HSBC_CORR_GBP",
+    "CHF/MT202": "UBS_CORR_CHF",
+    "CHF/CORRESPONDENT": "UBS_CORR_CHF",
+    "AUD/MT202": "MACQ_CORR_AUD",
+    "AUD/CORRESPONDENT": "MACQ_CORR_AUD",
+    "HKD/MT202": "BOCHK_CORR_HKD",
+    "HKD/CORRESPONDENT": "BOCHK_CORR_HKD",
+    "CNY/MT202": "BOCHK_CORR_CNY",
+    "CNY/CORRESPONDENT": "BOCHK_CORR_CNY",
+    "PHP/MT202": "METRO_CORR_PHP",
+    "PHP/CORRESPONDENT": "METRO_CORR_PHP",
+    "ZAR/MT202": "INVESTEC_CORR_ZAR",
+    "ZAR/CORRESPONDENT": "INVESTEC_CORR_ZAR",
+    "USD/FINAL_SETTLEMENT": "SETTLE_USD_FEDWIRE",
+    "USD/FEDWIRE_SETTLE": "SETTLE_USD_FEDWIRE",
+    "USD/ACH_SETTLE": "SETTLE_USD_ACH",
+    "EUR/FINAL_SETTLEMENT": "SETTLE_EUR_TARGET2",
+    "EUR/TARGET2_SETTLE": "SETTLE_EUR_TARGET2",
+    "EUR/SEPA_SETTLE": "SETTLE_EUR_SEPA",
+    "GBP/FINAL_SETTLEMENT": "SETTLE_GBP_CHAPS",
+    "GBP/CHAPS_SETTLE": "SETTLE_GBP_CHAPS",
+    "GBP/FPS_SETTLE": "SETTLE_GBP_FPS",
+    "CHF/FINAL_SETTLEMENT": "SETTLE_CHF_SIC",
+    "CHF/SIC_SETTLE": "SETTLE_CHF_SIC",
+    "AUD/FINAL_SETTLEMENT": "SETTLE_AUD_RITS",
+    "AUD/RITS_SETTLE": "SETTLE_AUD_RITS",
+    "HKD/FINAL_SETTLEMENT": "SETTLE_HKD_RTGS",
+    "HKD/RTGS_SETTLE": "SETTLE_HKD_RTGS",
+    "CNY/FINAL_SETTLEMENT": "SETTLE_CNY_CIPS",
+    "CNY/CIPS_SETTLE": "SETTLE_CNY_CIPS",
+    "PHP/FINAL_SETTLEMENT": "SETTLE_PHP_PCHC",
+    "PHP/PCHC_SETTLE": "SETTLE_PHP_PCHC",
+    "ZAR/FINAL_SETTLEMENT": "SETTLE_ZAR_RTGS",
+    "ZAR/RTGS_SETTLE": "SETTLE_ZAR_RTGS",
+    "ZAR/EFT_SETTLE": "SETTLE_ZAR_EFT",
+    "USD/OPERATIONS": "OPS_USD_PRIMARY",
+    "EUR/OPERATIONS": "OPS_EUR_PRIMARY",
+    "GBP/OPERATIONS": "OPS_GBP_PRIMARY",
+    "CHF/OPERATIONS": "OPS_CHF_PRIMARY",
+    "AUD/OPERATIONS": "OPS_AUD_PRIMARY",
+    "HKD/OPERATIONS": "OPS_HKD_PRIMARY",
+    "PHP/OPERATIONS": "OPS_PHP_PRIMARY",
+    "ZAR/OPERATIONS": "OPS_ZAR_PRIMARY",
+    "USD/RESERVE": "CITI_USD_TREASURY_RESERVE",
+    "USD/COLLATERAL": "CITI_USD_TREASURY_COLLATERAL",
+    "USD/FX": "CITI_USD_TREASURY_FX",
+    "USD/LIQUIDITY": "JPM_USD_TREASURY_LIQUIDITY",
+    "EUR/RESERVE": "DEUTSCHE_EUR_TREASURY_RESERVE",
+    "EUR/FX": "DEUTSCHE_EUR_TREASURY_FX",
+    "GBP/RESERVE": "HSBC_GBP_TREASURY_RESERVE",
+    "GBP/FX": "HSBC_GBP_TREASURY_FX",
+    "CHF/RESERVE": "UBS_CHF_TREASURY_RESERVE",
+    "ZAR/RESERVE": "STDBANK_ZAR_TREASURY_RESERVE",
+    "ZAR/LIQUIDITY": "FNB_ZAR_TREASURY_LIQUIDITY",
+    "ZAR/COLLATERAL": "ABSA_ZAR_TREASURY_COLLATERAL"
+  },
+  "rail_toggles_detail": {
+    "SWIFT_MT103_ENABLED": true,
+    "SWIFT_MT202_ENABLED": true,
+    "SWIFT_MT199_ENABLED": true,
+    "SWIFT_GPI_ENABLED": true,
+    "SWIFT_UETR_SYNC_ENABLED": true,
+    "USD_FEDWIRE_ENABLED": true,
+    "USD_ACH_ENABLED": true,
+    "USD_SAME_DAY_ACH_ENABLED": true,
+    "USD_SWIFT_ENABLED": true,
+    "USD_CORRESPONDENT_ENABLED": true,
+    "EUR_TARGET2_ENABLED": true,
+    "EUR_SEPA_CT_ENABLED": true,
+    "EUR_SEPA_DD_ENABLED": true,
+    "EUR_SWIFT_ENABLED": true,
+    "EUR_INSTANT_ENABLED": true,
+    "GBP_CHAPS_ENABLED": true,
+    "GBP_FASTER_PAYMENTS_ENABLED": true,
+    "GBP_BACS_ENABLED": true,
+    "GBP_SWIFT_ENABLED": true,
+    "ZAR_SARB_RTGS_ENABLED": true,
+    "ZAR_EFT_ENABLED": true,
+    "ZAR_NAEDO_ENABLED": true,
+    "ZAR_DEBICHECK_ENABLED": true,
+    "ZAR_CROSSBORDER_ENABLED": true,
+    "CHF_SIC_ENABLED": true,
+    "CHF_SWIFT_ENABLED": true,
+    "AUD_RITS_ENABLED": true,
+    "AUD_SWIFT_ENABLED": true,
+    "AUD_NPP_ENABLED": true,
+    "HKD_RTGS_ENABLED": true,
+    "HKD_SWIFT_ENABLED": true,
+    "CNY_CIPS_ENABLED": true,
+    "CNY_SWIFT_ENABLED": true,
+    "CNY_OFFSHORE_ENABLED": true,
+    "PHP_PCHC_ENABLED": true,
+    "PHP_SWIFT_ENABLED": true,
+    "KORELEDGER_SYNC_ENABLED": true,
+    "CORE_LEDGER_SYNC_ENABLED": true,
+    "LEDGER_MERGE_ENABLED": true,
+    "UV_SYNC_ENABLED": true,
+    "UETR_SYNC_ENABLED": true,
+    "RAILSYNC_ENABLED": true,
+    "NOSTRO_VOSTRO_MIRROR_ENABLED": true,
+    "CORRESPONDENT_HUB_ENABLED": true,
+    "PRIMARY_HUB_USD": "CITI_CORR_USD",
+    "PRIMARY_HUB_EUR": "DEUTSCHE_CORR_EUR",
+    "PRIMARY_HUB_GBP": "HSBC_CORR_GBP",
+    "PRIMARY_HUB_CHF": "UBS_CORR_CHF",
+    "PRIMARY_HUB_AUD": "MACQ_CORR_AUD",
+    "PRIMARY_HUB_HKD": "BOCHK_CORR_HKD",
+    "PRIMARY_HUB_CNY": "BOCHK_CORR_CNY",
+    "PRIMARY_HUB_PHP": "METRO_CORR_PHP",
+    "PRIMARY_HUB_ZAR": "INVESTEC_CORR_ZAR"
+  }
+}

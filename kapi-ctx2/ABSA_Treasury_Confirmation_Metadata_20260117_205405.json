@@ -1,0 +1,30 @@
+{
+  "document_reference": "ABSA/TREASURY/CONF/20260117/C69E6963",
+  "kore_id": "17012601/3E765CFE-D19B-4F16-B3B7-EB3A",
+  "verification_hash": "656f6f2fcf15d372ad71aa3a36df8a2cc2cce2b3a03af774d6492d592c39129a",
+  "generated_at": "2026-01-17T20:54:05.919631",
+  "account_number": "4110296083",
+  "account_holder": "Kore Collective Pty Ltd",
+  "bank": "ABSA Bank Limited",
+  "swift_code": "ABSAZAJJ",
+  "credit_lines": [
+    "CL-ABSA-SOVEREIGN-001",
+    "CL-ABSA-OVERDRAFT-001"
+  ],
+  "liquidity_pools": [
+    "ABSA-10B-ZAR-POOL",
+    "ABSA-EUR-TREASURY-POOL"
+  ],
+  "ncd_holdings": [
+    "NCD-ABSA-2025-350B-001",
+    "NCD-ABSA-2025-500M-ZAR-001"
+  ],
+  "signatories": [
+    "Bryan Wayne Maiden",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "lick_variants_enabled": 27,
+  "pdf_filename": "ABSA_Treasury_Account_Confirmation_OpenBanking_20260117_205405.pdf"
+}

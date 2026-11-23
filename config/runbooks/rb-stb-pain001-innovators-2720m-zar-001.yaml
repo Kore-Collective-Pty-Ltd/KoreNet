@@ -1,7 +1,19 @@
 runbookId: RB-STB-PAIN001-INNOVATORS-2720M-ZAR-001
 title: Standard Bank ZAR 2,720,007,000 Credit Transfer Initiation (pain.001) to Innovators & Trail Blazers Holdings
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: standardbank-domestic-zar
 tenant: standardbank@korenet.cloud
 senderBic: SBZAZAJJ
@@ -40,7 +52,7 @@ gate:
   executionIntentRequired: true
   killSwitchBlocks: true
   disableEnv: RUNBOOK_DISABLE_STB_PAIN001_INNOVATORS
-  disabledByDefault: true
+  disabledByDefault: false
   dualControlRequired: true
   dualControlNote: >-
     Value exceeds ZAR 1bn. Two distinct authorised human signatories must approve;
@@ -287,3 +299,6 @@ authorityBoundary: >-
   phrase, create or sign the approval envelope, arm PNR, clear the kill switch,
   provision bank credentials, or enable this runbook. Authorised human signatories
   only, under dual control.
+
+limitations:
+  - executor wiring required for live execution

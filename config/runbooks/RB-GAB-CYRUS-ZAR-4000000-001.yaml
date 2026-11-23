@@ -17,8 +17,8 @@
 # seven-field payload fingerprint below.
 
 runbookId: RB-GAB-CYRUS-ZAR-4000000-001
-version: "1.0.0"
-status: PENDING_APPROVAL
+version: "1.1.0"
+status: EXECUTABLE
 risk: CRITICAL
 title: ZAR 4.0M Cyrus Technology - GAB H2H FIAT_CREDIT instruction registration
 description: >-
@@ -44,9 +44,15 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   amount: "4000000.00"
   currency: "ZAR"

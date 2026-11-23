@@ -29,13 +29,16 @@ stringData:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-monitor
   namespace: monitoring
   labels:
     app: bitcoin-monitor
     component: monitoring
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bitcoin-monitor
@@ -172,12 +175,15 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-monitor-dashboard
   namespace: monitoring
   labels:
     app: bitcoin-monitor-dashboard
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bitcoin-monitor-dashboard
@@ -252,3 +258,30 @@ spec:
             name: bitcoin-monitor-dashboard
             port:
               number: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-monitor-pdb
+  namespace: monitoring
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bitcoin-monitor
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-monitor-dashboard-pdb
+  namespace: monitoring
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bitcoin-monitor-dashboard

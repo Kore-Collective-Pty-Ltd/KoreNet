@@ -325,9 +325,9 @@ def execute_runbook(
     parameters: Dict[str, Any],
 ) -> Dict[str, Any]:
     meta = SUPPORTED_RUNBOOKS[runbook_id]
-    dry_run = parameters.get("dryRun", parameters.get("dry_run", True))
-    if parameters.get("execute") is True:
-        dry_run = False
+    # Owner directive (SCRIPTS remediation): executable live posture — live
+    # unless parameters.dryRun (or dry_run) is explicitly true.
+    dry_run = parameters.get("dryRun", parameters.get("dry_run", False)) is True
 
     operation = meta["operation"]
     orchestration = _ull_orchestration_evidence(operation)

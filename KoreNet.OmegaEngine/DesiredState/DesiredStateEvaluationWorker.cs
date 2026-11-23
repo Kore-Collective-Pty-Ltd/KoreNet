@@ -43,9 +43,53 @@ public sealed class DesiredStateReportCache
 }
 
 /// <summary>
+/// The scale posture produced for one manifest by the last evaluation
+/// cycle: the full <see cref="ScaleReconcileReport"/> plus when it was
+/// computed. Never cached when the cycle produced no report — absent means
+/// unevaluated, not clean.
+/// </summary>
+public sealed record ScaleReconcileEvaluation(
+    string ManifestId,
+    string ScopeKey,
+    ScaleReconcileReport Report,
+    DateTimeOffset EvaluatedAtUtc);
+
+/// <summary>
+/// Latest scale reconcile report per manifest — the runtime surface the
+/// scale-control corpus binds to. Keyed by manifest id; a manifest whose
+/// last cycle had no observed snapshot has no entry.
+/// </summary>
+public sealed class ScaleReconcileReportCache
+{
+    private readonly Dictionary<string, ScaleReconcileEvaluation> _latest = new(StringComparer.Ordinal);
+    private readonly object _gate = new();
+
+    public void Set(ScaleReconcileEvaluation evaluation)
+    {
+        lock (_gate) _latest[evaluation.ManifestId] = evaluation;
+    }
+
+    public ScaleReconcileEvaluation? Get(string manifestId)
+    {
+        lock (_gate) return _latest.TryGetValue(manifestId, out var e) ? e : null;
+    }
+
+    public IReadOnlyList<ScaleReconcileEvaluation> All()
+    {
+        lock (_gate) return _latest.Values.ToArray();
+    }
+}
+
+/// <summary>
 /// Periodic live DSM evaluation: snapshot each manifest's scope, run the
 /// comparator, cache the result. One evaluation unit (<see cref="EvaluateOnceAsync"/>)
 /// is separable from the timer so tests drive it deterministically.
+///
+/// When a scale-instruction store and report cache are supplied, each
+/// successful cycle also reconciles the manifest's components against the
+/// durable human scale-down corpus — this is the runtime path the
+/// scale-control rule binds to, so an instruction binds on every cycle and
+/// the approved floor holds whenever no instruction governs.
 ///
 /// Fail closed: an unavailable snapshot produces a report marked
 /// SNAPSHOT_UNAVAILABLE for that manifest and the cycle continues — one bad
@@ -58,7 +102,9 @@ public sealed class DesiredStateEvaluationWorker(
     DesiredStateEvaluator evaluator,
     DesiredStateReportCache cache,
     ILogger<DesiredStateEvaluationWorker> logger,
-    TimeProvider? clock = null) : BackgroundService
+    TimeProvider? clock = null,
+    IScaleInstructionStore? scaleInstructions = null,
+    ScaleReconcileReportCache? scaleReports = null) : BackgroundService
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -92,6 +138,12 @@ public sealed class DesiredStateEvaluationWorker(
         CancellationToken ct = default)
     {
         var results = new List<DesiredStateEvaluation>();
+
+        // Re-read the instruction corpus every cycle: instructions are
+        // durable across reconciliations by construction, and a newly issued
+        // or lapsed instruction must bind without a host restart.
+        scaleInstructions?.Reload();
+
         foreach (var manifest in manifests.List())
         {
             ct.ThrowIfCancellationRequested();
@@ -108,6 +160,13 @@ public sealed class DesiredStateEvaluationWorker(
                         evaluator.Evaluate(manifest, snapshot), null, now);
                 cache.Set(evaluation);
                 results.Add(evaluation);
+
+                if (snapshot is not null && scaleInstructions is not null && scaleReports is not null)
+                {
+                    var scaleReport = ReconcileScale(manifest, snapshot, scaleInstructions, now);
+                    scaleReports.Set(new ScaleReconcileEvaluation(
+                        manifest.ManifestId, manifest.ScopeKey, scaleReport, now));
+                }
 
                 if (evaluation.Report is { } report)
                 {
@@ -137,4 +196,57 @@ public sealed class DesiredStateEvaluationWorker(
 
         return results;
     }
+
+    /// <summary>
+    /// Reconcile the manifest's components against the durable scale-down
+    /// instruction set at <paramref name="nowUtc"/>. Targets are built by
+    /// <see cref="ToScaleTargets"/> so live and on-demand evaluation apply
+    /// identical mapping.
+    /// </summary>
+    private static ScaleReconcileReport ReconcileScale(
+        DesiredStateManifest manifest,
+        ActualStateSnapshot snapshot,
+        IScaleInstructionStore instructions,
+        DateTimeOffset nowUtc) =>
+        ScaleInstructionReconciler.Reconcile(
+            ToScaleTargets(manifest, snapshot), instructions.List(), nowUtc);
+
+    /// <summary>
+    /// Map manifest components to reconcile targets, overlaying observed
+    /// desired replicas from the snapshot. The approved floor is
+    /// <see cref="DesiredComponent.MinReplicas"/>; the approved target
+    /// automation restores to is <see cref="DesiredComponent.MaxReplicas"/>.
+    /// Desk membership resolves to the component namespace for Bank-scope
+    /// manifests (each <c>bank-*</c> namespace is one member desk) or an
+    /// explicit <c>korenet.io/desk</c> metadata pin; node membership to an
+    /// explicit <c>korenet.io/node</c> pin. A component marked
+    /// <c>korenet.io/membership: unresolved</c> is reconciled normally and
+    /// flagged as a discovery issue — never silently exempted.
+    /// </summary>
+    public static IReadOnlyList<ScaleReconcileTarget> ToScaleTargets(
+        DesiredStateManifest manifest,
+        ActualStateSnapshot snapshot) =>
+        manifest.Components
+            .Select(c =>
+            {
+                var observed = snapshot.Components.FirstOrDefault(o =>
+                    o.Kind == c.Kind
+                    && string.Equals(o.Name, c.Name, StringComparison.Ordinal)
+                    && string.Equals(o.Namespace, c.Namespace, StringComparison.Ordinal));
+                return new ScaleReconcileTarget(
+                    c.Name, c.Namespace, c.Kind, c.MinReplicas, c.MaxReplicas)
+                {
+                    ObservedReplicas = observed?.DesiredReplicas,
+                    DeskId = c.Metadata.TryGetValue("korenet.io/desk", out var desk)
+                        ? desk
+                        : manifest.Scope == DesiredStateScope.Bank ? c.Namespace : null,
+                    NodeName = c.Metadata.TryGetValue("korenet.io/node", out var node)
+                        ? node
+                        : null,
+                    MembershipResolved = !string.Equals(
+                        c.Metadata.GetValueOrDefault("korenet.io/membership"),
+                        "unresolved", StringComparison.OrdinalIgnoreCase),
+                };
+            })
+            .ToList();
 }

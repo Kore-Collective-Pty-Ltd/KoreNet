@@ -1,0 +1,516 @@
+{
+  "manifest_type": "BARCLAYS_NCD_ISSUANCE",
+  "run_id": "BARC-NCD-ISSUANCE-20251217214611-C34D0B73",
+  "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+  "isin": "GBF241B52CE6",
+  "issue_number": "BARC-20251217-D9D7A8",
+  "instrument_kore_id": "KORE-NCD-E0D13DCD-C662",
+  "uetr": "59d4e68d-52e2-4959-93f0-ef9250c57b3b",
+  "escrow_id": "KESF-20251217-859f2ec3",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "started_at": "2025-12-17T21:46:11.594986+00:00",
+  "completed_at": "2025-12-17T21:46:11.618908+00:00",
+  "ncd_summary": {
+    "principal": 10000000000.0,
+    "currency": "GBP",
+    "interest_rate_percent": 5.0,
+    "term_years": 5,
+    "issue_date": "2025-12-17T21:46:11.594986+00:00",
+    "maturity_date": "2030-12-16T21:46:11.594986+00:00",
+    "annual_interest": 500000000.0,
+    "total_interest": 2500000000.0,
+    "maturity_value": 12500000000.0
+  },
+  "issuer": {
+    "bank_name": "Barclays Bank Plc",
+    "swift_code": "ABCKKENA",
+    "lei": "G5GSEF7VJP5I7OUK5573",
+    "treasury_account": "BARC-TREASURY-GBP-10B",
+    "vault_id": "BARC-SOVEREIGN-VAULT-UK-F7AD13A7"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07"
+  },
+  "clearstream_listing": {
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "isin": "GBF241B52CE6",
+    "listing_status": "LISTED"
+  },
+  "phases": [
+    {
+      "phase": 0,
+      "name": "ISIN_GENERATION",
+      "status": "completed",
+      "isin": "GBF241B52CE6",
+      "isin_record": {
+        "isin": "GBF241B52CE6",
+        "coreledger_isin": "CLBK20251217847AC9",
+        "registration_id": "ISIN-REG-DD8811270AC6",
+        "instrument_type": "NCD",
+        "issuer": "Barclays Bank Plc",
+        "holder": "Kore Collective Pty Ltd",
+        "principal": 10000000000.0,
+        "currency": "GBP",
+        "issue_date": "2025-12-17T21:46:11.594986+00:00",
+        "maturity_date": "2030-12-16T21:46:11.594986+00:00",
+        "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+        "coreledger_ref": "CLBK20251217847AC9",
+        "deposit_reference": "CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+        "registration_timestamp": "2025-12-17T21:46:11.595509+00:00",
+        "status": "REGISTERED",
+        "registry": "KoreNet ISIN Registry",
+        "registry_bank": "CoreLedger Bank AG",
+        "registry_swift": "CLBKCHZZ",
+        "validation": {
+          "isin_valid": true,
+          "check_digit": "6",
+          "country_code": "GB"
+        },
+        "blockchain_anchor": "0884f91a40dcaa43f45047fbf31f5e55206b0e5fa3a573a20dee87842ae18bfb",
+        "additional_data": {
+          "listing": "Clearstream Banking S.A.",
+          "depository_code": "CEDELULLXXX",
+          "term_years": 5,
+          "interest_rate": 5.0,
+          "day_count": "365",
+          "payment_frequency": "ANNUAL"
+        }
+      },
+      "clearstream_listing": {
+        "depository_name": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "location": "Luxembourg",
+        "account_type": "SECURITIES_ACCOUNT",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM"
+      },
+      "lick_signature_id": "24be551ff5e64cef8f07025fd00ab71a",
+      "uv_event_id": "UV-NCD-0286706B612A45A0",
+      "timestamp": "2025-12-17T21:46:11.596130+00:00"
+    },
+    {
+      "phase": 1,
+      "name": "PRE_ISSUANCE_VALIDATION",
+      "status": "completed",
+      "validations": {
+        "kyc_aml_clearance": "PASSED",
+        "sanctions_screening": "CLEARED",
+        "source_of_funds": "BARCLAYS_TREASURY_VERIFIED",
+        "treasury_balance_check": "SUFFICIENT",
+        "regulatory_approval": "FCA_PRA_APPROVED",
+        "board_authorization": "APPROVED",
+        "compliance_review": "PASSED",
+        "clearstream_eligibility": "CONFIRMED"
+      },
+      "lick_signature_id": "7a10fee46d60462f80f42c48e120934c",
+      "uv_event_id": "UV-NCD-62E9A665DD89491E",
+      "timestamp": "2025-12-17T21:46:11.596304+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "TREASURY_DEBIT",
+      "status": "completed",
+      "debit_record": {
+        "debit_id": "BARC-DEBIT-E9B7C57371F4",
+        "treasury_account": "BARC-TREASURY-GBP-10B",
+        "vault_id": "BARC-SOVEREIGN-VAULT-UK-F7AD13A7",
+        "pre_balance": 15000000000.0,
+        "debit_amount": 10000000000.0,
+        "post_balance": 5000000000.0,
+        "currency": "GBP",
+        "purpose": "NCD_ISSUANCE",
+        "ncd_reference": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+        "status": "LOCKED_FOR_NCD",
+        "apo_state_transition": "SPENDABLE -> HELD_IN_NCD"
+      },
+      "lick_signature_id": "e44751392d12486e90a4889c94d27076",
+      "uv_event_id": "UV-NCD-AAB00430B6524817",
+      "timestamp": "2025-12-17T21:46:11.596507+00:00"
+    },
+    {
+      "phase": 3,
+      "name": "NCD_INSTRUMENT_CREATION",
+      "status": "completed",
+      "ncd_instrument": {
+        "instrument_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+        "instrument_kore_id": "KORE-NCD-E0D13DCD-C662",
+        "isin": "GBF241B52CE6",
+        "issue_number": "BARC-20251217-D9D7A8",
+        "term_sheet": {
+          "issuer": "Barclays Bank Plc London",
+          "instrument": "Negotiable Certificate of Deposit (NCD) - Senior, unsecured, unsubordinated deposit obligation of the Issuer",
+          "issue_size": "GBP 10,000,000,000 (Ten Billion Pounds Sterling)",
+          "currency": "Pound Sterling (GBP)",
+          "denominations": "Standard marketable denominations (GBP 100,000 and integral multiples thereof)",
+          "issue_date": "17 December 2025",
+          "maturity_date": "16 December 2030",
+          "term": "5 years",
+          "interest_rate": "5% per annum, fixed",
+          "interest_payment": {
+            "accrual": "Interest accrues from and including the Issue Date",
+            "frequency": "Annually in arrears on each Interest Payment Date",
+            "business_day": "If an Interest Payment Date is not a Business Day, payment shall be made on the next succeeding Business Day, without adjustment"
+          },
+          "interest_calculation_basis": "365 days",
+          "redemption": {
+            "principal": "100% of the outstanding principal amount payable on the Maturity Date",
+            "early_redemption": "No early redemption unless required by law or regulation"
+          },
+          "status_of_obligations": "The NCD constitutes a senior, unsecured, unsubordinated obligation of the Issuer, ranking pari passu with all other unsecured and unsubordinated obligations of the Issuer, except those preferred by mandatory provisions of law",
+          "form_of_instrument": "Negotiable bearer form, transferable by delivery or endorsement, subject to applicable law",
+          "transferability": "Freely transferable in the secondary market. The Issuer does not guarantee the existence or liquidity of any secondary market",
+          "taxation": "Payments made free and clear of withholding taxes, except as required by applicable law. No gross up unless expressly stated",
+          "governing_law": "The laws of England and Wales"
+        },
+        "terms": {
+          "principal": 10000000000.0,
+          "currency": "GBP",
+          "interest_rate": {
+            "value": 5.0,
+            "unit": "percent_per_annum",
+            "type": "FIXED"
+          },
+          "day_count_convention": "365",
+          "payment_frequency": "ANNUAL",
+          "term_years": 5,
+          "issue_date": "2025-12-17T21:46:11.594986+00:00",
+          "maturity_date": "2030-12-16T21:46:11.594986+00:00",
+          "annual_interest": 500000000.0,
+          "total_interest": 2500000000.0,
+          "maturity_value": 12500000000.0
+        },
+        "issuer": {
+          "bank_name": "Barclays Bank Plc",
+          "bank_legal_name": "Barclays Bank Plc",
+          "swift_code": "ABCKKENA",
+          "lei": "G5GSEF7VJP5I7OUK5573",
+          "jurisdiction": "England and Wales",
+          "regulator": "Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)",
+          "address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
+          "treasury_account": "BARC-TREASURY-GBP-10B",
+          "vault_id": "BARC-SOVEREIGN-VAULT-UK-F7AD13A7"
+        },
+        "holder": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "jurisdiction": "South Africa",
+          "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+        },
+        "listing": {
+          "depository": "Clearstream Banking S.A.",
+          "depository_code": "CEDELULLXXX",
+          "location": "Luxembourg",
+          "settlement_system": "EUROCLEAR_CLEARSTREAM"
+        },
+        "negotiability": {
+          "type": "FREELY_NEGOTIABLE",
+          "form": "BEARER_INSTRUMENT",
+          "transferability": "UNRESTRICTED",
+          "secondary_market": "ELIGIBLE"
+        },
+        "payment_schedule": [
+          {
+            "payment_number": 1,
+            "payment_date": "2026-12-17T21:46:11.594986+00:00",
+            "interest_amount": 500000000.0,
+            "principal_amount": 0,
+            "total_payment": 500000000.0
+          },
+          {
+            "payment_number": 2,
+            "payment_date": "2027-12-17T21:46:11.594986+00:00",
+            "interest_amount": 500000000.0,
+            "principal_amount": 0,
+            "total_payment": 500000000.0
+          },
+          {
+            "payment_number": 3,
+            "payment_date": "2028-12-16T21:46:11.594986+00:00",
+            "interest_amount": 500000000.0,
+            "principal_amount": 0,
+            "total_payment": 500000000.0
+          },
+          {
+            "payment_number": 4,
+            "payment_date": "2029-12-16T21:46:11.594986+00:00",
+            "interest_amount": 500000000.0,
+            "principal_amount": 0,
+            "total_payment": 500000000.0
+          },
+          {
+            "payment_number": 5,
+            "payment_date": "2030-12-16T21:46:11.594986+00:00",
+            "interest_amount": 500000000.0,
+            "principal_amount": 10000000000.0,
+            "total_payment": 10500000000.0
+          }
+        ]
+      },
+      "lick_signature_id": "ea8d9e9ac9e248eaa45c83164d4d24cf",
+      "uv_event_id": "UV-NCD-A3959870BB7B48A5",
+      "timestamp": "2025-12-17T21:46:11.596743+00:00"
+    },
+    {
+      "phase": 4,
+      "name": "CLEARSTREAM_REGISTRATION",
+      "status": "completed",
+      "clearstream_registration": {
+        "registration_id": "CLR-1187287D5016",
+        "isin": "GBF241B52CE6",
+        "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+        "depository": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "location": "Luxembourg",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM",
+        "issuer": "Barclays Bank Plc",
+        "issuer_lei": "G5GSEF7VJP5I7OUK5573",
+        "instrument_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "principal": 10000000000.0,
+        "currency": "GBP",
+        "issue_date": "2025-12-17T21:46:11.594986+00:00",
+        "maturity_date": "2030-12-16T21:46:11.594986+00:00",
+        "registration_status": "REGISTERED",
+        "listing_status": "LISTED",
+        "settlement_eligibility": "ELIGIBLE",
+        "registration_timestamp": "2025-12-17T21:46:11.596966+00:00"
+      },
+      "lick_signature_id": "fd155ff43ad649999eafe175fd38560d",
+      "uv_event_id": "UV-NCD-9993E0840F934709",
+      "timestamp": "2025-12-17T21:46:11.597019+00:00"
+    },
+    {
+      "phase": 5,
+      "name": "COMPLIANCE_TAGGING",
+      "status": "completed",
+      "compliance_record": {
+        "compliance_id": "COMP-NCD-98EAC7C80B86",
+        "ncd_reference": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+        "isin": "GBF241B52CE6",
+        "kyc_status": {
+          "issuer_kyc": "VERIFIED",
+          "holder_kyc": "VERIFIED",
+          "verification_level": "ENHANCED_DUE_DILIGENCE"
+        },
+        "aml_status": {
+          "screening_status": "CLEARED",
+          "sanctions_check": "PASSED",
+          "pep_check": "PASSED",
+          "adverse_media": "NONE"
+        },
+        "regulatory_compliance": {
+          "fca_approval": "APPROVED",
+          "pra_approval": "APPROVED",
+          "basel_iii": "COMPLIANT",
+          "mifid_ii": "COMPLIANT",
+          "fatf": "COMPLIANT",
+          "ofac": "CLEARED",
+          "uk_sanctions": "CLEARED"
+        },
+        "source_of_funds": {
+          "source": "BARCLAYS_TREASURY_ACCOUNT",
+          "verification": "VERIFIED",
+          "documentation": "COMPLETE"
+        },
+        "risk_rating": "LOW",
+        "risk_classification": "INTERNATIONAL"
+      },
+      "lick_signature_id": "33fd61b109d14cbeac2f030d8fbab60f",
+      "uv_event_id": "UV-NCD-A333A61A70534045",
+      "timestamp": "2025-12-17T21:46:11.597188+00:00"
+    },
+    {
+      "phase": 6,
+      "name": "ULL_BROADCAST",
+      "status": "completed",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "Clearstream"
+      ],
+      "broadcast_results": [
+        {
+          "target": "KoreNetwork",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597316+00:00"
+        },
+        {
+          "target": "KorePulse",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597324+00:00"
+        },
+        {
+          "target": "KoreGuard",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597327+00:00"
+        },
+        {
+          "target": "KoreRouter",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597329+00:00"
+        },
+        {
+          "target": "KoreSettlement",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597332+00:00"
+        },
+        {
+          "target": "MasterVault",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597334+00:00"
+        },
+        {
+          "target": "BALKC",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597337+00:00"
+        },
+        {
+          "target": "Clearstream",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2025-12-17T21:46:11.597339+00:00"
+        }
+      ],
+      "lick_signature_id": "d2a2070eadf2433db116af8e51cf86a1",
+      "uv_event_id": "UV-NCD-82567F986EC24F84",
+      "timestamp": "2025-12-17T21:46:11.597398+00:00"
+    },
+    {
+      "phase": 7,
+      "name": "DOCUMENTATION_GENERATION",
+      "status": "completed",
+      "documents_generated": 6,
+      "document_list": [
+        "barclays_ncd_10b_gbp_5y_certificate_20251217_214611.json",
+        "barclays_ncd_10b_gbp_5y_term_sheet_20251217_214611.json",
+        "barclays_ncd_10b_gbp_5y_instrument_20251217_214611.json",
+        "barclays_ncd_10b_gbp_5y_clearstream_registration_20251217_214611.json",
+        "barclays_ncd_10b_gbp_5y_compliance_20251217_214611.json",
+        "barclays_ncd_10b_gbp_5y_certificate_20251217_214611.pdf"
+      ],
+      "timestamp": "2025-12-17T21:46:11.618764+00:00"
+    }
+  ],
+  "documents": [
+    {
+      "type": "ncd_certificate",
+      "filename": "barclays_ncd_10b_gbp_5y_certificate_20251217_214611.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/barclays_ncd_10b_gbp_5y_certificate_20251217_214611.json",
+      "document_id": "NCD-CERT-6D255E67A0CA",
+      "hash": "9ac63b6c5e0a0335316f389c438c01cd92d883283896ff7a0bce6c481ec879b0"
+    },
+    {
+      "type": "term_sheet",
+      "filename": "barclays_ncd_10b_gbp_5y_term_sheet_20251217_214611.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/barclays_ncd_10b_gbp_5y_term_sheet_20251217_214611.json",
+      "document_id": "NCD-TS-7FD94B0CE762",
+      "hash": "0b35ad2ddc2ef9a7be61a0889bddbff3383fd4c97900b2ca51239db1bc58a852"
+    },
+    {
+      "type": "ncd_instrument",
+      "filename": "barclays_ncd_10b_gbp_5y_instrument_20251217_214611.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/barclays_ncd_10b_gbp_5y_instrument_20251217_214611.json",
+      "document_id": "NCD-INST-A0C9D291A60C",
+      "hash": "75de012f7d50f078cbe9dde570b52da548774ebe3d1ccc7cfd08808cf3760805"
+    },
+    {
+      "type": "clearstream_registration",
+      "filename": "barclays_ncd_10b_gbp_5y_clearstream_registration_20251217_214611.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/barclays_ncd_10b_gbp_5y_clearstream_registration_20251217_214611.json",
+      "document_id": "CLR-REG-5A7DF899C7E1",
+      "hash": "4a2c4291be4e05b58395db2be6e6d8da82a505b43dcfc111b7a78cb38d0c5e22"
+    },
+    {
+      "type": "compliance_documentation",
+      "filename": "barclays_ncd_10b_gbp_5y_compliance_20251217_214611.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/barclays_ncd_10b_gbp_5y_compliance_20251217_214611.json",
+      "document_id": "NCD-COMP-9AD01F0E455E",
+      "hash": "5aa6b73f6eea67a5fa3b294e8c706f80c97881be06f641e159cc86ea43496325"
+    },
+    {
+      "type": "pdf_certificate",
+      "filename": "barclays_ncd_10b_gbp_5y_certificate_20251217_214611.pdf",
+      "filepath": "/home/ubuntu/repos/KoreNet/barclays_ncd_10b_gbp_5y_certificate_20251217_214611.pdf",
+      "document_id": "NCD-PDF-E74AD6D58DF2",
+      "hash": "2308875567b76a742df1a7648a9995e8d3eceda59888668ec4829edc2d0eb0d9"
+    }
+  ],
+  "lick_signatures_summary": {
+    "total": 7,
+    "operations": [
+      "NCD_TREASURY_DEBIT",
+      "NCD_ISIN_GENERATION",
+      "NCD_COMPLIANCE_TAGGING",
+      "NCD_PRE_ISSUANCE_VALIDATION",
+      "NCD_INSTRUMENT_CREATION",
+      "NCD_CLEARSTREAM_REGISTRATION",
+      "NCD_ULL_BROADCAST"
+    ]
+  },
+  "uv_events_summary": {
+    "total": 7,
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "Clearstream"
+    ]
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "downstream_workflows": [
+    "KoreOrchestrator_NCDRegistration",
+    "TreasuryLedgerDebit",
+    "ClearstreamRegistration",
+    "ULLBroadcast_NCD",
+    "ComplianceNotification"
+  ],
+  "status": "ISSUED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.618256+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.927432+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.618256+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.618256+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.618256+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.618256+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

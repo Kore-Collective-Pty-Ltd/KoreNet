@@ -20,6 +20,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from error_pages import register_error_pages  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
@@ -1361,43 +1362,12 @@ def api_apex_integration_status():
 
 @app.route("/health")
 def health():
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "superadmin-dashboard",
-            "version": "7.7.9",
-            "mode": BLOCKCHAIN_MODE,
-            "pages": [
-                "dashboard",
-                "modules",
-                "users",
-                "payments",
-                "transactions",
-                "settlements",
-                "treasury",
-                "crypto",
-                "cards",
-                "bonds",
-                "ncds",
-                "vaults",
-                "compliance",
-                "audit",
-                "blockchain",
-                "gateways",
-                "bridges",
-                "mesh",
-                "sentinel",
-                "identity",
-                "settings",
-                "api-docs",
-            ],
-        }
-    )
+    return jsonify(truth_panel.process_health('superadmin-dashboard'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "superadmin-dashboard"})
+    return jsonify({"status": "ready", "service": 'superadmin-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

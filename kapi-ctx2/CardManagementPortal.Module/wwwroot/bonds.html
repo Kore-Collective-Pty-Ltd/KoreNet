@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Bonds - World Expert Bond Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+    </style>
+
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo-stage{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 6px;font-size:9px;color:#667eea;font-weight:600}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;padding:10px 0;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:10px;font-weight:600;transition:all 0.2s}
+.kn-nav-link:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,212,255,0.3)}
+.kn-toast-c{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.kn-toast{padding:10px 16px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.2);border-radius:4px;padding:4px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+.kn-gbcc-bank .risk{font-weight:700;font-size:8px;padding:1px 4px;border-radius:2px}
+.risk-h{background:#e53e3e;color:#fff}.risk-vh{background:#9b2c2c;color:#fff}.risk-m{background:#d69e2e;color:#000}.risk-ml{background:#38a169;color:#fff}.risk-l{background:#3182ce;color:#fff}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:3px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:8px;text-align:center}
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">📜 World Expert Bond Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Bonds</div>
+                <div class="stat-value" id="totalBonds">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Value</div>
+                <div class="stat-value" id="totalValue">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Bonds</div>
+                <div class="stat-value" id="activeBonds">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Matured Bonds</div>
+                <div class="stat-value" id="maturedBonds">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="bonds">Bonds</button>
+            <button class="tab" data-tab="issuance">Bond Issuance</button>
+            <button class="tab" data-tab="custody">Custody</button>
+            <button class="tab" data-tab="redemption">Redemption</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-bonds" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Bond Portfolio</h2>
+                    <button class="btn" onclick="issueBond()">+ Issue New Bond</button>
+                </div>
+                <div id="bondsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading bonds...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-issuance" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Bond Issuance</h2>
+                <form id="issuanceForm">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Bond Name</label>
+                            <input type="text" name="name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Face Value</label>
+                            <input type="number" name="faceValue" class="form-input" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Currency</label>
+                            <select name="currency" class="form-select" required>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="ZAR">ZAR</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Maturity Date</label>
+                            <input type="date" name="maturityDate" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Interest Rate (%)</label>
+                        <input type="number" name="interestRate" class="form-input" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Issue Bond</button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="tab-custody" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Bond Custody</h2>
+                <div id="custodyContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading custody information...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-redemption" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Bond Redemption</h2>
+                <div id="redemptionContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading redemption information...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                // Try to get user info with redirectOnError: false to prevent automatic redirect
+                let user = await KoreCore.whoAmI({ redirectOnError: false });
+                
+                // Bond operations require an authenticated identity. Never synthesize one.
+                if (!user) {
+                    window.location.assign('/login.html');
+                    return;
+                }
+                
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET BONDS',
+                    gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Load data using parallel loading for better performance with error handling
+                await Promise.all([
+                    loadBonds().catch(e => console.warn('Bonds load failed:', e)),
+                    loadCustody().catch(e => console.warn('Custody load failed:', e)),
+                    loadRedemption().catch(e => console.warn('Redemption load failed:', e)),
+                    loadStatistics().catch(e => console.warn('Statistics load failed:', e)),
+                    loadBondsIntegration().catch(e => console.warn('Integration load failed:', e))
+                ]);
+                
+                document.getElementById('issuanceForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await issueBondSubmit();
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                document.getElementById('alertContainer').innerHTML = '<div class="alert alert-error">Bond portal initialization failed. No financial values or actions are available.</div>';
+            }
+        }
+        
+        let bondRecords = new Map();
+
+        function escapeHtml(value) {
+            const element = document.createElement('span');
+            element.textContent = value == null ? '' : String(value);
+            return element.innerHTML;
+        }
+
+        async function loadBonds() {
+            const container = document.getElementById('bondsContainer');
+            try {
+                const bonds = await KoreCore.bffFetch('/bonds');
+                bondRecords = new Map(bonds.map(bond => [String(bond.id || bond.bondId), bond]));
+                if (!bonds.length) {
+                    container.innerHTML = '<div class="empty-state">No bonds were returned by the verified portfolio source.</div>';
+                    return;
+                }
+                container.innerHTML = bonds.map(bond => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                    ${escapeHtml(bond.name || bond.bondName || 'Unnamed bond')}
+                                </div>
+                                <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                    ${bond.faceValue != null ? KoreCore.formatCurrency(bond.faceValue, bond.currency) : 'Value not provided'} · ${bond.interestRate != null ? `${escapeHtml(bond.interestRate)}% interest` : 'Rate not provided'}
+                                </div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(bond.status || 'unknown')}</div>
+                        </div>
+                        <div style="margin-top: 15px;"><button class="btn btn-small" onclick="viewBond('${encodeURIComponent(String(bond.id || bond.bondId))}')">View Details</button></div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Bonds loading error:', error);
+                bondRecords.clear();
+                container.innerHTML = '<div class="alert alert-error">Bond portfolio source unavailable. No values are displayed.</div>';
+            }
+        }
+        
+        async function loadCustody() {
+            try {
+                const container = document.getElementById('custodyContainer');
+                const custody = await KoreCore.bffFetch('/bonds/custody');
+                
+                container.innerHTML = `
+                    <div class="kore-card">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Custody Statistics</h4>
+                        <div style="font-size: 14px; color: var(--kore-gray-600);">
+                            Total bonds in custody: ${escapeHtml(custody.totalBonds)}<br>
+                            Total value: ${KoreCore.formatCurrency(custody.totalValue, custody.currency)}<br>
+                            Custodian: ${escapeHtml(custody.custodian || 'Not provided')}
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Custody loading error:', error);
+                document.getElementById('custodyContainer').innerHTML = '<div class="alert alert-warning">Custody source unavailable. No custody values or assurance claims are provided.</div>';
+            }
+        }
+        
+        async function loadRedemption() {
+            try {
+                const container = document.getElementById('redemptionContainer');
+                const redemption = await KoreCore.bffFetch('/bonds/redemption');
+                
+                if (!redemption || redemption.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No bonds currently eligible for redemption</div>';
+                    return;
+                }
+                
+                container.innerHTML = redemption.map(bond => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="font-weight: 600;">${bond.name || 'N/A'}</div>
+                        <div style="font-size: 13px; color: var(--kore-gray-500);">
+                            Maturity: ${bond.maturityDate ? KoreCore.formatDateTime(bond.maturityDate, { includeTime: false }) : 'N/A'}
+                        </div>
+                        <button class="btn btn-small" style="margin-top: 10px;" onclick="redeemBond('${bond.id}')">Redeem</button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Redemption loading error:', error);
+                document.getElementById('redemptionContainer').innerHTML = '<div class="alert alert-warning">Redemption eligibility source unavailable. Eligibility is unknown.</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/bonds/statistics');
+                
+                document.getElementById('totalBonds').textContent = stats.totalBonds;
+                document.getElementById('totalValue').textContent = KoreCore.formatCurrency(stats.totalValue, stats.currency);
+                document.getElementById('activeBonds').textContent = stats.activeBonds;
+                document.getElementById('maturedBonds').textContent = stats.maturedBonds;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+                document.getElementById('totalBonds').textContent = 'UNAVAILABLE';
+                document.getElementById('totalValue').textContent = 'UNAVAILABLE';
+                document.getElementById('activeBonds').textContent = 'UNAVAILABLE';
+                document.getElementById('maturedBonds').textContent = 'UNAVAILABLE';
+            }
+        }
+        
+        async function loadBondsIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const treasuryStatus = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (treasuryStatus) {
+                        console.log('Bonds treasury integration status:', treasuryStatus.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load bonds integration status:', error);
+            }
+        }
+        
+        function issueBond() {
+            KoreUI.TabManager.switchTab('issuance', 'tab-');
+        }
+        
+        async function issueBondSubmit() {
+            try {
+                const formData = KoreUI.FormHelpers.getFormData('issuanceForm');
+                
+                await KoreCore.bffFetch('/bonds', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                KoreUI.Toast.success('Bond issued successfully');
+                document.getElementById('issuanceForm').reset();
+                KoreUI.TabManager.switchTab('bonds', 'tab-');
+                await loadBonds();
+                
+            } catch (error) {
+                console.error('Bond issuance error:', error);
+                KoreUI.Toast.error('Failed to issue bond');
+            }
+        }
+        
+        function viewBond(bondId) {
+            const bond = bondRecords.get(decodeURIComponent(String(bondId)));
+            if (!bond) {
+                KoreUI.Toast.error('Bond record is not available in the verified portfolio response');
+                return;
+            }
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            const content = document.createElement('div');
+            content.className = 'modal-content';
+            const heading = document.createElement('h3');
+            heading.textContent = bond.name || bond.bondName || 'Bond details';
+            const details = document.createElement('pre');
+            details.style.whiteSpace = 'pre-wrap';
+            details.textContent = JSON.stringify(bond, null, 2);
+            const close = document.createElement('button');
+            close.className = 'btn';
+            close.type = 'button';
+            close.textContent = 'Close';
+            close.addEventListener('click', () => modal.remove());
+            content.append(heading, details, close);
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+        }
+        
+        async function redeemBond(bondId) {
+            try {
+                await KoreCore.bffFetch(`/bonds/${bondId}/redeem`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Bond redeemed successfully');
+                await loadBonds();
+                await loadRedemption();
+                
+            } catch (error) {
+                console.error('Bond redemption error:', error);
+                KoreUI.Toast.error('Failed to redeem bond');
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+    <script src="/js/kore-chat-widget.js"></script>
+
+<div id="kn-toast-container" class="kn-toast-c"></div>
+<div class="kn-eco-bar" id="kn-ecosystem-section">
+  <h3>KoreNet Ecosystem Integration</h3>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+
+<script id="korenet-ecosystem-js">
+(function(){
+const KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){
+var c=document.getElementById('kn-toast-container');if(!c)return;
+var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;
+c.appendChild(t);setTimeout(function(){t.remove()},4000);
+}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));
+var live=0,down=0;
+results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;
+var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));
+if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;
+var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});
+var ts=document.getElementById('kn-eco-ts');
+if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';
+}
+function knRender(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');
+knRefresh();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem health probes started','info');
+})();
+</script>
+
+</body>
+</html>

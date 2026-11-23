@@ -21,7 +21,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 ARG CACHEBUST=0
 COPY canonical.py config.py envelope.py executor_client.py evidence.py \
-     convergence.py events.py k8s_actions.py convergence-map.yaml app.py /app/
+     convergence.py events.py k8s_actions.py convergence-map.yaml fencing.py app.py /app/
 
 RUN useradd -m -u 1000 appuser
 USER appuser

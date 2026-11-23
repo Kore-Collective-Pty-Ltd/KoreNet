@@ -1,0 +1,40 @@
+@inherits LayoutComponentBase
+
+<PageTitle>Omega Omega Prime Infinity++ Portal</PageTitle>
+
+<div class="app-shell">
+    <header class="app-header">
+        <div class="logo">ΩΩ Prime Infinity++</div>
+        <RoleSelector />
+        <CinematicToggle />
+    </header>
+
+    <div class="app-body">
+        <nav class="app-nav">
+            <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="visibility">Visibility Matrix</NavLink>
+            <NavLink href="endstate">End-State Command</NavLink>
+            <NavLink href="mqsga-audit">MQSGA Audit</NavLink>
+            <NavLink href="infinity">Infinity Dashboard</NavLink>
+            <NavLink href="regulators">Regulator Compendium</NavLink>
+            <NavLink href="bank-ops">Bank Ops Queue</NavLink>
+            <NavLink href="triggers">KRPT / Triggers</NavLink>
+            <hr class="nav-divider" />
+            <span class="nav-section">KoreNet Integration</span>
+            <NavLink href="orchestration">Orchestration</NavLink>
+            <NavLink href="escrow-settlement">Escrow & Settlement</NavLink>
+            <NavLink href="globalmesh">GlobalMesh</NavLink>
+            <NavLink href="vault-identity">Vault / KoreID / Guard</NavLink>
+            <NavLink href="crypto-blockchain">CryptoHost</NavLink>
+            <NavLink href="koreops-console">KoreOps / ULL</NavLink>
+            <NavLink href="ai-personas-cronjobs">AI / Cronjobs</NavLink>
+        </nav>
+        <main class="app-main">
+            @Body
+        </main>
+        <aside class="app-context">
+            <h3>Context Panel</h3>
+            <p>Use the Infinity Dashboard and Visibility Matrix to inspect and unblock flows.</p>
+        </aside>
+    </div>
+</div>

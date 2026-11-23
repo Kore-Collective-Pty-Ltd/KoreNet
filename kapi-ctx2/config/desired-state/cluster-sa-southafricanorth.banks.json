@@ -1,0 +1,739 @@
+{
+ "ManifestId": "dsm-bank-sa-southafricanorth-v1",
+ "Scope": "Bank",
+ "ScopeKey": "aks-korenet-banks-southafricanorth",
+ "Version": 1,
+ "IssuedAtUtc": "2026-11-02T00:00:00Z",
+ "IssuedBy": "Devin-DSM-authoring",
+ "Baseline": {
+  "capturedAtUtc": "2026-11-02",
+  "source": "live kubectl inventory \u2014 27 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed)",
+  "edgeNamespaces": [
+   "bank-absazajj",
+   "bank-bidbzajj",
+   "bank-cablzajj",
+   "bank-firnzajj",
+   "bank-iveszajj",
+   "bank-nedszajj",
+   "bank-sbzazajj"
+  ],
+  "edgeAbsentNamespaces": [
+   "bank-afrczajj",
+   "bank-barcugkx",
+   "bank-cbzazajj",
+   "bank-citiugka",
+   "bank-dfcuugka",
+   "bank-disczajj",
+   "bank-emlmzajj",
+   "bank-eqblugka",
+   "bank-gridzajj",
+   "bank-ithlzajj",
+   "bank-lisazajj",
+   "bank-posczajj",
+   "bank-sarbzajp",
+   "bank-sasfzajj",
+   "bank-sbicugkx",
+   "bank-sbswszmb",
+   "bank-scblzajj",
+   "bank-slibzajj",
+   "bank-ubanzajj",
+   "bank-ugbaugka"
+  ],
+  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+  "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
+ },
+ "Components": [
+  {
+   "Name": "absa-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-absazajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "korenet-edge",
+   "Kind": "Deployment",
+   "Namespace": "bank-absazajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-bank-server",
+   "Kind": "Deployment",
+   "Namespace": "bank-absazajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-gateway",
+   "Kind": "Deployment",
+   "Namespace": "bank-absazajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "african-bank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-afrczajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "barclays-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-barcugkx",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "bidvest-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-bidbzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "korenet-edge",
+   "Kind": "Deployment",
+   "Namespace": "bank-bidbzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-bank-server",
+   "Kind": "Deployment",
+   "Namespace": "bank-bidbzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-gateway",
+   "Kind": "Deployment",
+   "Namespace": "bank-bidbzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "capitec-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-cablzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "korenet-edge",
+   "Kind": "Deployment",
+   "Namespace": "bank-cablzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-bank-server",
+   "Kind": "Deployment",
+   "Namespace": "bank-cablzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-gateway",
+   "Kind": "Deployment",
+   "Namespace": "bank-cablzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "tymebank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-cbzazajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "citibank-uganda-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-citiugka",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "dfcu-uganda-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-dfcuugka",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "discovery-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-disczajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "eml-mutual-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-emlmzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "equity-uganda-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-eqblugka",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "korenet-edge",
+   "Kind": "Deployment",
+   "Namespace": "bank-firnzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-bank-server",
+   "Kind": "Deployment",
+   "Namespace": "bank-firnzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-gateway",
+   "Kind": "Deployment",
+   "Namespace": "bank-firnzajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "rmb-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-firnzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "grindrod-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-gridzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "ithala-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-ithlzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "investec-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-iveszajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "korenet-edge",
+   "Kind": "Deployment",
+   "Namespace": "bank-iveszajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-bank-server",
+   "Kind": "Deployment",
+   "Namespace": "bank-iveszajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-gateway",
+   "Kind": "Deployment",
+   "Namespace": "bank-iveszajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "mercantile-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-lisazajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "korenet-edge",
+   "Kind": "Deployment",
+   "Namespace": "bank-nedszajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-bank-server",
+   "Kind": "Deployment",
+   "Namespace": "bank-nedszajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-gateway",
+   "Kind": "Deployment",
+   "Namespace": "bank-nedszajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "nedbank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-nedszajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "postbank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-posczajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "sarb-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-sarbzajp",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "sasfin-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-sasfzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "stanbic-uganda-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbicugkx",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "sbsw-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbswszmb",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "korenet-edge",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbzazajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-bank-server",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbzazajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "korenet-edge-gateway",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbzazajj",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "edge",
+    "chart": "korenet-edge-7.7.8",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)"
+   }
+  },
+  {
+   "Name": "standardbank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbzazajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "standardchartered-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-scblzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "stanlib-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-slibzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "ubank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-ubanzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "bank-of-uganda-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-ugbaugka",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  }
+ ]
+}

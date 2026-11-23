@@ -43,7 +43,6 @@ ERROR_TOPICS: Dict[str, str] = {
     "infrastructure": "korenet-infrastructure-errors",
     "vault": "korenet-vault-errors",
     "auth": "korenet-vault-errors",
-    "validation": "korenet-validation-errors",
 }
 DEFAULT_ERROR_TOPIC = "korenet-infrastructure-errors"
 
@@ -395,6 +394,13 @@ class KoreObservability:
 
         payload = {
             "status": overall,
+            "scope": "readiness" if readiness else "process_liveness",
+            "note": (
+                None
+                if checks
+                else "no dependency checks registered — process liveness only; "
+                "asserts nothing about upstreams, replicas, or settlement state"
+            ),
             "serviceName": self.service_name,
             "version": self.service_version,
             "correlationId": g.get("correlation_id", uuid.uuid4().hex),

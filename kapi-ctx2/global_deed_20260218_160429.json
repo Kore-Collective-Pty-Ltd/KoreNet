@@ -1,0 +1,28 @@
+{
+  "document_type": "GLOBAL_SOVEREIGN_DEED",
+  "document_id": "GLOBAL-DEED-F08E05ADCE8D",
+  "title": "GLOBAL DEED OF SOVEREIGN TREASURY OPERATIONS",
+  "scope": "ALL_BANKS_REGULATORS_COUNTRIES",
+  "banks_covered": 27,
+  "regulators_covered": 14,
+  "countries_covered": 11,
+  "account_holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa"
+  },
+  "deed_terms": {
+    "ownership": "Full beneficial ownership of all KoreNet treasury operations",
+    "rights": "All rights, title, and interest in global treasury infrastructure",
+    "encumbrances": "Free and clear of all liens and encumbrances",
+    "governing_law": "International Banking Law and Local Jurisdictions"
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "execution_date": "2026-02-18T14:04:29.858253+00:00",
+  "blockchain_anchor": "170723731aff9f71fcf6341d01b9c672b7d99502b321ae32b064ada8aa185290"
+}

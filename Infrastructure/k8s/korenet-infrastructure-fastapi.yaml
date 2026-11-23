@@ -35,6 +35,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korenet-infrastructure-fastapi
   namespace: korenet
   labels:
@@ -44,7 +47,7 @@ metadata:
 # Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
 # Re-enable by setting replicas: 2 and gateway.fastapi_upstream_enabled: true.
 spec:
-  replicas: 0
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:

@@ -42,6 +42,54 @@ logger = logging.getLogger(__name__)
 
 WEBHOOK_SECRET = os.environ.get("ESCROW_WEBHOOK_SECRET")
 
+# ─── payment-truth contract (PY-ADOPT inline) ─────────────────────────────
+# A webhook receipt is a RECEIPT, not a processing outcome. This service
+# verifies authenticity and records the event — it performs no posting,
+# release, or beneficiary credit. Responses therefore say what actually
+# happened (received + recorded) and state plainly what did NOT happen.
+# Duplicate deliveries (retries, failover replay) are deduplicated on the
+# payload hash so a delayed callback never reports or records twice.
+
+import threading
+
+_DELIVERY_LOCK = threading.Lock()
+_SEEN_DELIVERIES = {}
+
+
+def _delivery_key(escrow_id, event_kind, raw_body):
+    """Dedup anchor: escrow id + event kind + exact signed payload."""
+    digest = hashlib.sha256(raw_body).hexdigest()
+    return f"{escrow_id}:{event_kind}:{digest}"
+
+
+def _claim_delivery(key):
+    with _DELIVERY_LOCK:
+        if key in _SEEN_DELIVERIES:
+            return False
+        _SEEN_DELIVERIES[key] = datetime.now(timezone.utc).isoformat()
+        return True
+
+
+def _receipt(event_kind, escrow_id, **extra):
+    """Truthful receipt: the event was authenticated and recorded. Nothing
+    else was done — posting and beneficiary credit are separate facts that
+    this service does not produce."""
+    return {
+        "success": True,
+        "escrow_id": escrow_id,
+        "event": event_kind,
+        "status": "received_and_recorded",
+        "signatureVerified": True,
+        "facts": {
+            "signature": {"status": "VERIFIED"},
+            "recording": {"status": "RECORDED"},
+            "posting": {"status": "NOT_PERFORMED_BY_THIS_SERVICE"},
+            "beneficiaryCredit": {"status": "NOT_EVIDENCED"},
+        },
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        **extra,
+    }
+
 
 def verify_signature(payload: bytes, signature: str) -> bool:
     """Verify HMAC signature of webhook payload"""
@@ -106,14 +154,19 @@ def escrow_release():
             f"Escrow release: {escrow_id} - {amount} {currency} to {beneficiary}"
         )
 
-        return jsonify(
-            {
-                "success": True,
-                "escrow_id": escrow_id,
-                "status": "release_processed",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
+        key = _delivery_key(escrow_id, "release", request.data)
+        if not _claim_delivery(key):
+            return jsonify(
+                {
+                    "success": True,
+                    "escrow_id": escrow_id,
+                    "status": "duplicate_ignored",
+                    "duplicate": True,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 200
+
+        return jsonify(_receipt("release", escrow_id))
 
     except Exception as e:
         logger.error(f"Error processing escrow release: {e}")
@@ -139,14 +192,19 @@ def escrow_lock():
 
         logger.info(f"Escrow lock: {escrow_id} - {amount} {currency}")
 
-        return jsonify(
-            {
-                "success": True,
-                "escrow_id": escrow_id,
-                "status": "lock_processed",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
+        key = _delivery_key(escrow_id, "lock", request.data)
+        if not _claim_delivery(key):
+            return jsonify(
+                {
+                    "success": True,
+                    "escrow_id": escrow_id,
+                    "status": "duplicate_ignored",
+                    "duplicate": True,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 200
+
+        return jsonify(_receipt("lock", escrow_id))
 
     except Exception as e:
         logger.error(f"Error processing escrow lock: {e}")
@@ -170,14 +228,19 @@ def escrow_dispute():
 
         logger.info(f"Escrow dispute: {escrow_id} - {dispute_reason}")
 
-        return jsonify(
-            {
-                "success": True,
-                "escrow_id": escrow_id,
-                "status": "dispute_registered",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
+        key = _delivery_key(escrow_id, "dispute", request.data)
+        if not _claim_delivery(key):
+            return jsonify(
+                {
+                    "success": True,
+                    "escrow_id": escrow_id,
+                    "status": "duplicate_ignored",
+                    "duplicate": True,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 200
+
+        return jsonify(_receipt("dispute", escrow_id))
 
     except Exception as e:
         logger.error(f"Error processing escrow dispute: {e}")
@@ -201,14 +264,19 @@ def escrow_status():
 
         logger.info(f"Escrow status update: {escrow_id} - {status}")
 
-        return jsonify(
-            {
-                "success": True,
-                "escrow_id": escrow_id,
-                "status": "status_updated",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
+        key = _delivery_key(escrow_id, "status", request.data)
+        if not _claim_delivery(key):
+            return jsonify(
+                {
+                    "success": True,
+                    "escrow_id": escrow_id,
+                    "status": "duplicate_ignored",
+                    "duplicate": True,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 200
+
+        return jsonify(_receipt("status", escrow_id, reportedStatus=status))
 
     except Exception as e:
         logger.error(f"Error processing escrow status: {e}")

@@ -42,7 +42,10 @@ metadata:
     app: signing-portal
     version: "7.7.7"
 spec:
-  # Single replica: file-backed envelope store has no cross-process write lock.
+  # requires: single-active-leader — file-backed envelope store; writes are
+  # now flock-guarded across gunicorn workers, but replicas have no shared
+  # volume, so each pod would keep its own divergent copy. Scale only behind
+  # a shared SIGNING_STORE_PATH (Azure Files PVC) or a SQL-backed store.
   replicas: 1
   selector:
     matchLabels:

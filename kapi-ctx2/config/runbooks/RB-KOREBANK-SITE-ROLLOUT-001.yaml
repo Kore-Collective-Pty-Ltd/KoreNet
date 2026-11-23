@@ -1,0 +1,82 @@
+runbookId: RB-KOREBANK-SITE-ROLLOUT-001
+version: "1.1.0"
+status: ACTIVE
+title: KoreBank Banking, Cards, Vaults, and Rail Presentation Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREBANK-SITE-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+
+fixedScope:
+  canonicalHost: korebank.korenet.cloud
+  namespace: default
+  deployment: banking-portal
+  container: banking-portal
+  canonicalIngress: default/banking-portal
+  observedLegacyIngresses:
+    - default/banking
+    - korenet/korenet-akskoreneet-banking
+  pipelineProjectDomain: CRM
+  fleetMutation: false
+  cardsMutation: false
+  financialExecution: false
+
+requiredParameters:
+  - bankingImage
+  - pipelineMapSha256
+  - fleetInventorySha256
+  - operatorIdentity
+  - reason
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - rolloutScope
+  - helmChartSha256
+
+rolloutScopes:
+  default: canonical
+  intentMustMatch: true
+  canonical:
+    behavior: existingCanonicalIngressConvergence
+  both-sites-images:
+    requiredParameters: [helmChartSha256]
+    chart: Infrastructure/helm/korenet-umbrella
+    chartHash: sha256OfCompactJsonSortedRelativePathAndFileSha256Pairs
+    targets:
+      - namespace: default
+        deployment: banking-portal
+        container: banking-portal
+        operation: imageCompareAndSwap
+      - namespace: korenet
+        deployment: korenet-akskoreneet-banking
+        container: banking
+        helmRelease: korenet-akskoreneet
+        operation: helmUpgradeReuseValuesNoHooks
+    ingressMutation: false
+    planMustChangeOnlyBankingImage: true
+    rollbackRefusesConcurrentRevision: true
+    verification: [bothHostHealthAndReadiness, bothHostCanonicalCapabilities]
+
+verification:
+  - immutableBankingImage
+  - deploymentReady
+  - exclusiveKoreBankIngressOwner
+  - pipelineProjectMapsBankingAndCardsToCRM
+  - fleetInventoryRegistersKoreBankHost
+  - healthReturnsOk
+  - cardsVaultsAndPaymentRailsCapabilityContract
+  - noCriticalRouteReturns5xx
+  - receiptIncludesTimestampActorReasonCorrelationAndValidation
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_korebank_site_rollout_001.py

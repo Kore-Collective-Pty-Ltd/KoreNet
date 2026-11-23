@@ -83,6 +83,44 @@ RABBITMQ_MESSAGES = Counter(
 )
 ACTIVE_CONNECTIONS = Gauge("korenet_active_connections", "Active database connections")
 
+# Terminal settlement/ledger outcomes — asserting one requires evidence +
+# a governed decision, never a bare caller-supplied string.
+_TERMINAL_STATUSES = frozenset(
+    {
+        "COMPLETED",
+        "SETTLED",
+        "CREDITED",
+        "CONFIRMED",
+        "POSTED",
+        "FINAL",
+        "RELEASED",
+        "PAID",
+        "RECONCILED",
+    }
+)
+
+
+def _is_terminal_status(status: Any) -> bool:
+    return str(status or "").strip().upper() in _TERMINAL_STATUSES
+
+
+def _grpc_metadata(context, key: str) -> Optional[str]:
+    try:
+        for k, v in context.invocation_metadata():
+            if k.lower() == key:
+                return v
+    except Exception:
+        return None
+    return None
+
+
+def _missing_evidence_refs(context) -> List[str]:
+    missing = []
+    for key in ("x-kore-evidence-ref", "x-kore-decision-ref"):
+        if not (_grpc_metadata(context, key) or "").strip():
+            missing.append(key)
+    return missing
+
 
 class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
     """Main database service handling all data operations"""
@@ -470,6 +508,45 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
         try:
             transaction_id = request.transaction_id
             new_status = request.status
+
+            # ── Evidence gate (BYPASS remediation) ────────────────────────
+            # A terminal status (COMPLETED/SETTLED/CREDITED/CONFIRMED/POSTED/
+            # FINAL/RELEASED/PAID) is a counterparty/ledger outcome, not an
+            # arbitrary string. Writing one without evidence lets any caller
+            # mark a transaction settled in SQL, Redis AND the Fabric record.
+            # Terminal writes therefore require BOTH:
+            #   x-kore-evidence-ref  — the evidence record attesting the
+            #                          outcome (pcf evidence ref / captured
+            #                          counterparty confirmation)
+            #   x-kore-decision-ref  — the durable governed decision that
+            #                          authorised the terminal transition
+            # Both refs are logged for the audit trail. Non-terminal
+            # transitions (PENDING/PROCESSING/RECEIVED/…) are unaffected.
+            if _is_terminal_status(new_status):
+                missing = _missing_evidence_refs(context)
+                if missing:
+                    context.set_code(grpc.StatusCode.PERMISSION_DENIED)
+                    detail = (
+                        f"terminal status {new_status!r} on {transaction_id} "
+                        f"requires gRPC metadata {', '.join(missing)} "
+                        "(evidence ref + governed decision ref); refusing "
+                        "unauthenticated terminal write"
+                    )
+                    logger.error(
+                        "terminal_status_write_blocked",
+                        transaction_id=transaction_id,
+                        status=new_status,
+                        missing=missing,
+                    )
+                    context.set_details(detail)
+                    return database_service_pb2.StatusResponse()
+                logger.info(
+                    "terminal_status_write_gated",
+                    transaction_id=transaction_id,
+                    status=new_status,
+                    evidence_ref=_grpc_metadata(context, "x-kore-evidence-ref"),
+                    decision_ref=_grpc_metadata(context, "x-kore-decision-ref"),
+                )
 
             # Update SQL Server
             async with self.sql_pool.acquire() as conn:

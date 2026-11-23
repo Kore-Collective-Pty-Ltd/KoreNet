@@ -142,4 +142,136 @@ public sealed class DesiredStateEvaluationWorkerTests
         Assert.Equal(((string?)null, (string?)null),
             KubectlActualStateSnapshotSource.ParseScopeKey(""));
     }
+
+    // ---------- scale-control reconcile inside the live cycle ----------
+
+    private sealed class StubInstructionStore : IScaleInstructionStore
+    {
+        private List<ScaleDownInstruction> _instructions;
+
+        public StubInstructionStore(params ScaleDownInstruction[] instructions) =>
+            _instructions = instructions.ToList();
+
+        public int ReloadCount { get; private set; }
+        public IReadOnlyList<string> LoadWarnings => [];
+        public ScaleDownInstruction? Get(string instructionId) =>
+            _instructions.FirstOrDefault(i => i.InstructionId == instructionId);
+        public IReadOnlyList<ScaleDownInstruction> List() => _instructions;
+        public void Reload() => ReloadCount++;
+        public void Add(ScaleDownInstruction instruction) => _instructions.Add(instruction);
+    }
+
+    private static ScaleDownInstruction Instruction(
+        string id, int replicas, ScaleInstructionLifecycle status = ScaleInstructionLifecycle.Active) =>
+        new(id,
+            new ScaleInstructionIssuer("bryan.maiden@korenet.cloud", "owner"),
+            "koreid-mfa-2026-11-22",
+            new ScaleInstructionScope(ScaleInstructionScopeKind.Workload, "svc-a")
+            { Namespace = "korenet" },
+            replicas,
+            Now.AddHours(-1),
+            "authorised drain window",
+            status);
+
+    private static (DesiredStateEvaluationWorker Worker, ScaleReconcileReportCache ScaleCache)
+        BuildWithScale(IDesiredStateManifestStore store, IActualStateSnapshotSource source,
+            IScaleInstructionStore instructions)
+    {
+        var scaleCache = new ScaleReconcileReportCache();
+        var worker = new DesiredStateEvaluationWorker(
+            store, source, new DesiredStateEvaluator(), new DesiredStateReportCache(),
+            NullLogger<DesiredStateEvaluationWorker>.Instance,
+            scaleInstructions: instructions, scaleReports: scaleCache);
+        return (worker, scaleCache);
+    }
+
+    [Fact]
+    public async Task EvaluateOnce_WithScaleStore_ProducesScaleReport()
+    {
+        var (worker, scaleCache) = BuildWithScale(
+            new StubManifestStore(Manifest("m1", "ctx/korenet", "svc-a")),
+            new StubSnapshotSource(_ => ActualStateSnapshot.FromKubectlDeploymentsJson(
+                KubectlJson("svc-a", 2))),
+            new StubInstructionStore());
+
+        await worker.EvaluateOnceAsync();
+
+        var eval = Assert.IsType<ScaleReconcileEvaluation>(scaleCache.Get("m1"));
+        var decision = Assert.Single(eval.Report.Decisions);
+        Assert.Equal(ScaleDecisionKind.ApprovedFloor, decision.Kind);
+        Assert.Equal(2, decision.EffectiveReplicas);
+    }
+
+    [Fact]
+    public async Task EvaluateOnce_ActiveInstruction_EnforcesRequestedReplicas()
+    {
+        var (worker, scaleCache) = BuildWithScale(
+            new StubManifestStore(Manifest("m1", "ctx/korenet", "svc-a")),
+            new StubSnapshotSource(_ => ActualStateSnapshot.FromKubectlDeploymentsJson(
+                KubectlJson("svc-a", 2))),
+            new StubInstructionStore(Instruction("sdi-20261122-drain", 0)));
+
+        await worker.EvaluateOnceAsync();
+
+        var decision = Assert.Single(scaleCache.Get("m1")!.Report.Decisions);
+        Assert.Equal(ScaleDecisionKind.EnforceHumanInstruction, decision.Kind);
+        Assert.Equal(0, decision.EffectiveReplicas);
+        Assert.Equal("sdi-20261122-drain", decision.AppliedInstructionId);
+    }
+
+    [Fact]
+    public async Task EvaluateOnce_LowReplicasWithoutInstruction_RaisesDiscrepancy()
+    {
+        var (worker, scaleCache) = BuildWithScale(
+            new StubManifestStore(Manifest("m1", "ctx/korenet", "svc-a")),
+            new StubSnapshotSource(_ => ActualStateSnapshot.FromKubectlDeploymentsJson(
+                KubectlJson("svc-a", 0))),
+            new StubInstructionStore());
+
+        await worker.EvaluateOnceAsync();
+
+        var decision = Assert.Single(scaleCache.Get("m1")!.Report.Decisions);
+        Assert.Equal(ScaleDecisionKind.ApprovedFloor, decision.Kind);
+        Assert.Equal(2, decision.EffectiveReplicas);
+        Assert.True(decision.Flags.HasFlag(ScaleDecisionFlag.UnexplainedReduction),
+            "a pre-existing low replica count is a discrepancy, never intent");
+    }
+
+    [Fact]
+    public async Task EvaluateOnce_InstructionIssuedMidRun_BindsNextCycleWithoutRestart()
+    {
+        var store = new StubInstructionStore();
+        var (worker, scaleCache) = BuildWithScale(
+            new StubManifestStore(Manifest("m1", "ctx/korenet", "svc-a")),
+            new StubSnapshotSource(_ => ActualStateSnapshot.FromKubectlDeploymentsJson(
+                KubectlJson("svc-a", 2))),
+            store);
+
+        await worker.EvaluateOnceAsync();
+        Assert.Equal(ScaleDecisionKind.ApprovedFloor,
+            scaleCache.Get("m1")!.Report.Decisions.Single().Kind);
+
+        store.Add(Instruction("sdi-20261122-late", 1));
+        await worker.EvaluateOnceAsync();
+
+        Assert.True(store.ReloadCount >= 2, "the corpus must be re-read every cycle");
+        var decision = scaleCache.Get("m1")!.Report.Decisions.Single();
+        Assert.Equal(ScaleDecisionKind.EnforceHumanInstruction, decision.Kind);
+        Assert.Equal(1, decision.EffectiveReplicas);
+    }
+
+    [Fact]
+    public async Task EvaluateOnce_SnapshotUnavailable_ProducesNoScaleReport()
+    {
+        var (worker, scaleCache) = BuildWithScale(
+            new StubManifestStore(Manifest("m1", "ctx/korenet", "svc-a")),
+            new StubSnapshotSource(_ => null),
+            new StubInstructionStore());
+
+        await worker.EvaluateOnceAsync();
+
+        // No scale posture is asserted without observed state — absence is
+        // honest, not clean.
+        Assert.Null(scaleCache.Get("m1"));
+    }
 }

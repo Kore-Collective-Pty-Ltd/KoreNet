@@ -1,0 +1,110 @@
+runbookId: RB-CRM-SQL-CUTOVER-RESYNC-001
+version: "1.0.0"
+status: ACTIVE
+title: One-way CRM PostgreSQL -> Azure SQL KoreNetProd delta re-sync at cutover (write freeze)
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-CUTOVER-RESYNC-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: false
+  idempotent: true            # a second run plans an empty delta (identical plan SHA for an empty delta)
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  passwordAuthenticationAllowed: false   # SQL side: Entra token only. PG side uses the existing managed secret binding.
+  deletesRows: false
+
+prerequisites:
+  - RB-CRM-SQL-SCHEMA-ALIGN-001 executed (migrations 002 + 004 applied, crm-main-sqlserver-v1 stamped)
+  - CRM write freeze in force for the whole dry-run -> review -> execute window (attested via writeFreezeEvidence)
+
+requiredParameters:
+  - executionIntentObject      # {runbookId: RB-CRM-SQL-CUTOVER-RESYNC-001, movesMoney: false}
+  - writeFreezeEvidence        # operator attestation reference that CRM writes are frozen (recorded; must be non-empty)
+  - expectedDeltaSha256        # plan SHA-256 printed by the reviewed dry run; execute refuses on mismatch
+
+optionalParameters:
+  - execute                    # default false (dry run, no writes)
+  - tables                     # subset of contract tables; crm_pnr_go_live_state is always refused
+  - maxRows                    # default 10000; refuse when planned inserts + updates exceed it
+  - sqlServer                  # default korenet-sql-san-prod.database.windows.net; ^[a-z0-9-]+\.database\.windows\.net$
+  - database                   # default KoreNetProd
+  - expectedPgDatabase         # default korenet_crm
+
+source:
+  binding: KORENET_CRM_PG_CONNECTION_STRING   # existing managed secret mcp-postgres-crm-db (libpq or Npgsql form)
+  database: korenet_crm
+  schema: public
+  session: SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY + psycopg read_only; verified via SHOW transaction_read_only
+
+target:
+  server: korenet-sql-san-prod.database.windows.net
+  database: KoreNetProd
+  schema: crm
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_crm_sql_cutover_resync_001.py
+  comparison: services/crm-portal/tools/crm_parity.py (CONTRACT, key_column, normalize, snapshot, compare, pg_rows, pg_connection) with main_schema.physical_table
+  packagedSupport:
+    - services/crm-portal/tools/crm_parity.py
+    - services/crm-portal/main_schema.py
+    - services/crm-portal/main_schema_contract.json
+    - services/crm-portal/import_preflight.py
+    - services/crm-portal/import_source_queries.py
+    - services/crm-portal/sqlserver_store.py
+  connectionBinding: KORENET_CRM_SQL_CONNECTION_STRING   # optional; when set it must be credential-free and match sqlServer/database
+  authentication: DefaultAzureCredential Entra token via SQL_COPT_SS_ACCESS_TOKEN (1256); without the binding the DSN is built from sqlServer/database (ODBC Driver 18, fallback 17); DSNs carrying PWD, Password, UID or Authentication are refused
+  planHash: >-
+    SHA-256 of canonical JSON (sorted keys, compact) mapping each in-scope table to
+    {columns, inserts:[sorted normalized keys], updates:[sorted normalized keys],
+    sourceRowsSha256 (PG row digests of planned keys), targetRowsSha256 (SQL row digests of update keys)}.
+    The row-digest components bind the reviewed values as well as the keys, so any change on either side after the dry run is refused.
+  transaction: >-
+    ONE SERIALIZABLE, XACT_ABORT SQL transaction for all tables: plan recomputation, INSERTs, UPDATEs and
+    post-verification parity commit together; any write error or residual delta rolls the whole re-sync back.
+  writes:
+    - INSERT rows whose key is missing in SQL (all compared columns); SET IDENTITY_INSERT only when the key column is an identity, turned off in finally
+    - UPDATE rows whose normalized digest differs (all compared columns, keyed); each statement must affect exactly one row
+    - parameterized statements only; identifiers only from the contract, validated and bracket-quoted; physical names via main_schema.physical_table
+  binding:
+    decimal: Decimal (exact)
+    timestamptz_to_datetime2: same UTC instant as naive datetime (D2)
+    timestamptz_to_datetimeoffset: aware value preserved (ISO text with offset)
+    json_and_text_array: JSON text (PostgreSQL to_jsonb(col)::text)
+    uuid: str
+    boolean: bit
+  columns: contract columns present on BOTH sides are compared and written; contract columns absent on either side are skipped and reported
+  excluded:
+    - crm_pnr_go_live_state (D4) - PostgreSQL holds a legacy shape; crm.crm_pnr_go_live_anchor starts empty and legacy crm.crm_pnr_go_live_state is never touched
+
+preflight:
+  - SQL @@SERVERNAME equals the first DNS label of sqlServer (case-insensitive) and DB_NAME() equals database
+  - report SUSER_SNAME() and HAS_PERMS_BY_NAME SELECT/INSERT/UPDATE on SCHEMA::crm; any 0 fails closed with MISSING_PERMISSION before any write
+  - PostgreSQL current_database() equals expectedPgDatabase and the session is read-only
+
+refusals:
+  - any table with rows present only in SQL (re-sync never deletes)
+  - duplicate or NULL keys on either side
+  - contract columns present in PostgreSQL but missing in SQL that carry non-NULL data
+  - table absent on either side, key column not compared, computed or non-key identity target columns
+  - planned inserts + updates above maxRows
+  - execute when the recomputed plan SHA-256 differs from expectedDeltaSha256
+
+verification:
+  - parity re-run for every in-scope table inside the transaction; insert, update and onlyInSql deltas must all be zero before COMMIT
+
+evidence:
+  output: structured JSON with correlationId, plan SHA-256, per-table counts before/after and delta counts, changed column names, PASS/FAIL; no row values, keys or secrets
+  measuredDelta20261012: >-
+    inserts crm_beneficiaries 8, crm_card_loads 2, crm_emergency_payroll_cases 16, crm_employee_benefits 52,
+    crm_schema_migrations 2; updates crm_instruments 3167 (updated_at only), crm_schema_migrations 161 (applied_at only); onlyInSql 0
+  review: services/crm-portal/CRM_SQL_MAPPING_REVIEW.md
+  decisions:
+    - D2 (datetime2 holds UTC; aware timestamps bound as the same UTC instant)
+    - D4 (CRM-owned PNR go-live anchor; legacy table excluded)
+    - D8 (data parity and freshness; final delta re-sync under a CRM write freeze via this runbook)
