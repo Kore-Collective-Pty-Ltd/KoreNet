@@ -91,9 +91,29 @@ Desks observed in the desired-state corpus (`bank-*` namespaces):
 
 | Suite | Result |
 |---|---|
-| `KoreNet.OmegaEngine.Tests` — DesiredState filter | **61/61 passed** (incl. 5 new tests: scale report production, instruction enforcement, unexplained-reduction discrepancy, mid-run instruction binding without restart, no-report-on-missing-snapshot) |
-| `KoreNet.OmegaEngine.Tests` — OmegaCapabilityTests | 37/37 passed (incl. 77-probe count) |
+| `KoreNet.OmegaEngine.Tests` — full suite | **211/211 passed** |
+| `KoreNet.OmegaEngine.Tests` — DesiredState filter | 61/61 (incl. 5 new worker tests: report production, instruction enforcement, unexplained-reduction discrepancy, mid-run instruction binding without restart, no-report-on-missing-snapshot) |
+| `KoreNet.OmegaEngine.Tests` — OmegaCapabilityTests | 37/37 (incl. 77-probe count) |
 | `KoreNet.OmegaEngine.Host` build | succeeded, 0 warnings |
+| pytest `tests/test_directive_controls.py` + `test_payment_truth.py` + `test_verify_scale_targets.py` | **all passed** (1 xfail) — after fixing a real cross-namespace leak found by `test_instruction_does_not_leak_namespaces` |
+
+## Bug fixed during verification
+
+`Scripts/verify_scale_targets.py` — `Instruction.covers` matched the bare
+workload-name candidate before the namespace guard ran, so a namespaced
+`sdi-*` workload instruction silently authorised scale-downs in **other**
+namespaces. Fixed: namespaced instructions bind only same-namespace knobs.
+The file was also untracked (Scripts/ is gitignored while committed tests
+import it) — now committed.
+
+## Commits
+
+- `79443ce60c` — feat(scale-control,payment-truth): wire durable human
+  scale-down gate into live DSM reconcile; consolidate Omega directive
+  remediation (31,669 files incl. prior-pass truth/fencing surfaces).
+- `f5a4464937` — fix(scale-control): namespace-scoped workload instruction
+  no longer authorises cross-namespace scale-down.
+- Branch `fix/omega-portal-img` — not pushed (no push requested).
 
 ## Verification limitations (honest)
 
