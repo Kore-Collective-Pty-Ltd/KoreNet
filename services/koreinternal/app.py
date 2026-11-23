@@ -26,6 +26,7 @@ authorization modes as the consumer triggers they mirror.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -212,6 +213,10 @@ class _State:
 
 _state = _State()
 _store = IntentStore(_config.redis_url)
+# Idempotency index: caller key (idempotencyKey|paymentId|intentId) ->
+# intentId. A retried/duplicated submission returns the original record —
+# never a second intent (payment id + instruction hash contract).
+_dedupe_index: Dict[str, str] = {}
 app = FastAPI(title="KoreNet KoreInternal", version=__version__)
 
 
@@ -289,6 +294,62 @@ async def _record_intent(
         )
 
     correlation_id = _correlation_id(request, payload)
+    intent_payload = {k: v for k, v in payload.items() if k != "correlationId"}
+    ihash = hashlib.sha256(
+        json.dumps(
+            {"kind": intent_kind, "payload": intent_payload},
+            sort_keys=True, default=str,
+        ).encode("utf-8")
+    ).hexdigest()
+    dedupe_key = str(
+        payload.get("idempotencyKey")
+        or payload.get("paymentId")
+        or payload.get("intentId")
+        or ""
+    ).strip()
+    if dedupe_key:
+        prior_id = _dedupe_index.get(f"{intent_kind}:{dedupe_key}")
+        if prior_id is not None:
+            prior = _store.get(prior_id)
+            if prior is None:
+                return JSONResponse(
+                    {
+                        "status": "REJECTED",
+                        "correlationId": correlation_id,
+                        "error": "dedupe_conflict",
+                        "detail": "original intent not resolvable — "
+                        "refusing to record a second (fail-closed)",
+                    },
+                    409,
+                )
+            if prior.get("instructionHash") != ihash:
+                # Same caller key, mutated instruction — ambiguous, fail
+                # closed; never silently record a mutated intent.
+                return JSONResponse(
+                    {
+                        "status": "REJECTED",
+                        "correlationId": correlation_id,
+                        "error": "dedupe_conflict",
+                        "detail": f"{dedupe_key!r} was already recorded "
+                        "under a different instruction hash — mutation/"
+                        "replay conflict (fail-closed)",
+                    },
+                    409,
+                )
+            body: Dict[str, Any] = {
+                "status": "INTENT_RECORDED",
+                "deduplicated": True,
+                "correlationId": correlation_id,
+                "triggerId": trigger["id"],
+                "intentId": prior["intentId"],
+                "kind": prior["kind"],
+                "executed": False,
+                "recordedAt": prior["receivedAt"],
+                "note": _DOCTRINE_NOTE,
+            }
+            if prior.get("accountId"):
+                body["accountId"] = prior["accountId"]
+            return JSONResponse(body, 200)
     record = {
         "intentId": f"{SERVICE}-{uuid.uuid4()}",
         "triggerId": trigger["id"],
@@ -298,11 +359,14 @@ async def _record_intent(
         "correlationId": correlation_id,
         "accountId": payload.get("accountId"),
         "receivedAt": _utcnow(),
+        "instructionHash": ihash,
         # Store the caller-supplied fields minus transport metadata so the
         # intent view shows what was proposed — never what was posted.
-        "payload": {k: v for k, v in payload.items() if k != "correlationId"},
+        "payload": intent_payload,
     }
     _store.put(record)
+    if dedupe_key:
+        _dedupe_index[f"{intent_kind}:{dedupe_key}"] = record["intentId"]
     _state.intents_recorded += 1
     _emit_krpt(trigger, record, correlation_id)
 

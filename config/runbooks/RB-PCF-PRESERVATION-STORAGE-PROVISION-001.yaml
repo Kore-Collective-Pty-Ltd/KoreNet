@@ -1,6 +1,6 @@
 runbookId: RB-PCF-PRESERVATION-STORAGE-PROVISION-001
 title: PCF Unmounted Preservation Storage Provisioning
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PCF-PRESERVATION-STORAGE-PROVISION-001"
 sourceRegistrationApproved: true
@@ -9,7 +9,9 @@ liveExecutionApproved: false
 contract:
   movesMoney: false
   setsCustomerVisible: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   disabledByDefault: true
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true

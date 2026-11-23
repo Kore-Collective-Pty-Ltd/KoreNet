@@ -1,1 +1,17 @@
 runbookId: RB-PAYROLL-VAULT-PREFUND-MULTI-001
+version: "1.0.0"
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+
+limitations:
+  - executor wiring required for live execution

@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreSettlement.Proto";
+
+package postpaymentreport;
+
+service PostPaymentReportService {
+  rpc GeneratePostPaymentReport (GeneratePostPaymentReportRequest) returns (GeneratePostPaymentReportResponse);
+}
+
+message GeneratePostPaymentReportRequest {
+  string uetr = 1;
+  string pid = 2;
+  bool force_complete = 3;
+}
+
+message ArtifactRecord {
+  string artifact_id = 1;
+  string type = 2;
+  string storage_uri = 3;
+  string hash = 4;
+  string kore_id = 5;
+  string created_at = 6;
+}
+
+message GeneratePostPaymentReportResponse {
+  string status = 1;
+  string kore_id = 2;
+  repeated ArtifactRecord artifacts = 3;
+  repeated string events = 4;
+  map<string,string> meta = 5;
+  string consolidated_pdf_uri = 6;
+  string consolidated_pdf_filename = 7;
+}

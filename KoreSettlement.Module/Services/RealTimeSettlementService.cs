@@ -97,10 +97,11 @@ namespace KoreSettlement.Module.Services
             
             if (_settlementStatuses.TryGetValue(request.SettlementKoreId, out var statusInfo))
             {
+                // TRUTH CONTROL: report the recorded status, not a canned "Processing".
                 return new SettlementStatusResponse
                 {
                     SettlementKoreId = request.SettlementKoreId,
-                    Status = Protos.SettlementStatus.Processing,
+                    Status = ParseSettlementStatus(statusInfo.CurrentStatus),
                     ProgressPercentage = statusInfo.ProgressPercentage,
                     CurrentStep = statusInfo.CurrentStep,
                     Details = statusInfo.EstimatedCompletion
@@ -169,12 +170,15 @@ namespace KoreSettlement.Module.Services
                 request.ComplianceCostFactor,
                 request.NetworkRedundancyNodes,
                 request.CryptographicProofTime);
-            
+
+            // TRUTH CONTROL: a computed finality time is an ESTIMATE, not confirmation.
+            // "FINAL" previously was claimed whenever the formula returned < 60s with no
+            // chain/rail evidence. IsFinal may only be set by an evidenced finality fact.
             return new FinalityResponse
             {
-                IsFinal = finalityTime < 60,
+                IsFinal = false,
                 FinalityTimeSeconds = finalityTime,
-                Status = finalityTime < 60 ? "FINAL" : "PENDING",
+                Status = "ESTIMATED",
                 Confirmations = (int)(finalityTime / 10),
                 CalculationFormula = "T = V * C * N * P",
                 Factors = { $"TransactionValue={request.TransactionValue}", $"ComplianceCostFactor={request.ComplianceCostFactor}", $"NetworkRedundancyNodes={request.NetworkRedundancyNodes}", $"CryptographicProofTime={request.CryptographicProofTime}" }

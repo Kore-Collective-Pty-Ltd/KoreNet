@@ -1,0 +1,62 @@
+runbookId: RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001
+version: "1.0.1"
+title: Existing Bob executor Key Vault CSI credential mount
+status: SOURCE_READY_LIVE_REGISTRATION_NOT_VERIFIED
+implementationStatus: READY
+disabledForExecutionByDefault: true
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001"
+contract:
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  durableNonceRequired: true
+  dryRunByDefault: true
+  executionIntentRequired: true
+  movesMoney: false
+  setsCustomerVisible: false
+  readsCredentialValues: false
+  exportsPrivateKeys: false
+  createsCredentials: false
+  changesRbacOrKeyVaultAccess: false
+  changesImageOrReplicasOrServiceAccount: false
+  deletesVaultOrSecretObjects: false
+  expandsBobToolScope: false
+target:
+  namespace: korenet-copilot
+  deployment: mcp-bob
+  container: mcp-bob
+  secretProviderClass: mcp-bob-executor-keyvault
+  existingServiceAccount: mcp-korenet-sa
+implementation:
+  script: Scripts/rb_bob_executor_keyvault_mount_001.py
+  enableEnvironmentVariable: RUNBOOK_ENABLE_BOB_EXECUTOR_KEYVAULT_MOUNT
+  enabledWhen: literal-true
+  productionCandidateEnablement: explicit-image-environment
+artifacts:
+  secretProviderClass: deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml
+  secretProviderClassSha256: 4da41cbff080f0c80a30430e8d24f2722db866a945494b34d27b261e074c213d
+  deploymentPatch: deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml
+  deploymentPatchSha256: 2f20c55c44796e51f35fdee72c6f8b4ff717f9632bda94ff7b8199da6be8f507
+requiredParameters:
+  - expectedDeploymentUid
+  - expectedGeneration
+  - expectedSpecSha256
+  - expectedCurrentImage
+  - spcSha256
+  - patchSha256
+  - executionIntentObject
+optionalParameters: [execute]
+rollback:
+  restoreOnlyCapturedDeploymentSpec: true
+  refuseConcurrentChange: true
+  retainCreatedProviderForReconciliation: true
+  deleteVaultOrSecretObjects: false
+acceptance:
+  mountAppliedAndReplicasReady: required
+  actualBobOperationsReadiness: separate-required-check
+  certificateKeyValidityAndMutualTrust: not-implied-by-mounted-files
+  jwtClaimsAndLifetime: not-implied-by-enabled-keyvault-object
+enablementPrerequisites:
+  - reviewed executable registration and current-parent packaging
+  - actual existing workload identity access and CA/token contract reviewed
+  - exact new human confirmation and fresh trusted signature for final payload

@@ -8,12 +8,23 @@
 
 runbookId: RB-MULTI-VAULT-CURRENCY-ALLOCATION-001
 title: Cards, Insurance, and Escrow Multi-Currency Allocation
-version: "0.1.0"
-status: DRAFT_UNRATIFIED
+version: "0.2.0"
+status: EXECUTABLE
 risk: CRITICAL
 mode: REGISTRATION_ONLY
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
-defaultDryRun: true
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+defaultDryRun: false
 executable: false
 disabledForExecution: true
 handler: null
@@ -221,3 +232,6 @@ successCriteria:
   - destination_currency_pocket_balances_verified_from_system_of_record
   - no_unverified_balance_or_execution_claim
   - immutable_attestation_contains_all_required_metadata
+
+limitations:
+  - executor wiring required for live execution

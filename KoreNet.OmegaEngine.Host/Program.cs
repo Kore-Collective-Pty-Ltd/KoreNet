@@ -116,6 +116,35 @@ else
 builder.Services.AddSingleton<IDesiredStateManifestStore>(
     new FileDesiredStateManifestStore(dsmDirectory));
 
+// Scale-control instruction store: the durable human scale-down corpus the
+// reconciler honours (config/scale-control/instructions; see the corpus
+// README). Bound to Omega:ScaleControl:InstructionDirectory. A missing
+// directory surfaces as a load warning, never a startup failure — an empty
+// instruction set means the approved floor is the only answer automation
+// may produce.
+var sdiDirConfig = builder.Configuration["Omega:ScaleControl:InstructionDirectory"];
+var sdiDirectory = sdiDirConfig;
+if (string.IsNullOrWhiteSpace(sdiDirectory))
+{
+    sdiDirectory = Path.Combine(
+        builder.Environment.ContentRootPath, "config", "scale-control", "instructions");
+}
+else
+{
+    try
+    {
+        sdiDirectory = Path.GetFullPath(sdiDirConfig, builder.Environment.ContentRootPath);
+    }
+    catch (Exception ex) when (ex is ArgumentException or NotSupportedException
+        or System.Security.SecurityException)
+    {
+        // fall through with the configured value; the store accounts for it.
+    }
+}
+builder.Services.AddSingleton<IScaleInstructionStore>(
+    new FileScaleInstructionStore(sdiDirectory));
+builder.Services.AddSingleton<ScaleReconcileReportCache>();
+
 // Live DSM feed: periodic kubectl snapshot → evaluate → cached report.
 // Disabled unless Omega:DesiredState:LiveFeedEnabled — a host without
 // cluster access must not shell out to kubectl unexpectedly, and a disabled
@@ -133,7 +162,9 @@ if (builder.Configuration.GetValue("Omega:DesiredState:LiveFeedEnabled", false))
             sp.GetRequiredService<IActualStateSnapshotSource>(),
             sp.GetRequiredService<DesiredStateEvaluator>(),
             sp.GetRequiredService<DesiredStateReportCache>(),
-            sp.GetRequiredService<ILogger<DesiredStateEvaluationWorker>>())
+            sp.GetRequiredService<ILogger<DesiredStateEvaluationWorker>>(),
+            scaleInstructions: sp.GetRequiredService<IScaleInstructionStore>(),
+            scaleReports: sp.GetRequiredService<ScaleReconcileReportCache>())
         {
             Interval = TimeSpan.FromSeconds(Math.Clamp(seconds, 15, 86400)),
         };
@@ -355,6 +386,89 @@ app.MapGet("/omega/desired-state/report/{manifestId}",
                 detail = $"manifest {manifestId} has no live evaluation yet — " +
                     "the feed is disabled or its first cycle has not completed",
             }));
+
+// ---- Scale control ---------------------------------------------------------
+// The durable human scale-down corpus and the latest reconcile reports.
+// Read-only: instructions are authored as files under the instruction
+// directory by an authenticated human — the host never mints them, and
+// there is deliberately no endpoint that issues, amends or revokes an
+// instruction. Agents hold no scale-down authority.
+app.MapGet("/omega/scale-control/instructions", (IScaleInstructionStore store) =>
+    Results.Ok(new
+    {
+        instructions = store.List()
+            .Select(i => new
+            {
+                instructionId = i.InstructionId,
+                issuedBy = new { i.IssuedBy.HumanIdentity, i.IssuedBy.Authority },
+                i.AuthenticatedBy,
+                scope = new
+                {
+                    kind = i.Scope.Kind.ToString(),
+                    i.Scope.Namespace,
+                    i.Scope.Selector,
+                },
+                i.RequestedReplicas,
+                i.IssuedAt,
+                i.ExpiresAt,
+                i.RestorationCondition,
+                status = i.Status.ToString(),
+                reason = i.Reason,
+            })
+            .OrderBy(i => i.instructionId, StringComparer.Ordinal),
+        loadWarnings = store.LoadWarnings,
+    }));
+
+app.MapPost("/omega/scale-control/instructions/reload", (IScaleInstructionStore store) =>
+{
+    store.Reload();
+    return Results.Ok(new
+    {
+        instructions = store.List().Count,
+        loadWarnings = store.LoadWarnings,
+    });
+});
+
+app.MapGet("/omega/scale-control/reports", (ScaleReconcileReportCache cache) =>
+    Results.Ok(new
+    {
+        reports = cache.All()
+            .OrderBy(r => r.ManifestId, StringComparer.Ordinal),
+    }));
+
+app.MapGet("/omega/scale-control/report/{manifestId}",
+    (string manifestId, ScaleReconcileReportCache cache) =>
+        cache.Get(manifestId) is { } evaluation
+            ? Results.Ok(evaluation)
+            : Results.NotFound(new
+            {
+                error = "NO_SCALE_EVALUATION",
+                detail = $"manifest {manifestId} has no live scale reconcile yet — " +
+                    "the feed is disabled or its first cycle has not completed",
+            }));
+
+// On-demand reconcile: manifest targets + a supplied kubectl snapshot → the
+// same report the live worker produces. The instruction corpus is re-read
+// so a just-issued instruction binds this call, not the next cycle.
+app.MapPost("/omega/scale-control/evaluate",
+    (DesiredStateEvaluateRequest req, IDesiredStateManifestStore store,
+     IScaleInstructionStore instructions) =>
+    {
+        if (string.IsNullOrWhiteSpace(req.ManifestId))
+            return Results.BadRequest(new { error = "manifestId is required" });
+        if (string.IsNullOrWhiteSpace(req.KubectlDeploymentsJson))
+            return Results.BadRequest(new { error = "kubectlDeploymentsJson is required" });
+        if (store.Get(req.ManifestId) is not { } manifest)
+            return Results.NotFound(new { error = $"unknown manifest {req.ManifestId}" });
+
+        var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(
+            req.KubectlDeploymentsJson, req.ClusterContext ?? "unknown");
+        instructions.Reload();
+        var report = ScaleInstructionReconciler.Reconcile(
+            DesiredStateEvaluationWorker.ToScaleTargets(manifest, snapshot),
+            instructions.List(), DateTimeOffset.UtcNow);
+        return Results.Ok(report);
+    });
 
 app.MapPost("/omega/desired-state/evaluate-now",
     async (DesiredStateEvaluationWorker? worker, CancellationToken ct) =>

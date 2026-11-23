@@ -1,0 +1,6 @@
+apiVersion: v2
+name: monitoring
+description: KoreNet Monitoring Stack (Prometheus, Grafana, AlertManager)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

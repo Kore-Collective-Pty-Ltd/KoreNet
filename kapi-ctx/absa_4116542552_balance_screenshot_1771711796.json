@@ -1,0 +1,13 @@
+{
+  "account_number": "4116542552",
+  "bank_name": "ABSA Bank",
+  "balance": "48,000,000.00 ZAR",
+  "available_balance": "48,000,000.00 ZAR",
+  "fund_visibility": "visible",
+  "blanket_status": "lifted",
+  "korerouter_status": "active",
+  "spendability": "confirmed",
+  "screenshot_timestamp": "2026-02-21T22:09:56.370339Z",
+  "app_emulator": "absa_mobile_banking",
+  "verification_status": "confirmed"
+}

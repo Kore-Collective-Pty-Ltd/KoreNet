@@ -1,0 +1,138 @@
+runbookId: RB-SENTINEL-RECOVERY-001
+title: Sentinel Exact-Target Recovery
+version: "1.3.1"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-RECOVERY-001"
+
+contract:
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  movesMoney: false
+  modifiesSecretValues: false
+  modifiesRbac: false
+  modifiesReplicas: false
+  modifiesArgo: false
+  modifiesOnly: [targetContainerImage, canonicalCredentialReferences, explicitlyRequestedAllowListedReadinessBootstrap, ledgerRecoveryStartupEnablement]
+
+scope:
+  context: akskoreneet
+  namespace: korenet
+  oneTargetPerExecution: true
+  targets:
+    korenet-akskoreneet-sentinel-ledger-finality: sentinel-ledger-finality
+    korenet-akskoreneet-sentinel-persona: sentinel-persona
+    korenet-akskoreneet-sentinel-worker: korenet/sentinel-worker
+    sentinel-chat: korenet/sentinel-chat
+    sentinelcli: sentinelcli
+  registry: korenetsacr.azurecr.io
+  excluded: [forceclear, financialArming, scaledDownDeployments, otherNamespaces]
+
+requiredParameters:
+  - target
+  - image
+  - sourceCommit
+  - expectedUid
+  - expectedSpecSha256
+  - rollbackOnFailure
+  - executionIntentObject
+optionalParameters: [execute, timeoutSeconds, bootstrapReadiness, recoveryStartup]
+workerEscalationBindings:
+  target: korenet-akskoreneet-sentinel-worker
+  secretName: korenet-secrets
+  secretKey: SERVICEBUS_CONNECTION_STRING
+  settings: [Escalation__Bank__ConnectionString, Escalation__Gbcc__ConnectionString, Escalation__Kors__ConnectionString]
+  replacesLegacyReferences: true
+  preservesTopics: true
+  appliesToOtherTargets: false
+  credentialAuthenticationRequired: true
+recoveryStartup:
+  target: korenet-akskoreneet-sentinel-ledger-finality
+  requiredForTarget: true
+  allowedValue: true
+  rejectedForOtherTargets: true
+  environment: {name: LedgerFinality__RecoveryStartup, value: "true"}
+  disableAllowed: false
+  rejectEnvironmentAliases: true
+  rejectCommandOrArgsOverrides: true
+  baselineRecoveryAttestationAvailable: false
+readinessBootstrap:
+  default: false
+  target: korenet-akskoreneet-sentinel-ledger-finality
+  requiresAbsentProbe: true
+  httpGet: {path: /health, port: 8080, scheme: HTTP}
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  successThreshold: 1
+  failureThreshold: 3
+  source: Sentinel.LedgerFinality/Program.cs
+  dependencyCheck: LedgerFinalityDbContext
+  additionalTargets:
+    korenet-akskoreneet-sentinel-persona:
+      httpGet: {path: /health/ready, port: 8080, scheme: HTTP}
+      initialDelaySeconds: 10
+      periodSeconds: 5
+      timeoutSeconds: 7
+      successThreshold: 1
+      failureThreshold: 3
+      source: Sentinel.Persona.Module/Services/PersonaReadinessCheck.cs
+      dependencyCheck: SignedReadOnlyFabricReadiness
+    korenet-akskoreneet-sentinel-worker:
+      httpGet: {path: /health/ready, port: 8080, scheme: HTTP}
+      initialDelaySeconds: 10
+      periodSeconds: 5
+      timeoutSeconds: 7
+      successThreshold: 1
+      failureThreshold: 3
+      source: Sentinel/KoreNet.Sentinel.Worker/Services/ReceiverReadinessCheck.cs
+      dependencyCheck: RunningReceiverAndNonDestructiveSubscriptionPeek
+executionIntent:
+  requestedAction: RECOVER_SENTINEL_DEPLOYMENT
+  verificationOnly: false
+  movesMoney: false
+  financialExecution: false
+
+preflight:
+  - Exact deployment UID and canonical full-spec SHA256 match signed parameters.
+  - Target container has an existing readiness probe and no duplicate environment names, or bootstrapReadiness explicitly requests the fixed allow-listed probe where none exists.
+  - Argo ApplicationSet and application controllers are attested scaled to zero by a separate approved maintenance operation.
+  - No Argo controller pods remain, including terminating pods.
+  - Canonical Graph credentials match the fixed tenant and application and authenticate without redirect.
+  - Canonical Service Bus connection targets an approved namespace and authenticates a read-only namespace-properties request.
+  - Server-side JSON patch dry-run succeeds.
+  - Repeat Argo and baseline checks immediately before compare-and-swap mutation.
+
+verification:
+  - Exact candidate spec, observed generation, updated, ready and available replica counts.
+  - Running Ready pods belong to ReplicaSets controlled by the exact deployment UID.
+  - Every target container uses and attests the approved immutable image digest.
+rollback:
+  restore: exactBaselinePodTemplate
+  automaticRestoreTargets: [korenet-akskoreneet-sentinel-persona, korenet-akskoreneet-sentinel-worker, sentinel-chat, sentinelcli]
+  ledgerFinality: refuseAutomaticRestorationWithoutRecoveryAttestation
+  ledgerBlockedReport: BLOCKED_UNVERIFIED_RECOVERY_BASELINE
+  concurrencyGuard: deploymentUidAndResourceVersionAndFullSpec
+  neverOverwriteConcurrentChange: true
+  healthyRecoveryClaim: false
+  report: BASELINE_RESTORED_HEALTH_UNVERIFIED or BASELINE_UNCHANGED or BLOCKED_CONCURRENT_CHANGE or BLOCKED_UNVERIFIED_RECOVERY_BASELINE or FAILED
+
+limitations:
+  - Ledger recovery requires recoveryStartup true; independently verify the candidate image implements the startup mode before signing.
+  - Ledger rollback is blocked because no baseline image recovery attestation is available; a flag alone is not proof. Failed candidates require supervised remediation with Argo still suspended.
+  - Readiness bootstrap is limited to ledger-finality, persona and worker with independently reviewed images implementing their exact health endpoint; chat and CLI cannot use it.
+  - Persona readiness covers its Fabric readiness dependency; worker readiness covers its running receiver and a non-destructive peek, not all worker workflows.
+  - Source commit and image provenance require independent review before signing approval.
+  - Pod readiness is not an attestation of application functionality or downstream financial effects.
+  - Service Bus namespace-properties authentication requires management-read permission; insufficient permission blocks recovery.
+  - Missing or invalid canonical credentials require a separate approved credential-recovery operation.
+  - Restoring the previously unhealthy baseline does not resolve the incident.
+  - Keep Argo suspended until reviewed desired state matches the recovered template; resumption is separate and never automatic.
+
+implementation:
+  executionPath: in-process-exact-target-recovery
+  module: Tools/runbook-executor/src/sentinelRecoveryRunbook.ts

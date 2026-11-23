@@ -113,26 +113,47 @@ namespace PaymentFinality.Module.Services
             var subledgerSum = await GetSubledgerSumAsync(payment.PostingGLAccount, payment.Currency, cancellationToken);
             record.SubledgerSum = subledgerSum;
 
-            // Step 5: Check Nostro vs GL
-            if (nostroBalance.HasValue && glBalance.HasValue)
+            // Step 5: Check Nostro vs GL — only when BOTH sides were actually retrieved.
+            var nostroGLEvidenceAvailable = nostroBalance.HasValue && glBalance.HasValue;
+            if (nostroGLEvidenceAvailable)
             {
                 var nostroGLDiff = nostroBalance.Value - glBalance.Value;
                 record.NostroGLDifference = nostroGLDiff;
                 record.NostroGLMismatch = Math.Abs(nostroGLDiff) > 0.01m; // Allow for rounding
             }
 
-            // Step 6: Check GL vs Sub-ledger sum
-            if (glBalance.HasValue && subledgerSum.HasValue)
+            // Step 6: Check GL vs Sub-ledger sum — same evidence guard.
+            var glSubledgerEvidenceAvailable = glBalance.HasValue && subledgerSum.HasValue;
+            if (glSubledgerEvidenceAvailable)
             {
                 var glSubledgerDiff = glBalance.Value - subledgerSum.Value;
                 record.GLSubledgerDifference = glSubledgerDiff;
                 record.GLSubledgerMismatch = Math.Abs(glSubledgerDiff) > 0.01m; // Allow for rounding
             }
 
-            // Step 7: Determine overall status
+            // Step 7: Determine overall status.
+            // TRUTH CONTROL: absent evidence is NOT a match. Previously null balances
+            // silently produced MATCHED. Unverifiable comparisons are EXCEPTIONs.
             record.HasMismatch = record.NostroGLMismatch || record.GLSubledgerMismatch;
 
-            if (record.HasMismatch)
+            if (!nostroGLEvidenceAvailable || !glSubledgerEvidenceAvailable)
+            {
+                var missing = new List<string>();
+                if (!nostroGLEvidenceAvailable) missing.Add("nostro/GL balance pair");
+                if (!glSubledgerEvidenceAvailable) missing.Add("GL/sub-ledger-sum pair");
+
+                record.Status = ReconciliationStatus.EXCEPTION;
+                record.HasMismatch = true;
+                record.ExceptionCreated = true;
+                record.ExceptionId = Guid.NewGuid();
+                record.ExceptionType = ReconciliationExceptionTypes.EVIDENCE_UNAVAILABLE;
+                record.ExceptionDescription = $"Comparison could not run — missing evidence: {string.Join(" and ", missing)}. MATCHED was not claimed.";
+                record.ExceptionAgingStart = now;
+                record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
+
+                _logger.LogWarning("Reconciliation UNVERIFIABLE for {KoreId}: {Description}", koreId, record.ExceptionDescription);
+            }
+            else if (record.HasMismatch)
             {
                 record.Status = ReconciliationStatus.MISMATCHED;
                 record.ExceptionCreated = true;
@@ -222,7 +243,8 @@ namespace PaymentFinality.Module.Services
             record.GLBalance = glBalance;
             record.GLBalanceAt = now;
 
-            if (nostroBalance.HasValue && glBalance.HasValue)
+            var nostroGLEvidenceAvailable = nostroBalance.HasValue && glBalance.HasValue;
+            if (nostroGLEvidenceAvailable)
             {
                 var diff = nostroBalance.Value - glBalance.Value;
                 record.NostroGLDifference = diff;
@@ -230,18 +252,34 @@ namespace PaymentFinality.Module.Services
                 record.HasMismatch = record.NostroGLMismatch;
             }
 
-            record.Status = record.HasMismatch ? ReconciliationStatus.MISMATCHED : ReconciliationStatus.MATCHED;
-            if (!record.HasMismatch)
+            // TRUTH CONTROL: if either balance could not be retrieved the comparison
+            // never ran — EXCEPTION, not MATCHED.
+            if (!nostroGLEvidenceAvailable)
             {
-                record.ReconciledAt = now;
+                record.Status = ReconciliationStatus.EXCEPTION;
+                record.HasMismatch = true;
+                record.ExceptionCreated = true;
+                record.ExceptionId = Guid.NewGuid();
+                record.ExceptionType = ReconciliationExceptionTypes.EVIDENCE_UNAVAILABLE;
+                record.ExceptionDescription = "Nostro-GL comparison could not run — nostro or GL balance unavailable. MATCHED was not claimed.";
+                record.ExceptionAgingStart = now;
+                record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
             }
             else
             {
-                record.ExceptionCreated = true;
-                record.ExceptionId = Guid.NewGuid();
-                record.ExceptionType = ReconciliationExceptionTypes.NOSTRO_GL_BREAK;
-                record.ExceptionAgingStart = now;
-                record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
+                record.Status = record.HasMismatch ? ReconciliationStatus.MISMATCHED : ReconciliationStatus.MATCHED;
+                if (!record.HasMismatch)
+                {
+                    record.ReconciledAt = now;
+                }
+                else
+                {
+                    record.ExceptionCreated = true;
+                    record.ExceptionId = Guid.NewGuid();
+                    record.ExceptionType = ReconciliationExceptionTypes.NOSTRO_GL_BREAK;
+                    record.ExceptionAgingStart = now;
+                    record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
+                }
             }
 
             record.AuditHash = GenerateAuditHash(record);
@@ -283,7 +321,8 @@ namespace PaymentFinality.Module.Services
             record.GLBalanceAt = now;
             record.SubledgerSum = subledgerSum;
 
-            if (glBalance.HasValue && subledgerSum.HasValue)
+            var glSubledgerEvidenceAvailable = glBalance.HasValue && subledgerSum.HasValue;
+            if (glSubledgerEvidenceAvailable)
             {
                 var diff = glBalance.Value - subledgerSum.Value;
                 record.GLSubledgerDifference = diff;
@@ -291,18 +330,34 @@ namespace PaymentFinality.Module.Services
                 record.HasMismatch = record.GLSubledgerMismatch;
             }
 
-            record.Status = record.HasMismatch ? ReconciliationStatus.MISMATCHED : ReconciliationStatus.MATCHED;
-            if (!record.HasMismatch)
+            // TRUTH CONTROL: if either side could not be retrieved the comparison never
+            // ran — EXCEPTION, not MATCHED.
+            if (!glSubledgerEvidenceAvailable)
             {
-                record.ReconciledAt = now;
+                record.Status = ReconciliationStatus.EXCEPTION;
+                record.HasMismatch = true;
+                record.ExceptionCreated = true;
+                record.ExceptionId = Guid.NewGuid();
+                record.ExceptionType = ReconciliationExceptionTypes.EVIDENCE_UNAVAILABLE;
+                record.ExceptionDescription = "GL/sub-ledger comparison could not run — GL balance or sub-ledger sum unavailable. MATCHED was not claimed.";
+                record.ExceptionAgingStart = now;
+                record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
             }
             else
             {
-                record.ExceptionCreated = true;
-                record.ExceptionId = Guid.NewGuid();
-                record.ExceptionType = ReconciliationExceptionTypes.GL_SUBLEDGER_BREAK;
-                record.ExceptionAgingStart = now;
-                record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
+                record.Status = record.HasMismatch ? ReconciliationStatus.MISMATCHED : ReconciliationStatus.MATCHED;
+                if (!record.HasMismatch)
+                {
+                    record.ReconciledAt = now;
+                }
+                else
+                {
+                    record.ExceptionCreated = true;
+                    record.ExceptionId = Guid.NewGuid();
+                    record.ExceptionType = ReconciliationExceptionTypes.GL_SUBLEDGER_BREAK;
+                    record.ExceptionAgingStart = now;
+                    record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
+                }
             }
 
             record.AuditHash = GenerateAuditHash(record);

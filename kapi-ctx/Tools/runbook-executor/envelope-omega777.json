@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "devin-omega777-authority",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-UNIFIED-ORCH-LIVE-ENABLE-001",
+  "correlationId": "bf82bd08-7b9d-4b09-8f9f-1ca15a9e0df3",
+  "parametersSha256": "229fe29ca1b4544a2b1f6c8e01e511ed35ffc6a2d16fcf026e136f1000b8ac16",
+  "nonce": "AbG8HlMrVvnDNXzGO1CAMYvnHLAKI6SN",
+  "issuedAt": "2026-10-27T17:42:27.252Z",
+  "expiresAt": "2026-10-27T17:46:27.252Z",
+  "signature": "lKSX2jdIKKG9VlGrZumCq4sfV5w9MW9G7qFgAjGIOrZglRh3a9UmADAOl6sGifiE85NDUr+QURP8+YIrzqmH2WWsFnGNmON2vMyTxHs2pVM3C/bTwPYz1TIz7vKPxXr+jKbhW4qYbJe+tRxTHRUi0+6ky8ghjfPAY9O5X7htm1r1HIYAp+knfzlIwQ+xktLMe0zgJgk5LCRM9rDAnqUl/LZgKfUDzEw5Bri+5c9MVXeR8sRbOLCcCfchKVqcHO30U/uDEPJvM6Fzmy5Ih5Rz406kegYF03GJrzw9MymWid9TtiaWTO9GLWZCqZiAmXLFbu7s8cUPNojeKl1Uc3Odmm4GTP5V7CM+WyQKXkySis9kaMGgyMKZ8GK87afzppZRVJqjNURpnYeXVUAY8+IOe14slIKM7QkMRm6C9CnmqOAWuYvp9jCKq4qGlPxn21U7reSWcs0MYft8QUHNjboHx7nKM398CnmEbShOo53MAt7PleGawgOv8P4VxSP8Vwt9c/bQO74BfH2eqTk+DSDmkapIrjjlLRZpfexUrN36DrqpAsXvrVunzLqozZUAaiRJUvL6Asiv0V4srj9ucsh6RdHpvAkIfG46tfzG41F5EFuu30pis2X+3F7kShTPzKfehu1jmIQx95pupPvyT6RdqOSE30vHfQxkqDyTNhYHUMY="
+}

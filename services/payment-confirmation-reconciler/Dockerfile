@@ -20,6 +20,9 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY pcr ./pcr
+# fencing.py is a vendored copy of services/shared/fencing.py (leader election
+# for the reconcile loop) — keep it byte-identical.
+COPY fencing.py ./fencing.py
 
 USER pcr
 

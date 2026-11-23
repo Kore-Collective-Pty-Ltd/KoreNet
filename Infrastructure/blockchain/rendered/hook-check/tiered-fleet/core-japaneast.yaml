@@ -223,6 +223,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-core
   namespace: universal-core-mesh
   labels: &id001
@@ -317,6 +320,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-core
   namespace: universal-core-mesh
   labels: &id001
@@ -411,6 +417,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: binance-smart-chain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -505,6 +514,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: solana-core
   namespace: universal-core-mesh
   labels: &id001
@@ -599,6 +611,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: cardano-core
   namespace: universal-core-mesh
   labels: &id001
@@ -693,6 +708,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ripple-core
   namespace: universal-core-mesh
   labels: &id001
@@ -787,6 +805,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: polkadot-core
   namespace: universal-core-mesh
   labels: &id001
@@ -881,6 +902,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: avalanche-core
   namespace: universal-core-mesh
   labels: &id001
@@ -975,6 +999,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: polygon-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1069,6 +1096,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: tron-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1163,6 +1193,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: arbitrum-one-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1174,7 +1207,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: arbitrum-one-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: arbitrum-one-core
@@ -1257,6 +1290,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: optimism-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1268,7 +1304,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: optimism-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: optimism-core
@@ -1351,6 +1387,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: base-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1362,7 +1401,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: base-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: base-core
@@ -1445,6 +1484,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: zksync-era-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1456,7 +1498,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: zksync-era-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: zksync-era-core
@@ -1539,6 +1581,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: starknet-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1550,7 +1595,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: starknet-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: starknet-core
@@ -1633,6 +1678,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: linea-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1644,7 +1692,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: linea-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: linea-core
@@ -1727,6 +1775,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: scroll-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1738,7 +1789,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: scroll-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: scroll-core
@@ -1821,6 +1872,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: mantle-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1832,7 +1886,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: mantle-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: mantle-core
@@ -1915,6 +1969,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: metis-core
   namespace: universal-core-mesh
   labels: &id001
@@ -1926,7 +1983,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: metis-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: metis-core
@@ -2009,6 +2066,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: blast-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2020,7 +2080,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: blast-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: blast-core
@@ -2103,6 +2163,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: fantom-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2114,7 +2177,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: fantom-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: fantom-core
@@ -2197,6 +2260,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: cronos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2208,7 +2274,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: cronos-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: cronos-core
@@ -2291,6 +2357,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: moonbeam-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2302,7 +2371,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: moonbeam-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: moonbeam-core
@@ -2385,6 +2454,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: moonriver-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2396,7 +2468,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: moonriver-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: moonriver-core
@@ -2479,6 +2551,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: celo-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2490,7 +2565,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: celo-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: celo-core
@@ -2573,6 +2648,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: gnosis-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2584,7 +2662,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: gnosis-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: gnosis-core
@@ -2667,6 +2745,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: aurora-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2678,7 +2759,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: aurora-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: aurora-core
@@ -2761,6 +2842,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: harmony-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2772,7 +2856,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: harmony-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: harmony-core
@@ -2855,6 +2939,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: klaytn-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2866,7 +2953,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: klaytn-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: klaytn-core
@@ -2949,6 +3036,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: evmos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -2960,7 +3050,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: evmos-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: evmos-core
@@ -3043,6 +3133,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: cosmos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3054,7 +3147,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: cosmos-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: cosmos-core
@@ -3137,6 +3230,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: osmosis-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3148,7 +3244,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: osmosis-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: osmosis-core
@@ -3231,6 +3327,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: injective-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3242,7 +3341,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: injective-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: injective-core
@@ -3325,6 +3424,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: sei-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3336,7 +3438,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: sei-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: sei-core
@@ -3419,6 +3521,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: celestia-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3430,7 +3535,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: celestia-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: celestia-core
@@ -3513,6 +3618,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: near-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3524,7 +3632,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: near-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: near-core
@@ -3607,6 +3715,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: aptos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3618,7 +3729,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: aptos-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: aptos-core
@@ -3701,6 +3812,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: sui-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3712,7 +3826,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: sui-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: sui-core
@@ -3795,6 +3909,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: algorand-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3806,7 +3923,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: algorand-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: algorand-core
@@ -3889,6 +4006,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: hedera-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3900,7 +4020,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: hedera-core
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: hedera-core
@@ -3983,6 +4103,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: stellar-core
   namespace: universal-core-mesh
   labels: &id001
@@ -3994,7 +4117,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: stellar-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: stellar-core
@@ -4077,6 +4200,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: eos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4088,7 +4214,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: eos-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: eos-core
@@ -4171,6 +4297,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: tezos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4182,7 +4311,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: tezos-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: tezos-core
@@ -4265,6 +4394,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: iota-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4276,7 +4408,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: iota-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: iota-core
@@ -4359,6 +4491,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: flow-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4370,7 +4505,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: flow-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: flow-core
@@ -4453,6 +4588,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: immutable-x-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4464,7 +4602,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: immutable-x-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: immutable-x-core
@@ -4547,6 +4685,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ronin-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4558,7 +4699,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: ronin-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: ronin-core
@@ -4641,6 +4782,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: wax-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4652,7 +4796,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: wax-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: wax-core
@@ -4735,6 +4879,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: gala-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4746,7 +4893,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: gala-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: gala-core
@@ -4829,6 +4976,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: thorchain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4840,7 +4990,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: thorchain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: thorchain-core
@@ -4923,6 +5073,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: kava-core
   namespace: universal-core-mesh
   labels: &id001
@@ -4934,7 +5087,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: kava-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: kava-core
@@ -5017,6 +5170,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: secret-network-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5028,7 +5184,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: secret-network-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: secret-network-core
@@ -5111,6 +5267,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: quorum-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5122,7 +5281,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: quorum-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: quorum-core
@@ -5205,6 +5364,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: hyperledger-besu-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5216,7 +5378,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: hyperledger-besu-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: hyperledger-besu-core
@@ -5299,6 +5461,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: zilliqa-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5310,7 +5475,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: zilliqa-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: zilliqa-core
@@ -5393,6 +5558,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: vechain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5404,7 +5572,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: vechain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: vechain-core
@@ -5487,6 +5655,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: theta-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5498,7 +5669,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: theta-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: theta-core
@@ -5581,6 +5752,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: elrond-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5592,7 +5766,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: elrond-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: elrond-core
@@ -5675,6 +5849,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: casper-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5686,7 +5863,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: casper-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: casper-core
@@ -5769,6 +5946,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: nervos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5780,7 +5960,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: nervos-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: nervos-core
@@ -5863,6 +6043,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: conflux-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5874,7 +6057,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: conflux-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: conflux-core
@@ -5957,6 +6140,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: oasis-core
   namespace: universal-core-mesh
   labels: &id001
@@ -5968,7 +6154,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: oasis-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: oasis-core
@@ -6051,6 +6237,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: mina-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6062,7 +6251,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: mina-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: mina-core
@@ -6145,6 +6334,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: aion-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6156,7 +6348,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: aion-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: aion-core
@@ -6239,6 +6431,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: boba-network-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6250,7 +6445,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: boba-network-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: boba-network-core
@@ -6333,6 +6528,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: fuse-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6344,7 +6542,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: fuse-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: fuse-core
@@ -6427,6 +6625,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: syscoin-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6438,7 +6639,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: syscoin-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: syscoin-core
@@ -6521,6 +6722,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: velas-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6532,7 +6736,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: velas-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: velas-core
@@ -6615,6 +6819,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: oec-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6626,7 +6833,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: oec-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: oec-core
@@ -6709,6 +6916,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: heco-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6720,7 +6930,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: heco-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: heco-core
@@ -6803,6 +7013,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: tomochain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6814,7 +7027,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: tomochain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: tomochain-core
@@ -6897,6 +7110,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: thundercore-core
   namespace: universal-core-mesh
   labels: &id001
@@ -6908,7 +7124,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: thundercore-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: thundercore-core
@@ -6991,6 +7207,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: wanchain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7002,7 +7221,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: wanchain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: wanchain-core
@@ -7085,6 +7304,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: iotex-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7096,7 +7318,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: iotex-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: iotex-core
@@ -7179,6 +7401,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-cash-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7190,7 +7415,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: bitcoin-cash-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: bitcoin-cash-core
@@ -7273,6 +7498,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: litecoin-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7284,7 +7512,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: litecoin-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: litecoin-core
@@ -7367,6 +7595,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: dogecoin-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7378,7 +7609,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: dogecoin-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: dogecoin-core
@@ -7461,6 +7692,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: zcash-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7472,7 +7706,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: zcash-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: zcash-core
@@ -7555,6 +7789,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: dash-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7566,7 +7803,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: dash-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: dash-core
@@ -7649,6 +7886,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: monero-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7660,7 +7900,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: monero-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: monero-core
@@ -7743,6 +7983,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: decred-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7754,7 +7997,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: decred-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: decred-core
@@ -7837,6 +8080,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: arweave-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7848,7 +8094,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: arweave-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: arweave-core
@@ -7931,6 +8177,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: filecoin-core
   namespace: universal-core-mesh
   labels: &id001
@@ -7942,7 +8191,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: filecoin-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: filecoin-core
@@ -8025,6 +8274,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: storj-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8036,7 +8288,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: storj-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: storj-core
@@ -8119,6 +8371,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: siacoin-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8130,7 +8385,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: siacoin-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: siacoin-core
@@ -8213,6 +8468,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: golem-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8224,7 +8482,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: golem-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: golem-core
@@ -8307,6 +8565,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: render-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8318,7 +8579,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: render-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: render-core
@@ -8401,6 +8662,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ocean-protocol-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8412,7 +8676,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: ocean-protocol-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: ocean-protocol-core
@@ -8495,6 +8759,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: chainlink-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8506,7 +8773,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: chainlink-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: chainlink-core
@@ -8589,6 +8856,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: band-protocol-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8600,7 +8870,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: band-protocol-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: band-protocol-core
@@ -8683,6 +8953,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korechain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8694,7 +8967,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: korechain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: korechain-core
@@ -8777,6 +9050,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korechain-testnet-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8788,7 +9064,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: korechain-testnet-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: korechain-testnet-core
@@ -8871,6 +9147,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: flare-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8882,7 +9161,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: flare-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: flare-core
@@ -8965,6 +9244,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: songbird-core
   namespace: universal-core-mesh
   labels: &id001
@@ -8976,7 +9258,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: songbird-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: songbird-core
@@ -9059,6 +9341,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: rootstock-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9070,7 +9355,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: rootstock-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: rootstock-core
@@ -9153,6 +9438,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: elastos-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9164,7 +9452,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: elastos-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: elastos-core
@@ -9247,6 +9535,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: energy-web-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9258,7 +9549,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: energy-web-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: energy-web-core
@@ -9341,6 +9632,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: palm-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9352,7 +9646,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: palm-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: palm-core
@@ -9435,6 +9729,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: canto-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9446,7 +9743,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: canto-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: canto-core
@@ -9529,6 +9826,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: hyperliquid-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9540,7 +9840,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: hyperliquid-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: hyperliquid-core
@@ -9623,6 +9923,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: berachain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9634,7 +9937,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: berachain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: berachain-core
@@ -9717,6 +10020,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: unichain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9728,7 +10034,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: unichain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: unichain-core
@@ -9811,6 +10117,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: worldchain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9822,7 +10131,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: worldchain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: worldchain-core
@@ -9905,6 +10214,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: soneium-core
   namespace: universal-core-mesh
   labels: &id001
@@ -9916,7 +10228,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: soneium-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: soneium-core
@@ -9999,6 +10311,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ink-core
   namespace: universal-core-mesh
   labels: &id001
@@ -10010,7 +10325,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: ink-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: ink-core
@@ -10093,6 +10408,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: abstract-core
   namespace: universal-core-mesh
   labels: &id001
@@ -10104,7 +10422,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: abstract-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: abstract-core
@@ -10187,6 +10505,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: apechain-core
   namespace: universal-core-mesh
   labels: &id001
@@ -10198,7 +10519,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: apechain-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: apechain-core
@@ -10281,6 +10602,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: story-protocol-core
   namespace: universal-core-mesh
   labels: &id001
@@ -10292,7 +10616,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: story-protocol-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: story-protocol-core
@@ -10375,6 +10699,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: sonic-core
   namespace: universal-core-mesh
   labels: &id001
@@ -10386,7 +10713,7 @@ metadata:
     azure.workload.identity/use: 'true'
 spec:
   serviceName: sonic-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: sonic-core
@@ -10447,3 +10774,1421 @@ spec:
       resources:
         requests:
           storage: 1Ti
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bitcoin-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ethereum-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: binance-smart-chain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: binance-smart-chain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: solana-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: solana-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cardano-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cardano-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ripple-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ripple-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: polkadot-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: polkadot-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: avalanche-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: avalanche-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: polygon-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: polygon-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tron-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tron-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: arbitrum-one-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: arbitrum-one-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: optimism-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: optimism-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: base-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: base-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: zksync-era-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: zksync-era-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: starknet-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: starknet-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: linea-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: linea-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: scroll-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: scroll-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mantle-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mantle-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: metis-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: metis-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: blast-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: blast-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fantom-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fantom-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cronos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cronos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: moonbeam-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: moonbeam-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: moonriver-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: moonriver-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: celo-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: celo-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gnosis-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gnosis-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aurora-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aurora-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: harmony-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: harmony-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: klaytn-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: klaytn-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: evmos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: evmos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cosmos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cosmos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: osmosis-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: osmosis-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: injective-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: injective-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sei-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sei-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: celestia-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: celestia-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: near-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: near-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aptos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aptos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sui-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sui-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: algorand-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: algorand-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: hedera-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hedera-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: stellar-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: stellar-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: eos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: eos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tezos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tezos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: iota-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: iota-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: flow-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flow-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: immutable-x-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immutable-x-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ronin-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ronin-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: wax-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wax-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gala-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gala-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: thorchain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thorchain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kava-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kava-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: secret-network-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: secret-network-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: quorum-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: quorum-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: hyperledger-besu-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hyperledger-besu-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: zilliqa-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: zilliqa-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: vechain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vechain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: theta-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: theta-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: elrond-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: elrond-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: casper-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: casper-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: nervos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nervos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: conflux-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: conflux-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: oasis-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: oasis-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mina-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mina-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aion-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: aion-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: boba-network-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: boba-network-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fuse-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fuse-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: syscoin-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: syscoin-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: velas-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: velas-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: oec-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: oec-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: heco-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: heco-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tomochain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tomochain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: thundercore-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: thundercore-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: wanchain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wanchain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: iotex-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: iotex-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-cash-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bitcoin-cash-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: litecoin-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: litecoin-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: dogecoin-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dogecoin-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: zcash-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: zcash-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: dash-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dash-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: monero-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: monero-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: decred-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: decred-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: arweave-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: arweave-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: filecoin-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: filecoin-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: storj-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: storj-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: siacoin-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: siacoin-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: golem-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: golem-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: render-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: render-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ocean-protocol-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ocean-protocol-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: chainlink-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: chainlink-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: band-protocol-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: band-protocol-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korechain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-testnet-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korechain-testnet-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: flare-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flare-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: songbird-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: songbird-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rootstock-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: rootstock-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: elastos-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: elastos-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: energy-web-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: energy-web-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: palm-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: palm-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: canto-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: canto-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: hyperliquid-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hyperliquid-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: berachain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: berachain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: unichain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: unichain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: worldchain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: worldchain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: soneium-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: soneium-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ink-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ink-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: abstract-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: abstract-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apechain-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: apechain-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: story-protocol-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: story-protocol-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sonic-core-pdb
+  namespace: universal-core-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sonic-core

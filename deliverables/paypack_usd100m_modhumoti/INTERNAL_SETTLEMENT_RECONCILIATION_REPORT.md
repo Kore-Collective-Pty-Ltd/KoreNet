@@ -423,3 +423,26 @@ prior exceptions. `TeamsApprovalOutboxWorker` — previously failing HIGH every
   and korenet-korenet-api-client 1/1 (were on Nov-17 digest `d37d6058`).
 - Note: the leg-cancel audit predates persistence registration — it survives in
   pod logs (TraceId `ID-20261121121657-…`); all subsequent entries are durable.
+
+## Session 9 addendum — 2026-11-22/23 (Postgres decommission wave 1: Sentinel anomaly repo)
+
+- **KoreDb already declares Postgres dead** (`NormalizeProvider` throws on
+  `postgres`); the migration direction is fixed: all stores → Azure SQL
+  (`korenet-sql-san-prod`). Recommendation logged: stay on Azure SQL Database,
+  do NOT move to Managed Instance (no instance-level features needed, 10-30x cost).
+- **`IAnomalyRepository` migrated in korenet-api.** The shared
+  `SqlAnomalyRepository` (KoreDb dialect-aware, SQL Server twin of
+  PostgresAnomalyRepository) was already built — the standalone Sentinel host
+  used it; only KoreNet.API still wired the PG repo via
+  `PostgresManagedServicePolicy.ValidateOrNull` (the startup gate forcing
+  `FabricDb`=managed-PG). Swapped to `SqlAnomalyRepository` bound via
+  `ResolveFabricDbConnectionString(cfg,"sqlserver")`; table names qualified to
+  `fabric.sentinel_*` matching `db/azure-sql/002_fabric_api_parity.sql` DDL.
+  The API **no longer requires any PG connection string to boot.**
+- Deployed `korenet-api@sha256:9f80cdcb` (commit `4bd81ea0cc`) to all 4 API
+  surfaces; 8-11h stable, zero PG-enforcement / Npgsql / anomaly errors.
+- Remaining PG surface (phase 2+): ~40 `*UetrSearchService` clones,
+  `PostgresKoreIdEntanglementStore` (KoreID host), EdgeNode
+  `PostgresObservationStore`, OmniView adapters, Krpt `NpgsqlDataSource` binding,
+  KoreEcoSystem subrepos, then data migration via `KoreNet.Data.Migrator` and
+  server decommission. `korenetprog` still shows ~211 active connections.

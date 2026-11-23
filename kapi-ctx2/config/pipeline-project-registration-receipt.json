@@ -1,0 +1,35 @@
+{
+  "schema": "korenet.pipeline-project-registration-receipt/v1",
+  "registrationReceiptId": "PIPELINE-PROJECT-REGISTRATION-RECEIPT-20260830-001",
+  "manifestId": "PIPELINE-PROJECT-ONE-INSTALL-001",
+  "manifestContentHash": "7f27c6faae13b269d100bf9d0a91b10b9b17f01161be5aba368317f601e8d6d6",
+  "auditId": "RUNBOOK-AUDIT-96537fd6-adb2-493e-a626-ecf6fe454ec8",
+  "correlationId": "96537fd6-adb2-493e-a626-ecf6fe454ec8",
+  "registeredVersion": "1.0.0-draft",
+  "registeredAt": "2026-08-26T06:08:51Z",
+  "registeredBy": "bryan-maiden",
+  "verificationOutcome": "REGISTERED_VERIFICATION_ONLY",
+  "registrationPath": "governed-git-ci-runbook-executor",
+  "source": {
+    "pullRequest": 6758,
+    "mergeCommit": "62c9ab9b59421f3da2f7d109fd988103006e51b0",
+    "initialExecutorImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c9065a7bc65845e53ae1f77d41a453705f22b698a9274a6d57887326e8968318",
+    "currentVerifiedExecutorImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:43941d1b2a8047031583353fcf95126e95cae9352fb2622d5be1f5e5b4c0fbd8"
+  },
+  "verification": {
+    "registeredRunbookCount": 20,
+    "runtimeEvidenceId": "PIPELINE-PROJECT-RUNTIME-EVIDENCE-20260828-001",
+    "operationalEvidenceId": "PIPELINE-PROJECT-OPERATIONAL-EVIDENCE-20260830-001",
+    "executorReplicas": 2,
+    "executorReadyReplicas": 2,
+    "executorAvailableReplicas": 2,
+    "publicHealthStatus": 200,
+    "publicReadinessStatus": 200
+  },
+  "boundary": {
+    "productionDeploymentConfirmed": false,
+    "fabricWritePathVerified": false,
+    "operationalCertificationComplete": false,
+    "financialExecutionVerified": false
+  }
+}

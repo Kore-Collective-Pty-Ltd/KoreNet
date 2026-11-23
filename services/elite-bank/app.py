@@ -24,6 +24,7 @@ Intent & Invariants:
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -128,6 +129,46 @@ WHITELISTED_IPS: list[str] = [
     for ip in os.environ["ELITE_WHITELISTED_IPS"].split(",")
     if ip.strip()
 ]
+
+# Trusted-proxy posture — added per BYPASS remediation.
+#
+# X-SSL-Client-Verify / X-SSL-Client-DN / X-Forwarded-Client-Cert /
+# X-Forwarded-For / X-Real-IP are all CLIENT-CONTROLLED headers. They are only
+# meaningful when the direct peer is a trusted proxy (the nginx ingress that
+# terminates TLS/mTLS and sets them). This service's ingress performs NO
+# client-certificate verification (no auth-tls-verify-client), so an internet
+# caller could previously mint an elite_admin JWT (vault:write,
+# crypto:withdraw, rails:manage) by sending X-SSL-Client-Verify: SUCCESS plus
+# an arbitrary DN containing "korenet" — a complete authentication bypass.
+#
+# These headers are now honoured ONLY when the direct peer
+# (request.remote_addr) falls inside ELITE_TRUSTED_PROXY_CIDRS (comma-separated
+# IPs/CIDRs — the ingress controller subnet). Default empty => nothing is a
+# trusted proxy => spoofable-header auth paths are closed. The WSGI
+# SSL_CLIENT_CERT environ path (a real client cert presented to this process's
+# own TLS endpoint) remains valid regardless.
+_TRUSTED_PROXY_NETS: list = []
+for _cidr in os.environ.get("ELITE_TRUSTED_PROXY_CIDRS", "").split(","):
+    _cidr = _cidr.strip()
+    if not _cidr:
+        continue
+    try:
+        _TRUSTED_PROXY_NETS.append(ipaddress.ip_network(_cidr, strict=False))
+    except ValueError:
+        raise RuntimeError(
+            f"ELITE_TRUSTED_PROXY_CIDRS entry {_cidr!r} is not a valid IP or CIDR."
+        )
+
+
+def _peer_is_trusted_proxy() -> bool:
+    """True only when the immediate peer is a configured trusted proxy."""
+    peer = request.remote_addr or ""
+    try:
+        addr = ipaddress.ip_address(peer)
+    except ValueError:
+        return False
+    return any(addr in net for net in _TRUSTED_PROXY_NETS)
+
 
 if not AUTHORIZED_EMAILS:
     raise RuntimeError("ELITE_AUTHORIZED_EMAILS must contain at least one email address.")
@@ -381,16 +422,30 @@ def validate_token(token: str) -> dict | None:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _client_ip() -> str:
-    xff = request.headers.get("X-Forwarded-For", "")
-    if xff:
-        return xff.split(",")[0].strip()
-    return request.headers.get("X-Real-IP", request.remote_addr or "")
+    # Forwarded headers are client-controlled; honour them only when the
+    # immediate peer is a trusted proxy. Otherwise the TCP peer is the truth —
+    # a spoofable XFF must never satisfy check_ip_whitelist().
+    if _peer_is_trusted_proxy():
+        xff = request.headers.get("X-Forwarded-For", "")
+        if xff:
+            return xff.split(",")[0].strip()
+        return request.headers.get("X-Real-IP", request.remote_addr or "")
+    return request.remote_addr or ""
 
 
 def check_mtls_cert() -> str | None:
+    # A client cert presented to this process's own TLS listener is real; the
+    # X-SSL-*/X-Forwarded-Client-Cert HEADERS are only an ingress assertion and
+    # are trusted solely from a trusted-proxy peer (see ELITE_TRUSTED_PROXY_CIDRS).
+    cert = request.environ.get("SSL_CLIENT_CERT", "")
+    if cert and "korenet" in cert.lower():
+        return AUTHORIZED_EMAILS[0]
+
+    if not _peer_is_trusted_proxy():
+        return None
+
     verify = request.headers.get("X-SSL-Client-Verify", "")
     dn     = request.headers.get("X-SSL-Client-DN",     "")
-    cert   = request.environ.get("SSL_CLIENT_CERT",     "")
     fwd    = request.headers.get("X-Forwarded-Client-Cert", "")
 
     if verify == "SUCCESS" and dn:
@@ -403,8 +458,6 @@ def check_mtls_cert() -> str | None:
         if "korenet" in dn.lower():
             return AUTHORIZED_EMAILS[0]
 
-    if cert and "korenet" in cert.lower():
-        return AUTHORIZED_EMAILS[0]
     if fwd and ("elite" in fwd.lower() or "korenet" in fwd.lower()):
         return AUTHORIZED_EMAILS[0]
     return None

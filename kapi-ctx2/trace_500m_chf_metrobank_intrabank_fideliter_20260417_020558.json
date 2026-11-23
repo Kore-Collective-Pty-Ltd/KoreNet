@@ -1,0 +1,187 @@
+{
+  "trace_report": {
+    "title": "500M CHF MetroBank Intrabank to First Fideliter T+0 \u2014 Deep Root Trace",
+    "generated_at": "2026-04-17T02:06:00.428630+00:00",
+    "trace_id": "TRACE-20260417020600-3B8FE58C",
+    "trace_hash": "77b23777b4eb66c42f36d319b508d27af3d9f6478ad0e0f250f3b3eaba04f1d4",
+    "immutability_hash": "f350b450b53ea13e278c3950bb4e7713e1c55f48b2b89391f8510757cda97e0f",
+    "trace_status": "PARTIAL (7/9)",
+    "endpoints_queried": 9,
+    "endpoints_verified": 7
+  },
+  "transaction": {
+    "transaction_id": "TFR-20260417_020520-27514CC3",
+    "kore_id": "KORE-TXN-17042601/6F7571EA-ED6F",
+    "uetr": "561ed0f713c247ad89a0f0f2fa02cf88",
+    "trn": "KC-METROBANK-CHF-2026-04-17-9194FA",
+    "msg_id": "PACS008-FIDELITER-20260417020520-6F7571EA",
+    "amount": "500,000,000.00",
+    "currency": "CHF",
+    "rail": "INTRABANK",
+    "settlement_type": "T+0 INTRABANK BOOK TRANSFER",
+    "executed_at": "2026-04-17T02:05:20.000000+00:00"
+  },
+  "parties": {
+    "originator": {
+      "name": "Kore Collective Pty Ltd",
+      "bank": "Metropolitan Bank and Trust Company",
+      "swift_bic": "MBTCPHMMXXX",
+      "account": "METROBANK-TREASURY-OPS-CHF"
+    },
+    "beneficiary": {
+      "name": "First Fideliter Holdings Inc",
+      "bank": "Metropolitan Bank and Trust Company",
+      "swift_bic": "MBTCPHMMXXX",
+      "account": "292-2-9200896-6"
+    }
+  },
+  "escrow": {
+    "escrow_contract_id": "KESF-2026-04-17-27514CC3ABCD",
+    "gfo_session": "GFO-20260417020520-AF31675D",
+    "compliance_cert": "CC-2026-04-17-561ed0f713c2"
+  },
+  "blockchain": {
+    "anchor_hash": "c9f7a3b5d1e3f5a7b9c1d3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3"
+  },
+  "trace_results": [
+    {
+      "trace": "escrow_postpayment_report",
+      "success": true,
+      "endpoint": "/v1/escrow/postpaymentreport",
+      "data": {
+        "success": true,
+        "uetr": "561ed0f713c247ad89a0f0f2fa02cf88",
+        "pid": "KORE-TXN-17042601/6F7571EA-ED6F",
+        "generatedAt": "2026-04-17T02:05:58.6818228Z",
+        "reportPath": "/reports/postpayment_561ed0f713c247ad89a0f0f2fa02cf88_20260417020558.pdf",
+        "components": [
+          "PACS008 Message",
+          "MT103 Official Confirmation",
+          "Payment Slip",
+          "Deep Ledger Traces (Levels 3-4)",
+          "Hummingbird Traces (Levels 1-5)",
+          "SniffSniff Traces (Levels 1-5)",
+          "Deep Downstream Trace",
+          "Sender Ledger (Verifiable Debit)",
+          "Receiver Ledger (Verifiable Credit)",
+          "AML Information & Certifications",
+          "Approvals & PID Codes",
+          "Compliance Certificate",
+          "OTT Document",
+          "Remittance Advice",
+          "Release Notes with Digital Notarization"
+        ],
+        "errorMessage": ""
+      },
+      "timestamp": "2026-04-17T02:05:58.422442+00:00"
+    },
+    {
+      "trace": "orchestrator_execution",
+      "success": true,
+      "endpoint": "/postpaymentreport/orchestrator/execute",
+      "data": {
+        "executed": true,
+        "workflow": "complete",
+        "escrowContract": true,
+        "koreRouter": true,
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-17T02:05:58.9281336Z"
+      },
+      "timestamp": "2026-04-17T02:05:58.674647+00:00"
+    },
+    {
+      "trace": "gfo_escrow_release",
+      "success": true,
+      "endpoint": "/postpaymentreport/gfo/execute",
+      "data": {
+        "executed": true,
+        "operations": 16,
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-17T02:05:59.1789015Z"
+      },
+      "timestamp": "2026-04-17T02:05:58.925563+00:00"
+    },
+    {
+      "trace": "cross_integration_sync",
+      "success": true,
+      "endpoint": "/postpaymentreport/cross-integration/sync",
+      "data": {
+        "synced": true,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "ULL",
+          "MasterVault"
+        ],
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-17T02:05:59.4321555Z"
+      },
+      "timestamp": "2026-04-17T02:05:59.178717+00:00"
+    },
+    {
+      "trace": "ull_broadcast_verification",
+      "success": false,
+      "endpoint": "/postpaymentreport/ull/broadcast",
+      "data": {
+        "error": 401,
+        "detail": "LICK authentication failed: invalid signature"
+      },
+      "timestamp": "2026-04-17T02:05:59.429357+00:00"
+    },
+    {
+      "trace": "ledger_sync",
+      "success": false,
+      "endpoint": "/postpaymentreport/ledger/sync",
+      "data": {
+        "error": 401,
+        "detail": "LICK authentication failed: invalid signature"
+      },
+      "timestamp": "2026-04-17T02:05:59.679564+00:00"
+    },
+    {
+      "trace": "lick_authentication",
+      "success": true,
+      "endpoint": "/postpaymentreport/lick/authenticate",
+      "data": {
+        "authenticated": true,
+        "variants": 34,
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-17T02:06:00.1847009Z"
+      },
+      "timestamp": "2026-04-17T02:05:59.931055+00:00"
+    },
+    {
+      "trace": "uv_visibility",
+      "success": true,
+      "endpoint": "/postpaymentreport/uv/visibility",
+      "data": {
+        "visible": true,
+        "modes": 18,
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-17T02:06:00.4345428Z"
+      },
+      "timestamp": "2026-04-17T02:06:00.181052+00:00"
+    },
+    {
+      "trace": "escrow_contract_verification",
+      "success": true,
+      "endpoint": "/global-payment-escrow/verify/KESF-2026-04-17-27514CC3ABCD",
+      "data": {
+        "success": true,
+        "paymentId": "KESF-2026-04-17-27514CC3ABCD",
+        "isEscrowActive": true,
+        "isFullyFunded": true,
+        "allConditionsMet": true,
+        "complianceVerified": true,
+        "verifiedAt": "2026-04-17T02:06:00.6824602Z",
+        "errorMessage": ""
+      },
+      "timestamp": "2026-04-17T02:06:00.428192+00:00"
+    }
+  ]
+}

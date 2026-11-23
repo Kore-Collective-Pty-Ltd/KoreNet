@@ -1,0 +1,23 @@
+{
+  "execution_time": "2025-11-14T07:46:20.362699",
+  "time_window_hours": 168,
+  "total_candidates": 0,
+  "summary": {
+    "total_candidates": 0,
+    "excluded_hsbc_hk": "All HSBC Hong Kong transactions excluded",
+    "deadletter_count": 0,
+    "transform_error_count": 0,
+    "connector_failure_count": 0,
+    "replayed_count": 0,
+    "resolved_count": 0,
+    "still_invisible_count": 0,
+    "compliance_holds": 0
+  },
+  "candidates": [],
+  "deadletter_items": [],
+  "transform_errors": [],
+  "connector_failures": [],
+  "transactions_replayed": [],
+  "transactions_still_invisible": [],
+  "recommended_fixes": []
+}

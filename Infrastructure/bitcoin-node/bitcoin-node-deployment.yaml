@@ -1,6 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   name: bitcoin-node
   namespace: korenet-prod
   labels:
