@@ -64,7 +64,7 @@ env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: LICK__HmacKey
     valueFrom:
