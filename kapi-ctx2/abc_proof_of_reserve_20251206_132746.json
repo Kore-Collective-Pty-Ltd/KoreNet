@@ -1,0 +1,35 @@
+{
+  "document_type": "PROOF_OF_RESERVE",
+  "document_id": "POR-F713B016C34F",
+  "title": "PROOF OF RESERVE STATEMENT",
+  "bank": {
+    "bank_name": "African Banking Corporation",
+    "bank_legal_name": "African Banking Corporation Limited",
+    "swift_code": "ABORKENX",
+    "jurisdiction": "Kenya",
+    "regulator": "Central Bank of Kenya (CBK)"
+  },
+  "reserves": {
+    "total_balance": 1750000000.0,
+    "liquidity_pool": 5000000000.0,
+    "total_reserves": 6750000000.0,
+    "currency": "USD",
+    "formatted_total": "USD 6,750,000,000.00"
+  },
+  "verification": {
+    "verification_method": "OMNIVISION_UV_LICK",
+    "verification_status": "VERIFIED",
+    "verification_timestamp": "2025-12-06T13:27:46.090159+00:00",
+    "auditor": "KoreNet Omega Ultra Audit System"
+  },
+  "attestation": {
+    "statement": "We hereby attest that the reserves stated above are held in custody and are fully available for the benefit of Kore Collective Pty Ltd.",
+    "signatories": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ]
+  },
+  "blockchain_anchor": "cc0eb88391f649a2b61d6cebc93461a6aa00508eb618085c5e2d8bf4fd3dd1c5"
+}

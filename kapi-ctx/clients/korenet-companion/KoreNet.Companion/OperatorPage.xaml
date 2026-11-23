@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KoreNet.Companion.OperatorPage"
+             Title="Operator"
+             BackgroundColor="#F4F6F3">
+    <ScrollView>
+        <VerticalStackLayout Padding="18" Spacing="14">
+            <Label Text="Operator Console" FontSize="26" FontAttributes="Bold" TextColor="#14221F" />
+            <Label Text="Observe · authorize · verify" FontSize="12" TextColor="#A23B2A" />
+            <Frame IsVisible="{Binding IsStale}" BackgroundColor="#FFF0ED" BorderColor="#B42318" Padding="12" CornerRadius="4">
+                <Label Text="{Binding Status}" TextColor="#7A271A" />
+            </Frame>
+            <Label Text="Gate posture" FontSize="17" FontAttributes="Bold" TextColor="#14221F" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Gates}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BackgroundColor="White" BorderColor="#BDC8C2" Padding="12" CornerRadius="4">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <Label Text="{Binding Label}" FontAttributes="Bold" TextColor="#14221F" />
+                                <Label Grid.Column="1" Text="{Binding State}" FontAttributes="Bold" TextColor="#A23B2A" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Detail}" FontSize="12" TextColor="#66736F" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Label Text="Governed actions" FontSize="17" FontAttributes="Bold" TextColor="#14221F" />
+            <Frame BackgroundColor="White" BorderColor="#BDC8C2" Padding="12" CornerRadius="4">
+                <Label Text="{Binding RunbookSummary}" TextColor="#66736F" />
+            </Frame>
+            <Label Text="Dead-letter queues" FontSize="17" FontAttributes="Bold" TextColor="#14221F" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Dlq}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BackgroundColor="White" BorderColor="#BDC8C2" Padding="12" CornerRadius="4">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <Label Text="{Binding Label}" FontAttributes="Bold" TextColor="#14221F" />
+                                <Label Grid.Column="1" Text="{Binding State}" FontAttributes="Bold" TextColor="#A23B2A" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Detail}" FontSize="12" TextColor="#66736F" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Label Text="DLQ replay and purge are not available on-device. Inspect evidence and use a registered recovery runbook." FontSize="12" TextColor="#66736F" />
+            <Button Text="Refresh evidence" Command="{Binding RefreshCommand}" BackgroundColor="#14221F" TextColor="White" CornerRadius="4" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

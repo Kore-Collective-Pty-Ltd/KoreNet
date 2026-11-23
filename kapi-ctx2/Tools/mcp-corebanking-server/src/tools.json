@@ -1,0 +1,106 @@
+{
+  "service": "corebanking",
+  "baseEnv": "COREBANKING_API_URL",
+  "baseDefault": "http://corebanking-connectors.default.svc.cluster.local:8080",
+  "errorTopic": "korenet-infrastructure-errors",
+  "category": "infrastructure",
+  "tools": [
+    {
+      "name": "corebanking_getConnectorHealth",
+      "description": "Get a core-banking connector's health.",
+      "path": "/api/v1/gateway/core-banking/{connectorId}/health",
+      "params": [
+        {
+          "name": "connectorId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "corebanking_discoverAccounts",
+      "description": "Discover accounts via a connector.",
+      "path": "/api/v1/gateway/core-banking/{connectorId}/api/v1/accounts/discover",
+      "params": [
+        {
+          "name": "connectorId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "corebanking_getAccountBalance",
+      "description": "Get an account balance via a connector.",
+      "path": "/api/v1/gateway/core-banking/{connectorId}/api/v1/accounts/{accountId}/balance",
+      "params": [
+        {
+          "name": "connectorId",
+          "in": "path"
+        },
+        {
+          "name": "accountId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "corebanking_getAccountTransactions",
+      "description": "Get account transactions via a connector.",
+      "path": "/api/v1/gateway/core-banking/{connectorId}/api/v1/accounts/{accountId}/transactions",
+      "params": [
+        {
+          "name": "connectorId",
+          "in": "path"
+        },
+        {
+          "name": "accountId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "corebanking_getTransactionStatus",
+      "description": "Get a transaction status via a connector.",
+      "path": "/api/v1/gateway/core-banking/{connectorId}/api/v1/transactions/{transactionId}/status",
+      "params": [
+        {
+          "name": "connectorId",
+          "in": "path"
+        },
+        {
+          "name": "transactionId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "corebanking_getTransactionArtifacts",
+      "description": "Get transaction artifacts (statements/confirmations) via a connector.",
+      "path": "/api/v1/gateway/core-banking/{connectorId}/api/v1/transactions/{transactionId}/artifacts",
+      "params": [
+        {
+          "name": "connectorId",
+          "in": "path"
+        },
+        {
+          "name": "transactionId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "corebanking_getNostro",
+      "description": "Get a nostro account via a connector.",
+      "path": "/api/v1/gateway/core-banking/{connectorId}/api/v1/nostro/{nostroAccountId}",
+      "params": [
+        {
+          "name": "connectorId",
+          "in": "path"
+        },
+        {
+          "name": "nostroAccountId",
+          "in": "path"
+        }
+      ]
+    }
+  ]
+}

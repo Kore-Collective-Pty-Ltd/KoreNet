@@ -10,7 +10,16 @@ global:
 ingress-nginx:
   enabled: true
   controller:
-    replicaCount: 1
+    # HELM-SCALE: approved floor 3 — matches the controller HPA minReplicas
+    # below (the chart's documented HA target). Scale-down below 3 requires
+    # authenticated human instruction. Never set below autoscaling.minReplicas.
+    replicaCount: 3
+    # PodDisruptionBudget via the upstream ingress-nginx chart knob —
+    # keeps >= 2 controller pods through drains/rollouts.
+    minAvailable: 2
+    podAnnotations:
+      korenet.io/approved-replicas: "3"
+      korenet.io/scale-down-requires: "authenticated-human-instruction"
     # Required for configuration-snippet annotations (disabled by default since
     # ingress-nginx 1.9.0 / CVE-2021-25742).  Without this the security headers
     # in module-ingress.yaml are silently dropped.

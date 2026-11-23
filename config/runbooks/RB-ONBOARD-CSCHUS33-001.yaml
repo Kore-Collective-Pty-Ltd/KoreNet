@@ -1,5 +1,5 @@
 runbookId: RB-ONBOARD-CSCHUS33-001
-version: "1.0.0"
+version: "1.1.0"
 status: IMPLEMENTED
 title: Onboard Charles Schwab & Co., Inc. (CSCHUS6S) - namespace, bank-agent node, edge mTLS gateway, registry rows
 #
@@ -26,7 +26,9 @@ contract:
   shadowModeOnly: true
   idempotent: true
   additiveOnly: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   failClosed: true
   pnrPreflightRequired: true

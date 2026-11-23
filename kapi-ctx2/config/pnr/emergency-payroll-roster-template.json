@@ -1,0 +1,24 @@
+{
+  "employees": [
+    {
+      "beneficiaryId": "EMP-0001",
+      "amount": 0.00,
+      "currency": "ZAR",
+      "country": "ZA",
+      "ssiRef": "SSI-REPLACE-ME",
+      "bankBranch": "000000",
+      "email": "employee@example.com",
+      "rail": "Eft"
+    },
+    {
+      "beneficiaryId": "EMP-INTL-0001",
+      "amount": 0.00,
+      "currency": "USD",
+      "country": "US",
+      "ssiRef": "SSI-INTL-REPLACE-ME",
+      "bic": "CHASUS33",
+      "email": "intl.employee@example.com",
+      "rail": "Pacs008"
+    }
+  ]
+}

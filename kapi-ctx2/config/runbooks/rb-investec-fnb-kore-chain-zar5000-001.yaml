@@ -1,0 +1,185 @@
+# Runbook — Omega777 Investec nostro 50023258486 -> FNB Kore Chain (Pty) Ltd
+# 63193784006. Owner instruction 2026-10-25 ("pay R5000 to korechain at fnb
+# ... t+0 via samos ... emergency accomodation", amended same day: "send it
+# from investec nostro then into samos", then "use the nostro key via korenet
+# api with omega777"). Derived from RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001
+# with amount reduced to ZAR 5,000.00, remittance reference changed to
+# EMERGENCY ACCOMMODATION, source bound to the Omega777 Investec nostro vault,
+# and dispatch changed to the KoreNet API nostro-transfer endpoint
+# (LICK-signed) — no manual bank placement. Beneficiary BEN-FNB-63193784006
+# unchanged: formalised 2026-10-06 on FNB-issued account confirmation letter,
+# electronic stamp ref VODS2ZBR731Q.
+
+runbookId: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001
+version: "1.0.0"
+status: ACTIVE
+title: Investec Nostro 50023258486 to FNB Kore Chain Pty Ltd ZAR 5,000.00 via SAMOS T+0
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  # Source: the Omega777 Investec nostro vault (sa-bank-supernode-wiring.v1:
+  # OMEGA777-NOSTRO-IVESZAJJ-ZAR, LEDGER-IVESZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR,
+  # sovereign-activated pairing PAIR-OMG777-INVNOSTRO-58486). Owner directive 2026-10-25:
+  # "use the nostro key via korenet api with omega777". The nostro account is
+  # the FNB nostro held at Investec, 50023258486.
+  sourceVaultId: OMEGA777-NOSTRO-IVESZAJJ-ZAR
+  sourcePairingId: PAIR-OMG777-INVNOSTRO-58486
+  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
+  sourceNostroAccount: "50023258486"
+  sourceBankBic: IVESZAJJ
+  beneficiaryId: BEN-FNB-63193784006
+  beneficiaryName: Kore Chain (Pty) Ltd
+  beneficiaryKoreId: KORE-CHAIN-PTY-LTD
+  beneficiaryBic: FIRNZAJJ
+  beneficiaryBank: First National Bank
+  beneficiaryAccountSuffix: "4006"
+  amount: "5000.00"
+  currency: ZAR
+  reference: EMERGENCY ACCOMMODATION
+  purposeCode: INTC
+
+parties:
+  destination:
+    beneficiaryId: BEN-FNB-63193784006
+    accountName: "Kore Chain (Pty) Ltd"
+    accountNumber: "63193784006"
+    accountType: "PLATINUM BUSINESS ACCOUNT"
+    bank: First National Bank
+    bic: FIRNZAJJ
+    branchCode: "201209"
+    vaultId: FNB-ZAR-VAULT-KORE-CHAIN-631937
+    configRef: config/accounts/beneficiaries/fnb-63193784006-kore-chain.yaml
+
+# Configured limits only; not evidence that cleared funds exist.
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+
+rail:
+  # Owner directive 2026-10-25: SAMOS RTGS, value T+0 (same-day).
+  selected: SAMOS_RTGS
+  requestedValueDate: T0
+  excluded:
+    - PAYSHAP
+
+settlementStack:
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # Rail Termination Node — built into the destination bank agent; terminates
+    # the SAMOS leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    railTerminationNode: bank-fnb-southafricanorth
+    edgeNode: edge-fnb-southafricanorth
+    namespace: bank-firnzajj
+    gateway: fnb.edge.korenet.cloud
+    emits: pacs002_mt910_credit_evidence
+    healthRequiredBeforeDispatch: true
+    # 2026-10-08: PRODUCTION_READY — bank allowlist confirmed IP-based; live
+    # OAuth token exchange succeeded; all 20 readiness checks PASS.
+    currentState: PRODUCTION_READY
+  mesh:
+    # KoreMesh — service discovery + inter-corridor routing plane between the
+    # bank agents; RTN evidence is relayed over the mesh back to the
+    # settlement-reconciliation agent.
+    plane: koremesh
+    discovery: fleet-service-registry
+    relay: korenet.bank-rail.fnb.production.southafricanorth
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+ackWorkflow:
+  # Two-stage acknowledgement. PRE_ACK: the instruction is recorded and
+  # placed for dispatch; the bank has not acknowledged it. ACKNOWLEDGED:
+  # the bank returned an acknowledgement status. Ack is read from the bank
+  # response only — it is never assumed or minted locally.
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+implementation:
+  # Owner directive 2026-10-25: "use the nostro key via korenet api with
+  # omega777" — dispatch is delegated to the KoreNet API nostro-transfer
+  # surface (POST {API_BASE}/api/transfer/nostro-transfer, LICK-HMAC-SHA256
+  # signed, key resolved from Key Vault KORE_LICK_HMAC_KEY, JWT scopes
+  # nostro:execute / nostro:approve, unique X-Idempotency-Key per attempt);
+  # no manual bank placement. The sealed-register handler records the
+  # authorised instruction in railsync.canonical_payment and transmits
+  # nothing itself; credit is recognised only on pacs.002/MT910 evidence.
+  executionPath: python-script-sealed-register-disbursement
+  scriptPath: Scripts/rb_investec_fnb_kore_chain_zar5000_001.py
+  dispatch:
+    surface: korenet-api-nostro-transfer
+    endpoint: /api/transfer/nostro-transfer
+    apiBase: https://api.korenet.cloud
+    signatureScheme: LICK-HMAC-SHA256
+    keyRef: keyvault:KORE_LICK_HMAC_KEY
+    requiredScopes: [nostro:execute, nostro:approve]
+    idempotencyHeader: X-Idempotency-Key
+  # 2026-10-25: source-registered via
+  # docs/runbooks/registration/RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001.registration.json;
+  # registered in Tools/runbook-executor/src/index.ts with script map entry.
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_INVESTEC_FNB_KORE_CHAIN_ZAR5000
+
+manualSettlement:
+  # Evidence/credit-recognition path only — dispatch is via the KoreNet API
+  # nostro-transfer endpoint per the implementation block; an authorised
+  # operator does not place a bank instruction manually.
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+  requiredEvidence:
+    - Investec debit advice or statement line on nostro 50023258486
+    - FNB credit advice or statement line on account 63193784006
+    - Bank reference or UETR issued by Investec for the SAMOS instruction
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - beneficiary account, BIC and bank match the approval-bound request
+  - destination bank agent RTN (bank-fnb-southafricanorth) reports healthy
+  - bank returns a stable reference or UETR
+  - credit is confirmed by beneficiary-bank evidence before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: Investec receipt with stable reference
+  debitStatusRequires: Investec nostro statement line or debit advice
+  creditStatusRequires: FNB credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

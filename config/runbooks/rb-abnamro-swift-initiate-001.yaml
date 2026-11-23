@@ -1,7 +1,19 @@
 runbookId: RB-ABNAMRO-SWIFT-INITIATE-001
 title: ABN AMRO SWIFT Cross-Border Initiation (EUR -> ZA corridor)
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: abnamro-swift-eu-za
 provider: ABN AMRO Bank N.V.
 
@@ -54,7 +66,7 @@ parameters:
     - dryRun
     - execute
     - correlationId
-  dryRunDefault: true
+  dryRunDefault: false
   bound:
     beneficiaryBic: SBZAZAJJ
     currency: [EUR, ZAR]

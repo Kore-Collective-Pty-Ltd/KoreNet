@@ -1,0 +1,139 @@
+{
+  "service": "railsync",
+  "baseEnv": "RAILSYNC_API_URL",
+  "baseDefault": "http://railsync.default.svc.cluster.local:8080",
+  "errorTopic": "korenet-settlement-errors",
+  "category": "settlement",
+  "tools": [
+    {
+      "name": "railsync_getUetrTracker",
+      "description": "Get the live SWIFT gpi tracker for a UETR (external SWIFT network; fail-closed NOT_CONFIGURED when no gpi API key).",
+      "path": "/api/v1/railsync/uetr/{uetr}/tracker",
+      "params": [
+        {
+          "name": "uetr",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_getUetrStatus",
+      "description": "Get RailSync UETR status.",
+      "path": "/api/v1/railsync/uetr/{uetr}/status",
+      "params": [
+        {
+          "name": "uetr",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_getUetrOrphans",
+      "description": "List orphan UETRs (seen on rail, no internal match).",
+      "path": "/api/v1/railsync/uetr/orphans",
+      "params": []
+    },
+    {
+      "name": "railsync_getLedgerState",
+      "description": "Get ledger state for a KoreID.",
+      "path": "/api/v1/railsync/ledger/{koreId}/state",
+      "params": [
+        {
+          "name": "koreId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_getLedgerReconciliation",
+      "description": "Get ledger reconciliation for a KoreID.",
+      "path": "/api/v1/railsync/ledger/{koreId}/reconciliation",
+      "params": [
+        {
+          "name": "koreId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_getLedgerDivergent",
+      "description": "List divergent ledger records.",
+      "path": "/api/v1/railsync/ledger/divergent",
+      "params": []
+    },
+    {
+      "name": "railsync_getLedgerPending",
+      "description": "List pending ledger records.",
+      "path": "/api/v1/railsync/ledger/pending",
+      "params": []
+    },
+    {
+      "name": "railsync_getRestrictions",
+      "description": "Get restrictions for an entity.",
+      "path": "/api/v1/railsync/restrictions/{entityId}",
+      "params": [
+        {
+          "name": "entityId",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_getGbccRestrictions",
+      "description": "Get GBCC restrictions for a bank code.",
+      "path": "/api/v1/railsync/restrictions/gbcc/{bankCode}",
+      "params": [
+        {
+          "name": "bankCode",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_getPaymentRailSync",
+      "description": "Get rail-sync state for a payment id.",
+      "path": "/api/payments/{id}/rail-sync",
+      "params": [
+        {
+          "name": "id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_listBreaks",
+      "description": "List reconciliation breaks.",
+      "path": "/api/breaks",
+      "params": []
+    },
+    {
+      "name": "railsync_getBreak",
+      "description": "Get a reconciliation break by id.",
+      "path": "/api/breaks/{id}",
+      "params": [
+        {
+          "name": "id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "railsync_getObservabilityMetrics",
+      "description": "Get RailSync observability metrics.",
+      "path": "/api/rail-sync/observability/metrics",
+      "params": []
+    },
+    {
+      "name": "railsync_getRailHealth",
+      "description": "Get the rail-health dashboard.",
+      "path": "/api/rail-sync/observability/dashboard/rail-health",
+      "params": []
+    },
+    {
+      "name": "railsync_getBreaksAging",
+      "description": "Get the breaks-aging dashboard.",
+      "path": "/api/rail-sync/observability/dashboard/breaks-aging",
+      "params": []
+    }
+  ]
+}

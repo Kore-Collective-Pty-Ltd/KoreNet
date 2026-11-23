@@ -1,0 +1,189 @@
+{
+  "confirmation_id": "CONF-AFRICANBANK-1764769745",
+  "timestamp": "2025-12-03T13:49:06.565810+00:00",
+  "bank": {
+    "name": "African Bank Limited",
+    "swift_code": "NEDSZAJJ",
+    "branch_code": "430000"
+  },
+  "account": {
+    "vault_id": "VAULT-AFRICANBANK-COMMERCIAL-TREASURY-1764769745",
+    "account_number": "4300001203134905",
+    "kore_id": "03122501/01140001-710c-0a1b-03e8-00010dad1507f",
+    "uetr": "74748ae1-4800-4960-97e2-60487d61b1fa",
+    "type": "Commercial Treasury",
+    "status": "ACTIVE"
+  },
+  "owner": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "signatory": "Bryan Wayne Maiden"
+  },
+  "financial": {
+    "initial_deposit": "1,000,000,000 ZAR",
+    "credit_line": "20,000,000,000 ZAR",
+    "limits": "UNLIMITED"
+  },
+  "currencies": [
+    "EUR",
+    "USD",
+    "ZAR",
+    "USDT",
+    "USDC",
+    "BTC",
+    "ETH",
+    "BNB",
+    "SOL"
+  ],
+  "features": {
+    "omnivision": true,
+    "universal_visibility": true,
+    "sovereign_lick": true,
+    "universal_lick": true,
+    "kore_orchestrator": true,
+    "escrow_smart_contracts": true,
+    "kore_router": true,
+    "internet_banking": true,
+    "mobile_banking": true,
+    "multicurrency": true
+  },
+  "internet_banking": {
+    "profile": "bryankore",
+    "enabled": true
+  },
+  "operations_log": [
+    {
+      "timestamp": "2025-12-03T13:49:06.011482+00:00",
+      "bank": "AfricanBank",
+      "operation": "Create Vault",
+      "status": "SUCCESS",
+      "details": {
+        "vault_id": "VAULT-AFRICANBANK-COMMERCIAL-TREASURY-1764769745",
+        "mode": "LOCAL"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.563413+00:00",
+      "bank": "AfricanBank",
+      "operation": "Register Bank Account",
+      "status": "SUCCESS",
+      "details": {
+        "account": "4300001203134905",
+        "mode": "LOCAL"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.564622+00:00",
+      "bank": "AfricanBank",
+      "operation": "Initial Deposit",
+      "status": "SUCCESS",
+      "details": {
+        "amount": "1,000,000,000 ZAR"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.565155+00:00",
+      "bank": "AfricanBank",
+      "operation": "Activate Credit Line",
+      "status": "SUCCESS",
+      "details": {
+        "amount": "20,000,000,000 ZAR"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.565292+00:00",
+      "bank": "AfricanBank",
+      "operation": "Configure Multicurrency",
+      "status": "SUCCESS",
+      "details": {
+        "currencies": [
+          "EUR",
+          "USD",
+          "ZAR",
+          "USDT",
+          "USDC",
+          "BTC",
+          "ETH",
+          "BNB",
+          "SOL"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.565408+00:00",
+      "bank": "AfricanBank",
+      "operation": "Register Internet Banking",
+      "status": "SUCCESS",
+      "details": {
+        "profile": "bryankore"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.565515+00:00",
+      "bank": "AfricanBank",
+      "operation": "Configure Kore Orchestrator",
+      "status": "SUCCESS",
+      "details": {
+        "enabled": true
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.565615+00:00",
+      "bank": "AfricanBank",
+      "operation": "Apply LICK Authentication",
+      "status": "SUCCESS",
+      "details": {
+        "level": "SOVEREIGN"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.565715+00:00",
+      "bank": "AfricanBank",
+      "operation": "Broadcast to ULL",
+      "status": "SUCCESS",
+      "details": {
+        "targets": 6
+      }
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.167765+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.167772+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.167776+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.167779+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.167779+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.167779+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.167779+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.167779+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.167779+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.167779+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

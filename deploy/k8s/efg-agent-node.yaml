@@ -17,6 +17,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: efg-agent-node
   namespace: korenet
   labels:
@@ -24,7 +27,7 @@ metadata:
     bank: efg
     region: emea
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bank-agent-node
@@ -134,3 +137,19 @@ spec:
     - name: http
       port: 8080
       targetPort: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: efg-agent-node-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bank-agent-node
+      bank: efg
+      region: emea

@@ -22,11 +22,13 @@
 
 runbookId: RB-CARD-SYNC-EVIDENCE-001
 title: Card synchronization evidence generation (real mirror sync + LICK-signed evidence)
-version: "0.1.0"
+version: "0.2.0"
 status: DRAFT
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-SYNC-EVIDENCE-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 executable: false                 # registration-only; no script bound
 disabledForExecution: true        # fail-closed until human ratification
 ratifiedBy: null                  # requires human PR — never an agent

@@ -1,0 +1,248 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vault-config
+  namespace: kip-system
+data:
+  vault.hcl: |
+    ui = true
+    disable_mlock = true
+
+    listener "tcp" {
+      address = "0.0.0.0:8200"
+      tls_cert_file = "/vault/tls/tls.crt"
+      tls_key_file = "/vault/tls/tls.key"
+      tls_min_version = "tls13"
+    }
+    
+    storage "raft" {
+      path = "/vault/data"
+      node_id = "HOSTNAME"
+      
+      retry_join {
+        leader_api_addr = "https://vault-0.vault-internal:8200"
+        leader_tls_servername = "vault.kip-system.svc.cluster.local"
+        leader_ca_cert_file = "/vault/tls/ca.crt"
+      }
+      
+      retry_join {
+        leader_api_addr = "https://vault-1.vault-internal:8200"
+        leader_tls_servername = "vault.kip-system.svc.cluster.local"
+        leader_ca_cert_file = "/vault/tls/ca.crt"
+      }
+      
+      retry_join {
+        leader_api_addr = "https://vault-2.vault-internal:8200"
+        leader_tls_servername = "vault.kip-system.svc.cluster.local"
+        leader_ca_cert_file = "/vault/tls/ca.crt"
+      }
+    }
+    
+    cluster_addr = "https://HOSTNAME:8201"
+    api_addr = "https://HOSTNAME:8200"
+    
+    # Seal configuration with Azure Key Vault (MSI auth - no client_secret needed for managed identities)
+    seal "azurekeyvault" {
+      tenant_id      = "${AZURE_TENANT_ID}"
+      client_id      = "${AZURE_CLIENT_ID}"
+      vault_name     = "kip-vault-seal"
+      key_name       = "vault-unseal-key"
+    }
+    
+    # Enable cluster mode
+    cluster_name = "kip-vault-cluster"
+    
+    # Telemetry for monitoring
+    telemetry {
+      prometheus_retention_time = "30s"
+      disable_hostname = true
+    }
+    
+    # Log level
+    log_level = "INFO"
+    
+    # Plugin directory
+    plugin_directory = "/vault/plugins"
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: vault
+  namespace: kip-system
+  labels:
+    app: vault
+    component: vault
+spec:
+  replicas: 3
+  serviceName: vault-internal
+  selector:
+    matchLabels:
+      app: vault
+  template:
+    metadata:
+      labels:
+        app: vault
+    spec:
+      serviceAccountName: vault
+      securityContext:
+        fsGroup: 1000
+      containers:
+      - name: vault
+        image: hashicorp/vault:1.15.0
+        imagePullPolicy: IfNotPresent
+        command:
+        - "/bin/sh"
+        - "-ec"
+        args:
+        - |
+          sed -E "s/HOSTNAME/$${HOSTNAME}/g" /vault/config/vault.hcl > /tmp/vault.hcl &&
+          exec vault server -config=/tmp/vault.hcl
+        env:
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: VAULT_ADDR
+          value: "https://127.0.0.1:8200"
+        - name: VAULT_API_ADDR
+          value: "https://$(HOSTNAME).vault-internal:8200"
+        - name: VAULT_CLUSTER_ADDR
+          value: "https://$(HOSTNAME).vault-internal:8201"
+        - name: VAULT_RAFT_NODE_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: vault-azure-creds
+              key: tenant-id
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: vault-azure-creds
+              key: client-id
+        ports:
+        - containerPort: 8200
+          name: vault-port
+          protocol: TCP
+        - containerPort: 8201
+          name: vault-cluster
+          protocol: TCP
+        readinessProbe:
+          exec:
+            command:
+            - "/bin/sh"
+            - "-ec"
+            - "vault status -tls-skip-verify"
+          failureThreshold: 2
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          successThreshold: 1
+          timeoutSeconds: 3
+        livenessProbe:
+          exec:
+            command:
+            - "/bin/sh"
+            - "-c"
+            - "vault status -tls-skip-verify; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ]"
+          failureThreshold: 3
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: vault-config
+          mountPath: /vault/config
+        - name: vault-data
+          mountPath: /vault/data
+        - name: vault-tls
+          mountPath: /vault/tls
+      volumes:
+      - name: vault-config
+        configMap:
+          name: vault-config
+      - name: vault-tls
+        secret:
+          secretName: vault-tls
+          defaultMode: 0400
+  volumeClaimTemplates:
+  - metadata:
+      name: vault-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: "managed-csi-premium"
+      resources:
+        requests:
+          storage: 10Gi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault
+  namespace: kip-system
+  labels:
+    app: vault
+spec:
+  type: ClusterIP
+  ports:
+  - name: vault-port
+    port: 8200
+    targetPort: 8200
+    protocol: TCP
+  selector:
+    app: vault
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault-internal
+  namespace: kip-system
+  labels:
+    app: vault
+spec:
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+  - name: vault-port
+    port: 8200
+    targetPort: 8200
+    protocol: TCP
+  - name: vault-cluster
+    port: 8201
+    targetPort: 8201
+    protocol: TCP
+  selector:
+    app: vault
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vault
+  namespace: kip-system
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vault-auth
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+- kind: ServiceAccount
+  name: vault
+  namespace: kip-system

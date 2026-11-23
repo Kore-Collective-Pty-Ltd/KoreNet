@@ -1,0 +1,19 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 80 443 50051 8080
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet restore "KoreDoctor.Module/KoreDoctor.Module.csproj" || dotnet restore "KoreDoctor.Module.csproj"
+RUN dotnet publish "KoreDoctor.Module/KoreDoctor.Module.csproj" -c Release -o /app/publish || dotnet publish "KoreDoctor.Module.csproj" -c Release -o /app/publish
+
+# fail-closed: refuse to ship an image whose entrypoint assembly was never built
+RUN test -f "/app/publish/KoreDoctor.Module.dll" || (echo "BUILD FAILED: /app/publish/KoreDoctor.Module.dll missing - refusing to publish a hollow image" >&2; exit 1)
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:80
+ENTRYPOINT ["dotnet", "KoreDoctor.Module.dll"]
