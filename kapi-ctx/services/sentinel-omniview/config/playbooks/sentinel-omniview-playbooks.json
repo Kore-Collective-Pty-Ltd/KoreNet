@@ -1,0 +1,184 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2025-11-30T12:13:20.183007Z",
+  "namespace": "Sentinel.OmniView.Playbooks",
+  "playbooks": [
+    {
+      "id": "OMNIVIEW_DAILY_STANDARD",
+      "name": "Daily Standard Audit (24h, Dry Run)",
+      "category": "Daily",
+      "description": "Run a daily visibility audit over the last 24 hours without applying any corrections.",
+      "profile": "STANDARD",
+      "role_minimum": "SentinelOperator",
+      "confirmation_required": false,
+      "confirmation_phrase": null,
+      "environment_restrictions": [],
+      "krpt_template": {
+        "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+        "date_range_mode": "RELATIVE",
+        "relative_from": "-24h",
+        "relative_to": "now",
+        "mode": "ALL",
+        "accounts": [],
+        "dry_run": true,
+        "enforce_visibility": false,
+        "profile": "STANDARD"
+      },
+      "ui": {
+        "group": "Daily",
+        "icon": "calendar-check",
+        "style": "secondary",
+        "hotkey": "D",
+        "sort_order": 10
+      }
+    },
+    {
+      "id": "OMNIVIEW_DAILY_STANDARD_ENFORCED",
+      "name": "Daily Standard Enforcement (24h)",
+      "category": "Daily",
+      "description": "Run a daily visibility enforcement sweep over the last 24 hours.",
+      "profile": "STANDARD",
+      "role_minimum": "SentinelOperator",
+      "confirmation_required": true,
+      "confirmation_phrase": null,
+      "environment_restrictions": [],
+      "krpt_template": {
+        "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+        "date_range_mode": "RELATIVE",
+        "relative_from": "-24h",
+        "relative_to": "now",
+        "mode": "ALL",
+        "accounts": [],
+        "dry_run": false,
+        "enforce_visibility": true,
+        "profile": "STANDARD"
+      },
+      "ui": {
+        "group": "Daily",
+        "icon": "shield-check",
+        "style": "primary",
+        "hotkey": "E",
+        "sort_order": 20
+      }
+    },
+    {
+      "id": "OMNIVIEW_EXCEPTION_FILTERED_TEMPLATE",
+      "name": "Exception Sweep (Selected Accounts)",
+      "category": "Casework",
+      "description": "Run a visibility sweep on specific KOREIDs, accounts, vaults, or wallets.",
+      "profile": "STANDARD",
+      "role_minimum": "SentinelOperator",
+      "confirmation_required": false,
+      "confirmation_phrase": null,
+      "environment_restrictions": [],
+      "krpt_template": {
+        "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+        "date_range_mode": "ABSOLUTE",
+        "date_from": "2025-01-01T00:00:00Z",
+        "date_to": "2025-01-02T23:59:59Z",
+        "mode": "FILTERED",
+        "accounts": [
+          "KOREID:REPLACE-ME",
+          "IBAN:REPLACE-ME"
+        ],
+        "dry_run": false,
+        "enforce_visibility": true,
+        "profile": "STANDARD"
+      },
+      "ui": {
+        "group": "Casework",
+        "icon": "search",
+        "style": "secondary",
+        "hotkey": "X",
+        "sort_order": 30
+      }
+    },
+    {
+      "id": "OMNIVIEW_GODMODE_EMERGENCY_CURRENT_MONTH",
+      "name": "Emergency GOD_MODE (Current Month)",
+      "category": "Emergency",
+      "description": "High-risk GOD_MODE sweep from start of current month to now; fully enforced.",
+      "profile": "GOD_MODE",
+      "role_minimum": "SentinelSupervisor",
+      "confirmation_required": true,
+      "confirmation_phrase": "CONFIRM GOD MODE",
+      "environment_restrictions": [],
+      "krpt_template": {
+        "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+        "date_range_mode": "RELATIVE_MONTH_START",
+        "relative_from": "start_of_month",
+        "relative_to": "now",
+        "mode": "ALL",
+        "accounts": [],
+        "dry_run": false,
+        "enforce_visibility": true,
+        "profile": "GOD_MODE"
+      },
+      "ui": {
+        "group": "Emergency",
+        "icon": "alert-triangle",
+        "style": "danger",
+        "hotkey": "G",
+        "sort_order": 40
+      }
+    },
+    {
+      "id": "OMNIVIEW_GODMODE_RETRO_AUDIT_YEAR",
+      "name": "Retro GOD_MODE Audit (Past 12 Months)",
+      "category": "Audit",
+      "description": "Retro forensic GOD_MODE audit over the last 12 months.",
+      "profile": "GOD_MODE",
+      "role_minimum": "SentinelSupervisor",
+      "confirmation_required": true,
+      "confirmation_phrase": "CONFIRM GOD MODE",
+      "environment_restrictions": [],
+      "krpt_template": {
+        "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+        "date_range_mode": "RELATIVE",
+        "relative_from": "-365d",
+        "relative_to": "now",
+        "mode": "ALL",
+        "accounts": [],
+        "dry_run": false,
+        "enforce_visibility": true,
+        "profile": "GOD_MODE"
+      },
+      "ui": {
+        "group": "Audit",
+        "icon": "history",
+        "style": "danger",
+        "hotkey": "R",
+        "sort_order": 50
+      }
+    },
+    {
+      "id": "OMNIVIEW_VAULT_ONLY",
+      "name": "Vault-Only Sweep (7d)",
+      "category": "Vaults",
+      "description": "Visibility sweep focused only on KoreVault + KoreChain for the last 7 days.",
+      "profile": "STANDARD",
+      "role_minimum": "SentinelOperator",
+      "confirmation_required": false,
+      "confirmation_phrase": null,
+      "environment_restrictions": [],
+      "krpt_template": {
+        "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+        "date_range_mode": "RELATIVE",
+        "relative_from": "-7d",
+        "relative_to": "now",
+        "mode": "ALL",
+        "accounts": [],
+        "dry_run": false,
+        "enforce_visibility": true,
+        "profile": "STANDARD"
+      },
+      "ui": {
+        "group": "Vaults",
+        "icon": "database",
+        "style": "secondary",
+        "hotkey": "V",
+        "sort_order": 60
+      }
+    }
+  ]
+}

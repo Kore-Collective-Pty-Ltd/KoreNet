@@ -90,6 +90,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-supersonic
   namespace: bitcoin-supersonic
   labels:
@@ -97,7 +100,7 @@ metadata:
     version: supersonic
 spec:
   serviceName: bitcoin-supersonic
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: bitcoin-supersonic
@@ -202,3 +205,17 @@ spec:
       resources:
         requests:
           storage: 2Ti
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-supersonic-pdb
+  namespace: bitcoin-supersonic
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: bitcoin-supersonic

@@ -144,21 +144,25 @@ namespace KoreSettlement.Module.Services
                 CbdcSupport = request.CbdcSupport,
                 SwiftBic = request.SwiftBic,
                 ApiEndpoint = request.ApiEndpoint,
-                Status = "CONNECTED",
+                // REGISTERED — connectivity to the central bank is not verified here.
+                Status = "REGISTERED",
                 ConnectedTimestamp = DateTime.UtcNow,
                 LastHeartbeat = DateTime.UtcNow
             };
 
             _centralBankConnections[request.CentralBankKoreId] = connectionInfo;
 
+            // TRUTH CONTROL: this registers the connection profile locally — no
+            // connectivity to the central bank was verified. Previously it claimed
+            // "CONNECTED"; the honest state is REGISTERED.
             return new CentralBankIntegrationResponse
             {
                 ConnectionKoreId = connectionKoreId,
                 CentralBankKoreId = request.CentralBankKoreId,
                 Success = true,
-                ConnectionStatus = "CONNECTED",
+                ConnectionStatus = "REGISTERED",
                 SupportedCbdcs = GetSupportedCbdcs(request.Jurisdiction),
-                StatusMessage = "Central bank connection established successfully"
+                StatusMessage = "Central bank connection registered; live connectivity not verified"
             };
         }
 
@@ -356,7 +360,9 @@ namespace KoreSettlement.Module.Services
                 Success = cbdcResponse?.Success ?? false,
                 TransactionHash = cbdcResponse?.TransactionHash ?? "",
                 CentralBankReference = cbdcResponse?.CentralBankReference ?? "",
-                StatusMessage = cbdcResponse?.Message ?? "CBDC transfer completed",
+                // TRUTH CONTROL: do not claim "completed" when the gateway carried no message.
+                StatusMessage = cbdcResponse?.Message
+                    ?? (cbdcResponse?.Success == true ? "CBDC transfer reported successful (no detail)" : "CBDC transfer not confirmed by gateway"),
                 ProcessingTimeMs = processingTime
             };
         }
@@ -389,18 +395,25 @@ namespace KoreSettlement.Module.Services
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {clearingApiKey}");
             client.DefaultRequestHeaders.Add("X-KoreNet-TransactionId", transactionKoreId);
             
+            var clearingStart = DateTime.UtcNow;
             var response = await client.PostAsJsonAsync($"{clearingEndpoint}/v1/clearing/process", clearingPayload);
             response.EnsureSuccessStatusCode();
-            
+
             var clearingResponse = await response.Content.ReadFromJsonAsync<ClearingApiResponse>();
-            
+
+            // TRUTH CONTROL: prefer the rail-reported status; fall back to the success
+            // flag only when the rail carried no status of its own.
+            var status = !string.IsNullOrWhiteSpace(clearingResponse?.Status)
+                ? clearingResponse!.Status
+                : (clearingResponse?.Success == true ? "CLEARED" : "FAILED");
+
             return new ClearingResult
             {
                 TransactionKoreId = transactionKoreId,
                 ClearingChannelKoreId = clearingChannelKoreId,
                 ClearingReference = clearingResponse?.ClearingReference ?? "",
-                Status = clearingResponse?.Success == true ? "CLEARED" : "FAILED",
-                ProcessingTimeMs = (DateTime.UtcNow - DateTime.UtcNow).TotalMilliseconds
+                Status = status,
+                ProcessingTimeMs = (DateTime.UtcNow - clearingStart).TotalMilliseconds
             };
         }
         

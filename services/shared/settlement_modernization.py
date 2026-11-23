@@ -1029,7 +1029,9 @@ class FinalityService:
     def certificate(self, sid: str) -> Optional[FinalityCertificate]:
         return self._certs.get(sid)
 
-    def finalize(self, sid: str, *, actor: str) -> FinalityCertificate:
+    def finalize(
+        self, sid: str, *, actor: str, decision: Optional[Mapping[str, Any]] = None
+    ) -> FinalityCertificate:
         with self._lock:
             existing = self._certs.get(sid)
             if existing is not None:
@@ -1068,13 +1070,16 @@ class FinalityService:
                 chain_anchor=inst.latest_anchor(),
                 prev_cert=prev,
             )
-            # Advance to FINALIZED with the cert id as finality evidence.
+            # Advance to FINALIZED with the cert id + durable decision as evidence.
+            refs: Dict[str, Any] = {"finality_id": cert_id}
+            if decision is not None:
+                refs["decision"] = dict(decision)
             self._machine.advance(
                 sid,
                 SettlementState.FINALIZED,
                 actor=actor,
                 reason="finalized:certified",
-                refs={"finality_id": cert_id},
+                refs=refs,
             )
             self._certs[sid] = cert
             self._last_cert = cert_id
@@ -1404,14 +1409,23 @@ class SettlementEngine:
         )
 
     def settle(
-        self, sid: str, *, actor: str, settlement_id: str
+        self,
+        sid: str,
+        *,
+        actor: str,
+        settlement_id: str,
+        decision: Optional[Mapping[str, Any]] = None,
     ) -> SettlementInstruction:
+        refs: Dict[str, Any] = {"settlement_id": settlement_id}
+        if decision is not None:
+            # Durable decision anchored into the hash-chained history.
+            refs["decision"] = dict(decision)
         return self.machine.advance(
             sid,
             SettlementState.SETTLED,
             actor=actor,
             reason="settled",
-            refs={"settlement_id": settlement_id},
+            refs=refs,
         )
 
     def reconcile(
@@ -1425,8 +1439,10 @@ class SettlementEngine:
             refs={"reconciliation_id": reconciliation_id},
         )
 
-    def finalize(self, sid: str, *, actor: str) -> FinalityCertificate:
-        cert = self.finality.finalize(sid, actor=actor)
+    def finalize(
+        self, sid: str, *, actor: str, decision: Optional[Mapping[str, Any]] = None
+    ) -> FinalityCertificate:
+        cert = self.finality.finalize(sid, actor=actor, decision=decision)
         self.exposure.release(self.machine.get(sid))
         self.queue.remove(sid)
         return cert

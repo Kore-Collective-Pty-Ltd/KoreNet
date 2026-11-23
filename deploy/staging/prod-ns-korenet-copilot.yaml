@@ -5,6 +5,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "1"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"jwt-issuance-service","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"jwt-issuance-service","namespace":"korenet-copilot"},"spec":{"replicas":2,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app":"jwt-issuance-service"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"jwt-issuance-service","app.kubernetes.io/name":"jwt-issuance-service","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"PORT","value":"8081"},{"name":"JWT_ISSUER","value":"https://auth.korenet.cloud"},{"name":"JWT_AUDIENCE","value":"korenet-agents"},{"name":"JWT_KEY_ID","value":"korenet-jwt-rs256"},{"name":"SERVICE_BUS_NAMESPACE","value":"sb-korenet-mcp.servicebus.windows.net"},{"name":"JWT_PRIVATE_KEY_PEM","valueFrom":{"secretKeyRef":{"key":"JWT_PRIVATE_KEY_PEM","name":"jwt-issuance-keys"}}},{"name":"JWT_PUBLIC_KEY_PEM","valueFrom":{"secretKeyRef":{"key":"JWT_PUBLIC_KEY_PEM","name":"jwt-issuance-keys"}}}],"image":"korenetsacr.azurecr.io/mcp/jwt-issuance:77.7.7@sha256:822e3ad11e42e72c5dc8f42a96336fae3343e53deb3eb22f3c7df9a976aa5808","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":20},"name":"jwt-issuance-service","ports":[{"containerPort":8081,"name":"http","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"http"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/mnt/secrets-store","name":"kv-secrets","readOnly":true}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"jwt-issuance-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"jwt-issuance-service"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"},{"csi":{"driver":"secrets-store.csi.k8s.io","readOnly":true,"volumeAttributes":{"secretProviderClass":"jwt-issuance-kv"}},"name":"kv-secrets"}]}}}}
     creationTimestamp: "2026-06-24T05:13:45Z"
@@ -159,6 +161,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "10"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-atomic-settlement","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-atomic-settlement","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-atomic-settlement"}},"template":{"metadata":{"labels":{"app":"mcp-atomic-settlement","app.kubernetes.io/name":"mcp-atomic-settlement","azure.workload.identity/use":"true"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/atomic-settlement:77.7.7@sha256:dcd4de7688a48367168d232779dc91fdf815a67bfa3eab5cda786d27e6c1b731","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-atomic-settlement","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-atomic-settlement"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:00Z"
@@ -173,7 +177,7 @@ items:
     uid: f1471f1b-d3cc-416b-b096-ccda43aba184
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -315,6 +319,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "16"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-control-plane","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-control-plane","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-control-plane"}},"template":{"metadata":{"labels":{"app":"mcp-control-plane","app.kubernetes.io/name":"mcp-control-plane","azure.workload.identity/use":"true"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/control-plane:77.7.7@sha256:44c7eb1f472e21faca4fd06418f2a0a3c7eb0a0acc900076650474c3859304ad","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-control-plane","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-control-plane"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:02Z"
@@ -477,6 +483,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "2"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-devin","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-devin","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-devin"}},"template":{"metadata":{"labels":{"app":"mcp-devin","app.kubernetes.io/name":"mcp-devin","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"MCP_HTTP_ENABLED","value":"true"}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/devin:77.7.7@sha256:a237d8dbb1c48c3575512bb7894f3d4179608d7d2e0d029c19f7c4ddd4bb7a37","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-devin","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-devin"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-06-25T00:09:11Z"
@@ -612,6 +620,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "9"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-escrow-smart-contracts","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-escrow-smart-contracts","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-escrow-smart-contracts"}},"template":{"metadata":{"labels":{"app":"mcp-escrow-smart-contracts","app.kubernetes.io/name":"mcp-escrow-smart-contracts","azure.workload.identity/use":"true"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/escrow-smart-contracts:77.7.7@sha256:4212294153cdad119a44bb2b9c25a9aa06984cfa3389952b50efd0753d14302f","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-escrow-smart-contracts","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-escrow-smart-contracts"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:03Z"
@@ -769,6 +779,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "31"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-eventbus","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.2.0"},"name":"mcp-eventbus","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-eventbus"}},"template":{"metadata":{"labels":{"app":"mcp-eventbus","app.kubernetes.io/name":"mcp-eventbus","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"TEAMS_TEAM_ID","valueFrom":{"configMapKeyRef":{"key":"TEAMS_TEAM_ID","name":"teams-eventbus-channels"}}},{"name":"TEAMS_EVENTBUS_CHANNEL_MAP","valueFrom":{"configMapKeyRef":{"key":"channel-map.json","name":"teams-eventbus-channels"}}},{"name":"TEAMS_EVENTBUS_TOPIC_CHANNEL_MAP","valueFrom":{"configMapKeyRef":{"key":"topic-channel-map.json","name":"teams-eventbus-channels"}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}},{"configMapRef":{"name":"teams-eventbus-channels"}}],"image":"korenetsacr.azurecr.io/mcp/eventbus:77.7.7@sha256:452239ed2c3eafee9a21a63d4098a2d33e448882d18ec189fb7a43624eb8a677","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-eventbus","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-eventbus-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-eventbus"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-09T21:33:28Z"
@@ -783,7 +795,7 @@ items:
     uid: 0e2af421-0a60-4709-b3a6-43b9a3c48bef
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -947,6 +959,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "3"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-fabric-proxy","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-fabric-proxy","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-fabric-proxy"}},"template":{"metadata":{"labels":{"app":"mcp-fabric-proxy","app.kubernetes.io/name":"mcp-fabric-proxy","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"MCP_HTTP_ENABLED","value":"true"},{"name":"PNR_PREFLIGHT_TOKEN","valueFrom":{"secretKeyRef":{"key":"SENTINEL_BEARER","name":"pnr-ops-auth"}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/fabric-proxy:77.7.7@sha256:055753e84b3973c2ecb654defcbab8c21f1f688ead88650b99aa3e4f08aac113","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-fabric-proxy","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-fabric-proxy"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-06-25T00:09:09Z"
@@ -1088,6 +1102,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "3"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-foundry-toolkit","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-foundry-toolkit","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-foundry-toolkit"}},"template":{"metadata":{"labels":{"app":"mcp-foundry-toolkit","app.kubernetes.io/name":"mcp-foundry-toolkit","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"MCP_HTTP_ENABLED","value":"true"}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/foundry-toolkit:77.7.7@sha256:0ce7e8feeef221e21e52aca41bdac95da7fc73c885427e2f1f2e803f84de336c","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-foundry-toolkit","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-foundry-toolkit"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-06-25T00:09:12Z"
@@ -1222,6 +1238,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "13"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-github","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-github","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-github"}},"template":{"metadata":{"labels":{"app":"mcp-github","app.kubernetes.io/name":"mcp-github","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"SERVICE_BUS_NAMESPACE_FQDN","valueFrom":{"configMapKeyRef":{"key":"SERVICE_BUS_NAMESPACE_FQDN","name":"mcp-common-config"}}},{"name":"GITHUB_WEBHOOK_SECRET","valueFrom":{"secretKeyRef":{"key":"GITHUB_WEBHOOK_SECRET","name":"mcp-github-secrets"}}},{"name":"GITHUB_APP_ID","valueFrom":{"configMapKeyRef":{"key":"GITHUB_APP_ID","name":"mcp-github-config"}}},{"name":"GITHUB_APP_INSTALLATION_ID","valueFrom":{"configMapKeyRef":{"key":"GITHUB_APP_INSTALLATION_ID","name":"mcp-github-config"}}},{"name":"GITHUB_APP_PRIVATE_KEY","valueFrom":{"secretKeyRef":{"key":"GITHUB_APP_PRIVATE_KEY","name":"mcp-github-secrets"}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/github:77.7.7@sha256:e11eaeb980db63d6fbff65e79f3cc5c52412ebe041ecbbf0db44782f5e6c2510","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-github","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-github-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-github"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:05Z"
@@ -1236,7 +1254,7 @@ items:
     uid: 79500e33-71b4-4482-8c91-d4bcd9f5dccb
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -1407,6 +1425,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "36"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-graph","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.1.1"},"name":"mcp-graph","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-graph"}},"template":{"metadata":{"labels":{"app":"mcp-graph","app.kubernetes.io/name":"mcp-graph","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"TEAMS_TEAM_ID","valueFrom":{"configMapKeyRef":{"key":"TEAMS_TEAM_ID","name":"mcp-graph-config","optional":false}}},{"name":"TEAMS_CHANNEL_ID","valueFrom":{"configMapKeyRef":{"key":"TEAMS_CHANNEL_ID","name":"mcp-graph-config","optional":false}}},{"name":"SERVICE_BUS_NAMESPACE_FQDN","valueFrom":{"configMapKeyRef":{"key":"SERVICE_BUS_NAMESPACE_FQDN","name":"mcp-common-config","optional":false}}},{"name":"GRAPH_NOTIFICATION_URL","valueFrom":{"configMapKeyRef":{"key":"GRAPH_NOTIFICATION_URL","name":"mcp-graph-config","optional":false}}},{"name":"GRAPH_CLIENT_STATE_SECRET","valueFrom":{"secretKeyRef":{"key":"GRAPH_CLIENT_STATE_SECRET","name":"mcp-graph-secrets","optional":false}}},{"name":"OPS_MAILBOX_UPN","valueFrom":{"configMapKeyRef":{"key":"OPS_MAILBOX_UPN","name":"mcp-graph-config","optional":false}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/graph:77.7.7@sha256:a9d7e4b3458b692c04977545ae2783e106e89e0a644f94f9daaa8780cd9dffb7","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-graph","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-graph-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-graph"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-09T21:33:53Z"
@@ -1421,7 +1441,7 @@ items:
     uid: 10db9fd2-0a34-4f31-b69e-64e86e2a3137
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -1615,6 +1635,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "30"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-korenet","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-korenet","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-korenet"}},"template":{"metadata":{"labels":{"app":"mcp-korenet","app.kubernetes.io/name":"mcp-korenet","azure.workload.identity/use":"true"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/korenet:77.7.7@sha256:2bf67925eb731ca8366f3b500f058ab4043bae8e5532a972785efa8b43b54fd1","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-korenet","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-korenet"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-09T21:33:45Z"
@@ -1629,7 +1651,7 @@ items:
     uid: 505f21ea-c113-4b32-9ae2-ff07f1db6d30
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -1784,6 +1806,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "27"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-koreoracle","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"7.7.7"},"name":"mcp-koreoracle","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-koreoracle"}},"template":{"metadata":{"labels":{"app":"mcp-koreoracle","app.kubernetes.io/name":"mcp-koreoracle","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"KORE_LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"KORE_LICK_HMAC_KEY","name":"kore-lick-hmac"}}},{"name":"PNR_PREFLIGHT_TOKEN","valueFrom":{"secretKeyRef":{"key":"SENTINEL_BEARER","name":"pnr-ops-auth"}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}},{"configMapRef":{"name":"mcp-koreoracle-config"}}],"image":"korenetsacr.azurecr.io/mcp/koreoracle:77.7.7@sha256:65dece080185ae57d75d900055b846467bb183270472faadc1b397320277dbfd","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-koreoracle","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-koreoracle-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-koreoracle"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:11Z"
@@ -1798,7 +1822,7 @@ items:
     uid: b74d5470-dc03-4ba3-8355-70e698efeb25
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -1984,6 +2008,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "9"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-payments","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-payments","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-payments"}},"template":{"metadata":{"labels":{"app":"mcp-payments","app.kubernetes.io/name":"mcp-payments","azure.workload.identity/use":"true"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/payments:77.7.7@sha256:34647f8f615861fa66e8e92f525d4224bd64b92cf66eae581fac1336cb851439","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-payments","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-payments"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:06Z"
@@ -2142,6 +2168,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "4"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-postgres","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-postgres","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-postgres"}},"template":{"metadata":{"labels":{"app":"mcp-postgres","app.kubernetes.io/name":"mcp-postgres","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"MCP_HTTP_ENABLED","value":"true"}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/postgres:77.7.7@sha256:037a169a859a9d463211f2516f65830766543734748835b7e21b8b26cf3fc81f","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-postgres","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-postgres"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-06-25T00:09:06Z"
@@ -2279,6 +2307,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "2"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-redis","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-redis","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-redis"}},"template":{"metadata":{"labels":{"app":"mcp-redis","app.kubernetes.io/name":"mcp-redis","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"MCP_HTTP_ENABLED","value":"true"},{"name":"PNR_PREFLIGHT_TOKEN","valueFrom":{"secretKeyRef":{"key":"SENTINEL_BEARER","name":"pnr-ops-auth"}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/redis:77.7.7@sha256:a01353adec792615fda07b2e2ea4121a0914b92dd4c5ace5c28e52baa17f05fc","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-redis","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-redis"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-06-25T00:09:08Z"
@@ -2424,6 +2454,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "121"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-runbook-executor","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-runbook-executor","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-runbook-executor"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"mcp-runbook-executor","app.kubernetes.io/name":"mcp-runbook-executor","azure.workload.identity/use":"true"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"mcp-runbook-executor"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"PNR_PREFLIGHT_TOKEN","valueFrom":{"secretKeyRef":{"key":"JWT_BEARER","name":"pnr-ops-auth"}}},{"name":"JWT_SECRET","valueFrom":{"secretKeyRef":{"key":"jwt-secret","name":"korenet-api-jwt","optional":true}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/runbook-executor:77.7.7@sha256:14902ad052c771f9909a608b4eb3e848cd92376cc25b2fa8e41a3cf30e820db3","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-runbook-executor","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"restartPolicy":"Always","securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-eventbus-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-runbook-executor"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-09T21:33:58Z"
@@ -2695,6 +2727,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "16"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-settlement","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-settlement","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-settlement"}},"template":{"metadata":{"labels":{"app":"mcp-settlement","app.kubernetes.io/name":"mcp-settlement","azure.workload.identity/use":"true"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/settlement:77.7.7@sha256:69ebbded5a720603f02054444283a7369972e57da8959369fc1074e450249118","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-settlement","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-settlement"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:08Z"
@@ -2709,7 +2743,7 @@ items:
     uid: cca33593-e044-4dbf-93e8-34fa30be0382
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -2871,6 +2905,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "16"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-ull","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.1"},"name":"mcp-ull","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-ull"}},"template":{"metadata":{"labels":{"app":"mcp-ull","app.kubernetes.io/name":"mcp-ull","azure.workload.identity/use":"true"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/ull:77.7.7@sha256:b4960d3cd93d55e93b55cc1d39e2ea88bd1c31856b2a9f83a905489fc83e56e2","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-ull","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-ull"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-28T18:32:09Z"
@@ -2885,7 +2921,7 @@ items:
     uid: f2331c84-66d8-4eb1-96dc-dbe93d63125e
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -5622,3 +5658,238 @@ items:
 kind: List
 metadata:
   resourceVersion: ""
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: jwt-issuance-service-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: jwt-issuance-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-atomic-settlement-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-atomic-settlement
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-control-plane-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-control-plane
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-devin-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-devin
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-escrow-smart-contracts-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-escrow-smart-contracts
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-eventbus-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-eventbus
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-fabric-proxy-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-fabric-proxy
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-foundry-toolkit-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-foundry-toolkit
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-github-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-github
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-graph-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-graph
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korenet-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korenet
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-koreoracle-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-koreoracle
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-payments-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-payments
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-postgres-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-postgres
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-redis-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-redis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-runbook-executor-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-runbook-executor
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-settlement-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-settlement
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-ull-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-ull

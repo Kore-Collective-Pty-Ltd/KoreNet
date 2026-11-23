@@ -1,5 +1,5 @@
 runbookId: RB-VAULT-OWNERSHIP-BACKFILL-001
-version: "1.1.0"
+version: "1.2.0"
 status: PROPOSED
 title: Vault Ownership and Custody Backfill
 risk: HIGH
@@ -22,7 +22,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   # Phase 1 never writes a record without a governing instrument. Fail closed.
   evidenceRefRequired: true

@@ -1,10 +1,12 @@
 runbookId: RB-CARD-NONACTIVE-ARCHIVE-001
 title: Archive non-active payment-card records for review
-version: "0.1.0"
+version: "0.2.0"
 status: DRAFT
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-NONACTIVE-ARCHIVE-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 executable: false
 disabledForExecution: true
 ratifiedBy: null

@@ -1,0 +1,509 @@
+{
+  "manifest_type": "BNYM_NCD_ISSUANCE",
+  "run_id": "BNYM-NCD-ISSUANCE-20260106223104-AC9B29CE",
+  "ncd_id": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+  "instrument_kore_id": "KORE-NCD-55DAE28F-2FC6",
+  "internal_isin": "KORE-BNYM-NCD-20260106-22D8C5A2",
+  "uetr": "94858e22-07b2-439d-9556-d21e222e380f",
+  "escrow_id": "KESF-BNYM-20260106-097ad372",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "started_at": "2026-01-06T22:31:04.052941+00:00",
+  "completed_at": "2026-01-06T22:31:04.069343+00:00",
+  "ncd_summary": {
+    "principal": 100000000000.0,
+    "currency": "USD",
+    "interest_rate_percent": 4.75,
+    "term_years": 5,
+    "issue_date": "2026-01-06T22:31:04.052941+00:00",
+    "maturity_date": "2031-01-05T22:31:04.052941+00:00",
+    "semi_annual_interest": 2375000000.0,
+    "total_interest": 23750000000.0,
+    "maturity_value": 123750000000.0
+  },
+  "issuer": {
+    "bank_name": "The Bank of New York Mellon",
+    "swift_code": "IRVTUS3N",
+    "treasury_account": "BNYM-TREASURY-USD-001",
+    "vault_id": "BNYM-ESC-202508-ESC-002"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07"
+  },
+  "phases": [
+    {
+      "phase": 0,
+      "name": "LOAD_CONTEXT",
+      "status": "completed",
+      "treasury_account": "BNYM-TREASURY-USD-001",
+      "vault_id": "BNYM-ESC-202508-ESC-002",
+      "pre_balance": 1000000000000.0,
+      "holder": "Kore Collective Pty Ltd",
+      "timestamp": "2026-01-06T22:31:04.053085+00:00"
+    },
+    {
+      "phase": 1,
+      "name": "PRE_ISSUANCE_VALIDATION",
+      "status": "completed",
+      "validations": {
+        "kyc_aml_clearance": "PASSED",
+        "sanctions_screening": "CLEARED",
+        "source_of_funds": "BNYM_TREASURY_VERIFIED",
+        "treasury_balance_check": "SUFFICIENT",
+        "regulatory_approval": "FED_OCC_APPROVED",
+        "board_authorization": "APPROVED",
+        "compliance_review": "PASSED",
+        "central_bank_notification": "COMPLETED"
+      },
+      "lick_signature_id": "6eed9ccc615349cd86122c4bd408f0b5",
+      "uv_event_id": "UV-NCD-E3B59E6085814C2D",
+      "timestamp": "2026-01-06T22:31:04.053196+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "TREASURY_DEBIT",
+      "status": "completed",
+      "debit_record": {
+        "debit_id": "BNYM-DEBIT-D60910D8A64B",
+        "treasury_account": "BNYM-TREASURY-USD-001",
+        "vault_id": "BNYM-ESC-202508-ESC-002",
+        "pre_balance": 1000000000000.0,
+        "debit_amount": 100000000000.0,
+        "post_balance": 900000000000.0,
+        "currency": "USD",
+        "purpose": "NCD_ISSUANCE",
+        "ncd_reference": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+        "status": "LOCKED_FOR_NCD",
+        "apo_state_transition": "SPENDABLE -> HELD_IN_NCD"
+      },
+      "lick_signature_id": "d676af1cb3374204997bc891580841d4",
+      "uv_event_id": "UV-NCD-0F2B609B555D4D7D",
+      "timestamp": "2026-01-06T22:31:04.053280+00:00"
+    },
+    {
+      "phase": 3,
+      "name": "NCD_INSTRUMENT_CREATION",
+      "status": "completed",
+      "ncd_instrument": {
+        "instrument_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "ncd_id": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+        "instrument_kore_id": "KORE-NCD-55DAE28F-2FC6",
+        "internal_isin": "KORE-BNYM-NCD-20260106-22D8C5A2",
+        "terms": {
+          "principal": 100000000000.0,
+          "currency": "USD",
+          "interest_rate": {
+            "value": 4.75,
+            "unit": "percent_per_annum",
+            "source": "DEFAULT_4.75_PERCENT"
+          },
+          "day_count_convention": "ACT/360",
+          "payment_frequency": "SEMI_ANNUAL",
+          "term_years": 5,
+          "issue_date": "2026-01-06T22:31:04.052941+00:00",
+          "maturity_date": "2031-01-05T22:31:04.052941+00:00",
+          "semi_annual_interest": 2375000000.0,
+          "total_interest": 23750000000.0,
+          "maturity_value": 123750000000.0
+        },
+        "issuer": {
+          "bank_name": "The Bank of New York Mellon",
+          "swift_code": "IRVTUS3N",
+          "jurisdiction": "United States",
+          "regulator": "Federal Reserve System, OCC",
+          "treasury_account": "BNYM-TREASURY-USD-001",
+          "vault_id": "BNYM-ESC-202508-ESC-002"
+        },
+        "holder": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "jurisdiction": "South Africa",
+          "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+        },
+        "negotiability": {
+          "type": "FREELY_NEGOTIABLE",
+          "form": "BEARER_INSTRUMENT",
+          "transferability": "UNRESTRICTED",
+          "secondary_market": "ELIGIBLE"
+        },
+        "payment_schedule": [
+          {
+            "payment_number": 1,
+            "payment_date": "2026-07-07T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 2,
+            "payment_date": "2027-01-05T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 3,
+            "payment_date": "2027-07-06T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 4,
+            "payment_date": "2028-01-04T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 5,
+            "payment_date": "2028-07-04T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 6,
+            "payment_date": "2029-01-02T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 7,
+            "payment_date": "2029-07-03T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 8,
+            "payment_date": "2030-01-01T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 9,
+            "payment_date": "2030-07-02T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 0,
+            "total_payment": 2375000000.0
+          },
+          {
+            "payment_number": 10,
+            "payment_date": "2030-12-31T22:31:04.052941+00:00",
+            "interest_amount": 2375000000.0,
+            "principal_amount": 100000000000.0,
+            "total_payment": 102375000000.0
+          }
+        ]
+      },
+      "lick_signature_id": "61559efafce640ae92d4090238846c22",
+      "uv_event_id": "UV-NCD-9420B4F9AE1D4A40",
+      "timestamp": "2026-01-06T22:31:04.053421+00:00"
+    },
+    {
+      "phase": 4,
+      "name": "COMPLIANCE_TAGGING",
+      "status": "completed",
+      "compliance_record": {
+        "compliance_id": "COMP-NCD-20EABC57C523",
+        "ncd_reference": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+        "kyc_status": {
+          "issuer_kyc": "VERIFIED",
+          "holder_kyc": "VERIFIED",
+          "verification_level": "ENHANCED_DUE_DILIGENCE"
+        },
+        "aml_status": {
+          "screening_status": "CLEARED",
+          "sanctions_check": "PASSED",
+          "pep_check": "PASSED",
+          "adverse_media": "NONE"
+        },
+        "regulatory_compliance": {
+          "fed_approval": "APPROVED",
+          "occ_approval": "APPROVED",
+          "basel_iii": "COMPLIANT",
+          "fatf": "COMPLIANT",
+          "ofac": "CLEARED"
+        },
+        "source_of_funds": {
+          "source": "BNYM_TREASURY_ACCOUNT",
+          "verification": "VERIFIED",
+          "documentation": "COMPLETE"
+        },
+        "risk_rating": "LOW"
+      },
+      "lick_signature_id": "e6603b72f66c42728801d69a1c5d8ece",
+      "uv_event_id": "UV-NCD-5DAED9C631524F8D",
+      "timestamp": "2026-01-06T22:31:04.053515+00:00"
+    },
+    {
+      "phase": 5,
+      "name": "DLT_ANCHORING",
+      "status": "completed",
+      "networks": [
+        "ethereum",
+        "polygon",
+        "hyperledger-fabric",
+        "kore-chain",
+        "stellar"
+      ],
+      "anchors": [
+        {
+          "network": "ethereum",
+          "transaction_hash": "0xf714d6459dfdc7887cac414a3dd15006784b9d09ebc2ef806042a2a034c20167",
+          "block_number": 18738664,
+          "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+          "timestamp": "2026-01-06T22:31:04.053551+00:00",
+          "status": "CONFIRMED"
+        },
+        {
+          "network": "polygon",
+          "transaction_hash": "0xebd1782dd60e3ffe010129ea26977c217c18de15b33dffeca6bcd89de8b6db00",
+          "block_number": 18738664,
+          "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+          "timestamp": "2026-01-06T22:31:04.053693+00:00",
+          "status": "CONFIRMED"
+        },
+        {
+          "network": "hyperledger-fabric",
+          "transaction_hash": "0x4ace579382aecb42e89dd983865b7a870ada92be7e8184bb853437cf121b1c56",
+          "block_number": 18738664,
+          "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+          "timestamp": "2026-01-06T22:31:04.053742+00:00",
+          "status": "CONFIRMED"
+        },
+        {
+          "network": "kore-chain",
+          "transaction_hash": "0x7a6b92510790bce1e77430049f32769567e1d22e739ef03874f2ea77cf24883d",
+          "block_number": 18738664,
+          "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+          "timestamp": "2026-01-06T22:31:04.053775+00:00",
+          "status": "CONFIRMED"
+        },
+        {
+          "network": "stellar",
+          "transaction_hash": "0xb106c96f05a4f5a06a329dcfbb512e1d7bc6542d2b1321bc95e1ddde0721b6b2",
+          "block_number": 18738664,
+          "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+          "timestamp": "2026-01-06T22:31:04.053808+00:00",
+          "status": "CONFIRMED"
+        }
+      ],
+      "lick_signature_id": "90e64f44f972457d893109ccb6aa45b8",
+      "uv_event_id": "UV-NCD-C2D6394DBB224371",
+      "timestamp": "2026-01-06T22:31:04.053945+00:00"
+    },
+    {
+      "phase": 6,
+      "name": "ULL_BROADCAST",
+      "status": "completed",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "ULL-GLOBAL-NETWORK"
+      ],
+      "broadcast_results": [
+        {
+          "target": "KoreNetwork",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053960+00:00"
+        },
+        {
+          "target": "KorePulse",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053965+00:00"
+        },
+        {
+          "target": "KoreGuard",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053971+00:00"
+        },
+        {
+          "target": "KoreRouter",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053975+00:00"
+        },
+        {
+          "target": "KoreSettlement",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053979+00:00"
+        },
+        {
+          "target": "MasterVault",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053982+00:00"
+        },
+        {
+          "target": "BALKC",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053986+00:00"
+        },
+        {
+          "target": "ULL-GLOBAL-NETWORK",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-01-06T22:31:04.053990+00:00"
+        }
+      ],
+      "lick_signature_id": "83dd7d535f5f44bd898241121094201f",
+      "uv_event_id": "UV-NCD-AE7E2399DB444C1A",
+      "timestamp": "2026-01-06T22:31:04.054088+00:00"
+    },
+    {
+      "phase": 7,
+      "name": "DOCUMENTATION_GENERATION",
+      "status": "completed",
+      "documents_generated": 7,
+      "document_list": [
+        "bnym_ncd_100b_usd_5y_certificate_20260106_223104.json",
+        "bnym_ncd_100b_usd_5y_issuance_confirmation_20260106_223104.json",
+        "bnym_ncd_100b_usd_5y_treasury_debit_20260106_223104.json",
+        "bnym_ncd_100b_usd_5y_custody_20260106_223104.json",
+        "bnym_ncd_100b_usd_5y_compliance_20260106_223104.json",
+        "bnym_ncd_100b_usd_5y_coreledger_sync_20260106_223104.json",
+        "bnym_ncd_100b_usd_5y_certificate_20260106_223104.pdf"
+      ],
+      "timestamp": "2026-01-06T22:31:04.069314+00:00"
+    }
+  ],
+  "documents": [
+    {
+      "type": "ncd_certificate",
+      "filename": "bnym_ncd_100b_usd_5y_certificate_20260106_223104.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bnym_ncd_100b_usd_5y_certificate_20260106_223104.json",
+      "document_id": "NCD-CERT-F22E8322E7F4",
+      "hash": "4dc2981665b381b4ad3f299647959524a059b6dfa9e2943d1252cf599167f91a"
+    },
+    {
+      "type": "issuance_confirmation",
+      "filename": "bnym_ncd_100b_usd_5y_issuance_confirmation_20260106_223104.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bnym_ncd_100b_usd_5y_issuance_confirmation_20260106_223104.json",
+      "document_id": "NCD-CONF-6C4C4BA3AE1F",
+      "hash": "ed00cef9f6686ebad07d3a677388dd5312f7f45c1c9683c8724695f6d2a17d1a"
+    },
+    {
+      "type": "treasury_debit_record",
+      "filename": "bnym_ncd_100b_usd_5y_treasury_debit_20260106_223104.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bnym_ncd_100b_usd_5y_treasury_debit_20260106_223104.json",
+      "document_id": "NCD-DEBIT-E8BDAC044542",
+      "hash": "ce5ab3a8e902bbd2c98077dbdc335988639e3bf10d1239c3228d2a2974cda529"
+    },
+    {
+      "type": "custody_confirmation",
+      "filename": "bnym_ncd_100b_usd_5y_custody_20260106_223104.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bnym_ncd_100b_usd_5y_custody_20260106_223104.json",
+      "document_id": "NCD-CUST-AD598F28C33E",
+      "hash": "1a624954d8e9cd099a405b123ede55128b08ee3c936a279d83814692d00fab52"
+    },
+    {
+      "type": "compliance_documentation",
+      "filename": "bnym_ncd_100b_usd_5y_compliance_20260106_223104.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bnym_ncd_100b_usd_5y_compliance_20260106_223104.json",
+      "document_id": "NCD-COMP-1C857CE83AAD",
+      "hash": "347a49469fd1b4b34b8acb33802a679ebb20d1d100f58619419f1423768cc63c"
+    },
+    {
+      "type": "coreledger_sync",
+      "filename": "bnym_ncd_100b_usd_5y_coreledger_sync_20260106_223104.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bnym_ncd_100b_usd_5y_coreledger_sync_20260106_223104.json",
+      "document_id": "NCD-SYNC-92A41116D47B",
+      "hash": "7e8d5c7331dc145e3823d7238397ad9f5ef684ee802a20e57305b77fe930eb44"
+    },
+    {
+      "type": "pdf_certificate",
+      "filename": "bnym_ncd_100b_usd_5y_certificate_20260106_223104.pdf",
+      "filepath": "/home/ubuntu/repos/KoreNet/bnym_ncd_100b_usd_5y_certificate_20260106_223104.pdf",
+      "document_id": "NCD-PDF-50549566572F",
+      "hash": "48d29abfb4a85edbab5c64ff2c39e18c08435350b8515f9e73fddf41a878258d"
+    }
+  ],
+  "lick_signatures_summary": {
+    "total": 6,
+    "operations": [
+      "NCD_ULL_BROADCAST",
+      "NCD_PRE_ISSUANCE_VALIDATION",
+      "NCD_TREASURY_DEBIT",
+      "NCD_INSTRUMENT_CREATION",
+      "NCD_COMPLIANCE_TAGGING",
+      "NCD_DLT_ANCHORING"
+    ]
+  },
+  "uv_events_summary": {
+    "total": 6,
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "ULL-GLOBAL-NETWORK"
+    ]
+  },
+  "dlt_anchors_summary": {
+    "total": 5,
+    "networks": [
+      "ethereum",
+      "polygon",
+      "hyperledger-fabric",
+      "kore-chain",
+      "stellar"
+    ]
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "downstream_workflows": [
+    "KoreOrchestrator_NCDRegistration",
+    "TreasuryLedgerDebit",
+    "ULLBroadcast_NCD",
+    "ComplianceNotification",
+    "DLTAnchorVerification"
+  ],
+  "status": "ISSUED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.620990+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.931431+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.620990+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.620990+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.620990+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.620990+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

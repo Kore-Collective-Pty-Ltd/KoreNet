@@ -198,7 +198,9 @@ def main() -> int:
     if not isinstance(params, dict):
         raise RunbookGateError("KORENET_RUNBOOK_PARAMETERS must be a JSON object")
 
-    dry_run = params.get("dryRun") is not False
+    # Owner directive (SCRIPTS remediation): live posture by default —
+    # parameters.dryRun===true is the only remaining dry-run path.
+    dry_run = params.get("dryRun") is True
     correlation_id = (
         args.correlation_id
         or params.get("correlationId")

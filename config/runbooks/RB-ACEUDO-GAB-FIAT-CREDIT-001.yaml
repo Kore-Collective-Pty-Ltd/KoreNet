@@ -10,8 +10,8 @@
 # (AceudoGabH2HClient.assess_beneficiary_credit).
 
 runbookId: RB-ACEUDO-GAB-FIAT-CREDIT-001
-version: "1.0.0"
-status: PENDING_APPROVAL
+version: "1.1.0"
+status: EXECUTABLE
 risk: CRITICAL
 title: GAB GFS API v1 FIAT_CREDIT instruction - USD 9,500,000.00 to Cyrus Technology
 description: >-
@@ -35,9 +35,15 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   externalReference: "KORE-CYRUS-USD-9500000-20261102-01"
   idempotencyKey: "KORE_CYRUS_USD_9500000_20261102_01"

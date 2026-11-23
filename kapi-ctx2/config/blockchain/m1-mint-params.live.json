@@ -1,0 +1,20 @@
+{
+ "mode": "DEPLOY_JOB",
+ "m1Address": "0x4e46a1fc8f86e6ed9aed7049db4e4e9e636f74eb",
+ "expectedRuntimeCodeSha256": "e8d8b2391a5a4f221b237ea160475ae5a571f154d0c55a9cdf379ac3d3233cd9",
+ "expectedDecimals": 6,
+ "adminAddress": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+ "supplyScheduleSha256": "d143a1e5d30b8ba31267c48641a97617ace4dea931c5819072cc45dff90337ba",
+ "deployJobManifestSha256": "d62fb99068620e3e74ac023895aa8995e2d55eac38618a445aabceb96d6c4a8d",
+ "deployJobName": "monetary-m1-schedule-mint",
+ "evidenceConfigMapName": "estate-deploy-evidence",
+ "windowCritical": false,
+ "execute": true,
+ "context": "akskoreneet",
+ "namespace": "korechain-mainnet",
+ "correlationId": "aa378cf0-7be8-4b5d-bab1-bc6854719309",
+ "executionIntentObject": {
+  "requestedAction": "REDEPLOY_KORECHAIN_MONETARY",
+  "movesMoney": true
+ }
+}

@@ -1,0 +1,223 @@
+# Multi-Vault Currency Allocation Proposal
+# ---------------------------------------------------------------------------
+# Registration-only and fail-closed. This runbook records the requested funding
+# matrix for authorized human, bank, treasury, legal, and compliance review. It
+# has no executable adapter and cannot move money, mutate balances, or create a
+# vault. Amounts are exact user-supplied decimal values and are never converted,
+# rounded, netted, or inferred.
+
+runbookId: RB-MULTI-VAULT-CURRENCY-ALLOCATION-001
+title: Cards, Insurance, and Escrow Multi-Currency Allocation
+version: "0.1.0"
+status: DRAFT_UNRATIFIED
+risk: CRITICAL
+mode: REGISTRATION_ONLY
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
+defaultDryRun: true
+executable: false
+disabledForExecution: true
+handler: null
+ratifiedBy: null
+movesMoney: true
+requestedAction: VERIFY_AND_PREPARE_EXTERNAL_VAULT_FUNDING
+
+purpose: >-
+  Preserve and validate the operator-requested matrix in which each of the
+  Cards, Insurance, and Escrow vaults is proposed to receive ZAR 5,000,000,000,
+  USD 5,000,000,000, and EUR 6,000,000,000. This artifact prepares evidence for
+  an authorized external bank/treasury executor; it performs no financial action.
+
+authorityBoundary:
+  agentAuthority: COORDINATION_ONLY_NO_MONEY_CONTROL
+  executionOwner: AUTHORIZED_HUMAN_BANK_AND_TREASURY_OPERATORS
+  sourceRecord: docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json
+  invariants:
+    - no_agent_or_runbook_file_moves_funds
+    - no_self_issued_confirmation
+    - confirmation_phrase_alone_is_never_sufficient
+    - no_amount_conversion_rounding_netting_or_inference
+    - no_balance_claim_without_bank_and_ledger_receipts
+    - each_currency_uses_an_issued_destination_currency_pocket
+    - source_and_destination_must_not_match
+    - every_external_instruction_is_idempotent_and_replay_protected
+
+requestedAllocations:
+  - allocationId: CARDS-ZAR-001
+    destinationLogicalName: CARDS_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: ZAR
+    amount: "5000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: CARDS-USD-001
+    destinationLogicalName: CARDS_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: USD
+    amount: "5000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: CARDS-EUR-001
+    destinationLogicalName: CARDS_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: EUR
+    amount: "6000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: INSURANCE-ZAR-001
+    destinationLogicalName: INSURANCE_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: ZAR
+    amount: "5000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: INSURANCE-USD-001
+    destinationLogicalName: INSURANCE_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: USD
+    amount: "5000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: INSURANCE-EUR-001
+    destinationLogicalName: INSURANCE_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: EUR
+    amount: "6000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: ESCROW-ZAR-001
+    destinationLogicalName: ESCROW_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: ZAR
+    amount: "5000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: ESCROW-USD-001
+    destinationLogicalName: ESCROW_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: USD
+    amount: "5000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+  - allocationId: ESCROW-EUR-001
+    destinationLogicalName: ESCROW_VAULT
+    destinationVaultId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    destinationCurrencyPocketId: PENDING_SYSTEM_OF_RECORD_VERIFICATION
+    currency: EUR
+    amount: "6000000000.00"
+    sourceAccountId: PENDING_AUTHORIZED_OPERATOR_INPUT
+    sourceOfFundsEvidenceRef: PENDING_AUTHORIZED_OPERATOR_INPUT
+    status: BLOCKED
+
+controlTotals:
+  perDestination:
+    ZAR: "5000000000.00"
+    USD: "5000000000.00"
+    EUR: "6000000000.00"
+  allDestinations:
+    ZAR: "15000000000.00"
+    USD: "15000000000.00"
+    EUR: "18000000000.00"
+  crossCurrencyTotal: NOT_APPLICABLE_NO_FX_CONVERSION
+
+preconditions:
+  humanRatificationRecorded: false
+  runbookRegisteredAndEnabled: false
+  authorizedOperatorIdentitiesVerified: false
+  sourceAccountsVerified: false
+  sourceOfFundsEvidenceVerified: false
+  destinationVaultIdsVerified: false
+  destinationCurrencyPocketIdsVerified: false
+  beneficialOwnershipAndMandatesVerified: false
+  amlKycSanctionsReviewPassed: false
+  quantumLegalOpinionAndCountersignaturePresent: false
+  segregationAndEscrowTermsApproved: false
+  signedApprovalEnvelopePresent: false
+  sovereignQuorumSatisfied: false
+  pnrStateArmed: false
+  killSwitchClear: false
+  bankExecutionWindowApproved: false
+
+steps:
+  - id: S01
+    name: collect_and_verify_authoritative_records
+    mode: READ_ONLY
+    status: BLOCKED_PENDING_PRECONDITIONS
+  - id: S02
+    name: validate_matrix_totals_and_currency_pockets
+    mode: SHADOW_VERIFY_ONLY
+    dependsOn: [S01]
+    status: BLOCKED_PENDING_PRECONDITIONS
+  - id: S03
+    name: obtain_legal_compliance_quorum_and_signed_approvals
+    mode: HUMAN_CONTROLLED
+    dependsOn: [S02]
+    status: BLOCKED_PENDING_PRECONDITIONS
+  - id: S04
+    name: perform_pnr_preflight_and_confirmation_gate
+    mode: HUMAN_CONTROLLED
+    dependsOn: [S03]
+    status: BLOCKED_PENDING_PRECONDITIONS
+  - id: S05
+    name: external_bank_treasury_execution
+    mode: EXTERNAL_EXECUTOR_NOT_IMPLEMENTED
+    dependsOn: [S04]
+    status: BLOCKED_NO_EXECUTOR
+  - id: S06
+    name: reconcile_receipts_and_publish_attestation
+    mode: READ_ONLY_EVIDENCE_RECONCILIATION
+    dependsOn: [S05]
+    status: BLOCKED_PENDING_BANK_RECEIPTS
+
+failurePolicy:
+  failClosedOn:
+    - missing_or_conflicting_authoritative_record
+    - missing_source_or_destination_identifier
+    - missing_currency_pocket
+    - insufficient_or_unverified_source_balance
+    - sanctions_aml_kyc_or_legal_gate_not_passed
+    - amount_or_currency_mismatch
+    - duplicate_or_replayed_instruction
+    - pnr_not_armed
+    - kill_switch_armed
+    - missing_or_invalid_confirmation_phrase
+    - missing_bank_or_ledger_receipt
+  compensation: >-
+    No automatic reversal is permitted. Any partial external execution must halt
+    remaining instructions, preserve receipts, alert operators, and enter a
+    separately approved reconciliation/recovery runbook.
+
+observability:
+  requiredMetadata: [correlationId, causationId, tenantId, timestampUtc, eventType]
+  decisionTopic: quest-decision-log
+  lifecycleTopic: quest-campaign-events
+  errorRouting:
+    payment: korenet-payment-errors
+    settlement: korenet-settlement-errors
+    compliance: korenet-compliance-errors
+    vault_auth: korenet-vault-errors
+    infrastructure: korenet-infrastructure-errors
+  teamsAlertRequiredOnFailure: true
+  immutableAuditReceiptRequired: true
+
+successCriteria:
+  - nine_bank_and_ledger_receipt_pairs_reconciled
+  - each_receipt_matches_exact_currency_and_amount
+  - destination_currency_pocket_balances_verified_from_system_of_record
+  - no_unverified_balance_or_execution_claim
+  - immutable_attestation_contains_all_required_metadata

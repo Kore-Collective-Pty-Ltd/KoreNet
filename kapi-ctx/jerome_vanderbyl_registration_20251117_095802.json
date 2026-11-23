@@ -1,0 +1,42 @@
+{
+  "entity": "Jerome Malcolm Van Der Byl",
+  "type": "Personal",
+  "region": "ZA",
+  "success": true,
+  "result": {
+    "success": true,
+    "accountId": "4eb09cfc-dc82-481f-acb6-d41cce1ab98a",
+    "koreId": "KORE-ENT-053C0DFE-15A5",
+    "accountNumber": "1073668602",
+    "swiftCode": "IVESZAJJ",
+    "bankName": "Investec Bank Limited",
+    "status": "ACTIVE",
+    "limitConfiguration": {
+      "level": 28,
+      "dailyTransactionLimit": 500000000,
+      "monthlyTransactionLimit": 10000000000,
+      "perTransactionLimit": 1000000000,
+      "annualLimit": 100000000000,
+      "currency": "ZAR"
+    },
+    "creditLine": {
+      "creditLineId": "CL-6b521b79e2054508879ca8bbbe225328",
+      "amount": 1000000000,
+      "currency": "ZAR",
+      "interestRate": 0.0,
+      "status": "APPROVED",
+      "approvedAt": "2025-11-17T09:58:02.0511722Z",
+      "expiresAt": "2030-11-17T09:58:02.0511722Z"
+    },
+    "issuedCards": [],
+    "welcomePackPath": null,
+    "createdAt": "2025-11-17T09:58:02.1928927Z",
+    "error": null,
+    "metadata": {
+      "ullBroadcastId": "KORE-BRD-03628FC6-2634",
+      "ullBroadcastSuccess": false,
+      "blockchainAnchorHash": "fa6997de23d52fe2163672853a845145e899feb653b7f73fe0c98cf83c40e61a",
+      "isKoreCollective": false
+    }
+  }
+}

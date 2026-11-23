@@ -1,0 +1,366 @@
+# KoreNet Global Treasury Account Registry
+# Defines all treasury accounts, liquidity pools, and reserve management
+# Version: 7.7.7
+
+version: "7.7.7"
+generatedAt: "2026-03-04T18:00:00Z"
+
+# Master Treasury Configuration
+masterTreasury:
+  name: "KoreNet Master Treasury"
+  vaultId: "KORENET-MASTER-VAULT-001"
+  baseCurrency: "USD"
+  status: "ACTIVE"
+  multiSigRequired: true
+  multiSigThreshold: 3
+  authorizedSigners:
+    - "BW Maiden Governor"
+    - "settlement.executor@korenet.vip"
+    - "treasury.operations@korenet.vip"
+
+# Treasury Accounts by Region
+treasuryAccounts:
+  - treasuryId: "TREASURY-PIPELINE-PROJECT-USD-001"
+    name: "Pipeline Project Treasury (Mirrored Main Treasury)"
+    region: "GLOBAL"
+    currency: "USD"
+    status: "ACTIVE"
+    accountType: "PROJECT_TREASURY_MIRROR"
+    custodianBank: "KoreNet Master Treasury Mirror"
+    custodianSwift: "KORENETXXXX"
+    limits:
+      minimumReserve: 0
+      maximumBalance: 0
+      dailyOutflowLimit: 0
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    mirror:
+      sourceTreasuryRef: "masterTreasury"
+      sourceVaultId: "KORENET-MASTER-VAULT-001"
+      mode: "CONTROL_POSTURE_ONLY"
+      signerAuthorityCopied: false
+      balanceCopied: false
+      movementAllowed: false
+    authorizedOperations:
+      - "READ_BALANCE"
+      - "READ_POLICY"
+      - "READ_RECONCILIATION"
+
+  # ============================================================
+  # AFRICA TREASURY
+  # ============================================================
+  - treasuryId: "TREASURY-AFRICA-ZAR-001"
+    name: "Africa Regional Treasury (ZAR)"
+    region: "AFRICA"
+    currency: "ZAR"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Investec"
+    custodianSwift: "IVESZAJJ"
+    limits:
+      minimumReserve: 100000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 50000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+      - "LIQUIDITY_INJECTION"
+
+  - treasuryId: "TREASURY-AFRICA-USD-001"
+    name: "Africa Regional Treasury (USD)"
+    region: "AFRICA"
+    currency: "USD"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Standard Bank"
+    custodianSwift: "SBZAZAJJ"
+    limits:
+      minimumReserve: 10000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 25000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+  # ============================================================
+  # AMERICAS TREASURY
+  # ============================================================
+  - treasuryId: "TREASURY-AMERICAS-USD-001"
+    name: "Americas Regional Treasury (USD)"
+    region: "AMERICAS"
+    currency: "USD"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "JPMorgan Chase"
+    custodianSwift: "CHASUS33"
+    limits:
+      minimumReserve: 100000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 500000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+      - "LIQUIDITY_INJECTION"
+      - "BOND_SETTLEMENT"
+
+  - treasuryId: "TREASURY-AMERICAS-CAD-001"
+    name: "Americas Regional Treasury (CAD)"
+    region: "AMERICAS"
+    currency: "CAD"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Royal Bank of Canada"
+    custodianSwift: "ROYCCAT2"
+    limits:
+      minimumReserve: 50000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 100000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+  # ============================================================
+  # EMEA TREASURY
+  # ============================================================
+  - treasuryId: "TREASURY-EMEA-EUR-001"
+    name: "EMEA Regional Treasury (EUR)"
+    region: "EMEA"
+    currency: "EUR"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Deutsche Bank"
+    custodianSwift: "DEUTDEFF"
+    limits:
+      minimumReserve: 100000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 500000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+      - "LIQUIDITY_INJECTION"
+      - "SEPA_SETTLEMENT"
+
+  - treasuryId: "TREASURY-EMEA-GBP-001"
+    name: "EMEA Regional Treasury (GBP)"
+    region: "EMEA"
+    currency: "GBP"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Barclays"
+    custodianSwift: "BARCGB22"
+    limits:
+      minimumReserve: 50000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 250000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+      - "FASTER_PAYMENTS_SETTLEMENT"
+
+  - treasuryId: "TREASURY-EMEA-CHF-001"
+    name: "EMEA Regional Treasury (CHF)"
+    region: "EMEA"
+    currency: "CHF"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "UBS Group"
+    custodianSwift: "UBSWCHZH"
+    limits:
+      minimumReserve: 50000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 250000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+  - treasuryId: "TREASURY-EMEA-AED-001"
+    name: "EMEA Regional Treasury (AED)"
+    region: "EMEA"
+    currency: "AED"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Emirates NBD"
+    custodianSwift: "ABORAEAD"
+    limits:
+      minimumReserve: 20000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 100000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+  # ============================================================
+  # APAC TREASURY
+  # ============================================================
+  - treasuryId: "TREASURY-APAC-JPY-001"
+    name: "APAC Regional Treasury (JPY)"
+    region: "APAC"
+    currency: "JPY"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Mizuho Financial Group"
+    custodianSwift: "MHCBJPJT"
+    limits:
+      minimumReserve: 10000000000
+      maximumBalance: 999999999999999
+      dailyOutflowLimit: 50000000000000
+    reconciliation:
+      mode: "EOD"
+      schedule: "17:00 Asia/Tokyo"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+  - treasuryId: "TREASURY-APAC-AUD-001"
+    name: "APAC Regional Treasury (AUD)"
+    region: "APAC"
+    currency: "AUD"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "ANZ Banking Group"
+    custodianSwift: "ANZBAU3M"
+    limits:
+      minimumReserve: 50000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 250000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+  - treasuryId: "TREASURY-APAC-SGD-001"
+    name: "APAC Regional Treasury (SGD)"
+    region: "APAC"
+    currency: "SGD"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "DBS Bank"
+    custodianSwift: "DBSSSGSG"
+    limits:
+      minimumReserve: 30000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 100000000000
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+  - treasuryId: "TREASURY-APAC-CNY-001"
+    name: "APAC Regional Treasury (CNY)"
+    region: "APAC"
+    currency: "CNY"
+    status: "ACTIVE"
+    accountType: "REGIONAL_TREASURY"
+    custodianBank: "Bank of China"
+    custodianSwift: "BKCHCNBJ"
+    limits:
+      minimumReserve: 500000000
+      maximumBalance: 999999999999
+      dailyOutflowLimit: 500000000000
+    reconciliation:
+      mode: "EOD"
+      schedule: "17:00 Asia/Shanghai"
+    authorizedOperations:
+      - "FUND_NOSTRO"
+      - "RECEIVE_SETTLEMENT"
+      - "INTER_TREASURY_TRANSFER"
+      - "FX_CONVERSION"
+
+# ============================================================
+# LIQUIDITY POOLS
+# ============================================================
+liquidityPools:
+  - poolId: "LP-GLOBAL-MULTI-001"
+    name: "Global Multi-Currency Liquidity Pool"
+    status: "ACTIVE"
+    currencies: ["USD", "EUR", "GBP", "CHF", "JPY", "AUD", "CAD", "SGD", "ZAR", "AED", "CNY", "KWD"]
+    targetUtilization: 0.85
+    minimumReserveRatio: 0.15
+    rebalanceFrequency: "PT1H"
+    fxProvider: "REUTERS_REFINITIV"
+
+  - poolId: "LP-CRYPTO-001"
+    name: "Crypto Asset Liquidity Pool"
+    status: "ACTIVE"
+    currencies: ["BTC", "ETH", "USDT", "USDC"]
+    targetUtilization: 0.70
+    minimumReserveRatio: 0.30
+    rebalanceFrequency: "PT5M"
+    exchange: "KRAKEN"
+
+# ============================================================
+# TREASURY POLICIES
+# ============================================================
+policies:
+  interTreasuryTransfer:
+    requiresApproval: true
+    approvalThreshold: 50000000
+    maxTransferAmount: 10000000000
+    cooldownPeriod: "PT30M"
+  liquidityInjection:
+    autoInjectionEnabled: true
+    autoInjectionThreshold: 0.20
+    maxAutoInjection: 1000000000
+  fxConversion:
+    preferredProvider: "REUTERS_REFINITIV"
+    maxSpread: 0.005
+    hedgingEnabled: true
+    hedgingRatio: 0.80
+  reporting:
+    dailyReport: true
+    weeklyReport: true
+    monthlyReport: true
+    reportRecipients:
+      - "treasury@korenet.cloud"
+      - "compliance@korenet.cloud"

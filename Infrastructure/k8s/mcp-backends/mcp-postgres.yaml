@@ -9,6 +9,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   labels:
     app.kubernetes.io/name: mcp-postgres
     app.kubernetes.io/part-of: korenet-mcp
@@ -156,3 +159,17 @@ spec:
     - hosts:
         - mcp-postgres.korenet.cloud
       secretName: wildcardcloudcert-fullchain
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-postgres-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-postgres

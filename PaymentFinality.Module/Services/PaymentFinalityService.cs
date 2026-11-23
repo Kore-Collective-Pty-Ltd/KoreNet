@@ -54,6 +54,27 @@ namespace PaymentFinality.Module.Services
 
             _logger.LogInformation("Initiating payment {KoreId} with correlation {CorrelationId}", koreId, correlationId);
 
+            // IDEMPOTENCY: a retried/callback-initiated request for an existing payment
+            // identity must not create a second execution. Surface the existing state.
+            var existing = await _dbContext.PaymentFinalities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken);
+            if (existing != null)
+            {
+                _logger.LogWarning(
+                    "InitiatePayment for {KoreId} deduplicated — payment already exists in state {State}",
+                    koreId, existing.CurrentState);
+                return new PaymentFinalityResult
+                {
+                    Success = true,
+                    KoreId = koreId,
+                    CurrentState = existing.CurrentState,
+                    EconomicallyFinal = existing.EconomicallyFinal,
+                    ErrorMessage = "idempotent-replay — payment identity already initiated; existing state returned, no second execution",
+                    Timestamp = now
+                };
+            }
+
             var entity = new PaymentFinalityEntity
             {
                 Id = Guid.NewGuid(),
@@ -320,6 +341,22 @@ namespace PaymentFinality.Module.Services
                 };
             }
 
+            // TRUTH CONTROL: economic finality is the completion claim — issue the
+            // decision record authorising it, carried in the transition evidence.
+            var finalityDecision = Common.Fabric.SettlementTruth.PaymentTruthControls.AcceptForPurpose(
+                scope: "EconomicFinality",
+                evidenceRef: eventData.LegalOwnershipRef ?? koreId,
+                decider: "PAYMENT_FINALITY_ENGINE",
+                reason: "All economic-finality conditions verified: withdraw, pledge, portal-visible, non-reversible, legal ownership.",
+                nextAuthorisedAction: "RELEASE_FUNDS_TO_CLIENT");
+
+            var evidence = eventData.Evidence ?? new Dictionary<string, object>();
+            evidence["decisionRecordId"] = finalityDecision.DecisionRecordId;
+            evidence["decision"] = finalityDecision.Decision.ToString();
+            evidence["decisionScope"] = finalityDecision.Scope;
+            evidence["ruleId"] = finalityDecision.RuleId;
+            evidence["ruleVersion"] = finalityDecision.RuleVersion;
+
             return await TransitionStateAsync(
                 koreId,
                 PaymentFinalityStates.RECONCILED,
@@ -336,7 +373,7 @@ namespace PaymentFinality.Module.Services
                     entity.LegalOwnershipRef = eventData.LegalOwnershipRef;
                 },
                 "ECONOMICALLY FINAL: Money is real. Client can withdraw, pledge, and legally owns the funds.",
-                eventData.Evidence,
+                evidence,
                 cancellationToken);
         }
 
@@ -488,28 +525,38 @@ namespace PaymentFinality.Module.Services
 
             var now = DateTime.UtcNow;
 
-            // Generate posting references
-            var glPostingRef = $"GL-{instruction.KoreId}-{now:yyyyMMddHHmmss}";
-            var subledgerPostingRef = $"SL-{instruction.KoreId}-{now:yyyyMMddHHmmss}";
+            // TRUTH CONTROL: this method previously fabricated GL/sub-ledger posting
+            // references (GL-…/SL-… strings) and marked the instruction EXECUTED without
+            // any posting having occurred — a DestinationPosting claim with no evidence.
+            // No GL/sub-ledger posting executor is injected into this service. Under the
+            // settlement-truth contract the claim fails closed: the instruction remains
+            // APPROVED and the missing dependency is reported truthfully.
+            var postingDecision = Common.Fabric.SettlementTruth.PaymentTruthControls.EvaluateCompletionClaim(
+                scope: nameof(Common.Fabric.SettlementTruth.SettlementFactKind.DestinationPosting),
+                paymentIdentity: instruction.KoreId,
+                evidenceRef: string.Empty,
+                decider: "PAYMENT_FINALITY_BOOKING",
+                suppliedDecision: null);
 
-            instruction.Status = BookingInstructionStatus.EXECUTED;
-            instruction.ExecutedAt = now;
-            instruction.GLPostingRef = glPostingRef;
-            instruction.SubledgerPostingRef = subledgerPostingRef;
-            instruction.UpdatedAt = now;
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            _logger.LogInformation("Booking instruction {Id} executed. GL: {GLRef}, Sub-ledger: {SLRef}",
-                bookingInstructionId, glPostingRef, subledgerPostingRef);
-
-            return new BookingExecutionResult
+            if (!Common.Fabric.SettlementTruth.PaymentTruthControls.IsAuthoritativeFor(
+                    postingDecision, nameof(Common.Fabric.SettlementTruth.SettlementFactKind.DestinationPosting)))
             {
-                Success = true,
-                GLPostingRef = glPostingRef,
-                SubledgerPostingRef = subledgerPostingRef,
-                ExecutedAt = now
-            };
+                _logger.LogWarning(
+                    "Booking instruction {Id} for {KoreId} NOT executed: {Reason}",
+                    bookingInstructionId, instruction.KoreId, postingDecision.Reason);
+
+                return new BookingExecutionResult
+                {
+                    Success = false,
+                    ErrorMessage = $"blocked: gl-posting-executor — booking instruction is APPROVED but no GL/sub-ledger posting channel is wired; " +
+                                   $"fabricated posting references were refused. Decision {postingDecision.DecisionRecordId} ({postingDecision.Decision})."
+                };
+            }
+
+            // Unreachable until a real GL/sub-ledger posting executor is wired and can
+            // produce the evidence an AcceptForPurpose decision record requires.
+            throw new InvalidOperationException(
+                "blocked: gl-posting-executor — authorised posting path reached with no executor wired.");
         }
 
         #endregion
@@ -662,6 +709,25 @@ namespace PaymentFinality.Module.Services
                     Success = false,
                     KoreId = koreId,
                     ErrorMessage = $"Payment {koreId} not found"
+                };
+            }
+
+            // IDEMPOTENCY: a retried/callback re-delivery of an already-recorded fact is
+            // not a second execution. If the entity is already in the target state,
+            // acknowledge the replay instead of erroring.
+            if (entity.CurrentState == toState)
+            {
+                _logger.LogInformation(
+                    "Idempotent replay for {KoreId}: already in state {State}; no re-execution",
+                    koreId, toState);
+                return new PaymentFinalityResult
+                {
+                    Success = true,
+                    KoreId = koreId,
+                    CurrentState = entity.CurrentState,
+                    EconomicallyFinal = entity.EconomicallyFinal,
+                    ErrorMessage = "idempotent-replay — fact already recorded; no state change",
+                    Timestamp = DateTime.UtcNow
                 };
             }
 

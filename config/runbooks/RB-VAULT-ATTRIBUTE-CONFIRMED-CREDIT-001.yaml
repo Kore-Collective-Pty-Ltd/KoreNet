@@ -1,6 +1,6 @@
 runbookId: RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001
-version: "1.0.0"
-status: ACTIVE
+version: "1.1.0"
+status: EXECUTABLE
 title: Attribute a Bank-Confirmed Statement Credit to a Vault
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001"
@@ -12,8 +12,12 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: true
+  ledgerMutation: true
+  observeOnly: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters: [executionIntentObject, vaultId, statementEntryId]
 optionalParameters: [execute]
 executionIntent:
@@ -58,3 +62,6 @@ errorRouting:
   vault: korenet-vault-errors
   settlement: korenet-settlement-errors
   infrastructure: korenet-infrastructure-errors
+
+limitations:
+  - executor wiring required for live execution

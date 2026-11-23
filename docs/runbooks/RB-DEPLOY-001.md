@@ -60,6 +60,8 @@ The phrase `CONFIRM RUNBOOK EXECUTION: RB-DEPLOY-001` becomes valid only after
 the live runbook-executor reports this runbook registered and executable, a
 fresh parameters-bound RS256 approval envelope is available, and all runtime
 preflights pass. The operator's design approvals are not an RS256 execution
-approval and are not a confirmation phrase.
+approval and are not a confirmation phrase. *(mandatory: AGENTS.md confirmation
+gate — deployment is a state-changing runbook; role: authorized operator;
+resume automation: never.)*
 
 No agent may self-approve, self-sign, arm PNR, or bypass the executor gate.

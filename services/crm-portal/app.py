@@ -6143,6 +6143,11 @@ def run_payroll():
 
 
 _PAYROLL_TERMINAL_STATUSES = frozenset({"SETTLED", "COMPLETED", "CONFIRMED"})
+# Labels that genuinely attest a counterparty-observed terminal outcome
+# (settlement/posting/reconciliation evidence). Only these may promote a
+# crm_payments row to SETTLED — anything merely "sent/dispatched/executed/
+# logged/acked" is dispatch activity, not settlement evidence (BYPASS
+# remediation; an ACK acknowledges receipt, it never proves credit).
 _PAYROLL_SETTLED_SOURCES = frozenset(
     {
         "SETTLED",
@@ -6152,12 +6157,17 @@ _PAYROLL_SETTLED_SOURCES = frozenset(
         "ACSC",
         "POSTED",
         "MATCHED",
+        "EFT_AUDITED",
+    }
+)
+# Non-terminal dispatch/processing labels — truthful PENDING, never SETTLED.
+_PAYROLL_IN_FLIGHT_SOURCES = frozenset(
+    {
         "READY",
         "EXECUTED",
         "EXECUTED_VIA_GFO_777",
         "SENT",
         "DISPATCHED",
-        "EFT_AUDITED",
         "LOGGED_ONLY",
     }
 )
@@ -6169,12 +6179,20 @@ _PAYROLL_FAILED_SOURCES = frozenset(
 def _normalize_payroll_payment_status(
     raw: str | None, *, dispatch_status: str | None = None
 ) -> str:
-    """Map sovereign dispatch / reconciliation labels to crm_payments.status."""
+    """Map sovereign dispatch / reconciliation labels to crm_payments.status.
+
+    Fail-closed mapping: only counterparty terminal evidence promotes to
+    SETTLED. Dispatch/acknowledgement labels (incl. ``ACK*`` — receipt, not
+    credit) resolve to PENDING so a dispatched-but-unconfirmed payment is
+    never displayed as settled.
+    """
     token = str(raw or dispatch_status or "").strip().upper()
-    if token in _PAYROLL_SETTLED_SOURCES or token.startswith("ACK"):
+    if token in _PAYROLL_SETTLED_SOURCES:
         return "SETTLED"
     if token in _PAYROLL_FAILED_SOURCES:
         return "FAILED"
+    if token in _PAYROLL_IN_FLIGHT_SOURCES or token.startswith("ACK"):
+        return "PENDING"
     if token in ("PENDING", "DRY_RUN", "SENT_AWAITING_ACK", ""):
         return "PENDING"
     return "PENDING"
@@ -11376,7 +11394,11 @@ def import_korenet_data():
                                     ben_id,
                                     float(st["amount"] or 0),
                                     st.get("currency") or "ZAR",
-                                    st.get("status") or "SETTLED",
+                                    # A missing upstream status must never be
+                                    # imported as a terminal outcome (BYPASS
+                                    # remediation) — UNKNOWN is truthful and
+                                    # reconciles later.
+                                    st.get("status") or "UNKNOWN",
                                     "SETTLEMENT",
                                     cd.date() if hasattr(cd, "date") else None,
                                     st.get("description")
@@ -11407,7 +11429,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(nt["amount"] or 0),
                                     nt.get("currency") or "ZAR",
-                                    nt.get("status") or "SETTLED",
+                                    nt.get("status") or "UNKNOWN",
                                     "NOSTRO",
                                     vd.date() if hasattr(vd, "date") else None,
                                     nt.get("payment_purpose")
@@ -11482,7 +11504,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(tt["Amount"] or 0),
                                     tt.get("Currency") or "ZAR",
-                                    tt.get("Status") or "COMPLETED",
+                                    tt.get("Status") or "UNKNOWN",
                                     tt.get("TransferType") or "TREASURY",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"Treasury {tt.get('TransferType','')} → {tt.get('ToRecipientCode','')}",
@@ -11541,7 +11563,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(fc["amount"] or 0),
                                     fc.get("currency") or "ZAR",
-                                    fc.get("status") or "COMPLETED",
+                                    fc.get("status") or "UNKNOWN",
                                     "FORCED_CREDIT",
                                     None,
                                     f"Forced credit {fc.get('classification','')}: {fc.get('beneficiary_name','')}",
@@ -11597,7 +11619,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(ct["amount"] or 0),
                                     ct.get("symbol") or "USD",
-                                    ct.get("status") or "CONFIRMED",
+                                    ct.get("status") or "UNKNOWN",
                                     "CRYPTO",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"{ct.get('transaction_type','')} {ct.get('symbol','')} on {ct.get('network','')}",
@@ -12284,7 +12306,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(es.get("Amount") or 0),
                                     es.get("Currency") or "ZAR",
-                                    es.get("FinalStatus") or "SETTLED",
+                                    es.get("FinalStatus") or "UNKNOWN",
                                     "ESCROW",
                                     ts.date() if hasattr(ts, "date") else None,
                                     f"Escrow {es.get('Purpose','')} → {es.get('BeneficiaryAccountName','')}",
@@ -12338,7 +12360,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(ct.get("Amount") or 0),
                                     ct.get("Currency") or "ZAR",
-                                    ct.get("TransactionStatus") or "COMPLETED",
+                                    ct.get("TransactionStatus") or "UNKNOWN",
                                     "CARD",
                                     ts.date() if hasattr(ts, "date") else None,
                                     f"Card {ct.get('TransactionType','')} card={ct.get('CardId','')}",
@@ -12367,7 +12389,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(nl.get("amount") or 0),
                                     nl.get("currency") or "ZAR",
-                                    nl.get("status") or "POSTED",
+                                    nl.get("status") or "UNKNOWN",
                                     "NOSTRO_LEDGER",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"{nl.get('direction','')} {nl.get('region','')} ref={nl.get('nostro_ref','')}",

@@ -1,0 +1,29 @@
+# KoreNet production go-live \x9d RB-KORENET-GO-LIVE-PROD-001
+# Requires PNR GO-LIVE Armed + exact confirmation phrase.
+
+runbookId: RB-KORENET-GO-LIVE-PROD-001
+title: KoreNet Production Go-Live (KORS Pipeline)
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORENET-GO-LIVE-PROD-001"
+
+phases:
+  preflight:
+    name: PNR and KORS validate
+    requires:
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - exact_confirmation_phrase
+  execute:
+    name: KORS Go-Live execute
+    endpoint: /api/v1/golive/execute
+    note: Skipped when parameters.dryRun is true
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  GOLIVE_API_URL: https://kors-golive.korenet.cloud/api/v1/golive
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-infrastructure-errors
+
+scriptPath: Scripts/execute_korenet_go_live_prod_001.py

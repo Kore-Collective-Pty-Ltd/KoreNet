@@ -1,0 +1,114 @@
+# Estate Datastore Authority Matrix — OmegaFinal
+# Declares, per data domain, the authoritative system of record and every
+# replica/cache/index/document surface. Genesis Block 07 post-genesis posture.
+version: "1.0.0"
+mode: FAIL_CLOSED
+tag: DATASTORE_AUTHORITY_OMEGAFINAL
+updatedAt: 2026-09-26T00:00:00Z
+
+principles:
+  - "A domain has exactly ONE authoritative write destination; everything else is evidence, replica, index, or cache."
+  - "Postgres vault/ledger rows are EVIDENCE, never bank money — bank_confirmation legs resolve positions."
+  - "On disagreement between stores the system fails closed; nothing guesses."
+  - "All outputs/reports/artifacts/documents/presentations live in SharePoint (surfaced via docs.korenet.cloud); repository artifact folders are temporary build outputs only."
+  - "Every artifact carries sha256, doc type, source system, correlationId, createdUtc, retention class, and a runbook/evidence link."
+
+domains:
+
+  financial_ledger:
+    authoritative: azure_sql.KoreNetProd          # KoreNet.AzureSql buildout — 4-column double-entry journal (dr acct, cr acct, dr amt, cr amt)
+    target: Azure SQL, default collation CI_AS; hashes/UETR/EIP-55 CS_AS opt-out
+    migratingFrom: korenetprog Postgres (korenet_fabric ledger.*, korenet_ledger, korenet_ledger_finality, ledger_finality)
+    writeOwner: Fabric.Data services post-cutover via governed runbooks only
+    reconciliationSource: bank_confirmation leg + KoreChain anchor
+    onMismatch: fail_closed
+
+  payments_settlement_recon:
+    authoritative: azure_sql.KoreNetProd
+    migratingFrom: korenet_payments, korenet_payment_finality, korenet_clearing, korenet_glcontrol, korenet_reconcile, korenet_credit_recon, korenet_credit_reconciliation, korenet_fx, korenet_swift, korenet_bankserv, korenet_accounts, korenet_accounts_orchestrator
+    pairingRule: single-entry ShadowLedgerEntries chains pair via counterpart-match (same vault/currency/amount, chain-adjacent); residual posts against SYSTEM.MIGRATION.CLEARING and must net toward zero
+    onMismatch: fail_closed
+
+  vaults_custody:
+    authoritative: azure_sql.KoreNetProd (vault_pair + bank_confirmation)
+    migratingFrom: korenet_fabric Vaults/VaultBalances/vault_balances/ShadowLedgerEntries, genesis_finalization.vault_*, vault_forced_credits, korenet_sovereign reserve tables
+    exceptionOpen: "Royal Dragon cluster RESOLVED by owner statement: equal allocation 76,930,836,923,076.92 DC/vault is correct as recorded; residual = USD->DC relabel + VII/VIII crypto rows corrected to realistic native units (809,798.2834 BTC / 21,980,239.12 ETH) via RB-BANK-VAULT-SEEDING-001"
+    onMismatch: fail_closed
+
+  crm:
+    authoritative: korenetprog Postgres — korenet_crm (CRM DATABASE, separate from fabric)
+    note: employees, payroll source (crm_payroll_employees), customers; read-only for document generation
+    migrationPath: CRM employee/table data folds into OmegaFinal structures via the stage-1b extend; remains readable via KORENET_CRM_PG_CONNECTION_STRING
+    onMismatch: fail_closed
+
+  blockchain_canonical:
+    authoritative: KoreChain chainId 7777 (rpc.korenet.cloud), genesis 0x1c914c09…d4398, demand-sealed
+    evidence: ledger.genesis_anchors (korenet_fabric — rides with archive), Blob evidence packs
+    legacyChain: legacy-rpc.korenet.cloud — archive only
+
+  documents_deliverables:
+    authoritative: sharepoint (Urban Hub tenant) — outputs, reports, artifacts, DOCX/PDF/PPTX, evidence packs, payslips, attestations
+    surface: docs.korenet.cloud — document/artifact/deliverable index and retrieval front for the SharePoint corpus
+    repoRole: artifacts/** are working build outputs only; not authoritative; gitignored deliverables MUST be uploaded + indexed
+    metadataRequired: [sha256, documentType, sourceSystem, correlationId, createdUtc, retentionClass, runbookRef]
+
+  search_vector_index:
+    authoritative: none — mcp-vectormesh is a derived INDEX, not a store of record
+    backing: "pgvector on korenetprog today; candidate move to Azure SQL vector type at cutover (decision: deferred)"
+    sourceOfTruthForContent: sharepoint corpus (docs.korenet.cloud)
+    refreshRule: document add/update/delete events propagate from SharePoint → index rebuild/upsert; stale index entries fail closed on hash mismatch
+
+  operational_state:
+    authoritative: azure_cosmos.sql001 (per owner direction — Cosmos carries operational/session/document-metadata state; NOT financial SoR)
+    scope: session state, idempotency keys, portal UI state, document-metadata index mirrors — no ledger/vault/payment money records
+    status: inventory pending — confirm whether sql001 is Cosmos DB for NoSQL vs Azure SQL edge; containers/partition keys to be enumerated
+
+  cache:
+    authoritative: none — Azure Cache for Redis (rediskipbixd4clvjcoae.redis.cache.windows.net:6380, TLS) via mcp-redis
+    policy: ephemeral only; may be flushed without reconciliation; must never hold un-replayed authoritative writes
+    note: argocd-redis is ArgoCD-internal, not a KoreNet datastore
+
+  event_transport:
+    authoritative: none — transport, not storage
+    components: Azure Service Bus (EventBus), Azure Event Hubs
+    drainPolicy: queues drained before any writer cutover; audit events persist to evidence store
+    stragglers: dormant RabbitMQ connection string in config — remove; no RabbitMQ pods exist
+
+  artifacts_evidence:
+    authoritative: Azure Blob for machine evidence packs; SharePoint for human-facing deliverables
+    indexing: sha256 manifest + correlationId on every artifact; replayable independently
+
+  secrets_attestation:
+    authoritative: Azure Key Vault (koreconfigsa, korenet-genesis-hsm)
+    note: non-exportable signing keys; cert SHA-256 pins recorded in runbook evidence
+
+  analytics_lake:
+    authoritative: none — Microsoft Fabric + OneLake lakehouse is read/analytics projection of the SQL SoR
+    feed: OneLake sync from azure_sql.KoreNetProd post-cutover
+    status: provisioning exists (MicrosoftFabric.Integration.Module, bicep); wiring pending
+
+  settlement_finality:
+    authoritative: genesis (KoreChain 7777 anchor) + universalSettlement finalisation events
+    ref: config/settlement/settlement-authority.v1.yaml
+    bankLegacySystemAuthority: REVOKED for all banks — bank confirmations/statements are corroborating evidence only
+    canFinalise: true — through the gated ceremony only (PNR + kill-switch + runbook + LICK)
+    onMismatch: fail_closed
+
+  interbank_rail:
+    authoritative: none yet — Hyperledger Fabric layer-3 settlement network is a post-genesis estate track
+    status: dormant code in layer-3-blockchain/enhanced/
+
+  legacy_postgres_estate:
+    role: EVIDENCE_READ_REPLICA — 49 DBs on korenetprog
+    financialTier: korenet_fabric, korenet_crm, korenet_ledger, korenet_ledger_finality, ledger_finality, korenet_payments, korenet_payment_finality, korenet_clearing, korenet_glcontrol, korenet_treasury, korenet_accounts, korenet_accounts_orchestrator, korenet_sovereign, korenet_reconcile, korenet_credit_recon, korenet_credit_reconciliation, korenet_fx, korenet_swift, korenet_bankserv
+    coverage: stage-1/2 preserved korenet_fabric + korenet_crm only; stage-1b preserve extends digest-bound snapshots to the remaining financial tier before any port lands
+    omegafinalTargetDb: korenet_omegafinal (PG18.6, schema omegafinal, ci collation + omegafinal.ci_text domain — CI-by-construction pending Azure SQL port)
+
+verification:
+  questChecks:
+    - missing SharePoint document for a manifest entry
+    - stale VectorMesh index (hash mismatch vs SharePoint blob)
+    - Cosmos/Postgres operational-state divergence
+    - vault ledger balance vs bank_confirmation mismatch
+    - SharePoint upload failure / unindexed artifact
+    - artifact sha256 mismatch

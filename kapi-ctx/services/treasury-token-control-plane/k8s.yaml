@@ -1,0 +1,170 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: treasury-token-control-plane
+  namespace: default
+  labels:
+    app: treasury-token-control-plane
+spec:
+  # Single replica: SQLite state on a RWO PVC cannot be shared across nodes,
+  # and the store is single-writer by design.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: treasury-token-control-plane
+  template:
+    metadata:
+      labels:
+        app: treasury-token-control-plane
+    spec:
+      containers:
+      - name: control-plane
+        image: korenetsacr.azurecr.io/korenet/treasury-token-control-plane:1.0.3
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PORT
+          value: "8080"
+        - name: APPROVAL_AMOUNT_THRESHOLD
+          value: "10000000000"
+        - name: CONTROL_PLANE_DB
+          value: /data/control-plane.db
+        - name: RUNTIME_ENV
+          value: production
+        - name: SERVICE_BUS_NAMESPACE_FQDN
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-eventbus
+              key: namespaceFqdn
+              optional: true
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: azure-servicebus-connection-string
+              optional: true
+        - name: KOREBRIDGE_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: korebridge-base-url
+              optional: true
+        - name: KOREBRIDGE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: korebridge-token
+              optional: true
+        # Vault payload signing: Key Vault first (VAULT_ENDPOINT), env fallback.
+        - name: VAULT_ENDPOINT
+          value: "https://koreconfigsa.vault.azure.net/"
+        - name: KOREVAULT_SIGNING_KEY_NAME
+          value: korecert-signing-key
+        - name: KOREVAULT_SIGNING_KEY
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: korevault-signing-key
+              optional: true
+        - name: TEAMS_WEBHOOK_URL
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: teams-webhook-url
+              optional: true
+        - name: ROYAL_VAULT_WALLETS
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: royal-vault-wallets
+              optional: true
+        # SYMBOLIC KoreVault ledger/rollback recording (fail-closed without these)
+        - name: KORENET_API_URL
+          value: "https://api.korenet.cloud/api/v1"
+        - name: KORENET_COMPONENT_STATE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: treasury-control-plane-config
+              key: component-state-url
+              optional: true
+        - name: JWT_BEARER
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: jwt-bearer
+              optional: true
+        # Service-to-service auth for portal callers (alternative to user JWT)
+        - name: KORENET_SERVICE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: treasury-control-plane-secrets
+              key: service-secret
+              optional: true
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 30
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: treasury-control-plane-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: treasury-control-plane-data
+  namespace: default
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: treasury-token-control-plane
+  namespace: default
+spec:
+  selector:
+    app: treasury-token-control-plane
+  ports:
+  - port: 80
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: treasury-token-control-plane
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: treasury.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: treasury-token-control-plane
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - treasury.korenet.cloud
+    secretName: wildcardcloudcert-fullchain

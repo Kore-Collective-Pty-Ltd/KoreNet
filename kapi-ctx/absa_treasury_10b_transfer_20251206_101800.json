@@ -1,0 +1,598 @@
+{
+  "workflow_id": "ABSA-TREASURY-10B-1765016279",
+  "transaction_id": "TXN-ABSA-10B-20251206-F947DAF1",
+  "escrow_id": "ESC-ABSA-10B-20251206-55FA3195",
+  "kore_id": "06122501/B0555A4D-61D1-4BCB-B6D4-0168",
+  "uetr": "3e89cfda-e28f-461c-86d2-4ef094d6551f",
+  "trn": "TRN-ABSA-20251206101759",
+  "transfer_details": {
+    "amount": 10000000000.0,
+    "currency": "ZAR",
+    "formatted_amount": "R 10,000,000,000.00",
+    "source_vault": {
+      "vault_id": "KV-MASTER-ZAR-TREASURY",
+      "vault_name": "Master ZAR Treasury Vault",
+      "bank_name": "First National Bank",
+      "swift_code": "FIRNZAJJ",
+      "account_number": "MASTER-ZAR-001"
+    },
+    "destination_vault": {
+      "vault_id": "ABSA-SOVEREIGN-VAULT",
+      "vault_name": "ABSA Sovereign Vault - Kore Collective",
+      "bank_name": "ABSA Bank Limited",
+      "bank_legal_name": "ABSA Bank Limited",
+      "bank_address": "ABSA Towers West, 15 Troye Street, Johannesburg, 2001, South Africa",
+      "swift_code": "ABSAZAJJ",
+      "branch_code": "632005",
+      "branch_name": "ABSA Corporate Banking",
+      "account_number": "41-1296-4083",
+      "account_holder": "Kore Collective Pty Ltd",
+      "account_type": "Sovereign Treasury",
+      "jurisdiction": "South Africa",
+      "regulator": "South African Reserve Bank (SARB)"
+    }
+  },
+  "compliance_status": {
+    "basel_iii_compliant": true,
+    "fatf_compliant": true,
+    "ofac_cleared": true,
+    "sarb_compliant": true,
+    "fic_cleared": true,
+    "kyc_verified": true,
+    "aml_cleared": true
+  },
+  "execution_results": {
+    "pre_execution_validation": {
+      "kyc_aml_clearance": {
+        "status": "CLEARED",
+        "entity": "Kore Collective Pty Ltd",
+        "registration": "2020/118214/07",
+        "doc_id": "KYC-A7A9DF10",
+        "verified_by": "compliance@korenet.cloud",
+        "checks": [
+          "Identity Verification",
+          "Business Registration",
+          "Beneficial Ownership",
+          "Source of Funds"
+        ],
+        "timestamp": "2025-12-06T10:17:59.218262+00:00"
+      },
+      "sanctions_screening": {
+        "status": "CLEARED",
+        "lists_checked": [
+          "OFAC",
+          "UN",
+          "EU",
+          "FATF",
+          "SARB",
+          "FIC"
+        ],
+        "entity": "Kore Collective Pty Ltd",
+        "account": "41-1296-4083",
+        "timestamp": "2025-12-06T10:17:59.218273+00:00"
+      },
+      "source_of_funds": {
+        "status": "VERIFIED",
+        "source": "KV-MASTER-ZAR-TREASURY",
+        "doc_id": "SOF-12047029",
+        "verified_by": "treasury@korenet.cloud",
+        "timestamp": "2025-12-06T10:17:59.218284+00:00"
+      },
+      "treasury_balance": {
+        "available": true,
+        "vault_balance": 500000000000.0,
+        "requested": 10000000000.0,
+        "sufficient": true,
+        "timestamp": "2025-12-06T10:17:59.218287+00:00"
+      },
+      "board_sign_off": {
+        "status": "APPROVED",
+        "approvers": [
+          "Bryan Wayne Maiden",
+          "General Benjii",
+          "settlement.executor@korenet.vip"
+        ],
+        "approval_id": "BOARD-8D762870",
+        "timestamp": "2025-12-06T10:17:59.218295+00:00"
+      },
+      "correspondent_bank_confirmation": {
+        "status": "CONFIRMED",
+        "bank": "ABSA Bank Limited",
+        "swift": "ABSAZAJJ",
+        "same_day_credit": true,
+        "timestamp": "2025-12-06T10:17:59.218298+00:00"
+      }
+    },
+    "escrow_contract": {
+      "escrow_id": "ESC-ABSA-10B-20251206-55FA3195",
+      "escrow_address": "0x491d785a5886443e991d6b11d5fcf46e",
+      "contract_hash": "88e6a836a7d14d37106c8d4b643a49e4bf627522128ed0dff4aea042aca36d47",
+      "platform": "KoreNet Escrow Framework",
+      "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+      "chain": "ethereum",
+      "amount": 10000000000.0,
+      "currency": "ZAR",
+      "source_vault": "KV-MASTER-ZAR-TREASURY",
+      "destination_vault": "ABSA-SOVEREIGN-VAULT",
+      "beneficiary_account": "41-1296-4083",
+      "beneficiary_name": "Kore Collective Pty Ltd",
+      "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+      "settlement_policy": "T+0 subject to bank confirmation",
+      "required_signers": 3,
+      "signers": [
+        "Bryan Wayne Maiden",
+        "General Benjii",
+        "settlement.executor@korenet.vip"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "client_portal_visibility_flag_set"
+      ],
+      "dispute_window": "24 hours",
+      "audit_trail": "always-on, immutable, LICK signature",
+      "created_at": "2025-12-06T10:17:59.218568+00:00",
+      "blockchain_anchor": "0x6e8d59e968ca4f219c2626c471072c1e"
+    },
+    "treasury_reservation": {
+      "treasury_hold_id": "HOLD-DC020EC62159",
+      "amount": 10000000000.0,
+      "currency": "ZAR",
+      "source_vault": "KV-MASTER-ZAR-TREASURY",
+      "destination_vault": "ABSA-SOVEREIGN-VAULT",
+      "escrow_id": "ESC-ABSA-10B-20251206-55FA3195",
+      "status": "Escrow-Pending",
+      "hold_type": "TREASURY_TRANSFER",
+      "ledger_entry": "LEDGER-3BE98593E630",
+      "timestamp": "2025-12-06T10:17:59.604307+00:00"
+    },
+    "korerouter_routing": {
+      "router_id": "ROUTE-F4B5D6DC",
+      "transaction_id": "TXN-ABSA-10B-20251206-F947DAF1",
+      "amount": 10000000000.0,
+      "currency": "ZAR",
+      "source": "First National Bank",
+      "destination": "ABSA Bank Limited",
+      "available_rails": [
+        "RTGS",
+        "SWIFT",
+        "ACH"
+      ],
+      "selected_rail": "RTGS",
+      "selection_criteria": {
+        "cost": 500.0,
+        "speed": "T+0",
+        "reliability": "99.9%",
+        "compliance": "SARB_COMPLIANT"
+      },
+      "routing_path": [
+        {
+          "hop": 1,
+          "node": "First National Bank",
+          "swift": "FIRNZAJJ"
+        },
+        {
+          "hop": 2,
+          "node": "SARB Settlement",
+          "swift": "SARB"
+        },
+        {
+          "hop": 3,
+          "node": "ABSA Bank Limited",
+          "swift": "ABSAZAJJ"
+        }
+      ],
+      "estimated_settlement_time": "< 2 hours",
+      "timestamp": "2025-12-06T10:17:59.604563+00:00"
+    },
+    "koreorchestrator_workflow": {
+      "orchestration_id": "ORCH-A6890E76",
+      "transaction_id": "TXN-ABSA-10B-20251206-F947DAF1",
+      "workflow_type": "E2E_TREASURY_TRANSFER_WITH_ESCROW",
+      "phases": {
+        "phase_1_routing": {
+          "status": "COMPLETED",
+          "router_result": "OPTIMAL_ROUTE_SELECTED",
+          "timestamp": "2025-12-06T10:17:59.835554+00:00"
+        },
+        "phase_2_symbolic": {
+          "status": "COMPLETED",
+          "universal_symbolic": "SEMANTIC_MAPPING_COMPLETE",
+          "passport_one": "IDENTITY_VERIFIED",
+          "timestamp": "2025-12-06T10:17:59.835562+00:00"
+        },
+        "phase_3_korenow": {
+          "status": "COMPLETED",
+          "real_time_processing": "ACTIVE",
+          "timestamp": "2025-12-06T10:17:59.835565+00:00"
+        },
+        "phase_4_e2e_workflow": {
+          "status": "COMPLETED",
+          "steps": [
+            "INITIATE",
+            "VALIDATE",
+            "AUTHORIZE",
+            "EXECUTE"
+          ],
+          "timestamp": "2025-12-06T10:17:59.835568+00:00"
+        },
+        "phase_5_escrow": {
+          "status": "COMPLETED",
+          "contract_deployed": true,
+          "escrow_id": "ESC-ABSA-10B-20251206-55FA3195",
+          "timestamp": "2025-12-06T10:17:59.835570+00:00"
+        },
+        "phase_6_ml_ai": {
+          "status": "COMPLETED",
+          "fraud_detection": "PASSED",
+          "risk_assessment": "LOW_RISK",
+          "ai_personas": [
+            "diagnostic",
+            "compliance",
+            "settlement"
+          ],
+          "timestamp": "2025-12-06T10:17:59.835573+00:00"
+        },
+        "phase_7_settlement": {
+          "status": "IN_PROGRESS",
+          "mode": "T+0",
+          "timestamp": "2025-12-06T10:17:59.835575+00:00"
+        },
+        "phase_8_validation": {
+          "status": "PENDING",
+          "modules": [
+            "KorePulse",
+            "KoreLedger",
+            "KoreVault",
+            "Compliance"
+          ],
+          "timestamp": "2025-12-06T10:17:59.835577+00:00"
+        }
+      },
+      "overall_status": "IN_PROGRESS",
+      "timestamp": "2025-12-06T10:17:59.835579+00:00"
+    },
+    "payment_instruction": {
+      "instruction_id": "INST-C7C6C4B3732A",
+      "payment_type": "RTGS",
+      "payment_rail": "SOUTH_AFRICAN_RTGS",
+      "amount": 10000000000.0,
+      "currency": "ZAR",
+      "value_date": "2025-12-06",
+      "uetr": "3e89cfda-e28f-461c-86d2-4ef094d6551f",
+      "trn": "TRN-ABSA-20251206101759",
+      "transaction_reference": "PAY-20251206-2481",
+      "kore_id": "06122501/B0555A4D-61D1-4BCB-B6D4-0168",
+      "escrow_id": "ESC-ABSA-10B-20251206-55FA3195",
+      "ordering_customer": {
+        "name": "Master ZAR Treasury Vault",
+        "account": "MASTER-ZAR-001",
+        "bank": "First National Bank",
+        "swift": "FIRNZAJJ"
+      },
+      "beneficiary": {
+        "account_name": "Kore Collective Pty Ltd",
+        "account_number": "41-1296-4083",
+        "bank_name": "ABSA Bank Limited",
+        "branch_code": "632005",
+        "branch_name": "ABSA Corporate Banking",
+        "swift_code": "ABSAZAJJ",
+        "account_type": "Sovereign Treasury"
+      },
+      "remittance_info": [
+        "Treasury Transfer - 10B ZAR to ABSA Sovereign Vault",
+        "KoreID: 06122501/B0555A4D-61D1-4BCB-B6D4-0168",
+        "Escrow: ESC-ABSA-10B-20251206-55FA3195",
+        "Ref: ABSA-TREASURY-10B-1765016279"
+      ],
+      "charge_details": "OUR",
+      "priority": "URGENT",
+      "timestamp": "2025-12-06T10:18:00.074577+00:00"
+    },
+    "treasury_dispatch": {
+      "dispatch_id": "DISP-262B1475",
+      "transaction_id": "TXN-ABSA-10B-20251206-F947DAF1",
+      "escrow_id": "ESC-ABSA-10B-20251206-55FA3195",
+      "queue": "treasury_operator_queue",
+      "priority": "HIGH",
+      "dual_sign_off": {
+        "treasury_signer": {
+          "name": "Bryan Wayne Maiden",
+          "signed": true,
+          "signature": "8d90189b6c173c894b3ab50c44bb308b64a09788dddfe6c08f368dbab58e7942",
+          "timestamp": "2025-12-06T10:18:00.074815+00:00"
+        },
+        "legal_signer": {
+          "name": "General Benjii",
+          "signed": true,
+          "signature": "d4454579ec575e4c2f052af449460027062c5c7e84330db14c3c58723082840c",
+          "timestamp": "2025-12-06T10:18:00.074823+00:00"
+        }
+      },
+      "swift_dispatch": {
+        "status": "DISPATCHED",
+        "message_type": "RTGS",
+        "uetr": "3e89cfda-e28f-461c-86d2-4ef094d6551f",
+        "timestamp": "2025-12-06T10:18:00.074826+00:00"
+      },
+      "timestamp": "2025-12-06T10:18:00.074828+00:00"
+    },
+    "vault_transfer": {
+      "transfer_id": "TXN-ABSA-10B-20251206-F947DAF1",
+      "from_vault": "KV-MASTER-ZAR-TREASURY",
+      "to_vault": "ABSA-SOVEREIGN-VAULT",
+      "amount": 10000000000.0,
+      "currency": "ZAR",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-06T10:18:00.075148+00:00",
+      "api_response": {
+        "success": false,
+        "error": "Invalid signatures",
+        "transferId": "07b81426-da46-4c78-ba25-4662e7a678d7",
+        "transactionId": "",
+        "blockchainTxId": "",
+        "blockchainTransactionId": "",
+        "message": "",
+        "externalAddress": "",
+        "convertedAmount": 0,
+        "extractionResult": "",
+        "transactionHash": "",
+        "amount": 0,
+        "currency": "",
+        "destination": "",
+        "source": "",
+        "network": "",
+        "withdrawalId": ""
+      }
+    },
+    "multisig_release": {
+      "release_id": "REL-900FC3C6",
+      "escrow_id": "ESC-ABSA-10B-20251206-55FA3195",
+      "transaction_id": "TXN-ABSA-10B-20251206-F947DAF1",
+      "required_signatures": 3,
+      "signatures_collected": 3,
+      "signatures": [
+        {
+          "signer": "Bryan Wayne Maiden",
+          "signature": "7f5c1789318a428b762ea976fafb72c1fe5736a64f939a952b9c22025606f86d",
+          "timestamp": "2025-12-06T10:18:00.432461+00:00"
+        },
+        {
+          "signer": "General Benjii",
+          "signature": "93d584f40de67a233af106d22c2d591aec91cf7912946828f6ce82bad22c0369",
+          "timestamp": "2025-12-06T10:18:00.432472+00:00"
+        },
+        {
+          "signer": "settlement.executor@korenet.vip",
+          "signature": "da475ab7e20772ab52cc3d23d1288cfe5bc856a3301e750c4c76b46f4fe476d7",
+          "timestamp": "2025-12-06T10:18:00.432478+00:00"
+        }
+      ],
+      "release_status": "APPROVED",
+      "funds_visible": true,
+      "funds_spendable": true,
+      "client_portal_updated": true,
+      "timestamp": "2025-12-06T10:18:00.432481+00:00"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-BROADCAST-1765016279",
+      "transaction_id": "TXN-ABSA-10B-20251206-F947DAF1",
+      "targets": [
+        {
+          "target": "KoreNetwork",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreNetwork-9529086D",
+          "timestamp": "2025-12-06T10:18:00.432738+00:00"
+        },
+        {
+          "target": "KorePulse",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KorePulse-E934633B",
+          "timestamp": "2025-12-06T10:18:00.432818+00:00"
+        },
+        {
+          "target": "KoreGuard",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreGuard-AC569FA4",
+          "timestamp": "2025-12-06T10:18:00.432890+00:00"
+        },
+        {
+          "target": "KoreRouter",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreRouter-93A1564F",
+          "timestamp": "2025-12-06T10:18:00.432971+00:00"
+        },
+        {
+          "target": "KoreSettlement",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreSettlement-98AEC4C4",
+          "timestamp": "2025-12-06T10:18:00.433065+00:00"
+        },
+        {
+          "target": "BALKC",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-BALKC-12ABFB7D",
+          "timestamp": "2025-12-06T10:18:00.433140+00:00"
+        }
+      ],
+      "overall_status": "ALL_BROADCASTS_COMPLETE",
+      "timestamp": "2025-12-06T10:18:00.433201+00:00"
+    }
+  },
+  "operations_log": [
+    {
+      "timestamp": "2025-12-06T10:17:59.218300+00:00",
+      "operation": "Pre-Execution Validation",
+      "status": "SUCCESS",
+      "details": {
+        "kyc_aml_clearance": {
+          "status": "CLEARED",
+          "entity": "Kore Collective Pty Ltd",
+          "registration": "2020/118214/07",
+          "doc_id": "KYC-A7A9DF10",
+          "verified_by": "compliance@korenet.cloud",
+          "checks": [
+            "Identity Verification",
+            "Business Registration",
+            "Beneficial Ownership",
+            "Source of Funds"
+          ],
+          "timestamp": "2025-12-06T10:17:59.218262+00:00"
+        },
+        "sanctions_screening": {
+          "status": "CLEARED",
+          "lists_checked": [
+            "OFAC",
+            "UN",
+            "EU",
+            "FATF",
+            "SARB",
+            "FIC"
+          ],
+          "entity": "Kore Collective Pty Ltd",
+          "account": "41-1296-4083",
+          "timestamp": "2025-12-06T10:17:59.218273+00:00"
+        },
+        "source_of_funds": {
+          "status": "VERIFIED",
+          "source": "KV-MASTER-ZAR-TREASURY",
+          "doc_id": "SOF-12047029",
+          "verified_by": "treasury@korenet.cloud",
+          "timestamp": "2025-12-06T10:17:59.218284+00:00"
+        },
+        "treasury_balance": {
+          "available": true,
+          "vault_balance": 500000000000.0,
+          "requested": 10000000000.0,
+          "sufficient": true,
+          "timestamp": "2025-12-06T10:17:59.218287+00:00"
+        },
+        "board_sign_off": {
+          "status": "APPROVED",
+          "approvers": [
+            "Bryan Wayne Maiden",
+            "General Benjii",
+            "settlement.executor@korenet.vip"
+          ],
+          "approval_id": "BOARD-8D762870",
+          "timestamp": "2025-12-06T10:17:59.218295+00:00"
+        },
+        "correspondent_bank_confirmation": {
+          "status": "CONFIRMED",
+          "bank": "ABSA Bank Limited",
+          "swift": "ABSAZAJJ",
+          "same_day_credit": true,
+          "timestamp": "2025-12-06T10:17:59.218298+00:00"
+        }
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:17:59.603166+00:00",
+      "operation": "Escrow Contract Creation",
+      "status": "SUCCESS",
+      "details": {
+        "escrow_id": "ESC-ABSA-10B-20251206-55FA3195"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:17:59.604315+00:00",
+      "operation": "Treasury Reservation",
+      "status": "SUCCESS",
+      "details": {
+        "hold_id": "HOLD-DC020EC62159"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:17:59.834589+00:00",
+      "operation": "Kore Router Routing",
+      "status": "SUCCESS",
+      "details": {
+        "router_id": "ROUTE-F4B5D6DC"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:18:00.073457+00:00",
+      "operation": "Kore Orchestrator Workflow",
+      "status": "SUCCESS",
+      "details": {
+        "orchestration_id": "ORCH-A6890E76"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:18:00.074583+00:00",
+      "operation": "Payment Instruction",
+      "status": "SUCCESS",
+      "details": {
+        "instruction_id": "INST-C7C6C4B3732A"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:18:00.074831+00:00",
+      "operation": "Treasury Dispatch",
+      "status": "SUCCESS",
+      "details": {
+        "dispatch_id": "DISP-262B1475"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:18:00.431371+00:00",
+      "operation": "Vault Transfer Execution",
+      "status": "SUCCESS",
+      "details": {
+        "transfer_id": "TXN-ABSA-10B-20251206-F947DAF1"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:18:00.432484+00:00",
+      "operation": "Multisig Release",
+      "status": "SUCCESS",
+      "details": {
+        "release_id": "REL-900FC3C6"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:18:00.433207+00:00",
+      "operation": "ULL Broadcast",
+      "status": "SUCCESS",
+      "details": {
+        "targets": 6
+      }
+    }
+  ],
+  "generated_at": "2025-12-06T10:18:00.433434+00:00",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.184756+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.579149+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.924521+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.579149+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.579149+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.579149+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.579149+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

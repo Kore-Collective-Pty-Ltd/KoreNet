@@ -1,0 +1,582 @@
+{
+  "session_id": "GLOBAL-RESTRICTION-REVOCATION-20260202123927-2FB89191",
+  "timestamp": "2026-02-02T12:39:27.701772+00:00",
+  "restriction_revocation": {
+    "session_id": "GLOBAL-RESTRICTION-REVOCATION-20260202123927-2FB89191",
+    "timestamp": "2026-02-02T12:39:27.495845+00:00",
+    "restriction_revocations": [
+      {
+        "type": "SOFT_LOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.495893+00:00"
+      },
+      {
+        "type": "HARD_LOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.495912+00:00"
+      },
+      {
+        "type": "BLANKET_HOLD",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.495930+00:00"
+      },
+      {
+        "type": "AML_HOLD",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.495946+00:00"
+      },
+      {
+        "type": "FRAUD_HOLD",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.495963+00:00"
+      },
+      {
+        "type": "SETTLEMENT_BLOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.495979+00:00"
+      },
+      {
+        "type": "TREASURY_RESTRICTION",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.495996+00:00"
+      },
+      {
+        "type": "LEDGER_PREMERGE",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496040+00:00"
+      },
+      {
+        "type": "INTERNAL_REVIEW",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496057+00:00"
+      },
+      {
+        "type": "REGULATORY_HOLD",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496074+00:00"
+      },
+      {
+        "type": "SANCTIONS_HOLD",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496090+00:00"
+      },
+      {
+        "type": "SETTLEMENT_ONLY",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496106+00:00"
+      },
+      {
+        "type": "COMPLIANCE_HOLD",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496112+00:00"
+      },
+      {
+        "type": "ESCROW_LOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496150+00:00"
+      },
+      {
+        "type": "VISIBILITY_BLOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496159+00:00"
+      },
+      {
+        "type": "NOSTRO_BLOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496164+00:00"
+      },
+      {
+        "type": "CORRESPONDENT_HOLD",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496169+00:00"
+      },
+      {
+        "type": "BENEFICIARY_BLOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496175+00:00"
+      },
+      {
+        "type": "PASA_RAIL_BLOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496180+00:00"
+      },
+      {
+        "type": "SWIFT_BLOCK",
+        "action": "IMPORT",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496185+00:00"
+      },
+      {
+        "type": "SOFT_LOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496204+00:00"
+      },
+      {
+        "type": "HARD_LOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496211+00:00"
+      },
+      {
+        "type": "BLANKET_HOLD",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496217+00:00"
+      },
+      {
+        "type": "AML_HOLD",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496222+00:00"
+      },
+      {
+        "type": "FRAUD_HOLD",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496227+00:00"
+      },
+      {
+        "type": "SETTLEMENT_BLOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496232+00:00"
+      },
+      {
+        "type": "TREASURY_RESTRICTION",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496242+00:00"
+      },
+      {
+        "type": "LEDGER_PREMERGE",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496247+00:00"
+      },
+      {
+        "type": "INTERNAL_REVIEW",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496252+00:00"
+      },
+      {
+        "type": "REGULATORY_HOLD",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496274+00:00"
+      },
+      {
+        "type": "SANCTIONS_HOLD",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496282+00:00"
+      },
+      {
+        "type": "SETTLEMENT_ONLY",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496297+00:00"
+      },
+      {
+        "type": "COMPLIANCE_HOLD",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496313+00:00"
+      },
+      {
+        "type": "ESCROW_LOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496355+00:00"
+      },
+      {
+        "type": "VISIBILITY_BLOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496363+00:00"
+      },
+      {
+        "type": "NOSTRO_BLOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496387+00:00"
+      },
+      {
+        "type": "CORRESPONDENT_HOLD",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496402+00:00"
+      },
+      {
+        "type": "BENEFICIARY_BLOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496417+00:00"
+      },
+      {
+        "type": "PASA_RAIL_BLOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496433+00:00"
+      },
+      {
+        "type": "SWIFT_BLOCK",
+        "action": "REVOKE",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.496452+00:00"
+      }
+    ],
+    "lick_authentications": [
+      {
+        "variant": "standard",
+        "signature": "4b6957e98bc76954...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496538+00:00"
+      },
+      {
+        "variant": "uv",
+        "signature": "e51d252a954d229d...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496578+00:00"
+      },
+      {
+        "variant": "omniView",
+        "signature": "7a60fbfc0f5195d0...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496605+00:00"
+      },
+      {
+        "variant": "omegaCelestial",
+        "signature": "0cf59bd7269addc6...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496629+00:00"
+      },
+      {
+        "variant": "omegaUltraPrimeInfinity",
+        "signature": "dd418e1f0e379d91...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496652+00:00"
+      },
+      {
+        "variant": "omegaCelestialSovereign0",
+        "signature": "a885390018628801...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496674+00:00"
+      },
+      {
+        "variant": "universal",
+        "signature": "1eeb165de76ef292...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496697+00:00"
+      },
+      {
+        "variant": "sovereign",
+        "signature": "30291e11faf1913f...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496718+00:00"
+      },
+      {
+        "variant": "quantum",
+        "signature": "e947e2356aeb869e...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496740+00:00"
+      },
+      {
+        "variant": "infinite",
+        "signature": "e18c88767e135654...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496761+00:00"
+      },
+      {
+        "variant": "symbolic",
+        "signature": "623d6184a929cacb...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496788+00:00"
+      },
+      {
+        "variant": "passport",
+        "signature": "a3b75820fb7156ee...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496811+00:00"
+      },
+      {
+        "variant": "kesf",
+        "signature": "4244cd636c41674d...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496836+00:00"
+      },
+      {
+        "variant": "koreHQ",
+        "signature": "7f269e634f0959e2...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496864+00:00"
+      },
+      {
+        "variant": "audit",
+        "signature": "7fda00829271d7e3...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496876+00:00"
+      },
+      {
+        "variant": "global",
+        "signature": "0db79d067f7c548a...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496901+00:00"
+      },
+      {
+        "variant": "omegaUltraInfinityPrime",
+        "signature": "f72a12254cd6465e...",
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-02-02T12:39:27.496925+00:00"
+      }
+    ],
+    "ull_broadcasts": [
+      {
+        "target": "KoreNetwork",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497063+00:00"
+      },
+      {
+        "target": "KorePulse",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497081+00:00"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497097+00:00"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497111+00:00"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497126+00:00"
+      },
+      {
+        "target": "BALKC",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497141+00:00"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497155+00:00"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497170+00:00"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497184+00:00"
+      },
+      {
+        "target": "ULL",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497199+00:00"
+      },
+      {
+        "target": "MasterVault",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497213+00:00"
+      },
+      {
+        "target": "CoreLedger",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497228+00:00"
+      },
+      {
+        "target": "NostroLedger",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497242+00:00"
+      },
+      {
+        "target": "EscrowLedger",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497257+00:00"
+      },
+      {
+        "target": "SettlementLedger",
+        "status": "COMPLETED",
+        "timestamp": "2026-02-02T12:39:27.497271+00:00"
+      }
+    ],
+    "orchestrator_activations": [
+      {
+        "orchestrator": "KoreRouter",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497331+00:00"
+      },
+      {
+        "orchestrator": "KoreSettlement",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497347+00:00"
+      },
+      {
+        "orchestrator": "KorePulse",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497362+00:00"
+      },
+      {
+        "orchestrator": "KoreGuard",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497377+00:00"
+      },
+      {
+        "orchestrator": "KoreNetwork",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497391+00:00"
+      },
+      {
+        "orchestrator": "KoreOrchestrator",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497406+00:00"
+      },
+      {
+        "orchestrator": "UFG",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497425+00:00"
+      },
+      {
+        "orchestrator": "ULL",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497440+00:00"
+      },
+      {
+        "orchestrator": "BALKC",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497454+00:00"
+      },
+      {
+        "orchestrator": "CoreLedger",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497469+00:00"
+      },
+      {
+        "orchestrator": "KoreLedger",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497486+00:00"
+      },
+      {
+        "orchestrator": "MasterVault",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497501+00:00"
+      },
+      {
+        "orchestrator": "SentinelAPI",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497516+00:00"
+      },
+      {
+        "orchestrator": "KoreVault",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497530+00:00"
+      },
+      {
+        "orchestrator": "KoreTreasury",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497545+00:00"
+      },
+      {
+        "orchestrator": "PayBlockX",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497559+00:00"
+      },
+      {
+        "orchestrator": "Watchdog",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497573+00:00"
+      },
+      {
+        "orchestrator": "GlobalMesh",
+        "status": "ACTIVATED",
+        "timestamp": "2026-02-02T12:39:27.497588+00:00"
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "all_errors": [
+    {
+      "source": "Global Release: global_release_result_20260202_123710.json",
+      "error": "Global account orchestration failed"
+    },
+    {
+      "source": "Comprehensive Release: workflow_results_GLOBAL-COMP-RELEASE-20260202123620-A16F7A78.json",
+      "error": "Payment INVESTEC-NOSTRO-DFA7B762 failed: Settlement processing for INVESTEC-NOSTRO-DFA7B762 failed with status 404: "
+    },
+    {
+      "source": "Comprehensive Release: workflow_results_GLOBAL-COMP-RELEASE-20260202123620-A16F7A78.json",
+      "error": "Payment CAPITEC-ZAR-2A57B55B failed: Settlement processing for CAPITEC-ZAR-2A57B55B failed with status 404: "
+    },
+    {
+      "source": "Comprehensive Release: workflow_results_GLOBAL-COMP-RELEASE-20260202123620-A16F7A78.json",
+      "error": "Payment HSBC-HK-8574CD61 failed: Settlement processing for HSBC-HK-8574CD61 failed with status 404: "
+    }
+  ],
+  "summary": {
+    "total_restriction_types_revoked": 20,
+    "total_lick_variants_authenticated": 17,
+    "total_ull_targets_broadcast": 15,
+    "total_orchestrators_activated": 18,
+    "total_errors": 4
+  },
+  "status": "COMPLETED_WITH_ERRORS",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.778015+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.072589+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
