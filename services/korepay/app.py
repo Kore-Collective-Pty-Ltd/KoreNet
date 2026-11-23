@@ -19,8 +19,10 @@ EXECUTION + PNR preflight). All money is exact Decimal — no float.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
+import threading
 import uuid
 from typing import Any, Dict, Optional
 
@@ -32,6 +34,7 @@ from domain import (  # noqa: E402
     PayError,
     PaymentBatch,
     PaymentInstruction,
+    pt_instruction_hash,
 )
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
@@ -152,6 +155,7 @@ class ApproveReq(BaseModel):
 
 class SettledReq(BaseModel):
     settlement_reference: str
+    decision: Dict[str, Any]
 
 
 class ReturnReq(BaseModel):
@@ -175,6 +179,7 @@ class AddInstructionReq(BaseModel):
 
 class SubmittedReq(BaseModel):
     submission_reference: str
+    decision: Dict[str, Any]
 
 
 class CreateMandateReq(BaseModel):
@@ -198,14 +203,105 @@ def _payment_or_404(pid: str) -> PaymentInstruction:
     return p
 
 
+# --- payment idempotency (payment id + instruction hash) -------------------
+# Retries, delayed callbacks, failover and node recovery must not mint a
+# second payment. The dedup index maps end_to_end_id / instruction hash to the
+# original aggregate; it is rebuilt lazily from the event streams so it
+# survives process restart wherever the store does.
+_idem_lock = threading.Lock()
+_idem_index: Optional[Dict[str, str]] = None
+
+
+def _dedup_index() -> Dict[str, str]:
+    global _idem_index
+    with _idem_lock:
+        if _idem_index is None:
+            index: Dict[str, str] = {}
+            for aid in _store.all_ids():
+                for evt in _store.load(aid):
+                    if type(evt).__name__ == "PaymentInitiated":
+                        if evt.end_to_end_id:
+                            index.setdefault(evt.end_to_end_id, aid)
+                        if evt.instruction_hash:
+                            index.setdefault(evt.instruction_hash, aid)
+            _idem_index = index
+    return _idem_index
+
+
+def _dedup_remember(key: str, ihash: str, aggregate_id: str) -> None:
+    index = _dedup_index()
+    index[key] = aggregate_id
+    index[ihash] = aggregate_id
+
+
 @app.post("/api/v1/payments")
 def initiate_payment(
-    req: InitiatePaymentReq, x_correlation_id: Optional[str] = Header(None)
+    req: InitiatePaymentReq,
+    x_correlation_id: Optional[str] = Header(None),
+    x_idempotency_key: Optional[str] = Header(None),
 ) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     debtor = _party(req.debtor)
     creditor = _party(req.creditor)
     amount = _money(req.amount.amount, req.amount.currency)
+
+    dedup_key = (
+        req.end_to_end_id
+        or x_idempotency_key
+        or pt_instruction_hash(
+            {
+                "debtor": debtor.to_dict(),
+                "creditor": creditor.to_dict(),
+                "amount": amount.to_dict(),
+                "rail": req.rail,
+                "endToEndId": "",
+                "remittanceInfo": req.remittance_info,
+            }
+        )
+    )
+    # Aggregate id is pinned to the dedup key BEFORE the instruction hash, so
+    # the domain's `end_to_end_id or agg_id` convention hashes identically on
+    # every retry.
+    pinned_id = "idem-" + hashlib.sha256(dedup_key.encode("utf-8")).hexdigest()[:32]
+    ihash = pt_instruction_hash(
+        {
+            "debtor": debtor.to_dict(),
+            "creditor": creditor.to_dict(),
+            "amount": amount.to_dict(),
+            "rail": req.rail,
+            "endToEndId": req.end_to_end_id or pinned_id,
+            "remittanceInfo": req.remittance_info,
+        }
+    )
+
+    def _replay(existing_id: str) -> Dict[str, Any]:
+        prior = _payments.load(existing_id)
+        if prior is None:
+            raise HTTPException(status_code=409, detail="idempotency index stale")
+        snap = prior.snapshot()
+        if prior.instruction_hash and prior.instruction_hash != ihash:
+            # Same dedup key, different instruction — never silently
+            # resubmit: the original remains the only payment.
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "idempotency conflict: this key was already used with a "
+                    "different instruction payload; the original payment "
+                    f"({existing_id}) is preserved"
+                ),
+            )
+        snap["duplicate"] = True
+        snap["replayed"] = True
+        return snap
+
+    existing_id = _dedup_index().get(dedup_key) or _dedup_index().get(ihash)
+    if existing_id is not None:
+        return _replay(existing_id)
+
+    # Write-boundary fence: the aggregate id is pinned to the dedup key, so
+    # two replicas racing the in-memory index still converge on ONE stream —
+    # the loser hits the SQL unique constraint (expected_version=0 conflict)
+    # and replays the winner's payment instead of minting a duplicate.
     try:
         pi, evt = PaymentInstruction.initiate(
             debtor=debtor,
@@ -215,10 +311,15 @@ def initiate_payment(
             end_to_end_id=req.end_to_end_id,
             remittance_info=req.remittance_info,
             correlation_id=cid,
+            aggregate_id=pinned_id,
         )
     except PayError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    _payments.save_new(pi.aggregate_id, [evt])
+    try:
+        _payments.save_new(pi.aggregate_id, [evt])
+    except ConcurrencyError:
+        return _replay(pi.aggregate_id)
+    _dedup_remember(dedup_key, ihash, pi.aggregate_id)
     return pi.snapshot()
 
 
@@ -264,6 +365,7 @@ def settle_payment(
         "mark_settled",
         _cid(x_correlation_id),
         settlement_reference=req.settlement_reference,
+        decision=req.decision,
     )
 
 
@@ -387,6 +489,7 @@ def mark_batch_submitted(
         "mark_submitted",
         _cid(x_correlation_id),
         submission_reference=req.submission_reference,
+        decision=req.decision,
     )
 
 

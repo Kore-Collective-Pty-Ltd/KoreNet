@@ -1,0 +1,31 @@
+{
+  "name": "mcp-bob-server",
+  "version": "1.1.0",
+  "description": "Bob verification, repository and ingress audits, immutable promotion planning, and signed Argo operations through the governed executor.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "express": "^4.19.2",
+    "fast-xml-parser": "^5.11.1",
+    "undici": "^6.28.1",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "20.14.10",
+    "@typescript-eslint/eslint-plugin": "^7.16.0",
+    "@typescript-eslint/parser": "^7.16.0",
+    "eslint": "^8.57.0",
+    "typescript": "5.5.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

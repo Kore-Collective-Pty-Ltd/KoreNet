@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!--
+      Self-contained test project for the ServiceBusClientFactory (now in
+      Common.Fabric.Messaging).  Compile-links the factory and its single
+      dependency (Common.Fabric's AzureServiceBusManagedPolicy) directly
+      rather than taking a full project reference, so the test build is
+      immune to unrelated build breaks in sibling files of Common.Fabric/.
+    -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Azure.Identity" Version="1.13.1" />
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Common.Fabric\Messaging\ServiceBusClientFactory.cs" Link="ServiceBusClientFactory.cs" />
+    <Compile Include="..\Common.Fabric\Configuration\AzureServiceBusManagedPolicy.cs" Link="AzureServiceBusManagedPolicy.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\ServiceBus\ServiceBusAuthenticationConfiguration.cs" Link="ServiceBusAuthenticationConfiguration.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\ServiceBus\ServiceBusEventBus.cs" Link="ServiceBusEventBus.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Abstractions\IEventPublisher.cs" Link="IEventPublisher.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Abstractions\IMessageSerializer.cs" Link="IMessageSerializer.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Abstractions\IMessageEncryptor.cs" Link="IMessageEncryptor.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Models\KoreNetEvent.cs" Link="KoreNetEvent.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\JsonMessageSerializer.cs" Link="JsonMessageSerializer.cs" />
+    <Compile Include="..\KoreNet.API\Services\SwiftGpiCreditResponseParser.cs" Link="SwiftGpiCreditResponseParser.cs" />
+  </ItemGroup>
+
+</Project>

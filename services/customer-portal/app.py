@@ -56,6 +56,7 @@ _shared = _os.path.abspath(_os.path.join(_here, "..", "shared"))
 for _p in (_here, _shared):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -1580,12 +1581,12 @@ def create_crypto_payment():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy"})
+    return jsonify(truth_panel.process_health('customer-portal'))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready"})
+    return jsonify({"status": "ready", "service": 'customer-portal', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

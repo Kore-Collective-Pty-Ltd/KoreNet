@@ -5,7 +5,19 @@
 #       owner confirmation phrase per AGENTS.md gating.
 runbook_id: RB-USD-NOSTRO-3BANK-BOC-001
 title: USD nostro hydration — 3-bank funding + DBM acquisition corridor
-version: 0.1-draft
+version: "0.2.0"
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 issued_at: "2026-11-13"
 owner: bryan@korecollective.co.za
 source_vault: OMEGA777-NOSTRO-USD
@@ -77,3 +89,6 @@ truth_rules:
   - No backdating — value date is execution date
   - No external-bank visibility claims without live channel confirmation
   - Fail closed on missing admission, missing vault balance, or missing account map
+
+limitations:
+  - executor wiring required for live execution

@@ -1,0 +1,158 @@
+# Benjii Prime — KoreNet single-authority control plane.
+# Internal ClusterIP service (no public ingress): other in-cluster Benjii
+# instances and services call it to mint/verify KoreIDs, register + check
+# alignment, gate ML deployments, and aggregate decisions.
+#
+# DURABLE: KoreChain (KORECHAIN_PATH) and VectorMesh (VECTORMESH_PATH) sovereign
+# memory persist on an Azure Files (RWX) PVC mounted at /data, so the hash-chained
+# ledger and sovereign memory survive pod restarts/reschedules (persistence
+# between instances). RWX is reschedulable with no Multi-Attach lock.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: benjii-prime-korechain
+  namespace: default
+  labels:
+    app: benjii-prime
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: benjii-prime
+  namespace: default
+  labels:
+    app: benjii-prime
+    version: "1.0.0"
+spec:
+  # SINGLE_AUTHORITY: exactly one Prime. Recreate avoids two authorities
+  # co-existing during a rollout.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: benjii-prime
+  template:
+    metadata:
+      labels:
+        app: benjii-prime
+        version: "1.0.0"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: benjii-prime
+          image: korenetsacr.azurecr.io/benjii-prime:20260705-ingestcycle
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            - name: BENJII_ALIGNMENT_VERSION
+              value: "v1"
+            - name: BENJII_MODEL_VERSION
+              value: "gpt-4o"
+            - name: BENJII_MEMORY_DIGEST
+              value: "genesis"
+            - name: KORECHAIN_PATH
+              value: "/data/korechain.jsonl"
+            - name: VECTORMESH_PATH
+              value: "/data/vectormesh.snapshot.json"
+            - name: FABRIC_PROXY_URL
+              value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
+            # sql-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
+            - name: POSTGRES_MCP_URL
+              value: "http://mcp-postgres.korenet-copilot.svc.cluster.local:8080/mcp"
+            # Azure Event Grid outbound topic (domain-event fan-out). Endpoint is
+            # non-secret; the aeg-sas-key is a k8s secret sourced from Key Vault
+            # (koreconfigsa/benjii-eventgrid-key).
+            - name: EVENTGRID_ENDPOINT
+              value: "https://egt-benjii-prime.eastus-1.eventgrid.azure.net/api/events"
+            - name: EVENTGRID_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: benjii-eventgrid
+                  key: EVENTGRID_KEY
+            # Microsoft Teams outbound webhook (operational Adaptive Card alerts).
+            # Secret sourced from Key Vault koreconfigsa/teams-webhook-url.
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: benjii-teams
+                  key: TEAMS_WEBHOOK_URL
+            # Azure Service Bus EventBus — the inter-agent event backbone. The pod
+            # workload identity (client-id 806affba-91cf-427b-b5bd-2442e24b4961) holds
+            # Azure Service Bus Data Sender + Data Receiver on this namespace (verified),
+            # so no additional RBAC is required — only this FQDN. With it set, the
+            # /api/v1/controlplane/bindings EventBus target reports connected=True.
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            # Canonical status/lifecycle event topic (benjii_eventbus TOPICS
+            # "infrastructure_status"). Overrides the app's sentinel-events default so
+            # _event_sink publishes here; the topic carries the fleet-standard consumer
+            # subscriptions (alert-dispatcher, control-plane, error-archiver,
+            # fleet-intel-consumer, mcp-eventbus, mcp-korenet, ops-integration).
+            - name: BENJII_EVENT_TOPIC
+              value: "korenet-infrastructure-status"
+            # KoreNet Prime Agent OS binding (best-effort; internal ClusterIP).
+            - name: KORENET_PRIME_URL
+              value: "http://korenet-prime"
+          volumeMounts:
+            - name: korechain-data
+              mountPath: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: korechain-data
+          persistentVolumeClaim:
+            claimName: benjii-prime-korechain
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: benjii-prime
+  namespace: default
+  labels:
+    app: benjii-prime
+spec:
+  type: ClusterIP
+  selector:
+    app: benjii-prime
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP

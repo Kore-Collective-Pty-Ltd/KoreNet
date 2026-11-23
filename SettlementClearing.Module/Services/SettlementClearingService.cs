@@ -61,11 +61,33 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/settlement/execute", execPayload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = result?.GetValueOrDefault("tx_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}", new { updates = new { status = "Settled", tx_hash = txHash, settled_at = DateTime.UtcNow.ToString("O") } }, ct);
-        await _auditTrail.LogAsync("Settlement.Executed", new { batchId, txHash });
+
+        // FAIL-CLOSED: never synthesize a transaction hash. Previously a random hash was
+        // fabricated when KoreChain returned none, then the batch was written "Settled".
+        var txHash = result?.GetValueOrDefault("tx_hash")?.ToString();
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            _logger.LogError("Settlement.Execute for {BatchId} returned no tx_hash from KoreChain; failing closed", batchId);
+            await _auditTrail.LogAsync("Settlement.Execute.Unconfirmed", new { batchId, Reason = "blocked: korechain-tx-hash — execute response carried no transaction hash" });
+            return new SettlementResult(false, batchId, "ExecutionUnconfirmed", null, null, DateTime.UtcNow,
+                "blocked: korechain-tx-hash — KoreChain execute response did not include a transaction hash; settlement cannot be claimed.");
+        }
+
+        // A returned hash evidences broadcast/acceptance (a TransportAck/RailSettlement
+        // fact at most). "Settled" additionally requires the rail to report a terminal
+        // settled status; otherwise record the truthful partial outcome "Submitted".
+        var railStatus = result?.GetValueOrDefault("status")?.ToString();
+        var railSettled = !string.IsNullOrWhiteSpace(railStatus)
+            && (railStatus.Equals("SETTLED", StringComparison.OrdinalIgnoreCase)
+                || railStatus.Equals("COMPLETED", StringComparison.OrdinalIgnoreCase)
+                || railStatus.Equals("FINALIZED", StringComparison.OrdinalIgnoreCase)
+                || railStatus.Equals("FINALISED", StringComparison.OrdinalIgnoreCase));
+        var batchStatus = railSettled ? "Settled" : "Submitted";
+
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}", new { updates = new { status = batchStatus, tx_hash = txHash, submitted_at = DateTime.UtcNow.ToString("O"), settled_at = railSettled ? DateTime.UtcNow.ToString("O") : null } }, ct);
+        await _auditTrail.LogAsync("Settlement.Executed", new { batchId, txHash, railStatus, railSettled });
         var lick = ComputeLickSignature($"{batchId}|settle|{DateTime.UtcNow:O}");
-        return new SettlementResult(true, batchId, "Settled", txHash, lick, DateTime.UtcNow, null);
+        return new SettlementResult(true, batchId, batchStatus, txHash, lick, DateTime.UtcNow, null);
     }
 
     public async Task<ClearingResult> SubmitForClearingAsync(ClearingRequest request, CancellationToken ct = default)
@@ -131,8 +153,14 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         var matched = int.TryParse(result?.GetValueOrDefault("matched")?.ToString(), out var m) ? m : 0;
         var unmatched = int.TryParse(result?.GetValueOrDefault("unmatched")?.ToString(), out var u) ? u : 0;
-        await _auditTrail.LogAsync("Settlement.Reconciled", new { batchId, matched, unmatched });
-        return new ReconciliationResult(true, batchId, "Reconciled", matched, unmatched, 0, DateTime.UtcNow, null);
+        // FAIL-CLOSED: a 2xx acknowledges the reconcile request; "Reconciled" is claimed
+        // only when the response reports it. Otherwise surface the honest status.
+        var reportedStatus = result?.GetValueOrDefault("status")?.ToString();
+        var outcomeStatus = !string.IsNullOrWhiteSpace(reportedStatus)
+            ? reportedStatus
+            : (unmatched == 0 && result != null && result.ContainsKey("matched") ? "Reconciled" : "ReconcileSubmitted");
+        await _auditTrail.LogAsync("Settlement.Reconciled", new { batchId, matched, unmatched, outcomeStatus });
+        return new ReconciliationResult(true, batchId, outcomeStatus, matched, unmatched, 0, DateTime.UtcNow, null);
     }
 
     public async Task<FlashSettlementResult> ExecuteFlashSettlementAsync(FlashSettlementRequest request, CancellationToken ct = default)
@@ -143,9 +171,28 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/settlement/flash", flashPayload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = result?.GetValueOrDefault("tx_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        await _auditTrail.LogAsync("Settlement.Flash.Executed", new { settlementId, request.Amount, request.Currency, txHash });
-        return new FlashSettlementResult(true, settlementId, "Settled", txHash, DateTime.UtcNow, null);
+
+        // FAIL-CLOSED: never synthesize a transaction hash (previously fabricated).
+        var txHash = result?.GetValueOrDefault("tx_hash")?.ToString();
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            _logger.LogError("Flash settlement {SettlementId} returned no tx_hash from KoreChain; failing closed", settlementId);
+            return new FlashSettlementResult(false, settlementId, "ExecutionUnconfirmed", string.Empty, DateTime.UtcNow,
+                "blocked: korechain-tx-hash — flash response did not include a transaction hash; settlement cannot be claimed.");
+        }
+
+        // "Settled" only when the rail reports a terminal settled state; otherwise the
+        // truthful partial outcome is "Submitted" (rail final, credit outstanding).
+        var railStatus = result?.GetValueOrDefault("status")?.ToString();
+        var railSettled = !string.IsNullOrWhiteSpace(railStatus)
+            && (railStatus.Equals("SETTLED", StringComparison.OrdinalIgnoreCase)
+                || railStatus.Equals("COMPLETED", StringComparison.OrdinalIgnoreCase)
+                || railStatus.Equals("FINALIZED", StringComparison.OrdinalIgnoreCase)
+                || railStatus.Equals("FINALISED", StringComparison.OrdinalIgnoreCase));
+        var outcomeStatus = railSettled ? "Settled" : "Submitted";
+
+        await _auditTrail.LogAsync("Settlement.Flash.Executed", new { settlementId, request.Amount, request.Currency, txHash, railStatus, railSettled });
+        return new FlashSettlementResult(true, settlementId, outcomeStatus, txHash, DateTime.UtcNow, null);
     }
 
     public async Task<SettlementCycleResult> GetSettlementCycleAsync(string cycleId, CancellationToken ct = default)

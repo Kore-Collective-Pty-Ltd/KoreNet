@@ -1,0 +1,66 @@
+# Beneficiary Linked Account - Capitec Business 1055662995
+# CAPITEUS HOLDINGS (PTY) LTD (reg 2026/609656/07) - paired vault, PENDING
+#
+# Source: Capitec "Account Confirmation Letter" dated 2026-08-11 (SkyQR
+# reference 6b53-4c6c-4971), account opened 2026-08-04, status Active.
+# Copy: docs/evidence/bank-letters/capitec-1055662995-capiteus-holdings-account-confirmation.pdf
+# That letter confirms account details only; it does not confirm funds or
+# account conduct.
+#
+# Payment purpose (owner-stated): repayment of loans. No loan agreement is on
+# file yet. Not the same as the "Capiteus Pty Ltd" / Capitec 1051305969 payee
+# used by older scripts.
+#
+# Zero balance. The vault is credited only from settled payments, each entry
+# keyed to the bank-issued reference of that payment.
+
+beneficiaryId: BEN-CABLZAJJ-1055662995
+beneficiaryRef: CABLZAJJ-1055662995-CAPITEUS-HOLDINGS
+status: PENDING_VERIFICATION
+
+accountHolder:
+  fullName: "CAPITEUS HOLDINGS (PTY) LTD"
+  registrationNumber: "2026/609656/07"
+  entityType: COMPANY
+  registeredAddress: "132 Cornelis Street, Fairland, Gauteng, 2195"
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+
+account:
+  accountNumber: "1055662995"
+  accountName: "CAPITEUS HOLDINGS (PTY) LTD"
+  accountType: CURRENT
+  productName: "Capitec Business Account"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Capitec Bank Limited"
+  swiftCode: CABLZAJJ
+  bic: CABLZAJJ
+  branchCode: "450105"          # Capitec Business, per the bank letter
+  branchName: "Relationship Suite"
+  country: ZA
+  accountOpenedAt: "2026-08-04"
+
+paymentPurpose:
+  category: LOAN_REPAYMENT
+  description: "Repayment of loans"
+  supportingAgreement: PENDING
+
+vault:
+  vaultId: CAPITEUSHOLDINGS_CABLZAJJ_VAULT
+  vaultName: "CAPITEUS HOLDINGS (PTY) LTD - Capitec Business"
+  currency: ZAR
+  status: PENDING
+  openingBalance: 0
+  pairedAccountNumber: "1055662995"
+  fundingPolicy: BANK_REFERENCED_SETTLEMENT_ONLY
+  entries: []
+
+trustProfile:
+  trusted: false
+  approvedPayout: false
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED

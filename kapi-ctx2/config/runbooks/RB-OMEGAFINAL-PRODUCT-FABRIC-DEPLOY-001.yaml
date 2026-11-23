@@ -1,0 +1,59 @@
+runbookId: RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001
+version: "1.0.0"
+status: ACTIVE
+title: OmegaFinal Product Fabric Immutable ConfigMap Deployment
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+
+target:
+  namespace: default
+  kind: ConfigMap
+  name: omegafinal-product-fabric-v1
+  immutable: true
+  createOnly: true
+
+requiredParameters:
+  sourceCommit:
+    pattern: "^[a-f0-9]{40}$"
+    rule: must equal KORENET_IMAGE_SOURCE_SHA embedded by the executor image build
+  contractSha256:
+    pattern: "^[a-f0-9]{64}$"
+    rule: approval-bound digest must equal the packaged contract bytes
+  executionIntentObject:
+    exact:
+      runbookId: RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001
+      requestedAction: DEPLOY_OMEGAFINAL_PRODUCT_FABRIC_CONFIGMAP
+      movesMoney: false
+      setsCustomerVisible: true
+
+optionalParameters:
+  execute:
+    default: false
+
+verification:
+  - executor image source provenance equals sourceCommit
+  - approval-bound contract SHA-256 equals packaged bytes
+  - server-side ConfigMap create dry-run
+  - immutable=true
+  - product-fabric schema v1
+  - control-graph schema v1
+  - exactly one validated control route per declared product
+  - directExecution=false
+
+rollback:
+  behavior: delete only the newly created exact-name ConfigMap when post-create verification fails
+  existingObjectMutation: forbidden
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_omegafinal_product_fabric_deploy_001.py

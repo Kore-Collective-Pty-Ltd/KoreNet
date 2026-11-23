@@ -1,0 +1,328 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Logging;
+using Common.Fabric.Services;
+using Common.Fabric.Validation;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Banks.Module.Services;
+
+/// <summary>
+/// PRODUCTION Banks KMA/UMA Integration Service — Version 7.7.7
+/// Cross-integration with Kore Money Access (KMA) and Universal Money Address (UMA)
+/// Provides address resolution, payment routing, compliance verification, and health monitoring
+/// </summary>
+public class BanksKmaUmaIntegration : IBanksKmaUmaIntegration
+{
+    private readonly ILogger<BanksKmaUmaIntegration> _logger;
+    private readonly IAuditTrail _auditTrail;
+    private readonly IUMAIntegrationService _umaIntegrationService;
+    private readonly IConfiguration _configuration;
+    private readonly HttpClient _kmaHttpClient;
+    private readonly string _kmaEndpoint;
+    private readonly string _umaEndpoint;
+
+    public BanksKmaUmaIntegration(
+        ILogger<BanksKmaUmaIntegration> logger,
+        IAuditTrail auditTrail,
+        IUMAIntegrationService umaIntegrationService,
+        IConfiguration configuration,
+        IHttpClientFactory httpClientFactory)
+    {
+        _logger = logger;
+        _auditTrail = auditTrail;
+        _umaIntegrationService = umaIntegrationService;
+        _configuration = configuration;
+        _kmaHttpClient = httpClientFactory.CreateClient("KMA");
+        _kmaEndpoint = configuration["KMA:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("KMA_API_ENDPOINT") ?? "https://kma.korenet.cloud/api/v1";
+        _umaEndpoint = configuration["UMA:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("UMA_API_ENDPOINT") ?? "https://uma.korenet.cloud/api/v1";
+    }
+
+    #region KMA Address Resolution
+
+    public async Task<KmaAddressResolutionResult> ResolveKmaAddressAsync(string kmaAddress, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Resolving KMA address {KmaAddress}", kmaAddress);
+        try
+        {
+            var response = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/addresses/resolve?address={Uri.EscapeDataString(kmaAddress)}", ct);
+            response.EnsureSuccessStatusCode();
+            var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
+            var currencies = new List<string>();
+            if (data.TryGetValue("supported_currencies", out var curObj) && curObj is System.Text.Json.JsonElement curEl && curEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+                currencies = curEl.EnumerateArray().Select(e => e.GetString() ?? "").Where(s => s.Length > 0).ToList();
+            if (currencies.Count == 0)
+                currencies = new List<string> { "USD", "EUR", "ZAR", "BTC", "ETH", "USDT", "USDC" };
+            var result = new KmaAddressResolutionResult(
+                true, kmaAddress,
+                data.GetValueOrDefault("kore_id")?.ToString(),
+                data.GetValueOrDefault("receiver_name")?.ToString(),
+                currencies,
+                decimal.TryParse(data.GetValueOrDefault("total_balance_usd")?.ToString(), out var bal) ? bal : null,
+                null);
+            await _auditTrail.LogAsync("Banks.KMA.AddressResolved", new { kmaAddress, result.KoreId });
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Banks: KMA address resolution failed for {KmaAddress}", kmaAddress);
+            return new KmaAddressResolutionResult(false, kmaAddress, null, null, new(), null, ex.Message);
+        }
+    }
+
+    public async Task<bool> ValidateKmaAddressAsync(string kmaAddress, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Validating KMA address {KmaAddress}", kmaAddress);
+        try
+        {
+            var response = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/addresses/validate?address={Uri.EscapeDataString(kmaAddress)}", ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Banks: KMA address validation failed for {KmaAddress}", kmaAddress);
+            return false;
+        }
+    }
+
+    public async Task<KmaMoneyVisibilityResult> GetKmaMoneyVisibilityAsync(string kmaAddress, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Getting KMA money visibility for {KmaAddress}", kmaAddress);
+        try
+        {
+            var response = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/visibility?address={Uri.EscapeDataString(kmaAddress)}", ct);
+            response.EnsureSuccessStatusCode();
+            var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
+            var sources = new List<KmaMoneySource>();
+            if (data.TryGetValue("sources", out var srcObj) && srcObj is System.Text.Json.JsonElement je && je.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var src in je.EnumerateArray())
+                {
+                    sources.Add(new KmaMoneySource(
+                        src.GetProperty("source_type").GetString() ?? "",
+                        src.GetProperty("source_id").GetString() ?? "",
+                        src.GetProperty("currency").GetString() ?? "",
+                        src.TryGetProperty("balance", out var b) ? b.GetDecimal() : 0m,
+                        src.TryGetProperty("balance_usd", out var bu) ? bu.GetDecimal() : 0m));
+                }
+            }
+            var totalUsd = decimal.TryParse(data.GetValueOrDefault("total_balance_usd")?.ToString(), out var t) ? t : 0m;
+            await _auditTrail.LogAsync("Banks.KMA.MoneyVisibility", new { kmaAddress, totalUsd, sourceCount = sources.Count });
+            return new KmaMoneyVisibilityResult(true, kmaAddress, totalUsd, sources, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Banks: KMA money visibility failed for {KmaAddress}", kmaAddress);
+            return new KmaMoneyVisibilityResult(false, kmaAddress, 0m, new(), ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region UMA Address Resolution
+
+    public async Task<UmaAddressResolutionResult> ResolveUmaAddressAsync(string umaAddress, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Resolving UMA address {UmaAddress}", umaAddress);
+        try
+        {
+            var resolution = await _umaIntegrationService.ResolveAddressAsync(umaAddress);
+            if (!resolution.Success)
+                return new UmaAddressResolutionResult(false, umaAddress, null, null, new(), false, "UMA address resolution failed");
+
+            await _auditTrail.LogAsync("Banks.UMA.AddressResolved", new { umaAddress, resolution.KoreId, resolution.VaspDomain });
+            return new UmaAddressResolutionResult(
+                true, umaAddress, resolution.VaspDomain, resolution.KoreId,
+                resolution.SupportedCurrencies, true, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Banks: UMA address resolution failed for {UmaAddress}", umaAddress);
+            return new UmaAddressResolutionResult(false, umaAddress, null, null, new(), false, ex.Message);
+        }
+    }
+
+    public async Task<bool> ValidateUmaAddressAsync(string umaAddress, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Validating UMA address {UmaAddress}", umaAddress);
+        try
+        {
+            return await _umaIntegrationService.ValidateAddressAsync(umaAddress);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Banks: UMA address validation failed for {UmaAddress}", umaAddress);
+            return false;
+        }
+    }
+
+    #endregion
+
+    #region Payment Routing
+
+    public async Task<KmaUmaPaymentResult> RoutePaymentViaKmaAsync(KmaUmaPaymentRequest request, CancellationToken ct = default)
+    {
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
+        _logger.LogInformation("Banks: Routing payment via KMA {Amount} {Currency} {Sender}->{Receiver}",
+            request.Amount, request.Currency, request.SenderAddress, request.ReceiverAddress);
+        try
+        {
+            var paymentId = $"KMA-BANKS-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
+            var payload = new {
+                payment_id = paymentId,
+                uetr,
+                sender_address = request.SenderAddress,
+                receiver_address = request.ReceiverAddress,
+                amount = request.Amount,
+                currency = request.Currency,
+                reference = request.Reference,
+                protocol = "KMA",
+                lick_signature = request.LickSignature,
+                source_module = "Banks"
+            };
+            var response = await _kmaHttpClient.PostAsJsonAsync($"{_kmaEndpoint}/transfers/execute", payload, ct);
+            response.EnsureSuccessStatusCode();
+            var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
+            var txHash = data.GetValueOrDefault("transaction_hash")?.ToString();
+            var returnedUetr = UetrContract.RequireCanonical(data.GetValueOrDefault("uetr")?.ToString(), "response.uetr");
+            if (!string.Equals(returnedUetr, uetr, StringComparison.Ordinal)) throw new InvalidOperationException("KMA response UETR does not match the initiating UETR.");
+
+            var status = data.GetValueOrDefault("status")?.ToString() ?? "Pending";
+            await _auditTrail.LogAsync("Banks.KMA.PaymentRouted", new { paymentId, request.Amount, request.Currency, txHash, status });
+            return new KmaUmaPaymentResult(true, paymentId, "KMA", status, txHash, uetr, DateTime.UtcNow, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Banks: KMA payment routing failed");
+            return new KmaUmaPaymentResult(false, "", "KMA", "Failed", null, null, DateTime.UtcNow, ex.Message);
+        }
+    }
+
+    public async Task<KmaUmaPaymentResult> RoutePaymentViaUmaAsync(KmaUmaPaymentRequest request, CancellationToken ct = default)
+    {
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
+        _logger.LogInformation("Banks: Routing payment via UMA {Amount} {Currency} {Sender}->{Receiver}",
+            request.Amount, request.Currency, request.SenderAddress, request.ReceiverAddress);
+        try
+        {
+            var umaPaymentRequest = new UMAPaymentRequest
+            {
+                UETR = uetr,
+                SenderUmaAddress = request.SenderAddress,
+                ReceiverUmaAddress = request.ReceiverAddress,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                Reference = request.Reference ?? "",
+                Purpose = $"Banks UMA Payment",
+                RequiresTravelRule = request.Amount >= 1000m
+            };
+
+            var result = await _umaIntegrationService.CreatePaymentRequestAsync(umaPaymentRequest);
+            if (!result.Success)
+                return new KmaUmaPaymentResult(false, result.PaymentId, "UMA", result.Status, null, null, DateTime.UtcNow, result.ErrorMessage);
+
+            // Execute the payment
+            var execution = new UMAPaymentExecution
+            {
+                UETR = uetr,
+                PaymentId = result.PaymentId,
+                ExecutionMethod = "KoreRouter",
+                LickSignature = request.LickSignature,
+                LickTimestamp = DateTime.UtcNow.ToString("O")
+            };
+            var execResult = await _umaIntegrationService.ProcessPaymentAsync(result.PaymentId, execution);
+            var returnedUetr = UetrContract.RequireCanonical(execResult.UETR, "response.uetr");
+            if (!string.Equals(returnedUetr, uetr, StringComparison.Ordinal)) throw new InvalidOperationException("UMA response UETR does not match the initiating UETR.");
+
+            await _auditTrail.LogAsync("Banks.UMA.PaymentRouted", new { result.PaymentId, request.Amount, request.Currency, execResult.Status });
+            return new KmaUmaPaymentResult(execResult.Success, execResult.PaymentId, "UMA", execResult.Status, execResult.TransactionHash, uetr, execResult.ProcessedAt, execResult.ErrorMessage);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Banks: UMA payment routing failed");
+            return new KmaUmaPaymentResult(false, "", "UMA", "Failed", null, null, DateTime.UtcNow, ex.Message);
+        }
+    }
+
+    public async Task<KmaUmaPaymentStatus> GetPaymentStatusAsync(string paymentId, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Getting KMA/UMA payment status for {PaymentId}", paymentId);
+        try
+        {
+            if (paymentId.StartsWith("KMA-"))
+            {
+                var response = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/transfers/{Uri.EscapeDataString(paymentId)}/status", ct);
+                response.EnsureSuccessStatusCode();
+                var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
+                return new KmaUmaPaymentStatus(true, paymentId, "KMA",
+                    data.GetValueOrDefault("status")?.ToString() ?? "Unknown",
+                    DateTime.TryParse(data.GetValueOrDefault("settled_at")?.ToString(), out var sa) ? sa : null, null);
+            }
+            else
+            {
+                var status = await _umaIntegrationService.GetPaymentStatusAsync(paymentId);
+                return new KmaUmaPaymentStatus(true, paymentId, "UMA", status.Status,
+                    status.LastUpdated != default ? status.LastUpdated : null, null);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Banks: Payment status check failed for {PaymentId}", paymentId);
+            return new KmaUmaPaymentStatus(false, paymentId, "", "Unknown", null, ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region Compliance & Health
+
+    public async Task<KmaUmaComplianceResult> VerifyKmaUmaComplianceAsync(string address, decimal amount, string currency, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Verifying KMA/UMA compliance for {Address} {Amount} {Currency}", address, amount, currency);
+        try
+        {
+            var complianceRequest = new UMAComplianceRequest
+            {
+                SenderUmaAddress = address,
+                ReceiverUmaAddress = "",
+                Amount = amount,
+                Currency = currency,
+                TransactionPurpose = "Banks compliance verification"
+            };
+            var result = await _umaIntegrationService.VerifyComplianceAsync(complianceRequest);
+            await _auditTrail.LogAsync("Banks.KmaUma.ComplianceVerified", new { address, amount, currency, result.IsCompliant });
+            return new KmaUmaComplianceResult(true, address, result.IsCompliant, result.ComplianceStatus, result.Checks, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Banks: KMA/UMA compliance verification failed");
+            return new KmaUmaComplianceResult(false, address, false, "Error", new(), ex.Message);
+        }
+    }
+
+    public async Task<KmaUmaHealthResult> GetKmaUmaHealthAsync(CancellationToken ct = default)
+    {
+        _logger.LogInformation("Banks: Checking KMA/UMA health");
+        bool kmaHealthy = false, umaHealthy = false;
+        try
+        {
+            var kmaResponse = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/health", ct);
+            kmaHealthy = kmaResponse.IsSuccessStatusCode;
+        }
+        catch { /* KMA unreachable */ }
+
+        try
+        {
+            var umaHealth = await _umaIntegrationService.GetModuleHealthAsync();
+            umaHealthy = umaHealth.IsHealthy;
+        }
+        catch { /* UMA unreachable */ }
+
+        return new KmaUmaHealthResult(kmaHealthy || umaHealthy, kmaHealthy, umaHealthy, _kmaEndpoint, _umaEndpoint, DateTime.UtcNow);
+    }
+
+    #endregion
+
+    private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
+}

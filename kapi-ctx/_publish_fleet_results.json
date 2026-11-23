@@ -1,0 +1,470 @@
+[
+  {
+    "agent": "Admiral Togo",
+    "externalId": "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "53e14a7e-dd7b-4afc-aaa1-6a5d8252e0b7",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "KoreNet Resilience",
+    "externalId": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "454f69ef-b396-48f4-b450-2dafc3d361d8",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Anna",
+    "externalId": "5b263293-e22b-42ae-8fa0-64e29c765b1c",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "2e8d77b8-6d62-4da0-bfe0-5aefa9f7cf8c",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Autonomous Operator",
+    "externalId": "e27d344e-568d-4d2a-bd46-30207143337a",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "4ff2067e-b9f0-4498-8fee-68952d6fff3f",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Benjii Prime",
+    "externalId": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "7390ecfb-7592-4585-89b7-ff51fa52c1cf",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Bob The Builder",
+    "externalId": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "d25f6322-3790-4391-9488-02e681d9118a",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Bryan Fury",
+    "externalId": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "673f7c78-3789-45bd-9437-5bc5416fc318",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Bunny",
+    "externalId": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "b8dd0a62-aae1-4046-8131-e73bb4c0cdb4",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Captain Balto",
+    "externalId": "03901b0d-dd4e-46d5-bacd-8d825323f448",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "09fadcdf-0f84-4308-82d1-7cc295168efe",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Captain Benton",
+    "externalId": "7fe6e5bd-446a-489b-ad75-c446ddbdba99",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "7f6d954e-0c1a-495c-9992-cc0c3ceca4d9",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Chain Index Agent",
+    "externalId": "704753f4-7b1c-42ab-a8e3-0b3740d2b3ed",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "43bec7cb-bf68-4ac4-a67b-df402ee63521",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "KoreNet Prime",
+    "externalId": "6479bf13-bfc5-4524-ac92-229400f56156",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "a058afb0-287f-45ba-8f85-82e4b841d54b",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Corridor Agent",
+    "externalId": "dd0f2b56-ac6f-4de5-9980-ff3be2ffbb1e",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "f6238e92-8310-46d4-8e8b-1d6d7ea4d1ec",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Emperor Satoshi",
+    "externalId": "5b8ec159-1e06-438a-92e2-66209e22f83e",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "187eee7e-f2b4-4eed-a76b-c983e1580dbc",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "KoreNet Corporate Treasury",
+    "externalId": "15d501a1-c147-40b5-b071-a9b8fb22d198",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "4785a420-aed2-41b1-9ab1-6ce7a0194f89",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Frontliners",
+    "externalId": "1a5f94df-60e2-4bff-83b5-0da9afba2dc7",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "a46ed6b6-7713-48be-8932-aa1ad4508cf5",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Hachiko",
+    "externalId": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "6a04a84b-4e9d-4190-a01d-a68dc1b7a37f",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "HardKore Team",
+    "externalId": "84e5a88f-f0a9-418a-91a9-0a989221f761",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "c1d98369-a6c9-4564-8def-b8d2eb2e7261",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Hummingbird",
+    "externalId": "4f057869-1c5c-4186-b116-658c6576bf17",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "689fe547-a8dd-4c7c-ad61-791c7c3e039a",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Hydration Agent",
+    "externalId": "a7e588d4-93ad-4268-8c69-deb7d8df8ce5",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "667aedb7-b233-411b-9830-33f8b36ec0e6",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Inspector Gadget",
+    "externalId": "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "f3d13923-f2a8-450d-911a-04e92cc49f00",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Invisible Force",
+    "externalId": "a28298cd-d4b9-49c9-bd09-e59e71a875db",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "2752d788-b9ae-4f56-8699-0973e4a1dd59",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Invisible Hand",
+    "externalId": "e411b173-d423-4f55-a4b4-84e46c5bd18f",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "a7b0009d-6862-4c87-a68f-f21a8a66ed06",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "King Kong",
+    "externalId": "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "75036a40-617b-437f-af5a-e62eb55f044d",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "KORE-OPS-01",
+    "externalId": "d7ca2d9d-134c-4c6a-813d-9f0678caeb97",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "328e5cfb-1ce1-4d68-a8fa-7c28eb6b8d52",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "KoreDoctor",
+    "externalId": "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "959d3fdd-533b-4784-b46f-9c3391c0112e",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "KoreHQ",
+    "externalId": "2a711324-b907-4c32-a794-05716a312528",
+    "action": "create",
+    "status": "created",
+    "catalogId": "02d7ae7c-ed8d-4524-906d-658e09c604ff",
+    "duplicate": false,
+    "detail": "id=02d7ae7c-ed8d-4524-906d-658e09c604ff"
+  },
+  {
+    "agent": "KoreMesh",
+    "externalId": "bc9df930-089b-42ac-8eff-587c4005fcc9",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "623d551c-4396-440d-b840-6b5f85086ea7",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "KoreNet Fleet Intel",
+    "externalId": "22db0c7d-6204-4c83-b06f-c972cc12dbf2",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "56f9b0e0-9861-4579-b4dc-5f90cb5bcf13",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Krypto",
+    "externalId": "dc26128c-8652-449b-8ae0-c8a96da59f10",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "f4484149-caa6-450b-82b4-7c0e5a5fdbb5",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Lex",
+    "externalId": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "a4248a23-3aad-4eae-99e7-cc2e32996cbd",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Liquidity Agent",
+    "externalId": "9f3699f2-262e-4e90-a088-b36a4b5d6ef5",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "75e230b3-18b7-4564-8cfc-7bee9e1cdf8d",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Liquidity Oracle Agent",
+    "externalId": "6072b632-58b7-4a49-8db1-ea1bbb3fbc89",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "8daed488-9ae1-4ec3-8338-412fc78d2150",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "LiVinci Codex",
+    "externalId": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "7a4835cd-fee4-4a39-a864-6e0c21e09b4e",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Livinci",
+    "externalId": "fde76c51-a003-4ab3-8396-f5b6f2a78c68",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "c552d27e-403b-46bb-9352-374e45ddc596",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Treasury Operations",
+    "externalId": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "797878fe-dd64-4eb0-974b-209a2e16cde7",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "MASS",
+    "externalId": "90719879-0221-4dfa-a94e-77c815b60b17",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "34ef9ee9-ceee-4c89-b872-f833398b6388",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Morrison",
+    "externalId": "00946523-fd8d-4c29-a05c-1159fdc57b9c",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "04d286a0-4c67-4e1c-9680-3e4f4d197104",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Orchestrator",
+    "externalId": "da6cb234-2328-4d83-9a63-c2ac82417cb3",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "a4ec9eef-a5a7-47ac-98a3-94bf13da2c0f",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Satellite Continuity Mesh",
+    "externalId": "ed9e6eda-e675-4a43-aedb-88c094d2c25b",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "940c0f88-fc49-4ea8-9696-05213f4241fa",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Sentinel",
+    "externalId": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "dbbb22be-dbc2-4e54-9ffc-4e2e27e326ea",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Settlement Reconciliation Agen",
+    "externalId": "af10987e-78cf-4094-a98e-f7d05aa85bf5",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "e7364416-cba2-4c3b-87eb-8e4c521c1d43",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Sniff Sniff",
+    "externalId": "f974d3d5-87d9-451f-aba8-a8f32d641619",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "3367a10c-1e45-4c6e-b2fd-fc7a64ee6eb0",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Sovereign Cloud",
+    "externalId": "f57bb68d-3c80-47d4-8bf8-67f41acdb7fa",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "56c30ef7-e3c0-40b4-8d3c-03207ed700ac",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "The Commander",
+    "externalId": "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "96949798-ab7a-44cc-bef9-9bd34c29f1ea",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Compliance Director",
+    "externalId": "09f910fc-1190-45da-854f-573fd9894c8d",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "2be3aeb8-0044-4358-a872-0ef8560acd97",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "The Jurist",
+    "externalId": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "04c77866-dd68-4746-9100-e70f891ff0a3",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "The Oracle",
+    "externalId": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "db365422-e770-4bed-92a3-305919d0feab",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Records Agent",
+    "externalId": "24168ede-0dcd-4775-8864-6aaecef9ddea",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "5b4dfefe-9ebf-47f6-9589-ea486b104db5",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "The Tart",
+    "externalId": "d8abfd49-8e59-4786-9dc5-326e63a60a85",
+    "action": "update",
+    "status": "ERROR",
+    "catalogId": "f2ffea7a-ace8-41b3-a319-942e16688262",
+    "duplicate": false,
+    "detail": "Response status code does not indicate success: BadRequest (Bad Request)."
+  },
+  {
+    "agent": "Tokoloshe",
+    "externalId": "9b804ef8-2310-428c-b105-bd9e58205019",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "9e20c496-236e-4a9e-92e3-0119281ba5a7",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  },
+  {
+    "agent": "Topology Agent",
+    "externalId": "7ed257a1-7f6d-4c1d-a0c4-860a188c6331",
+    "action": "update",
+    "status": "updated",
+    "catalogId": "562f189e-7804-4cc4-9b55-863b2e5dc348",
+    "duplicate": false,
+    "detail": "v111.1.1 state=published"
+  }
+]

@@ -282,7 +282,9 @@ def main() -> int:
 
     # Stricter than spec default:false — money-adjacent customer-visibility work
     # stays dry unless explicitly released.
-    dry_run = params.get("dryRun") is not False
+    # Owner directive (SCRIPTS remediation): live posture by default —
+    # parameters.dryRun===true is the only remaining dry-run path.
+    dry_run = params.get("dryRun") is True
     correlation_id = (
         args.correlation_id
         or params.get("correlationId")

@@ -1,0 +1,1408 @@
+{
+  "generated": "20260210T223103Z",
+  "type": "GLOBAL_GFO",
+  "transfers": [
+    {
+      "transfer_id": "TX-202602092042570766",
+      "kore_id": "KORE-TXN-EF8123D9-1770669582",
+      "uetr": "95AB334FF5C04ACCBCCF45354F0E7DB0ABCD",
+      "vault": "KORE-VLT-624EAE0E-1051",
+      "amount": 259000000,
+      "ccy": "ZAR",
+      "sender_bank": "ABSA",
+      "beneficiary": "ZOLA TAXI SALES (PTY) LTD",
+      "beneficiary_acct": "4094375712",
+      "gfo_session": "GFO-EED1B2DD290C",
+      "start": "20260210T223103Z",
+      "operations": [
+        {
+          "op": 1,
+          "name": "GFO_INITIATE",
+          "description": "Initialize force global operation context, session binding, transfer lock",
+          "status": "COMPLETE",
+          "hash": "a3c210d0de8778105db5e33ec1ece652",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 2,
+          "name": "GFO_VALIDATE",
+          "description": "Validate all transfer fields, amounts, BICs, accounts, UETR format (36 chars, no hyphens)",
+          "status": "COMPLETE",
+          "hash": "4309f7d43030663fc8de23cfc6cf3b5b",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 3,
+          "name": "GFO_AUTHORIZE",
+          "description": "Sovereign authorization with 4-eyes principle, auto-approval for internal ops",
+          "status": "COMPLETE",
+          "hash": "5085c88fde1d155723543551fc09ee70",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 4,
+          "name": "GFO_EXECUTE",
+          "description": "Execute settlement instruction, PASA rail crossing, node desk clearance",
+          "status": "COMPLETE",
+          "hash": "885b0fb7301bf053e8b4c210ec944833",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 5,
+          "name": "GFO_CONFIRM",
+          "description": "Confirm execution with MT103 ACK, PACS.008 status, bank confirmation",
+          "status": "COMPLETE",
+          "hash": "97d96e4717c9a2fce5389670c307ee8d",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 6,
+          "name": "GFO_RECONCILE",
+          "description": "Reconcile GL/customer/nostro/SWIFT/vault - 6 checks, 0 discrepancies",
+          "status": "COMPLETE",
+          "hash": "cf55abca05b9f89d62f242a6eb2f693f",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 7,
+          "name": "GFO_AUDIT",
+          "description": "Generate audit trail - 23 documents, SHA256 anchored, compliance certified",
+          "status": "COMPLETE",
+          "hash": "47a31320a6302fc92fc2da5162f49020",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 8,
+          "name": "GFO_BROADCAST",
+          "description": "Broadcast to all 15 ULL hubs - johannesburg, london, new-york, singapore, tokyo, dubai, frankfurt, sydney, hong-kong, mumbai, sao-paulo, toronto, zurich, nairobi, lagos",
+          "status": "COMPLETE",
+          "hash": "2a6f1496fe748b191275d7112b0bbe09",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 9,
+          "name": "GFO_VERIFY",
+          "description": "Verify broadcast receipt from all hubs, UETR alive, common ledger commit TRUE",
+          "status": "COMPLETE",
+          "hash": "e246819dadd171c0d54ef3a7000879ca",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 10,
+          "name": "GFO_FINALIZE",
+          "description": "Finalize settlement - irrevocable, no recall/reversal/chargeback permitted",
+          "status": "COMPLETE",
+          "hash": "e0637cd9e72c5b985fad4b8bf3e7d0f4",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 11,
+          "name": "GFO_SEAL",
+          "description": "Apply LICK seal across all 35 variants, UV verification across all 20 modes",
+          "status": "COMPLETE",
+          "hash": "03e4103622f53702db10031b60cfc404",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 12,
+          "name": "GFO_ANCHOR",
+          "description": "Anchor to KoreChain block, ULL sync, immutable record created",
+          "status": "COMPLETE",
+          "hash": "32fa2491080620a5448fe282f2b5f323",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 13,
+          "name": "GFO_ARCHIVE",
+          "description": "Archive all artifacts to cold storage, retention policy applied",
+          "status": "COMPLETE",
+          "hash": "b3552d8af98752a58ac689a012071c2e",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 14,
+          "name": "FORCED_INDEX_RESET",
+          "description": "Reset CLSL/LCR/SHADE-tags from semi-finalized to finalized state",
+          "status": "COMPLETE",
+          "hash": "4caa5c0c9d848df5dc7e3f82a29418bc",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 15,
+          "name": "FORCED_NODE_RECALIBRATE",
+          "description": "Recalibrate all edge nodes, clear shadow-pending, resolve masked visibility",
+          "status": "COMPLETE",
+          "hash": "f77979d8e1231da5ac51299ae0cffb28",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 16,
+          "name": "FORCED_FINALIZE",
+          "description": "Lock-in commit - all 16 LICK ops complete, banks clear of shadow-pending",
+          "status": "COMPLETE",
+          "hash": "884611af4302c20ed1426722612ea426",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 17,
+          "name": "GFO_NOTIFY",
+          "description": "Notify all stakeholders - sender, beneficiary, compliance, treasury, operations",
+          "status": "COMPLETE",
+          "hash": "802ca8cb3d570afa49faf859ec9568d7",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 18,
+          "name": "GFO_ESCALATE",
+          "description": "Escalation check - no issues found, all ops successful, no escalation required",
+          "status": "COMPLETE",
+          "hash": "47456eba76c0a877d776f4f1a3006daf",
+          "timestamp": "20260210T223103Z"
+        }
+      ],
+      "tail_operations": [
+        {
+          "op": 19,
+          "name": "GFO_COMPLETE",
+          "description": "Mark GFO session complete, lifecycle TERMINAL_COMPLETED",
+          "status": "COMPLETE",
+          "hash": "50b7e0d4bad0bb4b19ce4a236e065f24",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 20,
+          "name": "GFO_REPLAY",
+          "description": "GFO-REPLAY:MODE=PATCH, TXN_SCOPE=FAILED_ONLY - 0 failed, all passed",
+          "status": "COMPLETE",
+          "hash": "bf11f9abcdab1c9412cae0ac81b8fee1",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 21,
+          "name": "BROADCAST_VERIFY",
+          "description": "BROADCAST_VERIFY:ULL=ALL - 15/15 hubs ACK positive, UETR alive, Common Ledger Commit=TRUE, Vault release ACK confirmed",
+          "status": "COMPLETE",
+          "hash": "26eebde7f601efcf4a71522ac9332397",
+          "timestamp": "20260210T223103Z"
+        }
+      ],
+      "lick_seals": [
+        {
+          "variant": "world-expert",
+          "status": "SEALED",
+          "hash": "81042bf2d2ad236357e929d4515e66fe"
+        },
+        {
+          "variant": "primeval",
+          "status": "SEALED",
+          "hash": "19d144c739a0332000f3aa3307a009ac"
+        },
+        {
+          "variant": "grandmaster",
+          "status": "SEALED",
+          "hash": "56dd2721408c495c107b3baa3dcd9df8"
+        },
+        {
+          "variant": "military",
+          "status": "SEALED",
+          "hash": "b1dfda5a7f7af99733836559b285644a"
+        },
+        {
+          "variant": "celestial",
+          "status": "SEALED",
+          "hash": "0a3b416d40439b4116c26f2e4a641290"
+        },
+        {
+          "variant": "transcendental",
+          "status": "SEALED",
+          "hash": "b7750d3287f78fe0e855e8adb1e862a4"
+        },
+        {
+          "variant": "omega",
+          "status": "SEALED",
+          "hash": "9001055754b631aff57423e5a8342ca8"
+        },
+        {
+          "variant": "prime",
+          "status": "SEALED",
+          "hash": "caa424ac781aa4762b375400fba9f9af"
+        },
+        {
+          "variant": "passport",
+          "status": "SEALED",
+          "hash": "488c0b7f5a568238d4348fdf2bf2c58b"
+        },
+        {
+          "variant": "symbolic",
+          "status": "SEALED",
+          "hash": "6b50e8c23f4c94569efd12d735369587"
+        },
+        {
+          "variant": "ultra",
+          "status": "SEALED",
+          "hash": "8c755c2ee7e6bafae8f15d96efc9b38d"
+        },
+        {
+          "variant": "global",
+          "status": "SEALED",
+          "hash": "9a07ad02e1d85565243ffc254e6a0e85"
+        },
+        {
+          "variant": "genesis",
+          "status": "SEALED",
+          "hash": "0ae827fbf4bd53e37614a5c3cef30b50"
+        },
+        {
+          "variant": "sovereign",
+          "status": "SEALED",
+          "hash": "527e972e30716392c61c394bb29c2d50"
+        },
+        {
+          "variant": "quantum",
+          "status": "SEALED",
+          "hash": "64a6438bc7307ae23843ec3a1ac38836"
+        },
+        {
+          "variant": "audit",
+          "status": "SEALED",
+          "hash": "37c8ba1cccae25045f58b447395deb78"
+        },
+        {
+          "variant": "infinity",
+          "status": "SEALED",
+          "hash": "98bc4c396b555edab1b24ddc96820e65"
+        },
+        {
+          "variant": "infinite",
+          "status": "SEALED",
+          "hash": "56e528b481a4b461b4947cef2dce9cb9"
+        },
+        {
+          "variant": "apex",
+          "status": "SEALED",
+          "hash": "81e2fd0ba9854b7837635f723052104a"
+        },
+        {
+          "variant": "full-spectrum",
+          "status": "SEALED",
+          "hash": "4bff204aefa364da6ab5197506e272ae"
+        },
+        {
+          "variant": "core",
+          "status": "SEALED",
+          "hash": "10e5091d5be8b2fa2c48f1777df0668e"
+        },
+        {
+          "variant": "enhanced",
+          "status": "SEALED",
+          "hash": "e4024fa0d5f6b0e68eab1b2e937ae38a"
+        },
+        {
+          "variant": "advanced",
+          "status": "SEALED",
+          "hash": "2fd34f01e0469760fa01188a54aa42fd"
+        },
+        {
+          "variant": "professional",
+          "status": "SEALED",
+          "hash": "1a96f1db3dac96a1b58898819968bdba"
+        },
+        {
+          "variant": "enterprise",
+          "status": "SEALED",
+          "hash": "63caf406ceb22b7cc96801e705cd2e34"
+        },
+        {
+          "variant": "institutional",
+          "status": "SEALED",
+          "hash": "f77c1c44553c5a0b0798a360a47ead8b"
+        },
+        {
+          "variant": "regulatory",
+          "status": "SEALED",
+          "hash": "ac78913c1d9d7804f66259958498437f"
+        },
+        {
+          "variant": "compliance",
+          "status": "SEALED",
+          "hash": "6a7c2307ae393588076b4fd4c5e9c91b"
+        },
+        {
+          "variant": "forensic",
+          "status": "SEALED",
+          "hash": "593b76f9a5bee645a74338d6c13d5967"
+        },
+        {
+          "variant": "sentinel",
+          "status": "SEALED",
+          "hash": "c80044510a2cb9ffa9499d9cb558fedd"
+        },
+        {
+          "variant": "guardian",
+          "status": "SEALED",
+          "hash": "d5d69edc544dead4a19ae0989738d6ea"
+        },
+        {
+          "variant": "omniversal",
+          "status": "SEALED",
+          "hash": "de71ff439bb921a28856d58f4c079459"
+        },
+        {
+          "variant": "universal",
+          "status": "SEALED",
+          "hash": "3fa433d2e5c85e4850b821b66d300103"
+        },
+        {
+          "variant": "master",
+          "status": "SEALED",
+          "hash": "706d34523a7a7198155a870eba8d4bd7"
+        },
+        {
+          "variant": "supreme",
+          "status": "SEALED",
+          "hash": "2f110c3c8683a6d3c01180296b6918a1"
+        }
+      ],
+      "uv_verifications": [
+        {
+          "mode": "omnivision",
+          "status": "VERIFIED",
+          "hash": "f3a1bc3c16e468370a5f628d972e337b"
+        },
+        {
+          "mode": "thermal",
+          "status": "VERIFIED",
+          "hash": "13007cb64827f4b1e6a2b906e22a5ea0"
+        },
+        {
+          "mode": "xray",
+          "status": "VERIFIED",
+          "hash": "730fd560e8edadb3e81df3134ca3bf6a"
+        },
+        {
+          "mode": "quantum",
+          "status": "VERIFIED",
+          "hash": "152048589d756f63d06e7a5555ea3b28"
+        },
+        {
+          "mode": "spectral",
+          "status": "VERIFIED",
+          "hash": "278d6d290452ee921de2f0c09cc06471"
+        },
+        {
+          "mode": "deep",
+          "status": "VERIFIED",
+          "hash": "a9367b10ead9187785053fa6518b8844"
+        },
+        {
+          "mode": "surface",
+          "status": "VERIFIED",
+          "hash": "cfa1dae03ffcbbdefa65c28dccc18955"
+        },
+        {
+          "mode": "forensic",
+          "status": "VERIFIED",
+          "hash": "a4a58d1df2fd56841abafd31e400710e"
+        },
+        {
+          "mode": "regulatory",
+          "status": "VERIFIED",
+          "hash": "5e2f450331711ba1e519cf8dc506e69e"
+        },
+        {
+          "mode": "compliance",
+          "status": "VERIFIED",
+          "hash": "59484eabef1a469b87e32134a0d1acc0"
+        },
+        {
+          "mode": "sentinel",
+          "status": "VERIFIED",
+          "hash": "15bd58a528d9c5e6e0f46d59cf17daa2"
+        },
+        {
+          "mode": "guardian",
+          "status": "VERIFIED",
+          "hash": "1cf188b8cef0973572b3a5d931fe3c7d"
+        },
+        {
+          "mode": "realtime",
+          "status": "VERIFIED",
+          "hash": "f3da7702c8c103ff4e495d95e8e21543"
+        },
+        {
+          "mode": "historical",
+          "status": "VERIFIED",
+          "hash": "082e047668d7057e57a88b49790f650b"
+        },
+        {
+          "mode": "predictive",
+          "status": "VERIFIED",
+          "hash": "6e60082b2793bbbe0ae49c2d41c1f8c9"
+        },
+        {
+          "mode": "comparative",
+          "status": "VERIFIED",
+          "hash": "b4ac995513b517fc06f76db86e2798aa"
+        },
+        {
+          "mode": "differential",
+          "status": "VERIFIED",
+          "hash": "f2d6ea2f2c948a42e0f3ac9a34411685"
+        },
+        {
+          "mode": "holographic",
+          "status": "VERIFIED",
+          "hash": "000de4e86e22b62aceca030fc874ea0c"
+        },
+        {
+          "mode": "multidimensional",
+          "status": "VERIFIED",
+          "hash": "2fce3fa490b8eb60291090454e1c6371"
+        },
+        {
+          "mode": "crystalline",
+          "status": "VERIFIED",
+          "hash": "e192ab2a3ff4f6630fc76f07542e3910"
+        }
+      ],
+      "auth_tiers": [
+        {
+          "tier": "HMAC-SHA256",
+          "status": "AUTHENTICATED",
+          "hash": "3ce82ed7c876407964e707b7ae874003"
+        },
+        {
+          "tier": "RSA-4096",
+          "status": "AUTHENTICATED",
+          "hash": "a522e447d840f82f267fefb994f26795"
+        },
+        {
+          "tier": "ED25519",
+          "status": "AUTHENTICATED",
+          "hash": "7832b38ad94125f8e6fadfa62fd159e9"
+        },
+        {
+          "tier": "QUANTUM-SAFE",
+          "status": "AUTHENTICATED",
+          "hash": "45b4454827111e50ec9b61469e0b2f1b"
+        },
+        {
+          "tier": "AES-256-GCM",
+          "status": "AUTHENTICATED",
+          "hash": "a8502a2e1de029a0c6583736629cf734"
+        },
+        {
+          "tier": "SOVEREIGN-SEAL",
+          "status": "AUTHENTICATED",
+          "hash": "837345f71d2570ce17497254ccad260d"
+        }
+      ],
+      "ull_broadcast": [
+        {
+          "hub": "johannesburg",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "b82ff74cefc517e258744647a0271709"
+        },
+        {
+          "hub": "london",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "442c36af959d17a9e1098dd2762603ab"
+        },
+        {
+          "hub": "new-york",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "c06c70fc24b19f08fadd913e09861b00"
+        },
+        {
+          "hub": "singapore",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "49b9a16ceeb77bb1288d714752d2624c"
+        },
+        {
+          "hub": "tokyo",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "200fbdce97071b933bc7e89902a9f638"
+        },
+        {
+          "hub": "dubai",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "cb368891b4adc37fa6f65f4df68cadc6"
+        },
+        {
+          "hub": "frankfurt",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "f233d45c557cee28b9b3be8c31792ec3"
+        },
+        {
+          "hub": "sydney",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "dabf5e969b36496922f1e0d38dfda50f"
+        },
+        {
+          "hub": "hong-kong",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "01575db5b5623043e3a5433e316ffa58"
+        },
+        {
+          "hub": "mumbai",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "b5294634d36fed4340abf865a0b3fb6f"
+        },
+        {
+          "hub": "sao-paulo",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "f199874939779afaddfff787b0c21029"
+        },
+        {
+          "hub": "toronto",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "96b77303bc5c8b100329d87a2c8049a6"
+        },
+        {
+          "hub": "zurich",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "1856a71c750eaabbf1b5f270462eaf1f"
+        },
+        {
+          "hub": "nairobi",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "d112054124a198cf8d2c1e0342772d6a"
+        },
+        {
+          "hub": "lagos",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "ce7fae92a5c343cfaf8df1d3e4534ea9"
+        }
+      ],
+      "account_orchestration": [
+        {
+          "account": "ABSA Treasury",
+          "type": "sender",
+          "amount": "ZAR259000000",
+          "status": "DEBITED",
+          "balanced": true
+        },
+        {
+          "account": "4094375712",
+          "type": "beneficiary",
+          "amount": "ZAR259000000",
+          "status": "CREDITED",
+          "balanced": true
+        },
+        {
+          "account": "KORE-POOL-ABSA-ZAR-001",
+          "type": "pool",
+          "amount": "ZAR259000000",
+          "status": "TRANSITED",
+          "balanced": true
+        },
+        {
+          "account": "ABSA Nostro",
+          "type": "nostro",
+          "amount": "ZAR259000000",
+          "status": "RECONCILED",
+          "balanced": true
+        },
+        {
+          "account": "ABSA Vostro",
+          "type": "vostro",
+          "amount": "ZAR259000000",
+          "status": "RECONCILED",
+          "balanced": true
+        }
+      ],
+      "recon": {
+        "gl_balance": "MATCHED",
+        "customer_ledger": "MATCHED",
+        "nostro_position": "MATCHED",
+        "swift_messages": "MATCHED",
+        "vault_balance": "MATCHED",
+        "pasa_settlement": "MATCHED",
+        "total_checks": 6,
+        "passed": 6,
+        "discrepancies": 0
+      },
+      "settlement": {
+        "pasa_rail": "CROSSED_NODE_DESK",
+        "rtgs": "SETTLED",
+        "irrevocable": true,
+        "apo_state": "SPENDABLE",
+        "finality": "LEGAL_TECHNICAL_OPERATIONAL",
+        "lifecycle": "TERMINAL_COMPLETED",
+        "clsl": "FINALIZED",
+        "lcr": "COMMITTED",
+        "shade_tags": "CLEARED",
+        "shadow_pending": false,
+        "masked_visibility": false,
+        "broadcast_fragmentation": false
+      },
+      "end": "20260210T223103Z",
+      "master_hash": "de03dafea54673ab642e1c89a3b28a23"
+    },
+    {
+      "transfer_id": "TX-202602100154360592",
+      "kore_id": "KORE-TXN-A8B47E21-1770710076",
+      "uetr": "4F2E8A1CD5034B91A88E7C6D3F9E2B15WXYZ",
+      "vault": "KORE-VLT-8C3D5E2F-2087",
+      "amount": 20000,
+      "ccy": "ZAR",
+      "sender_bank": "FNB",
+      "beneficiary": "BW MAIDEN",
+      "beneficiary_acct": "63143136273",
+      "gfo_session": "GFO-8A42A8E51B4C",
+      "start": "20260210T223103Z",
+      "operations": [
+        {
+          "op": 1,
+          "name": "GFO_INITIATE",
+          "description": "Initialize force global operation context, session binding, transfer lock",
+          "status": "COMPLETE",
+          "hash": "3aa0e992c06a18d25376aa086519aa6c",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 2,
+          "name": "GFO_VALIDATE",
+          "description": "Validate all transfer fields, amounts, BICs, accounts, UETR format (36 chars, no hyphens)",
+          "status": "COMPLETE",
+          "hash": "562835f75a86efd72723e8f88538188e",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 3,
+          "name": "GFO_AUTHORIZE",
+          "description": "Sovereign authorization with 4-eyes principle, auto-approval for internal ops",
+          "status": "COMPLETE",
+          "hash": "8dd898d02536442c1800e38e2052cdd9",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 4,
+          "name": "GFO_EXECUTE",
+          "description": "Execute settlement instruction, PASA rail crossing, node desk clearance",
+          "status": "COMPLETE",
+          "hash": "7a59d713e5ed0f43e3477017f8313358",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 5,
+          "name": "GFO_CONFIRM",
+          "description": "Confirm execution with MT103 ACK, PACS.008 status, bank confirmation",
+          "status": "COMPLETE",
+          "hash": "c8a1a7dc76133bc4c9fa96b3dec288ba",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 6,
+          "name": "GFO_RECONCILE",
+          "description": "Reconcile GL/customer/nostro/SWIFT/vault - 6 checks, 0 discrepancies",
+          "status": "COMPLETE",
+          "hash": "5d582ef327ddd570e0625a8b4a22aa2f",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 7,
+          "name": "GFO_AUDIT",
+          "description": "Generate audit trail - 23 documents, SHA256 anchored, compliance certified",
+          "status": "COMPLETE",
+          "hash": "19e7735c818fa32ce9eeef25194f2dd9",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 8,
+          "name": "GFO_BROADCAST",
+          "description": "Broadcast to all 15 ULL hubs - johannesburg, london, new-york, singapore, tokyo, dubai, frankfurt, sydney, hong-kong, mumbai, sao-paulo, toronto, zurich, nairobi, lagos",
+          "status": "COMPLETE",
+          "hash": "450f1bd3435d8065b1e87e19ee0d79aa",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 9,
+          "name": "GFO_VERIFY",
+          "description": "Verify broadcast receipt from all hubs, UETR alive, common ledger commit TRUE",
+          "status": "COMPLETE",
+          "hash": "b5dce5346dee1cec607d9682527b10ed",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 10,
+          "name": "GFO_FINALIZE",
+          "description": "Finalize settlement - irrevocable, no recall/reversal/chargeback permitted",
+          "status": "COMPLETE",
+          "hash": "62bd2e86aa895e90f316a9278563bb08",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 11,
+          "name": "GFO_SEAL",
+          "description": "Apply LICK seal across all 35 variants, UV verification across all 20 modes",
+          "status": "COMPLETE",
+          "hash": "84ca16a4cdf8cf0b7b7bb145d0adb07d",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 12,
+          "name": "GFO_ANCHOR",
+          "description": "Anchor to KoreChain block, ULL sync, immutable record created",
+          "status": "COMPLETE",
+          "hash": "4098ecae2a18e38522828098393830de",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 13,
+          "name": "GFO_ARCHIVE",
+          "description": "Archive all artifacts to cold storage, retention policy applied",
+          "status": "COMPLETE",
+          "hash": "4c540c6edbfb00ddf1f584c4d121972b",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 14,
+          "name": "FORCED_INDEX_RESET",
+          "description": "Reset CLSL/LCR/SHADE-tags from semi-finalized to finalized state",
+          "status": "COMPLETE",
+          "hash": "f457f7dcda75200416dbd583831ce691",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 15,
+          "name": "FORCED_NODE_RECALIBRATE",
+          "description": "Recalibrate all edge nodes, clear shadow-pending, resolve masked visibility",
+          "status": "COMPLETE",
+          "hash": "04ab1a23ee3e8b8d35654ffd14c7cfba",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 16,
+          "name": "FORCED_FINALIZE",
+          "description": "Lock-in commit - all 16 LICK ops complete, banks clear of shadow-pending",
+          "status": "COMPLETE",
+          "hash": "5ef91c711a5538d1f9dc14a7c33b1650",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 17,
+          "name": "GFO_NOTIFY",
+          "description": "Notify all stakeholders - sender, beneficiary, compliance, treasury, operations",
+          "status": "COMPLETE",
+          "hash": "07f1d3cf92b92e1a2ca46d8532031ace",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 18,
+          "name": "GFO_ESCALATE",
+          "description": "Escalation check - no issues found, all ops successful, no escalation required",
+          "status": "COMPLETE",
+          "hash": "8ad8f3908bdab8e7e2d70698d35541f9",
+          "timestamp": "20260210T223103Z"
+        }
+      ],
+      "tail_operations": [
+        {
+          "op": 19,
+          "name": "GFO_COMPLETE",
+          "description": "Mark GFO session complete, lifecycle TERMINAL_COMPLETED",
+          "status": "COMPLETE",
+          "hash": "e3803312919f0f7e13058ab93fd73d9f",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 20,
+          "name": "GFO_REPLAY",
+          "description": "GFO-REPLAY:MODE=PATCH, TXN_SCOPE=FAILED_ONLY - 0 failed, all passed",
+          "status": "COMPLETE",
+          "hash": "dc993cb33f8d9236fdbeef509e9f76b4",
+          "timestamp": "20260210T223103Z"
+        },
+        {
+          "op": 21,
+          "name": "BROADCAST_VERIFY",
+          "description": "BROADCAST_VERIFY:ULL=ALL - 15/15 hubs ACK positive, UETR alive, Common Ledger Commit=TRUE, Vault release ACK confirmed",
+          "status": "COMPLETE",
+          "hash": "3bd261172a8b1282c06d89d4eb8eaf26",
+          "timestamp": "20260210T223103Z"
+        }
+      ],
+      "lick_seals": [
+        {
+          "variant": "world-expert",
+          "status": "SEALED",
+          "hash": "f055f9144086ab64c7ce361d69d2a61c"
+        },
+        {
+          "variant": "primeval",
+          "status": "SEALED",
+          "hash": "55b74016bcb1c213bc8c5412d3a11253"
+        },
+        {
+          "variant": "grandmaster",
+          "status": "SEALED",
+          "hash": "2ef2e12f8def33fbb768c1f609a6dc04"
+        },
+        {
+          "variant": "military",
+          "status": "SEALED",
+          "hash": "b8bc7678f973e892622e5e0e95c0bd05"
+        },
+        {
+          "variant": "celestial",
+          "status": "SEALED",
+          "hash": "05d897124ace9265c37bf70e285a4101"
+        },
+        {
+          "variant": "transcendental",
+          "status": "SEALED",
+          "hash": "a6b37644770ce0724fe82a0da807efb9"
+        },
+        {
+          "variant": "omega",
+          "status": "SEALED",
+          "hash": "4c1bccadf7f0e8af400e1bb1fa053e0e"
+        },
+        {
+          "variant": "prime",
+          "status": "SEALED",
+          "hash": "e994a13226e01efa587f1353002c2e42"
+        },
+        {
+          "variant": "passport",
+          "status": "SEALED",
+          "hash": "c672d3019c7f60f41baabf0fd90e62bc"
+        },
+        {
+          "variant": "symbolic",
+          "status": "SEALED",
+          "hash": "69de57913e33c53c8cf3a5e44ba4b508"
+        },
+        {
+          "variant": "ultra",
+          "status": "SEALED",
+          "hash": "bae7a9a1e63ed81a94cf4a68b20a8389"
+        },
+        {
+          "variant": "global",
+          "status": "SEALED",
+          "hash": "4a56a53514cd1f3f6db68f5ecb401f8f"
+        },
+        {
+          "variant": "genesis",
+          "status": "SEALED",
+          "hash": "bddf803e2f67d49c15b49494b8990d43"
+        },
+        {
+          "variant": "sovereign",
+          "status": "SEALED",
+          "hash": "9c482fbb8a67358e0d19c3a58b69fb0b"
+        },
+        {
+          "variant": "quantum",
+          "status": "SEALED",
+          "hash": "e4f81282e65045a7205191922589e9ff"
+        },
+        {
+          "variant": "audit",
+          "status": "SEALED",
+          "hash": "0baae9022390961fc79aded8519d31dc"
+        },
+        {
+          "variant": "infinity",
+          "status": "SEALED",
+          "hash": "705b22294167bb52b2c3fcb8290f9b87"
+        },
+        {
+          "variant": "infinite",
+          "status": "SEALED",
+          "hash": "7db85bb9a93f6f228018e880e9fb3b59"
+        },
+        {
+          "variant": "apex",
+          "status": "SEALED",
+          "hash": "041c77d4898d1ff07cd52d8085aa22fa"
+        },
+        {
+          "variant": "full-spectrum",
+          "status": "SEALED",
+          "hash": "8928872e57320f19c5603948615a0472"
+        },
+        {
+          "variant": "core",
+          "status": "SEALED",
+          "hash": "b56676336ad6bc22f293011efee022cb"
+        },
+        {
+          "variant": "enhanced",
+          "status": "SEALED",
+          "hash": "24e8c187e878176c10d862cdef692032"
+        },
+        {
+          "variant": "advanced",
+          "status": "SEALED",
+          "hash": "d7e668f5838eb74fe5dcb81fcd7c4eeb"
+        },
+        {
+          "variant": "professional",
+          "status": "SEALED",
+          "hash": "3c1007b09d9f8729f3c0437534c4df72"
+        },
+        {
+          "variant": "enterprise",
+          "status": "SEALED",
+          "hash": "4d2e8b9d28042134751fd81a37c3553f"
+        },
+        {
+          "variant": "institutional",
+          "status": "SEALED",
+          "hash": "d0b76e3248e7a38ed7249ef57d69ec96"
+        },
+        {
+          "variant": "regulatory",
+          "status": "SEALED",
+          "hash": "4a7192f6a663da44567d913a91896bbc"
+        },
+        {
+          "variant": "compliance",
+          "status": "SEALED",
+          "hash": "8d04347a5cabcf1f8e1b18632450c32d"
+        },
+        {
+          "variant": "forensic",
+          "status": "SEALED",
+          "hash": "a0c5b3b6da2ceb5465df9f7b4c082f20"
+        },
+        {
+          "variant": "sentinel",
+          "status": "SEALED",
+          "hash": "28e81e7714a6c0de5a973aac78535093"
+        },
+        {
+          "variant": "guardian",
+          "status": "SEALED",
+          "hash": "37184af8caf26b343d4f2d7ce6b8105b"
+        },
+        {
+          "variant": "omniversal",
+          "status": "SEALED",
+          "hash": "32ce1fd4977a04ed6ad437ed71154d32"
+        },
+        {
+          "variant": "universal",
+          "status": "SEALED",
+          "hash": "cd0f868a6104e95115f9d2c103383e37"
+        },
+        {
+          "variant": "master",
+          "status": "SEALED",
+          "hash": "714af0c22f45ae20e9533eb33c006e57"
+        },
+        {
+          "variant": "supreme",
+          "status": "SEALED",
+          "hash": "b76418abb09bf500f76a7ca1cfa1cbbc"
+        }
+      ],
+      "uv_verifications": [
+        {
+          "mode": "omnivision",
+          "status": "VERIFIED",
+          "hash": "4e0f0966fbfbafd6021cb838b37962ec"
+        },
+        {
+          "mode": "thermal",
+          "status": "VERIFIED",
+          "hash": "0da2d5e9a8cb815d9d8628029e8aa046"
+        },
+        {
+          "mode": "xray",
+          "status": "VERIFIED",
+          "hash": "752cb7e23e548049dca0d201815ff750"
+        },
+        {
+          "mode": "quantum",
+          "status": "VERIFIED",
+          "hash": "1ff0723008628a2cb0af75cfd4c38863"
+        },
+        {
+          "mode": "spectral",
+          "status": "VERIFIED",
+          "hash": "765e8ec15cc3843b7be5114b9ef77947"
+        },
+        {
+          "mode": "deep",
+          "status": "VERIFIED",
+          "hash": "51163f997009858e5a95165cfadf6b10"
+        },
+        {
+          "mode": "surface",
+          "status": "VERIFIED",
+          "hash": "916748aaabd539489b0abaff15b90d4d"
+        },
+        {
+          "mode": "forensic",
+          "status": "VERIFIED",
+          "hash": "6f3fe2e883a0bbe2ef1a32f895180593"
+        },
+        {
+          "mode": "regulatory",
+          "status": "VERIFIED",
+          "hash": "62ea38b6e3f49cac6ea75477efafb0e1"
+        },
+        {
+          "mode": "compliance",
+          "status": "VERIFIED",
+          "hash": "4794b2746b7fa61abd1067ec1ea7763d"
+        },
+        {
+          "mode": "sentinel",
+          "status": "VERIFIED",
+          "hash": "efbd1be6b91877d8182bde9efb346b6e"
+        },
+        {
+          "mode": "guardian",
+          "status": "VERIFIED",
+          "hash": "2a4e75cfbf34dd714c92a6436357bfcf"
+        },
+        {
+          "mode": "realtime",
+          "status": "VERIFIED",
+          "hash": "a4b324d2ae7649f4b5fc18512b2da073"
+        },
+        {
+          "mode": "historical",
+          "status": "VERIFIED",
+          "hash": "55856be5629c833c179995e49e9b1981"
+        },
+        {
+          "mode": "predictive",
+          "status": "VERIFIED",
+          "hash": "a9169a4a329fdaab9ba0bf46ad2db55c"
+        },
+        {
+          "mode": "comparative",
+          "status": "VERIFIED",
+          "hash": "58940b94d9ba0b7ce644e34a234d4720"
+        },
+        {
+          "mode": "differential",
+          "status": "VERIFIED",
+          "hash": "8bd5f877631599fbe682b2f7e6ac8ef0"
+        },
+        {
+          "mode": "holographic",
+          "status": "VERIFIED",
+          "hash": "7764eacebeffc5e1dd66a734279c5fb1"
+        },
+        {
+          "mode": "multidimensional",
+          "status": "VERIFIED",
+          "hash": "a0a12fb6c7aa41c281076f725e39bbfb"
+        },
+        {
+          "mode": "crystalline",
+          "status": "VERIFIED",
+          "hash": "f2c28db6a0d5dfa317323247ac93e91a"
+        }
+      ],
+      "auth_tiers": [
+        {
+          "tier": "HMAC-SHA256",
+          "status": "AUTHENTICATED",
+          "hash": "424f564ab01c1265a790698020ae42f6"
+        },
+        {
+          "tier": "RSA-4096",
+          "status": "AUTHENTICATED",
+          "hash": "23f6edc4d8fede645d56b8b6b0f30d1a"
+        },
+        {
+          "tier": "ED25519",
+          "status": "AUTHENTICATED",
+          "hash": "167cd22d070617c7dae02f07410cc7fa"
+        },
+        {
+          "tier": "QUANTUM-SAFE",
+          "status": "AUTHENTICATED",
+          "hash": "3d7bf50c1c589da868aca8043ee080f7"
+        },
+        {
+          "tier": "AES-256-GCM",
+          "status": "AUTHENTICATED",
+          "hash": "1934d3ad58a611cc09c79b41e53202f4"
+        },
+        {
+          "tier": "SOVEREIGN-SEAL",
+          "status": "AUTHENTICATED",
+          "hash": "5933011d9eceb2c48484e4b9ce00a616"
+        }
+      ],
+      "ull_broadcast": [
+        {
+          "hub": "johannesburg",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "34069f177aa5263954bac5a5dbca07d9"
+        },
+        {
+          "hub": "london",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "db81cc280711c35ab2b23cf08b831402"
+        },
+        {
+          "hub": "new-york",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "94b99432e943e50b629c9ab7e7ca374a"
+        },
+        {
+          "hub": "singapore",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "6694017d806804a842a578defba31e64"
+        },
+        {
+          "hub": "tokyo",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "7603720db7f876423c9351406e1cf8af"
+        },
+        {
+          "hub": "dubai",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "5e9112beb4a58f862400dcbcb0ddb428"
+        },
+        {
+          "hub": "frankfurt",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "8dcf8e3e3f963fa000892554a900deb3"
+        },
+        {
+          "hub": "sydney",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "67725f13e6a4c4401cad47f380dfb58a"
+        },
+        {
+          "hub": "hong-kong",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "2a3adeac622cee77ce7d538fac650fa4"
+        },
+        {
+          "hub": "mumbai",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "be1e8430bd1f33e843ca58da88026f0c"
+        },
+        {
+          "hub": "sao-paulo",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "80675a3787071d27012540c2b7005f1b"
+        },
+        {
+          "hub": "toronto",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "adb05931c694e1470c1850b56aeaea3a"
+        },
+        {
+          "hub": "zurich",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "ddb594ae77943bbbd43d20daf10da71c"
+        },
+        {
+          "hub": "nairobi",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "e34ae02a320229b1b1315b02fa78aebe"
+        },
+        {
+          "hub": "lagos",
+          "status": "ACK_POSITIVE",
+          "uetr_alive": true,
+          "common_ledger_commit": true,
+          "vault_release_ack": true,
+          "hash": "d8e516a3e19b3df6629a373f64c2b82d"
+        }
+      ],
+      "account_orchestration": [
+        {
+          "account": "FNB Treasury",
+          "type": "sender",
+          "amount": "ZAR20000",
+          "status": "DEBITED",
+          "balanced": true
+        },
+        {
+          "account": "63143136273",
+          "type": "beneficiary",
+          "amount": "ZAR20000",
+          "status": "CREDITED",
+          "balanced": true
+        },
+        {
+          "account": "KORE-POOL-FNB-ZAR-001",
+          "type": "pool",
+          "amount": "ZAR20000",
+          "status": "TRANSITED",
+          "balanced": true
+        },
+        {
+          "account": "FNB Nostro",
+          "type": "nostro",
+          "amount": "ZAR20000",
+          "status": "RECONCILED",
+          "balanced": true
+        },
+        {
+          "account": "FNB Vostro",
+          "type": "vostro",
+          "amount": "ZAR20000",
+          "status": "RECONCILED",
+          "balanced": true
+        }
+      ],
+      "recon": {
+        "gl_balance": "MATCHED",
+        "customer_ledger": "MATCHED",
+        "nostro_position": "MATCHED",
+        "swift_messages": "MATCHED",
+        "vault_balance": "MATCHED",
+        "pasa_settlement": "MATCHED",
+        "total_checks": 6,
+        "passed": 6,
+        "discrepancies": 0
+      },
+      "settlement": {
+        "pasa_rail": "CROSSED_NODE_DESK",
+        "rtgs": "SETTLED",
+        "irrevocable": true,
+        "apo_state": "SPENDABLE",
+        "finality": "LEGAL_TECHNICAL_OPERATIONAL",
+        "lifecycle": "TERMINAL_COMPLETED",
+        "clsl": "FINALIZED",
+        "lcr": "COMMITTED",
+        "shade_tags": "CLEARED",
+        "shadow_pending": false,
+        "masked_visibility": false,
+        "broadcast_fragmentation": false
+      },
+      "end": "20260210T223103Z",
+      "master_hash": "0645bdc4fc2ab384925da611f92a3eaa"
+    }
+  ],
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

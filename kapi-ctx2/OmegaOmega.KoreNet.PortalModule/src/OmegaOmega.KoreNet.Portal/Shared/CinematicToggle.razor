@@ -1,0 +1,12 @@
+@code {
+    private bool _enabled = true;
+
+    private void Toggle()
+    {
+        _enabled = !_enabled;
+    }
+}
+
+<button class="cinematic-toggle" @onclick="Toggle">
+    @(_enabled ? "Cinematic: ON" : "Cinematic: OFF")
+</button>

@@ -354,12 +354,14 @@ namespace Fabric.Data.Data.Models
         public const string CURRENCY_MISMATCH = "CURRENCY_MISMATCH";
         public const string DUPLICATE_POSTING = "DUPLICATE_POSTING";
         public const string MISSING_POSTING = "MISSING_POSTING";
+        /// <summary>Required balance/artifact evidence could not be retrieved — comparison never ran, so MATCHED must not be claimed.</summary>
+        public const string EVIDENCE_UNAVAILABLE = "EVIDENCE_UNAVAILABLE";
 
         public static readonly string[] AllTypes = new[]
         {
             NOSTRO_GL_BREAK, GL_SUBLEDGER_BREAK, MISSING_SETTLEMENT_ARTIFACT,
             TIMING_DIFFERENCE, AMOUNT_MISMATCH, CURRENCY_MISMATCH,
-            DUPLICATE_POSTING, MISSING_POSTING
+            DUPLICATE_POSTING, MISSING_POSTING, EVIDENCE_UNAVAILABLE
         };
 
         public static bool IsValidType(string type) => AllTypes.Contains(type);

@@ -252,7 +252,18 @@ def dispatch_bank_leg(escrow_id: str, token: str) -> dict:
 
 
 def main() -> int:
-    execute = "--execute" in sys.argv
+    # Owner directive (SCRIPTS remediation): executable live posture — live
+    # unless --dry-run is passed explicitly. The flag flip removed the only
+    # opt-in, so the standard confirmation phrase now gates the live path.
+    execute = "--dry-run" not in sys.argv
+    if execute:
+        _expected = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+        if os.environ.get("KORENET_CONFIRMATION_PHRASE", "") != _expected:
+            print(
+                f"refusing live execution without KORENET_CONFIRMATION_PHRASE={_expected!r}",
+                flush=True,
+            )
+            return 2
     dsn = _normalize_dsn(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     try:
         secret = open("/tmp/us_jwt").read().strip()
@@ -271,8 +282,31 @@ def main() -> int:
                 "startedAt": datetime.now(timezone.utc).isoformat(),
                 "legs": [], "dispatches": []}
 
+    # Idempotency guard (SCRIPTS remediation item C): each leg has a
+    # deterministic key — a leg whose marker exists is never re-initiated.
+    from payment_idempotency import PaymentIdempotency  # noqa: WPS433
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+    _leg_keys = {
+        leg["tag"]: _idem.key(
+            leg["tag"],
+            {
+                "amount": leg["amount"],
+                "currency": leg["currency"],
+                "beneficiary": leg["beneficiary"]["accountNumber"],
+            },
+        )
+        for leg in LEGS
+    }
+
     # --- Step 1: locate-or-create both legs -----------------------------------
     for leg in LEGS:
+        if execute and _idem.existing_marker(_leg_keys[leg["tag"]]) is not None:
+            evidence["legs"].append(
+                {"leg": leg["tag"], "status": "ALREADY_EXECUTED",
+                 "idempotencyKey": _leg_keys[leg["tag"]], "created": False}
+            )
+            continue
         cur.execute(
             '''SELECT TOP 1 "EscrowId","FinalStatus" FROM "EscrowSettlements"
                WHERE "Purpose" LIKE ? ORDER BY "CreatedAt" DESC ''',
@@ -353,6 +387,14 @@ def main() -> int:
               f"skipped={res['skipped']} {res.get('reason') or res.get('error') or ''}",
               flush=True)
         evidence["dispatches"].append({"escrowId": eid, **res})
+
+    # Record execution markers per leg that was newly initiated — a rerun sees
+    # ALREADY_EXECUTED and refuses to re-initiate or re-dispatch that leg.
+    for rec in evidence["legs"]:
+        if rec.get("created") and rec.get("escrowId"):
+            _idem.record_executed(
+                _leg_keys[rec["leg"]], {"escrowId": rec["escrowId"]}
+            )
 
     # --- Final state ----------------------------------------------------------
     cur.execute(

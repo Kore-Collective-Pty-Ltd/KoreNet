@@ -2,7 +2,7 @@
  "ManifestId": "dsm-bank-sa-southafricanorth-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-southafricanorth",
- "Version": 4,
+ "Version": 5,
  "IssuedAtUtc": "2026-11-09T13:00:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
@@ -52,7 +52,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
@@ -66,7 +70,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -80,7 +87,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -94,7 +104,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -108,7 +121,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -123,7 +140,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -139,7 +160,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
@@ -153,7 +178,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -167,7 +195,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -181,7 +212,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -195,7 +229,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
@@ -209,7 +247,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -223,7 +264,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -237,7 +281,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -251,7 +298,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -266,7 +317,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -281,7 +336,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -296,7 +355,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -311,7 +374,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -326,7 +393,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -341,7 +412,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -355,7 +429,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -369,7 +446,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -383,7 +463,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
@@ -397,7 +481,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -412,7 +500,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -427,7 +519,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
@@ -441,7 +537,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -455,7 +554,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -469,7 +571,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -483,7 +588,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -498,7 +607,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -512,7 +624,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -526,7 +641,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -540,7 +658,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
@@ -554,7 +676,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -569,7 +695,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -584,7 +714,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -599,7 +733,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -614,7 +752,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -629,7 +771,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -643,7 +788,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -657,7 +805,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -671,7 +822,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
@@ -685,7 +840,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -700,7 +859,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -715,7 +878,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -730,7 +897,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -745,7 +916,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
@@ -760,13 +935,24 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-09 to consume charles-schwab-ny-ledger-sync (4 DLQ PAYMENT_INSTRUCTIONs drained with evidence); env mirrors event claims: SCHWAB_NY/CSCHUS6S",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-22T16:50:38.467472+00:00",
+   "by": "owner-directive-2026-11-22-benjii-prime-fleet",
+   "change": "scaled-up-by-default enforcement: MinReplicas raised to documented headroom; scale-down now requires authenticated human instruction; singletons annotated with basis"
   }
  ]
 }

@@ -1,0 +1,123 @@
+apiVersion: runbooks.korenet.cloud/v1
+kind: Runbook
+metadata:
+  id: RB-DEPLOY-001
+  title: KoreNet APIM front door and approval-tools deployment
+  risk: HIGH
+spec:
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  registered: true
+  executable: true
+  disabledForExecutionByDefault: false
+  proposeOnly: false
+  authoredInert: false
+  dispatcherBound: true
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunDefault: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  durableNonceRequired: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEPLOY-001"
+  confirmationPhraseStatus: REQUIRED_AT_RUNTIME
+  authority:
+    owner: KoreNet Sovereign Governance Board
+    agentMayExecute: false
+    agentMayApprove: false
+    agentMaySign: false
+    selfApprovalAllowed: false
+  operatorDecisions:
+    recordedDate: "2026-08-02"
+    backendOrigin:
+      value: https://api-origin.korenet.cloud
+      approved: true
+    apiManagement:
+      name: apim-korenet-prod
+      sku: StandardV2
+      location: eastus
+      approved: true
+    diagnostics:
+      name: korenetai
+      resourceId: /subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/KoreNet/providers/microsoft.insights/components/korenetai
+      location: southafricanorth
+      approved: true
+      verifiedFromAzureResourceGraph: true
+    managedIdentityErrorRelay:
+      topic: korenet-infrastructure-errors
+      approved: true
+    pullRequest:
+      number: 6217
+      status: MERGED
+    deploymentRunbookId:
+      value: RB-DEPLOY-001
+      approved: true
+  immutableScope:
+    template: Infrastructure/apim/korenet-api-gateway/main.bicep
+    parameters: Infrastructure/apim/korenet-api-gateway/main.prod.bicepparam
+    runtimeManifest: config/api/runtime-versions.json
+    apiPath: /korenet/v1
+    dotnetRuntime: "10.0"
+    pythonRuntime: "3.11"
+    subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+    resourceGroup: korenetprod
+    deploymentName: rb-deploy-001-apim
+    apimName: apim-korenet-prod
+    artifactSha256: 815cd059931eec3673809768709a5d7c1102bc2171b7bd0e1b5402c9bc6e3818
+    phase: APIM_PHASE_1_ONLY
+  prerequisites:
+    - id: implementation-merged
+      status: SATISFIED
+      requirement: The reviewed implementation PR is merged into main.
+    - id: origin-dns-tls
+      status: PENDING
+      requirement: api-origin.korenet.cloud resolves to the existing AKS ingress and presents a valid trusted TLS certificate before APIM deployment.
+    - id: diagnostics
+      status: READY_IN_IAC
+      requirement: APIM diagnostics target the verified korenetai Application Insights resource without body capture or client-IP logging.
+    - id: managed-identity-error-relay
+      status: PENDING_IMPLEMENTATION
+      requirement: APIM system-assigned identity can publish gateway failures to korenet-infrastructure-errors through an approved authenticated relay.
+    - id: asynchronous-approval-api
+      status: OUT_OF_SCOPE_PHASE_1
+      requirement: Power Automate approval operations remain blocked until a separate durable asynchronous callback implementation is reviewed and deployed.
+    - id: runbook-registration
+      status: READY_IN_SOURCE
+      requirement: RB-DEPLOY-001 is registered with a tested dispatcher in source; live availability requires the runbook-executor image rollout.
+    - id: authority
+      status: PENDING_RUNTIME
+      requirement: Fresh RS256 approval envelope, durable nonce, PNR Armed, kill-switch clear, exact confirmation phrase, and bound execution intent all pass at dispatch time.
+  proposedSequence:
+    - create or update origin DNS and TLS without changing api.korenet.cloud
+    - verify origin health and certificate chain
+    - deploy APIM on its azure-api.net hostname
+    - grant APIM identity only the approved error-relay capability
+    - run authenticated and unauthenticated canaries through APIM
+    - verify one .NET controller route and one FastAPI fallback route
+    - verify korenetai traces, W3C correlation, metrics, and error telemetry
+    - deploy asynchronous approval backend and flows through a separate reviewed phase
+    - cut over api.korenet.cloud only after soak and rollback validation
+  rollbackContract:
+    preserveCurrentIngressUntilCutoverVerified: true
+    removePublicDnsCutoverFirst: true
+    disableApimApiBeforeDeletingService: true
+    revokeErrorRelayRole: true
+    preserveKorenetAiEvidence: true
+    preserveRunbookEvidence: true
+  audit:
+    eventType: apim.gateway.deployment
+    correlationIdRequired: true
+    causationIdRequired: true
+    structuredJsonRequired: true
+    errorTopic: korenet-infrastructure-errors
+    teamsAlertRequired: true
+  implementation:
+    executionPath: python-script
+    scriptPath: Scripts/rb_deploy_001.py
+    dispatcherBound: true
+    generatedTemplate: Infrastructure/apim/korenet-api-gateway/generated/main.json
+    generatedParameters: Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
+    note: Source-registered APIM phase-1 dispatcher. Dry-run by default and fail-closed on artifact hash, origin, error relay, ARM validate/what-if, resource scope, PNR, approval-envelope, nonce, confirmation, or execution-intent failure.
+  specDoc: docs/runbooks/RB-DEPLOY-001.md

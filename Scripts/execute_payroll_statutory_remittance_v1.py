@@ -352,7 +352,9 @@ def run() -> int:
         .strip()
         or f"SARS-{uuid.uuid4().hex[:12].upper()}"
     )
-    dry_run = params.get("dryRun") is not False
+    # Owner directive (SCRIPTS remediation): live posture by default —
+    # parameters.dryRun===true is the only remaining dry-run path.
+    dry_run = params.get("dryRun") is True
 
     print("=" * 70)
     print(f" RUNBOOK: {RUNBOOK_ID}")

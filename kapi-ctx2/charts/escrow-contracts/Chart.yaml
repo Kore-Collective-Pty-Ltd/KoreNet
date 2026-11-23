@@ -1,0 +1,6 @@
+apiVersion: v2
+name: escrow-contracts
+description: KoreNet Escrow Contracts (stub — provision chart contents separately)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

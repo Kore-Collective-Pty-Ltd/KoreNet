@@ -1,0 +1,427 @@
+{
+  "transfer_metadata": {
+    "transfer_id": "SPG-JPM-1764771179",
+    "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+    "session_id": "1764771179",
+    "timestamp": "2025-12-03T14:13:00.230942+00:00",
+    "mode": "PRODUCTION"
+  },
+  "transfer_details": {
+    "amount": 89768000.0,
+    "currency": "USD",
+    "formatted_amount": "USD 89,768,000.00",
+    "transfer_type": "SWIFT_MX_PACS008"
+  },
+  "source": {
+    "vault_id": "jpmorgan-spartan-sovereign-perpetual",
+    "vault_name": "Spartan Global Sovereign Perpetual Vault",
+    "owner": "Spartan Global Inc",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift_code": "CHASUS33",
+    "account_number": "JPM20251023110848",
+    "routing_number": "021000021"
+  },
+  "beneficiary": {
+    "name": "JOHN B. FOSTER",
+    "bank": "JP Morgan Chase Bank, NY",
+    "swift_code": "CHASUS33",
+    "account_number": "H9H-050099",
+    "intermediary": "National Financial Services LLC",
+    "intermediary_account": "066196-221",
+    "aba_routing": "021000021"
+  },
+  "escrow": {
+    "escrow_id": "ESC-SPG-JPM-1764771179",
+    "escrow_address": "0x822d03fe2fb99e2e5ce847bb2596f475e958b86f",
+    "transfer_id": "SPG-JPM-1764771179",
+    "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+    "source_vault": "jpmorgan-spartan-sovereign-perpetual",
+    "beneficiary": "JOHN B. FOSTER",
+    "amount": 89768000.0,
+    "currency": "USD",
+    "escrow_type": "SWIFT_MX_TRANSFER",
+    "release_conditions": [
+      "COMPLIANCE_APPROVED",
+      "LICK_AUTHENTICATED",
+      "VAULT_RELEASED",
+      "PACS008_TRANSMITTED"
+    ],
+    "signatories": [
+      "Bryan Wayne Maiden",
+      "General Benjii"
+    ],
+    "required_signatures": 2,
+    "auto_release": true,
+    "status": "FUNDED",
+    "created_at": "2025-12-03T14:12:59.259889+00:00"
+  },
+  "settlement": {
+    "settlement_id": "STTL-SPG-JPM-1764771179",
+    "escrow_id": "ESC-SPG-JPM-1764771179",
+    "transfer_id": "SPG-JPM-1764771179",
+    "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+    "amount": 89768000.0,
+    "currency": "USD",
+    "settlement_type": "T+0",
+    "settlement_method": "SWIFT_MX",
+    "status": "SETTLED",
+    "settled_at": "2025-12-03T14:12:59.765863+00:00"
+  },
+  "authentication": {
+    "lick": {
+      "universal": {
+        "signature": "d61bc5d73699995962b8e24ecd88c78e1d98863248bd733311c5c2e083c7c903",
+        "timestamp": "1764771179",
+        "nonce": "3b3a4150-e441-4671-ab0c-3459001694f8",
+        "status": "AUTHENTICATED"
+      },
+      "sovereign": {
+        "signature": "95d421e1680390781cd7a5db22f6174501aad74a1dfd906351389eaf3c70f8da",
+        "timestamp": "1764771179",
+        "nonce": "89ba9a18-3da9-4b62-a420-8381cd94d141",
+        "status": "AUTHENTICATED"
+      },
+      "omega": {
+        "signature": "56e3fbd18724350c474c0f8572d627fd36b38f325ba77367baef25ced713a9cb",
+        "timestamp": "1764771179",
+        "nonce": "38491c79-c9a9-49cc-a465-9f18aaf10fc7",
+        "status": "AUTHENTICATED"
+      },
+      "omniversal": {
+        "signature": "b8f69458ba27f019de85b7b669602c6779a3015da06881662c9ebaa9840c68a9",
+        "timestamp": "1764771179",
+        "nonce": "316db135-9829-49fb-88e7-045b834d8ff7",
+        "status": "AUTHENTICATED"
+      },
+      "infinity": {
+        "signature": "b89ed32bc041f09a7544e790a12c48bac41603ce5c11c4c9d84fc72f56647009",
+        "timestamp": "1764771179",
+        "nonce": "8b447f80-5a77-46fd-a3aa-d4fea9fe262c",
+        "status": "AUTHENTICATED"
+      }
+    },
+    "omnivision": {
+      "transfer_id": "SPG-JPM-1764771179",
+      "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+      "visibility_level": "FULL",
+      "monitoring_enabled": true,
+      "trace_level": 5,
+      "status": "ACTIVE"
+    },
+    "uv": {
+      "transfer_id": "SPG-JPM-1764771179",
+      "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+      "visibility_scope": "GLOBAL",
+      "real_time_tracking": true,
+      "status": "ACTIVE"
+    }
+  },
+  "kip_resync": {
+    "resync_id": "KIP-SPG-JPM-1764771179",
+    "transfer_id": "SPG-JPM-1764771179",
+    "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+    "artifacts": {
+      "pacs008": true,
+      "mt103": true,
+      "vault_certificate": true,
+      "compliance_certificate": true,
+      "ledger_trace": true,
+      "deposit_slip": true,
+      "payment_confirmation": true
+    },
+    "detection_phase": "COMPLETED",
+    "rebuild_phase": "COMPLETED",
+    "reconciliation_phase": "COMPLETED",
+    "status": "SYNCED",
+    "resynced_at": "2025-12-03T14:12:59.999403+00:00"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-STTL-SPG-JPM-1764771179",
+    "settlement_id": "STTL-SPG-JPM-1764771179",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault"
+    ],
+    "validation_status": "VALIDATED",
+    "broadcast_status": "COMPLETED",
+    "broadcast_at": "2025-12-03T14:12:59.765873+00:00"
+  },
+  "pacs008": {
+    "message_id": "PACS008-SPG-JPM-1764771179",
+    "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+    "xml_file": "pacs008_SPG-JPM-1764771179_1764771179.xml",
+    "message": {
+      "messageId": "PACS008-SPG-JPM-1764771179",
+      "creationDateTime": "2025-12-03T14:12:59.259226+00:00",
+      "numberOfTransactions": 1,
+      "totalInterbankSettlementAmount": {
+        "amount": 89768000.0,
+        "currency": "USD"
+      },
+      "interbankSettlementDate": "2025-12-03",
+      "settlementMethod": "INDA",
+      "paymentIdentification": {
+        "instructionId": "SPG-JPM-1764771179",
+        "endToEndId": "SPG-JPM-1764771179",
+        "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+        "transactionId": "TXN-SPG-JPM-1764771179"
+      },
+      "paymentTypeInformation": {
+        "instructionPriority": "HIGH",
+        "serviceLevel": "URGP"
+      },
+      "chargeBearer": "SHAR",
+      "instructingAgent": {
+        "bicfi": "CHASUS33",
+        "name": "JP Morgan Chase Bank N.A.",
+        "clearingSystemMemberId": "021000021"
+      },
+      "instructedAgent": {
+        "bicfi": "CHASUS33",
+        "name": "JP Morgan Chase Bank, NY",
+        "clearingSystemMemberId": "021000021"
+      },
+      "debtor": {
+        "name": "Spartan Global Inc",
+        "address": {
+          "country": "US",
+          "addressLine": "3960 US Hwy 96 N, Silsbee, TX 77656"
+        }
+      },
+      "debtorAccount": {
+        "identification": "JPM20251023110848"
+      },
+      "debtorAgent": {
+        "bicfi": "CHASUS33",
+        "name": "JP Morgan Chase Bank N.A."
+      },
+      "creditorAgent": {
+        "bicfi": "CHASUS33",
+        "name": "JP Morgan Chase Bank, NY"
+      },
+      "creditor": {
+        "name": "JOHN B. FOSTER",
+        "address": {
+          "country": "US"
+        }
+      },
+      "creditorAccount": {
+        "identification": "H9H-050099"
+      },
+      "intermediaryAgent": {
+        "name": "National Financial Services LLC",
+        "account": "066196-221"
+      },
+      "remittanceInformation": {
+        "unstructured": "SPARTAN GLOBAL VAULT RELEASE - UETR: 8a57492f-e47e-4543-94cc-9b315fe02878"
+      }
+    }
+  },
+  "operations_log": [
+    {
+      "timestamp": "2025-12-03T14:12:59.259687+00:00",
+      "operation": "Validate Source Vault",
+      "status": "SUCCESS",
+      "details": {
+        "vault_id": "jpmorgan-spartan-sovereign-perpetual",
+        "balance": 200000000000.0,
+        "transfer_amount": 89768000.0,
+        "sufficient_funds": true
+      }
+    },
+    {
+      "timestamp": "2025-12-03T14:12:59.512009+00:00",
+      "operation": "Create Escrow",
+      "status": "SUCCESS",
+      "details": {
+        "escrow_id": "ESC-SPG-JPM-1764771179",
+        "escrow_address": "0x822d03fe2fb99e2e5ce847bb2596f475e958b86f",
+        "transfer_id": "SPG-JPM-1764771179",
+        "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+        "source_vault": "jpmorgan-spartan-sovereign-perpetual",
+        "beneficiary": "JOHN B. FOSTER",
+        "amount": 89768000.0,
+        "currency": "USD",
+        "escrow_type": "SWIFT_MX_TRANSFER",
+        "release_conditions": [
+          "COMPLIANCE_APPROVED",
+          "LICK_AUTHENTICATED",
+          "VAULT_RELEASED",
+          "PACS008_TRANSMITTED"
+        ],
+        "signatories": [
+          "Bryan Wayne Maiden",
+          "General Benjii"
+        ],
+        "required_signatures": 2,
+        "auto_release": true,
+        "status": "FUNDED",
+        "created_at": "2025-12-03T14:12:59.259889+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T14:12:59.514011+00:00",
+      "operation": "Generate PACS.008",
+      "status": "SUCCESS",
+      "details": {
+        "message_id": "PACS008-SPG-JPM-1764771179",
+        "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+        "amount": 89768000.0,
+        "currency": "USD",
+        "beneficiary": "JOHN B. FOSTER",
+        "file": "pacs008_SPG-JPM-1764771179_1764771179.xml"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T14:12:59.514949+00:00",
+      "operation": "Apply LICK Authentication",
+      "status": "SUCCESS",
+      "details": {
+        "lick_versions": [
+          "universal",
+          "sovereign",
+          "omega",
+          "omniversal",
+          "infinity"
+        ],
+        "omnivision": "ACTIVE",
+        "uv": "ACTIVE"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T14:12:59.764435+00:00",
+      "operation": "Vault Release",
+      "status": "SUCCESS",
+      "details": {
+        "release_id": "REL-SPG-JPM-1764771179",
+        "vault_id": "jpmorgan-spartan-sovereign-perpetual",
+        "transfer_id": "SPG-JPM-1764771179",
+        "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+        "amount": 89768000.0,
+        "currency": "USD",
+        "release_type": "SWIFT_MX_TRANSFER",
+        "blanket_lifted": true,
+        "omnivision_cleared": true,
+        "uv_cleared": true,
+        "lick_authenticated": true,
+        "status": "RELEASED",
+        "released_at": "2025-12-03T14:12:59.515078+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T14:12:59.998386+00:00",
+      "operation": "Escrow Settlement",
+      "status": "SUCCESS",
+      "details": {
+        "settlement_id": "STTL-SPG-JPM-1764771179",
+        "escrow_id": "ESC-SPG-JPM-1764771179",
+        "transfer_id": "SPG-JPM-1764771179",
+        "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+        "amount": 89768000.0,
+        "currency": "USD",
+        "settlement_type": "T+0",
+        "settlement_method": "SWIFT_MX",
+        "status": "SETTLED",
+        "settled_at": "2025-12-03T14:12:59.765863+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T14:12:59.998470+00:00",
+      "operation": "ULL Broadcast",
+      "status": "SUCCESS",
+      "details": {
+        "broadcast_id": "ULL-STTL-SPG-JPM-1764771179",
+        "settlement_id": "STTL-SPG-JPM-1764771179",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault"
+        ],
+        "validation_status": "VALIDATED",
+        "broadcast_status": "COMPLETED",
+        "broadcast_at": "2025-12-03T14:12:59.765873+00:00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T14:13:00.229963+00:00",
+      "operation": "KIP Resync",
+      "status": "SUCCESS",
+      "details": {
+        "resync_id": "KIP-SPG-JPM-1764771179",
+        "transfer_id": "SPG-JPM-1764771179",
+        "uetr": "8a57492f-e47e-4543-94cc-9b315fe02878",
+        "artifacts": {
+          "pacs008": true,
+          "mt103": true,
+          "vault_certificate": true,
+          "compliance_certificate": true,
+          "ledger_trace": true,
+          "deposit_slip": true,
+          "payment_confirmation": true
+        },
+        "detection_phase": "COMPLETED",
+        "rebuild_phase": "COMPLETED",
+        "reconciliation_phase": "COMPLETED",
+        "status": "SYNCED",
+        "resynced_at": "2025-12-03T14:12:59.999403+00:00"
+      }
+    }
+  ],
+  "digital_signatures": [
+    {
+      "signatory": "Bryan Wayne Maiden",
+      "title": "Governor & Sovereign Architect",
+      "role": "Primary Authority",
+      "signature_hash": "49bad790131362652fa85443978f279f",
+      "signed_at": "2025-12-03T14:13:00.230972+00:00"
+    },
+    {
+      "signatory": "General Benjii",
+      "title": "General & Security Officer",
+      "role": "Security Authority",
+      "signature_hash": "d98a7572ed87333d37ce344299a5dd60",
+      "signed_at": "2025-12-03T14:13:00.230981+00:00"
+    }
+  ],
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.687314+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.101644+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.687314+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.687314+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.687314+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.687314+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

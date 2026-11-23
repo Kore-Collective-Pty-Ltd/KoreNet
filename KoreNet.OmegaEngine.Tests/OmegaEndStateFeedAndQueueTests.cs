@@ -54,6 +54,32 @@ public class OmegaEndStateFeedAndQueueTests
     }
 
     [Fact]
+    public async Task Dependencies_satisfied_only_when_each_dependency_is_complete()
+    {
+        var catalogue = new List<OmegaCatalogueEntry>
+        {
+            new("DEP-A", "A", OmegaTier.Omega20, "s", "DEP-A", [], []),
+            new("DEP-B", "B", OmegaTier.Omega20, "s", "DEP-B", [], ["DEP-A"]),
+            new("DEP-C", "C", OmegaTier.Omega20, "s", "DEP-C", [], ["DEP-MISSING"]),
+            new("DEP-D", "D", OmegaTier.Omega20, "s", "DEP-D", [], ["DEP-PARTIAL"]),
+            new("DEP-PARTIAL", "P", OmegaTier.Omega20, "s", "DEP-A", [], []),
+        };
+        var evidence = await Feed.CollectAsync(
+            [new FakeCapability("DEP-A", true), new FakeCapability("DEP-B", true),
+             new FakeCapability("DEP-C", true), new FakeCapability("DEP-D", true)],
+            catalogue);
+
+        evidence["DEP-A"].Acceptance.DependenciesSatisfied.Should().BeTrue(
+            "no dependencies -> vacuously satisfied");
+        evidence["DEP-B"].Acceptance.DependenciesSatisfied.Should().BeTrue(
+            "DEP-A is complete");
+        evidence["DEP-C"].Acceptance.DependenciesSatisfied.Should().BeFalse(
+            "DEP-MISSING has no measured evidence");
+        evidence["DEP-D"].Acceptance.DependenciesSatisfied.Should().BeFalse(
+            "DEP-PARTIAL is only partial");
+    }
+
+    [Fact]
     public async Task Probe_evidence_asserts_execution_not_production_health()
     {
         var evidence = await Feed.CollectAsync(

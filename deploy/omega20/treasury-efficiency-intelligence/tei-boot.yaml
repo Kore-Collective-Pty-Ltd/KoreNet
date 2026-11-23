@@ -30,6 +30,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: omega20-treasury-efficiency-intelligence
   namespace: default
   labels:
@@ -121,6 +124,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: mcp-treasury-efficiency-intelligence
   namespace: default
   labels:
@@ -128,7 +134,7 @@ metadata:
     app.kubernetes.io/name: mcp-treasury-efficiency-intelligence
     app.kubernetes.io/component: mcp
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-treasury-efficiency-intelligence
@@ -194,3 +200,30 @@ spec:
     - port: 80
       targetPort: 8080
       name: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega20-treasury-efficiency-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega20-treasury-efficiency-intelligence
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-treasury-efficiency-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-treasury-efficiency-intelligence

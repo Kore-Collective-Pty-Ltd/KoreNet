@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "dotnet": {
+    "sdk": "10.0.100",
+    "runtime": "10.0",
+    "globalJson": "global.json",
+    "dockerfile": "KoreNet.API/Dockerfile",
+    "runtimeImage": "mcr.microsoft.com/dotnet/aspnet:10.0-noble",
+    "sdkImage": "mcr.microsoft.com/dotnet/sdk:10.0"
+  },
+  "python": {
+    "runtime": "3.11",
+    "dockerfile": "korenet_infrastructure/api/Dockerfile",
+    "runtimeImage": "python:3.11-slim"
+  },
+  "apiManagement": {
+    "template": "Infrastructure/apim/korenet-api-gateway/main.bicep",
+    "parameterFile": "Infrastructure/apim/korenet-api-gateway/main.prod.bicepparam",
+    "apiVersion": "v1",
+    "versioningScheme": "Segment",
+    "backend": "KoreNet.API (.NET/YARP) unified gateway",
+    "pythonRouting": "FastAPI fallback through YARP",
+    "approvedBackendOrigin": "https://api-origin.korenet.cloud",
+    "v13": {
+      "path": "/v13",
+      "backend": "https://v13api.korenet.cloud",
+      "backendPrefix": "/api/v13",
+      "settlementAuthority": false
+    },
+    "approvedDiagnostics": {
+      "name": "korenetai",
+      "resourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/KoreNet/providers/microsoft.insights/components/korenetai",
+      "location": "southafricanorth"
+    },
+    "approvedDeploymentRunbookId": "RB-DEPLOY-001",
+    "liveDeploymentBlocked": true,
+    "blockers": [
+      "Provision DNS and TLS for the approved api-origin.korenet.cloud backend origin",
+      "Provide an APIM managed-identity error relay to korenet-infrastructure-errors",
+      "Register and approve RB-DEPLOY-001 after the implementation PR is merged"
+    ]
+  },
+  "policy": {
+    "runtimeUpgradeRequires": [
+      "container build",
+      "dependency compatibility tests",
+      "OpenAPI compatibility check",
+      "shadow deployment",
+      "health-gated rollout",
+      "rollback image digest"
+    ],
+    "apimRevisionRequiredForBreakingApiChange": true,
+    "apimVersionRequiredForBreakingContractChange": true
+  }
+}
