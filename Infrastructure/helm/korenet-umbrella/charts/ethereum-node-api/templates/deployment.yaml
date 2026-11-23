@@ -123,7 +123,7 @@ spec:
             - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
+                  name: korenet-postgres-conn
                   key: sql-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:

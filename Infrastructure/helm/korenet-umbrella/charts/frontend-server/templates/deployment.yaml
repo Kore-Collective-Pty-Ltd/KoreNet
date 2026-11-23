@@ -31,7 +31,7 @@ spec:
           - name: ConnectionStrings__KoreNetDb
             valueFrom:
               secretKeyRef:
-                name: korenet-secrets
+                name: korenet-postgres-conn
                 key: ConnectionStrings__KoreNetDb
           - name: ConnectionStrings__SqlServerConnection
             valueFrom:
