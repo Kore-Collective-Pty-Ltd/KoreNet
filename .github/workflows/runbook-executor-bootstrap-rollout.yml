@@ -1160,7 +1160,7 @@ jobs:
           # The public ingress enforces client mTLS
           # (nginx.ingress.kubernetes.io/auth-tls-verify-client: on, CA bundle
           # korenet-copilot/korenet-client-mtls). Anonymous curl gets
-          # "400 No required SSL certificate was sent"  observed run
+          # "400 No required SSL certificate was sent" - observed run
           # 45087095002. Present the dedicated CI client cert issued by
           # ClusterIssuer korenet-mtls-ca-g3 (cert github-actions-runbook-ci-mtls).
           kubectl -n "${NAMESPACE}" get secret github-actions-runbook-ci-mtls -o jsonpath='{.data.tls\.crt}' | base64 -d > "${RUNNER_TEMP}/mtls-client.crt"
