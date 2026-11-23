@@ -12,7 +12,7 @@ afri-commodity-nexus:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -292,7 +292,7 @@ afri-token:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -835,7 +835,7 @@ alie:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -1611,7 +1611,7 @@ benjii-allocation:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -1738,7 +1738,7 @@ benjii-commandcenter:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -2186,7 +2186,7 @@ binance:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -2315,7 +2315,7 @@ bitcoinservice:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -2604,7 +2604,7 @@ bonds:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -3157,7 +3157,7 @@ bridge-deployment:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -3284,7 +3284,7 @@ bridge-eth-btc:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -3564,7 +3564,7 @@ bridge-tron-eth:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -3844,7 +3844,7 @@ bullion-backed-carbon:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -4124,7 +4124,7 @@ carbon-credits:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -4404,7 +4404,7 @@ cardcorrespondence:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -4662,7 +4662,7 @@ cardprocessor:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -4946,7 +4946,7 @@ cardtokenvault:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -5230,7 +5230,7 @@ certifications:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -5515,7 +5515,7 @@ chain-deployment:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -5913,7 +5913,7 @@ community-projects-tax:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -6193,7 +6193,7 @@ deploy-job:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -6604,7 +6604,7 @@ diamond-certification:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -6884,7 +6884,7 @@ digitalbridge:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -7169,7 +7169,7 @@ emirates-islamic-bank-module:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -7446,7 +7446,7 @@ energy-credits:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -8301,7 +8301,7 @@ flashloan-service:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
@@ -8424,7 +8424,7 @@ flashmint:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -8683,7 +8683,7 @@ form-43-101:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -8963,7 +8963,7 @@ frontliners:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -9248,7 +9248,7 @@ fux-token:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -9532,7 +9532,7 @@ gfv-tokens:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -9816,7 +9816,7 @@ globalmesh-dashboard:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -10072,7 +10072,7 @@ globalpassport:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -10357,7 +10357,7 @@ gold-tourism:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -10637,7 +10637,7 @@ governance-dashboard:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -10749,7 +10749,7 @@ grafana-dashboard:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -11035,7 +11035,7 @@ green-bonds:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -11433,7 +11433,7 @@ help-token:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -12243,7 +12243,7 @@ iot-rfid-tracking:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -12523,7 +12523,7 @@ itt:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -12808,7 +12808,7 @@ itt-dashboard:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -13087,7 +13087,7 @@ jurist:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -13372,7 +13372,7 @@ kcsa:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -13919,7 +13919,7 @@ kip:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -14533,7 +14533,7 @@ korecardgateway:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -15047,7 +15047,7 @@ koredex:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -15343,7 +15343,7 @@ koreexchange:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -15628,7 +15628,7 @@ korefleet:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -16163,7 +16163,7 @@ korevirtualcardmanager:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -16421,7 +16421,7 @@ kraken:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -16548,7 +16548,7 @@ morrison:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -16974,7 +16974,7 @@ nft:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -17101,7 +17101,7 @@ nomfc-community:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -17380,7 +17380,7 @@ nvidiaaifoundry-integration:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -17668,7 +17668,7 @@ okx:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -18057,7 +18057,7 @@ payblockx:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -18580,7 +18580,7 @@ paystack:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -18865,7 +18865,7 @@ physical-storage-network:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -19145,7 +19145,7 @@ rememberme:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -19430,7 +19430,7 @@ revolut:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -19715,7 +19715,7 @@ rrr:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -20011,7 +20011,7 @@ sahara:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -20296,7 +20296,7 @@ skr-issuance:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -20575,7 +20575,7 @@ smartcity:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -20859,7 +20859,7 @@ spot-commodity-exchange:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -21139,7 +21139,7 @@ stablecoin:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -21431,7 +21431,7 @@ sustainable-gold:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -21711,7 +21711,7 @@ toggle-management:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -21811,7 +21811,7 @@ token-launch:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -21938,7 +21938,7 @@ tokenization:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -22340,7 +22340,7 @@ ucc:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -22630,7 +22630,7 @@ ufg:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -22920,7 +22920,7 @@ usa:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -23047,7 +23047,7 @@ vale:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-postgres-conn
         key: ConnectionStrings__KoreNetDb
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
@@ -23393,7 +23393,7 @@ vip-portal:
     - name: ConnectionStrings__KoreNetDb
       valueFrom:
         secretKeyRef:
-          name: korenet-secrets
+          name: korenet-postgres-conn
           key: ConnectionStrings__KoreNetDb
     - name: ConnectionStrings__SqlServerConnection
       valueFrom:
