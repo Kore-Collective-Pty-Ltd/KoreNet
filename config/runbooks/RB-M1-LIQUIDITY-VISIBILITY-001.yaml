@@ -1,6 +1,6 @@
 runbookId: RB-M1-LIQUIDITY-VISIBILITY-001
-version: "1.0.0"
-status: DRAFT
+version: "1.1.0"
+status: EXECUTABLE
 title: M1 Token On-Chain Liquidity Pool Seeding (Liveness Signal)
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-M1-LIQUIDITY-VISIBILITY-001"
@@ -12,10 +12,14 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   failClosed: true
   autoRollbackOnFailure: false   # LP positions cannot be auto-reverted; abort before signing instead
 
+  observeOnly: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 purpose: >
   Seed a small, real liquidity pool for the M1 token so public on-chain trackers
   show liveness and price discovery. The pool is a SIGNAL ONLY — it never
@@ -88,3 +92,6 @@ audit:
   eventBusTopic: korenet-liquidity-visibility
   teamsChannel: approvals
   category: liquidity
+
+limitations:
+  - executor wiring required for live execution

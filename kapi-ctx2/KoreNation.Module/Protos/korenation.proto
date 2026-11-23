@@ -1,0 +1,418 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreNation.Module";
+
+package korenation;
+
+// KoreNation Service - Sovereign Nation Services and Governance Management
+// Version: 7.7.7 - Omega-Omega-Prime-Infinity+++ Edition
+// Mode: MILITARY_GRADE | CELESTIAL_SOVEREIGN | QUANTUM_PRIMEVAL | GRANDMASTER
+service KoreNationService {
+  // Health and Status
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+  rpc GetOmniversalStatus (OmniversalStatusRequest) returns (OmniversalStatusResponse);
+  
+  // Global Passport Operations
+  rpc CreateGlobalPassport (CreateGlobalPassportRequest) returns (GlobalPassportResponse);
+  rpc ValidateGlobalPassport (ValidateGlobalPassportRequest) returns (GlobalPassportValidationResponse);
+  rpc EnrichGlobalPassport (EnrichGlobalPassportRequest) returns (GlobalPassportResponse);
+  rpc RevokeGlobalPassport (RevokeGlobalPassportRequest) returns (RevokeGlobalPassportResponse);
+  
+  // Sovereignty Operations
+  rpc ValidateSovereignty (ValidateSovereigntyRequest) returns (SovereigntyValidationResponse);
+  rpc EstablishJurisdiction (EstablishJurisdictionRequest) returns (JurisdictionResponse);
+  rpc GetJurisdictionCompliance (GetJurisdictionComplianceRequest) returns (JurisdictionComplianceResponse);
+  rpc RegisterSovereignEntity (RegisterSovereignEntityRequest) returns (SovereignEntityResponse);
+  
+  // KoreNation Citizenship
+  rpc RegisterCitizen (RegisterCitizenRequest) returns (CitizenResponse);
+  rpc ValidateCitizenship (ValidateCitizenshipRequest) returns (CitizenshipValidationResponse);
+  rpc GetCitizenProfile (GetCitizenProfileRequest) returns (CitizenProfileResponse);
+  rpc UpdateCitizenClearance (UpdateCitizenClearanceRequest) returns (CitizenResponse);
+  
+  // Governance Operations
+  rpc CreateGovernanceProposal (CreateGovernanceProposalRequest) returns (GovernanceProposalResponse);
+  rpc VoteOnProposal (VoteOnProposalRequest) returns (VoteResponse);
+  rpc ExecuteGovernanceAction (ExecuteGovernanceActionRequest) returns (GovernanceActionResponse);
+  
+  // Cross-Module Integration
+  rpc BroadcastSovereignEvent (BroadcastSovereignEventRequest) returns (BroadcastResponse);
+  rpc SyncWithModule (SyncWithModuleRequest) returns (SyncResponse);
+  
+  // Omega-Omega-Prime-Infinity Operations
+  rpc ExecuteOmegaOperation (ExecuteOmegaOperationRequest) returns (OmegaOperationResponse);
+  rpc GetOmegaStatus (GetOmegaStatusRequest) returns (OmegaStatusResponse);
+}
+
+// Health Messages
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+  string mode = 4;
+  string state = 5;
+}
+
+message OmniversalStatusRequest {
+  string trace_id = 1;
+}
+
+message OmniversalStatusResponse {
+  bool is_operational = 1;
+  string version = 2;
+  string mode = 3;
+  OmniversalCapabilities capabilities = 4;
+}
+
+message OmniversalCapabilities {
+  bool ai_ml_enabled = 1;
+  bool monitoring_enabled = 2;
+  bool orchestration_enabled = 3;
+  bool validation_enabled = 4;
+  bool cross_module_integration = 5;
+  bool quest_enabled = 6;
+  bool grandmaster_mode = 7;
+  bool symbolic_passport = 8;
+  bool primeval_audit = 9;
+  bool imax_visualization = 10;
+  bool totality_mode = 11;
+  bool quantum_signatures = 12;
+  bool military_grade_security = 13;
+  bool world_expert_level = 14;
+}
+
+// Global Passport Messages
+message CreateGlobalPassportRequest {
+  string kore_id = 1;
+  string entity_type = 2;
+  string entity_name = 3;
+  repeated string roles = 4;
+  int32 clearance_level = 5;
+  repeated string jurisdictions = 6;
+}
+
+message GlobalPassportResponse {
+  bool success = 1;
+  string passport_id = 2;
+  string kore_id = 3;
+  string entity_type = 4;
+  string entity_name = 5;
+  repeated string roles = 6;
+  int32 clearance_level = 7;
+  repeated string jurisdictions = 8;
+  repeated string allowed_rails = 9;
+  string issued_at = 10;
+  string expires_at = 11;
+  string jwt_token = 12;
+  string quantum_signature = 13;
+  string error_message = 14;
+}
+
+message ValidateGlobalPassportRequest {
+  string passport_id = 1;
+  string jwt_token = 2;
+  string lick_timestamp = 3;
+  string lick_signature = 4;
+  string mtls_thumbprint = 5;
+}
+
+message GlobalPassportValidationResponse {
+  bool is_valid = 1;
+  string passport_id = 2;
+  string kore_id = 3;
+  int32 clearance_level = 4;
+  repeated string active_roles = 5;
+  repeated string active_jurisdictions = 6;
+  string validation_timestamp = 7;
+  string error_message = 8;
+}
+
+message EnrichGlobalPassportRequest {
+  string passport_id = 1;
+  map<string, string> headers = 2;
+  map<string, string> additional_claims = 3;
+}
+
+message RevokeGlobalPassportRequest {
+  string passport_id = 1;
+  string reason = 2;
+  string revoked_by = 3;
+}
+
+message RevokeGlobalPassportResponse {
+  bool success = 1;
+  string passport_id = 2;
+  string revoked_at = 3;
+  string error_message = 4;
+}
+
+// Sovereignty Messages
+message ValidateSovereigntyRequest {
+  string entity_id = 1;
+  string jurisdiction = 2;
+  string operation_type = 3;
+  string passport_id = 4;
+}
+
+message SovereigntyValidationResponse {
+  bool is_valid = 1;
+  string entity_id = 2;
+  string jurisdiction = 3;
+  bool regulatory_frameworks_valid = 4;
+  bool data_protection_compliant = 5;
+  bool cross_border_rules_valid = 6;
+  repeated string compliance_frameworks = 7;
+  string validation_id = 8;
+  string validated_at = 9;
+  string error_message = 10;
+}
+
+message EstablishJurisdictionRequest {
+  string jurisdiction_code = 1;
+  string jurisdiction_name = 2;
+  string cloud_provider = 3;
+  repeated string data_centers = 4;
+  repeated string compliance_frameworks = 5;
+  repeated string encryption_standards = 6;
+  bool data_residency_guaranteed = 7;
+}
+
+message JurisdictionResponse {
+  bool success = 1;
+  string jurisdiction_id = 2;
+  string jurisdiction_code = 3;
+  string jurisdiction_name = 4;
+  string cloud_provider = 5;
+  string established_at = 6;
+  string error_message = 7;
+}
+
+message GetJurisdictionComplianceRequest {
+  string jurisdiction_code = 1;
+  string operation_type = 2;
+}
+
+message JurisdictionComplianceResponse {
+  bool is_compliant = 1;
+  string jurisdiction_code = 2;
+  repeated string active_frameworks = 3;
+  string data_residency_status = 4;
+  string encryption_level = 5;
+  string compliance_score = 6;
+}
+
+message RegisterSovereignEntityRequest {
+  string entity_name = 1;
+  string entity_type = 2;
+  string jurisdiction = 3;
+  string passport_id = 4;
+}
+
+message SovereignEntityResponse {
+  bool success = 1;
+  string entity_id = 2;
+  string kore_id = 3;
+  string entity_name = 4;
+  string entity_type = 5;
+  string jurisdiction = 6;
+  string sovereignty_level = 7;
+  string registered_at = 8;
+  string error_message = 9;
+}
+
+// Citizenship Messages
+message RegisterCitizenRequest {
+  string full_name = 1;
+  string email = 2;
+  string jurisdiction = 3;
+  string passport_id = 4;
+  int32 initial_clearance = 5;
+  repeated string initial_roles = 6;
+}
+
+message CitizenResponse {
+  bool success = 1;
+  string citizen_id = 2;
+  string kore_id = 3;
+  string full_name = 4;
+  string citizenship_status = 5;
+  int32 clearance_level = 6;
+  repeated string roles = 7;
+  string passport_id = 8;
+  string registered_at = 9;
+  string error_message = 10;
+}
+
+message ValidateCitizenshipRequest {
+  string citizen_id = 1;
+  string passport_id = 2;
+}
+
+message CitizenshipValidationResponse {
+  bool is_valid = 1;
+  string citizen_id = 2;
+  string citizenship_status = 3;
+  int32 clearance_level = 4;
+  repeated string active_roles = 5;
+  string error_message = 6;
+}
+
+message GetCitizenProfileRequest {
+  string citizen_id = 1;
+}
+
+message CitizenProfileResponse {
+  string citizen_id = 1;
+  string kore_id = 2;
+  string full_name = 3;
+  string email = 4;
+  string jurisdiction = 5;
+  string citizenship_status = 6;
+  int32 clearance_level = 7;
+  repeated string roles = 8;
+  string passport_id = 9;
+  repeated string allowed_rails = 10;
+  string registered_at = 11;
+}
+
+message UpdateCitizenClearanceRequest {
+  string citizen_id = 1;
+  int32 new_clearance_level = 2;
+  string reason = 3;
+  string updated_by = 4;
+}
+
+// Governance Messages
+message CreateGovernanceProposalRequest {
+  string title = 1;
+  string description = 2;
+  string proposal_type = 3;
+  string proposer_id = 4;
+  string passport_id = 5;
+  string voting_deadline = 6;
+}
+
+message GovernanceProposalResponse {
+  bool success = 1;
+  string proposal_id = 2;
+  string title = 3;
+  string status = 4;
+  string proposer_id = 5;
+  string created_at = 6;
+  string voting_deadline = 7;
+  int32 votes_for = 8;
+  int32 votes_against = 9;
+  string error_message = 10;
+}
+
+message VoteOnProposalRequest {
+  string proposal_id = 1;
+  string voter_id = 2;
+  string passport_id = 3;
+  bool vote_for = 4;
+  string vote_reason = 5;
+}
+
+message VoteResponse {
+  bool success = 1;
+  string vote_id = 2;
+  string proposal_id = 3;
+  string voter_id = 4;
+  bool vote_for = 5;
+  string voted_at = 6;
+  string error_message = 7;
+}
+
+message ExecuteGovernanceActionRequest {
+  string proposal_id = 1;
+  string executor_id = 2;
+  string passport_id = 3;
+}
+
+message GovernanceActionResponse {
+  bool success = 1;
+  string proposal_id = 2;
+  string action_id = 3;
+  string execution_status = 4;
+  string executed_at = 5;
+  string error_message = 6;
+}
+
+// Cross-Module Integration Messages
+message BroadcastSovereignEventRequest {
+  string event_type = 1;
+  string source_module = 2;
+  repeated string target_modules = 3;
+  map<string, string> event_data = 4;
+  string passport_id = 5;
+  string lick_signature = 6;
+}
+
+message BroadcastResponse {
+  bool success = 1;
+  string broadcast_id = 2;
+  int32 modules_notified = 3;
+  repeated string successful_modules = 4;
+  repeated string failed_modules = 5;
+  string broadcast_at = 6;
+  string error_message = 7;
+}
+
+message SyncWithModuleRequest {
+  string source_module = 1;
+  string target_module = 2;
+  string sync_type = 3;
+  map<string, string> sync_data = 4;
+  string passport_id = 5;
+}
+
+message SyncResponse {
+  bool success = 1;
+  string sync_id = 2;
+  string source_module = 3;
+  string target_module = 4;
+  string sync_status = 5;
+  string synced_at = 6;
+  string error_message = 7;
+}
+
+// Omega-Omega-Prime-Infinity Messages
+message ExecuteOmegaOperationRequest {
+  string operation_type = 1;
+  string executor_id = 2;
+  string passport_id = 3;
+  string lick_signature = 4;
+  map<string, string> operation_parameters = 5;
+  int32 concurrency_level = 6;
+  int32 execution_count = 7;
+}
+
+message OmegaOperationResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string operation_type = 3;
+  string status = 4;
+  int32 executions_completed = 5;
+  int32 executions_failed = 6;
+  double average_latency_ms = 7;
+  string quantum_proof_hash = 8;
+  string executed_at = 9;
+  string error_message = 10;
+}
+
+message GetOmegaStatusRequest {
+  string operation_id = 1;
+}
+
+message OmegaStatusResponse {
+  string operation_id = 1;
+  string operation_type = 2;
+  string status = 3;
+  int32 total_executions = 4;
+  int32 completed_executions = 5;
+  int32 failed_executions = 6;
+  double progress_percentage = 7;
+  string estimated_completion = 8;
+}

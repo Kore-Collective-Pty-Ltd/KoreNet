@@ -43,6 +43,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-kors
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-kors, app.kubernetes.io/part-of: korenet-mcp }
@@ -113,6 +116,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-pnr
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-pnr, app.kubernetes.io/part-of: korenet-mcp }
@@ -183,6 +189,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-gbcc
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-gbcc, app.kubernetes.io/part-of: korenet-mcp }
@@ -253,6 +262,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-koreops
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-koreops, app.kubernetes.io/part-of: korenet-mcp }
@@ -324,6 +336,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-korerouter
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-korerouter, app.kubernetes.io/part-of: korenet-mcp }
@@ -394,6 +409,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-korebridge
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-korebridge, app.kubernetes.io/part-of: korenet-mcp }
@@ -464,6 +482,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-koretradex
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-koretradex, app.kubernetes.io/part-of: korenet-mcp }
@@ -534,6 +555,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-flashloan
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-flashloan, app.kubernetes.io/part-of: korenet-mcp }
@@ -604,6 +628,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-onboarding
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-onboarding, app.kubernetes.io/part-of: korenet-mcp }
@@ -674,6 +701,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-reconciliation
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-reconciliation, app.kubernetes.io/part-of: korenet-mcp }
@@ -744,6 +774,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-fundstracker
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-fundstracker, app.kubernetes.io/part-of: korenet-mcp }
@@ -814,6 +847,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-corebanking
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-corebanking, app.kubernetes.io/part-of: korenet-mcp }
@@ -884,6 +920,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-railsync
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-railsync, app.kubernetes.io/part-of: korenet-mcp }
@@ -954,6 +993,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-stablecoin
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-stablecoin, app.kubernetes.io/part-of: korenet-mcp }
@@ -1024,6 +1066,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-onekore
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-onekore, app.kubernetes.io/part-of: korenet-mcp }
@@ -1094,6 +1139,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-governance
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-governance, app.kubernetes.io/part-of: korenet-mcp }
@@ -1164,6 +1212,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-ledger
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-ledger, app.kubernetes.io/part-of: korenet-mcp }
@@ -1234,6 +1285,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-bank
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-bank, app.kubernetes.io/part-of: korenet-mcp }
@@ -1304,6 +1358,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-blockchainmonitor
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-blockchainmonitor, app.kubernetes.io/part-of: korenet-mcp }
@@ -1374,6 +1431,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-compliance
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-compliance, app.kubernetes.io/part-of: korenet-mcp }
@@ -1444,6 +1504,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-forex
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-forex, app.kubernetes.io/part-of: korenet-mcp }
@@ -1514,6 +1577,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-koreaudit
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-koreaudit, app.kubernetes.io/part-of: korenet-mcp }
@@ -1584,6 +1650,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-korehq
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-korehq, app.kubernetes.io/part-of: korenet-mcp }
@@ -1654,6 +1723,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-korenation
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-korenation, app.kubernetes.io/part-of: korenet-mcp }
@@ -1724,6 +1796,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-lickdashboard
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-lickdashboard, app.kubernetes.io/part-of: korenet-mcp }
@@ -1794,6 +1869,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-omniview
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-omniview, app.kubernetes.io/part-of: korenet-mcp }
@@ -1858,3 +1936,342 @@ spec:
   rules:
     - host: mcp-omniview.korenet.cloud
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-omniview, port: { number: 8080 } } } }] }
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-kors-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-kors
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-pnr-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-pnr
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-gbcc-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-gbcc
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-koreops-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-koreops
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korerouter-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korerouter
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korebridge-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korebridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-koretradex-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-koretradex
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-flashloan-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-flashloan
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-onboarding-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-onboarding
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-reconciliation-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-reconciliation
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-fundstracker-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-fundstracker
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-corebanking-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-corebanking
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-railsync-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-railsync
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-stablecoin-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-stablecoin
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-onekore-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-onekore
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-governance-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-governance
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-ledger-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-ledger
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-bank-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-bank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-blockchainmonitor-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-blockchainmonitor
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-compliance-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-compliance
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-forex-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-forex
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-koreaudit-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-koreaudit
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korehq-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korehq
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korenation-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korenation
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-lickdashboard-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-lickdashboard
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-omniview-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-omniview

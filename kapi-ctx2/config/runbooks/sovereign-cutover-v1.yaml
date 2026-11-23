@@ -1,0 +1,71 @@
+# Sovereign Cloud cutover runbook - sovereign-cutover-v1
+# Fail-closed. No payment execution. Requires LIFE GREEN + quorum + exact confirmation phrase.
+
+runbookId: sovereign-cutover-v1
+title: KoreNet Sovereign Cloud Cutover
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: sovereign-cutover-v1"
+
+executorBoundary:
+  verificationOnly: true
+  allowedParameters: [phase0Only, executionIntentObject]
+  phase0Only: true
+  requestedAction: VERIFY_SOVEREIGN_CUTOVER_PHASE0
+  movesMoney: false
+  forbiddenPhases: [phase1, phase2, phase3]
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  sideEffects: Read-only probes and signed evidence-pack writes; no cutover or rollout.
+  note: The phases below describe the broader operator runbook, not authority granted to this executor adapter.
+
+phases:
+  phase0:
+    name: Pre-cutover verification
+    script: Scripts/probe_life_ladder_phase0.py
+    requires:
+      - life_ladder_all_green
+  phase1:
+    name: Sovereign sealing
+    requires:
+      - exact_confirmation_phrase
+      - ceo_quorum
+      - cfo_quorum
+      - genesis_block_07_hash
+  phase2:
+    name: Endpoint severance
+    optional: true
+    irreversible: true
+    note: Records severance intent; does not execute payments
+  phase3:
+    name: Fleet re-anchor and post-cutover attestation
+    optional: true
+    note: Reconcile fleet registry + readiness dry-run; no payment execution
+
+lifeLadder:
+  L:
+    name: Liquidity
+    probe: StandardBankKipOnboarding + STD_BANK_LEDGER_BALANCE_ZAR
+  I:
+    name: Identity
+    probe: workload_identity_sa_labels + ZeroTrust__Enabled alignment + bond secret
+  F:
+    name: Finality
+    probe: fleet governance dry-run + recent settlement anchor
+  E:
+    name: Evidence
+    probe: LICK key + copilot manifests + genesis hash config
+
+environment:
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  KORENET_API_BASE: https://api.korenet.cloud
+  KIP_SKIP_LIVE_HANDSHAKE: "1"
+  auditTopic: korenet-infrastructure-errors
+
+signatories:
+  - Governor
+  - Treasury Authority
+  - Security Authority
+  - Compliance Authority
+
+scriptPath: Scripts/sovereign_cutover_v1_runbook.py

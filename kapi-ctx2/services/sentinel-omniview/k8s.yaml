@@ -1,0 +1,119 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sentinel-omniview-sa
+  namespace: default
+  labels:
+    app: sentinel-omniview
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-omniview
+  namespace: default
+  labels:
+    app: sentinel-omniview
+    version: "7.7.7"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinel-omniview
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: sentinel-omniview
+        version: "7.7.7"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: sentinel-omniview-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: sentinel-omniview
+        image: korenetsacr.azurecr.io/sentinel-omniview:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: ASPNETCORE_HTTP_PORTS
+          value: "8080"
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: KORENET_API_URL
+          value: "http://korenet-api.default.svc.cluster.local:8080"
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+            optional: true
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 18
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        volumeMounts:
+        - name: tmp-volume
+          mountPath: /tmp
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-omniview
+  namespace: default
+  labels:
+    app: sentinel-omniview
+spec:
+  type: ClusterIP
+  selector:
+    app: sentinel-omniview
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP

@@ -57,25 +57,71 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
 
     public async Task<SettlementResult> CompleteAtomicSwapAsync(string swapId, string secret, string lickSignature, CancellationToken ct = default)
     {
+        // Idempotency: a retried complete for the same swap must not re-execute.
+        if (!ExecutionGuard.TryBegin($"atomicswap-complete:{swapId}", out var prior))
+        {
+            _logger.LogWarning("AtomicSwap.Complete duplicate blocked for {SwapId} (status {Status})", swapId, prior.Status);
+            return new SettlementResult(true, swapId, prior.Status == "Completed" ? "Completed" : "CompletionPending", null, null, DateTime.UtcNow, null);
+        }
+
         await AddLickAuthHeaders(_httpClient);
         var payload = new { operation = "complete_atomic_swap", swap_id = swapId, secret, lick_signature = lickSignature };
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/atomicswap/complete", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+
+        // FAIL-CLOSED: a 2xx is a transport ack only. Completion requires evidence —
+        // a completion transaction hash or an explicit terminal status from KoreChain.
+        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString();
+        var railStatus = result?.GetValueOrDefault("status")?.ToString();
+        var confirmed = !string.IsNullOrWhiteSpace(txHash) || IsTerminalStatus(railStatus);
+        if (!confirmed)
+        {
+            _logger.LogError("AtomicSwap.Complete for {SwapId} returned no completion evidence; failing closed", swapId);
+            await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "CompletionUnconfirmed" } }, ct);
+            await _auditTrail.LogAsync("AtomicSwap.CompleteUnconfirmed", new { swapId, Reason = "blocked: completion-evidence — KoreChain response carried neither a transaction hash nor a terminal status" });
+            return new SettlementResult(false, swapId, "CompletionUnconfirmed", null, null, DateTime.UtcNow,
+                "blocked: completion-evidence — KoreChain did not evidence swap completion; the swap is not claimed complete.");
+        }
+
         await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "Completed" } }, ct);
-        await _auditTrail.LogAsync("AtomicSwap.Completed", new { swapId });
-        return new SettlementResult(true, swapId, "Completed", null, result?.GetValueOrDefault("transaction_hash")?.ToString(), DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("AtomicSwap.Completed", new { swapId, txHash, railStatus });
+        ExecutionGuard.MarkCompleted($"atomicswap-complete:{swapId}");
+        return new SettlementResult(true, swapId, "Completed", null, txHash, DateTime.UtcNow, null);
     }
 
     public async Task<SettlementResult> RefundAtomicSwapAsync(string swapId, string lickSignature, CancellationToken ct = default)
     {
+        // Idempotency: a retried refund for the same swap must not re-execute.
+        if (!ExecutionGuard.TryBegin($"atomicswap-refund:{swapId}", out var prior))
+        {
+            _logger.LogWarning("AtomicSwap.Refund duplicate blocked for {SwapId} (status {Status})", swapId, prior.Status);
+            return new SettlementResult(true, swapId, prior.Status == "Completed" ? "Refunded" : "RefundPending", null, null, DateTime.UtcNow, null);
+        }
+
         await AddLickAuthHeaders(_httpClient);
         var payload = new { operation = "refund_atomic_swap", swap_id = swapId, lick_signature = lickSignature };
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/atomicswap/refund", payload, ct);
         response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+
+        // FAIL-CLOSED: refund is claimed only on evidence (refund hash or terminal status).
+        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString();
+        var railStatus = result?.GetValueOrDefault("status")?.ToString();
+        var confirmed = !string.IsNullOrWhiteSpace(txHash) || IsTerminalStatus(railStatus);
+        if (!confirmed)
+        {
+            _logger.LogError("AtomicSwap.Refund for {SwapId} returned no refund evidence; failing closed", swapId);
+            await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "RefundUnconfirmed" } }, ct);
+            await _auditTrail.LogAsync("AtomicSwap.RefundUnconfirmed", new { swapId, Reason = "blocked: refund-evidence — KoreChain response carried neither a transaction hash nor a terminal status" });
+            return new SettlementResult(false, swapId, "RefundUnconfirmed", null, null, DateTime.UtcNow,
+                "blocked: refund-evidence — KoreChain did not evidence the refund; it is not claimed.");
+        }
+
         await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "Refunded" } }, ct);
-        await _auditTrail.LogAsync("AtomicSwap.Refunded", new { swapId });
-        return new SettlementResult(true, swapId, "Refunded", null, null, DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("AtomicSwap.Refunded", new { swapId, txHash, railStatus });
+        ExecutionGuard.MarkCompleted($"atomicswap-refund:{swapId}");
+        return new SettlementResult(true, swapId, "Refunded", null, txHash, DateTime.UtcNow, null);
     }
 
     public async Task<SettlementResult> InitiateAtomicSettlementAsync(AtomicSettlementRequest request, CancellationToken ct = default)
@@ -118,13 +164,36 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
 
     public async Task<SettlementResult> FinalizeSettlementAsync(string settlementId, string lickSignature, CancellationToken ct = default)
     {
+        // Idempotency: a retried finalize for the same settlement must not re-execute.
+        if (!ExecutionGuard.TryBegin($"atomicsettlement-finalize:{settlementId}", out var prior))
+        {
+            _logger.LogWarning("AtomicSettlement.Finalize duplicate blocked for {SettlementId} (status {Status})", settlementId, prior.Status);
+            return new SettlementResult(true, settlementId, prior.Status == "Completed" ? "Finalized" : "FinalizePending", null, null, DateTime.UtcNow, null);
+        }
+
         await AddLickAuthHeaders(_httpClient);
         var payload = new { operation = "finalize_settlement", settlement_id = settlementId, lick_signature = lickSignature };
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/settlement/finalize", payload, ct);
         response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+
+        // FAIL-CLOSED: "Finalized" requires evidence (finalization hash or terminal status).
+        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString();
+        var railStatus = result?.GetValueOrDefault("status")?.ToString();
+        var confirmed = !string.IsNullOrWhiteSpace(txHash) || IsTerminalStatus(railStatus);
+        if (!confirmed)
+        {
+            _logger.LogError("AtomicSettlement.Finalize for {SettlementId} returned no finalization evidence; failing closed", settlementId);
+            await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_settlement/{settlementId}", new { updates = new { status = "FinalizeUnconfirmed" } }, ct);
+            await _auditTrail.LogAsync("AtomicSettlement.FinalizeUnconfirmed", new { settlementId, Reason = "blocked: finalization-evidence — KoreChain response carried neither a transaction hash nor a terminal status" });
+            return new SettlementResult(false, settlementId, "FinalizeUnconfirmed", null, null, DateTime.UtcNow,
+                "blocked: finalization-evidence — KoreChain did not evidence finalization; the settlement is not claimed final.");
+        }
+
         await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_settlement/{settlementId}", new { updates = new { status = "Finalized", finalized_at = DateTime.UtcNow.ToString("O") } }, ct);
-        await _auditTrail.LogAsync("AtomicSettlement.Finalized", new { settlementId });
-        return new SettlementResult(true, settlementId, "Finalized", null, null, DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("AtomicSettlement.Finalized", new { settlementId, txHash, railStatus });
+        ExecutionGuard.MarkCompleted($"atomicsettlement-finalize:{settlementId}");
+        return new SettlementResult(true, settlementId, "Finalized", null, txHash, DateTime.UtcNow, null);
     }
 
     public async Task<SwapInfo?> GetSwapAsync(string swapId, CancellationToken ct = default)
@@ -189,6 +258,18 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
 
     public Task<BatchSettlementResultDto> SubmitSettlementBatchAsync(BatchSettlementRequestDto request, CancellationToken ct = default) =>
         Task.FromResult(new BatchSettlementResultDto(false, string.Empty, 0, 0, 0, Array.Empty<SettleAtomicResultDto>()));
+
+    // Process-wide idempotency guard: no second execution for the same payment identity.
+    private static readonly Common.Fabric.SettlementTruth.ISettlementExecutionGuard ExecutionGuard =
+        new Common.Fabric.SettlementTruth.InMemorySettlementExecutionGuard();
+
+    private static bool IsTerminalStatus(string? status) =>
+        !string.IsNullOrWhiteSpace(status)
+        && (status.Equals("COMPLETED", StringComparison.OrdinalIgnoreCase)
+            || status.Equals("SETTLED", StringComparison.OrdinalIgnoreCase)
+            || status.Equals("FINALIZED", StringComparison.OrdinalIgnoreCase)
+            || status.Equals("FINALISED", StringComparison.OrdinalIgnoreCase)
+            || status.Equals("REFUNDED", StringComparison.OrdinalIgnoreCase));
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }

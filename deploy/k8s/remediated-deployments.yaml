@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:42:25Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     kubernetes.io/change-cause: 'owner directive 2026-10-15: latest image only (fleet
@@ -19,7 +21,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -105,6 +107,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:36:05Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: bonds
@@ -124,7 +128,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -285,6 +289,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:36:07Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: bridge-bsc-polygon
@@ -304,7 +310,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -454,6 +460,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:36:13Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: bridge-tron-eth
@@ -473,7 +481,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -624,6 +632,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:36:24Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: carbon-credits
@@ -643,7 +653,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -793,6 +803,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:36:45Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: certifications
@@ -812,7 +824,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -973,6 +985,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:36:53Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: community-projects-tax
@@ -992,7 +1006,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -1143,6 +1157,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:37:28Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: diamond-certification
@@ -1162,7 +1178,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -1322,6 +1338,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:37:30Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: digitalbridge
@@ -1341,7 +1359,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -1493,6 +1511,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:38:25Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
   labels:
@@ -1505,7 +1525,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -1636,6 +1656,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:39:02Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: gfv-tokens
@@ -1655,7 +1677,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -1805,6 +1827,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:39:21Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: grafana-dashboard
@@ -1824,7 +1848,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -1997,6 +2021,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:39:26Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: green-bonds
@@ -2016,7 +2042,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -2176,6 +2202,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:39:55Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: iot-rfid-tracking
@@ -2195,7 +2223,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -2345,6 +2373,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:42:04Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: koredex
@@ -2364,7 +2394,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -2515,6 +2545,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:42:12Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: korefleet
@@ -2534,7 +2566,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -2685,6 +2717,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:44:37Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     kubernetes.io/change-cause: 'owner directive 2026-10-15: latest image only (fleet
@@ -2708,7 +2742,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -2819,6 +2853,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:44:40Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: korenet
@@ -2840,7 +2876,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -2938,6 +2974,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:42:54Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     meta.helm.sh/release-name: korenet
@@ -2959,7 +2997,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -3089,6 +3127,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:41:37Z'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledBy: copilot-prime
     kubernetes.io/change-cause: 'owner directive 2026-10-15: latest image only (fleet
       rollout, SQL-port + zero-activation approved)'
@@ -3109,7 +3149,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -3267,6 +3307,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:41:51Z'
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledBy: copilot-prime
     kubernetes.io/change-cause: 'owner directive 2026-10-15: latest image only (fleet
       rollout, SQL-port + zero-activation approved)'
@@ -3282,7 +3324,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 3
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -3393,6 +3435,8 @@ kind: Deployment
 metadata:
   annotations:
     meta.helm.sh/release-name: korenet
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     meta.helm.sh/release-namespace: default
   labels:
     app.kubernetes.io/component: sentinel-enforce
@@ -3406,7 +3450,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -3490,6 +3534,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:34:40Z'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledBy: copilot-prime
     kubernetes.io/change-cause: 'owner directive 2026-10-15: latest image only (fleet
       rollout, SQL-port + zero-activation approved)'
@@ -3510,7 +3556,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -3783,6 +3829,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:35:08Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     kubernetes.io/change-cause: 'owner directive 2026-10-15: latest image only (fleet
@@ -3804,7 +3852,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -3898,6 +3946,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:38:03Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
     kubernetes.io/change-cause: 'owner directive 2026-10-15: latest image only (fleet
@@ -3913,7 +3963,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -4005,6 +4055,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:37:38Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
   labels:
@@ -4019,7 +4071,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -4115,6 +4167,8 @@ kind: Deployment
 metadata:
   annotations:
     autoheal.korenet.cloud/enabled: 'true'
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:35:56Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
   labels:
@@ -4128,7 +4182,7 @@ metadata:
   namespace: default
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -4226,6 +4280,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/cqo
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   labels:
     app.kubernetes.io/instance: korenet-akskoreneet
     app.kubernetes.io/managed-by: Helm
@@ -4691,6 +4747,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-forensic-pack
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   labels:
     app.kubernetes.io/component: forensic-generator
     app.kubernetes.io/instance: korenet-akskoreneet
@@ -4703,7 +4761,7 @@ metadata:
   namespace: korenet
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -4952,6 +5010,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-sovereign-core
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     omega.korenet.cloud/profile: omega-ultra
     omega.korenet.cloud/rollout-ts: '2026-06-03T00:44:29'
   labels:
@@ -5528,6 +5588,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-sentinel-enforce
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   labels:
     app.kubernetes.io/component: sentinel-enforce
     app.kubernetes.io/instance: korenet-akskoreneet
@@ -5540,7 +5602,7 @@ metadata:
   namespace: korenet
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -5801,3 +5863,433 @@ spec:
           defaultMode: 420
           name: korenet-akskoreneet-sentinel-enforce-vnextplus-rules
         name: vnextplus-config
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korehq-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korehq
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bonds-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bonds
+      app.kubernetes.io/name: bonds
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-bsc-polygon-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bridge-bsc-polygon
+      app.kubernetes.io/name: bridge-bsc-polygon
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-tron-eth-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bridge-tron-eth
+      app.kubernetes.io/name: bridge-tron-eth
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: carbon-credits-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: carbon-credits
+      app.kubernetes.io/name: carbon-credits
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: certifications-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: certifications
+      app.kubernetes.io/name: certifications
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: community-projects-tax-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: community-projects-tax
+      app.kubernetes.io/name: community-projects-tax
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: diamond-certification-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: diamond-certification
+      app.kubernetes.io/name: diamond-certification
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: digitalbridge-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: digitalbridge
+      app.kubernetes.io/name: digitalbridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: flashloan-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: flashloan
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gfv-tokens-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: gfv-tokens
+      app.kubernetes.io/name: gfv-tokens
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: grafana-dashboard-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: grafana-dashboard
+      app.kubernetes.io/name: grafana-dashboard
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: green-bonds-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: green-bonds
+      app.kubernetes.io/name: green-bonds
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: iot-rfid-tracking-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: iot-rfid-tracking
+      app.kubernetes.io/name: iot-rfid-tracking
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koredex-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: koredex
+      app.kubernetes.io/name: koredex
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korefleet-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korefleet
+      app.kubernetes.io/name: korefleet
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-koreid-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet
+      app.kubernetes.io/name: koreid
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-koremesh-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet
+      app.kubernetes.io/name: koremesh
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-accounts-orchestrator-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet
+      app.kubernetes.io/name: accounts-orchestrator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-api-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korechain-api
+      app.kubernetes.io/name: korechain-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-validator-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: korechain-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-sentinel-enforce-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet
+      app.kubernetes.io/name: sentinel-enforce
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: africa-dashboard-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: africa-dashboard
+      app.kubernetes.io/name: africa-dashboard
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: autoheal-monitoring-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: autoheal-monitoring
+      app.kubernetes.io/name: autoheal-monitoring
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: explorer-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: explorer
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: email-service-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: email-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: blockchain-monitor-grpc-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: blockchain-monitor-grpc
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cqo-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-akskoreneet
+      app.kubernetes.io/name: celestial-quantum-orchestrator
+      korenet.cloud/role: server
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-akskoreneet-forensic-pack-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-akskoreneet
+      app.kubernetes.io/name: forensic-pack
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-akskoreneet-sovereign-core-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-akskoreneet
+      app.kubernetes.io/name: sovereign-core
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-akskoreneet-sentinel-enforce-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-akskoreneet
+      app.kubernetes.io/name: sentinel-enforce

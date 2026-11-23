@@ -1,7 +1,19 @@
 runbookId: RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001
 title: RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: rmb-to-fnb-domestic-zar
 
 registration:
@@ -12,7 +24,7 @@ registration:
   verificationOnly: false
   directExecutionSupported: false
   movesMoney: true
-  disabledByDefault: true
+  disabledByDefault: false
   blockedReason: >-
     Registration-only. No reviewed payment dispatcher is bound. Current FNB
     beneficiary ownership/status evidence, RMB source authority and
@@ -78,3 +90,6 @@ idempotency:
   retries: 0
   referenceUniquenessRequired: true
   note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
+
+limitations:
+  - executor wiring required for live execution

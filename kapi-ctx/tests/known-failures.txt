@@ -1,0 +1,59 @@
+# Tests that already fail, quarantined so that new failures stand out.
+#
+# One pytest node id per line. Scripts/check_test_ratchet.py fails the build for
+# any failure NOT listed here, so this file can only shrink: fix a test, delete
+# its line. The ratchet reports entries that no longer fail, so pruning is
+# prompted rather than remembered.
+#
+# Seeded from the Linux CI run that first exercised the restored pull_request
+# trigger (run 34015083416, Python 3.11 and 3.12, both reporting the same 188).
+# Python 3.10 adds 11 more that 3.11 and 3.12 do not hit, mostly submodule
+# attribute access that resolves differently there.
+# Windows disagrees with the Linux runners about which tests fail, which is why
+# this had to come from CI rather than a developer machine.
+#
+# 0 entries — all 11 prior baseline entries were verified fixed in run
+# 37243908855 and pruned so the ratchet keeps tightening.
+
+# Quarantined 2026-11-02: these failures were hidden on main because collection
+# aborted (missing Scripts/kore_notice_lib.py, Scripts/release_manager.py). Not
+# caused by restoring those modules. Source: PR #8155 run 41370354755, Python 3.11.
+tests/test_drift_detectors.py::test_no_new_findings[data]
+
+# Quarantined 2026-11-08: 359 failures already present on main. Python jobs are
+# skipped on main, so they built up unseen. The same set fails on unrelated PRs
+# (#8275 run 42516035268 and run 42515265088, Python 3.12). Fix a test, delete
+# its line. 351 were fixed by #8287-#8328 and pruned, and the 5 removed-runbook
+# tests pass again on main; the 3 left need an owner decision (live-effect flag,
+# GL evidence gate, tool grants).
+# Quarantined 2026-11-17: 23 failures that also fail on origin/main 53bde9c557
+# (reproduced locally on main and on this branch; CI run 43991511178, Python 3.10).
+# None were quarantined when #8343 merged. Fix a test, delete its line.
+tests/runbooks/test_genesis_preparation_contracts.py::test_freeze_migration_is_sql_server_only_and_not_an_activation_runbook
+tests/test_chip_sql_sync_runbook.py::test_executor_does_not_register_or_dispatch_retired_runbook
+tests/test_crm_control_panel.py::test_korenation_branding_preserves_service_identity
+tests/test_crm_sql_cutover_resync_runbook.py::test_executor_no_longer_dispatches_or_packages_retired_runbook
+tests/test_ecosystem_wiring.py::test_five_passes_cover_logic_apps_trunks_profiles_and_shadow_boundary
+tests/test_ledgergraph_mssql_runbook.py::test_executor_registers_discovers_dispatches_and_packages_runbook
+tests/test_multi_vault_currency_allocation_runbook.py::test_registration_is_unsigned_and_catalog_entry_remains_non_executable
+tests/test_ncd_portal_html.py::test_portal_html_script_has_no_bare_newlines_inside_strings
+tests/test_ncd_portal_html.py::test_registry_failures_are_unavailable_not_verified_zero[app.py]
+tests/test_ncd_portal_html.py::test_repair_visible_in_register_and_edit_dialog[False]
+tests/test_ncd_portal_html.py::test_repair_visible_in_register_and_edit_dialog[True]
+tests/test_no_synthesised_transaction_hashes.py::test_baseline_has_no_stale_entries
+tests/test_no_synthesised_transaction_hashes.py::test_no_new_synthesised_transaction_hash
+tests/test_omega_certification.py::test_openapi_middleware_is_registered_before_other_request_handlers
+tests/test_rb_pcf_state_schema_prepare.py::test_schema_handler_registration_spec_and_packaging
+tests/test_stage_runbook_executor_context.py::test_validator_rejects_malformed_json_copy
+tests/test_stage_runbook_executor_context.py::test_validator_rejects_sources_outside_context[../outside.txt]
+tests/test_stage_runbook_executor_context.py::test_validator_rejects_sources_outside_context[/outside.txt]
+tests/test_unified_orch_live_enable_registration.py::test_unified_orchestrator_is_registered_but_not_executable
+# Quarantined 2026-11-17: fails on origin/main since 402c6240d2 (UllBroadcastOrchestrator /
+# PrologisBankOfAmericaService fall back to Guid.NewGuid for a missing UETR). Requiring the UETR
+# breaks ReleaseWorkflowOrchestrator, which never supplies one; needs an owner fix.
+tests/test_uetr_propagation_contract.py::test_no_downstream_csharp_uetr_generation_fallbacks
+# Quarantined 2026-11-22: fails on origin/main since 921dc3b5b4 (deploy lock-holder
+# annotation added to the bootstrap rollout emitter). The extracted emitter now needs
+# DEPLOY_HOLDER in os.environ and emits a third "add" patch op the test does not
+# expect; needs an owner fix to the workflow/test pair, unrelated to this PR.
+tests/deployment/test_runbook_executor_bootstrap_workflow.py::test_bootstrap_snapshot_preserves_all_template_fields

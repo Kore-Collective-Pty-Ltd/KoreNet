@@ -1,0 +1,274 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Models.CorePlatform;
+using KoreNet.API.Services.CorePlatform;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Authorize]
+    [Route("api/tenants")]
+    public class TenantProvisioningController : ControllerBase
+    {
+        private readonly ITenantProvisioningService _tenantService;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<TenantProvisioningController> _logger;
+
+        public TenantProvisioningController(ITenantProvisioningService tenantService, ILogger<TenantProvisioningController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _tenantService = tenantService;
+            _logger = logger;
+        }
+        /// <summary>
+        /// Provision Tenant.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("provision")]
+        public async Task<IActionResult> ProvisionTenant([FromBody] TenantProvisionRequest request)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            var tenant = await _tenantService.ProvisionTenantAsync(
+                request.ApplicationId,
+                request.InstitutionName,
+                request.BankSlug,
+                request.OperatorEmail
+            );
+
+            return Ok(new TenantProvisionResponse
+            {
+                Success = true,
+                TenantId = tenant.TenantId,
+                PrimaryDomain = tenant.PrimaryDomain,
+                AdminDomain = tenant.AdminDomain,
+                OperatorEmail = tenant.ProvisionedBy,
+                Status = tenant.Status,
+                Message = $"Tenant provisioned: {tenant.PrimaryDomain}"
+            });
+        }
+        /// <summary>
+        /// Get Tenant.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("{tenantId}")]
+        public async Task<IActionResult> GetTenant(string tenantId)
+        {
+            var tenant = await _tenantService.GetTenantAsync(tenantId);
+            if (tenant == null) return NotFound(new { message = $"Tenant {tenantId} not found" });
+
+            return Ok(new TenantDetailResponse
+            {
+                TenantId = tenant.TenantId,
+                ApplicationId = tenant.ApplicationId,
+                InstitutionName = tenant.InstitutionName,
+                BankSlug = tenant.BankSlug,
+                PrimaryDomain = tenant.PrimaryDomain,
+                AdminDomain = tenant.AdminDomain,
+                OperatorEmail = tenant.ProvisionedBy,
+                Status = tenant.Status,
+                DirectoryListing = tenant.DirectoryListing,
+                OnboardingPortals = tenant.OnboardingPortals,
+                CreatedAt = tenant.CreatedAt,
+                ActivatedAt = tenant.ActivatedAt
+            });
+        }
+        /// <summary>
+        /// List Tenants.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet]
+        public async Task<IActionResult> ListTenants([FromQuery] string? status = null)
+        {
+            var tenants = await _tenantService.ListTenantsAsync(status);
+            return Ok(new TenantListResponse
+            {
+                Tenants = tenants.Select(t => new TenantDetailResponse
+                {
+                    TenantId = t.TenantId,
+                    ApplicationId = t.ApplicationId,
+                    InstitutionName = t.InstitutionName,
+                    BankSlug = t.BankSlug,
+                    PrimaryDomain = t.PrimaryDomain,
+                    AdminDomain = t.AdminDomain,
+                    Status = t.Status,
+                    CreatedAt = t.CreatedAt,
+                    ActivatedAt = t.ActivatedAt
+                }).ToArray(),
+                TotalCount = tenants.Length
+            });
+        }
+        /// <summary>
+        /// Activate Tenant.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("{tenantId}/activate")]
+        public async Task<IActionResult> ActivateTenant(string tenantId)
+        {
+            var tenant = await _tenantService.ActivateTenantAsync(tenantId, "admin");
+            return Ok(new TenantProvisionResponse
+            {
+                Success = true,
+                TenantId = tenant.TenantId,
+                PrimaryDomain = tenant.PrimaryDomain,
+                AdminDomain = tenant.AdminDomain,
+                Status = tenant.Status,
+                Message = "Tenant activated"
+            });
+        }
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TenantProvisioning");
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("lick/authenticate")]
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "TenantProvisioning-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("TenantProvisioning", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "TenantProvisioning",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("uv/visibility")]
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "TenantProvisioning",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("gfo/execute")]
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("cross-integration/sync")]
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("orchestrator/execute")]
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+
+    }
+}

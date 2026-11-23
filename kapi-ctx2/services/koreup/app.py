@@ -1,0 +1,481 @@
+"""KoreNet KoreUp — KRPT KOREUP consumer account & payment lifecycle surface.
+
+Capability ``KOREUP`` (config/krpt/canonical-trigger-catalog.json, spec
+section 28): REGISTER, ACCOUNT_CREATE, IDENTITY_BIND, BALANCE_UPDATE,
+PAYMENT, PAYOUT, REFUND, DISPUTE, SUSPEND, RESTORE.
+
+Doctrine (AGENTS.md): KoreUp is an observability and intent-record service —
+it is NOT a money mover. Every mutation endpoint:
+
+* records an INTENT record only (in-memory, optionally mirrored to Redis),
+* emits the corresponding ``KRPT.KOREUP.*`` trigger event to the log
+  stream as structured JSON,
+* returns ``{"status": "INTENT_RECORDED", "executed": false, ...}`` with a
+  ``correlationId``.
+
+It never claims a payment executed, posted, settled, or credited. All
+financial writes stay gated behind the existing KoreNet settlement
+services and their confirmation-phrase / PNR-preflight controls. Read
+endpoints return the recorded intent/proposal view — never an
+authoritative balance.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import sys
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from config import KoreUpConfig, load_config  # noqa: E402
+
+_config = load_config()
+logging.basicConfig(level=getattr(logging, _config.log_level, logging.INFO))
+logger = logging.getLogger("koreup")
+
+SERVICE = "koreup"
+CAPABILITY = "KOREUP"
+API_PREFIX = "/api/v1/koreup"
+__version__ = "0.1.0"
+
+# Trigger metadata mirrored from the canonical KRPT catalog (specSection 28).
+# Used to annotate emitted events; the catalog remains the source of truth.
+TRIGGERS: Dict[str, Dict[str, str]] = {
+    "REGISTER": {
+        "id": "KRPT.KOREUP.REGISTER",
+        "kind": "WORKFLOW",
+        "risk": "MEDIUM",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "ACCOUNT_CREATE": {
+        "id": "KRPT.KOREUP.ACCOUNT_CREATE",
+        "kind": "WORKFLOW",
+        "risk": "MEDIUM",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "IDENTITY_BIND": {
+        "id": "KRPT.KOREUP.IDENTITY_BIND",
+        "kind": "WORKFLOW",
+        "risk": "HIGH",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "BALANCE_UPDATE": {
+        "id": "KRPT.KOREUP.BALANCE_UPDATE",
+        "kind": "WORKFLOW",
+        "risk": "HIGH",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "PAYMENT": {
+        "id": "KRPT.KOREUP.PAYMENT",
+        "kind": "WORKFLOW",
+        "risk": "CRITICAL",
+        "authorization": "MAKER_CHECKER",
+        "mode": "APPROVAL_REQUIRED",
+    },
+    "PAYOUT": {
+        "id": "KRPT.KOREUP.PAYOUT",
+        "kind": "WORKFLOW",
+        "risk": "CRITICAL",
+        "authorization": "MAKER_CHECKER",
+        "mode": "APPROVAL_REQUIRED",
+    },
+    "REFUND": {
+        "id": "KRPT.KOREUP.REFUND",
+        "kind": "COMPENSATION",
+        "risk": "HIGH",
+        "authorization": "MAKER_CHECKER",
+        "mode": "VALIDATE",
+    },
+    "DISPUTE": {
+        "id": "KRPT.KOREUP.DISPUTE",
+        "kind": "ESCALATION",
+        "risk": "HIGH",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "SUSPEND": {
+        "id": "KRPT.KOREUP.SUSPEND",
+        "kind": "COMMAND",
+        "risk": "HIGH",
+        "authorization": "OPERATOR",
+        "mode": "VALIDATE",
+    },
+    "RESTORE": {
+        "id": "KRPT.KOREUP.RESTORE",
+        "kind": "COMMAND",
+        "risk": "HIGH",
+        "authorization": "MAKER_CHECKER",
+        "mode": "VALIDATE",
+    },
+}
+
+_DOCTRINE_NOTE = (
+    "Intent record only — nothing was executed, posted, or credited. "
+    "Financial writes stay gated behind KoreNet settlement services."
+)
+
+
+class IntentStore:
+    """In-memory intent/proposal store with an optional Redis mirror.
+
+    Redis is best-effort: if REDIS_URL is set but the driver or broker is
+    unavailable the store degrades to memory-only and reports that
+    honestly via /ready — the record is still written locally, never
+    silently dropped.
+    """
+
+    def __init__(self, redis_url: str = "") -> None:
+        self._mem: Dict[str, Dict[str, Any]] = {}
+        self._by_account: Dict[str, List[str]] = {}
+        self._redis = None
+        self.backend = "memory"
+        if redis_url:
+            try:
+                import redis  # type: ignore
+
+                self._redis = redis.Redis.from_url(
+                    redis_url, socket_timeout=2, socket_connect_timeout=2
+                )
+                self._redis.ping()
+                self.backend = "redis+memory"
+                logger.info("koreup intent store: redis mirror active")
+            except Exception as exc:  # noqa: BLE001 — surface, never hide
+                self._redis = None
+                logger.warning(
+                    "koreup intent store: redis unavailable (%s); "
+                    "running memory-only",
+                    exc,
+                )
+
+    def put(self, record: Dict[str, Any]) -> None:
+        self._mem[record["intentId"]] = record
+        account = record.get("accountId")
+        if account:
+            self._by_account.setdefault(str(account), []).append(record["intentId"])
+        if self._redis is not None:
+            try:
+                self._redis.set(
+                    f"koreup:intent:{record['intentId']}", json.dumps(record)
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.error("redis intent write failed: %s", exc)
+
+    def get(self, intent_id: str) -> Optional[Dict[str, Any]]:
+        return self._mem.get(intent_id)
+
+    def probe(self) -> Dict[str, Any]:
+        """Ping the configured backends. Raises when the memory store — the
+        floor this service cannot function without — is unusable; reports the
+        Redis mirror truthfully rather than claiming it."""
+        if self._mem is None:
+            raise RuntimeError("memory store not initialised")
+        redis_ok = None
+        if self._redis is not None:
+            self._redis.ping()
+            redis_ok = True
+        return {"backend": self.backend, "redisMirror": redis_ok}
+
+    def for_account(self, account_id: str) -> List[Dict[str, Any]]:
+        return [
+            self._mem[i] for i in self._by_account.get(account_id, []) if i in self._mem
+        ]
+
+    def all(self) -> List[Dict[str, Any]]:
+        return list(self._mem.values())
+
+
+class _State:
+    def __init__(self) -> None:
+        self.started_at = datetime.now(timezone.utc).isoformat()
+        self.intents_recorded = 0
+        self.rejected = 0
+        self.last_error: Optional[str] = None
+
+
+_state = _State()
+_store = IntentStore(_config.redis_url)
+app = FastAPI(title="KoreNet KoreUp", version=__version__)
+
+
+@app.middleware("http")
+async def correlation_middleware(request: Request, call_next):
+    """Guarantee a correlationId on every response, including errors."""
+    correlation_id = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+    request.state.correlation_id = correlation_id
+    response = await call_next(request)
+    response.headers["X-Correlation-Id"] = correlation_id
+    return response
+
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _correlation_id(request: Request, payload: Dict[str, Any]) -> str:
+    return str(
+        payload.get("correlationId")
+        or getattr(request.state, "correlation_id", None)
+        or uuid.uuid4()
+    )
+
+
+def _emit_krpt(
+    trigger: Dict[str, str], record: Dict[str, Any], correlation_id: str
+) -> None:
+    """Emit the KRPT trigger event to the log stream. This is the event of
+    record for the intent — KoreUp never publishes payment instructions."""
+    event = {
+        "schema": "krpt.trigger.v1",
+        "triggerId": trigger["id"],
+        "capability": CAPABILITY,
+        "kind": trigger["kind"],
+        "risk": trigger["risk"],
+        "authorization": trigger["authorization"],
+        "mode": trigger["mode"],
+        "auditClassification": "FINANCIAL",
+        "dataClassification": "PII",
+        "source": SERVICE,
+        "correlationId": correlation_id,
+        "intentId": record["intentId"],
+        "emittedAt": _utcnow(),
+        "payload": record["payload"],
+    }
+    if _config.servicebus_namespace:
+        event["eventBusTarget"] = {
+            "namespace": _config.servicebus_namespace,
+            "topic": _config.servicebus_topic,
+        }
+    logger.info("KRPT_EVENT %s", json.dumps(event, sort_keys=True))
+
+
+async def _record_intent(
+    request: Request, trigger_key: str, intent_kind: str
+) -> JSONResponse:
+    trigger = TRIGGERS[trigger_key]
+    try:
+        payload = await request.json()
+        if not isinstance(payload, dict):
+            raise ValueError("object expected")
+    except Exception:
+        _state.rejected += 1
+        cid = getattr(request.state, "correlation_id", str(uuid.uuid4()))
+        return JSONResponse(
+            {
+                "status": "REJECTED",
+                "correlationId": cid,
+                "triggerId": trigger["id"],
+                "error": "invalid JSON body",
+            },
+            400,
+        )
+
+    correlation_id = _correlation_id(request, payload)
+    record = {
+        "intentId": f"{SERVICE}-{uuid.uuid4()}",
+        "triggerId": trigger["id"],
+        "kind": intent_kind,
+        "status": "INTENT_RECORDED",
+        "executed": False,
+        "correlationId": correlation_id,
+        "accountId": payload.get("accountId"),
+        "receivedAt": _utcnow(),
+        # Store the caller-supplied fields minus transport metadata so the
+        # intent view shows what was proposed — never what was posted.
+        "payload": {k: v for k, v in payload.items() if k != "correlationId"},
+    }
+    _store.put(record)
+    _state.intents_recorded += 1
+    _emit_krpt(trigger, record, correlation_id)
+
+    body: Dict[str, Any] = {
+        "status": "INTENT_RECORDED",
+        "correlationId": correlation_id,
+        "triggerId": trigger["id"],
+        "intentId": record["intentId"],
+        "kind": intent_kind,
+        "executed": False,
+        "recordedAt": record["receivedAt"],
+        "note": _DOCTRINE_NOTE,
+    }
+    if record["accountId"]:
+        body["accountId"] = record["accountId"]
+    return JSONResponse(body, 202)
+
+
+# ── health / status ────────────────────────────────────────────────────
+
+
+@app.get("/health")
+@app.get("/healthz")
+async def health() -> Dict[str, Any]:
+    probe = _store.probe()
+    return {"status": "ok", "service": SERVICE, "version": __version__, "store": probe}
+
+
+@app.get("/ready")
+async def ready() -> Dict[str, Any]:
+    try:
+        probe = _store.probe()
+    except Exception as exc:  # noqa: BLE001 — readiness must report, not crash
+        return JSONResponse(
+            {"status": "not_ready", "service": SERVICE, "reason": str(exc)},
+            status_code=503,
+        )
+    return {
+        "status": "ready",
+        "service": SERVICE,
+        "version": __version__,
+        "capability": CAPABILITY,
+        "storeBackend": probe["backend"],
+        "redisMirror": probe["redisMirror"],
+        "eventBusConfigured": bool(_config.servicebus_namespace),
+    }
+
+
+@app.get("/status")
+async def status() -> Dict[str, Any]:
+    try:
+        store_probe = _store.probe()
+    except Exception as exc:  # noqa: BLE001
+        store_probe = {"error": str(exc)}
+    return {
+        "service": SERVICE,
+        "version": __version__,
+        "startedAt": _state.started_at,
+        "intentsRecorded": _state.intents_recorded,
+        "rejected": _state.rejected,
+        "triggers": {k: v["id"] for k, v in TRIGGERS.items()},
+        "lastError": _state.last_error,
+        "store": store_probe,
+    }
+
+
+# ── lifecycle mutation endpoints (intent records only) ────────────────
+
+
+@app.post(f"{API_PREFIX}/register")
+async def register(request: Request) -> JSONResponse:
+    return await _record_intent(request, "REGISTER", "register")
+
+
+@app.post(f"{API_PREFIX}/account")
+async def account_create(request: Request) -> JSONResponse:
+    return await _record_intent(request, "ACCOUNT_CREATE", "account-create")
+
+
+@app.post(f"{API_PREFIX}/identity/bind")
+async def identity_bind(request: Request) -> JSONResponse:
+    return await _record_intent(request, "IDENTITY_BIND", "identity-bind")
+
+
+@app.post(f"{API_PREFIX}/balance-update")
+async def balance_update(request: Request) -> JSONResponse:
+    """Records a proposed balance adjustment as an intent. KoreUp never
+    mutates balances — settlement services own that write path."""
+    return await _record_intent(request, "BALANCE_UPDATE", "balance-update")
+
+
+@app.post(f"{API_PREFIX}/payment-intent")
+async def payment_intent(request: Request) -> JSONResponse:
+    return await _record_intent(request, "PAYMENT", "payment-intent")
+
+
+@app.post(f"{API_PREFIX}/payout-intent")
+async def payout_intent(request: Request) -> JSONResponse:
+    return await _record_intent(request, "PAYOUT", "payout-intent")
+
+
+@app.post(f"{API_PREFIX}/refund-intent")
+async def refund_intent(request: Request) -> JSONResponse:
+    return await _record_intent(request, "REFUND", "refund-intent")
+
+
+@app.post(f"{API_PREFIX}/dispute")
+async def dispute(request: Request) -> JSONResponse:
+    return await _record_intent(request, "DISPUTE", "dispute")
+
+
+@app.post(f"{API_PREFIX}/suspend")
+async def suspend(request: Request) -> JSONResponse:
+    return await _record_intent(request, "SUSPEND", "suspend")
+
+
+@app.post(f"{API_PREFIX}/restore")
+async def restore(request: Request) -> JSONResponse:
+    return await _record_intent(request, "RESTORE", "restore")
+
+
+# ── read-only views ────────────────────────────────────────────────────
+
+
+@app.get(f"{API_PREFIX}/balance/{{account_id}}")
+async def balance_view(account_id: str, request: Request) -> JSONResponse:
+    """Read-only intent/proposal view for an account. This is NOT an
+    authoritative balance — no funds value is ever returned as posted."""
+    correlation_id = getattr(request.state, "correlation_id", str(uuid.uuid4()))
+    intents = _store.for_account(account_id)
+    return JSONResponse(
+        {
+            "status": "PROPOSAL_VIEW",
+            "correlationId": correlation_id,
+            "accountId": account_id,
+            "balance": None,
+            "balanceAuthoritative": False,
+            "note": (
+                "Intent/proposal records only; authoritative balances "
+                "live in KoreNet settlement services."
+            ),
+            "intents": intents,
+        },
+        200,
+    )
+
+
+@app.get(f"{API_PREFIX}/intent/{{intent_id}}")
+async def get_intent(intent_id: str, request: Request) -> JSONResponse:
+    correlation_id = getattr(request.state, "correlation_id", str(uuid.uuid4()))
+    record = _store.get(intent_id)
+    if record is None:
+        return JSONResponse(
+            {
+                "status": "NOT_FOUND",
+                "correlationId": correlation_id,
+                "intentId": intent_id,
+            },
+            404,
+        )
+    return JSONResponse(record, 200)
+
+
+@app.get(f"{API_PREFIX}/intents")
+async def list_intents(
+    request: Request, accountId: Optional[str] = None
+) -> JSONResponse:
+    correlation_id = getattr(request.state, "correlation_id", str(uuid.uuid4()))
+    records = _store.for_account(accountId) if accountId else _store.all()
+    return JSONResponse(
+        {
+            "status": "ok",
+            "correlationId": correlation_id,
+            "count": len(records),
+            "intents": records,
+        },
+        200,
+    )
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=_config.port)

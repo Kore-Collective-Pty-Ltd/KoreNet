@@ -1,0 +1,79 @@
+{
+  "version": "3.0.0",
+  "updated_at": "2025-11-30T13:17:20.237101Z",
+  "page": {
+    "id": "omniview-visibility-reg-deals",
+    "title": "OmniView Visibility \u2013 Regulator & Deals",
+    "route": "/omniview/reg-deals",
+    "sections": [
+      {
+        "id": "regulators",
+        "title": "Regulator Packs",
+        "buttons": [
+          {
+            "button_id": "btn-reg-sarb",
+            "label": "SARB Regulator Pack (30d)",
+            "playbook_id": "OMNIVIEW_REG_SARB",
+            "style": "primary",
+            "icon": "file-text",
+            "confirm_modal": null
+          },
+          {
+            "button_id": "btn-reg-boa_reg",
+            "label": "BoA Reg Regulator Pack (30d)",
+            "playbook_id": "OMNIVIEW_REG_BOA_REG",
+            "style": "primary",
+            "icon": "file-text",
+            "confirm_modal": null
+          },
+          {
+            "button_id": "btn-reg-afra",
+            "label": "AFRA Regulator Pack (30d)",
+            "playbook_id": "OMNIVIEW_REG_AFRA",
+            "style": "primary",
+            "icon": "file-text",
+            "confirm_modal": null
+          },
+          {
+            "button_id": "btn-reg-acb",
+            "label": "ACB Regulator Pack (30d)",
+            "playbook_id": "OMNIVIEW_REG_ACB",
+            "style": "primary",
+            "icon": "file-text",
+            "confirm_modal": null
+          },
+          {
+            "button_id": "btn-reg-bou",
+            "label": "BOU Regulator Pack (30d)",
+            "playbook_id": "OMNIVIEW_REG_BOU",
+            "style": "primary",
+            "icon": "file-text",
+            "confirm_modal": null
+          }
+        ]
+      },
+      {
+        "id": "deals",
+        "title": "Deals & Projects",
+        "buttons": [
+          {
+            "button_id": "btn-deal-template",
+            "label": "Deal/Project Visibility Template",
+            "playbook_id": "OMNIVIEW_DEAL_TEMPLATE_GENERIC",
+            "style": "secondary",
+            "icon": "briefcase",
+            "confirm_modal": null
+          },
+          {
+            "button_id": "btn-deal-vault-template",
+            "label": "Vault Agreement Visibility Template",
+            "playbook_id": "OMNIVIEW_DEAL_VAULT_TEMPLATE",
+            "style": "secondary",
+            "icon": "layers",
+            "confirm_modal": null
+          }
+        ]
+      }
+    ]
+  }
+}

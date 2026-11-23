@@ -21,6 +21,25 @@ from typing import Any, Dict, List, Mapping, Optional
 
 import settlement_modernization as sm
 from fastapi import Body, FastAPI, HTTPException
+
+# Canonical payment-truth contract (services/shared/payment_truth.py, copied
+# flat into the service image). Guarded import keeps dev/test layouts working;
+# when the module is genuinely absent the local fallback enforces the same
+# fail-closed contract rather than skipping it.
+try:
+    import payment_truth as _pt
+except ImportError:  # pragma: no cover - dev checkout layout
+    _pt = None
+    _shared_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "shared")
+    )
+    if os.path.isfile(os.path.join(_shared_dir, "payment_truth.py")):
+        if _shared_dir not in sys.path:
+            sys.path.insert(0, _shared_dir)
+        try:
+            import payment_truth as _pt  # type: ignore[no-redef]
+        except ImportError:
+            _pt = None
 from kore_pipeline_integration import (
     GateBlockedError,
     GatedSettlementInitiator,
@@ -121,6 +140,138 @@ def _event_sink(subject: str, body: Mapping[str, Any]) -> None:
 
 ENGINE = SettlementEngine(event_sink=_event_sink)
 
+# ----------------------------------------------------------- payment-truth plane
+# Durable decision log + idempotent submit dedupe. Decisions are emitted on the
+# same authoritative event stream as state changes (durable audit trail);
+# ambiguous or absent authority always resolves fail-closed.
+_DECISIONS = (
+    _pt.OutcomeDecisionLog(event_sink=_event_sink) if _pt is not None else None
+)
+_DEDUPE = (
+    _pt.PaymentDedupe(
+        store=_pt.JsonlDedupeStore(os.environ["KORESETTLE_DEDUPE_PATH"])
+        if os.getenv("KORESETTLE_DEDUPE_PATH")
+        else None
+    )
+    if _pt is not None
+    else None
+)
+
+
+def _instruction_digest(payload: Mapping[str, Any]) -> str:
+    if _pt is not None:
+        return _pt.instruction_digest(payload)
+    import hashlib
+
+    return hashlib.sha256(
+        json.dumps(dict(payload), sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+
+
+def _require_decision(
+    decision: Any, *, scope: str, context: str
+) -> Dict[str, Any]:
+    """Validate + durably record a decision for a settlement outcome.
+
+    A ``fail_closed`` verdict is RECORDED (the attempt is evidence) and then
+    refused — the outcome is never marked. Ambiguous/absent authority raises.
+    """
+    if not isinstance(decision, Mapping):
+        raise SettlementError(
+            f"{context}: a durable decision is required before a "
+            "settled/finalised outcome may be recorded "
+            "(fail_closed|accept_for_purpose with scope, rule, evidence, "
+            "decider, next action)"
+        )
+    verdict = str(decision.get("decision") or decision.get("verdict") or "").strip()
+
+    def _pick(*names: str) -> str:
+        for name in names:
+            value = str(decision.get(name) or "").strip()
+            if value:
+                return value
+        return ""
+
+    if _DECISIONS is not None:
+        try:
+            rec = _DECISIONS.record(
+                decision=verdict,
+                scope=_pick("scope") or scope,
+                rule_id=_pick("rule", "rule_id"),
+                rule_version=_pick("ruleVersion", "rule_version") or "1",
+                decider=_pick("decider"),
+                next_authorised_action=_pick(
+                    "nextAction", "next_authorised_action"
+                ),
+                evidence_ref=_pick("evidence", "evidence_ref"),
+            )
+        except _pt.PaymentTruthError as exc:
+            raise SettlementError(f"{context}: {exc} (fail-closed)") from exc
+        if rec.decision == _pt.DECISION_FAIL_CLOSED:
+            raise SettlementError(
+                f"{context}: durable decision {rec.decision_id} is fail_closed — "
+                "refusing to mark this outcome; reconciliation continues"
+            )
+        return rec.as_dict()
+
+    # Local fallback enforcing the same contract when the shared module is
+    # genuinely absent.
+    if verdict == "fail_closed":
+        raise SettlementError(
+            f"{context}: durable decision is fail_closed — refusing to mark "
+            "this outcome; reconciliation continues"
+        )
+    if verdict != "accept_for_purpose":
+        raise SettlementError(
+            f"{context}: decision must be fail_closed|accept_for_purpose "
+            "(fail-closed)"
+        )
+    missing = [
+        k
+        for k in ("scope", "rule", "evidence", "decider", "nextAction")
+        if not str(decision.get(k) or "").strip()
+    ]
+    if missing:
+        raise SettlementError(
+            f"{context}: decision missing {', '.join(missing)} (fail-closed)"
+        )
+    return {k: str(decision[k]).strip() for k in (
+        "scope", "rule", "evidence", "decider", "nextAction")} | {
+        "decision": verdict}
+
+
+def _find_by_dedupe(dedupe_id: str, ihash: str) -> Any:  # noqa: ANN401
+    """Locate the original settlement behind a dedupe hit."""
+    for inst in ENGINE.machine.all():
+        meta = inst.metadata or {}
+        if meta.get("instructionHash") == ihash:
+            return inst
+        if dedupe_id and (
+            meta.get("dedupeKey") == dedupe_id or inst.uetr == dedupe_id
+        ):
+            return inst
+    return None
+
+
+def _outcome_facts(inst: Any) -> Dict[str, Any]:  # noqa: ANN401
+    """Transport/rail/posting/credit exposed as separate, non-implying facts."""
+    settled = inst.state == sm.SettlementState.SETTLED
+    finalised = inst.state == sm.SettlementState.FINALIZED
+    return {
+        "transport": {"status": "NOT_PERFORMED_BY_THIS_SERVICE"},
+        "rail": {"status": inst.state.value, "rail": inst.rail},
+        "posting": {
+            "status": "RECORDED" if settled or finalised else "NOT_EVIDENCED"
+        },
+        "credit": {
+            # Internal/vault state is never beneficiary credit.
+            "status": "NOT_EVIDENCED",
+            "note": "beneficiary credit requires counterparty-authenticated "
+                    "evidence; internal settlement state is never converted",
+        },
+    }
+
+
 app = FastAPI(
     title="KoreNet Settlement Modernization",
     version=VERSION,
@@ -201,6 +352,12 @@ class InitiateRequest(BaseModel):
     rail: str
     priority: str = "NORMAL"
     uetr: Optional[str] = None
+    idempotency_key: Optional[str] = Field(
+        None,
+        description="Client-supplied dedupe key (defaults to UETR, then the "
+        "instruction hash). Retries/callbacks/failover dedupe on "
+        "key + instruction hash.",
+    )
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 
@@ -218,6 +375,7 @@ class GatedInitiateRequest(BaseModel):
     rail: str
     priority: str = "NORMAL"
     uetr: Optional[str] = None
+    idempotency_key: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
     screening: Optional[ScreeningListsModel] = None
 
@@ -225,6 +383,17 @@ class GatedInitiateRequest(BaseModel):
 class RefRequest(BaseModel):
     actor: str
     reference_id: str
+
+
+class DecisionalRefRequest(RefRequest):
+    """Reference + durable decision required for settled/finalised outcomes."""
+
+    decision: Dict[str, Any] = Field(
+        ...,
+        description="Durable decision: fail_closed|accept_for_purpose with "
+        "scope, rule(+version), evidence, decider, next action. Ambiguous "
+        "authority fails closed; a fail_closed verdict is recorded and refused.",
+    )
 
 
 class ActorReason(BaseModel):
@@ -287,6 +456,37 @@ class SlaTargetRequest(BaseModel):
 # ---------------------------------------------------------------- lifecycle API
 @app.post("/api/v1/settlements", status_code=201)
 def initiate(req: InitiateRequest) -> Dict[str, Any]:
+    ihash = _instruction_digest(
+        {
+            "debtor": req.debtor,
+            "creditor": req.creditor,
+            "amount": req.amount,
+            "currency": req.currency.upper(),
+            "corridor": req.corridor,
+            "rail": req.rail,
+            "uetr": req.uetr,
+        }
+    )
+    dedupe_id = (req.idempotency_key or req.uetr or ihash).strip()
+    if _DEDUPE is not None:
+        try:
+            dedupe = _DEDUPE.check(dedupe_id, ihash, channel="initiate")
+        except _pt.DedupeConflict as exc:
+            raise SettlementError(str(exc)) from exc
+        if dedupe.duplicate:
+            # Same key + instruction hash: return the original settlement —
+            # never create a second one from a retry/callback/failover.
+            existing = _find_by_dedupe(dedupe_id, ihash)
+            if existing is not None:
+                body = existing.as_dict()
+                body["deduplicated"] = True
+                body["dedupe"] = dedupe.as_dict()
+                return body
+            raise SettlementError(
+                f"duplicate submission {dedupe_id!r} recorded but the original "
+                "settlement is not resolvable in this engine — refusing to "
+                "create a second instruction (fail-closed)"
+            )
     inst = ENGINE.initiate(
         debtor=req.debtor,
         creditor=req.creditor,
@@ -296,7 +496,7 @@ def initiate(req: InitiateRequest) -> Dict[str, Any]:
         rail=req.rail,
         priority=req.priority,
         uetr=req.uetr,
-        metadata=req.metadata,
+        metadata={**req.metadata, "instructionHash": ihash, "dedupeKey": dedupe_id},
     )
     return inst.as_dict()
 
@@ -324,13 +524,38 @@ def initiate_gated(req: GatedInitiateRequest) -> Dict[str, Any]:
         gate=SettlementPreRoutingGate(screening_provider=provider),
         event_sink=_event_sink,
     )
+    if _DEDUPE is not None:
+        ihash = _instruction_digest(
+            {"object": req.object, "corridor": req.corridor, "rail": req.rail}
+        )
+        dedupe_id = (req.idempotency_key or req.uetr or ihash).strip()
+        try:
+            dedupe = _DEDUPE.check(dedupe_id, ihash, channel="initiate_gated")
+        except _pt.DedupeConflict as exc:
+            raise SettlementError(str(exc)) from exc
+        if dedupe.duplicate:
+            existing = _find_by_dedupe(dedupe_id, ihash)
+            if existing is not None:
+                body = existing.as_dict()
+                body["deduplicated"] = True
+                return body
+            raise SettlementError(
+                f"duplicate submission {dedupe_id!r} but original not "
+                "resolvable — refusing to create a second instruction"
+            )
     result = initiator.initiate(
         req.object,
         corridor=req.corridor,
         rail=req.rail,
         priority=req.priority,
         uetr=req.uetr,
-        metadata=req.metadata,
+        metadata={
+            **req.metadata,
+            "instructionHash": _instruction_digest(
+                {"object": req.object, "corridor": req.corridor, "rail": req.rail}
+            ),
+            "dedupeKey": (req.idempotency_key or req.uetr or "").strip(),
+        },
     )
     return result.as_dict()
 
@@ -372,8 +597,17 @@ def release(sid: str, req: ReleaseRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/settlements/{sid}/settle")
-def settle(sid: str, req: RefRequest) -> Dict[str, Any]:
-    return ENGINE.settle(sid, actor=req.actor, settlement_id=req.reference_id).as_dict()
+def settle(sid: str, req: DecisionalRefRequest) -> Dict[str, Any]:
+    decision = _require_decision(
+        req.decision, scope=f"settle:{sid}", context="settle"
+    )
+    inst = ENGINE.settle(
+        sid,
+        actor=req.actor,
+        settlement_id=req.reference_id,
+        decision=decision,
+    )
+    return {"settlement": inst.as_dict(), "outcomeFacts": _outcome_facts(inst)}
 
 
 @app.post("/api/v1/settlements/{sid}/reconcile")
@@ -384,14 +618,19 @@ def reconcile(sid: str, req: RefRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/settlements/{sid}/finalize")
-def finalize(sid: str, req: Dict[str, str] = Body(...)) -> Dict[str, Any]:
+def finalize(sid: str, req: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
     actor = req.get("actor")
     if not actor:
         raise SettlementError("actor is required to finalize")
-    cert = ENGINE.finalize(sid, actor=actor)
+    decision = _require_decision(
+        req.get("decision"), scope=f"finalize:{sid}", context="finalize"
+    )
+    cert = ENGINE.finalize(sid, actor=actor, decision=decision)
+    inst = ENGINE.machine.get(sid)
     return {
         "certificate": cert.as_dict(),
-        "settlement": ENGINE.machine.get(sid).as_dict(),
+        "settlement": inst.as_dict(),
+        "outcomeFacts": _outcome_facts(inst),
     }
 
 

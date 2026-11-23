@@ -1,7 +1,19 @@
 runbookId: RB-TRUELAYER-PAYMENT-INITIATE-001
 title: TrueLayer Payments v3 Initiation (GBP/EUR bank transfer)
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: truelayer-psd2
 provider: TrueLayer
 
@@ -103,3 +115,6 @@ openQuestions:
     TymeBank) from OPEN_BANKING_PSD2. Confirm with TrueLayer before relying on this rail.
   - Production TrueLayer payments generally require regulated TPP status (PISP) or agent
     status under another firm's permission. Confirm before first live use.
+
+limitations:
+  - executor wiring required for live execution

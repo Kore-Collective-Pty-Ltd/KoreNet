@@ -7,8 +7,8 @@
 # Supersedes nothing; new instruction-bound runbook.
 
 runbookId: RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001
-version: "1.0.0"
-status: ACTIVE
+version: "1.1.0"
+status: EXECUTABLE
 title: Standard Bank Sovereign Treasury to Same-Bank Beneficiary T.M. Mokoena ZAR 50,000.00 (internal book transfer)
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STDBANK-TREASURY-MOKOENA-ZAR50000-001"
@@ -24,6 +24,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source is the Standard Bank sovereign treasury position bound to the
   # STANDBANK_ZAR_CORRIDOR vault (PAIR-SBZAZAJJ), treasury account

@@ -52,6 +52,7 @@ import time
 import uuid
 from typing import Any, Dict, Optional
 
+import fencing
 from bank_acknowledgement_guard import (
     BankAcknowledgementUnverifiedError,
     require_verified_bank_acknowledgement,
@@ -204,6 +205,69 @@ def _encode_confirm_settlement(
     )
 
 
+def _journal_and_key(
+    kore_id: str, settlement_ref: str, journal: Optional[fencing.SubmissionJournal]
+) -> "tuple[fencing.SubmissionJournal, str]":
+    """Dedupe identity: one journal record per (koreId, settlementRef) release."""
+    resolved = journal if journal is not None else fencing.journal_from_env(
+        fallback_dir=os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), ".escrow-journal"
+        )
+    )
+    key = fencing.submission_key(
+        "escrow-confirmSettlement", kore_id.lower(), settlement_ref
+    )
+    return resolved, key
+
+
+def _recover_in_flight(
+    web3: Any,
+    record: "fencing.JournalRecord",
+    journal: fencing.SubmissionJournal,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Ambiguous-submission recovery: a prior attempt reached SUBMITTED, so a
+    transaction hash exists. Check the ORIGINAL execution before any resubmit
+    — blindly re-signing is how releases get duplicated."""
+    tx_ref = record.submission_ref
+    if not tx_ref:
+        raise EscrowSubmissionRefused(
+            f"escrow submission {record.key} is marked SUBMITTED but carries no "
+            "transaction reference; cannot determine the original execution — "
+            "manual reconciliation required"
+        )
+    try:
+        receipt = web3.eth.get_transaction_receipt(tx_ref)
+    except Exception as exc:
+        raise EscrowSubmissionRefused(
+            f"cannot fetch receipt for the original escrow transaction "
+            f"{tx_ref}: {exc}. Refusing to resubmit while the original "
+            "execution is undetermined."
+        ) from exc
+    if receipt is None:
+        raise EscrowSubmissionRefused(
+            f"original escrow transaction {tx_ref} is not yet mined (or was "
+            "dropped). Refusing to resubmit — wait for the original execution "
+            "to resolve, then retry."
+        )
+    if receipt.status == 1:
+        result = dict(record.result or {})
+        result.setdefault("transactionHash", tx_ref)
+        result.setdefault("blockNumber", receipt.blockNumber)
+        result.setdefault("status", "CONFIRMED_ON_CHAIN")
+        result["correlationId"] = correlation_id
+        result["idempotentReplay"] = True
+        journal.mark_confirmed(record.key, result)
+        return result
+    journal.mark_failed(
+        record.key, f"original transaction {tx_ref} reverted on-chain"
+    )
+    raise EscrowSubmissionRefused(
+        f"original escrow transaction {tx_ref} reverted on-chain. The escrow "
+        "was NOT released; investigate before any resubmission."
+    )
+
+
 def submit_settlement_confirmation(
     *,
     kore_id: str,
@@ -212,6 +276,7 @@ def submit_settlement_confirmation(
     correlation_id: Optional[str] = None,
     gas_limit: int = 250_000,
     credential: object = None,
+    journal: Optional[fencing.SubmissionJournal] = None,
 ) -> Dict[str, Any]:
     """Release a KoreEscrow entry against a verified counterparty acknowledgement.
 
@@ -219,6 +284,12 @@ def submit_settlement_confirmation(
     the caller. Raises ``BankAcknowledgementUnverifiedError`` if no genuine
     acknowledgement exists, and ``EscrowSubmissionRefused`` for every other
     failure. Never returns a partial or assumed success.
+
+    Idempotency: the (koreId, settlementRef) pair is journaled through
+    ``fencing.SubmissionJournal`` — INTENT is persisted before signing, the
+    transaction hash is persisted the instant the leg is dispatched, and a
+    retry (same or different replica, post-restart) replays the recorded
+    outcome or checks the ORIGINAL transaction instead of resubmitting.
     """
     correlation_id = correlation_id or str(uuid.uuid4())
 
@@ -258,6 +329,32 @@ def submit_settlement_confirmation(
     from web3 import Web3
 
     web3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 30}))
+
+    # 2. Idempotency boundary — BEFORE signing. A CONFIRMED record replays its
+    # result; a SUBMITTED record means the original execution must be checked,
+    # never blindly re-signed.
+    journal, j_key = _journal_and_key(kore_id, settlement_ref, journal)
+    begun = journal.begin(
+        j_key,
+        fencing.payload_hash(
+            {
+                "koreId": kore_id,
+                "settlementRef": settlement_ref,
+                "counterparty": counterparty,
+                "paymentReference": payment_reference,
+            }
+        ),
+    )
+    if not begun.fresh:
+        prior = begun.record
+        if prior.status == fencing.JOURNAL_CONFIRMED:
+            result = dict(prior.result or {})
+            result["correlationId"] = correlation_id
+            result["idempotentReplay"] = True
+            return result
+        if prior.status == fencing.JOURNAL_SUBMITTED:
+            return _recover_in_flight(web3, prior, journal, correlation_id)
+        # INTENT (crashed before dispatch) or FAILED — safe to proceed.
     if not web3.is_connected():
         raise EscrowSubmissionRefused(f"KoreChain RPC at {rpc_url} is unreachable")
 
@@ -357,11 +454,28 @@ def submit_settlement_confirmation(
     )
 
     tx_hash = web3.eth.send_raw_transaction(signed)
-    receipt = web3.eth.wait_for_transaction_receipt(tx_hash, timeout=180)
+
+    # In-flight state is persisted BEFORE waiting on the leg: a crash between
+    # dispatch and receipt leaves a SUBMITTED record carrying this tx hash, so
+    # the next attempt checks the original execution instead of resubmitting.
+    tx_hash_hex = tx_hash.hex()
+    journal.mark_submitted(j_key, tx_hash_hex)
+
+    try:
+        receipt = web3.eth.wait_for_transaction_receipt(tx_hash, timeout=180)
+    except Exception as exc:
+        raise EscrowSubmissionRefused(
+            f"escrow transaction {tx_hash_hex} was submitted but its outcome is "
+            f"undetermined ({exc}). The journal holds the transaction hash — "
+            "retry to check the original execution; do NOT resubmit blindly."
+        ) from exc
 
     if receipt.status != 1:
+        journal.mark_failed(
+            j_key, f"confirmSettlement reverted on-chain (tx {tx_hash_hex})"
+        )
         raise EscrowSubmissionRefused(
-            f"confirmSettlement reverted on-chain (tx {tx_hash.hex()}). "
+            f"confirmSettlement reverted on-chain (tx {tx_hash_hex}). "
             "The escrow has NOT been released."
         )
 
@@ -373,12 +487,13 @@ def submit_settlement_confirmation(
         "acknowledgementSource": acknowledgement.get("source"),
         "acknowledgementChannel": acknowledgement.get("channel"),
         "offchainProofHash": "0x" + proof_hash.hex(),
-        "transactionHash": tx_hash.hex(),
+        "transactionHash": tx_hash_hex,
         "blockNumber": receipt.blockNumber,
         "oracle": oracle_address,
         "chainId": chain_id,
         "genesisHash": genesis,
     }
+    journal.mark_confirmed(j_key, result)
     logger.info(json.dumps({"event": "ESCROW_SETTLEMENT_CONFIRMED", **result}))
     return result
 

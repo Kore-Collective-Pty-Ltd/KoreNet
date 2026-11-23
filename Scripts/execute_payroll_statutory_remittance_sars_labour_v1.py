@@ -439,6 +439,20 @@ def execute_statutory_remittance(
     if not pnr.get("allowed"):
         return {"ok": False, "status": "BLOCKED_PNR", "pnr": pnr, "aggregatePreview": aggregate}
 
+    # Idempotency guard (SCRIPTS remediation item C): the same run/period must
+    # never remit twice.
+    from payment_idempotency import (  # noqa: WPS433
+        PaymentAlreadyExecuted,
+        PaymentIdempotency,
+    )
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+    _idem_key = _idem.key(run_id, {"period": period, "fleet250": fleet_250})
+    try:
+        _idem.assert_not_executed(_idem_key)
+    except PaymentAlreadyExecuted as exc:
+        return {"ok": False, "status": "BLOCKED_IDEMPOTENT_REPLAY", "reason": str(exc)}
+
     live_rail = bool(os.getenv("PAYROLL_STATUTORY_LIVE_RAIL", "").lower() in ("1", "true", "yes"))
     dispatch = {
         "sars": {
@@ -483,6 +497,12 @@ def execute_statutory_remittance(
     sealed.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     payload["artifactPath"] = str(out)
     payload["evidencePath"] = str(sealed)
+    payload["idempotencyMarker"] = str(
+        _idem.record_executed(
+            _idem_key,
+            {"status": payload["status"], "period": period, "runId": run_id},
+        )
+    )
     payload["ok"] = True
     return payload
 

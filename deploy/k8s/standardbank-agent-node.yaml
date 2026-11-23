@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   labels:
     app: bank-agent-node
     bank: standardbank
@@ -9,7 +12,7 @@ metadata:
   namespace: korenet
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -187,3 +190,19 @@ spec:
           defaultMode: 420
           secretName: standardbank-pairing-manifest
 
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: standardbank-agent-node-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bank-agent-node
+      bank: standardbank
+      region: south_africa

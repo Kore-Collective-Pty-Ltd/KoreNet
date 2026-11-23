@@ -1,0 +1,2004 @@
+{
+ "generatedAtUtc": "2026-11-22T17:32:04.464406+00:00",
+ "generatedBy": "NODE-DESK fleet agent (subagent) under Benjii Prime",
+ "authoritativeSources": [
+  "config/usettl/member-bank-roots.json",
+  "config/usettl/pairing-manifests/*.json",
+  "Tools/mcp-sovereign-gateway-server/src/index.ts (node-desk module, nodedesk.* tools)",
+  "Tools/mcp-sovereign-gateway-server/config/usettl/pairing-manifests/*.json (mirrored copy, identical)",
+  "config/supernodes/supernode-registry.v1.yaml",
+  "config/supernodes/certification-matrix.v1.json",
+  "config/desired-state/*.json",
+  "config/fleet/universal-node-runtime.omegafinal.yaml",
+  "Common.Fabric/SettlementTruth/NodeDeskVerificationService.cs",
+  "src/modules/KoreNet.VisibilityEngine.SA/**/PasaNodeDesk*.cs",
+  "site/usettl/ (documentary packs + manifest-schema.json + resources/)",
+  "~/.agents/skills/node-desk/SKILL.md",
+  "docs/node-discovery/NODE_INVENTORY.csv",
+  "deploy/k8s/edge-tier/ (rendered: sbzazajj, sdsbszmb)",
+  "deploy/staging/prod-ns-korenet.yaml (~54 edge-<bank>-<region> proxies)",
+  "korenet_infrastructure/banking_rails/bank_profiles.py (5 ledger-sync BICs)",
+  "config/scale-control/ (desk-scoped scale-down instruction schema; only example present)"
+ ],
+ "desks": [
+  {
+   "id": "usettl.node-desk",
+   "name": "USettle Node Desk - USETTL bank consortium desk",
+   "type": "consortium-membership-desk",
+   "implementation": "node-desk module inside Tools/mcp-sovereign-gateway-server (mcp-sovereign.korenet.cloud); nodedesk.* tools",
+   "registry": "config/usettl/pairing-manifests/ (NODE_DESK_REGISTRY_DIR) + generated config/usettl/member-bank-roots.json; site/usettl/ documentary packs",
+   "gates": {
+    "admission": "CONFIRM USETTL ADMISSION: <bankNodeId>",
+    "crossing": "CONFIRM NODE DESK CROSSING: <reference>"
+   },
+   "runtimeState": "in-memory crossings/admission-requests maps inside the gateway process; members loaded from manifest dir on first use",
+   "members": [
+    {
+     "id": "abn-amro",
+     "institution": {
+      "name": "Abn Amro",
+      "bic": "ABNANL2A",
+      "jurisdiction": "NL"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "FOUNDING",
+     "pairingId": "BAP-ABNANL2A-KORE-SWART-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "SEPA",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "barclays",
+     "institution": {
+      "name": "Barclays",
+      "bic": "BUKBGB22",
+      "jurisdiction": "GB"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "FOUNDING",
+     "pairingId": "BAP-BUKBGB22-KORE-ESC-USD-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "jpmorgan",
+     "institution": {
+      "name": "Jpmorgan",
+      "bic": "CHASUS33",
+      "jurisdiction": "US"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "FOUNDING",
+     "pairingId": "BAP-CHASUS33-KORE-INTERMEDIARY-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "metrobank",
+     "institution": {
+      "name": "Metrobank",
+      "bic": "MBTCPHMM",
+      "jurisdiction": "PH"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "FOUNDING",
+     "pairingId": "BAP-MBTCPHMM-KORE-SARB238B-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-mbtcphmm",
+     "deployedBic": "MBTCPHMM",
+     "deployedNode": [
+      "metrobank-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sea-southeastasia.banks.json"
+    },
+    {
+     "id": "modhumoti",
+     "institution": {
+      "name": "Modhumoti",
+      "bic": "MODHBDDH",
+      "jurisdiction": "BD"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "FOUNDING",
+     "pairingId": "BAP-MODHBDDH-KORE-FC-USD-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-modbddh",
+     "deployedBic": "MODBDDH",
+     "deployedNode": [
+      "modhumoti-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "MODHBDDH",
+      "deployedBic": "MODBDDH"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sea-southeastasia.banks.json"
+    },
+    {
+     "id": "rbc",
+     "institution": {
+      "name": "Rbc",
+      "bic": "ROYCCAT2",
+      "jurisdiction": "CA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "FOUNDING",
+     "pairingId": "BAP-ROYCCAT2-KORE-VANDAL-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "standardbank",
+     "institution": {
+      "name": "Standardbank",
+      "bic": "SBZAZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-SBZAZAJJ-KORE-TREASURY-001",
+     "signedManifestOnDisk": true,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-sbzazajj",
+     "deployedBic": "SBZAZAJJ",
+     "deployedNode": [
+      "standardbank-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "bangladesh-bank",
+     "institution": {
+      "name": "Bangladesh Bank",
+      "bic": "BBLBBDDH",
+      "jurisdiction": "BD"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-BBLBBDDH-KORE-SOV-BD-001",
+     "signedManifestOnDisk": true,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "dev-bank-maldives",
+     "institution": {
+      "name": "Dev Bank Maldives",
+      "bic": "DMADMVMV",
+      "jurisdiction": "MV"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-DMADMVMV-KORE-DEV-MV-001",
+     "signedManifestOnDisk": true,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "bank-of-ceylon-london",
+     "institution": {
+      "name": "Bank Of Ceylon London",
+      "bic": "BCEYGB2L",
+      "jurisdiction": "GB"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-BCEYGB2L-KORE-LDN-USD-001",
+     "signedManifestOnDisk": true,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "global-bank-commerce",
+     "institution": {
+      "name": "Global Bank Commerce",
+      "bic": "GBCLAGAG",
+      "jurisdiction": "AG"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-GBCLAGAG-KORE-AG-USD-001",
+     "signedManifestOnDisk": true,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "idbi",
+     "institution": {
+      "name": "Idbi",
+      "bic": "IBKLINBB",
+      "jurisdiction": "IN"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "absa",
+     "institution": {
+      "name": "Absa",
+      "bic": "ABSAZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-ABSAZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-absazajj",
+     "deployedBic": "ABSAZAJJ",
+     "deployedNode": [
+      "absa-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "african-bank",
+     "institution": {
+      "name": "African Bank",
+      "bic": "AFRIZA21",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-AFRIZA21-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-afrczajj",
+     "deployedBic": "AFRCZAJJ",
+     "deployedNode": [
+      "african-bank-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "AFRIZA21",
+      "deployedBic": "AFRCZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "bidvest",
+     "institution": {
+      "name": "Bidvest",
+      "bic": "BIDBZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-BIDBZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-bidbzajj",
+     "deployedBic": "BIDBZAJJ",
+     "deployedNode": [
+      "bidvest-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "capitec",
+     "institution": {
+      "name": "Capitec",
+      "bic": "CABLZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-CABLZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-cablzajj",
+     "deployedBic": "CABLZAJJ",
+     "deployedNode": [
+      "capitec-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "discovery",
+     "institution": {
+      "name": "Discovery",
+      "bic": "DISCZAJ2",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-DISCZAJ2-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-disczajj",
+     "deployedBic": "DISCZAJJ",
+     "deployedNode": [
+      "discovery-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "DISCZAJ2",
+      "deployedBic": "DISCZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "fnb",
+     "institution": {
+      "name": "Fnb",
+      "bic": "FIRNZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-FIRNZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-firnzajj",
+     "deployedBic": "FIRNZAJJ",
+     "deployedNode": [
+      "rmb-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "grindrod",
+     "institution": {
+      "name": "Grindrod",
+      "bic": "GRIDZAJ1",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-GRIDZAJ1-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-gridzajj",
+     "deployedBic": "GRIDZAJJ",
+     "deployedNode": [
+      "grindrod-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "GRIDZAJ1",
+      "deployedBic": "GRIDZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "investec",
+     "institution": {
+      "name": "Investec",
+      "bic": "IVESZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-IVESZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-iveszajj",
+     "deployedBic": "IVESZAJJ",
+     "deployedNode": [
+      "investec-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "ithala",
+     "institution": {
+      "name": "Ithala",
+      "bic": "ITHAZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-ITHAZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-ithlzajj",
+     "deployedBic": "ITHLZAJJ",
+     "deployedNode": [
+      "ithala-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "ITHAZAJJ",
+      "deployedBic": "ITHLZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "mercantile",
+     "institution": {
+      "name": "Mercantile",
+      "bic": "LISAZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-LISAZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-lisazajj",
+     "deployedBic": "LISAZAJJ",
+     "deployedNode": [
+      "mercantile-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "nedbank",
+     "institution": {
+      "name": "Nedbank",
+      "bic": "NEDSZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-NEDSZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-nedszajj",
+     "deployedBic": "NEDSZAJJ",
+     "deployedNode": [
+      "nedbank-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "postbank",
+     "institution": {
+      "name": "Postbank",
+      "bic": "SBZAZAJP",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-SBZAZAJP-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-posczajj",
+     "deployedBic": "POSCZAJJ",
+     "deployedNode": [
+      "postbank-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "SBZAZAJP",
+      "deployedBic": "POSCZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "rmb",
+     "institution": {
+      "name": "Rmb",
+      "bic": "FIRNZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-FIRNZAJJ-KORE-RMB-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1) + korenet-edge trio 3x2/2",
+     "deployedNamespace": "bank-firnzajj",
+     "deployedBic": "FIRNZAJJ",
+     "deployedNode": [
+      "rmb-agent-node"
+     ],
+     "edgeTrioDeployed": true,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "sarb",
+     "institution": {
+      "name": "Sarb",
+      "bic": "SRBPZAJP",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-SRBPZAJP-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-sarbzajp",
+     "deployedBic": "SARBZAJP",
+     "deployedNode": [
+      "sarb-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "SRBPZAJP",
+      "deployedBic": "SARBZAJP"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "sasfin",
+     "institution": {
+      "name": "Sasfin",
+      "bic": "SASFZAJ1",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-SASFZAJ1-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-sasfzajj",
+     "deployedBic": "SASFZAJJ",
+     "deployedNode": [
+      "sasfin-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "SASFZAJ1",
+      "deployedBic": "SASFZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "tymebank",
+     "institution": {
+      "name": "Tymebank",
+      "bic": "TYMEZAJ1",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-TYMEZAJ1-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-cbzazajj",
+     "deployedBic": "CBZAZAJJ",
+     "deployedNode": [
+      "tymebank-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "TYMEZAJ1",
+      "deployedBic": "CBZAZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "ubank",
+     "institution": {
+      "name": "Ubank",
+      "bic": "UBANZAJ1",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-UBANZAJ1-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-ubanzajj",
+     "deployedBic": "UBANZAJJ",
+     "deployedNode": [
+      "ubank-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "UBANZAJ1",
+      "deployedBic": "UBANZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "zerobank",
+     "institution": {
+      "name": "Zerobank",
+      "bic": "ZERBZAJJ",
+      "jurisdiction": "ZA"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-ZERBZAJJ-KORE-ZA-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": "agent-node 1/1 (singleton, korenet.io/approved-replicas=1)",
+     "deployedNamespace": "bank-zermzajj",
+     "deployedBic": "ZERMZAJJ",
+     "deployedNode": [
+      "zerobank-agent-node"
+     ],
+     "edgeTrioDeployed": false,
+     "bicDrift": {
+      "manifestBic": "ZERBZAJJ",
+      "deployedBic": "ZERMZAJJ"
+     },
+     "source": "config/usettl/member-bank-roots.json; config/desired-state/cluster-sa-southafricanorth.banks.json"
+    },
+    {
+     "id": "hsbc",
+     "institution": {
+      "name": "Hsbc",
+      "bic": "MIDLGB22",
+      "jurisdiction": "GB"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-MIDLGB22-KORE-GB-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "hsbc-uk",
+     "institution": {
+      "name": "Hsbc Uk",
+      "bic": "HBUKGB4B",
+      "jurisdiction": "GB"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-HBUKGB4B-KORE-GB-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "citibank",
+     "institution": {
+      "name": "Citibank",
+      "bic": "CITIUS33",
+      "jurisdiction": "US"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-CITIUS33-KORE-US-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "bank-of-america",
+     "institution": {
+      "name": "Bank Of America",
+      "bic": "BOFAUS3N",
+      "jurisdiction": "US"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-BOFAUS3N-KORE-US-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "bny-mellon",
+     "institution": {
+      "name": "Bny Mellon",
+      "bic": "IRVTUS3N",
+      "jurisdiction": "US"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-IRVTUS3N-KORE-US-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "truist",
+     "institution": {
+      "name": "Truist",
+      "bic": "TRUSUS33",
+      "jurisdiction": "US"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-TRUSUS33-KORE-US-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "us-bancorp",
+     "institution": {
+      "name": "Us Bancorp",
+      "bic": "USBKUS44",
+      "jurisdiction": "US"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-USBKUS44-KORE-US-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "wells-fargo",
+     "institution": {
+      "name": "Wells Fargo",
+      "bic": "WFBIUS6S",
+      "jurisdiction": "US"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-WFBIUS6S-KORE-US-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "hamilton-reserve",
+     "institution": {
+      "name": "Hamilton Reserve",
+      "bic": "HAMRKN22",
+      "jurisdiction": "KN"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-HAMRKN22-KORE-KN-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "deutsche-bank",
+     "institution": {
+      "name": "Deutsche Bank",
+      "bic": "DEUTDEDB",
+      "jurisdiction": "DE"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-DEUTDEDB-KORE-DE-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "deutsche-bank-deutdeff",
+     "institution": {
+      "name": "Deutsche Bank Deutdeff",
+      "bic": "DEUTDEFF",
+      "jurisdiction": "DE"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "ing",
+     "institution": {
+      "name": "Ing",
+      "bic": "INGBNL2A",
+      "jurisdiction": "NL"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-INGBNL2A-KORE-NL-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "lgt",
+     "institution": {
+      "name": "Lgt",
+      "bic": "LGTBLI22",
+      "jurisdiction": "LI"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-LGTBLI22-KORE-LI-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "lloyds-uk",
+     "institution": {
+      "name": "Lloyds Uk",
+      "bic": "LOYDGB2L",
+      "jurisdiction": "GB"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-LOYDGB2L-KORE-GB-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "rabobank",
+     "institution": {
+      "name": "Rabobank",
+      "bic": "RABONL2U",
+      "jurisdiction": "NL"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-RABONL2U-KORE-NL-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "zurich-cantonal-bank",
+     "institution": {
+      "name": "Zurich Cantonal Bank",
+      "bic": "ZKBKCHZZ",
+      "jurisdiction": "CH"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-ZKBKCHZZ-KORE-CH-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "bni",
+     "institution": {
+      "name": "Bni",
+      "bic": "BNINIDJA",
+      "jurisdiction": "ID"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-BNINIDJA-KORE-ID-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "bochk",
+     "institution": {
+      "name": "Bochk",
+      "bic": "BKCHHKHH",
+      "jurisdiction": "HK"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-BKCHHKHH-KORE-HK-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    },
+    {
+     "id": "macquarie",
+     "institution": {
+      "name": "Macquarie",
+      "bic": "MACQAU2S",
+      "jurisdiction": "AU"
+     },
+     "role": "member-bank-desk (dedicated agent node in the mesh)",
+     "membership": "ADMITTED",
+     "pairingId": "BAP-MACQAU2S-KORE-AU-001",
+     "signedManifestOnDisk": false,
+     "evidenceClaimed": "signed-manifest",
+     "routes": [
+      "SWIFT",
+      "RTGS"
+     ],
+     "approvedTarget": null,
+     "deployedNamespace": null,
+     "deployedBic": null,
+     "deployedNode": null,
+     "edgeTrioDeployed": false,
+     "bicDrift": null,
+     "source": "config/usettl/member-bank-roots.json"
+    }
+   ],
+   "documentaryMembers": [
+    {
+     "id": "emirates-islamic",
+     "institution": {
+      "name": "Emirates Islamic",
+      "jurisdiction": "AE"
+     },
+     "membership": "FOUNDING-documentary",
+     "role": "member-bank-desk (documentary founding deed only)",
+     "approvedTarget": null,
+     "source": "site/usettl/banks/emirates-islamic/; node-desk SKILL.md"
+    },
+    {
+     "id": "ubs",
+     "institution": {
+      "name": "UBS",
+      "bic": "UBSWCHZH",
+      "jurisdiction": "CH"
+     },
+     "membership": "FOUNDING-documentary",
+     "role": "member-bank-desk (documentary founding deed only)",
+     "approvedTarget": null,
+     "source": "site/usettl/banks/ubs/, ubs-ubswchzh/; node-desk SKILL.md"
+    }
+   ]
+  },
+  {
+   "id": "pasa.za-node-desk",
+   "name": "PASA Node Desk - ZA domestic rails crossing verification (SAMOS/EFT/RTC/PayShap)",
+   "type": "rail-crossing-verification-desk (per-transaction, not a membership registry)",
+   "implementation": "Common.Fabric/SettlementTruth/NodeDeskVerificationService.cs (ladder NOT_SUBMITTED > SUBMITTED_PENDING > RECEIVED_PENDING_VERIFICATION > VERIFIED > SETTLED > FINAL; gates CREDITED>=VERIFIED, POSTED>=SETTLED, VISIBLE..SPENDABLE>=FINAL); PasaNodeDeskClient -> https://pasa.co.za/universal/nodedesk (PASA_NODEDESK_ENDPOINT); entity PasaNodeDeskCrossing; SWIFT gpi submissions also handled (SubmitSwiftGpiToNodeDeskAsync)",
+   "members": [
+    {
+     "id": "citibank",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "investec",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "fnb",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "standard_bank",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "absa",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "nedbank",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "capitec",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "capitec_business",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "african_bank",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "bidvest",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "ithala",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "tyme_bank",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    },
+    {
+     "id": "bank_zero",
+     "role": "rail-participant",
+     "approvedTarget": null,
+     "source": ".acr-uetr-ctx/config/banking/sa-bank-supernode-wiring.v1.yaml (canonical config/banking/ path missing from main tree)"
+    }
+   ]
+  },
+  {
+   "id": "sa-bank-supernode-mesh",
+   "name": "SA bank supernode wiring mesh - rail-events subscription desk",
+   "type": "wiring registry (bank supernode subscriptions on Service Bus rail-events)",
+   "registry": "config/banking/sa-bank-supernode-wiring.v1.yaml (cited by supernode-registry; present only in .acr-uetr-ctx copy)",
+   "members": [
+    {
+     "id": "citibank-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "investec-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "fnb-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "standard_bank-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "absa-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "nedbank-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "capitec-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "capitec_business-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "african_bank-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "bidvest-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "ithala-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "tyme_bank-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    },
+    {
+     "id": "bank_zero-supernode",
+     "role": "bank-supernode subscription (rail-events) + bank-ledger-puller entry",
+     "approvedTarget": "bank-ledger-puller CronJob hourly (korenet ns)",
+     "source": "sa-bank-supernode-wiring.v1.yaml"
+    }
+   ]
+  },
+  {
+   "id": "korenet.supernode-federation",
+   "name": "KoreNet canonical SuperNode registry (OMEGA777 Workstream B)",
+   "type": "federation registry - declaration only; canonical node roster, not a USETTL desk",
+   "registry": "config/supernodes/supernode-registry.v1.yaml + generated certification-matrix.v1.json (all 32 nodes NOT_CERTIFIED)",
+   "members": [
+    {
+     "id": "SN-BANK-ZA-FNB",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "FIRNZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-INVESTEC",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "IVESZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-STANDARDBANK",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "SBZAZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-US-CITI",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "CITIUS33"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-ABSA",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "ABSAZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-CAPITEC",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "CABLZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-CAPITEC-BUSINESS",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "CABLZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-NEDBANK",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "NEDSZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-AFRICANBANK",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "AFRCZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-BIDVEST",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "BIDBZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-ITHALA",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "ITHLZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-TYMEBANK",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "CBZAZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-ZA-BANKZERO",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "ZERMZAJJ"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-SK-CSOB",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "CEKOSKBX"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-LU-EFG",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "EFGBLULL"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-BANK-BH-SGBD",
+     "role": "bank supernode",
+     "institution": {
+      "bic": "SGBDBHB2"
+     },
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-CORE-KOREID",
+     "role": "platform-security-compliance",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-CORE-OMNIVIEW",
+     "role": "observer",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-CORE-SENTINEL",
+     "role": "platform-security-compliance",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-CORE-KOREORACLE",
+     "role": "observer",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-CHAIN-KORECHAIN",
+     "role": "blockchain",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-TREASURY-KOREVAULTS",
+     "role": "treasury",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-SETTLE-PCF",
+     "role": "settlement",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-CORE-OMEGAPRIME",
+     "role": "global-sovereign",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-CORE-KOREMESH",
+     "role": "global-sovereign",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-AI-BENJII-PRIME",
+     "role": "ai-federation",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-AI-BENJII-MIRROR",
+     "role": "ai-federation",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-AI-INSPECTOR-GADGET",
+     "role": "security-compliance",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-AI-VECTORMESH",
+     "role": "ai-federation",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-AI-GENERAL-BENJII-EXTERNAL",
+     "role": "ai-federation external",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-AI-CHATGPT",
+     "role": "ai-federation external",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    },
+    {
+     "id": "SN-AI-COPILOT-TEAMS",
+     "role": "ai-federation external",
+     "institution": null,
+     "approvedTarget": null,
+     "source": "config/supernodes/supernode-registry.v1.yaml"
+    }
+   ]
+  }
+ ],
+ "unassignedNodes": [
+  {
+   "id": "absa-uganda-agent-node",
+   "namespace": "bank-barcugkx",
+   "role": "bank-agent-node",
+   "bic": "BARCUGKX",
+   "note": "deployed member-shaped node; no USETTL member entry",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "citibank-uganda-agent-node",
+   "namespace": "bank-citiugka",
+   "role": "bank-agent-node",
+   "bic": "CITIUGKA",
+   "note": "distinct from usettl citibank/CITIUS33",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "dfcu-uganda-agent-node",
+   "namespace": "bank-dfcuugka",
+   "role": "bank-agent-node",
+   "bic": "DFCUUGKA",
+   "note": "no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "equity-uganda-agent-node",
+   "namespace": "bank-eqblugka",
+   "role": "bank-agent-node",
+   "bic": "EQBLUGKA",
+   "note": "no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "stanbic-uganda-agent-node",
+   "namespace": "bank-sbicugkx",
+   "role": "bank-agent-node",
+   "bic": "SBICUGKX",
+   "note": "no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "bank-of-uganda-agent-node",
+   "namespace": "bank-ugbaugka",
+   "role": "bank-agent-node",
+   "bic": "UGBAUGKA",
+   "note": "no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "eml-mutual-agent-node",
+   "namespace": "bank-emlmzajj",
+   "role": "bank-agent-node",
+   "bic": "EMLMZAJJ",
+   "note": "no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "sbsw-agent-node",
+   "namespace": "bank-sbswszmb",
+   "role": "bank-agent-node",
+   "bic": "SBSWSZMB",
+   "note": "no USETTL member (Standard Bank Eswatini)",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "standardchartered-agent-node",
+   "namespace": "bank-scblzajj",
+   "role": "bank-agent-node",
+   "bic": "SCBLZAJJ",
+   "note": "no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "stanlib-agent-node",
+   "namespace": "bank-slibzajj",
+   "role": "bank-agent-node",
+   "bic": "SLIBZAJJ",
+   "note": "no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "charles-schwab-ny-agent-node",
+   "namespace": "bank-cschus6s",
+   "role": "bank-agent-node",
+   "bic": "CSCHUS6S",
+   "note": "onboarded 2026-11-09; no USETTL member",
+   "source": "cluster-sa-southafricanorth.banks.json"
+  },
+  {
+   "id": "bdo-agent-node",
+   "namespace": "bank-bnorphmm",
+   "role": "bank-agent-node",
+   "bic": "BNORPHMM",
+   "note": "no USETTL member",
+   "source": "cluster-sea-southeastasia.banks.json"
+  },
+  {
+   "id": "fnb-agent-node / fnb-bank-node / fnb-edge / fnb-ledger-sync-worker",
+   "namespace": "korenet",
+   "role": "bank-agent node trio + sync worker",
+   "bic": "FIRNZAJJ",
+   "note": "FNB member desk lives in core korenet ns, not bank-* ns - maps to usettl member fnb",
+   "source": "docs/node-discovery/NODE_INVENTORY.csv; cluster-sa-southafricanorth.korenet.json"
+  },
+  {
+   "id": "observer-node",
+   "namespace": "korenet + default (akskoreneet)",
+   "role": "observer node",
+   "approvedTarget": "2/2",
+   "note": "platform node, no desk",
+   "source": "cluster-akskoreneet.korenet.json; cluster-sa-southafricanorth.korenet.json"
+  },
+  {
+   "id": "edge-<bank>-<region> nginx proxies (54 deployments)",
+   "namespace": "korenet",
+   "role": "edge proxy tier (nginx -> api-<region>.korenet.cloud; NOT bank-facing)",
+   "note": "deployed for member and non-member banks alike; intended edge-gateway never deployed (GAP-010)",
+   "source": "deploy/staging/prod-ns-korenet.yaml; docs/node-discovery"
+  },
+  {
+   "id": "csob-sk / efg-lu / sgbd-bh agent+edge manifests",
+   "namespace": "bank-* (westeurope pack)",
+   "role": "bank supernode edge/agent (repo-only)",
+   "note": "supernode-registry entries REPO_ONLY; no DSM namespace, no USETTL member",
+   "source": "deploy/k8s/banks-westeurope/; supernode-registry.v1.yaml"
+  }
+ ],
+ "discrepancies": [
+  {
+   "id": "D1",
+   "kind": "EVIDENCE_OVERSTATED",
+   "detail": "member-bank-roots.json says generatedFrom 'usettl.json members (signed-manifest only)' and marks all 49 members evidence=signed-manifest, but only 5 manifest files exist in config/usettl/pairing-manifests (standardbank, bangladesh-bank, dev-bank-maldives, bank-of-ceylon-london, global-bank-commerce). 44 members asserted without on-disk manifest evidence."
+  },
+  {
+   "id": "D2",
+   "kind": "MISSING_REGISTRY_FILE",
+   "detail": "SKILL.md and the generatedFrom field reference 'modules/node-desk/usettl/usettl.json' and 'usettl/members/' manifests (abn-amro, barclays, jpmorgan, metrobank, modhumoti, rbc + documentary emirates-islamic, ubs). Neither servers/node-desk/ nor modules/node-desk/ exists in this repo - node-desk is implemented inside Tools/mcp-sovereign-gateway-server/src/index.ts and its registry dir defaults to ./config/usettl/pairing-manifests."
+  },
+  {
+   "id": "D3",
+   "kind": "COUNT_MISMATCH",
+   "detail": "site/usettl/index.html claims '78 bank desks run in the mesh'; member-bank-roots has 49 members; deployed member-shaped bank-* agent nodes total 32 (29 SA + 3 SEA); site/usettl/banks/ has 70 documentary dirs. No single number reconciles."
+  },
+  {
+   "id": "D4",
+   "kind": "BIC_DRIFT",
+   "detail": "12 member deployments run under a different BIC than member-bank-roots records: african-bank AFRCZAJJ vs AFRIZA21; discovery DISCZAJJ vs DISCZAJ2; grindrod GRIDZAJJ vs GRIDZAJ1; ithala ITHLZAJJ vs ITHAZAJJ; postbank POSCZAJJ vs SBZAZAJP; sarb SARBZAJP vs SRBPZAJP; sasfin SASFZAJJ vs SASFZAJ1; tymebank CBZAZAJJ vs TYMEZAJ1; ubank UBANZAJJ vs UBANZAJ1; zerobank ZERMZAJJ vs ZERBZAJJ (DSM notes ZERMZAJJ is the corrected BIC); modhumoti MODBDDH vs MODHBDDH. supernode-registry sides with the deployed BICs where it lists them (AFRCZAJJ/CBZAZAJJ/ITHLZAJJ/ZERMZAJJ)."
+  },
+  {
+   "id": "D5",
+   "kind": "SHARED_BIC",
+   "detail": "usettl members fnb and rmb both carry BIC FIRNZAJJ; bank-firnzajj namespace deploys rmb-agent-node + edge trio while the fnb desk lives in the korenet ns (fnb-agent-node/fnb-bank-node/fnb-edge)."
+  },
+  {
+   "id": "D6",
+   "kind": "MISSING_SOURCE_FILE",
+   "detail": "supernode-registry.v1.yaml cites config/banking/sa-bank-supernode-wiring.v1.yaml as sources.bankWiring, but config/banking/ in the main tree contains only portal-email-scope.yaml - the wiring map exists only in the .acr-uetr-ctx build-context copy."
+  },
+  {
+   "id": "D7",
+   "kind": "MEMBER_GAP",
+   "detail": "capitec-business appears in supernode-registry (SN-BANK-ZA-CAPITEC-BUSINESS), wiring map and site pack but has no member-bank-roots entry."
+  },
+  {
+   "id": "D8",
+   "kind": "MEMBER_GAP",
+   "detail": "emirates-islamic and ubs are documentary FOUNDING members per SKILL.md/site but absent from member-bank-roots.json entirely."
+  },
+  {
+   "id": "D9",
+   "kind": "UNADMITTED_NODES",
+   "detail": "12 deployed bank-* agent nodes (Absa Uganda, Citibank Uganda, DFCU, Equity Uganda, Stanbic Uganda, Bank of Uganda, EML Mutual, SBSW, Standard Chartered, Stanlib, Charles Schwab NY, BDO) have no USETTL membership - desks exist operationally but are not consortium members."
+  },
+  {
+   "id": "D10",
+   "kind": "REGISTRY_OVERLAP",
+   "detail": "Four overlapping node rosters disagree: supernode-registry banks (16), USETTL members (49+2), wiring-map banks (13), deployed bank-* agent nodes (32). CSOB/EFG/SGBD are supernodes+deploy manifests but no DSM namespace and no USETTL member; 54 edge-* nginx proxies exist for member and non-member banks and are KoreNet-internal proxies, not member nodes."
+  }
+ ],
+ "runtimeInventories": [
+  {
+   "mechanism": "Desired State Manifest corpus",
+   "location": "config/desired-state/",
+   "coverage": "global.core.json (5 components, akskoreneet default ns); cluster-akskoreneet.korenet.json (8); cluster-sa-southafricanorth.korenet.json (232 in korenet ns); cluster-sa-southafricanorth.banks.json (29 bank-* ns, v5); cluster-sea-southeastasia.banks.json (3 bank-* ns, v2)",
+   "consumedBy": "KoreNet.OmegaEngine/DesiredState/DesiredStateComparator + ScaleInstructionReconciler"
+  },
+  {
+   "mechanism": "k8s namespaces bank-<bic>",
+   "location": "aks-korenet-banks-southafricanorth (29) + aks-korenet-banks-southeastasia (3)",
+   "coverage": "per-bank <bank>-agent-node singleton + optional korenet-edge trio"
+  },
+  {
+   "mechanism": "node-desk runtime maps",
+   "location": "Tools/mcp-sovereign-gateway-server/src/index.ts",
+   "coverage": "usettlMembersCache from NODE_DESK_REGISTRY_DIR; in-memory nodeDeskCrossings + nodeDeskAdmissionRequests"
+  },
+  {
+   "mechanism": "KSSCP SQL registries",
+   "location": "src/KoreNet.Ksscp (Node, Trust, Certificate, ApNumber, Mandate, Delegation)",
+   "coverage": "institutional trust store; KSSCP_SQL_WRITER_CONNECTION_STRING"
+  },
+  {
+   "mechanism": "KoreChain /nodes/register + fabric-data mesh_node entities",
+   "location": "NodeManagement.Module/NodeManagementService.cs",
+   "coverage": "node registration; post-remediation verifies acceptance"
+  },
+  {
+   "mechanism": "korenet-prime agent OS registry + fleet heartbeat store",
+   "location": "services/korenet-prime; KoreNet.API Fleet stores",
+   "coverage": "fleet agent registration/heartbeats (ephemeral, documented gaps)"
+  },
+  {
+   "mechanism": "edge-tier render pack",
+   "location": "deploy/k8s/edge-tier/",
+   "coverage": "5-module edge tier per bank-<bic> ns; rendered: sbzazajj, sdsbszmb"
+  },
+  {
+   "mechanism": "regional edge proxies",
+   "location": "deploy/staging/prod-ns-korenet.yaml",
+   "coverage": "54 edge-<bank>-<region> nginx deployments proxying to api-<region>.korenet.cloud"
+  },
+  {
+   "mechanism": "scale-control instructions",
+   "location": "config/scale-control/",
+   "coverage": "desk/node/workload scoped scale-down instructions; only SCALE-EXAMPLE-001 present"
+  },
+  {
+   "mechanism": "ledger-sync bank profiles",
+   "location": "korenet_infrastructure/banking_rails/bank_profiles.py",
+   "coverage": "5 BICs: CEKOSKBX, CITIUS33, FIRNZAJJ, SBZAZAJJ, BSHROMRU"
+  },
+  {
+   "mechanism": "node-discovery runtime inventory",
+   "location": "docs/node-discovery/NODE_INVENTORY.csv",
+   "coverage": "26-node evidence-backed inventory (2026-11-xx capture)"
+  }
+ ],
+ "counts": {
+  "usettlMembers": 49,
+  "usettlFounding": 6,
+  "usettlAdmitted": 43,
+  "documentaryFoundingMembers": 2,
+  "signedManifestsOnDisk": 5,
+  "deployedBankAgentNodes": 32,
+  "usettlMembersWithDeployedNode": 21,
+  "usettlMembersWithoutDeployedNode": 28,
+  "deployedNodesWithoutUsettlMembership": 12,
+  "supernodeRegistryNodes": 32,
+  "wiringMapBanks": 13,
+  "edgeProxyDeployments": 54
+ }
+}

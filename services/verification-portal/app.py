@@ -34,6 +34,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 
@@ -2231,12 +2232,12 @@ def settlement(reference):
 
 @app.route("/health")
 def health():
-    return jsonify({"service": "verification-portal", "status": "healthy"})
+    return jsonify(truth_panel.process_health('verification-portal'))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"service": "verification-portal", "status": "ready"})
+    return jsonify({"status": "ready", "service": 'verification-portal', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.route("/api/verify/lick", methods=["POST"])

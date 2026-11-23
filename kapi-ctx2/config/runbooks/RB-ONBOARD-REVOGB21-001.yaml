@@ -1,0 +1,278 @@
+runbookId: RB-ONBOARD-REVOGB21-001
+version: "1.0.0"
+status: PENDING_IMPLEMENTATION
+title: Onboard Revolut Ltd (REVOGB21) - namespace, bank-agent node, edge mTLS gateway, registry rows
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONBOARD-REVOGB21-001"
+
+# First-time onboarding of REVOGB21 (Revolut Ltd) onto the bank-rail
+# substrate. A paired-wallet corridor already names this bank
+# (config/vaults/wise-revolut-vault-pairing.yaml, REVOGB21_CORRIDOR) but no
+# rail exists to reach it. Success is a populated bank-revogb21 namespace
+# running in SHADOW MODE and a registry row set inserted through
+# rails-provisioning. It does NOT move money, does NOT submit bank
+# instructions, and does NOT flip production_enabled.
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  shadowModeOnly: true
+  idempotent: true
+  additiveOnly: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  failClosed: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunFirstRequired: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankAgentImageRequired: true
+  passwordAuthenticationAllowed: false
+  # Owner doctrine (drift report fleet flag): production_enabled stays 0 on
+  # every registry row until per-bank shadow verification completes and the
+  # owner approves the flip. This runbook inserts rows with
+  # production_enabled=false and contains no step that can set it true.
+  productionEnabledFlipForbidden: true
+  exactSingleBankMappingRequired: true
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+  productionEnabledInvariant: >-
+    railsync.bank_agent_node.production_enabled remains 0 fleet-wide until
+    per-bank shadow verification plus owner approval; arm != launch.
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  oidcIssuer: https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/
+  bank:
+    slug: revogb21
+    bic: REVOGB21
+    bankCode: REVO
+    legalName: "Revolut Ltd"
+    profile: config/banks/revolut.yaml
+    baseCurrency: GBP
+  namespaces:
+    - bank-revogb21
+  workloads:
+    # bank-agent-node image: services/bank-agent-node (generic pull consumer -
+    # Service Bus rail-events/<slug>-ledger-sync subscription + HTTP push from
+    # universal-settlement; evidence signed to inward-confirmation-ingestor via
+    # ICI_WEBHOOK_SECRET). Deployment conventions per deploy/k8s/efg-agent-node.yaml
+    # and Scripts/bank_agent_node_rollout.py.
+    - name: bank-revogb21
+      kind: Deployment
+      service: bank-revogb21
+      image: korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8080
+      role: rail-termination-node
+      envIdentity:
+        KORENET_BANK_SLUG: revogb21
+        KORENET_BANK_KEY: REVO
+        KORENET_BANK_BIC: REVOGB21
+        KORENET_EDGE_REGION: southafricanorth
+        BANK_SERVICE_BUS_TOPIC: rail-events
+        BANK_SERVICE_BUS_SUBSCRIPTION: revogb21-ledger-sync
+    # edge-gateway image: mTLS termination node presenting the bank-facing
+    # listener; requires TLS cert + client-CA secrets before any external host
+    # is published.
+    - name: edge-revogb21
+      kind: Deployment
+      service: edge-revogb21
+      image: korenetsacr.azurecr.io/korenet-edge-gateway:1.1.1-cff79de095
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8443
+      role: mtls-gateway
+  canonicalServices:
+    - edge-revogb21-southafricanorth
+    - bank-revogb21-southafricanorth
+  gatewayHosts:
+    - revogb21.edge.korenet.cloud
+
+prerequisites:
+  namespace:
+    # Edge namespace is created empty first; agents are deployed only after
+    # every prerequisite below verifies (same two-phase pattern as
+    # bank-sbswszmb under RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001).
+    - "namespace bank-revogb21 created on aks-korenet-banks-southafricanorth (edge namespace; additive only)"
+  workloadIdentity:
+    - "REVOGB21-scoped Workload Identity (Entra app + federated credential bound to namespace service account bank-revogb21)"
+    - "least-privilege RBAC scoped to namespace bank-revogb21 only"
+  secrets:
+    # All credential material is Key Vault / korenet-secrets CSI references -
+    # never inline values (AGENTS.md uniform identity posture).
+    - "korenet-secrets CSI SecretProviderClass for bank-revogb21 hydrating signing-key bank-revogb21-signing-key"
+    - "edge-gateway-secrets keys iciWebhookSecret and serviceBusConnection available to the bank-agent workload"
+    - "korenet-sql-connection keys ConnectionStrings__FabricSqlDb and KORENET_SQL_CONNECTION_STRING available to the bank-agent workload"
+    - "REVOGB21-scoped API token Secret for the read-only bank surface (keys: api-token)"
+    - "REVOGB21-scoped TLS certificate Secret (keys: tls.crt, tls.key) and client-CA Secret (keys: ca.crt) for the edge mTLS gateway"
+  dataPlane:
+    - "Azure SQL Entra principal bank_revogb21 / r_bank_revogb21 provisioned via the MSSQL bootstrap pattern (see RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001) - Entra-only, password auth forbidden, observer schema append-only"
+    - "Service Bus subscription revogb21-ledger-sync on topic rail-events"
+  bankSide:
+    - "bank-confirmed endpoints, credentials and allowlist returned under a KoreNation proposal for REVOGB21 - PENDING; endpoint_host stays NULL until supplied, never invented"
+    - "FCA authorisation reference DEFERRED pending bank confirmation - shadow-mode rollout renders bank.sarbLicense=UNVERIFIED-DEFERRED; non-shadow promotion blocked until verified"
+
+registryProvisioning:
+  # Governed step: rows are inserted through the rails-provisioning service
+  # (Infrastructure/helm/KoreNet-umbrella/charts/rails-provisioning) as part of
+  # this runbook's approval envelope - NEVER by direct SQL writes
+  # (drift report remediation item 1; FindBankAgentAsync resolves delivery
+  # scope from railsync.bank_agent_node by BIC).
+  channel: rails-provisioning
+  directSqlForbidden: true
+  table: railsync.bank_agent_node
+  environment: production
+  region: southafricanorth
+  rows:
+    - node_id: edge.revogb21.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+    - node_id: bankface.revogb21.production.southafricanorth
+      node_side: BANK_FACING
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+      endpoint_host: null # NULL until Revolut Ltd issues production coordinates
+    - node_id: korenet.bank-rail.revogb21.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+  nodeDefaults:
+    bank_id: SDS
+    bank_name: "Revolut Ltd"
+    bank_swift: REVOGB21
+    tenant_id: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    cluster: aks-korenet-banks-southafricanorth
+    namespace: bank-revogb21
+    capabilities:
+      - OBSERVE_TRANSACTION
+      - RETRIEVE_STATEMENT
+      - RETRIEVE_BALANCE
+      - ACKNOWLEDGE_EVENT
+      - RECONCILE
+    schema_versions:
+      - "1.0.0"
+    credential_reference: null # Key Vault NAME only when issued; NULL until then
+    certificate_reference: null
+  vaultBinding:
+    # Least privilege: observe/reconcile only. REQUEST_POSTING and
+    # REQUEST_SETTLEMENT are deliberately NOT granted (register_fnb_agent_nodes.py
+    # doctrine) - money movement stays behind the gated runbook executor.
+    deferred: true
+    reason: "REVOGB21_CORRIDOR is declared in the paired-wallet config; bind only after canonical vault creation completes, and even then never grant REQUEST_POSTING/REQUEST_SETTLEMENT."
+
+requiredParameters:
+  - image
+  - edgeGatewayImage
+  - serviceBusNamespaceFqdn
+  - dnsZoneResourceId
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ONBOARD_REVOGB21_SHADOW
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_onboard_revogb21_001.py # pending implementation; do not execute until authored and reviewed
+  helmChart: Infrastructure/edge-nodes/helm/korenet-edge
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  manifestConventions:
+    - deploy/k8s/efg-agent-node.yaml
+    - Scripts/bank_agent_node_rollout.py
+  readinessEvidence:
+    - bank-revogb21 and edge-revogb21 desired and Ready replicas
+    - EndpointSlice ready addresses for both services
+    - bank-agent /health and /readyz green via service proxy
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+    - gateway LoadBalancer IPv4 address
+    - transactionally published korenet.cloud A record for revogb21.edge.korenet.cloud
+    - rails-provisioning rows present with enabled=true and production_enabled=false
+
+verification:
+  - manifestSha256Binding
+  - immutableImageDigestBinding
+  - serverSideDryRun
+  - namespaceAndNameScopeBinding
+  - rolloutCompletesWithinTimeout
+  - podRunningWithZeroRestarts
+  - livenessHealthyInCluster
+  - readinessReportsShadowOrDegradedWithUnmetRequirements
+  - registryRowsInsertedViaRailsProvisioningOnly
+  - registryProductionEnabledAllFalse
+  - noIngressCreated
+  - noDirectSqlWrite
+  - exactRollbackOnFailure
+
+# The node becomes a live money route only when bank credentials exist, an
+# ingress publishes it, rails are switched on, AND production_enabled is
+# flipped under a separate approval. All are deliberately outside this runbook.
+forbiddenMutations:
+  - ingress
+  - dnsOutsideDeclaredARecord
+  - credentialValues
+  - vault
+  - paymentRail
+  - financialState
+  - productionEnabled
+  - requestPostingPermission
+  - requestSettlementPermission
+  - directSqlWrite
+
+outOfScope:
+  - moneyMovement
+  - bankInstructionSubmission
+  - productionEnablement
+  - vaultCreationOrBinding
+  - certificateIssuanceValues
+  - corridorActivation
+  - pairedWalletFunding # corridor funding legs require bank-side evidence; replaying internal events is forbidden
+
+blockers:
+  - id: REVOGB21-CHANNEL-ABSENT
+    impact: >-
+      No REVOGB21 bank-agent, edge, SWIFT interface or host-to-host rail exists
+      anywhere in the estate; this runbook creates the shadow-mode substrate
+      only. Corridor funding evidence still requires a
+      bank agreement - cannot be self-remediated.
+  - id: BANK-CREDENTIALS-PENDING
+    impact: >-
+      No bank-confirmed endpoints, credentials or allowlist for Revolut Ltd.
+      endpoint_host and credential/certificate references stay NULL; the edge
+      reports degraded/unverified until issued.
+  - id: SCRIPT-NOT-IMPLEMENTED
+    impact: >-
+      Scripts/rb_onboard_revogb21_001.py is not yet authored; runbook status is
+      PENDING_IMPLEMENTATION and must not be executed until the executor exists
+      and passes dry-run review.

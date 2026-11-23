@@ -1,0 +1,28 @@
+{
+  "posture_id": "SENTINEL-POSTURE-20260119063655-F13CB799",
+  "sentinel_mode": "EXECUTE_WITH_HUMAN_ACK",
+  "krpt_tiers_armed": [
+    "A"
+  ],
+  "krpt_tiers_monitor_only": [
+    "B",
+    "C"
+  ],
+  "allowed_actions": [
+    "bank_exception_escalation",
+    "visibility_reconciliation",
+    "ops_notification_dispatch"
+  ],
+  "blocked_actions": [
+    "funds_force_post",
+    "manual_credit_without_treasury_ack"
+  ],
+  "effective_from": "2026-01-19T06:36:55.691234+00:00Z",
+  "broadcast_targets": [
+    "sentinel-ops@korenet.cloud",
+    "gbcc-ops@korenet.cloud",
+    "treasury-oversight@korenet.cloud"
+  ],
+  "lick_signature": "",
+  "created_at": "2026-01-19T06:36:55.691234+00:00Z"
+}

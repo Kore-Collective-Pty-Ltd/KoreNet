@@ -1,0 +1,82 @@
+{
+ "ManifestId": "dsm-global-core-v1",
+ "Scope": "Global",
+ "ScopeKey": "global",
+ "Version": 1,
+ "IssuedAtUtc": "2026-11-02T00:00:00Z",
+ "IssuedBy": "Devin-DSM-authoring",
+ "Baseline": {
+  "capturedAtUtc": "2026-11-02",
+  "source": "kubectl akskoreneet-admin get deploy -n default (verified live 2026-11-02)",
+  "fleetIntent": "omega10 (7 intelligence deployments), omega20 (~20), omega30 (10), omega40 intelligence fleet \u2014 all 2/2 on akskoreneet default ns; enumerated in a later version, this seed asserts the header set only",
+  "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
+ },
+ "Components": [
+  {
+   "Name": "omega-engine",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 1,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "observedReplicas": "1/1",
+    "note": "single-replica at baseline; MaxReplicas=2 permits the HA target",
+    "baselineSource": "live-verify-2026-11-02"
+   }
+  },
+  {
+   "Name": "omega10-autonomous-software-factory",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "observedReplicas": "2/2",
+    "baselineSource": "live-verify-2026-11-02"
+   }
+  },
+  {
+   "Name": "omega10-self-healing",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "observedReplicas": "2/2",
+    "baselineSource": "live-verify-2026-11-02"
+   }
+  },
+  {
+   "Name": "omega20-config-drift-intelligence",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "observedReplicas": "2/2",
+    "baselineSource": "live-verify-2026-11-02"
+   }
+  },
+  {
+   "Name": "omega30-recon-intelligence",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {},
+   "Baseline": {
+    "observedReplicas": "2/2",
+    "baselineSource": "live-verify-2026-11-02"
+   }
+  }
+ ]
+}

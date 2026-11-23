@@ -23,6 +23,29 @@ logger = logging.getLogger("pcf.watch")
 _INTERVAL = int(os.environ.get("PCF_WATCH_INTERVAL_S", "120"))
 _WINDOW_H = int(os.environ.get("PCF_WATCH_WINDOW_H", "72"))
 
+# Leader election: at replicas>1 every pod would sweep and emit the same
+# transitions. Downstream dedupe uses deterministic message ids, but only the
+# fencing-token holder should sweep at all — it halves the DB read load and
+# removes the duplicate-emit window entirely. Without a shared lease backend
+# the local file store keeps today's behaviour (each replica leads itself —
+# see KORENET_SQL_CONNECTION_STRING / KORENET_LEASE_DIR before relying on
+# multi-replica dedupe).
+try:
+    import fencing
+
+    _elector = fencing.elector_from_env(
+        "pcf-confirmation-watch", ttl_s=max(30.0, _INTERVAL * 2)
+    )
+except Exception as _fencing_exc:  # pragma: no cover - module absent pre-deploy
+    logger.warning("fencing unavailable (%s) — watch loop unfenced", _fencing_exc)
+    _elector = None
+
+
+def _is_sweep_leader() -> bool:
+    if _elector is None:
+        return True
+    return _elector.acquire_or_renew()
+
 _last: Dict[str, str] = {}  # uetr -> combined state hash
 _last_nostro: Dict[str, str] = {}  # uetr -> last nostro dimension state
 _stats = {
@@ -107,9 +130,12 @@ def start() -> Optional[threading.Thread]:
         logger.info("confirmation watch loop started (interval=%ss)", _INTERVAL)
         while True:
             try:
-                n = sweep(pub)
-                if n:
-                    logger.info("emitted %d confirmation transitions", n)
+                if _is_sweep_leader():
+                    n = sweep(pub)
+                    if n:
+                        logger.info("emitted %d confirmation transitions", n)
+                else:
+                    logger.debug("sweep skipped: not leader")
             except Exception as exc:
                 _stats["last_error"] = str(exc)
                 logger.error("sweep failed: %s", exc)

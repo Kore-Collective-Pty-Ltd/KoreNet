@@ -1,0 +1,1806 @@
+{
+  "execution_id": "TSLC-20251220165716-334B8A68",
+  "timestamp": "2025-12-20T16:57:16.920267+00:00",
+  "global_release_id": "GR-TSLC-20251220165716-334B8A68",
+  "value_date": "T+0",
+  "settlement_scope": "TREASURY_TO_CUSTOMER",
+  "vault_results": {
+    "KCSA": {
+      "vault_id": "KCSA",
+      "status": "COMPLETED",
+      "steps": {
+        "verification": {
+          "transaction_id": "LV-CDA6EBFC6CCD",
+          "credit_exists": true,
+          "is_reconciled": true,
+          "compliance_holds": [],
+          "sanction_holds": [],
+          "current_status": "RELEASED",
+          "amount": 0.0,
+          "currency": "USD",
+          "vault_id": "KCSA",
+          "timestamp": "2025-12-20T16:57:16.897353+00:00"
+        },
+        "instruction": {
+          "instruction_id": "TOI-20251220165716-A3E1D6CC",
+          "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+          "value_date": "T+0",
+          "source_vault": "KCSA",
+          "target_account": "CUSTOMER-KCSA",
+          "amount": 0.0,
+          "currency": "USD",
+          "holds_permitted": false,
+          "pending_states_permitted": false,
+          "timestamp": "2025-12-20T16:57:16.897989+00:00",
+          "authorization_level": "SOVEREIGN_LICK"
+        },
+        "settlement": {
+          "settlement_id": "SLC-20251220165716-87E304E1",
+          "method": "treasury_journal",
+          "status": "SETTLED",
+          "treasury_hold_id": "TH-F0AC703F65F4",
+          "reconciliation_reference": "REC-20251220165716-87EF70",
+          "timestamp": "2025-12-20T16:57:16.902196+00:00"
+        },
+        "credit": {
+          "account_id": "CUSTOMER-KCSA",
+          "available_balance": 0.0,
+          "spendable_balance": 0.0,
+          "withdrawable_status": true,
+          "memo_flags_removed": true,
+          "shadow_flags_removed": true,
+          "pending_flags_removed": true,
+          "apo_state": "SPENDABLE",
+          "timestamp": "2025-12-20T16:57:16.905520+00:00"
+        },
+        "confirmation": {
+          "confirmation_id": "SC-20251220165716-B25783D6",
+          "settlement_id": "SLC-20251220165716-87E304E1",
+          "timestamp": "2025-12-20T16:57:16.906752+00:00",
+          "value_date": "T+0",
+          "account_credit_confirmed": true,
+          "ops_acknowledgment": "RECEIVED",
+          "audit_trail_sealed": true,
+          "evidence_hash": "8cb4df303115ed91f4ef84dc4b9a6f3fa24bfada47bab1afe1270399fd1c3177",
+          "ledger_archive_id": "LA-685C2B2AFAC4"
+        }
+      },
+      "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+      "ops_confirmation": "RECEIVED",
+      "audit_trail": "SEALED"
+    },
+    "KV-COMPLIANCE-15B": {
+      "vault_id": "KV-COMPLIANCE-15B",
+      "status": "COMPLETED",
+      "steps": {
+        "verification": {
+          "transaction_id": "LV-22E8DF98F4C2",
+          "credit_exists": true,
+          "is_reconciled": true,
+          "compliance_holds": [],
+          "sanction_holds": [],
+          "current_status": "RELEASED",
+          "amount": 0.0,
+          "currency": "USD",
+          "vault_id": "KV-COMPLIANCE-15B",
+          "timestamp": "2025-12-20T16:57:16.900876+00:00"
+        },
+        "instruction": {
+          "instruction_id": "TOI-20251220165716-EA64F3F6",
+          "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+          "value_date": "T+0",
+          "source_vault": "KV-COMPLIANCE-15B",
+          "target_account": "CUSTOMER-KV-COMPLIANCE-15B",
+          "amount": 0.0,
+          "currency": "USD",
+          "holds_permitted": false,
+          "pending_states_permitted": false,
+          "timestamp": "2025-12-20T16:57:16.902478+00:00",
+          "authorization_level": "SOVEREIGN_LICK"
+        },
+        "settlement": {
+          "settlement_id": "SLC-20251220165716-0AAF5178",
+          "method": "treasury_journal",
+          "status": "SETTLED",
+          "treasury_hold_id": "TH-7402F0D7B93E",
+          "reconciliation_reference": "REC-20251220165716-7BC91F",
+          "timestamp": "2025-12-20T16:57:16.905112+00:00"
+        },
+        "credit": {
+          "account_id": "CUSTOMER-KV-COMPLIANCE-15B",
+          "available_balance": 0.0,
+          "spendable_balance": 0.0,
+          "withdrawable_status": true,
+          "memo_flags_removed": true,
+          "shadow_flags_removed": true,
+          "pending_flags_removed": true,
+          "apo_state": "SPENDABLE",
+          "timestamp": "2025-12-20T16:57:16.909189+00:00"
+        },
+        "confirmation": {
+          "confirmation_id": "SC-20251220165716-6EF36C85",
+          "settlement_id": "SLC-20251220165716-0AAF5178",
+          "timestamp": "2025-12-20T16:57:16.910182+00:00",
+          "value_date": "T+0",
+          "account_credit_confirmed": true,
+          "ops_acknowledgment": "RECEIVED",
+          "audit_trail_sealed": true,
+          "evidence_hash": "559f5617dfb7110098b834f41a4cd9c36b768857768b91e014d050c477ff41c9",
+          "ledger_archive_id": "LA-AC0D7C07AF0C"
+        }
+      },
+      "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+      "ops_confirmation": "RECEIVED",
+      "audit_trail": "SEALED"
+    },
+    "KV-MASTER": {
+      "vault_id": "KV-MASTER",
+      "status": "COMPLETED",
+      "steps": {
+        "verification": {
+          "transaction_id": "LV-BDDDB9185D41",
+          "credit_exists": true,
+          "is_reconciled": true,
+          "compliance_holds": [],
+          "sanction_holds": [],
+          "current_status": "RELEASED",
+          "amount": 0.0,
+          "currency": "USD",
+          "vault_id": "KV-MASTER",
+          "timestamp": "2025-12-20T16:57:16.898149+00:00"
+        },
+        "instruction": {
+          "instruction_id": "TOI-20251220165716-66EAE808",
+          "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+          "value_date": "T+0",
+          "source_vault": "KV-MASTER",
+          "target_account": "CUSTOMER-KV-MASTER",
+          "amount": 0.0,
+          "currency": "USD",
+          "holds_permitted": false,
+          "pending_states_permitted": false,
+          "timestamp": "2025-12-20T16:57:16.899846+00:00",
+          "authorization_level": "SOVEREIGN_LICK"
+        },
+        "settlement": {
+          "settlement_id": "SLC-20251220165716-FF30A901",
+          "method": "treasury_journal",
+          "status": "SETTLED",
+          "treasury_hold_id": "TH-BF46FE19E5E4",
+          "reconciliation_reference": "REC-20251220165716-C063E2",
+          "timestamp": "2025-12-20T16:57:16.902578+00:00"
+        },
+        "credit": {
+          "account_id": "CUSTOMER-KV-MASTER",
+          "available_balance": 0.0,
+          "spendable_balance": 0.0,
+          "withdrawable_status": true,
+          "memo_flags_removed": true,
+          "shadow_flags_removed": true,
+          "pending_flags_removed": true,
+          "apo_state": "SPENDABLE",
+          "timestamp": "2025-12-20T16:57:16.909351+00:00"
+        },
+        "confirmation": {
+          "confirmation_id": "SC-20251220165716-0201937F",
+          "settlement_id": "SLC-20251220165716-FF30A901",
+          "timestamp": "2025-12-20T16:57:16.914544+00:00",
+          "value_date": "T+0",
+          "account_credit_confirmed": true,
+          "ops_acknowledgment": "RECEIVED",
+          "audit_trail_sealed": true,
+          "evidence_hash": "4a48f30e88d48eff38d8752973fa7c777994c38c34ee7b2bb9116044a8b48d4c",
+          "ledger_archive_id": "LA-C39C520D4350"
+        }
+      },
+      "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+      "ops_confirmation": "RECEIVED",
+      "audit_trail": "SEALED"
+    },
+    "KV-CRYPTO-90B": {
+      "vault_id": "KV-CRYPTO-90B",
+      "status": "COMPLETED",
+      "steps": {
+        "verification": {
+          "transaction_id": "LV-EC223AD07738",
+          "credit_exists": true,
+          "is_reconciled": true,
+          "compliance_holds": [],
+          "sanction_holds": [],
+          "current_status": "RELEASED",
+          "amount": 0.0,
+          "currency": "USD",
+          "vault_id": "KV-CRYPTO-90B",
+          "timestamp": "2025-12-20T16:57:16.899649+00:00"
+        },
+        "instruction": {
+          "instruction_id": "TOI-20251220165716-AE6F0A67",
+          "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+          "value_date": "T+0",
+          "source_vault": "KV-CRYPTO-90B",
+          "target_account": "CUSTOMER-KV-CRYPTO-90B",
+          "amount": 0.0,
+          "currency": "USD",
+          "holds_permitted": false,
+          "pending_states_permitted": false,
+          "timestamp": "2025-12-20T16:57:16.901372+00:00",
+          "authorization_level": "SOVEREIGN_LICK"
+        },
+        "settlement": {
+          "settlement_id": "SLC-20251220165716-01A7B599",
+          "method": "treasury_journal",
+          "status": "SETTLED",
+          "treasury_hold_id": "TH-66F61DFD8305",
+          "reconciliation_reference": "REC-20251220165716-3C3168",
+          "timestamp": "2025-12-20T16:57:16.904042+00:00"
+        },
+        "credit": {
+          "account_id": "CUSTOMER-KV-CRYPTO-90B",
+          "available_balance": 0.0,
+          "spendable_balance": 0.0,
+          "withdrawable_status": true,
+          "memo_flags_removed": true,
+          "shadow_flags_removed": true,
+          "pending_flags_removed": true,
+          "apo_state": "SPENDABLE",
+          "timestamp": "2025-12-20T16:57:16.909827+00:00"
+        },
+        "confirmation": {
+          "confirmation_id": "SC-20251220165716-72FE1EB5",
+          "settlement_id": "SLC-20251220165716-01A7B599",
+          "timestamp": "2025-12-20T16:57:16.914333+00:00",
+          "value_date": "T+0",
+          "account_credit_confirmed": true,
+          "ops_acknowledgment": "RECEIVED",
+          "audit_trail_sealed": true,
+          "evidence_hash": "3303c0bd58622d92703f5f86a677186fb3ad842a7ee0a721de486aa50252ee41",
+          "ledger_archive_id": "LA-2822A7948C9C"
+        }
+      },
+      "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+      "ops_confirmation": "RECEIVED",
+      "audit_trail": "SEALED"
+    },
+    "KV-INSTANT-75B": {
+      "vault_id": "KV-INSTANT-75B",
+      "status": "COMPLETED",
+      "steps": {
+        "verification": {
+          "transaction_id": "LV-3011AB27B7C5",
+          "credit_exists": true,
+          "is_reconciled": true,
+          "compliance_holds": [],
+          "sanction_holds": [],
+          "current_status": "RELEASED",
+          "amount": 0.0,
+          "currency": "USD",
+          "vault_id": "KV-INSTANT-75B",
+          "timestamp": "2025-12-20T16:57:16.899227+00:00"
+        },
+        "instruction": {
+          "instruction_id": "TOI-20251220165716-3E1CA413",
+          "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+          "value_date": "T+0",
+          "source_vault": "KV-INSTANT-75B",
+          "target_account": "CUSTOMER-KV-INSTANT-75B",
+          "amount": 0.0,
+          "currency": "USD",
+          "holds_permitted": false,
+          "pending_states_permitted": false,
+          "timestamp": "2025-12-20T16:57:16.901091+00:00",
+          "authorization_level": "SOVEREIGN_LICK"
+        },
+        "settlement": {
+          "settlement_id": "SLC-20251220165716-17BE3FDF",
+          "method": "treasury_journal",
+          "status": "SETTLED",
+          "treasury_hold_id": "TH-0F62D18E6021",
+          "reconciliation_reference": "REC-20251220165716-E12B1B",
+          "timestamp": "2025-12-20T16:57:16.904232+00:00"
+        },
+        "credit": {
+          "account_id": "CUSTOMER-KV-INSTANT-75B",
+          "available_balance": 0.0,
+          "spendable_balance": 0.0,
+          "withdrawable_status": true,
+          "memo_flags_removed": true,
+          "shadow_flags_removed": true,
+          "pending_flags_removed": true,
+          "apo_state": "SPENDABLE",
+          "timestamp": "2025-12-20T16:57:16.913218+00:00"
+        },
+        "confirmation": {
+          "confirmation_id": "SC-20251220165716-CEC83521",
+          "settlement_id": "SLC-20251220165716-17BE3FDF",
+          "timestamp": "2025-12-20T16:57:16.915766+00:00",
+          "value_date": "T+0",
+          "account_credit_confirmed": true,
+          "ops_acknowledgment": "RECEIVED",
+          "audit_trail_sealed": true,
+          "evidence_hash": "0f13b8ce6ae03643caf5ccd2ce5defecdbdee41bad1ab160e067f07705397ced",
+          "ledger_archive_id": "LA-79A8347C90A0"
+        }
+      },
+      "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+      "ops_confirmation": "RECEIVED",
+      "audit_trail": "SEALED"
+    },
+    "LIQUIDITY-BRIDGE": {
+      "vault_id": "LIQUIDITY-BRIDGE",
+      "status": "COMPLETED",
+      "steps": {
+        "verification": {
+          "transaction_id": "LV-B9A34FF5EFBA",
+          "credit_exists": true,
+          "is_reconciled": true,
+          "compliance_holds": [],
+          "sanction_holds": [],
+          "current_status": "RELEASED",
+          "amount": 0.0,
+          "currency": "USD",
+          "vault_id": "LIQUIDITY-BRIDGE",
+          "timestamp": "2025-12-20T16:57:16.908168+00:00"
+        },
+        "instruction": {
+          "instruction_id": "TOI-20251220165716-826917C2",
+          "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+          "value_date": "T+0",
+          "source_vault": "LIQUIDITY-BRIDGE",
+          "target_account": "CUSTOMER-LIQUIDITY-BRIDGE",
+          "amount": 0.0,
+          "currency": "USD",
+          "holds_permitted": false,
+          "pending_states_permitted": false,
+          "timestamp": "2025-12-20T16:57:16.910487+00:00",
+          "authorization_level": "SOVEREIGN_LICK"
+        },
+        "settlement": {
+          "settlement_id": "SLC-20251220165716-ACF1ADA0",
+          "method": "treasury_journal",
+          "status": "SETTLED",
+          "treasury_hold_id": "TH-2C146CDBF993",
+          "reconciliation_reference": "REC-20251220165716-4FE785",
+          "timestamp": "2025-12-20T16:57:16.916767+00:00"
+        },
+        "credit": {
+          "account_id": "CUSTOMER-LIQUIDITY-BRIDGE",
+          "available_balance": 0.0,
+          "spendable_balance": 0.0,
+          "withdrawable_status": true,
+          "memo_flags_removed": true,
+          "shadow_flags_removed": true,
+          "pending_flags_removed": true,
+          "apo_state": "SPENDABLE",
+          "timestamp": "2025-12-20T16:57:16.918574+00:00"
+        },
+        "confirmation": {
+          "confirmation_id": "SC-20251220165716-67871C9D",
+          "settlement_id": "SLC-20251220165716-ACF1ADA0",
+          "timestamp": "2025-12-20T16:57:16.919292+00:00",
+          "value_date": "T+0",
+          "account_credit_confirmed": true,
+          "ops_acknowledgment": "RECEIVED",
+          "audit_trail_sealed": true,
+          "evidence_hash": "7b8422856b95a7b8238e42063c20ec00c5620f1095408c98ec9d0f8e5b0ea695",
+          "ledger_archive_id": "LA-D07FF7E37F4A"
+        }
+      },
+      "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+      "ops_confirmation": "RECEIVED",
+      "audit_trail": "SEALED"
+    },
+    "NOMFC": {
+      "vault_id": "NOMFC",
+      "status": "COMPLETED",
+      "steps": {
+        "verification": {
+          "transaction_id": "LV-F4A5A0526AB9",
+          "credit_exists": true,
+          "is_reconciled": true,
+          "compliance_holds": [],
+          "sanction_holds": [],
+          "current_status": "RELEASED",
+          "amount": 0.0,
+          "currency": "USD",
+          "vault_id": "NOMFC",
+          "timestamp": "2025-12-20T16:57:16.913916+00:00"
+        },
+        "instruction": {
+          "instruction_id": "TOI-20251220165716-0222A776",
+          "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+          "value_date": "T+0",
+          "source_vault": "NOMFC",
+          "target_account": "CUSTOMER-NOMFC",
+          "amount": 0.0,
+          "currency": "USD",
+          "holds_permitted": false,
+          "pending_states_permitted": false,
+          "timestamp": "2025-12-20T16:57:16.916454+00:00",
+          "authorization_level": "SOVEREIGN_LICK"
+        },
+        "settlement": {
+          "settlement_id": "SLC-20251220165716-9203B55A",
+          "method": "treasury_journal",
+          "status": "SETTLED",
+          "treasury_hold_id": "TH-B62A359CDE5D",
+          "reconciliation_reference": "REC-20251220165716-4F7699",
+          "timestamp": "2025-12-20T16:57:16.917553+00:00"
+        },
+        "credit": {
+          "account_id": "CUSTOMER-NOMFC",
+          "available_balance": 0.0,
+          "spendable_balance": 0.0,
+          "withdrawable_status": true,
+          "memo_flags_removed": true,
+          "shadow_flags_removed": true,
+          "pending_flags_removed": true,
+          "apo_state": "SPENDABLE",
+          "timestamp": "2025-12-20T16:57:16.918973+00:00"
+        },
+        "confirmation": {
+          "confirmation_id": "SC-20251220165716-8C629333",
+          "settlement_id": "SLC-20251220165716-9203B55A",
+          "timestamp": "2025-12-20T16:57:16.919496+00:00",
+          "value_date": "T+0",
+          "account_credit_confirmed": true,
+          "ops_acknowledgment": "RECEIVED",
+          "audit_trail_sealed": true,
+          "evidence_hash": "fb5cc344362f2c540b506a02ef397e91d6ea787384d5ad74f44f2cf33d7ade32",
+          "ledger_archive_id": "LA-22ECF06330A0"
+        }
+      },
+      "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+      "ops_confirmation": "RECEIVED",
+      "audit_trail": "SEALED"
+    }
+  },
+  "audit_trail": [
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "EXECUTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.896558+00:00",
+      "details": {
+        "execution_id": "TSLC-20251220165716-334B8A68",
+        "inputs": {
+          "global_release_id": "",
+          "confirmation_hash": "",
+          "value_date": "T+0",
+          "settlement_scope": "TREASURY_TO_CUSTOMER",
+          "instruction_type": "FINAL_RELEASE_CUSTOMER_CREDIT",
+          "execution_window": "IMMEDIATE",
+          "vault_ids": [],
+          "currencies": [
+            "EUR",
+            "USD",
+            "ZAR",
+            "BTC",
+            "USDT"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.896975+00:00",
+      "details": {
+        "vault_id": "KCSA"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.897375+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "verification_id": "LV-CDA6EBFC6CCD",
+        "credit_exists": true,
+        "is_reconciled": true,
+        "compliance_holds": [],
+        "sanction_holds": [],
+        "current_status": "RELEASED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.897493+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "amount": 0.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.897646+00:00",
+      "details": {
+        "vault_id": "KV-MASTER"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_DISPATCHED",
+      "timestamp": "2025-12-20T16:57:16.898001+00:00",
+      "details": {
+        "instruction_id": "TOI-20251220165716-A3E1D6CC",
+        "directive": "Convert treasury credit to customer spendable balance. Apply same-day value date (T+0). No further holds or pending states permitted.",
+        "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+        "value_date": "T+0",
+        "source_vault": "KCSA",
+        "target_account": "CUSTOMER-KCSA",
+        "amount": 0.0,
+        "currency": "USD",
+        "holds_permitted": false,
+        "pending_states_permitted": false,
+        "authorization_level": "SOVEREIGN_LICK",
+        "execution_window": "IMMEDIATE",
+        "timestamp": "2025-12-20T16:57:16.897989+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.898167+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "verification_id": "LV-BDDDB9185D41",
+        "credit_exists": true,
+        "is_reconciled": true,
+        "compliance_holds": [],
+        "sanction_holds": [],
+        "current_status": "RELEASED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.898281+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.898613+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_STARTED",
+      "timestamp": "2025-12-20T16:57:16.898719+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "instruction_id": "TOI-20251220165716-A3E1D6CC"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.898980+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.899240+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "verification_id": "LV-3011AB27B7C5",
+        "credit_exists": true,
+        "is_reconciled": true,
+        "compliance_holds": [],
+        "sanction_holds": [],
+        "current_status": "RELEASED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.899438+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "amount": 0.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.899662+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "verification_id": "LV-EC223AD07738",
+        "credit_exists": true,
+        "is_reconciled": true,
+        "compliance_holds": [],
+        "sanction_holds": [],
+        "current_status": "RELEASED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_DISPATCHED",
+      "timestamp": "2025-12-20T16:57:16.899864+00:00",
+      "details": {
+        "instruction_id": "TOI-20251220165716-66EAE808",
+        "directive": "Convert treasury credit to customer spendable balance. Apply same-day value date (T+0). No further holds or pending states permitted.",
+        "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+        "value_date": "T+0",
+        "source_vault": "KV-MASTER",
+        "target_account": "CUSTOMER-KV-MASTER",
+        "amount": 0.0,
+        "currency": "USD",
+        "holds_permitted": false,
+        "pending_states_permitted": false,
+        "authorization_level": "SOVEREIGN_LICK",
+        "execution_window": "IMMEDIATE",
+        "timestamp": "2025-12-20T16:57:16.899846+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.900007+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "amount": 0.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_JOURNAL_ENTRY_CREATED",
+      "timestamp": "2025-12-20T16:57:16.900232+00:00",
+      "details": {
+        "journal_id": "TJ-C882CEFC4DA8",
+        "debit_account": "TREASURY-KCSA",
+        "credit_account": "CUSTOMER-KCSA",
+        "amount": 0.0,
+        "currency": "USD",
+        "value_date": "T+0",
+        "narrative": "Treasury to Customer Credit Conversion - T+0 Settlement",
+        "timestamp": "2025-12-20T16:57:16.900226+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_STARTED",
+      "timestamp": "2025-12-20T16:57:16.900370+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "instruction_id": "TOI-20251220165716-66EAE808"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.900553+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "amount": 0.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.900892+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "verification_id": "LV-22E8DF98F4C2",
+        "credit_exists": true,
+        "is_reconciled": true,
+        "compliance_holds": [],
+        "sanction_holds": [],
+        "current_status": "RELEASED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_DISPATCHED",
+      "timestamp": "2025-12-20T16:57:16.901102+00:00",
+      "details": {
+        "instruction_id": "TOI-20251220165716-3E1CA413",
+        "directive": "Convert treasury credit to customer spendable balance. Apply same-day value date (T+0). No further holds or pending states permitted.",
+        "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+        "value_date": "T+0",
+        "source_vault": "KV-INSTANT-75B",
+        "target_account": "CUSTOMER-KV-INSTANT-75B",
+        "amount": 0.0,
+        "currency": "USD",
+        "holds_permitted": false,
+        "pending_states_permitted": false,
+        "authorization_level": "SOVEREIGN_LICK",
+        "execution_window": "IMMEDIATE",
+        "timestamp": "2025-12-20T16:57:16.901091+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_DISPATCHED",
+      "timestamp": "2025-12-20T16:57:16.901402+00:00",
+      "details": {
+        "instruction_id": "TOI-20251220165716-AE6F0A67",
+        "directive": "Convert treasury credit to customer spendable balance. Apply same-day value date (T+0). No further holds or pending states permitted.",
+        "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+        "value_date": "T+0",
+        "source_vault": "KV-CRYPTO-90B",
+        "target_account": "CUSTOMER-KV-CRYPTO-90B",
+        "amount": 0.0,
+        "currency": "USD",
+        "holds_permitted": false,
+        "pending_states_permitted": false,
+        "authorization_level": "SOVEREIGN_LICK",
+        "execution_window": "IMMEDIATE",
+        "timestamp": "2025-12-20T16:57:16.901372+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_STARTED",
+      "timestamp": "2025-12-20T16:57:16.901554+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "instruction_id": "TOI-20251220165716-3E1CA413"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_JOURNAL_ENTRY_CREATED",
+      "timestamp": "2025-12-20T16:57:16.901793+00:00",
+      "details": {
+        "journal_id": "TJ-DE8A88E70F10",
+        "debit_account": "TREASURY-KV-MASTER",
+        "credit_account": "CUSTOMER-KV-MASTER",
+        "amount": 0.0,
+        "currency": "USD",
+        "value_date": "T+0",
+        "narrative": "Treasury to Customer Credit Conversion - T+0 Settlement",
+        "timestamp": "2025-12-20T16:57:16.901786+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_STARTED",
+      "timestamp": "2025-12-20T16:57:16.901931+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "instruction_id": "TOI-20251220165716-AE6F0A67"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.902051+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "amount": 0.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.902212+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "settlement_id": "SLC-20251220165716-87E304E1",
+        "method": "treasury_journal",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_DISPATCHED",
+      "timestamp": "2025-12-20T16:57:16.902492+00:00",
+      "details": {
+        "instruction_id": "TOI-20251220165716-EA64F3F6",
+        "directive": "Convert treasury credit to customer spendable balance. Apply same-day value date (T+0). No further holds or pending states permitted.",
+        "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+        "value_date": "T+0",
+        "source_vault": "KV-COMPLIANCE-15B",
+        "target_account": "CUSTOMER-KV-COMPLIANCE-15B",
+        "amount": 0.0,
+        "currency": "USD",
+        "holds_permitted": false,
+        "pending_states_permitted": false,
+        "authorization_level": "SOVEREIGN_LICK",
+        "execution_window": "IMMEDIATE",
+        "timestamp": "2025-12-20T16:57:16.902478+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.902594+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "settlement_id": "SLC-20251220165716-FF30A901",
+        "method": "treasury_journal",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.902745+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "settlement_id": "SLC-20251220165716-87E304E1"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.902989+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "settlement_id": "SLC-20251220165716-FF30A901"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_JOURNAL_ENTRY_CREATED",
+      "timestamp": "2025-12-20T16:57:16.903188+00:00",
+      "details": {
+        "journal_id": "TJ-9BC16AE0F9F4",
+        "debit_account": "TREASURY-KV-CRYPTO-90B",
+        "credit_account": "CUSTOMER-KV-CRYPTO-90B",
+        "amount": 0.0,
+        "currency": "USD",
+        "value_date": "T+0",
+        "narrative": "Treasury to Customer Credit Conversion - T+0 Settlement",
+        "timestamp": "2025-12-20T16:57:16.903181+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_STARTED",
+      "timestamp": "2025-12-20T16:57:16.903342+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "instruction_id": "TOI-20251220165716-EA64F3F6"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_JOURNAL_ENTRY_CREATED",
+      "timestamp": "2025-12-20T16:57:16.903601+00:00",
+      "details": {
+        "journal_id": "TJ-A5FDB64B7E4C",
+        "debit_account": "TREASURY-KV-INSTANT-75B",
+        "credit_account": "CUSTOMER-KV-INSTANT-75B",
+        "amount": 0.0,
+        "currency": "USD",
+        "value_date": "T+0",
+        "narrative": "Treasury to Customer Credit Conversion - T+0 Settlement",
+        "timestamp": "2025-12-20T16:57:16.903595+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.903810+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "from_state": "VISIBLE",
+        "to_state": "DEPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.903913+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "from_state": "VISIBLE",
+        "to_state": "DEPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.904060+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "settlement_id": "SLC-20251220165716-01A7B599",
+        "method": "treasury_journal",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.904248+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "settlement_id": "SLC-20251220165716-17BE3FDF",
+        "method": "treasury_journal",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.904372+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "from_state": "DEPENDABLE",
+        "to_state": "AVAILABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_JOURNAL_ENTRY_CREATED",
+      "timestamp": "2025-12-20T16:57:16.904680+00:00",
+      "details": {
+        "journal_id": "TJ-7EEF4BD485B8",
+        "debit_account": "TREASURY-KV-COMPLIANCE-15B",
+        "credit_account": "CUSTOMER-KV-COMPLIANCE-15B",
+        "amount": 0.0,
+        "currency": "USD",
+        "value_date": "T+0",
+        "narrative": "Treasury to Customer Credit Conversion - T+0 Settlement",
+        "timestamp": "2025-12-20T16:57:16.904673+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.904878+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "settlement_id": "SLC-20251220165716-17BE3FDF"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.904997+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "from_state": "AVAILABLE",
+        "to_state": "SPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.905125+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "settlement_id": "SLC-20251220165716-0AAF5178",
+        "method": "treasury_journal",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "FLAGS_REMOVED",
+      "timestamp": "2025-12-20T16:57:16.905257+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "flags": {
+          "memo_flags": [
+            "MEMO_HOLD",
+            "MEMO_PENDING"
+          ],
+          "shadow_flags": [
+            "SHADOW_BALANCE",
+            "SHADOW_PENDING"
+          ],
+          "pending_flags": [
+            "PENDING_SETTLEMENT",
+            "PENDING_COMPLIANCE",
+            "PENDING_APPROVAL"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.905334+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "settlement_id": "SLC-20251220165716-01A7B599"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.905532+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "account_id": "CUSTOMER-KCSA",
+        "apo_state": "SPENDABLE",
+        "withdrawable_status": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.905661+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "from_state": "DEPENDABLE",
+        "to_state": "AVAILABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.905997+00:00",
+      "details": {
+        "vault_id": "KCSA",
+        "settlement_id": "SLC-20251220165716-87E304E1"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.906063+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "settlement_id": "SLC-20251220165716-0AAF5178"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.906121+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "from_state": "VISIBLE",
+        "to_state": "DEPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.906189+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "from_state": "AVAILABLE",
+        "to_state": "SPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.906264+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "from_state": "VISIBLE",
+        "to_state": "DEPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.906515+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "from_state": "VISIBLE",
+        "to_state": "DEPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_GENERATED",
+      "timestamp": "2025-12-20T16:57:16.906761+00:00",
+      "details": {
+        "confirmation_id": "SC-20251220165716-B25783D6",
+        "evidence_hash": "8cb4df303115ed91f4ef84dc4b9a6f3fa24bfada47bab1afe1270399fd1c3177",
+        "ledger_archive_id": "LA-685C2B2AFAC4",
+        "audit_trail_sealed": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.906870+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "from_state": "DEPENDABLE",
+        "to_state": "AVAILABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.907010+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "from_state": "DEPENDABLE",
+        "to_state": "AVAILABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.907431+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.907754+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "from_state": "AVAILABLE",
+        "to_state": "SPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "FLAGS_REMOVED",
+      "timestamp": "2025-12-20T16:57:16.907815+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "flags": {
+          "memo_flags": [
+            "MEMO_HOLD",
+            "MEMO_PENDING"
+          ],
+          "shadow_flags": [
+            "SHADOW_BALANCE",
+            "SHADOW_PENDING"
+          ],
+          "pending_flags": [
+            "PENDING_SETTLEMENT",
+            "PENDING_COMPLIANCE",
+            "PENDING_APPROVAL"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.908023+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "from_state": "AVAILABLE",
+        "to_state": "SPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.908180+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "verification_id": "LV-B9A34FF5EFBA",
+        "credit_exists": true,
+        "is_reconciled": true,
+        "compliance_holds": [],
+        "sanction_holds": [],
+        "current_status": "RELEASED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.908397+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "from_state": "DEPENDABLE",
+        "to_state": "AVAILABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.908640+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "amount": 0.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "FLAGS_REMOVED",
+      "timestamp": "2025-12-20T16:57:16.908725+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "flags": {
+          "memo_flags": [
+            "MEMO_HOLD",
+            "MEMO_PENDING"
+          ],
+          "shadow_flags": [
+            "SHADOW_BALANCE",
+            "SHADOW_PENDING"
+          ],
+          "pending_flags": [
+            "PENDING_SETTLEMENT",
+            "PENDING_COMPLIANCE",
+            "PENDING_APPROVAL"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "FLAGS_REMOVED",
+      "timestamp": "2025-12-20T16:57:16.908902+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "flags": {
+          "memo_flags": [
+            "MEMO_HOLD",
+            "MEMO_PENDING"
+          ],
+          "shadow_flags": [
+            "SHADOW_BALANCE",
+            "SHADOW_PENDING"
+          ],
+          "pending_flags": [
+            "PENDING_SETTLEMENT",
+            "PENDING_COMPLIANCE",
+            "PENDING_APPROVAL"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.909073+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "from_state": "AVAILABLE",
+        "to_state": "SPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.909205+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "account_id": "CUSTOMER-KV-COMPLIANCE-15B",
+        "apo_state": "SPENDABLE",
+        "withdrawable_status": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.909367+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "account_id": "CUSTOMER-KV-MASTER",
+        "apo_state": "SPENDABLE",
+        "withdrawable_status": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "FLAGS_REMOVED",
+      "timestamp": "2025-12-20T16:57:16.909452+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "flags": {
+          "memo_flags": [
+            "MEMO_HOLD",
+            "MEMO_PENDING"
+          ],
+          "shadow_flags": [
+            "SHADOW_BALANCE",
+            "SHADOW_PENDING"
+          ],
+          "pending_flags": [
+            "PENDING_SETTLEMENT",
+            "PENDING_COMPLIANCE",
+            "PENDING_APPROVAL"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.909603+00:00",
+      "details": {
+        "vault_id": "KV-COMPLIANCE-15B",
+        "settlement_id": "SLC-20251220165716-0AAF5178"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.909838+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "account_id": "CUSTOMER-KV-CRYPTO-90B",
+        "apo_state": "SPENDABLE",
+        "withdrawable_status": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_GENERATED",
+      "timestamp": "2025-12-20T16:57:16.910194+00:00",
+      "details": {
+        "confirmation_id": "SC-20251220165716-6EF36C85",
+        "evidence_hash": "559f5617dfb7110098b834f41a4cd9c36b768857768b91e014d050c477ff41c9",
+        "ledger_archive_id": "LA-AC0D7C07AF0C",
+        "audit_trail_sealed": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.910331+00:00",
+      "details": {
+        "vault_id": "KV-CRYPTO-90B",
+        "settlement_id": "SLC-20251220165716-01A7B599"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_DISPATCHED",
+      "timestamp": "2025-12-20T16:57:16.910499+00:00",
+      "details": {
+        "instruction_id": "TOI-20251220165716-826917C2",
+        "directive": "Convert treasury credit to customer spendable balance. Apply same-day value date (T+0). No further holds or pending states permitted.",
+        "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+        "value_date": "T+0",
+        "source_vault": "LIQUIDITY-BRIDGE",
+        "target_account": "CUSTOMER-LIQUIDITY-BRIDGE",
+        "amount": 0.0,
+        "currency": "USD",
+        "holds_permitted": false,
+        "pending_states_permitted": false,
+        "authorization_level": "SOVEREIGN_LICK",
+        "execution_window": "IMMEDIATE",
+        "timestamp": "2025-12-20T16:57:16.910487+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.912701+00:00",
+      "details": {
+        "vault_id": "NOMFC"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.912943+00:00",
+      "details": {
+        "vault_id": "KV-MASTER",
+        "settlement_id": "SLC-20251220165716-FF30A901"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.913286+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "account_id": "CUSTOMER-KV-INSTANT-75B",
+        "apo_state": "SPENDABLE",
+        "withdrawable_status": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_STARTED",
+      "timestamp": "2025-12-20T16:57:16.913670+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "instruction_id": "TOI-20251220165716-826917C2"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "LEDGER_VERIFICATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.913934+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "verification_id": "LV-F4A5A0526AB9",
+        "credit_exists": true,
+        "is_reconciled": true,
+        "compliance_holds": [],
+        "sanction_holds": [],
+        "current_status": "RELEASED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_GENERATED",
+      "timestamp": "2025-12-20T16:57:16.914340+00:00",
+      "details": {
+        "confirmation_id": "SC-20251220165716-72FE1EB5",
+        "evidence_hash": "3303c0bd58622d92703f5f86a677186fb3ad842a7ee0a721de486aa50252ee41",
+        "ledger_archive_id": "LA-2822A7948C9C",
+        "audit_trail_sealed": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_GENERATED",
+      "timestamp": "2025-12-20T16:57:16.914553+00:00",
+      "details": {
+        "confirmation_id": "SC-20251220165716-0201937F",
+        "evidence_hash": "4a48f30e88d48eff38d8752973fa7c777994c38c34ee7b2bb9116044a8b48d4c",
+        "ledger_archive_id": "LA-C39C520D4350",
+        "audit_trail_sealed": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.914733+00:00",
+      "details": {
+        "vault_id": "KV-INSTANT-75B",
+        "settlement_id": "SLC-20251220165716-17BE3FDF"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_JOURNAL_ENTRY_CREATED",
+      "timestamp": "2025-12-20T16:57:16.915583+00:00",
+      "details": {
+        "journal_id": "TJ-7388C60DAE25",
+        "debit_account": "TREASURY-LIQUIDITY-BRIDGE",
+        "credit_account": "CUSTOMER-LIQUIDITY-BRIDGE",
+        "amount": 0.0,
+        "currency": "USD",
+        "value_date": "T+0",
+        "narrative": "Treasury to Customer Credit Conversion - T+0 Settlement",
+        "timestamp": "2025-12-20T16:57:16.915577+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_GENERATED",
+      "timestamp": "2025-12-20T16:57:16.915773+00:00",
+      "details": {
+        "confirmation_id": "SC-20251220165716-CEC83521",
+        "evidence_hash": "0f13b8ce6ae03643caf5ccd2ce5defecdbdee41bad1ab160e067f07705397ced",
+        "ledger_archive_id": "LA-79A8347C90A0",
+        "audit_trail_sealed": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.915894+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "amount": 0.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_OPS_INSTRUCTION_DISPATCHED",
+      "timestamp": "2025-12-20T16:57:16.916463+00:00",
+      "details": {
+        "instruction_id": "TOI-20251220165716-0222A776",
+        "directive": "Convert treasury credit to customer spendable balance. Apply same-day value date (T+0). No further holds or pending states permitted.",
+        "operation_type": "TREASURY_TO_CUSTOMER_CREDIT_CONVERSION",
+        "value_date": "T+0",
+        "source_vault": "NOMFC",
+        "target_account": "CUSTOMER-NOMFC",
+        "amount": 0.0,
+        "currency": "USD",
+        "holds_permitted": false,
+        "pending_states_permitted": false,
+        "authorization_level": "SOVEREIGN_LICK",
+        "execution_window": "IMMEDIATE",
+        "timestamp": "2025-12-20T16:57:16.916454+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_STARTED",
+      "timestamp": "2025-12-20T16:57:16.916686+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "instruction_id": "TOI-20251220165716-0222A776"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.916778+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "settlement_id": "SLC-20251220165716-ACF1ADA0",
+        "method": "treasury_journal",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "TREASURY_JOURNAL_ENTRY_CREATED",
+      "timestamp": "2025-12-20T16:57:16.916987+00:00",
+      "details": {
+        "journal_id": "TJ-B62E5C9273B5",
+        "debit_account": "TREASURY-NOMFC",
+        "credit_account": "CUSTOMER-NOMFC",
+        "amount": 0.0,
+        "currency": "USD",
+        "value_date": "T+0",
+        "narrative": "Treasury to Customer Credit Conversion - T+0 Settlement",
+        "timestamp": "2025-12-20T16:57:16.916977+00:00"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.917451+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "settlement_id": "SLC-20251220165716-ACF1ADA0"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_LOOP_CLOSURE_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.917571+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "settlement_id": "SLC-20251220165716-9203B55A",
+        "method": "treasury_journal",
+        "status": "SETTLED"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.917672+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "from_state": "VISIBLE",
+        "to_state": "DEPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.917802+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "settlement_id": "SLC-20251220165716-9203B55A"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.917889+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "from_state": "DEPENDABLE",
+        "to_state": "AVAILABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.918001+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "from_state": "VISIBLE",
+        "to_state": "DEPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.918102+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "from_state": "AVAILABLE",
+        "to_state": "SPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.918223+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "from_state": "DEPENDABLE",
+        "to_state": "AVAILABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "FLAGS_REMOVED",
+      "timestamp": "2025-12-20T16:57:16.918330+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "flags": {
+          "memo_flags": [
+            "MEMO_HOLD",
+            "MEMO_PENDING"
+          ],
+          "shadow_flags": [
+            "SHADOW_BALANCE",
+            "SHADOW_PENDING"
+          ],
+          "pending_flags": [
+            "PENDING_SETTLEMENT",
+            "PENDING_COMPLIANCE",
+            "PENDING_APPROVAL"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "APO_STATE_TRANSITION",
+      "timestamp": "2025-12-20T16:57:16.918444+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "from_state": "AVAILABLE",
+        "to_state": "SPENDABLE"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.918582+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "account_id": "CUSTOMER-LIQUIDITY-BRIDGE",
+        "apo_state": "SPENDABLE",
+        "withdrawable_status": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "FLAGS_REMOVED",
+      "timestamp": "2025-12-20T16:57:16.918691+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "flags": {
+          "memo_flags": [
+            "MEMO_HOLD",
+            "MEMO_PENDING"
+          ],
+          "shadow_flags": [
+            "SHADOW_BALANCE",
+            "SHADOW_PENDING"
+          ],
+          "pending_flags": [
+            "PENDING_SETTLEMENT",
+            "PENDING_COMPLIANCE",
+            "PENDING_APPROVAL"
+          ]
+        }
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.918802+00:00",
+      "details": {
+        "vault_id": "LIQUIDITY-BRIDGE",
+        "settlement_id": "SLC-20251220165716-ACF1ADA0"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "CUSTOMER_CREDIT_FINALIZATION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.918983+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "account_id": "CUSTOMER-NOMFC",
+        "apo_state": "SPENDABLE",
+        "withdrawable_status": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_STARTED",
+      "timestamp": "2025-12-20T16:57:16.919143+00:00",
+      "details": {
+        "vault_id": "NOMFC",
+        "settlement_id": "SLC-20251220165716-9203B55A"
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_GENERATED",
+      "timestamp": "2025-12-20T16:57:16.919298+00:00",
+      "details": {
+        "confirmation_id": "SC-20251220165716-67871C9D",
+        "evidence_hash": "7b8422856b95a7b8238e42063c20ec00c5620f1095408c98ec9d0f8e5b0ea695",
+        "ledger_archive_id": "LA-D07FF7E37F4A",
+        "audit_trail_sealed": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "SETTLEMENT_CONFIRMATION_GENERATED",
+      "timestamp": "2025-12-20T16:57:16.919503+00:00",
+      "details": {
+        "confirmation_id": "SC-20251220165716-8C629333",
+        "evidence_hash": "fb5cc344362f2c540b506a02ef397e91d6ea787384d5ad74f44f2cf33d7ade32",
+        "ledger_archive_id": "LA-22ECF06330A0",
+        "audit_trail_sealed": true
+      }
+    },
+    {
+      "execution_id": "TSLC-20251220165716-334B8A68",
+      "event": "EXECUTION_COMPLETED",
+      "timestamp": "2025-12-20T16:57:16.920299+00:00",
+      "details": {
+        "total_vaults": 7,
+        "completed": 7,
+        "failed": 0,
+        "settlement_status": "COMPLETED",
+        "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+        "ops_confirmation": "RECEIVED",
+        "audit_trail": "SEALED"
+      }
+    }
+  ],
+  "summary": {
+    "total_vaults": 7,
+    "completed": 7,
+    "failed": 0,
+    "settlement_status": "COMPLETED",
+    "customer_funds_state": "VISIBLE|SPENDABLE|AVAILABLE",
+    "ops_confirmation": "RECEIVED",
+    "audit_trail": "SEALED"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.779452+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.779462+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.779465+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.779467+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.779467+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.779467+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:34.779467+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:34.779467+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:34.779467+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:34.779467+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

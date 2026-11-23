@@ -26,6 +26,7 @@ from typing import Any
 
 from fastapi import FastAPI
 
+import fencing
 from canonical import sha256_hex
 from config import CONFIG, OMEGAFINAL_REGISTER_RUNBOOK_ID, OMEGAFINAL_SOURCE_DOCUMENT
 from convergence import Action, ConvergencePlanner, load_convergence_map
@@ -59,6 +60,26 @@ _lock = threading.Lock()
 publisher = EventPublisher(
     CONFIG.service_bus_namespace, CONFIG.event_topic, CONFIG.events_enabled
 )
+
+# Leader election + fencing. This service SIGNS approval envelopes (Key Vault
+# RS256, convergence-executor authority); at >1 replica two loops would sign
+# and submit the same runbook calls in parallel. Only the fencing-token holder
+# may run a cycle. With no shared backend configured the lease resolves to a
+# local file store — correct under the current single-replica posture and a
+# hard boundary the day replicas scale up (set KORENET_SQL_CONNECTION_STRING
+# or a shared KORENET_LEASE_DIR before scaling).
+_elector = fencing.elector_from_env(
+    "finalisation-orchestrator", ttl_s=max(30.0, CONFIG.cycle_interval_s * 2)
+)
+
+
+def _require_cycle_leadership() -> int:
+    """Fence check for the convergence cycle: returns the fencing token when
+    this replica holds the leader lease, raises NotLeaderError otherwise."""
+    if _elector is None:
+        return 0  # no fencing configured — single-replica local posture
+    _elector.acquire_or_renew()
+    return _elector.require_leader()
 
 
 def _crypto_client():
@@ -157,11 +178,12 @@ def _get_planner() -> ConvergencePlanner:
 def run_cycle() -> dict:
     correlation_id = str(uuid.uuid4())
     _state["lastCycleCorrelationId"] = correlation_id
+    leader_epoch = _require_cycle_leadership()
     publisher.publish(
         "FinCycleStarted",
         correlation_id=correlation_id,
         severity="INFO",
-        payload={"mode": CONFIG.convergence_mode},
+        payload={"mode": CONFIG.convergence_mode, "leaderEpoch": leader_epoch},
     )
 
     if CONFIG.kill_switch or CONFIG.convergence_mode == "off":
@@ -322,6 +344,10 @@ def _loop():
                 run_cycle()
             _state["cyclesRun"] += 1
             _state["lastCycleAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        except fencing.NotLeaderError:
+            # A peer replica holds the fencing token — we must not sign or
+            # submit. Idle until the next tick re-elects us or the peer wins.
+            log.info("cycle skipped: not leader")
         except Exception:
             _state["cyclesFailed"] += 1
             log.exception("cycle failed")
@@ -374,5 +400,7 @@ def trigger_cycle():
         return {"status": "busy", "correlationId": _state["lastCycleCorrelationId"]}
     try:
         return run_cycle()
+    except fencing.NotLeaderError:
+        return {"status": "not-leader", "correlationId": _state["lastCycleCorrelationId"]}
     finally:
         _lock.release()

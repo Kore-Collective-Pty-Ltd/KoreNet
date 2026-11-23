@@ -51,6 +51,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from payment_idempotency import (  # noqa: E402
+    PaymentAlreadyExecuted,
+    PaymentIdempotency,
+)
+
 RUNBOOK = "RB-ABNAMRO-SWIFT-INITIATE-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 DISABLE_ENV = "RUNBOOK_DISABLE_ABNAMRO_SWIFT_INITIATE"
@@ -300,10 +306,10 @@ def main() -> int:
             "idempotencyKey required (max 35 chars — it becomes the pain.001 MsgId/EndToEndId)"
         )
 
-    dry_run = (
-        params.get("dryRun", params.get("dry_run", True)) is not False
-        and params.get("execute") is not True
-    )
+    # Owner directive (SCRIPTS remediation): executable live posture — the
+    # wire is transmitted unless parameters.dryRun (or dry_run) is explicitly
+    # true. All fail-closed gates below are unchanged.
+    dry_run = params.get("dryRun", params.get("dry_run", False)) is True
 
     created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     instruction = _build_pain001(params, amount_minor, currency, created)
@@ -370,6 +376,15 @@ def main() -> int:
             "ABN-AMRO-H2H-TRANSPORT-CERT-PFX absent — no bank-issued mTLS "
             "credential; the wire cannot be transmitted (fail-closed)"
         )
+
+    # Idempotency guard (SCRIPTS remediation item C): the same
+    # idempotencyKey + instruction hash must never be transmitted twice.
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK)
+    _idem_key = _idem.key(idempotency_key, {"instructionSha256": instruction_sha256})
+    try:
+        _idem.assert_not_executed(_idem_key)
+    except PaymentAlreadyExecuted as exc:
+        fail(str(exc))
 
     try:
         _publish_audit(correlation_id, "abnamro.wire.dispatch_intent", audit_data)
@@ -466,6 +481,7 @@ def main() -> int:
         )
         return 3
 
+    _idem.record_executed(_idem_key, {"bankReference": bank_reference})
     print(
         json.dumps(
             {

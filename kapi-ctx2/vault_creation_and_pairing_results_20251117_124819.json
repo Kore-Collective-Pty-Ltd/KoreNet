@@ -1,0 +1,356 @@
+{
+  "timestamp": "2025-11-17T12:48:19.638491",
+  "total": 29,
+  "vaults_created": 0,
+  "accounts_paired": 0,
+  "results": [
+    {
+      "name": "Strategic Five",
+      "accountNumber": "7744623385",
+      "koreId": "KORE-ENT-04A05870-14C0",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Promise Ncube",
+      "accountNumber": "1095776160",
+      "koreId": "KORE-ENT-02DAD691-1489",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Philip Sklar Jr",
+      "accountNumber": "1066897792",
+      "koreId": "KORE-ENT-01380CF3-0B7E",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Morrison Connect",
+      "accountNumber": "7734246095",
+      "koreId": "KORE-ENT-0185C853-0CD8",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Ambient",
+      "accountNumber": "7799839834",
+      "koreId": "KORE-ENT-02EA66B9-0DD9",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Erica Swart",
+      "accountNumber": "1091327456",
+      "koreId": "KORE-ENT-03C474FC-12B6",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Luke Anthony Maiden",
+      "accountNumber": "1060598878",
+      "koreId": "KORE-ENT-035B7968-24F3",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Zaheer Sheikh",
+      "accountNumber": "1092398196",
+      "koreId": "KORE-ENT-034A4887-1502",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Zelmarie Botha",
+      "accountNumber": "1057831684",
+      "koreId": "KORE-ENT-0322FE39-13EC",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Cornelius Hlatswayo",
+      "accountNumber": "1065964873",
+      "koreId": "KORE-ENT-058BFF96-0C2E",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Lwandisa Princess Majali",
+      "accountNumber": "1015752799",
+      "koreId": "KORE-ENT-036EE3FC-22DA",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Corne van Tonder",
+      "accountNumber": "1070215963",
+      "koreId": "KORE-ENT-03EDE831-1E6D",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Jonathan Gumbi",
+      "accountNumber": "1069276220",
+      "koreId": "KORE-ENT-01E1E776-0E88",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Christiaan Sklar",
+      "accountNumber": "1048564939",
+      "koreId": "KORE-ENT-015D6E85-1A92",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Thabiso Mokoena",
+      "accountNumber": "1049722300",
+      "koreId": "KORE-ENT-02B0458E-1527",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Kate Lily Maiden",
+      "accountNumber": "1045938133",
+      "koreId": "KORE-ENT-00C523F1-11CB",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Eugene Joubert",
+      "accountNumber": "1078405400",
+      "koreId": "KORE-ENT-038E332C-17A7",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Stephen Senkubuge",
+      "accountNumber": "1079922737",
+      "koreId": "KORE-ENT-040CBC9B-1E5E",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Philip Sklar Snr",
+      "accountNumber": "1093454567",
+      "koreId": "KORE-ENT-00BC4261-1D73",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Elise Tshilumba",
+      "accountNumber": "1084898855",
+      "koreId": "KORE-ENT-034C0A66-0823",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Wyatt Milton",
+      "accountNumber": "1014032004",
+      "koreId": "KORE-ENT-04724F05-0B6B",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Corne Kotze",
+      "accountNumber": "1020053318",
+      "koreId": "KORE-ENT-00F210BB-0F62",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Philip Smith",
+      "accountNumber": "1035957385",
+      "koreId": "KORE-ENT-01749EBF-141F",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Dr Neo Coangae",
+      "accountNumber": "1070309384",
+      "koreId": "KORE-ENT-02D7C81B-0FE3",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Alexander Sklar",
+      "accountNumber": "1090438485",
+      "koreId": "KORE-ENT-03F541C3-0843",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Jethro Rombwa",
+      "accountNumber": "1031627156",
+      "koreId": "KORE-ENT-05EF7AC9-1163",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Etienne Dundee Walters Du Plooy",
+      "accountNumber": "1021494352",
+      "koreId": "KORE-ENT-0266E8C1-0D26",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Rian van Der Walt",
+      "accountNumber": "1080296271",
+      "koreId": "KORE-ENT-02CCFAB1-1961",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    },
+    {
+      "name": "Dr Agrippa Damba",
+      "accountNumber": "1069067494",
+      "koreId": "KORE-ENT-038C483D-1341",
+      "vaultCreated": false,
+      "vaultId": null,
+      "paired": false,
+      "pairingId": null,
+      "errors": [
+        "Vault creation failed: 400 - {\"error\":\"Failed to create institutional vault: Requested value 'SOUTH_AFRICA' was not found.\"}"
+      ]
+    }
+  ]
+}

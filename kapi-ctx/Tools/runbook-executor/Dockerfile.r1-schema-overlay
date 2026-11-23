@@ -1,0 +1,31 @@
+# Overlay build: recompiles the executor's dist from source and layers it onto the
+# currently deployed runtime image with matching production dependencies and retained runtime assets.
+# Base MUST be the digest currently running in production.
+FROM node:20-bookworm-slim AS executor-builder
+WORKDIR /build
+COPY Tools/runbook-executor/package*.json ./
+RUN npm ci --ignore-scripts
+COPY Tools/runbook-executor/tsconfig.json ./tsconfig.json
+COPY Tools/runbook-executor/src ./src
+RUN node node_modules/typescript/bin/tsc
+RUN npm prune --omit=dev --ignore-scripts
+
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:cfd5eef233e4908e69791363148e0d068dad214a77b88069a2022fe559e83892
+ARG EXECUTOR_TENANT_ID
+ENV EXECUTOR_TENANT_ID=${EXECUTOR_TENANT_ID}
+RUN node -e "if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(process.env.EXECUTOR_TENANT_ID || '')) { throw new Error('Explicit executor tenant UUID is required'); }"
+COPY --from=executor-builder /build/dist/ /app/dist/
+COPY --from=executor-builder /build/node_modules/ /app/node_modules/
+COPY --from=executor-builder /build/package*.json /app/
+COPY Tools/runbook-executor/runtime/executor-persistence.sql /app/runtime/executor-persistence.sql
+COPY Tools/runbook-executor/public/thorium/ /app/public/thorium/
+COPY Scripts/rb_fnb_account_onboard_001.py /app/Scripts/rb_fnb_account_onboard_001.py
+COPY Scripts/rb_fnb_r1_binding_rbac_apply_001.py /app/Scripts/rb_fnb_r1_binding_rbac_apply_001.py
+COPY Scripts/pnr_preflight_check.py /app/Scripts/pnr_preflight_check.py
+COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml /app/config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml
+COPY deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml /app/deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml
+COPY config/runbooks/RB-FNB-ACCOUNT-ONBOARD-001.yaml /app/config/runbooks/RB-FNB-ACCOUNT-ONBOARD-001.yaml
+COPY config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml /app/config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml
+COPY deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml /app/deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml
+COPY config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml /app/config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml
+COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml /app/config/runbooks/RB-FNB-THORIUM-EFT-001.yaml

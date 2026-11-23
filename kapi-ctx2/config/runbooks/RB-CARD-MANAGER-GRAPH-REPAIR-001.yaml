@@ -1,0 +1,49 @@
+runbookId: RB-CARD-MANAGER-GRAPH-REPAIR-001
+title: Card Manager Microsoft Graph Reference Repair
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-MANAGER-GRAPH-REPAIR-001"
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+target:
+  context: akskoreneet
+  namespace: korenet
+  deployment: korenet-akskoreneet-korevirtualcardmanager
+  container: korevirtualcardmanager
+  secret: korenet-secrets
+  keys: [MicrosoftGraph__TenantId, MicrosoftGraph__ClientId, MicrosoftGraph__ClientSecret]
+  sourceRevision: 8fdd8cc19b927d33da58f7b83d74df19368b2e1f
+requiredParameters: [expectedArgoRevision, expectedImage, sourceRevision, executionIntentObject]
+optionalParameters: [execute]
+executionIntent:
+  requestedAction: REPAIR_CARD_MANAGER_GRAPH_REFERENCES
+  movesMoney: false
+verification:
+  - noSecretValueReads
+  - expectedImageAndArgoRevision
+  - noActiveArgoOperation
+  - serverSideDryRun
+  - durableExclusiveEvidenceBeforeMutation
+  - uidResourceVersionTemplateAndReplicaCompareAndSwap
+  - unchangedImageReplicasAndUnrelatedEnvironment
+  - exactDedicatedGraphReferences
+  - updatedReadyAvailableReplicas
+rollback:
+  restorePreviousGraphReferences: true
+  refuseConcurrentTemplateOrIdentityChanges: true
+  verifyRestoredTemplate: true
+  baselineHealthNotAssumed: true
+limitations:
+  - Does not verify Graph authentication or send email.
+  - Does not change Argo policy or failure baselines.
+  - Durable GitOps convergence requires a separately approved immutable release.
+implementation:
+  executionPath: in-process-exact-target-repair
+  module: Tools/runbook-executor/src/cardManagerGraphRepairRunbook.ts

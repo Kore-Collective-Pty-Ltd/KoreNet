@@ -1,5 +1,5 @@
 runbookId: RB-SYLVESTER-TENANT-ONBOARD-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Sylvester Tenant and Rails Onboarding
 risk: HIGH
@@ -12,7 +12,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   failClosed: true
   autoRollbackOnFailure: true
 
