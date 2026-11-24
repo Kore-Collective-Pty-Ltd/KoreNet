@@ -46,7 +46,13 @@ from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
     FailClosed,
     KoreNetClient,
     _box,
+    _gfo777_begin,
+    _gfo777_end,
+    _gfo777_fail,
     _now_iso,
+    _stable_wire_prefix,
+    _IDEM_BLOCK_EXC,
+    _IDEM_SKIP_EXC,
 )
 from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
@@ -96,6 +102,8 @@ def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, 
             "quantum": True,
             "sovereignAuthority": True,
         },
+        # W9: deterministic wire key — stable across reruns.
+        idempotency_key=f"{_stable_wire_prefix(txn)}-QH",
     )
     resp = rec["response_body"]
     qid = (
@@ -749,6 +757,29 @@ def build_payments() -> List[Dict[str, Any]]:
 def _run_777_for_payment(
     client: KoreNetClient, txn: Dict[str, Any], out_dir: pathlib.Path
 ) -> Dict[str, Any]:
+    """Idempotency-guarded funnel for one GFO-777 payment dispatch.
+
+    W9-GFO36-CALLEES: this is the SINGLE FUNNEL for both gfo36 gfo777 legs
+    (mlg_wf_10m via `_build_mlg_wf_txn`, mlg_bofa_10m via `build_payments`)
+    and for this module's own 18-payment `main()`. Claims the stable
+    (payment_id, instruction) BEFORE the quantum handshake / 777 ops / UV
+    walk; finishes acknowledged on full success, indeterminate on any
+    failure (ambiguous — never auto-resubmit). Duplicate/indeterminate
+    prior claims raise before any dispatch.
+    """
+    guard, pid, inst = _gfo777_begin(txn)
+    try:
+        summary = _run_777_for_payment_dispatch(client, txn, out_dir)
+    except Exception as exc:
+        _gfo777_fail(guard, pid, inst, txn, exc)
+        raise
+    _gfo777_end(guard, pid, inst, txn, out_dir=out_dir)
+    return summary
+
+
+def _run_777_for_payment_dispatch(
+    client: KoreNetClient, txn: Dict[str, Any], out_dir: pathlib.Path
+) -> Dict[str, Any]:
     """Run all 777 forced ops for a single payment with per-payment koreId.
 
     Mirrors `_run_gfo_777_for_txn` from the canonical runner but reads
@@ -828,7 +859,11 @@ def _run_777_for_payment(
                 url,
                 payload,
                 quantum_handshake_id=qh_id,
-                idempotency_key=f"{txn['transactionId']}-OP{op_num:03d}",
+                # W9: deterministic wire key — stable across reruns so the
+                # gateway can dedupe a retried dispatch of the same op.
+                idempotency_key=(
+                    f"{_stable_wire_prefix(txn)}-OP{op_num:03d}"
+                ),
             )
             slim = {
                 "op_num": op_num,
@@ -879,7 +914,9 @@ def _run_777_for_payment(
             uv_transition_url,
             tx_body,
             quantum_handshake_id=qh_id,
-            idempotency_key=f"{txn['transactionId']}-UV-{state_name}",
+            idempotency_key=(
+                f"{_stable_wire_prefix(txn)}-UV-{state_name}"
+            ),
         )
         body = tx_rec.get("response_body") or {}
         status_record = body.get("statusRecord") or {}
@@ -1232,6 +1269,7 @@ def main() -> int:
     payments = build_payments()
     summaries: List[Dict[str, Any]] = []
     failures: List[Dict[str, Any]] = []
+    deduped: List[Dict[str, Any]] = []
 
     for idx, txn in enumerate(payments, start=1):
         print(
@@ -1268,6 +1306,56 @@ def main() -> int:
                 f"finalStatus={summary['finalStatus']}",
                 flush=True,
             )
+        except _IDEM_SKIP_EXC as exc:
+            # W9-GFO36-CALLEES: this payment was already dispatched and
+            # acknowledged in a prior run — dedupe skip. NOT a failure and
+            # NOT a redispatch; verify the original attempt's evidence.
+            deduped.append(
+                {
+                    "idx": idx,
+                    "slug": txn["slug"],
+                    "uetr": txn["uetr"],
+                    "koreId": txn["koreId"],
+                    "transactionId": txn["transactionId"],
+                    "status": "ALREADY_DISPATCHED",
+                    "detail": str(exc),
+                    "canonicalEvidenceClass": None,
+                    "truthNote": (
+                        "deduped by durable payment-idempotency guard — the "
+                        "prior acknowledged dispatch stands; this run "
+                        "dispatched nothing"
+                    ),
+                }
+            )
+            (sub / "ALREADY_DISPATCHED.json").write_text(
+                json.dumps(deduped[-1], indent=2, default=str)
+            )
+            print(
+                f"  SKIP {idx:02d}/18 {txn['slug']}: already dispatched in a "
+                f"prior run — not resubmitted",
+                flush=True,
+            )
+        except _IDEM_BLOCK_EXC as exc:
+            # W9: prior attempt outcome unknown / instruction mutated —
+            # fail closed, never auto-resubmit.
+            err_info = {
+                "idx": idx,
+                "slug": txn["slug"],
+                "uetr": txn["uetr"],
+                "koreId": txn["koreId"],
+                "transactionId": txn["transactionId"],
+                "status": "INDETERMINATE",
+                "error": str(exc),
+                "canonicalEvidenceClass": None,
+            }
+            failures.append(err_info)
+            (sub / "FAILURE.json").write_text(
+                json.dumps(err_info, indent=2, default=str)
+            )
+            print(
+                f"  FAIL-CLOSED {idx:02d}/18 {txn['slug']}: {exc}",
+                flush=True,
+            )
         except Exception as exc:
             err_info = {
                 "idx": idx,
@@ -1289,8 +1377,10 @@ def main() -> int:
         "totalPayments": 18,
         "succeeded": len(summaries),
         "failed": len(failures),
+        "deduped": len(deduped),
         "summaries": summaries,
         "failures": failures,
+        "dedupedPayments": deduped,
         "outputRoot": str(root),
         "finishedAt": _now_iso(),
     }
