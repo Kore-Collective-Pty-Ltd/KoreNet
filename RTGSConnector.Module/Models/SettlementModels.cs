@@ -7,7 +7,7 @@ namespace RTGSConnector.Module.Models;
 /// VISIBLE     — instruction accepted, not yet cleared.
 /// DEPENDABLE  — rail acknowledged receipt.
 /// AVAILABLE   — rail reported clearance.
-/// SPENDABLE   — PASA node desk crossed (funds usable).
+/// SPENDABLE   — independently verified beneficiary-account credit and availability; crossing alone is insufficient.
 /// </summary>
 public enum ApoState { VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE, FAILED, UNKNOWN }
 
@@ -65,7 +65,7 @@ public record PasaSettlementResponse(
     string Uetr,
     string PasaReference,
     ApoState State,
-    bool NodeDeskCrossed,                       // critical: funds only SPENDABLE when true
+    bool NodeDeskCrossed,                       // transport observation only; not evidence of beneficiary credit
     DateTime CrossedAt,
     string? RejectReason = null
 );
