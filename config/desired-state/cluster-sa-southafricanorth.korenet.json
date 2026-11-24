@@ -2424,17 +2424,18 @@
    "Name": "korenet-umbrella-pre-genesis-readiness",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "0"
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "redundancy-floor-1; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
    },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 1 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3833,17 +3834,18 @@
    "Name": "umbrella-api",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "0"
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
    },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 2 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3851,17 +3853,18 @@
    "Name": "umbrella-dashboard",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "0"
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
    },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 2 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3869,17 +3872,18 @@
    "Name": "umbrella-evidence-worker",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "0"
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
    },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 2 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3887,17 +3891,18 @@
    "Name": "umbrella-pdf-renderer",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "0"
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "redundancy-floor-1; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
    },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 1 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3905,17 +3910,18 @@
    "Name": "umbrella-snapshotter",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "0"
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "redundancy-floor-1; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
    },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 1 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
