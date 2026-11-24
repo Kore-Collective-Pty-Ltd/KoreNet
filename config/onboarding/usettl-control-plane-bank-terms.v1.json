@@ -2,7 +2,6 @@
   "schemaVersion": "1.0.0",
   "policyBundleId": "USETTL-GLOBAL-INSTITUTION-TERMS-20261124",
   "defaultDeny": true,
-  "financialExecutionEnabled": false,
   "nonFinancialOperations": [
     "READ_READINESS",
     "PREPARE_PAIRING",
@@ -43,7 +42,9 @@
         "transferLimit": null
       },
       "institutionalAgreementSigned": false,
-      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+      "role": "SETTLEMENT_MEMBER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     },
     {
       "institutionId": "JP-SMBC",
@@ -71,7 +72,9 @@
         "transferLimit": null
       },
       "institutionalAgreementSigned": false,
-      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+      "role": "SETTLEMENT_MEMBER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     },
     {
       "institutionId": "JP-BANK-OF-JAPAN",
@@ -93,7 +96,9 @@
         "transferLimit": null
       },
       "institutionalAgreementSigned": false,
-      "role": "OBSERVER_CANDIDATE"
+      "role": "OBSERVER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     },
     {
       "institutionId": "DE-DEUTSCHE-BUNDESBANK",
@@ -115,7 +120,9 @@
         "transferLimit": null
       },
       "institutionalAgreementSigned": false,
-      "role": "OBSERVER_CANDIDATE"
+      "role": "OBSERVER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     },
     {
       "institutionId": "EU-ECB",
@@ -137,7 +144,9 @@
         "transferLimit": null
       },
       "institutionalAgreementSigned": false,
-      "role": "OBSERVER_CANDIDATE"
+      "role": "OBSERVER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     },
     {
       "institutionId": "SZ-ESWATINIBANK-SDSBSZMB",
@@ -164,7 +173,9 @@
         "transferLimit": null
       },
       "institutionalAgreementSigned": false,
-      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+      "role": "SETTLEMENT_MEMBER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     },
     {
       "institutionId": "SZ-STANDARD-BANK-ESWATINI-SBICSZMX",
@@ -191,7 +202,9 @@
         "transferLimit": null
       },
       "institutionalAgreementSigned": false,
-      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+      "role": "SETTLEMENT_MEMBER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     }
   ],
   "controls": {
@@ -204,5 +217,10 @@
     "observerCannotMoveMoney": true,
     "internalKoreNetNodeDoesNotImplyBankControl": true,
     "failClosedOnUnknownOperation": true
-  }
+  },
+  "financialExecutionPolicy": "PER_INSTITUTION_PAIRING",
+  "scope": "PREPARED_PAIRINGS_ONLY",
+  "globalFinancialExecutionOverride": "NONE",
+  "legacyApprovedPairingsPolicy": "UNCHANGED_REQUIRE_CANONICAL_KSSCP_AUTHORIZATION",
+  "unknownInstitutionDisposition": "NOT_MANAGED_NO_AUTHORIZATION"
 }
