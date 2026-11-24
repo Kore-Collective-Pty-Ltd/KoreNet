@@ -18,9 +18,8 @@ class CiBuildAndTlsContracts(unittest.TestCase):
         workflow = self.read(".github/workflows/sentinel-omniview-console-ci.yml")
         docker = self.read("services/sentinel-omniview/Dockerfile")
         csproj = ROOT / "services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj"
-        shared = (
-            csproj.parent / "../../../../KoreNet.Common/KoreNet.Common.csproj"
-        ).resolve()
+        relative = "../../../../KoreNet.Common/KoreNet.Common.csproj"
+        shared = (csproj.parent / relative).resolve()
         self.assertTrue(shared.is_file(), "Sentinel's shared project reference must exist")
         self.assertIn(
             'docker build -f services/sentinel-omniview/Dockerfile -t "$IMAGE_FULL" .',
