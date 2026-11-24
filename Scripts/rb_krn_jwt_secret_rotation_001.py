@@ -50,8 +50,6 @@ CONSUMERS: List[Tuple[str, str]] = [
     ("korenet", "korenet-api"),
     ("korenet", "koreswiftnet"),
     ("korenet", "licksovereign"),
-    ("korenetprod", "koreswiftnet"),
-    ("korenetprod", "licksovereign"),
 ]
 
 ROLLOUT_TIMEOUT = "300s"
@@ -131,6 +129,15 @@ def get_secret_value_b64(ns: str) -> Optional[str]:
 def patch_secret_b64(ns: str, value_b64: str) -> None:
     patch = json.dumps({"data": {SECRET_KEY: value_b64}})
     kubectl(["patch", "secret", SECRET_NAME, "-n", ns, "--type", "merge", "-p", patch])
+
+
+def missing_consumers() -> List[str]:
+    missing: List[str] = []
+    for ns, dep in CONSUMERS:
+        cp = kubectl(["get", "deploy", dep, "-n", ns, "-o", "name"], check=False)
+        if cp.returncode != 0:
+            missing.append(f"{ns}/{dep}")
+    return missing
 
 
 def snapshot() -> Dict[str, str]:
@@ -239,6 +246,13 @@ def main() -> int:
             "re-run under the runbook-executor with approvedExecution=true to perform the rotation"
         )
         return 0
+
+    missing = missing_consumers()
+    if missing:
+        raise SystemExit(
+            "FAIL-CLOSED: consumer deployments missing; refusing rotation: "
+            + ", ".join(missing)
+        )
 
     new_b64 = generate_new_key_b64()
     try:
