@@ -55,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from payment_idempotency import (  # noqa: E402
     PaymentAlreadyExecuted,
     PaymentIdempotency,
+    record_script_decision,
 )
 
 RUNBOOK = "RB-ABNAMRO-SWIFT-INITIATE-001"
@@ -378,9 +379,24 @@ def main() -> int:
         )
 
     # Idempotency guard (SCRIPTS remediation item C): the same
-    # idempotencyKey + instruction hash must never be transmitted twice.
+    # idempotencyKey + instruction must never be transmitted twice.
+    # W8-PACS008: the dedupe instruction is the STABLE economic identity —
+    # NOT instructionSha256, which covers the volatile CreDtTm timestamp and
+    # would give every rerun a fresh dedupe key (duplicate protection dead).
     _idem = PaymentIdempotency(runbook_id=RUNBOOK)
-    _idem_key = _idem.key(idempotency_key, {"instructionSha256": instruction_sha256})
+    _idem_instruction = {
+        "instructionFormat": "pain.001.001.03",
+        "idempotencyKey": idempotency_key,
+        "amountInMinor": amount_minor,
+        "currency": currency,
+        "senderAccount": SENDER_ACCOUNT,
+        "senderBic": SENDER_BIC,
+        "beneficiaryName": str(params["beneficiaryName"]).strip(),
+        "beneficiaryAccountNumber": str(params["beneficiaryAccountNumber"]).strip(),
+        "beneficiaryBic": beneficiary_bic,
+        "reference": str(params["reference"]).strip(),
+    }
+    _idem_key = _idem.key(idempotency_key, _idem_instruction)
     try:
         _idem.assert_not_executed(_idem_key)
     except PaymentAlreadyExecuted as exc:
@@ -461,6 +477,18 @@ def main() -> int:
             "wire state UNKNOWN, do not retry; reconcile via bank status report",
             file=sys.stderr,
         )
+        record_script_decision(
+            scope=f"ABNAMRO-SWIFT:{idempotency_key}",
+            decision="fail_closed",
+            rule_id="PAIN001_ACK_AMBIGUOUS",
+            evidence_ref=f"abnamro-http:{status}",
+            next_authorised_action=(
+                "reconcile the transmitted pain.001 against the bank's own "
+                "status report / pain.002 — the 2xx carried no recognisable "
+                "bank reference so acceptance is unproven; never auto-resend"
+            ),
+            service=RUNBOOK,
+        )
         return 3
 
     try:
@@ -482,6 +510,18 @@ def main() -> int:
         return 3
 
     _idem.record_executed(_idem_key, {"bankReference": bank_reference})
+    record_script_decision(
+        scope=f"ABNAMRO-SWIFT:{idempotency_key}",
+        decision="accept_for_purpose",
+        rule_id="PAIN001_BANK_ACCEPT",
+        evidence_ref=f"abnamro-bankref:{bank_reference}",
+        next_authorised_action=(
+            "await bank-issued pain.002/camt.053 status report — ABN AMRO "
+            "acceptance is instruction-acceptance evidence only, not "
+            "settlement or beneficiary credit"
+        ),
+        service=RUNBOOK,
+    )
     print(
         json.dumps(
             {

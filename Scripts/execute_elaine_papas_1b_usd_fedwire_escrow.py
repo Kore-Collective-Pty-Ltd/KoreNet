@@ -31,6 +31,12 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+# W8-HSBC-ELAINE: durable idempotency + outcome decisions for the Fedwire leg
+# (canonical truth model — services/shared/payment_truth.py via
+# Scripts/payment_idempotency.py).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -722,6 +728,86 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
     logger.info(f"ABA Routing: {BENEFICIARY['aba_routing']}")
     logger.info(f"Bank Officer: {BENEFICIARY['bank_officer']['name']}")
 
+    # ------------------------------------------------------------------
+    # W8-HSBC-ELAINE: durable idempotency claim on the STABLE payment
+    # identity. transfer_id / kore_id / uetr / imad are volatile per-run
+    # values and are deliberately excluded from the dedupe instruction so a
+    # rerun dedupes on the same economic instruction.
+    # ------------------------------------------------------------------
+    payment_id = (
+        f"ELAINE-PAPAS-FEDWIRE:{SOURCE_VAULT['vault_id']}:"
+        f"{BENEFICIARY['swift_code']}:{BENEFICIARY['account_number']}:"
+        f"{TRANSFER_CONFIG['currency']}:{TRANSFER_CONFIG['amount']}"
+    )
+    instruction = {
+        "source_vault_id": SOURCE_VAULT["vault_id"],
+        "beneficiary_swift": BENEFICIARY["swift_code"],
+        "beneficiary_account": BENEFICIARY["account_number"],
+        "beneficiary_aba": BENEFICIARY["aba_routing"],
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
+        "rail": TRANSFER_CONFIG["rail"],
+        "settlement_type": TRANSFER_CONFIG["settlement_type"],
+        "reference": TRANSFER_CONFIG["reference"],
+    }
+    payment_guard = PaymentGuard()
+    try:
+        claim = payment_guard.claim(payment_id, instruction, channel="fedwire")
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        logger.error(f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
+        return {
+            "success": False,
+            "status": "FAILED",
+            "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+            "transfer_id": transfer_id,
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "imad": imad,
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "beneficiary": BENEFICIARY["account_holder"],
+            "account": BENEFICIARY["account_number"],
+            "aba_routing": BENEFICIARY["aba_routing"],
+            "bank_officer": BENEFICIARY["bank_officer"]["name"],
+            "output_dir": OUTPUT_DIR,
+            "canonicalEvidenceClass": None,
+            "truthNote": "idempotency guard fail-closed — no dispatch attempted",
+        }
+    if claim.status in ("duplicate", "indeterminate"):
+        record_script_decision(
+            scope=payment_id,
+            decision="fail_closed",
+            rule_id=f"PRIOR_ATTEMPT_{claim.status.upper()}",
+            next_authorised_action=(
+                "reconcile the original Fedwire attempt in the durable "
+                "idempotency store before any resubmission"
+            ),
+            service="execute_elaine_papas_1b_usd_fedwire_escrow",
+        )
+        return {
+            "success": False,
+            "status": (
+                "ALREADY_DISPATCHED"
+                if claim.status == "duplicate"
+                else "INDETERMINATE"
+            ),
+            "detail": claim.detail,
+            "dedupeSkipped": claim.status == "duplicate",
+            "transfer_id": transfer_id,
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "imad": imad,
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "beneficiary": BENEFICIARY["account_holder"],
+            "account": BENEFICIARY["account_number"],
+            "aba_routing": BENEFICIARY["aba_routing"],
+            "bank_officer": BENEFICIARY["bank_officer"]["name"],
+            "output_dir": OUTPUT_DIR,
+            "canonicalEvidenceClass": None,
+            "truthNote": claim.detail,
+        }
+
     # Create output directory
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -783,6 +869,69 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
     logger.info("[STEP 9] Executing release workflow...")
     release_workflow = execute_release_workflow(transfer_id, uetr)
 
+    # ------------------------------------------------------------------
+    # W8-HSBC-ELAINE: NO Fedwire transport dispatch exists in this script —
+    # `requests` is imported and auth headers are built, but no POST/transmit
+    # call is ever made; every artifact above is generated locally. The guard
+    # outcome is therefore indeterminate (unverifiable) and all asserted
+    # real-world outcomes are de-fabricated to honest non-dispatch labels
+    # BEFORE the transfer record is compiled and persisted.
+    # ------------------------------------------------------------------
+    payment_guard.finish(
+        payment_id,
+        instruction,
+        "indeterminate",
+        detail=(
+            "no Fedwire transport dispatch implemented — MT103/pacs.008 and "
+            "evidence artifacts generated locally, never transmitted; "
+            "outcome unverifiable"
+        ),
+    )
+    record_script_decision(
+        scope=payment_id,
+        decision="fail_closed",
+        rule_id="NO_TRANSPORT_DISPATCH",
+        next_authorised_action=(
+            "implement and attest a real Fedwire transmission (MT103/pacs.008 "
+            "via bank rail with ack) before this transfer can be considered "
+            "executed; reconcile the idempotency record first"
+        ),
+        service="execute_elaine_papas_1b_usd_fedwire_escrow",
+    )
+
+    truth_note = (
+        "locally generated artifact — no Fedwire transmission, settlement, "
+        "or beneficiary credit performed by this script"
+    )
+    for artifact in (
+        credit_confirmation,
+        deep_ledger_trace,
+        hummingbird_trace,
+        sniffsniff_trace,
+        monitoring_result,
+        release_workflow,
+    ):
+        artifact["canonicalEvidenceClass"] = None
+        artifact["truthNote"] = truth_note
+
+    # De-fabricate asserted real-world outcomes inside the artifacts.
+    credit_confirmation["creditDetails"]["creditStatus"] = "UNCONFIRMED"
+    credit_confirmation["settlementDetails"]["settlementStatus"] = "NOT_DISPATCHED"
+    credit_confirmation["lickAuthentication"]["status"] = "GENERATED"
+    for level in ("level3", "level4", "level5"):
+        deep_ledger_trace[level]["status"] = "NOT_PERFORMED"
+    deep_ledger_trace["senderLedger"]["status"] = "NOT_POSTED"
+    deep_ledger_trace["receiverLedger"]["status"] = "NOT_POSTED"
+    hummingbird_trace["level5"]["status"] = "UNCONFIRMED"
+    sniffsniff_trace["level5"]["status"] = "UNCONFIRMED"
+    monitoring_result["status"] = "NO_DISPATCH_TO_MONITOR"
+    monitoring_result["finalStatus"] = "NOT_DISPATCHED"
+    for checkpoint in monitoring_result.get("checkpoints", []):
+        checkpoint["status"] = "NOT_OBSERVED"
+    release_workflow["overallStatus"] = "NOT_DISPATCHED"
+    for step in release_workflow.get("steps", []):
+        step["status"] = "NOT_PERFORMED"
+
     # Compile transfer record
     transfer_record = {
         "transferExecution": {
@@ -796,7 +945,14 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
             "reference": TRANSFER_CONFIG["reference"],
             "transferType": TRANSFER_CONFIG["transfer_type"],
             "settlementType": TRANSFER_CONFIG["settlement_type"],
-            "status": "COMPLETED",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "MT103/pacs.008 and evidence artifacts generated locally only "
+                "— no Fedwire rail dispatch performed by this script; no "
+                "transport ack, settlement, or beneficiary credit evidenced"
+            ),
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
         },
         "sourceVault": SOURCE_VAULT,
@@ -860,7 +1016,7 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
     )
 
     logger.info("=" * 80)
-    logger.info("FEDWIRE TRANSFER COMPLETED SUCCESSFULLY")
+    logger.info("FEDWIRE TRANSFER ARTIFACTS GENERATED — NO RAIL DISPATCH PERFORMED")
     logger.info("=" * 80)
 
     return {
@@ -875,7 +1031,14 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
         "account": BENEFICIARY["account_number"],
         "aba_routing": BENEFICIARY["aba_routing"],
         "bank_officer": BENEFICIARY["bank_officer"]["name"],
-        "status": "COMPLETED",
+        "status": "INSTRUCTION_PREPARED",
+        "dispatchPerformed": False,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "Fedwire instruction artifacts generated locally only — no rail "
+            "dispatch performed by this script; no transport ack, settlement, "
+            "or beneficiary credit evidenced"
+        ),
         "output_dir": OUTPUT_DIR,
         "kip_pack": kip_path,
     }
