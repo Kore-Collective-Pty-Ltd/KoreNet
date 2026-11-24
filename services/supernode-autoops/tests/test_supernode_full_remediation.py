@@ -1,0 +1,105 @@
+"""Registry-wide, fail-closed certification-remediation regression tests."""
+from __future__ import annotations
+
+import json
+from collections import Counter
+from pathlib import Path
+
+import pytest
+import yaml
+
+from supernode_autoops.controller import (
+    RegistryInvalid,
+    certification_gap_findings,
+    external_dependencies,
+    load_matrix,
+    load_registry,
+    reconcile_matrix,
+    to_work_order,
+    work_order_id,
+)
+
+ROOT = Path(__file__).resolve().parents[3]
+REGISTRY = ROOT / "config/supernodes/supernode-registry.v1.yaml"
+MATRIX = ROOT / "config/supernodes/certification-matrix.v1.json"
+
+
+@pytest.fixture
+def canonical():
+    return load_registry(REGISTRY), load_matrix(MATRIX)
+
+
+def test_full_33_node_inventory_is_reconciled_without_evidence_invention(canonical):
+    registry, matrix = canonical
+    assert len(registry["nodes"]) == len(matrix["nodes"]) == 33
+    assert matrix["summary"]["byCertification"] == {"NOT_CERTIFIED": 33}
+    assert reconcile_matrix(registry, matrix) == []
+    findings = certification_gap_findings(registry, matrix)
+    external_nodes = {
+        n["id"] for n in registry["nodes"] if n.get("hosting") == "EXTERNAL_OPERATOR"
+    }
+    internal_nodes = {n["id"] for n in registry["nodes"]} - external_nodes
+    assert {f.nodeId for f in findings} == internal_nodes
+    assert all(f.workOrder and f.data["engineeringDimensions"] for f in findings)
+    assert not any(f.nodeId in external_nodes for f in findings)
+    assert all("Banking" not in f.data["engineeringDimensions"] for f in findings)
+    assert all("Settlement" not in f.data["engineeringDimensions"] for f in findings)
+    assert all("Federation" not in f.data["engineeringDimensions"] for f in findings)
+
+
+def test_work_orders_carry_dimensions_without_claiming_acceptance(canonical):
+    registry, matrix = canonical
+    findings = certification_gap_findings(registry, matrix)
+    orders = [to_work_order(f, registry) for f in findings]
+    assert len({o["workOrderId"] for o in orders}) == len(orders)
+    assert all(o["state"] == "PENDING" for o in orders)
+    assert all("independent" in o["acceptance"] for o in orders)
+    assert all(o["evidenceRequirements"]["certification"] == "NOT_CERTIFIED" for o in orders)
+    assert all("requires human approval" in o["description"] for o in orders)
+
+
+def test_status_or_hosting_drift_is_detected_even_if_node_ids_match(canonical):
+    registry, matrix = canonical
+    copy = json.loads(json.dumps(matrix))
+    copy["nodes"][0]["status"] = "LIVE_HTTP"
+    findings = reconcile_matrix(registry, copy)
+    assert len(findings) == 1
+    assert findings[0].code == "CERTIFICATION_MATRIX_STALE"
+    assert any(x["field"] == "status" for x in findings[0].data["drift"])
+
+
+def test_duplicate_row_and_certification_summary_drift_fail_closed(canonical):
+    registry, matrix = canonical
+    changed = json.loads(json.dumps(matrix))
+    changed["nodes"][1] = dict(changed["nodes"][0])
+    findings = reconcile_matrix(registry, changed)
+    assert findings[0].code == "CERTIFICATION_MATRIX_STALE"
+    changed = json.loads(json.dumps(matrix))
+    changed["summary"]["byCertification"] = {"CERTIFIED": 33}
+    assert reconcile_matrix(registry, changed)[0].code == "CERTIFICATION_MATRIX_STALE"
+
+
+def test_invalid_matrix_json_fails_closed(tmp_path):
+    path = tmp_path / "matrix.json"
+    path.write_text("{bad json", encoding="utf-8")
+    with pytest.raises(RegistryInvalid):
+        load_matrix(path)
+
+
+def test_multiple_engineering_blockers_get_distinct_work_order_ids(canonical):
+    registry, _ = canonical
+    node = next(n for n in registry["nodes"] if n["category"] != "INSTITUTIONAL")
+    from supernode_autoops.controller import Finding
+    a = Finding("ENGINEERING_BLOCKER_OPEN", node["id"], "LOW",
+                "first blocker", True, {"requirement": "first"})
+    b = Finding("ENGINEERING_BLOCKER_OPEN", node["id"], "LOW",
+                "second blocker", True, {"requirement": "second"})
+    assert to_work_order(a, registry)["workOrderId"] != to_work_order(b, registry)["workOrderId"]
+    assert work_order_id("A", "B") == work_order_id("A", "B")
+
+
+def test_external_dependences_remain_explicit(canonical):
+    registry, _ = canonical
+    deps = external_dependencies(registry)
+    assert any(d["nodeId"] == "SN-AI-GENERAL-BENJII-EXTERNAL"
+               and d["internallyActionable"] is False for d in deps)
