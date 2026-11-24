@@ -52,6 +52,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import jwt
 import requests
+
+from payment_idempotency import (  # noqa: E402
+    PaymentAlreadyExecuted,
+    PaymentIdempotency,
+)
 from reportlab.graphics.barcode import code128
 
 # PDF generation
@@ -1799,6 +1804,44 @@ def execute_faster_payment(payment_number: int) -> FasterPaymentResult:
 
     errors = []
 
+    # Durable idempotency: each numbered payment may only be executed once
+    # across restarts/retries (keyed on payment ordinal + stable instruction).
+    _idem = PaymentIdempotency(runbook_id="RB-BARCLAYS-120K-GFP-MUTABHENI")
+    _idem_key = _idem.key(
+        f"payment-{payment_number}",
+        {
+            "amount": PAYMENT_AMOUNT,
+            "currency": PAYMENT_CURRENCY,
+            "rail": PAYMENT_RAIL,
+            "reference": PAYMENT_REFERENCE,
+            "beneficiaryAccount": BENEFICIARY.get("account_number", ""),
+            "beneficiaryName": BENEFICIARY.get("name", ""),
+        },
+    )
+    try:
+        _idem.assert_not_executed(_idem_key)
+    except PaymentAlreadyExecuted as exc:
+        logger.error("Duplicate payment blocked by durable idempotency: %s", exc)
+        return FasterPaymentResult(
+            success=False,
+            payment_number=payment_number,
+            transaction_id="",
+            kore_id="",
+            uetr="",
+            fps_reference="",
+            amount=PAYMENT_AMOUNT,
+            currency=PAYMENT_CURRENCY,
+            status="BLOCKED_IDEMPOTENCY",
+            settlement_time="",
+            visibility_state="",
+            gfo_operations_completed=0,
+            uetr_sync_result=None,
+            ledger_sync_result=None,
+            blanket_lifted=False,
+            final_pack_path="",
+            errors=[f"IDEMPOTENCY_DUPLICATE: {exc}"],
+        )
+
     # Generate identifiers
     kore_id = generate_kore_id()
     uetr = generate_uetr()
@@ -1880,6 +1923,10 @@ def execute_faster_payment(payment_number: int) -> FasterPaymentResult:
     logger.info(f"PDF: {pdf_path}")
     logger.info("=" * 80)
 
+    _idem.record_executed(
+        _idem_key,
+        {"kore_id": kore_id, "uetr": uetr, "payment_number": payment_number},
+    )
     return result
 
 

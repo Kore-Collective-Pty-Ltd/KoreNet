@@ -90,6 +90,11 @@ namespace KoreNet.API.Controllers
                     paymentFrozen = classificationResult.ShouldFreeze,
                     persisted = false,
                     simulated = true,
+                    // Anonymous ingest stub: the returned ackId is a simulated
+                    // receipt only — it is NOT bank-originated evidence and must
+                    // never be presented as an acknowledgement of record.
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
                     ingestedAt = now
                 });
             }
@@ -143,6 +148,10 @@ namespace KoreNet.API.Controllers
                     paymentFrozen = classificationResult.ShouldFreeze,
                     persisted = false,
                     simulated = true,
+                    // Anonymous ingest stub: the returned confirmationId is a
+                    // simulated receipt only — NOT settlement evidence.
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
                     ingestedAt = now
                 });
             }
@@ -190,12 +199,16 @@ namespace KoreNet.API.Controllers
                 {
                     success = true,
                     visibilityId = visibilityId.ToString(),
-                    stateChanged = true,
+                    stateChanged = false,
                     newVisibilityState = visibilityState,
                     triggerArmed = triggerArmed,
                     triggerId = triggerId?.ToString(),
                     persisted = false,
                     simulated = true,
+                    // Anonymous ingest stub: visibilityId/triggerId are simulated
+                    // receipts only — they arm nothing and evidence nothing.
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
                     ingestedAt = now
                 });
             }
@@ -228,26 +241,47 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Invalid KoreId format" });
                 }
 
+                // Report only persisted state — never a fabricated INITIATED
+                // skeleton for an unknown payment.
+                var transaction = await _dbContext.SettlementTransactions
+                    .Where(t => t.PaymentId == koreId)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (transaction == null)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        found = false,
+                        koreId = koreId,
+                        message = "No payment record found for the given KoreId"
+                    });
+                }
+
                 return Ok(new
                 {
                     success = true,
-                    paymentId = Guid.NewGuid().ToString(),
+                    found = true,
+                    paymentId = transaction.Id.ToString(),
                     koreId = koreId,
-                    currentState = "INITIATED",
-                    visibilityState = "UNKNOWN",
+                    currentState = transaction.Status,
+                    visibilityState = transaction.GlPosted ? "POSTED" : "PENDING",
                     isFrozen = false,
                     frozenAt = (DateTime?)null,
                     freezeReason = (string?)null,
                     rail = "SWIFT",
-                    amount = "0.00",
-                    currency = "USD",
+                    amount = transaction.Amount.ToString("F2"),
+                    currency = transaction.Currency,
                     senderInstitution = "",
-                    receiverInstitution = "",
-                    uetr = "",
+                    receiverInstitution = transaction.BankName ?? "",
+                    uetr = transaction.Uetr ?? "",
                     fedwireRef = "",
-                    lastEvidenceAt = (DateTime?)null,
+                    lastEvidenceAt = transaction.SettledAt,
                     slaDeadline = (DateTime?)null,
-                    escalationLevel = 0
+                    escalationLevel = 0,
+                    settled = transaction.SettledAt.HasValue,
+                    glPosted = transaction.GlPosted
                 });
             }
             catch (Exception ex)

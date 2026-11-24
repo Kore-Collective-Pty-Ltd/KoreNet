@@ -39,7 +39,19 @@ namespace KoreNet.API.Controllers
         [HttpPost("initiate")]
         public async Task<IActionResult> InitiatePayment([FromBody] KorePayInitiateRequest request)
         {
-            return Ok(new { success = true, paymentId = $"KPAY-{Guid.NewGuid().ToString()[..8].ToUpper()}", amount = request.Amount, currency = request.Currency ?? "ZAR", beneficiary = request.Beneficiary, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
+            // Truthful blocked: this stub previously fabricated a KPAY- id and an
+            // INITIATED lifecycle with no persistence, beneficiary validation or
+            // downstream rail/ledger evidence. No KorePay payment service is
+            // wired into this API surface.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "KorePay payment initiation is not implemented on this surface.",
+                missingDependency = "KorePay payment service / payment store (services/korepay)",
+                canonicalEndpoint = "api/payments",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Get Payment.
@@ -51,7 +63,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}")]
-        public async Task<IActionResult> GetPayment(string paymentId) => Ok(new { success = true, paymentId, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetPayment(string paymentId)
+        {
+            // Truthful blocked: no KorePay payment store exists behind this
+            // controller; the previous stub returned PROCESSING for any id.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                paymentId,
+                error = "KorePay payment status lookup is not implemented on this surface.",
+                missingDependency = "KorePay payment status store (services/korepay)",
+                canonicalEndpoint = "api/payments",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Confirm Payment.
         /// </summary>
@@ -62,7 +88,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/confirm")]
-        public async Task<IActionResult> ConfirmPayment(string paymentId) => Ok(new { success = true, paymentId, status = "CONFIRMED", confirmedAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ConfirmPayment(string paymentId)
+        {
+            // Truthful blocked: the previous stub returned CONFIRMED with no
+            // rail/ledger check. No confirmation handler exists on this surface.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                paymentId,
+                error = "KorePay payment confirmation is not implemented on this surface.",
+                missingDependency = "KorePay payment confirmation handler (services/korepay)",
+                canonicalEndpoint = "api/payments",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Cancel Payment.
         /// </summary>
@@ -73,7 +113,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/cancel")]
-        public async Task<IActionResult> CancelPayment(string paymentId) => Ok(new { success = true, paymentId, status = "CANCELLED", cancelledAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> CancelPayment(string paymentId)
+        {
+            // Truthful blocked: the previous stub returned CANCELLED without
+            // touching any payment record. No cancellation handler exists.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                paymentId,
+                error = "KorePay payment cancellation is not implemented on this surface.",
+                missingDependency = "KorePay payment cancellation handler (services/korepay)",
+                canonicalEndpoint = "api/payments",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get History.
         /// </summary>
@@ -96,7 +150,18 @@ namespace KoreNet.API.Controllers
         [HttpPost("batch")]
         public async Task<IActionResult> BatchPayment([FromBody] KorePayBatchRequest request)
         {
-            return Ok(new { success = true, batchId = $"KPAY-BATCH-{Guid.NewGuid().ToString()[..8].ToUpper()}", totalPayments = request.Payments?.Length ?? 0, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
+            // Truthful blocked: the previous stub claimed PROCESSING for a batch
+            // with no downstream evidence. No batch payment handler exists.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                totalPayments = request.Payments?.Length ?? 0,
+                error = "KorePay batch payment submission is not implemented on this surface.",
+                missingDependency = "KorePay batch payment service (services/korepay)",
+                canonicalEndpoint = "api/payments",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Health.

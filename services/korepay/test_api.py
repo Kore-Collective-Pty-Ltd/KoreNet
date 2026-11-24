@@ -28,6 +28,27 @@ DECISION = {
 }
 
 
+def _recorded_decision(**overrides):
+    """Record a durable outcome decision server-side; return its reference.
+
+    mark_settled/mark_submitted reject caller-minted decisions — the caller
+    must present ``{"decision_id": ...}`` of a decision recorded via
+    POST /api/v1/outcome-decisions.
+    """
+    body = {
+        "decision": "accept_for_purpose",
+        "scope": "payment.settlement",
+        "rule_id": "runbook-evidenced",
+        "decider": "runbook-executor",
+        "next_authorised_action": "reconcile",
+        "evidence_ref": "SET-REF-EVIDENCE-1",
+    }
+    body.update(overrides)
+    r = client.post("/api/v1/outcome-decisions", json=body)
+    assert r.status_code == 200, r.text
+    return {"decision_id": r.json()["decision_id"]}
+
+
 def _eur(x: str) -> dict:
     return {"amount": x, "currency": "EUR"}
 
@@ -102,7 +123,7 @@ def test_payment_settlement_flow_gated():
     )
     r = client.post(
         f"/api/v1/payments/{pid}/settled",
-        json={"settlement_reference": "SET-1", "decision": DECISION},
+        json={"settlement_reference": "SET-1", "decision": _recorded_decision()},
     )
     assert r.json()["state"] == "settled"
 
@@ -124,7 +145,7 @@ def test_payment_return_flow():
     client.post(f"/api/v1/payments/{pid}/propose-settlement")
     client.post(
         f"/api/v1/payments/{pid}/settled",
-        json={"settlement_reference": "S1", "decision": DECISION},
+        json={"settlement_reference": "S1", "decision": _recorded_decision()},
     )
     r = client.post(f"/api/v1/payments/{pid}/return", json={"reason_code": "AC04"})
     assert r.json()["state"] == "returned"
@@ -228,7 +249,7 @@ def test_settled_requires_durable_decision():
     # Valid accept_for_purpose decision -> settled, credit fact NOT_EVIDENCED
     r = client.post(
         f"/api/v1/payments/{pid}/settled",
-        json={"settlement_reference": "S-1", "decision": DECISION},
+        json={"settlement_reference": "S-1", "decision": _recorded_decision()},
     )
     assert r.json()["state"] == "settled"
     assert r.json()["outcomeFacts"]["credit"]["status"] == "EVIDENCED"
@@ -257,7 +278,10 @@ def test_batch_lifecycle_gated():
     assert r.json()["gatedExecution"]["runbookId"] == "RB-PAY-BATCH-SUBMIT-001"
     r = client.post(
         f"/api/v1/batches/{bid}/submitted",
-        json={"submission_reference": "SUB-1", "decision": DECISION},
+        json={
+            "submission_reference": "SUB-1",
+            "decision": _recorded_decision(scope="payment.batch_submission"),
+        },
     )
     assert r.json()["state"] == "submitted"
 

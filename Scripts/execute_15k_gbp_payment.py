@@ -12,6 +12,13 @@ import uuid
 import requests
 from datetime import datetime, timezone
 
+from payment_idempotency import (
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+)
+
 API_BASE_URL = "https://api.korenet.cloud/api"
 JWT_SECRET = "Notmycircus_NotmyMonkeys"
 
@@ -116,10 +123,28 @@ def execute_15k_gbp_payment():
     }
     
     url = f"{API_BASE_URL}/transfer/vault-to-account"
-    
+
+    # Durable idempotency: keyed on (payment_id, instruction_hash) BEFORE
+    # dispatch. A retry after an ambiguous timeout must NOT create a second
+    # payment — the guard records acknowledged/indeterminate outcomes.
+    import hashlib as _hl
+
+    _pid_src = (
+        f"{VAULT_ID}|{transfer_payload['amount']}|{transfer_payload['currency']}|"
+        f"{transfer_payload['toIBAN']}|{transfer_payload['reference']}"
+    )
+    payment_id = "hsbc-uk-gbp-" + _hl.sha256(_pid_src.encode()).hexdigest()[:16]
+
     try:
         print("\n📤 Sending payment request to production API...")
-        response = requests.post(url, json=transfer_payload, headers=headers, timeout=30)
+        response = payment_post(
+            url,
+            payment_id=payment_id,
+            instruction=transfer_payload,
+            json=transfer_payload,
+            headers=headers,
+            timeout=30,
+        )
         response.raise_for_status()
         
         result = response.json()
@@ -153,6 +178,13 @@ def execute_15k_gbp_payment():
         
         return output
         
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+        print(f"\n🛑 PAYMENT NOT DISPATCHED (idempotency guard): {e}")
+        return {
+            "success": False,
+            "error": f"idempotency: {e}",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
     except requests.exceptions.RequestException as e:
         print(f"\n❌ PAYMENT FAILED")
         print(f"Error: {e}")
