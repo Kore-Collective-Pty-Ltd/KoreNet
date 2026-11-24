@@ -137,7 +137,7 @@ class VaultOrchestrator:
             raise SovereignEvidenceError(f"{KILL_SWITCH_CODE} — VaultOrchestrator halted")
 
     def deposit(self, vault_id: str, amount: float, currency: str = "ZAR") -> VaultEntry:
-        """Record a vault deposit."""
+        """Record a vault deposit (evidence-level record only — no transport)."""
         self._kill_check()
         entry_id = f"VDEP-{uuid.uuid4().hex.upper()[:12]}"
         entry = VaultEntry(
@@ -146,7 +146,10 @@ class VaultOrchestrator:
             operation="DEPOSIT",
             amount=amount,
             currency=currency,
-            status="CONFIRMED",
+            # HONEST LABEL (W10-INFRA-ORCH): this module has no vault/bank
+            # transport — the entry is a LICK-sealed RECORD, not a confirmed
+            # balance movement.
+            status="RECORDED",
         )
         sealed = self._seal(
             f"vault_deposit_{entry_id}",
@@ -169,7 +172,7 @@ class VaultOrchestrator:
         return entry
 
     def withdraw(self, vault_id: str, amount: float, currency: str = "ZAR") -> VaultEntry:
-        """Record a vault withdrawal."""
+        """Record a vault withdrawal (evidence-level record only — no transport)."""
         self._kill_check()
         entry_id = f"VWDR-{uuid.uuid4().hex.upper()[:12]}"
         entry = VaultEntry(
@@ -178,7 +181,8 @@ class VaultOrchestrator:
             operation="WITHDRAWAL",
             amount=amount,
             currency=currency,
-            status="CONFIRMED",
+            # HONEST LABEL (W10-INFRA-ORCH): evidence-level record only.
+            status="RECORDED",
         )
         sealed = self._seal(
             f"vault_withdrawal_{entry_id}",
@@ -203,6 +207,16 @@ class VaultOrchestrator:
     def lock_funds(self, vault_id: str, payment_id: str, amount: float, currency: str = "ZAR") -> VaultLock:
         """Lock vault funds for a pending payment."""
         self._kill_check()
+        for existing in self._locks.values():
+            if (
+                existing.locked
+                and existing.vault_id == vault_id
+                and existing.payment_id == payment_id
+                and existing.currency == currency
+                and existing.amount == amount
+            ):
+                logger.info("VaultOrchestrator: funds already locked - %s (payment %s)", existing.lock_id, payment_id)
+                return existing
         lock_id = f"VLCK-{uuid.uuid4().hex.upper()[:12]}"
         lock = VaultLock(
             lock_id=lock_id,
@@ -234,7 +248,7 @@ class VaultOrchestrator:
         return lock
 
     def settle(self, source_vault: str, destination_vault: str, amount: float, currency: str = "ZAR") -> VaultSettlement:
-        """Settle funds between two vault accounts."""
+        """Record a vault settlement instruction (evidence-level — no transport)."""
         self._kill_check()
         settlement_id = f"VSET-{uuid.uuid4().hex.upper()[:12]}"
 
@@ -244,7 +258,10 @@ class VaultOrchestrator:
             destination_vault=destination_vault,
             amount=amount,
             currency=currency,
-            status="SETTLED",
+            # HONEST LABEL (W10-INFRA-ORCH): no settlement transport exists in
+            # this module — this is a recorded instruction, NOT a settled
+            # movement of funds.
+            status="RECORDED",
         )
         sealed = self._seal(
             f"vault_settlement_{settlement_id}",

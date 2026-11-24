@@ -738,6 +738,42 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     logger.info("[STEP 9] Executing release workflow...")
     release_workflow = execute_release_workflow(transfer_id, uetr)
 
+    # W10-FINAL-SWEEP de-fabrication: every artifact above is LOCALLY
+    # GENERATED — this script performs no rail dispatch, no ledger posting,
+    # and no beneficiary credit. Overwrite any asserted real-world outcome so
+    # the record cannot be mistaken for settled truth.
+    truth_note = (
+        "locally generated artifact — no treasury dispatch, settlement, "
+        "ledger posting, or beneficiary credit performed by this script"
+    )
+    for artifact in (
+        credit_confirmation,
+        deep_ledger_trace,
+        hummingbird_trace,
+        sniffsniff_trace,
+        monitoring_result,
+        release_workflow,
+    ):
+        artifact["canonicalEvidenceClass"] = None
+        artifact["truthNote"] = truth_note
+
+    credit_confirmation["creditDetails"]["creditStatus"] = "UNCONFIRMED"
+    credit_confirmation["settlementDetails"]["settlementStatus"] = "NOT_DISPATCHED"
+    credit_confirmation["lickAuthentication"]["status"] = "GENERATED"
+    for level in ("level3", "level4", "level5"):
+        deep_ledger_trace[level]["status"] = "NOT_PERFORMED"
+    deep_ledger_trace["senderLedger"]["status"] = "NOT_POSTED"
+    deep_ledger_trace["receiverLedger"]["status"] = "NOT_POSTED"
+    hummingbird_trace["level5"]["status"] = "UNCONFIRMED"
+    sniffsniff_trace["level5"]["status"] = "UNCONFIRMED"
+    monitoring_result["status"] = "NO_DISPATCH_TO_MONITOR"
+    monitoring_result["finalStatus"] = "NOT_DISPATCHED"
+    for checkpoint in monitoring_result.get("checkpoints", []):
+        checkpoint["status"] = "NOT_OBSERVED"
+    release_workflow["overallStatus"] = "NOT_DISPATCHED"
+    for step in release_workflow.get("steps", []):
+        step["status"] = "NOT_PERFORMED"
+
     # Compile transfer record
     transfer_record = {
         "transferExecution": {
@@ -750,7 +786,14 @@ def execute_treasury_transfer() -> Dict[str, Any]:
             "reference": TRANSFER_CONFIG["reference"],
             "transferType": TRANSFER_CONFIG["transfer_type"],
             "settlementType": TRANSFER_CONFIG["settlement_type"],
-            "status": "COMPLETED",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "MT103/pacs.008 and evidence artifacts generated locally only "
+                "— no treasury rail dispatch performed by this script; no "
+                "transport ack, settlement, or beneficiary credit evidenced"
+            ),
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
         },
         "sourceVault": SOURCE_VAULT,
@@ -814,7 +857,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     )
 
     logger.info("=" * 80)
-    logger.info("TREASURY TRANSFER COMPLETED SUCCESSFULLY")
+    logger.info("INSTRUCTION RECORD PREPARED (no rail dispatch performed)")
     logger.info("=" * 80)
 
     return {
@@ -826,7 +869,8 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         "currency": TRANSFER_CONFIG["currency"],
         "beneficiary": BENEFICIARY["full_name"],
         "account": BENEFICIARY["account_number"],
-        "status": "COMPLETED",
+        "status": "INSTRUCTION_PREPARED",
+        "dispatchPerformed": False,
         "output_dir": OUTPUT_DIR,
         "kip_pack": kip_path,
     }

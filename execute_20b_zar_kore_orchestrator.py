@@ -42,6 +42,157 @@ from typing import Any, Dict, List
 
 import requests
 
+
+# ---------------------------------------------------------------------------
+# W10-FINAL-SWEEP — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a retry of
+# the SAME economic instruction dedupes while distinct payments get distinct
+# ids. Auth/health endpoints pass through unguarded. Duplicate -> fail closed;
+# indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w10_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w10_os
+    import sys as _w10_sys
+
+    _w10_here = _w10_os.path.dirname(_w10_os.path.abspath(__file__))
+    for _w10_cand in (
+        _w10_os.path.join(_w10_here, "Scripts"),
+        _w10_os.path.join(_w10_here, "..", "Scripts"),
+    ):
+        _w10_cand = _w10_os.path.abspath(_w10_cand)
+        if _w10_os.path.isdir(_w10_cand) and _w10_cand not in _w10_sys.path:
+            _w10_sys.path.insert(0, _w10_cand)
+    import payment_idempotency as _w10_idem
+
+import hashlib as _w10_hashlib
+import inspect as _w10_inspect
+import json as _w10_json
+import os as _w10_os
+import re as _w10_re
+
+_W10_SCRIPT = _w10_os.path.splitext(_w10_os.path.basename(__file__))[0]
+_W10_GUARD = None
+_W10_VOLATILE_KEY = _w10_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W10_PASSTHROUGH_URL = _w10_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w10_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not _W10_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w10_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w10_guard():
+    global _W10_GUARD
+    if _W10_GUARD is None:
+        _W10_GUARD = _w10_idem.PaymentGuard()
+    return _W10_GUARD
+
+
+def _w10_pid(endpoint, site, body):
+    canon = _w10_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w10_stable(_w10_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W10_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w10_claim(payment_id, instruction, channel="w10-dispatch"):
+    g = _w10_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w10_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w10_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w10_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w10_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W10_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w10_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w10_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w10_stable(_w10_parse_body(_body)),
+    }
+    _g = _w10_claim(_pid, _instruction, channel="w10-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
 # PDF Generation
 try:
     from reportlab.lib import colors
@@ -411,7 +562,7 @@ class KoreOrchestrator:
         headers = get_auth_headers(body_str)
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ORCHESTRATOR_API_URL}/api/orchestrator/session/init",
                 json=session_payload,
                 headers=headers,
@@ -473,7 +624,7 @@ class KoreOrchestrator:
         headers = get_auth_headers(body_str)
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ORCHESTRATOR_API_URL}/api/orchestrator/session/finalize",
                 json=finalize_payload,
                 headers=headers,
@@ -543,7 +694,7 @@ class EscrowSmartContract:
         print(f"  Amount: {format_currency(self.amount, self.currency)}")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ESCROW_API_URL}/api/escrow/contract/create",
                 json=contract_payload,
                 headers=headers,
@@ -614,7 +765,7 @@ class EscrowSmartContract:
         headers = get_auth_headers(body_str)
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ESCROW_API_URL}/api/escrow/release/execute",
                 json=release_payload,
                 headers=headers,
@@ -697,7 +848,7 @@ class KoreRouter:
         print(f"  Routing Mode: {ROUTER_CONFIG['routingMode']}")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ROUTER_API_URL}/api/router/configure",
                 json=routing_payload,
                 headers=headers,
@@ -770,7 +921,7 @@ class KoreRouter:
             )
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ROUTER_API_URL}/api/router/execute",
                 json=execute_payload,
                 headers=headers,
@@ -918,7 +1069,7 @@ class ZAR20BKoreOrchestratorWorkflow:
         print(f"  Router: {self.router.routing_id}")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/vault/release-funds",
                 json=release_payload,
                 headers=headers,
@@ -1007,7 +1158,7 @@ class ZAR20BKoreOrchestratorWorkflow:
             print(f"    - {acc}")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/vault/dissolve-pairings",
                 json=dissolve_payload,
                 headers=headers,
@@ -1059,7 +1210,7 @@ class ZAR20BKoreOrchestratorWorkflow:
         headers = get_auth_headers(body_str)
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/vault/sync-master",
                 json=sync_payload,
                 headers=headers,
@@ -1136,7 +1287,7 @@ class ZAR20BKoreOrchestratorWorkflow:
         headers = get_auth_headers(body_str)
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/vault/reinstate-pairings",
                 json=reinstate_payload,
                 headers=headers,

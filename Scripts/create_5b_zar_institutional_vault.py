@@ -20,6 +20,30 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 import requests
+
+# W10-FINAL-SWEEP — durable idempotency guard for the vault-creation
+# dispatch below (state-changing financial operation). Claimed on
+# (payment_id, instruction_hash) before send; duplicate -> fail closed,
+# indeterminate -> reconcile, never auto-resubmit.
+try:
+    from payment_idempotency import payment_post
+except ImportError:  # invoked outside Scripts/ on sys.path
+    import pathlib as _w10_pathlib
+
+    sys.path.insert(0, str(_w10_pathlib.Path(__file__).resolve().parent))
+    from payment_idempotency import payment_post
+
+import hashlib as _w10_hashlib
+
+_W10_SCRIPT = "create_5b_zar_institutional_vault"
+
+
+def _w10_vault_payment_id(payload: Dict[str, Any]) -> str:
+    canon = json.dumps(payload, sort_keys=True, default=str)
+    digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W10_SCRIPT}:/institutionalvault/5b-zar/create:{digest}"
+
+
 from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 from reportlab.lib import colors
@@ -155,8 +179,10 @@ def create_vault_via_api(jwt_token: str, lick_key: str) -> Dict[str, Any]:
     }
 
     try:
-        response = requests.post(
+        response = payment_post(
             f"{API_BASE_URL}/institutionalvault/5b-zar/create",
+            payment_id=_w10_vault_payment_id(payload),
+            instruction={"endpoint": "/institutionalvault/5b-zar/create", "body": payload},
             json=payload,
             headers=headers,
             timeout=120,
