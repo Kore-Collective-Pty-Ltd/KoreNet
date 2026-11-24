@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -46,12 +47,12 @@ var connectionString = builder.Configuration.GetConnectionString("AccountsOrches
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<AccountsOrchestratorDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsqlOptions =>
+        options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
             npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
+                errorNumbersToAdd: null);
         }));
     
     // Use database-backed repository for persistent storage

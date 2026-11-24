@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGrpc();
@@ -32,12 +33,12 @@ var connectionString = builder.Configuration.GetConnectionString("CardOrchestrat
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<CardOrchestratorDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsqlOptions =>
+        options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
             npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
+                errorNumbersToAdd: null);
         }));
 
     // Use database-backed service for persistent storage
