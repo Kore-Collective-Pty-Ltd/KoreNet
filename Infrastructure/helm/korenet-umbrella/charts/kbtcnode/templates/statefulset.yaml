@@ -32,11 +32,11 @@ spec:
       # -------------------------------------------------------------------
       initContainers:
         - name: federation-check
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          image: "{{ (.Values.federation | default dict).checkImage | default "python:3.12-slim" }}"
+          imagePullPolicy: IfNotPresent
           command:
             - python3
-            - /usr/local/bin/federation-check.py
+            - /opt/federation/federation-check.py
           env:
             - name: KOREBTC_FEDERATION_PUBKEYS
               valueFrom:
@@ -52,6 +52,9 @@ spec:
           volumeMounts:
             - name: bitcoin-data
               mountPath: /home/bitcoin/.bitcoin
+            - name: federation-check-script
+              mountPath: /opt/federation
+              readOnly: true
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
@@ -153,6 +156,12 @@ spec:
       {{- with .Values.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if (.Values.federation | default dict).enabled }}
+      volumes:
+        - name: federation-check-script
+          configMap:
+            name: {{ include "kbtcnode.fullname" . }}-federation-check
       {{- end }}
 
   volumeClaimTemplates:
