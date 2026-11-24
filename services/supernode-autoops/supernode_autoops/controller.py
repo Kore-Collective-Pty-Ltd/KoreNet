@@ -387,7 +387,7 @@ def recommendations(
 
 def work_order_id(node_id: str, code: str, discriminator: str = "") -> str:
     digest = hashlib.sha256(
-        f"{node_id}|{code}" + (f"|{discriminator}" if discriminator else "")
+        (f"{node_id}|{code}" + (f"|{discriminator}" if discriminator else "")).encode("utf-8")
     ).hexdigest()
     return f"AUTOOPS-{digest[:16].upper()}"
 
