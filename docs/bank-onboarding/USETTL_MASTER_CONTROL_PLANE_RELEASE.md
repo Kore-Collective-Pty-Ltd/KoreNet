@@ -5,12 +5,12 @@ Release: 2026-11-24 | PR: #8459 (draft). Internal release gated; no bank product
 ## Scope
 
 The unified control plane is intended for ALL USETTL members, not only the
-seven institutions with new draft pairings. It uses a current, authenticated
+ten institutions with new draft pairings. It uses a current, authenticated
 KSSCP Institution/Trust/Mandate Registry export for discovery and per-pairing
 policy evaluation. General bank directories, BICs, vaults, and KoreNet-owned
 nodes do not prove member acceptance or bank execution authority.
 
-The *only seven pairing IDs* with explicit financial disable flags in this
+The *only ten pairing IDs* with explicit financial disable flags in this
 change are:
 
 - USETTL-PREP-DE-DB-20261124: Deutsche Bank AG
@@ -20,6 +20,9 @@ change are:
 - USETTL-PREP-EU-ECB-20261124: ECB (observer)
 - USETTL-PREP-SZ-ESWATINIBANK-20261124: EswatiniBank
 - USETTL-PREP-SZ-STANDARD-20261124: Standard Bank Eswatini
+- USETTL-PREP-INT-IMF-20261124: International Monetary Fund (proposed policy engagement)
+- USETTL-PREP-INT-WBG-20261124: World Bank Group (proposed project/development engagement; legal contracting entity to be selected)
+- USETTL-PREP-INT-BIS-20261124: Bank for International Settlements (proposed central-bank-cooperation and standards consultation)
 
 A separate bank-approved pairing at any of those same institutions retains
 its original scope and permissions; this control plane cannot freeze it by
@@ -85,7 +88,7 @@ by this implementation. Proposed 12T Deutsche Bank debt settlement, 200T
 Japan movement and ECB 500B interim relief remain separate and unverified.
 
 
-## Scope correction — ALL USETTL members, not a seven-bank kill switch
+## Scope correction — ALL USETTL members, not an institution-wide kill switch
 
 The master control plane is **institution-wide**. It ingests all institution
 pairings from a current canonical **KSSCP trust registry export** and presents
@@ -100,7 +103,7 @@ membership ceiling.
   an exact `pairingId` is mandatory for any financial policy evaluation.
   A request without it is denied by this new API without modifying legacy
   bank-routing permissions.
-- For the seven pending `USETTL-PREP-...` pairing IDs, payment/treasury
+- For the ten pending `USETTL-PREP-...` pairing IDs, payment/treasury
   actions remain blocked until separately signed bank mandates and technical
   controls are verified. Internal registration and review are permitted.
 - No global `financialExecutionEnabled=false` switch exists in the terms.
@@ -122,3 +125,22 @@ Operational classification:
 `EXISTING_PAIRING_UNCHANGED_NO_NEW_AUTHORIZATION` (delegated) versus
 `MANAGED_PREPARED_PAIRING` (draft hold). This is **not** a settlement engine
 or a means to bypass bank-originated evidence.
+
+## IMF, World Bank Group and BIS onboarding boundaries
+
+The three new entries are **UNVERIFIED PROPOSALS**, not proof of membership,
+partnership, funding, payment-rail access or endorsement. Each is held at the
+specific USETTL-PREP-INT-* pairing ID. Independent existing authorised routes
+remain unchanged.
+
+| Institution | Proposed USETTL activity | Explicit exclusions |
+| --- | --- | --- |
+| IMF | Policy coordination, programme due diligence, optional consented read-only evidence review | No IMF lending/grant commitment, SDR creation, banking credentials or monetary authority |
+| World Bank Group | Development programme scoping and grant proposal review | World Bank Group is not one interchangeable contracting legal entity; select IBRD, IDA, IFC, MIGA or ICSID, as appropriate, before agreements; no disbursement or guarantee is claimed |
+| BIS | Central-bank cooperation, cross-border settlement standards and optional read-only research | No BIS account, existing membership in a BIS network, central-bank authority, payment instruction or BIS endorsement |
+
+All three have zero financial candidate operations, no signed agreement,
+no active node, no credential, and no permitted bank transfer. Engagement
+requires each organisation's authorised counterparties and applicable
+jurisdictional mandate. The August institution grant packs are historical,
+conditional proposals only; they do not prove acceptance.
