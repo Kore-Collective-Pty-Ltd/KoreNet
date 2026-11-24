@@ -103,3 +103,54 @@ def test_external_dependences_remain_explicit(canonical):
     deps = external_dependencies(registry)
     assert any(d["nodeId"] == "SN-AI-GENERAL-BENJII-EXTERNAL"
                and d["internallyActionable"] is False for d in deps)
+
+
+
+def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canonical):
+    from supernode_autoops.controller import Settings, run_cycle
+    from supernode_autoops.gates import CLEAR, GateState
+    from supernode_autoops.omegaprime import CREATED, EXISTS
+
+    class Sink:
+        def __init__(self):
+            self.ids = set()
+
+        def configured(self):
+            return True
+
+        def register(self, wo, correlation):
+            if wo["workOrderId"] in self.ids:
+                return EXISTS, wo["workOrderId"]
+            self.ids.add(wo["workOrderId"])
+            return CREATED, wo["workOrderId"]
+
+    class Publisher:
+        def posture(self):
+            return "TEST"
+
+        def publish(self, topic, event):
+            return True
+
+    sink = Sink()
+    settings = Settings(registry_path=REGISTRY, matrix_path=MATRIX,
+                        probe_enabled=False, max_work_orders=25)
+    expected = {f.nodeId for f in certification_gap_findings(*canonical)}
+    seen = set()
+    for _ in range(3):
+        cycle = run_cycle(
+            settings,
+            gate=lambda: GateState(CLEAR, "test"),
+            probe_fn=lambda _: (_ for _ in ()).throw(AssertionError("no probes")),
+            sink=sink,
+            publisher=Publisher(),
+            correlation_id="integration-corr",
+        )
+        assert cycle.exit_code == 0
+        assert cycle.report["registry"]["nodes"] == 33
+        assert cycle.report["mode"] == "FULL"
+        assert sum(w["state"] == CREATED for w in cycle.report["workOrders"]) <= 25
+        seen.update(w["nodeId"] for w in cycle.report["workOrders"]
+                    if w["code"] == "SUPERNODE_EVIDENCE_BACKLOG"
+                    and w["state"] in (CREATED, EXISTS))
+    assert seen == expected
+    assert "SN-AI-GENERAL-BENJII-EXTERNAL" not in seen
