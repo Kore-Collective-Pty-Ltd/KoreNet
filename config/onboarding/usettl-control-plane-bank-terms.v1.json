@@ -205,6 +205,93 @@
       "role": "SETTLEMENT_MEMBER_CANDIDATE",
       "financialExecutionEnabled": false,
       "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
+    },
+    {
+      "institutionId": "INT-IMF",
+      "mode": "MULTILATERAL_POLICY_CONSULTATION_CANDIDATE",
+      "country": "US",
+      "jurisdiction": "INTERNATIONAL_ORGANISATION",
+      "proposedEngagementScopes": [
+        "READ_ONLY_POLICY_COORDINATION",
+        "PROGRAMME_DUE_DILIGENCE",
+        "EVIDENCE_REVIEW_SUBJECT_TO_IMF_CONSENT"
+      ],
+      "businessTerms": {
+        "feeSchedule": "NOT_NEGOTIATED",
+        "settlementAsset": "NONE",
+        "accountMandate": "NO_PAYMENT_OR_SDR_AUTHORITY",
+        "finality": "INFORMATIONAL_OBSERVATION_ONLY",
+        "transferLimit": null
+      },
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [],
+      "candidateCorridors": [],
+      "institutionalAgreementSigned": false,
+      "role": "OBSERVER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
+    },
+    {
+      "institutionId": "INT-WORLD-BANK-GROUP",
+      "mode": "MULTILATERAL_DEVELOPMENT_PARTNERSHIP_CANDIDATE",
+      "country": "US",
+      "jurisdiction": "INTERNATIONAL_ORGANISATION",
+      "proposedEngagementScopes": [
+        "DEVELOPMENT_PROJECT_SCREENING",
+        "GRANT_PROPOSAL_REVIEW",
+        "EVIDENCE_REVIEW_SUBJECT_TO_SPECIFIC_ENTITY_CONSENT"
+      ],
+      "businessTerms": {
+        "feeSchedule": "NOT_NEGOTIATED",
+        "settlementAsset": "NONE",
+        "accountMandate": "SELECT_SPECIFIC_WBG_LEGAL_ENTITY_BEFORE_AGREEMENT",
+        "finality": "INFORMATIONAL_OBSERVATION_ONLY",
+        "transferLimit": null
+      },
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [],
+      "candidateCorridors": [],
+      "institutionalAgreementSigned": false,
+      "role": "OBSERVER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
+    },
+    {
+      "institutionId": "INT-BIS",
+      "mode": "CENTRAL_BANK_COOPERATION_STANDARDS_CANDIDATE",
+      "country": "CH",
+      "jurisdiction": "INTERNATIONAL_ORGANISATION",
+      "proposedEngagementScopes": [
+        "SETTLEMENT_STANDARDS_CONSULTATION",
+        "VOLUNTARY_OVERSIGHT_RESEARCH",
+        "EVIDENCE_REVIEW_SUBJECT_TO_BIS_CONSENT"
+      ],
+      "businessTerms": {
+        "feeSchedule": "NOT_NEGOTIATED",
+        "settlementAsset": "NONE",
+        "accountMandate": "NO_BIS_ACCOUNT_OR_CLEARING_RIGHTS",
+        "finality": "INFORMATIONAL_OBSERVATION_ONLY",
+        "transferLimit": null
+      },
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [],
+      "candidateCorridors": [],
+      "institutionalAgreementSigned": false,
+      "role": "OBSERVER_CANDIDATE",
+      "financialExecutionEnabled": false,
+      "activationStatus": "PENDING_INSTITUTION_ACCEPTANCE"
     }
   ],
   "controls": {
@@ -216,7 +303,10 @@
     "noCrossInstitutionCredentialReuse": true,
     "observerCannotMoveMoney": true,
     "internalKoreNetNodeDoesNotImplyBankControl": true,
-    "failClosedOnUnknownOperation": true
+    "failClosedOnUnknownOperation": true,
+    "requireSeparateMultilateralInstitutionConsent": true,
+    "worldBankLegalEntityMustBeSpecified": true,
+    "multilateralObserversCannotIssueSettlementInstructions": true
   },
   "financialExecutionPolicy": "PER_INSTITUTION_PAIRING",
   "scope": "PREPARED_PAIRINGS_ONLY",
@@ -231,7 +321,8 @@
     "requiresFreshSignedBankAuthorityInExistingKSSCP": true,
     "existingApprovedPairingsRemainUnchanged": true,
     "newPlaneCannotCreateBankAuthorization": true,
-    "onlySevenPreparedPairingsHeld": true
+    "onlySevenPreparedPairingsHeld": true,
+    "proposedMultilateralCandidatesNotVerifiedMembers": true
   },
   "coverageScope": "ALL_CANONICAL_USETTL_KSSCP_MEMBERS"
 }
