@@ -1,5 +1,4 @@
 using Microsoft.Data.SqlClient;
-using Npgsql;
 
 namespace KoreNet.Teams.Services;
 
@@ -24,14 +23,7 @@ public static class TeamsApprovalDatabaseTarget
             ValidateSqlServer(connectionString, expectedDatabase);
             return;
         }
-        NpgsqlConnectionStringBuilder connection;
-        try { connection = new NpgsqlConnectionStringBuilder(connectionString); }
-        catch (ArgumentException) { throw new InvalidOperationException("Invalid Teams database configuration; contents withheld"); }
-        if (!string.Equals(connection.Database, expectedDatabase, StringComparison.Ordinal))
-            throw new InvalidOperationException("Teams database does not match the approved migration target");
-        if (string.IsNullOrWhiteSpace(connection.Host) || connection.SslMode != SslMode.VerifyFull
-            || connection.TrustServerCertificate)
-            throw new InvalidOperationException("Teams persistence requires an explicit host and fully verified TLS");
+        throw new InvalidOperationException("Teams approval persistence requires a SQL Server connection string; PostgreSQL is not a supported provider");
     }
 
     private static void ValidateSqlServer(string connectionString, string expectedDatabase)

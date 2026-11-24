@@ -75,8 +75,9 @@ public sealed class ApprovalService : IApprovalService
         var identityHash = ComputeActionHash(caseId, actionName, correlationId);
         var actionHash = review is null ? identityHash : R1ActivationBinding.ComputeActionHash(caseId, correlationId, review);
         await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
-        var lockKey = unchecked((long)Convert.ToUInt64(identityHash[..16], 16));
-        await _database.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
+        await _database.Database.ExecuteSqlInterpolatedAsync(
+            $"EXEC sp_getapplock @Resource = {identityHash}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'",
+            cancellationToken);
         var query = _database.Approvals.AsNoTracking();
         var existing = review is null
             ? await query.SingleOrDefaultAsync(approval => approval.ActionHash == actionHash, cancellationToken)
