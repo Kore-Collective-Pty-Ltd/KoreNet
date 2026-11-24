@@ -336,6 +336,12 @@ class USETTLControlPlane:
         elif pairing_id is not None:
             return result("DENIED", "UNKNOWN_PAIRING_OR_MEMBERSHIP",
                           disposition="UNRECOGNISED_NO_AUTHORIZATION")
+        elif operation in FINANCIAL:
+            # An institution may have BOTH an older approved pairing and a new
+            # pending one. Without an exact pairing ID it would be unsafe to
+            # apply the draft hold across the entire institution.
+            return result("DENIED", "EXACT_PAIRING_ID_REQUIRED",
+                          disposition="UNSCOPED_NOT_A_GLOBAL_ROUTE_HOLD")
         elif institution_id not in self._prepared_by_id:
             return result("DENIED", "UNKNOWN_PAIRING_OR_MEMBERSHIP",
                           disposition="UNRECOGNISED_NO_AUTHORIZATION")
