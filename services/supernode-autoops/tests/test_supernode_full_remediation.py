@@ -196,3 +196,14 @@ def test_mqsga_still_requires_audit_when_engineering_gaps_are_filled(canonical):
     assert audit_work[0].data["engineeringDimensions"] == []
     assert audit_work[0].data["mqsga"]["status"] == "NOT_EVIDENCED"
     assert to_work_order(audit_work[0], registry)["mqsga"]["auditId"] is None
+
+
+def test_certified_claim_and_rebalanced_summary_cannot_bypass_mqsga(canonical):
+    registry, matrix = canonical
+    forged = json.loads(json.dumps(matrix))
+    forged["nodes"][0]["certification"] = "CERTIFIED"
+    forged["summary"]["byCertification"] = {"CERTIFIED": 1, "NOT_CERTIFIED": 32}
+    findings = reconcile_matrix(registry, forged)
+    assert len(findings) == 1
+    assert findings[0].code == "CERTIFICATION_MATRIX_STALE"
+    assert any(d["field"] == "mqsgaUntrustedAssertion" for d in findings[0].data["drift"])
