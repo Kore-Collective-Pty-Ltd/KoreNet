@@ -252,6 +252,68 @@ Eight parallel streams; reports `W5-*.md` in this directory.
   libs remain lower-priority unwired; pre-existing SIMULATED-PLACEHOLDER
   tranches in prod Postgres unverified.
 
+## Wave-6 remediation (commit `8b30517ba2`)
+
+Eleven parallel streams; reports `W6-*.md` in this directory.
+
+**Closed:**
+- C# reporting surfaces: 18 read/report endpoints across
+  FinancialDataProviders, KoreISO20022, KoreReconcile, OmniView, GBCC,
+  Sentinel.LedgerFinality, Sentinel.Inbound, SentinelWebApi now project the
+  canonical evidence class — hardcoded COMPLETED/CONFIRMED/SPENDABLE
+  replaced by UNVERIFIED/evidence-class labels. Shared
+  `PaymentTruthReporting` helper, fail-closed.
+- Legacy strict-overload migration COMPLETE: all 12
+  `HasConfirmationAsync` call sites now bind UETR+amount+currency;
+  `LedgerController.GetBalance` dedupes on the full tuple.
+- ZeroTrust: `usa/withdrawal-ready` + `usa/treasury-booking` evidence
+  endpoints now require ZeroTrust policy (JWT roles + client cert).
+- KoreNow evidence service returns true EvidenceClass;
+  BeneficiaryCredit=VERIFIED only on a register fact; fabricated
+  COMPLETED/amount stubs removed.
+- CoreBanking `ExecutePostingAsync` binds payment identity + dedupe across
+  connector base, all 16 connectors, and the institutional-catalog path;
+  deterministic transaction ids; 6/6 tests.
+- korenet-prime stale tests FIXED — root cause was an unmerged 20-commit
+  fail-closed readiness chain; ported from `chore/estate-regen`:
+  **262/262 pass** (was 18 failures incl. /readyz 500).
+- Python executors: 22 scripts + 12 shared libs wired — fresh-uuid
+  idempotency keys fixed, vault/payout/SWIFT dispatches guarded,
+  fabricated COMPLETED defaults removed.
+- Desks: 11 live unregistered desks admitted (4 new regional manifests;
+  47→58 bank agent-node components, 58/59 live coverage); 9 empty shells
+  documented retired; **10 BIC drifts corrected** in
+  member-bank-roots.json; 12 mismatches + barclays/fnb-rmb/modhumoti
+  ambiguities annotated NEEDS-OWNER-DECISION.
+- Grants: **288 → 0 violations** on remediated surfaces — 62 manifests
+  narrowed to AGENTS.md-documented subsets, retired postgres-mcp grants
+  removed. Residual NEEDS-OWNER list in W6-GRANT-AUDIT.md (koreoracle/*,
+  kubernetes/*, servicebus-mcp/*, github namespace bindings, msgraph_sendMail,
+  runtime-config postgres refs, AGENTS.md internal contradiction).
+- Tranche scanner built (`Scripts/scan_simulated_tranches.py`, read-only);
+  live run still blocked on `KORENET_FABRIC_PG_DSN` — owner unblock path
+  documented (k8s secret `korenet-secrets`/`postgres-connection-string`).
+
+**New findings handed off:**
+- `LedgerController.UvVisibility` + `SettlementController.UvVisibility`
+  still hardcode `apoState="SPENDABLE"` — same fabricated-spendable class
+  wave-5 fixed elsewhere.
+- `TreasuryCryptoPurchaseOrchestrator` COMPLETED-overstatement residual.
+- `execute_godmode_autonomous_orchestrator.py` (~3.6k lines) unwired;
+  3 known-fabrication offenders flagged for follow-up audit.
+- `KORS.GoLive.Module.Tests` has pre-existing compile breakage
+  (EibWebhookIntegrationTests missing project ref — 31 errors).
+- `bank-core-gateway/gateway/institutions.json` stale BIC-derived
+  tenantVaultIds for the 10 corrected members — needs regeneration.
+- 77 `<slug>-agent-node` edge deployments on akskoreneet `korenet` ns have
+  zero desired-state coverage — likely home for the 13 spec-less members;
+  owner topology decision.
+- `fnb-agent-node` @ bank-firnzajj is a live duplicate of member fnb's
+  korenet-ns desk — admit-or-retire owner call.
+- Parallel-session uncommitted work left untouched: appsettings.json
+  (ABN-AMRO CoreLedger accounts), InternationalRailsController auth
+  wiring, generate_pops scripts, POP PDFs, env.txt files.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
