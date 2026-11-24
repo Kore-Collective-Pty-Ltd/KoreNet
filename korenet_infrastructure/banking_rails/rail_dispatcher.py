@@ -575,6 +575,15 @@ class RailDispatcher:
         # Non-SA BICs use the OBU validation profile; SA BICs already
         # registered above are skipped.
         _AGENT_NODE_BIC_SLUG = {
+            # Major SA banks — these BICs are also SA_BANK_REGISTRY keys; the
+            # mesh-forward creditor lookup only consults this map, so without
+            # them the beneficiary-side agent node never sees the inbound leg
+            # and no CREDIT_EVIDENCE can be classified.
+            "SBZAZAJJ": "standardbank", "CABLZAJJ": "capitec",
+            "FIRNZAJJ": "fnb-bank", "ABSAZAJJ": "absa",
+            "NEDSZAJJ": "nedbank", "IVESZAJJ": "investec",
+            "CBZAZAJJ": "tymebank", "ZERMZAJJ": "zerobank",
+            "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
             "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "LOYDZA2X": "discovery",
             "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
