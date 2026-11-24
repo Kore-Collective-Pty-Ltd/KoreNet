@@ -22,6 +22,17 @@ from __future__ import annotations
 import argparse, datetime, hashlib, json, os, sys, urllib.request, urllib.error
 from pathlib import Path
 
+# W8-MEGA-2: durable per-leg idempotency + outcome decisions (canonical truth
+# model — services/shared/payment_truth.py). PaymentGuard claims a stable
+# (payment_id, instruction_hash) BEFORE any mutation POST; a prior
+# acknowledged dispatch is skipped (never duplicated) and an indeterminate
+# prior fails closed — reconcile before any resubmission.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
 RUNBOOK_ID = "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1"
 REQUIRED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REPO = Path(os.environ.get("REPO_ROOT", "."))
@@ -49,20 +60,89 @@ def _get(url: str, timeout: int = 20) -> dict:
         return {"ok": False, "status": 0, "body": {"error": str(exc)[:120]}}
 
 
-def _post(url: str, correlation_id: str, execute: bool, timeout: int = 30) -> dict:
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard() -> PaymentGuard:
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _finish_guard(guard: PaymentGuard, payment_id: str, instruction: dict,
+                  outcome: str, detail: str = "") -> None:
+    try:
+        guard.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass
+
+
+def _mutation_leg(phase: int, name: str, url: str) -> dict:
+    """Stable leg identity for a mutation POST — correlation id and other
+    volatile values are deliberately excluded so re-runs dedupe."""
+    return {
+        "payment_id": f"{RUNBOOK_ID}:phase{phase}:{name}:{url}",
+        "instruction": {
+            "runbook": RUNBOOK_ID,
+            "phase": phase,
+            "leg": name,
+            "method": "POST",
+            "url": url,
+        },
+    }
+
+
+def _post(url: str, correlation_id: str, execute: bool, timeout: int = 30,
+          leg: dict | None = None) -> dict:
     if not execute:
         return {"ok": True, "status": "ATTESTED_DRY_RUN", "url": url}
+    guard = None
+    pid = instruction = None
+    if leg is not None:
+        pid = leg["payment_id"]
+        instruction = leg["instruction"]
+        guard = _get_payment_guard()
+        try:
+            claim = guard.claim(pid, instruction, channel="POST")
+        except Exception as exc:
+            return {"ok": False, "status": "GUARD_CONFLICT",
+                    "error": f"{type(exc).__name__}: {exc}", "url": url,
+                    "canonicalEvidenceClass": None}
+        if claim.status == "duplicate":
+            return {"ok": True, "status": "ALREADY_ACKNOWLEDGED",
+                    "guard": "duplicate", "detail": claim.detail, "url": url,
+                    "canonicalEvidenceClass": None,
+                    "truthNote": ("leg already dispatched and acknowledged in a "
+                                  "prior run — not resubmitted (durable "
+                                  "idempotency store)")}
+        if claim.status == "indeterminate":
+            return {"ok": False, "status": "INDETERMINATE",
+                    "guard": "indeterminate", "error": claim.detail,
+                    "url": url, "canonicalEvidenceClass": None}
     try:
         req = urllib.request.Request(
             url, data=json.dumps({"correlationId": correlation_id}).encode(),
             headers={"Content-Type": "application/json",
                      "X-Correlation-Id": correlation_id}, method="POST")
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return {"ok": 200 <= r.status < 400, "status": r.status,
-                    "body": r.read().decode()[:200]}
+            code = r.status
+            body = r.read().decode()[:200]
+            if guard is not None:
+                _finish_guard(guard, pid, instruction, "acknowledged",
+                              detail=f"HTTP {code}")
+            return {"ok": 200 <= code < 400, "status": code, "body": body}
     except urllib.error.HTTPError as e:
+        if guard is not None:
+            _finish_guard(
+                guard, pid, instruction,
+                "rejected" if 400 <= e.code < 500 else "indeterminate",
+                detail=f"HTTP {e.code}")
         return {"ok": False, "status": e.code, "body": e.read().decode()[:200]}
     except Exception as exc:
+        if guard is not None:
+            _finish_guard(guard, pid, instruction, "indeterminate",
+                          detail=f"{type(exc).__name__}: {exc}")
         return {"ok": False, "status": 0, "body": {"error": str(exc)[:120]}}
 
 
@@ -96,7 +176,11 @@ def phase3() -> dict:
 
 def phase4(cid: str, execute: bool) -> dict:
     eps = ["/api/ledger/post", "/api/posting/apply"]
-    res = {e: _post(f"{API_BASE}{e}", cid, execute) for e in eps}
+    res = {}
+    for e in eps:
+        url = f"{API_BASE}{e}"
+        res[e] = _post(url, cid, execute,
+                       leg=_mutation_leg(4, "general_ledger_posting", url))
     ok = all(r["ok"] for r in res.values())
     return {"phase": 4, "name": "general_ledger_posting_gate",
             "checks": {k: v["status"] for k, v in res.items()}, "ok": ok}
@@ -106,7 +190,11 @@ def phase5(cid: str, execute: bool) -> dict:
     eps = ["/api/v1/visibility/global-lift-blanket",
            "/api/v1/visibility/promote-portal",
            "/api/v1/client-apps/update"]
-    res = {e: _post(f"{API_BASE}{e}", cid, execute) for e in eps}
+    res = {}
+    for e in eps:
+        url = f"{API_BASE}{e}"
+        res[e] = _post(url, cid, execute,
+                       leg=_mutation_leg(5, "customer_layer_promotion", url))
     ok = all(r["ok"] for r in res.values())
     return {"phase": 5, "name": "customer_layer_promotion",
             "pipeline": "VISIBLE>DEPENDABLE>AVAILABLE>SPENDABLE",
@@ -117,8 +205,12 @@ def phase6(cid: str, execute: bool) -> dict:
     checks = {}
     for rel in VISIBILITY_PATHS:
         checks[rel] = (REPO / rel).exists()
-    sync = {"/api/sync/ncd-instruments": _post(f"{CRM_BASE}/api/sync/ncd-instruments", cid, execute),
-            "/api/users/sync-m365": _post(f"{CRM_BASE}/api/users/sync-m365", cid, execute)}
+    sync = {}
+    for path, name in (("/api/sync/ncd-instruments", "ncd_instruments_sync"),
+                       ("/api/users/sync-m365", "m365_users_sync")):
+        url = f"{CRM_BASE}{path}"
+        sync[path] = _post(url, cid, execute,
+                           leg=_mutation_leg(6, name, url))
     ok = all(checks.values()) and all(r["ok"] for r in sync.values())
     return {"phase": 6, "name": "visibility_registry_refresh+crm_sync",
             "checks": {**checks, **{k: v["status"] for k, v in sync.items()}}, "ok": ok}
@@ -133,7 +225,14 @@ def phase7() -> dict:
     }
     ull = _get(f"{API_BASE}/api/v1/ull/attestation/status")
     return {"phase": 7, "name": "m1_policy_seal+ull_anchor",
-            "checks": {"seal": seal, "ullAttestation": ull["status"]}, "ok": True}
+            "checks": {"seal": seal, "ullAttestation": ull["status"]},
+            # The seal is declarative config; the phase is only green when the
+            # ULL attestation endpoint is actually reachable/verified — an
+            # unverified anchor blocks the success claim.
+            "ok": bool(ull.get("ok")),
+            "truthNote": ("policy seal is declarative; ULL attestation is a "
+                          "reachability-level check only — no on-chain or "
+                          "settlement evidence is asserted")}
 
 
 def phase8(cid: str) -> dict:
@@ -176,21 +275,69 @@ def main() -> int:
     phases = [phase1(), phase2(), phase3(), phase4(cid, execute),
               phase5(cid, execute), phase6(cid, execute), phase7(), phase8(cid)]
     all_ok = all(p["ok"] for p in phases)
+
+    # W8-MEGA-2: surface idempotency-guard outcomes so a re-run that skipped
+    # already-acknowledged legs or hit an indeterminate prior is visible in
+    # the aggregate, not hidden inside per-endpoint statuses.
+    flat_checks = [v for p in phases for v in (p.get("checks") or {}).values()]
+    deduped_legs = sum(1 for v in flat_checks if v == "ALREADY_ACKNOWLEDGED")
+    indeterminate_legs = sum(1 for v in flat_checks if v == "INDETERMINATE")
+    guard_conflicts = sum(1 for v in flat_checks if v == "GUARD_CONFLICT")
+
+    run_id = "GOLIVE-V1-" + hashlib.sha256(
+        f"{RUNBOOK_ID}|{cid}".encode("utf-8")).hexdigest()[:16]
     report = {
-        "runbookId": RUNBOOK_ID, "correlationId": cid,
+        "runbookId": RUNBOOK_ID, "runId": run_id, "correlationId": cid,
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "mode": "EXECUTE" if execute else "DRY_RUN",
         "phases": phases, "allPhasesGreen": all_ok,
+        "dedupedLegs": deduped_legs,
+        "indeterminateLegs": indeterminate_legs,
+        "guardConflicts": guard_conflicts,
+        "truthModel": {
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "allPhasesGreen derives only from per-phase live checks and "
+                "dispatch results — a failed, indeterminate, guard-conflicted "
+                "or unverified leg sets its phase ok=False and blocks the "
+                "success claim. Mutation POSTs (phases 4/5/6) are claimed on "
+                "the durable payment-idempotency store before dispatch: "
+                "prior acknowledged legs are skipped (ALREADY_ACKNOWLEDGED), "
+                "indeterminate priors fail closed. No settlement, "
+                "beneficiary-credit or end-to-end evidence is asserted by "
+                "this runbook — dispatch acks are transport-level only."),
+        },
         "signatories": ["Commander", "Treasurer", "Operator", "The Scribe"],
         "auditTopic": "korenet-infrastructure-errors",
         "movesMoney": execute,
     }
-    report["reportSha256"] = hashlib.sha256(
-        json.dumps(report, sort_keys=True).encode()).hexdigest()
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     out = EVIDENCE_DIR / f"GOLIVE_{RUNBOOK_ID}_{cid or 'nocid'}.json"
-    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     report["evidencePath"] = str(out)
+    report["reportSha256"] = hashlib.sha256(
+        json.dumps(report, sort_keys=True).encode()).hexdigest()
+    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    # W8-MEGA-2: durable internal outcome decision on real execute runs only.
+    # accept_for_purpose cites the evidence file; never mints settlement or
+    # beneficiary-credit evidence.
+    if execute:
+        record_script_decision(
+            scope=f"customer-visible-golive:{cid or 'no-correlation-id'}",
+            decision="accept_for_purpose" if all_ok else "fail_closed",
+            rule_id="GOLIVE_V1_ALL_PHASES_GREEN",
+            evidence_ref=(f"evidence:{out}" if all_ok else ""),
+            next_authorised_action=(
+                "verify settlement and beneficiary-credit evidence via rail "
+                "and ledger sources before treating the customer layer as "
+                "live"
+                if all_ok else
+                "remediate failed/unverified phases and re-run; legs already "
+                "acknowledged are deduped by the idempotency store and "
+                "indeterminate legs require operator reconciliation"),
+            service="execute_customer_visible_full_stack_go_live_v1",
+        )
+
     print(json.dumps(report))
     if args.output_json:
         Path(args.output_json).write_text(json.dumps(report, indent=2), encoding="utf-8")
