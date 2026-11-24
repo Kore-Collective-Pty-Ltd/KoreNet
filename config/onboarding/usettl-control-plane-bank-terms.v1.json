@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "1.0.0",
+  "policyBundleId": "USETTL-GLOBAL-INSTITUTION-TERMS-20261124",
+  "defaultDeny": true,
+  "financialExecutionEnabled": false,
+  "nonFinancialOperations": [
+    "READ_READINESS",
+    "PREPARE_PAIRING",
+    "REVIEW_EVIDENCE"
+  ],
+  "financialOperations": [
+    "BANK_TRANSFER",
+    "BENEFICIARY_CREDIT",
+    "SETTLEMENT_RELEASE",
+    "NOSTRO_CROSSING",
+    "TOKEN_REDEMPTION"
+  ],
+  "institutions": [
+    {
+      "institutionId": "DE-DEUTSCHE-BANK-AG",
+      "mode": "COMMERCIAL_CANDIDATE",
+      "country": "DE",
+      "jurisdiction": "EU_DE",
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [
+        "BANK_TRANSFER",
+        "BENEFICIARY_CREDIT",
+        "SETTLEMENT_RELEASE",
+        "NOSTRO_CROSSING"
+      ],
+      "candidateCorridors": [
+        "DE-JP-DB-SMBC-CANDIDATE"
+      ],
+      "businessTerms": {
+        "feeSchedule": "TO_BE_NEGOTIATED",
+        "settlementAsset": "BANK_APPROVED_FIAT_ONLY",
+        "accountMandate": "BANK_TO_CONFIRM",
+        "finality": "EXTERNAL_BANK_CREDIT_EVIDENCE",
+        "transferLimit": null
+      },
+      "institutionalAgreementSigned": false,
+      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+    },
+    {
+      "institutionId": "JP-SMBC",
+      "mode": "COMMERCIAL_CANDIDATE",
+      "country": "JP",
+      "jurisdiction": "JP",
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [
+        "BENEFICIARY_CREDIT",
+        "SETTLEMENT_RELEASE",
+        "NOSTRO_CROSSING"
+      ],
+      "candidateCorridors": [
+        "DE-JP-DB-SMBC-CANDIDATE"
+      ],
+      "businessTerms": {
+        "feeSchedule": "TO_BE_NEGOTIATED",
+        "settlementAsset": "BANK_APPROVED_FIAT_ONLY",
+        "accountMandate": "BANK_TO_CONFIRM",
+        "finality": "JAPAN_RECEIVER_BOOKING",
+        "transferLimit": null
+      },
+      "institutionalAgreementSigned": false,
+      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+    },
+    {
+      "institutionId": "JP-BANK-OF-JAPAN",
+      "mode": "CENTRAL_BANK_OBSERVER",
+      "country": "JP",
+      "jurisdiction": "JP",
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [],
+      "candidateCorridors": [],
+      "businessTerms": {
+        "feeSchedule": "NOT_APPLICABLE",
+        "settlementAsset": "NONE",
+        "accountMandate": "NO_BANK_LEDGER_CONTROL",
+        "finality": "READ_ONLY_EVIDENCE",
+        "transferLimit": null
+      },
+      "institutionalAgreementSigned": false,
+      "role": "OBSERVER_CANDIDATE"
+    },
+    {
+      "institutionId": "DE-DEUTSCHE-BUNDESBANK",
+      "mode": "CENTRAL_BANK_OBSERVER",
+      "country": "DE",
+      "jurisdiction": "EU_DE",
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [],
+      "candidateCorridors": [],
+      "businessTerms": {
+        "feeSchedule": "NOT_APPLICABLE",
+        "settlementAsset": "NONE",
+        "accountMandate": "NO_BANK_LEDGER_CONTROL",
+        "finality": "READ_ONLY_EVIDENCE",
+        "transferLimit": null
+      },
+      "institutionalAgreementSigned": false,
+      "role": "OBSERVER_CANDIDATE"
+    },
+    {
+      "institutionId": "EU-ECB",
+      "mode": "MONETARY_AUTHORITY_OBSERVER",
+      "country": "EU",
+      "jurisdiction": "EU",
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [],
+      "candidateCorridors": [],
+      "businessTerms": {
+        "feeSchedule": "NOT_APPLICABLE",
+        "settlementAsset": "NONE",
+        "accountMandate": "NO_BANK_LEDGER_CONTROL",
+        "finality": "READ_ONLY_EVIDENCE",
+        "transferLimit": null
+      },
+      "institutionalAgreementSigned": false,
+      "role": "OBSERVER_CANDIDATE"
+    },
+    {
+      "institutionId": "SZ-ESWATINIBANK-SDSBSZMB",
+      "mode": "ACQUISITION_CONTINGENT_COMMERCIAL_CANDIDATE",
+      "country": "SZ",
+      "jurisdiction": "SZ",
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [
+        "BANK_TRANSFER",
+        "BENEFICIARY_CREDIT",
+        "SETTLEMENT_RELEASE",
+        "NOSTRO_CROSSING"
+      ],
+      "candidateCorridors": [],
+      "businessTerms": {
+        "feeSchedule": "TO_BE_NEGOTIATED",
+        "settlementAsset": "BANK_APPROVED_FIAT_ONLY",
+        "accountMandate": "ACQUISITION_AND_CBE_APPROVAL_PLUS_BANK_SIGNATORY_REQUIRED",
+        "finality": "BANK_VERIFIED_BENEFICIARY_BOOKING",
+        "transferLimit": null
+      },
+      "institutionalAgreementSigned": false,
+      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+    },
+    {
+      "institutionId": "SZ-STANDARD-BANK-ESWATINI-SBICSZMX",
+      "mode": "INDEPENDENT_COMMERCIAL_CANDIDATE",
+      "country": "SZ",
+      "jurisdiction": "SZ",
+      "nonFinancialOperations": [
+        "READ_READINESS",
+        "PREPARE_PAIRING",
+        "REVIEW_EVIDENCE"
+      ],
+      "financialCandidateOperations": [
+        "BANK_TRANSFER",
+        "BENEFICIARY_CREDIT",
+        "SETTLEMENT_RELEASE",
+        "NOSTRO_CROSSING"
+      ],
+      "candidateCorridors": [],
+      "businessTerms": {
+        "feeSchedule": "TO_BE_NEGOTIATED",
+        "settlementAsset": "BANK_APPROVED_FIAT_ONLY",
+        "accountMandate": "SEPARATE_STANDARD_BANK_MANDATE_REQUIRED",
+        "finality": "BANK_VERIFIED_BENEFICIARY_BOOKING",
+        "transferLimit": null
+      },
+      "institutionalAgreementSigned": false,
+      "role": "SETTLEMENT_MEMBER_CANDIDATE"
+    }
+  ],
+  "controls": {
+    "requireBankMandate": true,
+    "requireBankOriginEvidence": true,
+    "requireBeneficiaryBookingForFinality": true,
+    "noVaultOrLedgerAsFinalAccount": true,
+    "noDuplicateInstruction": true,
+    "noCrossInstitutionCredentialReuse": true,
+    "observerCannotMoveMoney": true,
+    "internalKoreNetNodeDoesNotImplyBankControl": true,
+    "failClosedOnUnknownOperation": true
+  }
+}
