@@ -171,3 +171,27 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(external["engineeringEvidenceDimensions"], [])
         self.assertIn("Federation", external["independentEvidenceDimensions"])
         self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": 33})
+
+
+    def test_33_mqsga_audits_are_not_inferred_from_registry(self):
+        matrix = gen.build(REGISTRY)
+        self.assertEqual(matrix["mqsga"]["summary"],
+                         {"required": 33, "notEvidenced": 33, "independentlyVerified": 0})
+        self.assertEqual(list(gen.registry_validator.MQSGA_GATES), matrix["mqsga"]["gates"])
+        for row in matrix["nodes"]:
+            audit = row["mqsga"]
+            self.assertEqual(audit["subjectId"], row["id"])
+            self.assertEqual(audit["requiredGateCount"], 16)
+            self.assertTrue(all(v == "NOT_RUN" for v in audit["gateVerdicts"].values()))
+            self.assertIsNone(audit["auditId"])
+            self.assertFalse(audit["sealVerified"])
+            self.assertEqual(row["certification"], "NOT_CERTIFIED")
+
+    def test_omega_part_xxi_pass_does_not_bypass_independent_mqsga(self):
+        reg = copy.deepcopy(REGISTRY)
+        node = self._fully_evidenced()
+        self.assertEqual(gen.evaluate(node)["Omega"], gen.PASS)
+        reg["nodes"] = [node if n["id"] == node["id"] else n for n in reg["nodes"]]
+        row = next(r for r in gen.build(reg)["nodes"] if r["id"] == node["id"])
+        self.assertEqual(row["certification"], "NOT_CERTIFIED")
+        self.assertEqual(row["mqsga"]["status"], "NOT_EVIDENCED")
