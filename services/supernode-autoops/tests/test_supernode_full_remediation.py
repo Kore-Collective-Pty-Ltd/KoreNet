@@ -181,3 +181,18 @@ def test_offline_matrix_cannot_forge_mqsga_verification(canonical):
     assert len(result) == 1
     assert result[0].code == "CERTIFICATION_MATRIX_STALE"
     assert any(d["field"] == "mqsgaUntrustedAssertion" for d in result[0].data["drift"])
+
+
+def test_mqsga_still_requires_audit_when_engineering_gaps_are_filled(canonical):
+    registry, matrix = canonical
+    completed_engineering = json.loads(json.dumps(matrix))
+    row = next(n for n in completed_engineering["nodes"]
+               if n["id"] == "SN-CORE-KOREID")
+    row["outstandingDimensions"] = []
+    row["certification"] = "NOT_CERTIFIED"
+    audit_work = [f for f in certification_gap_findings(registry, completed_engineering)
+                  if f.nodeId == "SN-CORE-KOREID"]
+    assert len(audit_work) == 1
+    assert audit_work[0].data["engineeringDimensions"] == []
+    assert audit_work[0].data["mqsga"]["status"] == "NOT_EVIDENCED"
+    assert to_work_order(audit_work[0], registry)["mqsga"]["auditId"] is None
