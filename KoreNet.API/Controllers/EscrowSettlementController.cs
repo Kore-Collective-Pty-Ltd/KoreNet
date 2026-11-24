@@ -259,34 +259,20 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "PID parameter is required" });
                 }
 
-                var result = new PostPaymentReportResult
+                // Truthful blocked: this route previously returned Success=true with a
+                // ReportPath to a PDF that was never generated, listing components
+                // (verifiable credit, compliance certificate, notarization) that do
+                // not exist. Canonical implementation: PostPaymentReportController
+                // (api/postpaymentreport, authorized, SettlementCompletionService + PDF).
+                return StatusCode(501, new
                 {
-                    Success = true,
-                    Uetr = uetr,
-                    Pid = pid,
-                    GeneratedAt = DateTime.UtcNow,
-                    ReportPath = $"/reports/postpayment_{uetr}_{DateTime.UtcNow:yyyyMMddHHmmss}.pdf",
-                    Components = new List<string>
-                    {
-                        "PACS008 Message",
-                        "MT103 Official Confirmation",
-                        "Payment Slip",
-                        "Deep Ledger Traces (Levels 3-4)",
-                        "Hummingbird Traces (Levels 1-5)",
-                        "SniffSniff Traces (Levels 1-5)",
-                        "Deep Downstream Trace",
-                        "Sender Ledger (Verifiable Debit)",
-                        "Receiver Ledger (Verifiable Credit)",
-                        "AML Information & Certifications",
-                        "Approvals & PID Codes",
-                        "Compliance Certificate",
-                        "OTT Document",
-                        "Remittance Advice",
-                        "Release Notes with Digital Notarization"
-                    }
-                };
-
-                return Ok(result);
+                    success = false,
+                    error = "Post-payment report generation is not available on this route.",
+                    canonicalEndpoint = "api/postpaymentreport",
+                    uetr,
+                    pid,
+                    timestamp = DateTime.UtcNow
+                });
             }
             catch (Exception ex)
             {
