@@ -83,3 +83,42 @@ Current live KSSCP member roster/count, signed bank authorisations, bank-node
 deployments and settlement, or successful AKS rollout have not been proven
 by this implementation. Proposed 12T Deutsche Bank debt settlement, 200T
 Japan movement and ECB 500B interim relief remain separate and unverified.
+
+
+## Scope correction — ALL USETTL members, not a seven-bank kill switch
+
+The master control plane is **institution-wide**. It ingests all institution
+pairings from a current canonical **KSSCP trust registry export** and presents
+them in one unified membership/readiness view. The seven prepared entries are
+only the initial **pairing-specific pending-approval holds**; they are not the
+membership ceiling.
+
+- Existing approved KSSCP pairings are **delegated back to the existing bank
+  authority guard**. The new control plane does not replace bank-approved
+  financial permissions or switch off working USETTL rails.
+- A bank can have both an existing approved pairing and a distinct draft one;
+  an exact `pairingId` is mandatory for any financial policy evaluation.
+  A request without it is denied by this new API without modifying legacy
+  bank-routing permissions.
+- For the seven pending `USETTL-PREP-...` pairing IDs, payment/treasury
+  actions remain blocked until separately signed bank mandates and technical
+  controls are verified. Internal registration and review are permitted.
+- No global `financialExecutionEnabled=false` switch exists in the terms.
+  The current service deliberately has **no bank-financial connector**; this
+  is a service capability limitation, not a disablement of existing members.
+- Unknown or non-member institutions receive no new privileges. A generic
+  `infra/institution-registry` bank profile does not prove USETTL membership.
+- Canonical registry import must be authenticated, current (short TTL), and
+  supplied via `USETTL_MEMBER_REGISTRY_PATH` from the Kubernetes Secret
+  `usettl-ksscp-member-registry`. The service refuses to start an
+  institution-wide listener without the export. A revoked or suspended
+  pairing cannot be treated as active.
+- The connected repository does not contain a verified live export of **all**
+  USETTL members; the full membership count and their external acceptance
+  remain to be established. The code supports the scope, but does not
+  fabricate an institution roster, signed approvals or bank connectivity.
+
+Operational classification:
+`EXISTING_PAIRING_UNCHANGED_NO_NEW_AUTHORIZATION` (delegated) versus
+`MANAGED_PREPARED_PAIRING` (draft hold). This is **not** a settlement engine
+or a means to bypass bank-originated evidence.
