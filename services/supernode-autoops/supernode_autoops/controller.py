@@ -198,6 +198,12 @@ def certification_gap_findings(registry: dict, matrix: Optional[dict]) -> List[F
     """
     if not matrix:
         return []
+    policy = registry.get("remediationPolicy") or {}
+    # Consume the registry's evidence lanes but *never* expand the controller's
+    # hard safety boundary if a corrupted policy lists bank/settlement rights.
+    engineering_dimensions = INTERNAL_EVIDENCE_DIMENSIONS.intersection(
+        policy.get("engineeringEvidenceDimensions", INTERNAL_EVIDENCE_DIMENSIONS)
+    )
     reg_nodes = {n["id"]: n for n in registry["nodes"]}
     findings = []
     for row in matrix.get("nodes") or []:
@@ -207,7 +213,7 @@ def certification_gap_findings(registry: dict, matrix: Optional[dict]) -> List[F
         if row.get("certification") == "CERTIFIED":
             continue
         missing = row.get("outstandingDimensions") or []
-        internal = sorted(d for d in missing if d in INTERNAL_EVIDENCE_DIMENSIONS)
+        internal = sorted(d for d in missing if d in engineering_dimensions)
         external = sorted(d for d in missing if d not in INTERNAL_EVIDENCE_DIMENSIONS)
         if not internal:
             continue
