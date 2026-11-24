@@ -47,3 +47,28 @@ jobs:
 
       - name: Unit tests
         run: python -m unittest tests.test_supernode_infrastructure -v
+
+      - name: Regeneration patch diagnostics (read-only)
+        if: failure()
+        shell: bash
+        run: |
+          python Scripts/supernode_infrastructure.py
+          python - <<'PY'
+          import difflib
+          import json
+          import subprocess
+          from pathlib import Path
+
+          for path in ["config/supernodes/infrastructure-state.v1.json","docs/omegafinal/SUPERNODE-INFRASTRUCTURE.md"]:
+              previous = subprocess.check_output(["git", "show", "HEAD:" + path], text=True)
+              current = Path(path).read_text(encoding="utf-8")
+              before = previous.splitlines(keepends=True)
+              after = current.splitlines(keepends=True)
+              for op, a, b, c, d in difflib.SequenceMatcher(
+                      None, before, after, autojunk=False).get_opcodes():
+                  if op != "equal":
+                      print("GENPATCH " + json.dumps({
+                          "path": path, "start": a, "end": b,
+                          "text": "".join(after[c:d]),
+                      }, ensure_ascii=True, separators=(",", ":")))
+          PY
