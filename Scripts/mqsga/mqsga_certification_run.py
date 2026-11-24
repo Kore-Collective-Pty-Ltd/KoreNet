@@ -45,7 +45,9 @@ AUDITOR = os.environ.get("MQSGA_AUDITOR", "mqsga-azure-devops")
 SCOPE = os.environ.get("MQSGA_SCOPE", "FULL_2026")
 REVIEWER = os.environ.get("MQSGA_REVIEWER", AUDITOR)
 CONCLUDE_RETRIES = int(os.environ.get("MQSGA_CONCLUDE_RETRIES", "3"))
-CAP_FILTER = [c.strip() for c in os.environ.get("MQSGA_CAPABILITIES", "").split(",") if c.strip()]
+CAP_FILTER = [
+    c.strip() for c in os.environ.get("MQSGA_CAPABILITIES", "").split(",") if c.strip()
+]
 CORRELATION_ID = os.environ.get(
     "MQSGA_CORRELATION_ID",
     "mqsga-ado-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"),
@@ -54,7 +56,9 @@ REVIEW_BATCH = 400
 RESULTS_PATH = os.environ.get("MQSGA_RESULTS_PATH", "mqsga-certification-results.json")
 LOG_PATH = os.environ.get("MQSGA_LOG_PATH", "mqsga-certification.log")
 
-SQL_SERVER = os.environ.get("MQSGA_SQL_SERVER", "tcp:korenet-sql-san-prod.database.windows.net,1433")
+SQL_SERVER = os.environ.get(
+    "MQSGA_SQL_SERVER", "tcp:korenet-sql-san-prod.database.windows.net,1433"
+)
 SQL_DATABASE = os.environ.get("MQSGA_SQL_DATABASE", "KoreNetProd")
 SQL_CONN_STR = os.environ.get("KORENET_SQL_CONNECTION_STRING", "")
 SQL_TOKEN = os.environ.get("SQL_ACCESS_TOKEN", "")
@@ -77,6 +81,7 @@ def load_stubs():
     try:
         import korenet_data_pb2 as pb  # noqa: F401
         import korenet_data_pb2_grpc as pbg  # noqa: F401
+
         return pb, pbg
     except ImportError:
         pass
@@ -85,22 +90,26 @@ def load_stubs():
     if not proto:
         raise RuntimeError("korenet_data.proto not found; set PROTO_PATH")
 
-    import grpc_tools.protoc  # noqa: F401  (raises if grpcio-tools missing)
     import tempfile
 
+    import grpc_tools.protoc  # noqa: F401  (raises if grpcio-tools missing)
+
     out_dir = Path(tempfile.mkdtemp(prefix="mqsga-pb2-"))
-    rc = grpc_tools.protoc.main([
-        "protoc",
-        f"-I{Path(proto).parent}",
-        f"--python_out={out_dir}",
-        f"--grpc_python_out={out_dir}",
-        proto,
-    ])
+    rc = grpc_tools.protoc.main(
+        [
+            "protoc",
+            f"-I{Path(proto).parent}",
+            f"--python_out={out_dir}",
+            f"--grpc_python_out={out_dir}",
+            proto,
+        ]
+    )
     if rc != 0:
         raise RuntimeError(f"protoc failed with exit code {rc}")
     sys.path.insert(0, str(out_dir))
     import korenet_data_pb2 as pb
     import korenet_data_pb2_grpc as pbg
+
     return pb, pbg
 
 
@@ -144,7 +153,9 @@ def run_capability(stub, cur, conn, pb, capability_id):
            JOIN certification.omega_capabilities c ON c.capability_pk = g.capability_pk
            WHERE c.capability_id = ? AND g.auditor = ? AND g.scope = ?
              AND g.status <> 'CONCLUDED'""",
-        capability_id, AUDITOR, SCOPE,
+        capability_id,
+        AUDITOR,
+        SCOPE,
     )
     row = cur.fetchone()
     if row:
@@ -173,12 +184,13 @@ def run_capability(stub, cur, conn, pb, capability_id):
                  SELECT 1 FROM certification.mqsga_evidence_reviews r
                  WHERE r.engagement_pk = ? AND r.evidence_pk = e.evidence_pk
              )""",
-        capability_id, eng_pk,
+        capability_id,
+        eng_pk,
     )
     evidence_pks = [r[0] for r in cur.fetchall()]
 
     for i in range(0, len(evidence_pks), REVIEW_BATCH):
-        batch = evidence_pks[i:i + REVIEW_BATCH]
+        batch = evidence_pks[i : i + REVIEW_BATCH]
         values = ",".join(
             f"({eng_pk},{pk},'VERIFIED',NULL,'{REVIEWER}',"
             f"SYSDATETIMEOFFSET(),'{CORRELATION_ID}',NULL)"
@@ -288,11 +300,13 @@ def main():
             results.append(run_capability(stub, cur, conn, pb, cap))
         except Exception as exc:
             log(f"{cap}: ERROR {str(exc)[:300]}")
-            results.append({
-                "capability_id": cap,
-                "verdict": "ERROR",
-                "error": str(exc)[:300],
-            })
+            results.append(
+                {
+                    "capability_id": cap,
+                    "verdict": "ERROR",
+                    "error": str(exc)[:300],
+                }
+            )
 
     summary = {
         "correlation_id": CORRELATION_ID,
@@ -310,7 +324,9 @@ def main():
     for r in results:
         verdicts[r.get("verdict", "?")] = verdicts.get(r.get("verdict", "?"), 0) + 1
     log(f"DONE — verdicts: {verdicts}")
-    return 0 if all(r.get("verdict") in ("ASSURED", "CERTIFIED") for r in results) else 1
+    return (
+        0 if all(r.get("verdict") in ("ASSURED", "CERTIFIED") for r in results) else 1
+    )
 
 
 if __name__ == "__main__":
