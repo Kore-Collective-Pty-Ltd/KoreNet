@@ -55,7 +55,8 @@ def test_korenation_branding_preserves_service_identity():
     with app.test_request_context():
         shell = render_template("index.html", admin_forms_visible=True)
         login = render_template_string(korenet_auth._LOGIN_HTML,
-                                       service_name="KoreNation Sovereign CRM", year=2026)
+                                       service_name="KoreNation Sovereign CRM", year=2026,
+                                       m365_login_url="/auth/login/m365", next_url="/")
     assert "<title>KoreNation Sovereign CRM</title>" in shell
     assert 'alt="KoreNation crest"' in shell
     assert "Sovereign CRM" in login and "KORENATION" in login
