@@ -99,6 +99,69 @@ Nothing here asserts verified deployment unless cluster evidence exists.
 - pytest `test_payment_truth.py` + `test_verify_scale_targets.py` — 52 passed.
 - Prior committed receipts: OmegaEngine.Tests 211/211; directive-controls suite green.
 
+## Wave-3 remediation (commits `a6578f7d37`, `09b59fbc99`, `e9a7fa3d89`, `ef71f475c3`, `2245fe629f`, `b01eb6ef28`, `8910424779`)
+
+Nine parallel remediation agents executed against this register; the
+parallel session committed the combined tree. Per-stream reports:
+`W3-*.md` in this directory.
+
+**Closed:**
+- All 6 DASH-TRUTH FAIL surfaces now emit UNVERIFIED/PENDING_EVIDENCE/
+  AWAITING_BENEFICIARY_CREDIT instead of fabricated credit (command-dashboard,
+  superadmin-dashboard, customer-portal reconciliation, ncd-final-pack PDF,
+  comprehensive evidence packs; plus crm-portal PATCH evidence-ref gate,
+  banking-portal, morrisonbank, quantum-v13-router, elite-bank labels,
+  generate_korenation_paypack cert, mlg_iolta orchestrator status).
+- Stub controllers: 26 endpoint surfaces across KorePay/FX/OnOffRamp →
+  501 NOT_IMPLEMENTED naming the missing module; CryptoController wired to
+  real ICryptoService (503 when unreachable); VisaDirect defaults → UNKNOWN;
+  KoreChain overclaiming statuses renamed to *_ANCHORED.
+- Force/gap controllers: spendable/SETTLED now require IBankConfirmationLookup
+  evidence; GlPosted writes gated (409s); ledger sync-all → 501; 17 forced
+  ops → 501 FORCED_OPERATION_NOT_EVIDENCED; synthetic-MT910/assert-finality
+  → ZeroTrust policy + SYNTHETIC_TEST_ONLY; anonymous ingest labelled
+  NONE_SIMULATED; KorePaymentMirrorChainClient ChainMode gate implemented
+  (placeholders only off-prod explicit test mode); KoreVault manifest
+  compliance metrics → NOT_REPORTED.
+- Bypass scripts: CSRB disbursement + paired-wallet funding no longer promote
+  internal/vault states to spendable/beneficiary credit; payroll promoter
+  fails closed NOT_EVIDENCED; beneficiary_account_number mutations gated on
+  authorised DestinationAmendment; korepay/koretreasury mark_settled resolve
+  decision_id against durable server-side OutcomeDecisionLog (caller-minted
+  → 409, missing → 422); vale_webhook requires VALE_SERVICE_KEY specifically.
+- core/settlement: durable JSONL ledger (KORENET_SETTLEMENT_DATA_DIR),
+  (correlation_id, instruction_digest) dedupe, POSTED_INTERNAL truth class,
+  LeaderElector fencing — 9/9 new tests pass.
+- Truth adoption C#: VaultBankWithdrawalService, PNR payroll ExecutePaymentsAsync,
+  RTGSConnector (SAMOS+PASA), MessagingRail.Adapters all wired to
+  PaymentTruthGuards — TransportAck/RailSettlement facts, dedupe, durable
+  decisions; beneficiary credit never minted.
+- Idempotency: JsonlDedupeStore cross-process lock; korebank-ledger/koresettle
+  durable-by-default dedupe; PCR DurableDedupCache + record-before-complete
+  ordering fix; Scripts/payment_idempotency.py created + 16 execute_* scripts
+  instrumented.
+- Runbooks: 3 missing artifacts created fail-closed (CSOB MultiCash submit,
+  payroll CRM sync, univ3 watcher); GENESIS handler wired into executor
+  registry; KORENET_RUNBOOK_ID env gap fixed; 5 YAML truthfulness fixes.
+- MCP hub: economic-brain + simulation → WriteGated; 3 watch items verified
+  Read at hub surface.
+
+**Still open after wave-3** (see W3-*.md residual sections):
+- ~14 remaining GAP-1 stub controllers (PayLockX, TreasuryBooking, Token,
+  StablecoinApi, FlashLoan, Kma, Quest, Hummingbird, GlobalMesh, KoreTunnel,
+  Parallel10/30Execution, TreasuryCrypto, BondsExtended, Apo).
+- 8 OmniFinal MX orchestrators + execute_50k_eur_n26 still need payment_post
+  idempotency swap; 3 omnivision parallel scripts unverified.
+- PaymentTruthGuards production durability (in-memory impls need durable
+  substitution); Sentinel/Core orphan duplicate project untouched.
+- HasConfirmationAsync doesn't match amount/currency; usa/withdrawal-ready +
+  treasury-booking still routine-auth; pre-existing SIMULATED-PLACEHOLDER
+  hashes in tranches need reconciler.
+- MCP gateway Invoke server-kind footgun; 288 agent-grant violations remain
+  owner-gated.
+- Deployed omega-engine 0.2.0-full-caps pinned (8910424779) — scale-control
+  endpoints now in image; instruction-store mount still unverified live.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
