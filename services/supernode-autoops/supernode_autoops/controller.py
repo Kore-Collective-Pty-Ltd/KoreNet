@@ -43,6 +43,14 @@ NOT_LIVE_STATUSES = {
     "NOT_VERIFIED",
 }
 FINANCIAL_CATEGORIES = {"INSTITUTIONAL", "SETTLEMENT", "TREASURY"}
+# Missing evidence that KoreNet engineering can investigate and collect.
+# This is *not* an assertion that engineering can grant bank permissions,
+# attest external identity, certify itself, or authorize production changes.
+INTERNAL_EVIDENCE_DIMENSIONS = {
+    "Discovery", "Enrollment", "Security", "Networking", "Trust",
+    "Services", "Data", "Events", "AI", "Memory", "Audit",
+    "Observability", "Resilience", "Governance", "Production", "Omega",
+}
 SEVERITY_RANK = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 
 FULL, OBSERVE_ONLY, HALTED = "FULL", "OBSERVE_ONLY", "HALTED"
@@ -111,7 +119,13 @@ def load_matrix(path: Optional[Path]) -> Optional[dict]:
         return None
     import json
 
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        matrix = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RegistryInvalid(f"cannot parse certification matrix {path}: {type(exc).__name__}") from exc
+    if not isinstance(matrix, dict):
+        raise RegistryInvalid("certification matrix must be an object")
+    return matrix
 
 
 # ------------------------------------------------------------------ assessment
@@ -123,6 +137,7 @@ def reconcile_matrix(registry: dict, matrix: Optional[dict]) -> List[Finding]:
                 "*",
                 "MEDIUM",
                 "Part XXI certification matrix not available to the controller",
+                workOrder=True,
             )
         ]
     if matrix.get("schema") != MATRIX_SCHEMA:
@@ -131,24 +146,90 @@ def reconcile_matrix(registry: dict, matrix: Optional[dict]) -> List[Finding]:
                 "CERTIFICATION_MATRIX_SCHEMA", "*", "MEDIUM", "matrix schema mismatch"
             )
         ]
-    reg_ids = {n["id"] for n in registry["nodes"]}
-    mat_ids = {n.get("id") for n in matrix.get("nodes") or []}
-    if reg_ids != mat_ids:
+    rows = matrix.get("nodes")
+    if not isinstance(rows, list) or any(not isinstance(r, dict) or not r.get("id") for r in rows):
+        return [Finding("CERTIFICATION_MATRIX_STALE", "*", "HIGH",
+                        "certification matrix contains missing or malformed node entries",
+                        workOrder=True)]
+    reg_nodes = {n["id"]: n for n in registry["nodes"]}
+    mat_nodes = {n["id"]: n for n in rows}
+    reg_ids, mat_ids = set(reg_nodes), set(mat_nodes)
+    # A same-size matrix can still be stale: changed hosting, status or class
+    # must never silently inherit a previous node's certification.
+    drift = []
+    for node_id in sorted(reg_ids & mat_ids):
+        desired, reported = reg_nodes[node_id], mat_nodes[node_id]
+        for key in ("displayName", "category", "hosting", "status", "federationGroup"):
+            if (desired.get(key) or None) != (reported.get(key) or None):
+                drift.append({"nodeId": node_id, "field": key})
+        if (desired.get("institution") or {}).get("bic") != reported.get("bic"):
+            drift.append({"nodeId": node_id, "field": "bic"})
+        if not isinstance(reported.get("outstandingDimensions"), list):
+            drift.append({"nodeId": node_id, "field": "outstandingDimensions"})
+    counts = Counter(r.get("certification") for r in rows)
+    summary = matrix.get("summary") or {}
+    if len(rows) != len(mat_nodes) or summary.get("nodes") != len(rows) or (
+        summary.get("byCertification") != dict(counts)
+    ):
+        drift.append({"nodeId": "*", "field": "matrixSummaryOrDuplicates"})
+    if reg_ids != mat_ids or drift:
         return [
             Finding(
-                "CERTIFICATION_MATRIX_STALE",
-                "*",
-                "MEDIUM",
-                "certification matrix does not cover the registry; rerun "
-                "Scripts/build_supernode_certification_matrix.py",
+                "CERTIFICATION_MATRIX_STALE", "*", "HIGH",
+                "certification matrix identity, node metadata or summary is out of sync; "
+                "rerun Scripts/build_supernode_certification_matrix.py",
                 workOrder=True,
                 data={
                     "missingFromMatrix": sorted(reg_ids - mat_ids),
-                    "unknownInMatrix": sorted(i for i in mat_ids - reg_ids if i),
+                    "unknownInMatrix": sorted(mat_ids - reg_ids),
+                    "drift": drift,
                 },
             )
         ]
     return []
+
+
+def certification_gap_findings(registry: dict, matrix: Optional[dict]) -> List[Finding]:
+    """Queue one scoped evidence-remediation proposal per *internal* uncertified node.
+
+    Never infer evidence from HTTP reachability. Bank-issued authorization,
+    settlement finality and external Kore.ai credentials remain external work.
+    Proposed work orders cannot issue approval or perform a state change.
+    """
+    if not matrix:
+        return []
+    reg_nodes = {n["id"]: n for n in registry["nodes"]}
+    findings = []
+    for row in matrix.get("nodes") or []:
+        node = reg_nodes.get(row["id"])
+        if node is None or node.get("hosting") == "EXTERNAL_OPERATOR":
+            continue
+        if row.get("certification") == "CERTIFIED":
+            continue
+        missing = row.get("outstandingDimensions") or []
+        internal = sorted(d for d in missing if d in INTERNAL_EVIDENCE_DIMENSIONS)
+        external = sorted(d for d in missing if d not in INTERNAL_EVIDENCE_DIMENSIONS)
+        if not internal:
+            continue
+        findings.append(
+            Finding(
+                "SUPERNODE_EVIDENCE_BACKLOG", row["id"], "MEDIUM",
+                f"{len(internal)} engineering-observable certification gaps "
+                f"require independently sourced evidence (not self-certification)",
+                workOrder=True,
+                data={
+                    "engineeringDimensions": internal,
+                    "externallyControlledDimensions": external,
+                    "certification": row.get("certification", "UNKNOWN"),
+                    "hosting": node.get("hosting"),
+                    "category": node.get("category"),
+                    "requiredMethod": "Observe -> verify provenance -> attach receipts -> "
+                    "review certification; preserve bank/external approval boundaries",
+                },
+            )
+        )
+    return findings
+
 
 
 def assess_probes(
@@ -304,8 +385,10 @@ def recommendations(
     return recs
 
 
-def work_order_id(node_id: str, code: str) -> str:
-    digest = hashlib.sha256(f"{node_id}|{code}".encode("utf-8")).hexdigest()
+def work_order_id(node_id: str, code: str, discriminator: str = "") -> str:
+    digest = hashlib.sha256(
+        f"{node_id}|{code}" + (f"|{discriminator}" if discriminator else "")
+    ).hexdigest()
     return f"AUTOOPS-{digest[:16].upper()}"
 
 
@@ -326,9 +409,18 @@ def to_work_order(f: Finding, registry: dict) -> Dict[str, Any]:
         "plane; probe shows >= warn threshold",
         "CERTIFICATION_MATRIX_STALE": "build_supernode_certification_matrix.py --check passes",
         "ENGINEERING_BLOCKER_OPEN": "Blocker removed from the registry with evidence",
+        "SUPERNODE_EVIDENCE_BACKLOG": (
+            "Attach operator/source-authenticated receipts for the listed engineering "
+            "dimensions, run the certification generator, and obtain independent "
+            "review. Do not certify bank-side, settlement, or external claims."
+        ),
+        "CERTIFICATION_MATRIX_MISSING": "Generate and review Part XXI matrix; CI --check passes",
     }.get(f.code, "Finding no longer reported by the controller")
     return {
-        "workOrderId": work_order_id(f.nodeId, f.code),
+        "workOrderId": work_order_id(
+            f.nodeId, f.code,
+            str(f.data.get("requirement", "")) if f.code == "ENGINEERING_BLOCKER_OPEN" else "",
+        ),
         "nodeId": f.nodeId,
         "code": f.code,
         "severity": f.severity,
@@ -345,6 +437,7 @@ def to_work_order(f: Finding, registry: dict) -> Dict[str, Any]:
         "desired": acceptance,
         "acceptance": acceptance,
         "state": "PENDING",
+        "evidenceRequirements": f.data if f.code == "SUPERNODE_EVIDENCE_BACKLOG" else {},
     }
 
 
@@ -438,7 +531,10 @@ def run_cycle(
         registry = load_registry(settings.registry_path)
     except RegistryInvalid as exc:
         return fail("registry", exc, 2)
-    matrix = load_matrix(settings.matrix_path)
+    try:
+        matrix = load_matrix(settings.matrix_path)
+    except RegistryInvalid as exc:
+        return fail("certification-matrix", exc, 2)
     report["registry"] = {
         "path": str(settings.registry_path),
         "version": registry.get("version"),
@@ -459,15 +555,25 @@ def run_cycle(
     report["probes"] = [r.as_dict() for r in results]
 
     deps = external_dependencies(registry)
+    matrix_findings = reconcile_matrix(registry, matrix)
+    # Never create gap-remediation work orders based on stale or malformed
+    # evidence. Only the safe matrix-rebuild proposal is emitted in that case.
+    gap_findings = (
+        certification_gap_findings(registry, matrix)
+        if not matrix_findings else []
+    )
     findings = (
-        reconcile_matrix(registry, matrix)
+        matrix_findings
         + assess_probes(registry, results, settings)
         + blocker_findings(deps)
+        + gap_findings
     )
     findings.sort(key=lambda f: (-SEVERITY_RANK.get(f.severity, 0), f.nodeId, f.code))
     report["findings"] = [f.as_dict() for f in findings]
     report["externalDependencies"] = deps
-    report["recommendations"] = recommendations(registry, matrix, results)
+    report["recommendations"] = recommendations(
+        registry, matrix if not matrix_findings else None, results
+    )
 
     work_orders = [to_work_order(f, registry) for f in findings if f.workOrder]
     sink_ready = sink is not None and sink.configured()
