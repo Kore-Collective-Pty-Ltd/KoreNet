@@ -102,6 +102,14 @@ JWT_SECRET_NAME = "JWT-API-KEY"
 
 import jwt as pyjwt
 
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    STATUS_ACKNOWLEDGED,
+    STATUS_INDETERMINATE,
+    STATUS_REJECTED,
+    payment_post,
+)
+
 JWT_SECRET = ""
 LICK_HMAC_SECRET = ""
 KORENET_PROD_TOKEN = ""
@@ -727,7 +735,25 @@ class DirectorsSalaryPipeline:
                 "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
             }
             try:
-                r = _req.post(rest_url, json=rest_payload, headers=headers, timeout=30, verify=False)
+                # Durable idempotency: settlement-confirm fallback is keyed on
+                # the stable payment identity, not the per-run uetr.
+                _sc_pid = "stdbank-directors-salary-9530500:settlement-confirm"
+                _sc_inst = {
+                    "amount": TRANSFER_AMOUNT,
+                    "currency": TRANSFER_CURRENCY,
+                    "reference": TRANSFER_REFERENCE,
+                    "rail": "SAMOS_RTGS",
+                    "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+                }
+                r = payment_post(
+                    rest_url,
+                    payment_id=_sc_pid,
+                    instruction=_sc_inst,
+                    json=rest_payload,
+                    headers=headers,
+                    timeout=30,
+                    verify=False,
+                )
                 if r.ok:
                     resp = r.json()
                     fabric_result = {
@@ -1250,7 +1276,59 @@ class DirectorsSalaryPipeline:
 
         pipeline = self.step_01_initialize_pipeline()
         request = self.step_02_build_payment_request()
-        self.step_03_dispatch_payment(pipeline["dispatcher"], request)
+
+        # Durable idempotency (payment_id, instruction_hash) claimed BEFORE
+        # dispatch: a retry after restart/timeout must never pay twice.
+        from payment_idempotency import (
+            DuplicateSubmission,
+            IndeterminateSubmission,
+            PaymentConflict,
+        )
+
+        _pid = "stdbank-directors-salary-9530500-bw-maiden-t0"
+        _inst = {
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "reference": TRANSFER_REFERENCE,
+            "rail": "SAMOS_RTGS",
+            "purposeCode": PURPOSE_CODE,
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+        }
+        _guard = PaymentGuard()
+        _claim = _guard.claim(_pid, _inst, channel="rail-dispatch")
+        if _claim.status == "duplicate":
+            logger.error("Directors salary payment already dispatched: %s", _claim.detail)
+            return {
+                "success": False,
+                "status": "DUPLICATE_BLOCKED",
+                "detail": _claim.detail,
+                "correlationId": self.correlation_id,
+            }
+        if _claim.status == "indeterminate":
+            logger.error("Directors salary prior attempt outcome unknown: %s", _claim.detail)
+            return {
+                "success": False,
+                "status": "INDETERMINATE",
+                "detail": _claim.detail,
+                "correlationId": self.correlation_id,
+            }
+        try:
+            _resp = self.step_03_dispatch_payment(pipeline["dispatcher"], request)
+            _ok_statuses = ("DISPATCHED", "ACKNOWLEDGED", "SETTLED")
+            _guard.finish(
+                _pid,
+                _inst,
+                STATUS_ACKNOWLEDGED
+                if getattr(getattr(_resp, "status", None), "value", "") in _ok_statuses
+                else STATUS_REJECTED,
+                detail=f"rail_status={getattr(getattr(_resp, 'status', None), 'value', '')}",
+            )
+        except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict):
+            raise
+        except Exception:
+            _guard.finish(_pid, _inst, STATUS_INDETERMINATE,
+                          detail="dispatch raised — outcome unknown")
+            raise
         self.step_04_fabric_treasury_transfer()
         self.step_05_open_escrow()
         self.step_06_atomic_settlement()

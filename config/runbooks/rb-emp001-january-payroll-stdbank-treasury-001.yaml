@@ -19,7 +19,14 @@ runbookId: RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001
 title: EMP-001 January Payroll — Standard Bank Sovereign Treasury Transfer (gated)
 version: "1.1.0"
 risk: CRITICAL
-status: EXECUTABLE
+# TRUTHFUL STATUS (corrected 2026-11-22 audit remediation): BLOCKED. The
+# executor script registry binds this runbook to
+# Scripts/execute_emp001_january_payroll_stdbank_treasury.py, which raises
+# RuntimeError("RETIRED: PostgreSQL-era tool ...") at import (line 43) —
+# dispatch fails immediately and no money path exists. There is no live
+# treasury-transfer script for this runbook. The verification-only sibling
+# RB-EMP001-JAN-PAYROLL-VERIFY-001 remains wired and executable.
+status: BLOCKED
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001"
 contract:
   movesMoney: true
@@ -30,7 +37,7 @@ contract:
   dryRunByDefault: false
   rollbackOnFailure: true
   amendedBy: owner-directive-2026-11-22
-  executablePosture: live-production
+  executablePosture: blocked-retired-bound-script
 
 
 phases:
@@ -117,10 +124,21 @@ guardrails:
     - "Using ASSUMED_FULL_BANK_CREDIT as the basis for visibility"
     - "Forcing a bank to display unsettled funds as available"
 
-# NOTE: This is a registered runbook DEFINITION (gated spec). Wiring it to an
-# executable script in the runbook-executor allowlist is a separate, reviewed
-# change and still requires the confirmation phrase + PNR arming to run.
+# NOTE: Registered runbook DEFINITION (gated spec) only. The executor's script
+# registry still maps this ID to the RETIRED script
+# Scripts/execute_emp001_january_payroll_stdbank_treasury.py (raises at
+# import), so any dispatch fails closed today. Unblocking requires porting the
+# payroll execution path to KoreNetProd (Azure SQL) per the script's own
+# retirement notice, or authoring a new governed executor script — a separate,
+# reviewed change that still requires the confirmation phrase + PNR arming.
 scriptPath: null
 
+implementation:
+  status: BLOCKED
+  boundScript: Scripts/execute_emp001_january_payroll_stdbank_treasury.py
+  boundScriptState: RETIRED_RAISES_AT_IMPORT
+  verificationOnlySibling: RB-EMP001-JAN-PAYROLL-VERIFY-001
+
 limitations:
-  - executor wiring required for live execution
+  - bound executor script is RETIRED (PostgreSQL-era); raises RuntimeError at import — dispatch fails closed
+  - executor wiring required for live execution (port to KoreNetProd/Azure SQL or new governed script)

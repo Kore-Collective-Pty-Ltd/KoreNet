@@ -1,6 +1,8 @@
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
 using System;
+using System.Text;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 
@@ -36,6 +38,17 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
         _bankRail = bankRail;
     }
 
+    // TRUTH-ADOPT guards (Common.Fabric/SettlementTruth). Process-wide in-memory
+    // implementations — production deployments must back these contracts with a
+    // durable store; the contracts and fail-closed semantics are identical.
+    private static readonly InMemoryDuplicateExecutionGuard s_duplicateGuard = new();
+    private static readonly InMemorySettlementEvidenceRegister s_evidenceRegister = new();
+    private static readonly InMemoryInternalOutcomeDecisionLedger s_decisionLedger = new();
+
+    private const string TruthScope = "VaultBankWithdrawal";
+    private const string TruthDecider = "SENTINEL-VAULT-BANK-WITHDRAWAL";
+    private const string TruthNextAction = "RETURN_WITHDRAWAL_REFERENCE";
+
     /// <summary>
     /// Submits an instruction to the authorised bank rail and returns the reference the
     /// bank issued. Throws when the rail is unconfigured or the bank did not accept, so
@@ -43,12 +56,91 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     /// </summary>
     private async Task<string> SubmitToBankRailAsync(BankPaymentInstruction instruction)
     {
-        var result = await _bankRail.SubmitPaymentAsync(instruction);
+        // GUARD — payment-identity dedupe: the same paymentId + instructionHash can
+        // never execute twice across retries, concurrent callers or failover. The
+        // instruction hash binds vault, beneficiary destination, amount, currency and
+        // reference, so a mutated beneficiary destination is a DIFFERENT instruction,
+        // never a silent retry of the authenticated one.
+        var instructionHash = HashInstruction(instruction);
+        var identity = new PaymentExecutionIdentity(instruction.IdempotencyKey, instructionHash);
+        var executionId = $"wdr-{Guid.NewGuid():N}";
+        var gate = await s_duplicateGuard.TryBeginAsync(identity, executionId, TruthDecider);
+        if (!gate.Granted)
+        {
+            throw new InvalidOperationException(
+                $"Bank payment refused by settlement-truth guard ({gate.Code}): {gate.Detail}");
+        }
+
+        BankPaymentResult result;
+        try
+        {
+            result = await _bankRail.SubmitPaymentAsync(instruction);
+        }
+        catch (Exception)
+        {
+            // Ambiguous submission outcome: block any automatic resubmission until the
+            // execution is resolved with evidence — never risk a double payment.
+            await s_duplicateGuard.MarkIndeterminateAsync(executionId);
+            throw;
+        }
 
         if (!result.Accepted || string.IsNullOrWhiteSpace(result.BankReference))
         {
+            await s_duplicateGuard.MarkFailedAsync(executionId);
             throw new InvalidOperationException(
                 $"Bank payment not executed ({result.Status}): {result.Error ?? "no bank reference was issued"}");
+        }
+
+        // GUARD — evidence-class recording: a bank acceptance is a TRANSPORT ACK only.
+        // It is never rail settlement, destination posting or beneficiary credit, and
+        // no authenticated beneficiary-credit evidence channel exists on this path —
+        // so BeneficiaryCredit / EndToEndCompletion facts are never recorded here and
+        // the outstanding leg remains open for reconciliation.
+        var expected = new PaymentIdentity(
+            instruction.IdempotencyKey, instruction.Amount, instruction.Currency);
+        await s_evidenceRegister.RecordAsync(new SettlementEvidenceFact(
+            FactId: $"FACT-WDR-{Guid.NewGuid():N}",
+            Class: SettlementEvidenceClass.TransportAck,
+            PaymentId: instruction.IdempotencyKey,
+            Amount: instruction.Amount,
+            Currency: instruction.Currency,
+            Issuer: "sentinel-core-bank-rail",
+            Authenticated: false,
+            Authoritative: true,
+            Environment: EvidenceEnvironment.PRODUCTION,
+            ObservedAt: DateTimeOffset.UtcNow,
+            PayloadHash: instructionHash,
+            CorrelationId: instruction.IdempotencyKey),
+            expected);
+
+        var completion = await s_duplicateGuard.MarkCompletedAsync(
+            executionId, result.BankReference!);
+        if (!completion)
+        {
+            _logger.LogWarning(
+                "Truth guard could not mark execution {ExecutionId} completed for {IdempotencyKey}",
+                executionId, instruction.IdempotencyKey);
+        }
+
+        // GUARD — durable internal-outcome decision: returning the bank reference
+        // advances the caller's workflow, so a durable decision must exist first.
+        // Absent/conflicting/ambiguous authority fails closed automatically.
+        await s_decisionLedger.DecideAsync(new InternalOutcomeDecisionRequest(
+            PaymentId: instruction.IdempotencyKey,
+            Scope: TruthScope,
+            ProposedOutcome: ProposedInternalOutcome.InternallySettled,
+            CandidateAuthorities: new[] { "BANK-RAIL-ACCEPTANCE" },
+            RuleId: PaymentTruthControls.RuleId,
+            RuleVersion: PaymentTruthControls.RuleVersion,
+            EvidenceRef: result.BankReference!,
+            Decider: TruthDecider,
+            NextAuthorisedAction: TruthNextAction));
+        var verdict = await s_decisionLedger.AuthorizeAdvancementAsync(
+            instruction.IdempotencyKey, TruthScope, TruthNextAction);
+        if (!verdict.Allowed)
+        {
+            throw new InvalidOperationException(
+                $"Withdrawal outcome cannot advance the workflow ({verdict.Code}): {verdict.Detail}");
         }
 
         _logger.LogInformation(
@@ -60,6 +152,20 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
             result.MovementExecuted);
 
         return result.BankReference!;
+    }
+
+    private static string HashInstruction(BankPaymentInstruction instruction)
+    {
+        var canonical = string.Join("|",
+            instruction.VaultId,
+            instruction.BeneficiaryAccount,
+            instruction.BeneficiaryName ?? string.Empty,
+            instruction.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            instruction.Currency,
+            instruction.Reference,
+            instruction.BankName ?? string.Empty,
+            instruction.BranchCode ?? string.Empty);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
     }
 
     public async Task<string> ExecuteForcedWithdrawal(VaultToBankWithdrawalRequest request)

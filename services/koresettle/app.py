@@ -147,15 +147,44 @@ ENGINE = SettlementEngine(event_sink=_event_sink)
 _DECISIONS = (
     _pt.OutcomeDecisionLog(event_sink=_event_sink) if _pt is not None else None
 )
+def _resolve_dedupe_path(env_prefix: str) -> Optional[str]:
+    """Durable-by-default dedupe path resolution.
+
+    Dedupe is durable by default: ``JsonlDedupeStore`` backs it at
+    ``<DATA_DIR>/dedupe.jsonl`` so a restart cannot re-mint a duplicate
+    settlement instruction. Override the file with ``<PREFIX>_DEDUPE_PATH``;
+    override the directory with ``<PREFIX>_DATA_DIR`` (default
+    ``/var/lib/korenet/koresettle`` — mount persistent/shared storage there or
+    point ``_DEDUPE_PATH`` at a shared path for cross-replica safety).
+
+    Explicit opt-out: ``<PREFIX>_DEDUPE=off`` (also false/0/no/disabled)
+    falls back to the in-memory store with a loud warning — restart
+    duplicates become possible again.
+    """
+    flag = os.getenv(f"{env_prefix}_DEDUPE", "").strip().lower()
+    if flag in ("0", "false", "no", "off", "disabled"):
+        _log.warning(
+            "%s_DEDUPE=%s — durable dedupe DISABLED; dedupe state is "
+            "in-memory only and restart duplicates are possible",
+            env_prefix,
+            flag,
+        )
+        return None
+    explicit = os.getenv(f"{env_prefix}_DEDUPE_PATH")
+    if explicit:
+        return explicit
+    data_dir = os.getenv(f"{env_prefix}_DATA_DIR", "/var/lib/korenet/koresettle")
+    return os.path.join(data_dir, "dedupe.jsonl")
+
+
+_DEDUPE_PATH = _resolve_dedupe_path("KORESETTLE")
 _DEDUPE = (
-    _pt.PaymentDedupe(
-        store=_pt.JsonlDedupeStore(os.environ["KORESETTLE_DEDUPE_PATH"])
-        if os.getenv("KORESETTLE_DEDUPE_PATH")
-        else None
-    )
-    if _pt is not None
-    else None
+    _pt.PaymentDedupe(store=_pt.JsonlDedupeStore(_DEDUPE_PATH))
+    if _pt is not None and _DEDUPE_PATH
+    else (_pt.PaymentDedupe() if _pt is not None else None)
 )
+if _DEDUPE is not None and _DEDUPE_PATH:
+    _log.info("durable dedupe enabled: %s", _DEDUPE_PATH)
 
 
 def _instruction_digest(payload: Mapping[str, Any]) -> str:

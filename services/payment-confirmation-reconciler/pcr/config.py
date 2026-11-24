@@ -207,6 +207,24 @@ class Settings:
     dedup_cache_size: int = field(
         default_factory=lambda: _get_int("PCR_DEDUP_CACHE_SIZE", 10000)
     )
+    # Durable redelivery dedupe. Default is a JSONL store backed by
+    # payment_truth.JsonlDedupeStore (vendored into the image) so settled
+    # message ids survive restart and are shared across replicas on the same
+    # filesystem. Path: PCR_DEDUPE_PATH, else <PCR_DATA_DIR>/dedupe.jsonl.
+    # Opt out with PCR_DEDUP_STORE=memory (bounded per-replica LRU again).
+    dedup_store: str = field(
+        default_factory=lambda: (
+            os.getenv("PCR_DEDUP_STORE", "jsonl") or "jsonl"
+        ).strip().lower()
+    )
+    dedup_path: str = field(
+        default_factory=lambda: (
+            os.getenv("PCR_DEDUPE_PATH")
+            or os.path.join(
+                os.getenv("PCR_DATA_DIR", "/var/lib/pcr"), "dedupe.jsonl"
+            )
+        ).strip()
+    )
     response_topic: str = field(
         default_factory=lambda: os.getenv(
             "PCR_RESPONSE_TOPIC", "korenet-confirmation-responses"
