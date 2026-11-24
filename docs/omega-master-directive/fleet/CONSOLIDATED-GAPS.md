@@ -1,0 +1,108 @@
+# Omega Directive — Consolidated Gap Register (wave 2)
+
+Date: 2026-11-24 · Branch: `fix/omega-portal-img` · Orchestrator: Benjii Prime
+
+This register consolidates the 10-agent audit wave against the committed
+remediation (`79443ce60c`, `f5a4464937`, `f524f716b1`, `94127719e7` and the
+parallel session's scale-up commits `24b192f9e3`, `67992fec55`, `ba33931b98`).
+Every claim below is backed by a per-surface report in this directory.
+Nothing here asserts verified deployment unless cluster evidence exists.
+
+## Audit reports
+
+| Report | Scope | Headline |
+|---|---|---|
+| PAY-SURFACES.md | ~300 C# controllers (2,020 payment-relevant routes) + ~140 Python services (277 payment-relevant routes) | 7 GAP groups, ~60 endpoints |
+| BYPASS-AUDIT.md | Write paths bypassing truth controls | 11 findings (4 HIGH) |
+| MCP-GATE-AUDIT.md | 70 agent manifests vs AGENTS.md grants + hub tiers | 288 grant violations, 2 hub tier errors |
+| RB-MANUAL-CENSUS.md | 322 runbooks, residual human steps | 0 unnecessary manual steps; 84 blocked runbooks |
+| RB-BLOCKED-REGISTER.md | Money runbooks non-executable register | 36 of 62 non-executable (re-verified) |
+| DESK-RECON.md | 49 USETTL members ↔ desks both directions | 21 matched / 28 member-gap / 12 desk-gap / 11 BIC drifts |
+| TRUTH-ADOPTION.md | payment_truth adoption across estate | WIRED 10 · PARTIAL ~15 · UNWIRED ~75 units |
+| IDEMP-FENCING.md | Idempotency/fencing across payment paths | 5 SAFE · 7 GAP · 4 RISK |
+| DASH-TRUTH.md | Reporting surfaces vs EvidenceClass model | 38 surfaces: 13 PASS · 19 PARTIAL · 6 FAIL |
+| STUBS-RUNTIME.md | Reachable stubs + live cluster verification | 6 canned-success · 3 fail-closed · live feed verified |
+
+## Fixed in this wave (commit 94127719e7)
+
+- `VerifyPaymentEscrow` — anonymous all-true → real orchestrator call / 503.
+- `PaymentsController.PostPaymentReport` — fabricated auth+PDF → 501 → canonical route.
+- `EscrowSettlementOpsController.GeneratePostPaymentReport` — fake ReportPath → 501 → canonical route.
+- `PaymentGatewayController.ProcessPayment` — fabricated compliance/release codes → null compliance, real UETR/status/audit refs, INITIATED not EXECUTED.
+
+## Critical open items (ordered by consequence)
+
+### P0 — fabricated evidence still reachable
+
+1. `services/command-dashboard/app.py:1060-1099` — canned live settled rows.
+2. `services/superadmin-dashboard/app.py:377-388` — hardcoded live feed.
+3. `services/customer-portal/settlement_reconciliation.py:13-45` — defaults missing bank credit to `FULL_BANK_CREDIT`.
+4. `services/ncd-portal/ncd_final_pack_pdf.py:657-680,1143,1238-1250` — unconditional SETTLED/GPI credit claims.
+5. `generate_pops_20261122_abn_amro_sepa.py:77-85,119-126` + `generate_comprehensive_settlement_evidence_packs.py:30-283` — fabricated evidence artifacts.
+6. ~30 stub controllers returning hard-coded COMPLETED/CONFIRMED/SETTLED (PAY-SURFACES GAP-1; e.g. `KorePayController.cs:39-99`, `FXController.cs:40`, `OnOffRampController.cs:73`, `VisaDirectCardFundingController.cs:974`, `CryptoController.cs:102,153`, `KoreChainController.cs:391-647`).
+7. `SettlementAuthorityController.cs:374` `generate-synthetic-mt910` and `:1194` `usa/assert-finality` — top evidence-forgery risks.
+8. `KorePaymentMirrorChainClient` — persists deterministic placeholder tx-hashes on KoreChain failure; the `ChainMode` gate cited in comments does not exist.
+
+### P0 — bypass write paths (BYPASS-AUDIT)
+
+- `Scripts/finalize_csrb_disbursements_20261020.py:96-186` — bulk-marks vault credits SETTLED/spendable on balance heuristic, no decision record.
+- `Scripts/rb_csrb_paired_wallet_funding_001.py:322-640` — mutates `beneficiary_account_number` post-authentication; promotes rail `COMPLETED` strings to beneficiary credit.
+- `agents/orchestrator.py` → `core/settlement/engine.py:78,92` — emits SETTLED with in-memory ledger (restart loses dedupe → double-execution).
+- `Scripts/promote_emergency_payroll_customer_layer_omega777.py:104-113,334-348` — explicitly equates internal settlement to beneficiary credit.
+- `TransferExecutionController.cs:329-343`, `LedgerController.cs:235,507-543`, `SettlementController.cs:216-305` — internal flags drive SETTLED/spendable.
+- `GfoForcedOperationsController.cs:243-591` — force-post/settle/confirm/promote-to-live family.
+- `PostSettlementController` anonymous ingest endpoints feeding `ClassifyPaymentAsync`.
+- `vale_webhook_endpoint.py:73-122,265-368` — payment initiation gated by any of four unrelated shared keys.
+- korepay/koretreasury `mark_settled` accepts caller-minted decision objects; `koretreasury SettledReq` lacks the `decision` field (latent defect).
+
+### P1 — coverage/truth adoption
+
+- `PaymentTruthGuards.cs` has ZERO production C# consumers — dead code (TRUTH-ADOPTION).
+- Highest-risk unwired: `Sentinel.Core/.../VaultBankWithdrawalService.cs:44`, `KoreOps.PNR.Module ExecutePaymentsAsync`, `RTGSConnector.Module`/`MessagingRail.Adapters.Module` rail egress, KoreNet.API MT103/pacs.008/escrow paths.
+- ~75 module-level units UNWIRED; `Scripts/` (1,109 files) and ~30 Python services have zero truth-control usage; only 13 of 1,022 Scripts use `payment_idempotency.py`.
+- Idempotency: JsonlDedupeStore locking GAP; korebank-ledger/koresettle dedupe opt-in via `*_DEDUPE_PATH` (unset = restart duplicates); PCR in-memory dedup; legacy KoreNet.API transfer/settlement + `execute_*.py` have no durable idempotency (random keys, timestamp IDs, debit-after-dispatch, continue-on-timeout).
+- Fencing: PCF/finalisation-orchestrator silently degrade to unfenced single-replica on fencing setup failure.
+
+### P1 — Node Desk / membership
+
+- 28 of 49 USETTL members have NO desk/approved target (all 4 non-ZA/SEA FOUNDINGs incl. abn-amro, barclays, jpmorgan, rbc + 24 ADMITTEDs); 4 more have edgeNodeId only.
+- 12 desks have no registry member (incl. `absa-uganda-agent-node @ bank-barcugkx` — distinct BARCUGKX node, naming collision flagged).
+- 11 members' registry BIC ≠ deployed namespace BIC; `postbank` registry BIC looks like a Standard Bank code; fnb+rmb share BIC FIRNZAJJ.
+- Runtime node-desk registry = only 5 signed pairing manifests vs `member-bank-roots.json` claiming signed-manifest evidence for all 49 (cites nonexistent `usettl.json`) — documentary roster, not runtime truth.
+
+### P1 — agent/MCP governance (remediation is owner-gated)
+
+- 288 manifest-level grant violations across 7 surfaces (eventbus lifecycle 45 beyond 14-agent list; graph subscriptions 48 beyond 9; devin writes 36 beyond 7; koreoracle 38 beyond 15; github_commentOnIssue 42 beyond 3; fleet-topology reads 35 beyond 11; kubernetes/* 44 universal).
+- 2 remaining hub tier misclassifications: `economic-brain`, `simulation` marked Read but expose write tools; 5 watch items.
+- `servicebus-mcp/*` granted to 41 manifests but absent from hub + AGENTS.md; `postgres-mcp/*` granted to 59 despite PostgreSQL retirement (epic #7978).
+- NOTE: manifest/grant changes are AI-governance changes — require owner direction per AGENTS.md.
+
+### P2 — runbooks
+
+- 36 of 62 money runbooks non-executable: 9 no-binding, 6 unwired-script, 2 no-transmit-adapter (`BankApiConnector.transmit()` raises at `services/shared/iso20022_rails.py:1533`), 12 registered-but-disabled pending external inputs, 2 artifact-blocked, 5 spec/stub/superseded.
+- Regressions: StdBank intrabank + StdBank BW Maiden dispatchers deliberately removed in `502b075baf`; `RB-GENESIS-MASTER-SEQUENCE-001` handler never imported; EMP-001 bound script is RETIRED (raises at import).
+- Missing scripts re-verified: `Scripts/rb_csob_sk_multicash_submit_001.py`, `Scripts/sync_emergency_payroll_crm_payment_status.py` (fails live consolidated-payroll phase5), `KoreNet.Blockchain/scripts/watch-univ3-usdt-fills.js`.
+- Discrepancies for owner: `RB-FNB-KORE-COLLECTIVE-R25M-001` YAML says "transmits nothing" but handler claims `bankInstructionSent:true`; two proving runbooks' YAML says BLOCKED while registry says READY; payroll-prefund YAML claims EXECUTABLE on a 17-line stub.
+- Manual-step census: 0 unnecessary human steps found; ~207 runbooks' only human touch is the mandatory gate set (phrase/PNR/envelope).
+
+### P2 — deployment/runtime (live evidence from STUBS-RUNTIME)
+
+- omega-engine live on akskoreneet 1/1, `Omega__DesiredState__LiveFeedEnabled=true`; `/omega/desired-state/reports` live — 3/5 manifests evaluated (2 Converged, 1 Diverged `fnb-qa-harness` 0/2, `sea-southeastasia` SNAPSHOT_UNAVAILABLE — context missing from `omega-engine-kubeconfig` secret, `global.core` structurally unmappable).
+- Deployed image `omega-engine:0.1.8` PREDATES `/omega/scale-control/*` endpoints (404 live) and has no instruction-store mount — human scale-down instructions cannot bind in-cluster yet (fail-closed: floor holds). Two divergent instruction schemas coexist.
+- `korenet-api` rollout drift (upd=1/2 on 3 deployments); image→commit provenance unverified.
+- Ingress/APIM exposure of the anonymous stub endpoints NOT audited — follow-up needed.
+
+## Verification receipts this wave
+
+- `dotnet build KoreNet.API` — 0 errors (after stub fixes).
+- `dotnet build Common.Fabric` — 0 warnings/errors.
+- pytest `test_payment_truth.py` + `test_verify_scale_targets.py` — 52 passed.
+- Prior committed receipts: OmegaEngine.Tests 211/211; directive-controls suite green.
+
+## What is NOT claimed
+
+- Verified deployment of the scale-control/payment-truth remediation (image not rolled).
+- Full 77-capability runtime verification — catalogue + DI + unit tests verified locally; per-capability runtime probes pending deployment.
+- Complete per-endpoint coverage matrix sign-off — PAY-SURFACES table is the substrate; GAP closures outstanding.
+- Resolution of the 288 agent-grant violations — owner-gated.
+- Recovery of any pre-existing uncommitted edits the RB-CONVERT `git checkout -- config/runbooks/` may have discarded (flagged previously; six runbooks affected).
