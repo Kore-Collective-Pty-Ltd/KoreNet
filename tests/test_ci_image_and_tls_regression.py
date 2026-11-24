@@ -3,8 +3,9 @@
 These tests do not access Azure, banks or Kubernetes. Full image-build tests
 run in the companion GitHub Actions workflow.
 """
-from pathlib import Path
+
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +18,9 @@ class CiBuildAndTlsContracts(unittest.TestCase):
         workflow = self.read(".github/workflows/sentinel-omniview-console-ci.yml")
         docker = self.read("services/sentinel-omniview/Dockerfile")
         csproj = ROOT / "services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj"
-        shared = (csproj.parent / "../../../../KoreNet.Common/KoreNet.Common.csproj").resolve()
+        shared = (
+            csproj.parent / "../../../../KoreNet.Common/KoreNet.Common.csproj"
+        ).resolve()
         self.assertTrue(shared.is_file(), "Sentinel's shared project reference must exist")
         self.assertIn(
             'docker build -f services/sentinel-omniview/Dockerfile -t "$IMAGE_FULL" .',
@@ -27,6 +30,16 @@ class CiBuildAndTlsContracts(unittest.TestCase):
         self.assertIn("COPY KoreNet.Common/ KoreNet.Common/", docker)
         self.assertIn("COPY Directory.Build.props", docker)
         self.assertIn("dotnet publish services/sentinel-omniview/src/", docker)
+        self.assertLess(
+            docker.index("COPY KoreNet.Common/ KoreNet.Common/"),
+            docker.index("dotnet restore"),
+        )
+        self.assertLess(docker.index("dotnet restore"), docker.index("dotnet publish"))
+        ignore = self.read(".dockerignore")
+        self.assertGreater(
+            ignore.rindex("KoreNet.Common/**/obj"),
+            ignore.rindex("!KoreNet.Common/**"),
+        )
 
     def test_azure_sql_acr_context_includes_repo_root_projects(self):
         workflow = self.read(".github/workflows/omega-certification-cicd.yml")
