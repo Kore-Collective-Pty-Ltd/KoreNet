@@ -278,7 +278,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("/api/vault/rebind")]
-        public async Task<IActionResult> RebindVault([FromBody] VaultRebindRequest request)
+        public async Task<IActionResult> RebindVault([FromBody] VaultRebindRequest request, CancellationToken ct)
         {
             try
             {
@@ -296,9 +296,10 @@ namespace KoreNet.API.Controllers
                 // Vault rebind is an internal vault-delivery milestone. It may only run
                 // against a settlement that has bank-originated evidence behind it —
                 // rebinding on internal flags alone would fabricate a post-settlement
-                // state that never occurred at a bank.
+                // state that never occurred at a bank. The confirmation must match the
+                // settlement's UETR AND instructed amount AND currency.
                 var confirmedByBank = _bankConfirmations is not null
-                    && await _bankConfirmations.HasConfirmationAsync(settlement.Uetr);
+                    && await _bankConfirmations.HasConfirmationAsync(settlement.Uetr, settlement.Amount, settlement.Currency, ct);
                 if (!confirmedByBank)
                 {
                     return StatusCode(409, new

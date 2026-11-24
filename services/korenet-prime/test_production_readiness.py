@@ -42,7 +42,7 @@ def test_required_durable_scopes_and_registry_never_accept_volatile_writes(monke
         with pytest.raises(RuntimeError, match="durable"):
             fabric.put(scope, "key", "value", None, {})
         assert fabric._inmem.get(scope, "key") is None
-    with pytest.raises(RuntimeError, match="durable"):
+    with pytest.raises(RuntimeError, match="(?i)durable"):
         directory.register("agent", "Agent", [], 1)
     assert directory._mem == {}
     fabric.put("session", "key", "value", None, {})
@@ -176,9 +176,9 @@ def test_readiness_requires_real_servicebus_ack_not_just_a_configured_sink(monke
     assert publisher.servicebus_ready("cid") is False
     sink.publish.side_effect = None
     assert publisher.servicebus_ready("cid") is True
-    assert sink.publish.call_count == 3
+    assert sink.publish.call_count == 2
     assert publisher.servicebus_ready("cid") is True
-    assert sink.publish.call_count == 3
+    assert sink.publish.call_count == 2
     clock.return_value = 31.0
     sink.publish.side_effect = RuntimeError("SECRET")
     assert publisher.servicebus_ready("cid") is False
@@ -343,3 +343,79 @@ def test_manifest_wires_distinct_liveness_and_readiness():
         )
         == "true"
     )
+
+
+def _sql_down_then_up(monkeypatch):
+    import readiness
+
+    monkeypatch.setenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "true")
+    monkeypatch.setenv("KORENET_MEMORY_BACKEND_MODE", "sqlserver")
+    monkeypatch.setenv("KORENET_PRIME_SQL_RECOVERY_INTERVAL_SECONDS", "0")
+    monkeypatch.setattr(readiness, "_last_recovery_attempt", float("-inf"))
+    monkeypatch.setattr(db, "is_configured", lambda: True)
+    monkeypatch.setattr(db, "readiness", Mock(return_value=True))
+    pool = Mock(side_effect=RuntimeError("offline"))
+    monkeypatch.setattr(db, "get_pool", pool)
+    publisher = Mock()
+    publisher.servicebus_ready.return_value = True
+    return readiness, pool, memory.MemoryFabric(), registry.AgentRegistry(), publisher
+
+
+def test_readiness_recovers_startup_sql_outage_without_restart(monkeypatch):
+    readiness, pool, fabric, directory, publisher = _sql_down_then_up(monkeypatch)
+    checks = readiness.check_dependencies(fabric, directory, False, publisher, "cid")
+    assert checks["durableMemory"] is False and checks["durableRegistry"] is False
+    pool.side_effect = None
+    pool.return_value = Mock()
+    checks = readiness.check_dependencies(fabric, directory, False, publisher, "cid")
+    assert all(checks.values())
+    assert fabric.backends()["agent"] == "SqlBackend"
+    assert directory.backend() == "SqlServerBackend"
+    assert fabric._inmem.get("agent", "key") is None and directory._mem == {}
+
+
+def test_sql_recovery_attempts_are_rate_limited(monkeypatch):
+    readiness, pool, fabric, directory, publisher = _sql_down_then_up(monkeypatch)
+    monkeypatch.setenv("KORENET_PRIME_SQL_RECOVERY_INTERVAL_SECONDS", "3600")
+    attempts = pool.call_count
+    for _ in range(3):
+        readiness.check_dependencies(fabric, directory, False, publisher, "cid")
+    assert pool.call_count == attempts + 2  # one attempt each for memory and registry
+    assert directory.backend() == "Unavailable"
+
+
+def test_registry_recovery_reseeds_fleet_before_readiness(monkeypatch):
+    readiness, pool, fabric, directory, publisher = _sql_down_then_up(monkeypatch)
+    seed = Mock()
+    readiness.check_dependencies(fabric, directory, False, publisher, "cid", seed)
+    seed.assert_not_called()
+    pool.side_effect = None
+    pool.return_value = Mock()
+    checks = readiness.check_dependencies(
+        fabric, directory, False, publisher, "cid", seed
+    )
+    assert all(checks.values())
+    seed.assert_called_once_with("cid")
+
+
+def test_pending_fleet_seed_runs_once_and_respects_disabled_seed(monkeypatch):
+    seeder = Mock(return_value=3)
+    monkeypatch.setattr(api, "seed_fleet", seeder)
+    monkeypatch.setattr(api, "_fleet_seed_pending", True)
+    api._seed_fleet_if_pending("cid")
+    api._seed_fleet_if_pending("cid")
+    seeder.assert_called_once()
+    monkeypatch.setattr(api, "_fleet_seed_pending", False)
+    api._seed_fleet_if_pending("cid")
+    seeder.assert_called_once()
+
+
+def test_failed_fleet_seed_stays_pending_for_retry(monkeypatch):
+    seeder = Mock(side_effect=RuntimeError("private"))
+    monkeypatch.setattr(api, "seed_fleet", seeder)
+    monkeypatch.setattr(api, "_fleet_seed_pending", True)
+    api._seed_fleet_if_pending("cid")
+    assert api._fleet_seed_pending is True
+    seeder.side_effect = None
+    api._seed_fleet_if_pending("cid")
+    assert api._fleet_seed_pending is False

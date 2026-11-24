@@ -188,11 +188,23 @@ public class EvidencePackGenerator : IEvidencePackGenerator
             .Where(nc => nc.IncidentId == incidentId)
             .ToListAsync();
 
+        // W6 settlement-truth reporting: project canonical evidence for this
+        // payment — incident settlement/ledger flags are inbound-signal claims,
+        // never promoted to beneficiary credit.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { incident.Uetr, incident.KoreId, incident.Trn });
+
         var pack = new EvidencePack
         {
             PackId = Guid.NewGuid().ToString(),
             IncidentId = incidentId,
             KoreId = incident.KoreId,
+            CanonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+            BeneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+            EndToEndVerified = truthReport.EndToEndComplete,
+            SettlementTruthNote = truthReport.StoreAvailable
+                ? $"Canonical evidence class {truthReport.CanonicalEvidenceClass}; beneficiary credit verified: {(truthReport.BeneficiaryCredited ? "YES" : "NO")}; end-to-end verified: {(truthReport.EndToEndComplete ? "YES" : "NO")}. Incident settlement/ledger flags are inbound-signal claims, not verified beneficiary credit."
+                : "Canonical payment-truth store unavailable — settlement states are UNVERIFIED (fail-closed).",
             GeneratedAtUtc = DateTime.UtcNow,
             Timeline = BuildTimeline(incident),
             SlaClock = BuildSlaClock(incident),
@@ -301,6 +313,8 @@ public class EvidencePackGenerator : IEvidencePackGenerator
                     c.Item().Text($"Beneficiary: {incident.BeneficiaryName ?? "N/A"}");
                     c.Item().Text($"Bank: {incident.BankBrand}");
                     c.Item().Text($"Status: {incident.Status}");
+                    // W6: canonical settlement-truth annotation.
+                    c.Item().Text($"Canonical evidence: {pack.CanonicalEvidenceClass} | Beneficiary credit: {(pack.BeneficiaryCreditVerified ? "VERIFIED" : "UNVERIFIED")} | End-to-end: {(pack.EndToEndVerified ? "VERIFIED" : "UNVERIFIED")}").FontSize(8);
                 });
             });
         });
