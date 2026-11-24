@@ -145,6 +145,8 @@ GATED_SURFACES = (
 UNGOVERNED_GATED_SERVERS = ("runbook-mcp",)
 
 NON_GATED_EXPLICIT_TOOLS = {
+    "kalef-mcp": frozenset({"omega50_get_programme_status", "omega50_get_blockers", "omega50_get_certification_status", "kpaef_get_worker_health"}),
+    "mqsga-mcp": frozenset({"mqsga_get_audit_status", "mqsga_get_certification_evidence"}),
     "eventbus-mcp": frozenset({"eventbus_peek", "eventbus_publish"}),
     "graph-mcp": frozenset({"msgraph_listSubscriptions", "msgraph_postTeamsMessage"}),
 }
