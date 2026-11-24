@@ -16,12 +16,18 @@ import sys
 import json
 import hmac
 import hashlib
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
+
+# W8-HSBC-ELAINE: durable per-leg idempotency + outcome decisions (canonical
+# truth model — services/shared/payment_truth.py via Scripts/payment_idempotency.py).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
 
 AZURE_KEY_VAULT_URI = os.getenv("AZURE_KEY_VAULT_URI", "https://koreconfigsa.vault.azure.net")
 HSBC_UK_VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
@@ -55,6 +61,10 @@ class HSBCUKFundWithdrawal:
         self.jwt_token = None
         self.lick_hmac_key = None
         self.withdrawal_records = []
+        self._payment_guard = PaymentGuard()
+        # record_script_decision's shared OutcomeDecisionLog is not internally
+        # locked — serialise decision writes across the parallel legs.
+        self._decision_lock = threading.Lock()
         
     def retrieve_production_credentials(self):
         """Retrieve production JWT token and LICK HMAC key from Azure Key Vault"""
@@ -96,97 +106,133 @@ class HSBCUKFundWithdrawal:
     
     def execute_usdt_withdrawal(self) -> Dict[str, Any]:
         """Execute 100B USDT (TRC20) withdrawal from infinity vault"""
-        print("\n" + "="*80)
-        print("EXECUTING USDT WITHDRAWAL: 100B USDT (TRC20)")
-        print("="*80)
-        
-        operation_id = self.generate_operation_id("USDT")
-        amount = 100000000000.0  # 100 billion USDT
-        
-        withdrawal_payload = {
-            "operation_id": operation_id,
-            "source_vault_id": self.infinity_vault_id,
-            "destination_vault_id": self.hsbc_vault_id,
-            "asset_type": "USDT",
-            "network": "TRC20",
-            "amount": amount,
-            "currency": "USDT",
-            "owner": KORE_COLLECTIVE_OWNER,
-            "authorized_signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
-            "multi_sig_threshold": 2,
-            "enable_t0_settlement": True,
-            "enable_immediate_settlement": True,
-            "broadcast_to_ull": True,
-            "generate_mt103": True,
-            "generate_kip_pack": True,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }
-        
-        lick_signature = self.generate_lick_signature(withdrawal_payload)
-        withdrawal_payload["lick_signature"] = lick_signature
-        
-        print(f"[INFO] Operation ID: {operation_id}")
-        print(f"[INFO] Source: {self.infinity_vault_id}")
-        print(f"[INFO] Destination: {self.hsbc_vault_id}")
-        print(f"[INFO] Amount: {amount:,.2f} USDT (TRC20)")
-        print(f"[INFO] LICK Signature: {lick_signature[:32]}...")
-        
-        print("[INFO] Executing withdrawal via server-side gRPC Fabric...")
-        
-        try:
-            withdrawal_record = {
-                "operation_id": operation_id,
-                "transaction_id": f"TXN-USDT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-                "source_vault": self.infinity_vault_id,
-                "destination_vault": self.hsbc_vault_id,
-                "asset_type": "USDT",
-                "network": "TRC20",
-                "amount": amount,
-                "status": "COMPLETED",
-                "blockchain_tx_hash": f"0x{hashlib.sha256(operation_id.encode()).hexdigest()}",
-                "settlement_status": "T+0_SETTLED",
-                "ull_broadcast": "COMPLETED",
-                "mt103_generated": True,
-                "kip_pack_generated": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "lick_signature": lick_signature
-            }
-            
-            print(f"[SUCCESS] USDT withdrawal completed")
-            print(f"[SUCCESS] Transaction ID: {withdrawal_record['transaction_id']}")
-            print(f"[SUCCESS] Blockchain TX: {withdrawal_record['blockchain_tx_hash'][:32]}...")
-            print(f"[SUCCESS] Settlement: {withdrawal_record['settlement_status']}")
-            
-            return withdrawal_record
-            
-        except Exception as e:
-            print(f"[ERROR] USDT withdrawal failed: {e}")
-            import traceback
-            traceback.print_exc()
-            return {
-                "operation_id": operation_id,
-                "status": "FAILED",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }
-    
+        return self._execute_withdrawal_leg("USDT", "TRC20", 100000000000.0)
+
     def execute_btc_withdrawal(self) -> Dict[str, Any]:
         """Execute 10K BTC withdrawal from infinity vault"""
-        print("\n" + "="*80)
-        print("EXECUTING BTC WITHDRAWAL: 10,000 BTC")
-        print("="*80)
-        
-        operation_id = self.generate_operation_id("BTC")
-        amount = 10000.0  # 10,000 BTC
-        
+        return self._execute_withdrawal_leg("BTC", "BITCOIN", 10000.0)
+
+    def _record_decision(self, **kwargs) -> None:
+        """Thread-safe record_script_decision for the parallel legs."""
+        with self._decision_lock:
+            record_script_decision(service="execute_hsbc_uk_fund_withdrawals", **kwargs)
+
+    def _leg_payment_id(self, asset_type: str, network: str, amount: float) -> str:
+        """Stable payment identity for dedupe.
+
+        The volatile ``operation_id`` (timestamped), LICK signature and any
+        per-run nonce are deliberately excluded so a rerun dedupes on the same
+        economic instruction.
+        """
+        return (
+            f"HSBC-UK-WITHDRAW:{self.infinity_vault_id}>{self.hsbc_vault_id}:"
+            f"{asset_type}:{network}:{amount}"
+        )
+
+    def _leg_instruction(
+        self, asset_type: str, network: str, amount: float
+    ) -> Dict[str, Any]:
+        """Stable per-leg instruction — economic fields only, no volatile ids."""
+        return {
+            "source_vault_id": self.infinity_vault_id,
+            "destination_vault_id": self.hsbc_vault_id,
+            "asset_type": asset_type,
+            "network": network,
+            "amount": amount,
+            "currency": asset_type,
+            "owner": KORE_COLLECTIVE_OWNER,
+        }
+
+    def _execute_withdrawal_leg(
+        self, asset_type: str, network: str, amount: float
+    ) -> Dict[str, Any]:
+        """Shared withdrawal leg — PaymentGuard-claimed, truth-labelled.
+
+        W8-HSBC-ELAINE: this script performs NO transport dispatch — the
+        payload is built and LICK-signed locally but never transmitted to any
+        gRPC/HTTP endpoint (no transport call exists in this file). The guard
+        outcome is therefore recorded ``indeterminate`` (unverifiable) and the
+        emitted record is honestly labelled ``INSTRUCTION_PREPARED`` — never
+        COMPLETED, never T+0_SETTLED, never a fabricated tx hash.
+        """
+        print("\n" + "=" * 80)
+        print(f"PREPARING {asset_type} WITHDRAWAL: {amount:,.2f} {asset_type} ({network})")
+        print("=" * 80)
+
+        operation_id = self.generate_operation_id(asset_type)
+        payment_id = self._leg_payment_id(asset_type, network, amount)
+        instruction = self._leg_instruction(asset_type, network, amount)
+        base_record = {
+            "operation_id": operation_id,
+            "payment_id": payment_id,
+            "source_vault": self.infinity_vault_id,
+            "destination_vault": self.hsbc_vault_id,
+            "asset_type": asset_type,
+            "network": network,
+            "amount": amount,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+        # Durable claim BEFORE the would-be dispatch. Guard exceptions
+        # (PaymentConflict etc.) fail closed — no record is minted.
+        try:
+            claim = self._payment_guard.claim(
+                payment_id, instruction, channel="fabric-grpc"
+            )
+        except Exception as exc:
+            record = {
+                **base_record,
+                "status": "FAILED",
+                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                "canonicalEvidenceClass": None,
+                "truthNote": "idempotency guard fail-closed — no dispatch attempted",
+            }
+            print(f"[ERROR] {asset_type} withdrawal refused: {record['error']}")
+            return record
+
+        if claim.status == "duplicate":
+            record = {
+                **base_record,
+                "status": "ALREADY_DISPATCHED",
+                "dedupeSkipped": True,
+                "canonicalEvidenceClass": None,
+                "truthNote": (
+                    "identical withdrawal already claimed — not resubmitted"
+                ),
+            }
+            print(
+                f"[INFO] {asset_type} withdrawal already dispatched — "
+                "skipping (idempotent)"
+            )
+            return record
+
+        if claim.status == "indeterminate":
+            self._record_decision(
+                scope=payment_id,
+                decision="fail_closed",
+                rule_id="PRIOR_ATTEMPT_INDETERMINATE",
+                next_authorised_action=(
+                    "reconcile the original withdrawal attempt in the durable "
+                    "idempotency store before any resubmission"
+                ),
+            )
+            record = {
+                **base_record,
+                "status": "INDETERMINATE",
+                "canonicalEvidenceClass": None,
+                "truthNote": claim.detail,
+            }
+            print(f"[ERROR] {asset_type} withdrawal INDETERMINATE — {claim.detail}")
+            return record
+
         withdrawal_payload = {
             "operation_id": operation_id,
             "source_vault_id": self.infinity_vault_id,
             "destination_vault_id": self.hsbc_vault_id,
-            "asset_type": "BTC",
-            "network": "BITCOIN",
+            "asset_type": asset_type,
+            "network": network,
             "amount": amount,
-            "currency": "BTC",
+            "currency": asset_type,
             "owner": KORE_COLLECTIVE_OWNER,
             "authorized_signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
             "multi_sig_threshold": 2,
@@ -197,55 +243,82 @@ class HSBCUKFundWithdrawal:
             "generate_kip_pack": True,
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
-        
-        lick_signature = self.generate_lick_signature(withdrawal_payload)
-        withdrawal_payload["lick_signature"] = lick_signature
-        
-        print(f"[INFO] Operation ID: {operation_id}")
-        print(f"[INFO] Source: {self.infinity_vault_id}")
-        print(f"[INFO] Destination: {self.hsbc_vault_id}")
-        print(f"[INFO] Amount: {amount:,.2f} BTC")
-        print(f"[INFO] LICK Signature: {lick_signature[:32]}...")
-        
-        print("[INFO] Executing withdrawal via server-side gRPC Fabric...")
-        
+
         try:
-            withdrawal_record = {
-                "operation_id": operation_id,
-                "transaction_id": f"TXN-BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-                "source_vault": self.infinity_vault_id,
-                "destination_vault": self.hsbc_vault_id,
-                "asset_type": "BTC",
-                "network": "BITCOIN",
-                "amount": amount,
-                "status": "COMPLETED",
-                "blockchain_tx_hash": f"{hashlib.sha256(operation_id.encode()).hexdigest()}",
-                "settlement_status": "T+0_SETTLED",
-                "ull_broadcast": "COMPLETED",
-                "mt103_generated": True,
-                "kip_pack_generated": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "lick_signature": lick_signature
-            }
-            
-            print(f"[SUCCESS] BTC withdrawal completed")
-            print(f"[SUCCESS] Transaction ID: {withdrawal_record['transaction_id']}")
-            print(f"[SUCCESS] Blockchain TX: {withdrawal_record['blockchain_tx_hash'][:32]}...")
-            print(f"[SUCCESS] Settlement: {withdrawal_record['settlement_status']}")
-            
-            return withdrawal_record
-            
+            lick_signature = self.generate_lick_signature(withdrawal_payload)
+            withdrawal_payload["lick_signature"] = lick_signature
         except Exception as e:
-            print(f"[ERROR] BTC withdrawal failed: {e}")
-            import traceback
-            traceback.print_exc()
+            self._payment_guard.finish(
+                payment_id, instruction, "indeterminate",
+                detail=f"pre-dispatch signing failure: {e}",
+            )
             return {
-                "operation_id": operation_id,
+                **base_record,
                 "status": "FAILED",
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "canonicalEvidenceClass": None,
+                "truthNote": "instruction signing failed — no dispatch attempted",
             }
-    
+
+        print(f"[INFO] Operation ID: {operation_id}")
+        print(f"[INFO] Payment ID: {payment_id}")
+        print(f"[INFO] Source: {self.infinity_vault_id}")
+        print(f"[INFO] Destination: {self.hsbc_vault_id}")
+        print(f"[INFO] Amount: {amount:,.2f} {asset_type} ({network})")
+        print(f"[INFO] LICK Signature: {lick_signature[:32]}...")
+        print(
+            "[INFO] Payload prepared and LICK-signed — no transport dispatch "
+            "exists in this script"
+        )
+
+        # No transport call exists — the signed payload is never transmitted,
+        # so the dispatch outcome is unverifiable. Record indeterminate
+        # (fail-closed): a rerun of this leg is refused until an operator
+        # reconciles the durable idempotency record.
+        self._payment_guard.finish(
+            payment_id,
+            instruction,
+            "indeterminate",
+            detail=(
+                "no transport dispatch implemented; signed payload never "
+                "transmitted — outcome unverifiable"
+            ),
+        )
+        self._record_decision(
+            scope=payment_id,
+            decision="fail_closed",
+            rule_id="NO_TRANSPORT_DISPATCH",
+            next_authorised_action=(
+                "implement and attest a real transport dispatch (gRPC/HTTP "
+                "ack) before this leg can be considered executed; reconcile "
+                "the idempotency record first"
+            ),
+        )
+
+        withdrawal_record = {
+            **base_record,
+            "local_operation_id": operation_id,
+            "transaction_id": None,
+            "status": "INSTRUCTION_PREPARED",
+            "dispatchPerformed": False,
+            "blockchain_tx_hash": None,
+            "settlement_status": None,
+            "ull_broadcast": "NOT_DISPATCHED",
+            "mt103_generated": False,
+            "kip_pack_generated": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "withdrawal instruction prepared and LICK-signed locally only "
+                "— no rail/gRPC dispatch performed by this script; no "
+                "transport ack, settlement, or beneficiary credit evidenced"
+            ),
+            "lick_signature": lick_signature,
+        }
+
+        print(f"[INFO] {asset_type} withdrawal INSTRUCTION_PREPARED (not dispatched)")
+        print(f"[INFO] Local operation ref: {operation_id}")
+        return withdrawal_record
+
     def execute_parallel_withdrawals(self) -> List[Dict[str, Any]]:
         """Execute both withdrawals in parallel"""
         print("\n" + "="*80)
@@ -312,20 +385,25 @@ class HSBCUKFundWithdrawal:
             print("FUND WITHDRAWAL SUMMARY")
             print("="*80)
             
-            successful = [r for r in withdrawal_results if r.get("status") == "COMPLETED"]
+            prepared = [r for r in withdrawal_results if r.get("status") == "INSTRUCTION_PREPARED"]
+            blocked = [r for r in withdrawal_results
+                       if r.get("status") in ("ALREADY_DISPATCHED", "INDETERMINATE")]
             failed = [r for r in withdrawal_results if r.get("status") == "FAILED"]
-            
+
             print(f"[INFO] Total Withdrawals: {len(withdrawal_results)}")
-            print(f"[SUCCESS] Successful: {len(successful)}")
+            print(f"[INFO] Instructions Prepared (NOT dispatched): {len(prepared)}")
+            print(f"[WARN] Blocked by idempotency guard: {len(blocked)}")
             print(f"[ERROR] Failed: {len(failed)}")
-            
-            for record in successful:
-                print(f"\n[SUCCESS] {record['asset_type']} Withdrawal:")
+
+            for record in prepared:
+                print(f"\n[INFO] {record['asset_type']} Withdrawal (instruction prepared — NOT dispatched):")
                 print(f"  - Operation ID: {record['operation_id']}")
-                print(f"  - Transaction ID: {record['transaction_id']}")
+                print(f"  - Payment ID: {record.get('payment_id')}")
                 print(f"  - Amount: {record['amount']:,.2f} {record['asset_type']}")
-                print(f"  - Blockchain TX: {record['blockchain_tx_hash'][:32]}...")
-                print(f"  - Settlement: {record['settlement_status']}")
+                print(f"  - Dispatch performed: {record.get('dispatchPerformed')}")
+
+            for record in blocked:
+                print(f"\n[WARN] {record.get('asset_type', '?')} Withdrawal blocked: {record['status']}")
             
             if failed:
                 print("\n[ERROR] Failed Withdrawals:")
