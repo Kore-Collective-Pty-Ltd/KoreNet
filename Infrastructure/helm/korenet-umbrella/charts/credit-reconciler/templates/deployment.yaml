@@ -12,7 +12,9 @@ spec:
     matchLabels: {{ include "credit-reconciler.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels: {{ include "credit-reconciler.labels" . | nindent 8 }}
+      labels:
+        {{- include "credit-reconciler.labels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       securityContext:
@@ -25,7 +27,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: 8000
+              containerPort: 8080
               protocol: TCP
           env:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
@@ -92,22 +94,22 @@ spec:
                   key: KORENET_SIGNING_KEY
           startupProbe:
             httpGet:
-              path: /api/v1/health
-              port: 8000
+              path: /health/ready
+              port: 8080
             initialDelaySeconds: 30
             periodSeconds: 15
             failureThreshold: 20
           livenessProbe:
             httpGet:
-              path: /api/v1/health
-              port: 8000
+              path: /health/live
+              port: 8080
             initialDelaySeconds: 0
             periodSeconds: 20
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /api/v1/health
-              port: 8000
+              path: /health/ready
+              port: 8080
             initialDelaySeconds: 0
             periodSeconds: 10
             failureThreshold: 3
