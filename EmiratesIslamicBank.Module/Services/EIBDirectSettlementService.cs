@@ -100,6 +100,8 @@ namespace EmiratesIslamicBank.Module.Services
                 State = EIBSettlementState.Processing
             };
 
+            string? truthExecutionId = null;
+            string instructionHash = string.Empty;
             try
             {
                 // Validate request
@@ -112,6 +114,21 @@ namespace EmiratesIslamicBank.Module.Services
                     result.ErrorCode = "EIB_VALIDATION_FAILED";
                     return result;
                 }
+
+                // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+                // dedupe before any bank submission. Fail closed on denial.
+                instructionHash = EIBTruthGuards.InstructionHash(request, transactionId);
+                var truthGate = await EIBTruthGuards.GateAsync(
+                    transactionId, instructionHash, request.Amount, request.Currency, ct);
+                if (!truthGate.Granted)
+                {
+                    result.Success = false;
+                    result.State = EIBSettlementState.Rejected;
+                    result.ErrorMessage = $"Settlement-truth gate denied submission: {truthGate.Detail}";
+                    result.ErrorCode = "EIB_TRUTH_GATE_DENIED";
+                    return result;
+                }
+                truthExecutionId = truthGate.ExecutionId;
 
                 // Execute based on transfer type - NO universal settlement
                 switch (request.TransferType)
@@ -148,6 +165,22 @@ namespace EmiratesIslamicBank.Module.Services
                         break;
                 }
 
+                if (result.Success)
+                {
+                    // TRUTH-ADOPT: bank/payment-API acceptance is a TransportAck
+                    // fact only — never beneficiary credit. Complete the
+                    // deduped execution on evidence.
+                    await EIBTruthGuards.RecordTransportAckAsync(
+                        transactionId, request.Amount, request.Currency, instructionHash,
+                        result.BankReference ?? transactionId, ct);
+                    await EIBTruthGuards.CompleteAsync(truthExecutionId, instructionHash, ct);
+                }
+                else
+                {
+                    // Definitive bank rejection — release the dedupe slot.
+                    await EIBTruthGuards.MarkFailedAsync(truthExecutionId, ct);
+                }
+
                 // Log audit trail
                 await _auditTrail.LogAsync("EIB.DirectSettlement.Executed", new
                 {
@@ -166,6 +199,12 @@ namespace EmiratesIslamicBank.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EIB Direct Settlement: Failed for TxnId {TransactionId}", transactionId);
+                // TRUTH-ADOPT: ambiguous bank outcome — mark indeterminate so
+                // re-submission stays blocked until resolved with evidence.
+                if (truthExecutionId is not null)
+                {
+                    await EIBTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(truthExecutionId, ct);
+                }
                 throw;
             }
         }
@@ -296,11 +335,14 @@ namespace EmiratesIslamicBank.Module.Services
                     Success = true,
                     TransactionId = transactionId,
                     BankReference = flexcubeResponse?.BankReference ?? string.Empty,
-                    Status = "COMPLETED",
-                    StatusCode = "EIB_COMPLETED",
+                    // TRUTH-ADOPT: a Flexcube 2xx is a submission acknowledgement
+                    // (TransportAck) at most. Without authenticated settlement
+                    // evidence the truthful outcome is SUBMITTED, never
+                    // COMPLETED/Settled.
+                    Status = "SUBMITTED",
+                    StatusCode = "EIB_INTERNAL_SUBMITTED",
                     ProcessedAt = DateTime.UtcNow,
-                    SettledAt = DateTime.UtcNow,
-                    State = EIBSettlementState.Settled,
+                    State = EIBSettlementState.Submitted,
                     BankResponse = new Dictionary<string, object>
                     {
                         ["flexcubeRef"] = flexcubeResponse?.BankReference ?? string.Empty,
@@ -539,11 +581,14 @@ namespace EmiratesIslamicBank.Module.Services
                     Success = true,
                     TransactionId = transactionId,
                     BankReference = ipsResponse?.BankReference ?? string.Empty,
-                    Status = "COMPLETED",
-                    StatusCode = "EIB_IPS_COMPLETED",
+                    // TRUTH-ADOPT: a payment-API 2xx is a submission
+                    // acknowledgement (TransportAck) at most. Without
+                    // authenticated settlement evidence the truthful outcome
+                    // is SUBMITTED, never COMPLETED/Settled.
+                    Status = "SUBMITTED",
+                    StatusCode = "EIB_IPS_SUBMITTED",
                     ProcessedAt = DateTime.UtcNow,
-                    SettledAt = DateTime.UtcNow,
-                    State = EIBSettlementState.Settled,
+                    State = EIBSettlementState.Submitted,
                     BankResponse = new Dictionary<string, object>
                     {
                         ["ipsRef"] = ipsResponse?.IpsReference ?? string.Empty,

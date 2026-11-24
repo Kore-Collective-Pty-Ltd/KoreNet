@@ -2019,7 +2019,7 @@
       "gbcc.transactionflow": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
           "Grpc.AspNetCore": "[2.67.0, )",
@@ -2455,6 +2455,7 @@
       "korenet.transactiongate": {
         "type": "Project",
         "dependencies": {
+          "Common.Fabric": "[1.0.0, )",
           "KoreNet.BankingLayers": "[7.7.7, )",
           "KoreNet.Governance": "[7.7.7, )",
           "KoreNet.OmegaEngine": "[7.7.7, )",
@@ -2608,7 +2609,7 @@
       "koresettlement.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2813,7 +2814,7 @@
       "rails.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2841,6 +2842,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
+          "Common.Fabric": "[1.0.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.Data.SqlClient": "[6.1.3, )",

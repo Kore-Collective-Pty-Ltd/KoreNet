@@ -23,6 +23,17 @@ _SHARED = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "shared"
 if os.path.isdir(_SHARED):
     sys.path.insert(0, _SHARED)
 
+# Canonical payment-truth controls (services/shared), optional import: mint /
+# transfer / propose-settlement are internal outcomes on the tokenized ledger
+# — each is preceded by a durable InternalOutcomeDecision. These are INTERNAL
+# books only: token movements here are never rail settlement or
+# beneficiary-credit evidence, so payment-adjacent responses carry
+# canonicalEvidenceClass=None.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import Body, FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -41,6 +52,42 @@ _store = EventStore()
 _publisher = EventPublisher()
 _assets = Repository(_store, _publisher, TokenizedAsset.rehydrate)
 _swaps = Repository(_store, _publisher, EscrowSwap.rehydrate)
+
+# Durable internal-outcome decisions (KORECHAIN_SETTLEMENT_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORECHAIN_SETTLEMENT_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korechain-settlement",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -145,7 +192,20 @@ def mint(asset_id: str, req: AmountReq, x_correlation_id: Optional[str] = Header
         v = asset.version
         evt = asset.mint(to_holder=req.holder, amount=amt, correlation_id=cid)
         _assets.append(asset.aggregate_id, [evt], v)
-        return {"correlationId": cid, "asset": asset.snapshot()}
+        _record_decision(
+            scope=f"korechain-settlement:asset:{asset_id}",
+            decision="accept_for_purpose",
+            rule_id="chain.mint",
+            evidence_ref=f"asset:{asset_id}",
+            next_action="internal tokenized ledger only — settlement evidence flows via korerecon",
+        )
+        snap = asset.snapshot()
+        snap["canonicalEvidenceClass"] = None
+        snap["truthNote"] = (
+            "minted holding is internal tokenized-ledger state — not rail "
+            "settlement or beneficiary credit evidence"
+        )
+        return {"correlationId": cid, "asset": snap}
     except (ChainError, TokenError) as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -160,7 +220,20 @@ def transfer(asset_id: str, req: TransferReq, x_correlation_id: Optional[str] = 
         evt = asset.transfer(from_holder=req.from_holder, to_holder=req.to_holder,
                              amount=amt, correlation_id=cid)
         _assets.append(asset.aggregate_id, [evt], v)
-        return {"correlationId": cid, "asset": asset.snapshot()}
+        _record_decision(
+            scope=f"korechain-settlement:asset:{asset_id}",
+            decision="accept_for_purpose",
+            rule_id="chain.transfer",
+            evidence_ref=f"asset:{asset_id}",
+            next_action="internal tokenized ledger only — settlement evidence flows via korerecon",
+        )
+        snap = asset.snapshot()
+        snap["canonicalEvidenceClass"] = None
+        snap["truthNote"] = (
+            "transferred holding is internal tokenized-ledger state — not rail "
+            "settlement or beneficiary credit evidence"
+        )
+        return {"correlationId": cid, "asset": snap}
     except (ChainError, TokenError) as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -230,8 +303,17 @@ def propose_settlement(swap_id: str, x_correlation_id: Optional[str] = Header(No
         v = swap.version
         evt = swap.propose_settlement(runbook_id=SETTLEMENT_RUNBOOK, correlation_id=cid)
         _swaps.append(swap.aggregate_id, [evt], v)
+        _record_decision(
+            scope=f"korechain-settlement:swap:{swap_id}",
+            decision="accept_for_purpose",
+            rule_id="chain.propose-settlement",
+            evidence_ref=SETTLEMENT_RUNBOOK,
+            next_action="gated runbook-executor confirms runbook before atomic settlement",
+        )
         return {
             "correlationId": cid, "swap": swap.snapshot(), "executionMode": "propose-only",
+            "canonicalEvidenceClass": None,
+            "truthNote": "internal proposal only — no settlement evidence class is asserted",
             "gatedExecution": {
                 "runbookId": SETTLEMENT_RUNBOOK,
                 "confirmationPhrase": f"CONFIRM RUNBOOK EXECUTION: {SETTLEMENT_RUNBOOK}",
