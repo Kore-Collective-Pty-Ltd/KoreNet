@@ -162,6 +162,49 @@ parallel session committed the combined tree. Per-stream reports:
 - Deployed omega-engine 0.2.0-full-caps pinned (8910424779) — scale-control
   endpoints now in image; instruction-store mount still unverified live.
 
+## Wave-4 remediation (commit `4dca7f7830`)
+
+Seven parallel streams; reports `W4-*.md` in this directory.
+
+**Closed:**
+- Durable truth stores: `PaymentTruthDurableStores.cs` — JSONL fsynced
+  backing for all five guard stores; Production without store dir fails
+  closed; wave-3 consumers pick it up with zero changes. 49/49 tests.
+- C# tier-2 adoption: Escrow.Module, SovereignEscrow.Module (3 KoreChain
+  paths), KoreSettlement residual, TransactionGate, Ledger.Core,
+  PaymentFinality, GBCC, Validation — 8 projects 0 warnings.
+- Python tier-2 adoption: escrow-webhook, finalisation-orchestrator,
+  inward-confirmation-ingestor, payment-confirmation-fabric,
+  bank/fnb-agent-node, postman — 314 tests pass.
+- Stub sweep-B: 83 endpoints / 15 controllers — 65 → 501 + missingDependency,
+  18 → real services; StablecoinApi DI defect fixed.
+- MX idempotency: 8 omnifinal_mx + execute_50k instrumented; 3 omnivision
+  verified payload-only.
+- Desk coverage: 15 live-but-uncovered desks now have desired-state targets
+  (4 new regional manifests) — 36/49 members covered; 13 NEEDS-OWNER-DECISION.
+- Deploy wiring: scale-control ConfigMap mount + instruction dir in
+  omega-engine chart (helm lint PASS); sea-southeastasia observer
+  SA/RBAC/kubeconfig template prepared for owner apply.
+
+**Still open after wave-4:**
+- 13 USETTL members NEEDS-OWNER-DECISION (no deployable spec in pairing
+  manifests); ~24 unregistered bank desks on regional clusters (admit-or-
+  retire decision); 12 desk↔member mismatches + 11 BIC drifts.
+- ~35 further C# UNWIRED executor module groups (KorePay, Treasury, Rails,
+  UMA, UBI, JPM…) — TRUTH-ADOPTION residual.
+- CoreBanking.Connectors.Module ExecutePostingAsync — payment identity not
+  parseable at proxy layer (flagged).
+- Ledger.Core PromotionEngine now fails closed until upstream rail modules
+  record RailSettlement/DestinationPosting facts — needs a cross-module
+  evidence producer (per-process registers today).
+- Owner-apply items: omega-engine rollout to 0.2.0-full-caps + ConfigMap/
+  RBAC/token manifests; KORENET_PAYMENT_TRUTH_STORE_DIR in production env;
+  finalisation-orchestrator Dockerfile context change → services/.
+- 288 agent-grant violations (owner-gated); fnb-qa-harness live readiness
+  defect (pods Running 17d, probe 503); pre-existing SIMULATED-PLACEHOLDER
+  hashes in tranches need reconciler; TreasuryCryptoPurchaseController +
+  SettlementController:497 alias flagged for next wave.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
