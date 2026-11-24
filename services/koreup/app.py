@@ -37,6 +37,20 @@ from fastapi.responses import JSONResponse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# intent dedupe index gains a durable PaymentDedupe backing so replay /
+# mutation conflicts survive restart. When shared modules are not shipped,
+# the in-memory index remains (documented degradation, never silent).
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from config import KoreUpConfig, load_config  # noqa: E402
 
 _config = load_config()
@@ -212,6 +226,59 @@ _store = IntentStore(_config.redis_url)
 # intentId. A retried/duplicated submission returns the original record —
 # never a second intent (payment id + instruction hash contract).
 _dedupe_index: Dict[str, str] = {}
+
+# Durable canonical dedupe (payment_truth.PaymentDedupe on a JSONL store) —
+# same (kind, caller-key) + instruction-hash semantics as _dedupe_index but
+# survives restart and is shared across replicas on the same filesystem.
+# KOREUP_DEDUPE_PATH overrides; default <KOREUP_DATA_DIR>/dedupe.jsonl.
+_pt = _tw.payment_truth() if _tw is not None else None
+_DEDUPE_PATH = (
+    os.environ.get("KOREUP_DEDUPE_PATH", "").strip()
+    or os.path.join(
+        os.environ.get("KOREUP_DATA_DIR", "/var/lib/koreup"),
+        "dedupe.jsonl",
+    )
+)
+_payment_dedupe = (
+    _tw.build_dedupe(_pt, path=_DEDUPE_PATH, service=SERVICE)
+    if _tw is not None and _pt is not None
+    else None
+)
+_dedupe_warned = False
+
+
+def _canonical_dedupe_check(
+    intent_kind: str, dedupe_key: str, ihash: str
+) -> Optional[str]:
+    """Durable dedupe probe. Returns an error string on conflict/unresolvable
+    duplicate, else None. Never raises — dedupe failure degrades to the
+    in-memory index (which still fails closed on mutation within a process).
+    """
+    global _dedupe_warned
+    if _payment_dedupe is None:
+        return None
+    try:
+        res = _payment_dedupe.check(
+            f"{intent_kind}:{dedupe_key}", ihash, channel="intent"
+        )
+    except _pt.DedupeConflict:
+        return (
+            f"{dedupe_key!r} was already recorded under a different "
+            "instruction hash — mutation/replay conflict (fail-closed)"
+        )
+    except Exception as exc:  # noqa: BLE001 - audit layer must not 500 intake
+        if not _dedupe_warned:
+            _dedupe_warned = True
+            logger.error("canonical dedupe check failed: %s", exc)
+        return None
+    if res.duplicate:
+        # Durable record exists but this process never saw it (restart) —
+        # the in-memory index cannot resolve the original intent, so fail
+        # closed exactly like the unresolvable-prior branch below.
+        return "dedupe_duplicate"
+    return None
+
+
 app = FastAPI(title="KoreNet KoreUp", version=__version__)
 
 
@@ -339,11 +406,34 @@ async def _record_intent(
                 "kind": prior["kind"],
                 "executed": False,
                 "recordedAt": prior["receivedAt"],
+                "canonicalEvidenceClass": None,
                 "note": _DOCTRINE_NOTE,
             }
             if prior.get("accountId"):
                 body["accountId"] = prior["accountId"]
             return JSONResponse(body, 200)
+    if dedupe_key:
+        # Durable canonical dedupe (survives restart): only reached when the
+        # in-memory index missed — i.e. a post-restart replay or a
+        # cross-replica submission. A durable duplicate whose original intent
+        # this process cannot resolve fails closed; a mutated instruction
+        # conflicts. Neither is silently recorded as a second intent.
+        canonical_err = _canonical_dedupe_check(intent_kind, dedupe_key, ihash)
+        if canonical_err is not None:
+            _state.rejected += 1
+            return JSONResponse(
+                {
+                    "status": "REJECTED",
+                    "correlationId": correlation_id,
+                    "error": "dedupe_conflict",
+                    "detail": canonical_err
+                    if canonical_err != "dedupe_duplicate"
+                    else "intent was already recorded durably but the "
+                    "original record is not resolvable after restart — "
+                    "refusing to record a second (fail-closed)",
+                },
+                409,
+            )
     record = {
         "intentId": f"{SERVICE}-{uuid.uuid4()}",
         "triggerId": trigger["id"],
@@ -372,6 +462,7 @@ async def _record_intent(
         "kind": intent_kind,
         "executed": False,
         "recordedAt": record["receivedAt"],
+        "canonicalEvidenceClass": None,
         "note": _DOCTRINE_NOTE,
     }
     if record["accountId"]:

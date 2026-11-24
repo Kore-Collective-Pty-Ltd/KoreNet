@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Common.Fabric.Tests.SettlementTruth;
 
+[Collection("PaymentTruthStoreEnv")]
 public sealed class PaymentTruthControlsTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 18, 12, 0, 0, TimeSpan.Zero);

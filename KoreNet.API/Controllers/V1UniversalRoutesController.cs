@@ -9,6 +9,7 @@ using KoreNet.API.Models;
 using global::Common.Fabric.Services;
 using KoreNet.Topology.Models;
 using KoreNet.Topology.Services;
+using CoreBanking.Connectors.Module.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -29,6 +30,7 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly TopologyDiscoveryService _topologyDiscoveryService;
         private readonly IConfiguration _configuration;
+        private readonly IConnectorInstitutionalCatalog _connectorCatalog;
         private readonly ILogger<V1UniversalRoutesController> _logger;
 
         private static readonly Dictionary<string, string[]> OpenBankingInstitutionTerms =
@@ -83,7 +85,8 @@ namespace KoreNet.API.Controllers
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
             TopologyDiscoveryService topologyDiscoveryService,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IConnectorInstitutionalCatalog connectorCatalog)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -91,6 +94,7 @@ namespace KoreNet.API.Controllers
             _vaultHandler = vaultHandler;
             _topologyDiscoveryService = topologyDiscoveryService;
             _configuration = configuration;
+            _connectorCatalog = connectorCatalog;
             _logger = logger;
         }
 
@@ -263,6 +267,30 @@ namespace KoreNet.API.Controllers
             }
 
             var accounts = merged.Values.ToList();
+
+            // CoreLedger-configured accounts carry no balance of their own; hydrate
+            // them from the KoreNet.Posting vault that backs the account so the
+            // account record — not just the vault — reflects settled funds.
+            accounts = (await Task.WhenAll(accounts.Select(async a =>
+            {
+                if (a.Balance != 0)
+                    return a;
+                try
+                {
+                    var state = await _connectorCatalog.ResolveAccountBalanceAsync(a.AccountId);
+                    if (state is { Success: true } && state.AvailableBalance != 0)
+                    {
+                        a.Balance = (double)state.AvailableBalance;
+                        a.Currency = state.Currency;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Account balance hydration failed for {AccountId}", a.AccountId);
+                }
+                return a;
+            }))).ToList();
+
             if (!string.IsNullOrWhiteSpace(institutionOrSwift))
             {
                 var terms = ResolveOpenBankingFilterTerms(institutionOrSwift);

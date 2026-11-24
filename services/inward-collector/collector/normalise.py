@@ -90,6 +90,14 @@ def normalise_investec_transactions(
         # A collection id, not a bank statement number.
         "statementReference": f"investec-api:{account_id}:{from_date}:{to_date}",
         "entries": entries,
+        # Canonical payment_truth EvidenceClass provenance (values pinned to
+        # services/shared/payment_truth.py EvidenceClass). A bank-API account
+        # statement is booking evidence on the serviced account —
+        # destination_posting at most. It is NEVER beneficiary_credit or
+        # end_to_end: the collector holds no registered instruction, and ICI
+        # re-derives the label authoritatively at ingest.
+        "canonicalEvidenceClass": "destination_posting",
+        "beneficiaryCreditClaimed": False,
         "upstreamPayload": json.dumps(
             {"accountId": account_id, "transactions": transactions},
             sort_keys=True,
