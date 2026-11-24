@@ -510,7 +510,7 @@ exchange-dashboard:
 extensions:
   enabled: false
 flashloan-service:
-  enabled: false
+  enabled: true
 flashmint:
   enabled: false
 fleet-persona-modules:
