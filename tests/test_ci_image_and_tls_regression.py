@@ -17,15 +17,22 @@ class CiBuildAndTlsContracts(unittest.TestCase):
     def test_sentinel_image_has_repo_root_context_and_shared_library(self):
         workflow = self.read(".github/workflows/sentinel-omniview-console-ci.yml")
         docker = self.read("services/sentinel-omniview/Dockerfile")
-        csproj = ROOT / "services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj"
+        csproj = (
+            ROOT
+            / "services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj"
+        )
         relative = "../../../../KoreNet.Common/KoreNet.Common.csproj"
         shared = (csproj.parent / relative).resolve()
-        self.assertTrue(shared.is_file(), "Sentinel's shared project reference must exist")
+        self.assertTrue(
+            shared.is_file(), "Sentinel's shared project reference must exist"
+        )
         self.assertIn(
             'docker build -f services/sentinel-omniview/Dockerfile -t "$IMAGE_FULL" .',
             workflow,
         )
-        self.assertIn("COPY KoreNet.Common/KoreNet.Common.csproj KoreNet.Common/", docker)
+        self.assertIn(
+            "COPY KoreNet.Common/KoreNet.Common.csproj KoreNet.Common/", docker
+        )
         self.assertIn("COPY KoreNet.Common/ KoreNet.Common/", docker)
         self.assertIn("COPY Directory.Build.props", docker)
         self.assertIn("dotnet publish services/sentinel-omniview/src/", docker)
