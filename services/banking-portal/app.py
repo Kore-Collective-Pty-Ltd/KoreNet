@@ -1781,7 +1781,7 @@ DASHBOARD_TEMPLATE = (
               <td style="font-weight:600;color:"""
     + _BRAND_GOLD
     + """">{{ t.amount }} {{ t.currency|default('') }}</td>
-              <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
+              <td><span class="badge-status s-{{ t.status|default('unverified') }}">{{ t.status|default('unverified') }}</span></td>
             </tr>
             {% endfor %}
           </tbody>
