@@ -1,3 +1,5 @@
+using Common.Fabric.SettlementTruth;
+
 namespace KorePaymentMirror.Module.Events;
 
 /// <summary>
@@ -11,7 +13,19 @@ public abstract record PaymentMirrorEvent(
     string EventType,
     string Uetr,
     DateTimeOffset OccurredAt,
-    string? CorrelationId = null);
+    string? CorrelationId = null)
+{
+    /// <summary>
+    /// TRUTH-ADOPT: the highest settlement-evidence class this event is entitled
+    /// to assert, so downstream consumers cannot collapse distinct evidence
+    /// classes into a single "settled" signal. Mirror events never assert
+    /// <see cref="SettlementEvidenceClass.BeneficiaryCredit"/> or
+    /// <see cref="SettlementEvidenceClass.EndToEndCompletion"/> — those require
+    /// authenticated authoritative beneficiary-credit evidence the mirror does
+    /// not hold. Aborted/paused lifecycle events carry no evidence class.
+    /// </summary>
+    public SettlementEvidenceClass? EvidenceClass { get; init; }
+}
 
 public sealed record PaymentMirrorMintedEvent(
     string Uetr,
