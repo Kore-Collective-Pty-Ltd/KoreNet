@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
