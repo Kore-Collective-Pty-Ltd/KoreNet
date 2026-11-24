@@ -614,7 +614,19 @@ def execute_release_workflow(result: FedwireTransferResult) -> Dict[str, Any]:
         }
     )
 
-    release_workflow["overallStatus"] = "COMPLETED"
+    # W10-FINAL-SWEEP de-fabrication: no vault release, pairing dissolution,
+    # master-vault sync, ULL broadcast, or settlement confirmation is actually
+    # dispatched by this function — the steps above are local records only.
+    release_workflow["canonicalEvidenceClass"] = None
+    release_workflow["truthNote"] = (
+        "locally generated workflow record — no vault release, pairing "
+        "dissolution, ULL broadcast, or settlement confirmation performed "
+        "by this script"
+    )
+    for step in release_workflow["steps"]:
+        step["status"] = "NOT_PERFORMED"
+        step["dispatchPerformed"] = False
+    release_workflow["overallStatus"] = "NOT_DISPATCHED"
     release_workflow["completionTime"] = datetime.now(timezone.utc).isoformat()
 
     # Save release workflow record

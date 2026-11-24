@@ -30,6 +30,50 @@ from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
 import requests  # noqa: E402
 
+# W10-FINAL-SWEEP — durable payment idempotency guard.
+# Every state-changing POST below (force-credit, PASA crossing confirm, GFO
+# operations, ULL broadcasts, KIP resync) is claimed on (payment_id,
+# instruction_hash) BEFORE dispatch and finished acknowledged|rejected|
+# indeterminate AFTER. payment_id derives from (script, endpoint, stable-
+# instruction digest); volatile per-run fields are stripped so a retry of
+# the SAME repair instruction dedupes while distinct operations get
+# distinct ids. Duplicate -> fail closed; indeterminate -> reconcile,
+# never auto-resubmit.
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+)
+
+_W10_VOLATILE_KEY = __import__("re").compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr$|batch_?id|run_?id)"
+)
+
+
+def _w10_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not _W10_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_pid(path: str, payload: Dict[str, Any]) -> str:
+    canon = json.dumps(
+        {"p": path, "b": _w10_stable(payload)}, sort_keys=True, default=str
+    )
+    digest = hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{RUNBOOK_ID}:{path}:{digest}"
+
+
 RUNBOOK_ID = "RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0"
 CORRELATION_ID = "SOV-FNB-BW-10K-REPAIR-ALL"
 PRIOR_CORRELATION = "SOV-FNB-BW-10K-RUNBOOK-EXEC-2"
@@ -134,10 +178,24 @@ def _req(
             resp = requests.get(url, headers=signed, timeout=120)
         elif use_lick:
             signed_headers, raw = post_json_headers_and_data(signed, payload)
-            resp = requests.post(url, headers=signed_headers, data=raw, timeout=120)
+            resp = payment_post(
+                url,
+                payment_id=_w10_pid(path, payload),
+                instruction={"path": path, "body": _w10_stable(payload)},
+                headers=signed_headers,
+                data=raw,
+                timeout=120,
+            )
         else:
             signed.setdefault("Content-Type", "application/json")
-            resp = requests.post(url, headers=signed, json=payload, timeout=120)
+            resp = payment_post(
+                url,
+                payment_id=_w10_pid(path, payload),
+                instruction={"path": path, "body": _w10_stable(payload)},
+                headers=signed,
+                json=payload,
+                timeout=120,
+            )
     except Exception as exc:
         return {"path": path, "method": method, "ok": False, "error": str(exc)}
     try:

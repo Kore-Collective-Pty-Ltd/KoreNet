@@ -30,6 +30,7 @@ Supported banks (International):
 
 import asyncio
 import copy
+import hashlib
 import json
 import logging
 import os
@@ -214,6 +215,26 @@ SA_BANK_ENV_PREFIX: Dict[str, str] = {
     "ZERMZAJJ": "BANK_ZERO",
     "SANLZAJJ": "STANLIB",
 }
+
+
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
 
 
 def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
@@ -993,10 +1014,72 @@ class RailDispatcher:
             request = copy.copy(request)
             request.rail_type = rail_override
 
+        # --- Durable payment-idempotency claim (W10-INFRA-ORCH) -------------
+        # Claim BEFORE transport. payment_id = stable economic identity only
+        # (UETR / kore_id / economic-field hash) — never timestamps or run ids.
+        # The full instruction (amount included) is claimed so any mutation
+        # raises PaymentConflict (fail-closed). Guard unavailability also
+        # fails closed: an unguarded money dispatch is never sent.
+        idem = _payment_idempotency()
+        if idem is None:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="IDEMPOTENCY_GUARD_UNAVAILABLE",
+                status_message="Durable payment idempotency guard unavailable; refusing dispatch",
+                error_code="IDEMPOTENCY_UNAVAILABLE",
+                error_message="payment_idempotency module could not be loaded (Scripts/ absent or opted out)",
+            )
+        pid_source = request.uetr or request.kore_id
+        if pid_source:
+            leg_payment_id = f"RDP:{pid_source}"
+        else:
+            eco = "|".join([
+                sender_bic, beneficiary_bic, request.beneficiary_account,
+                f"{request.amount:.2f}", request.currency,
+                request.payment_reference, request.rail_type.value,
+            ])
+            leg_payment_id = "RDP-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+        leg_instruction = {
+            "rail": "banking_rails.dispatch_payment",
+            "rail_type": request.rail_type.value,
+            "sender_bic": sender_bic,
+            "sender_account": request.sender_account,
+            "sender_name": request.sender_name,
+            "beneficiary_bic": beneficiary_bic,
+            "beneficiary_account": request.beneficiary_account,
+            "beneficiary_name": request.beneficiary_name,
+            "amount": f"{request.amount:.2f}",
+            "currency": request.currency,
+            "payment_reference": request.payment_reference,
+            "remittance_info": request.remittance_info,
+            "urgency": request.urgency,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, leg_instruction, channel="rail_dispatcher")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status=f"IDEMPOTENT_{str(cstatus).upper()}",
+                status_message=(
+                    f"Payment leg {leg_payment_id} not dispatched: "
+                    f"{getattr(claim, 'detail', '') or claim_err}"
+                ),
+                error_code="IDEMPOTENT_BLOCKED",
+                error_message=f"claim status={cstatus} {getattr(claim, 'detail', '')}",
+            )
+
         # Initiate payment
         try:
             response = sender_connector.initiate_payment(request)
         except ValueError as exc:
+            idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                            idem.STATUS_REJECTED, detail=str(exc))
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -1006,6 +1089,31 @@ class RailDispatcher:
                 error_code="RAIL_NOT_ALLOWED",
                 error_message=str(exc),
             )
+        except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
+            idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                            idem.STATUS_INDETERMINATE,
+                            detail=f"initiate_payment raised {type(exc).__name__}: {exc}")
+            raise
+
+        # Record leg outcome: accepted-by-bank statuses are acknowledged;
+        # REJECTED is a definitive refusal; FAILED/TIMEOUT/CANCELLED are
+        # ambiguous post-submit -> indeterminate (never auto-resubmit).
+        _accepted = {
+            PaymentStatus.CREATED, PaymentStatus.VALIDATING,
+            PaymentStatus.AUTHORIZED, PaymentStatus.SUBMITTED,
+            PaymentStatus.DISPATCHED, PaymentStatus.ACKNOWLEDGED,
+            PaymentStatus.PROCESSING, PaymentStatus.SETTLING,
+            PaymentStatus.SETTLED, PaymentStatus.CONFIRMED,
+            PaymentStatus.COMPLETED,
+        }
+        if response.status == PaymentStatus.REJECTED:
+            _outcome = idem.STATUS_REJECTED
+        elif response.status in _accepted:
+            _outcome = idem.STATUS_ACKNOWLEDGED
+        else:
+            _outcome = idem.STATUS_INDETERMINATE
+        idem.finish_leg(guard, leg_payment_id, leg_instruction, _outcome,
+                        detail=f"status={response.status.value} rail_status={response.rail_status}")
 
         # Record dispatch
         dispatch_record = {

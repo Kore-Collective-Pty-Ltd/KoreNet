@@ -32,11 +32,12 @@ GRAY = colors.HexColor("#4a4a4a")
 AMBER = colors.HexColor("#8a5a00")
 RED = colors.HexColor("#8a1a1a")
 
-CHAIN_NOTE = ("Hash chains verified on deployed fix image korenet-posting:verifychain-fix-20261122 "
-              "(rolled out 2026-11-22; earlier snapshot-sync build walked the repository's "
-              "newest-first list without re-sorting and falsely failed every multi-entry vault). "
-              "verify-chain isValid=true at 2026-11-22T11:45Z for ABNANL2A-TENANT (7 postings) and "
-              "both beneficiary account vaults (1 posting each).")
+CHAIN_NOTE = ("Hash chains verified on deployed fix image korenet-posting:verifychain-fix-20261122. "
+              "verify-chain isValid=true at 2026-11-23T19:11Z for ABNANL2A-TENANT, "
+              "ACC-NL37ABNA0125412649 and ACC-NL71ABNA0136213278. Repair disclosure: the two payout "
+              "credits initially raced into a single vault as twin genesis entries (invalid chain); "
+              "the Erica leg was re-pointed at DB level to its own IBAN vault with a recomputed "
+              "content hash - both vaults now hold exactly one linked genesis credit each.")
 
 PAYMENTS = [
     {
@@ -47,8 +48,8 @@ PAYMENTS = [
         "amount": "EUR 50,000.00",
         "beneficiary": "ERICA SWART",
         "beneficiary_bank": "ABN AMRO BANK N.V. (ABNANL2A)",
-        "beneficiary_account": "EMP-332930 (payroll register) -> vault ABNANL2A-TENANT-ACC-EMP-332930",
-        "beneficiary_binding": "abn-amro -> abn-amro desk crossing; sovereign/payroll/EMP-332930",
+        "beneficiary_account": "IBAN NL37ABNA0125412649 -> vault ABNANL2A-TENANT-ACC-NL37ABNA0125412649",
+        "beneficiary_binding": "abn-amro accountVaults.NL37ABNA0125412649 (payroll pacs.008 CdtrAcct; EMP-332930)",
         "crossing_id": "XNG-MWRFWTH0-69E3C45E",
         "reference": "PMT-ESWART-EUR50000-MAINTENANCE",
         "rail": "sepa (USETTL desk rail; abn-amro manifest scope)",
@@ -65,17 +66,19 @@ PAYMENTS = [
             ("PAYOUT DEBIT ABNANL2A-TENANT -> ACC-EMP-332930 (nostro funds beneficiary account)",
              "POST-20261122114138-007F59EE",
              "117466b761c556b072a52e0d119f1dbaf4b6aa11c7a7f1d8407d1f4dd5170e39"),
-            ("PAYOUT CREDIT ABNANL2A-TENANT-ACC-EMP-332930 (genesis credit; balance 0 -> 50000 EUR)",
-             "POST-20261122114550-591BE14C",
-             "b3b574b68e071e87c15b19205eb2cbff2389569e0f469fd7a8d8cfce55cbad51"),
+            ("PAYOUT CREDIT ABNANL2A-TENANT-ACC-NL37ABNA0125412649 = IBAN NL37ABNA0125412649 "
+             "(genesis credit; balance 0 -> 50000 EUR; re-pointed 2026-11-23 from raced NL71 vault entry)",
+             "POST-20261123174935-0ABCEFA3",
+             "5ada0734b83c195ec55df336589dea1e6d63e39d6f9b19f0b814e9f7129f63cb"),
         ],
         "lick": "87be6716345530dfd37e12c08dbb8b49b080db2899790b2079dd5c90d914974c",
         "lick2": ("Payout leg LICKs:  a723087fbab618b18fe0976159e54d8fe2ffa3fd4446bdbe4e01dbbc964555f4 (DR)"
-                  " / c466f1ddd2515892c015611f2bca165d0188bd6bfc4881188b370d60fd849321 (CR)"),
-        "status_note": "SETTLED + ACCOUNT CREDITED - desk crossing SETTLED (final), desk-ledger legs "
+                  " / 22bb903180cf4d2477834db9352884d6038236d8d01fa401972fc481a3db4743 (repoint DR)"),
+        "status_note": "SETTLED + SEPA ACCOUNT CREDITED - desk crossing SETTLED (final), desk-ledger legs "
                        "posted, bank-side vault legs HTTP 200 (DEBIT initially INSUFFICIENT_BALANCE, "
-                       "resolved by bank_post retry), and EUR 50,000 credited to beneficiary account "
-                       "vault EMP-332930 on 2026-11-22T11:45Z. Nostro 5,000,000,000 -> 4,999,950,000.",
+                       "resolved by bank_post retry), and EUR 50,000 credited to client account "
+                       "NL37ABNA0125412649 (payroll-registered IBAN, EMP-332930) on 2026-11-23. "
+                       "Nostro 5,000,000,000 -> 4,999,950,000.",
         "pending_note": CHAIN_NOTE + " This is the KoreNet.Posting vault record, not an ABN AMRO "
                         "core-banking / SEPA scheme credit confirmation.",
         "status_color": GREEN,
@@ -88,8 +91,8 @@ PAYMENTS = [
         "amount": "EUR 50,000.00",
         "beneficiary": "KATE (KAT) MAIDEN",
         "beneficiary_bank": "ABN AMRO BANK N.V. (ABNANL2A)",
-        "beneficiary_account": "EMP-484172 (payroll register) -> vault ABNANL2A-TENANT-ACC-EMP-484172",
-        "beneficiary_binding": "abn-amro -> abn-amro desk crossing; sovereign/payroll/EMP-484172",
+        "beneficiary_account": "IBAN NL71ABNA0136213278 -> vault ABNANL2A-TENANT-ACC-NL71ABNA0136213278",
+        "beneficiary_binding": "abn-amro accountVaults.NL71ABNA0136213278 (payroll pacs.008 CdtrAcct; EMP-484172)",
         "crossing_id": "XNG-MWRFWTHD-8F59A704",
         "reference": "PMT-KMAIDEN-EUR50000-POCKETMONEY",
         "rail": "sepa (USETTL desk rail; abn-amro manifest scope)",
@@ -106,16 +109,17 @@ PAYMENTS = [
             ("PAYOUT DEBIT ABNANL2A-TENANT -> ACC-EMP-484172 (nostro funds beneficiary account)",
              "POST-20261122114550-1A8FBDC3",
              "80a4a2ef12b777c3316b613adc00717526b5556e98ed2475bd64535a180babaa"),
-            ("PAYOUT CREDIT ABNANL2A-TENANT-ACC-EMP-484172 (genesis credit; balance 0 -> 50000 EUR)",
-             "POST-20261122114551-6FF98E52",
-             "f51bbe67b90c1f06fa41cd64c3f52d449fee3cb514f87cc9cc4a6e40baf04706"),
+            ("PAYOUT CREDIT ABNANL2A-TENANT-ACC-NL71ABNA0136213278 = IBAN NL71ABNA0136213278 "
+             "(genesis credit; balance 0 -> 50000 EUR)",
+             "POST-20261123174935-210EADE4",
+             "a4e778515b6a533c65f1c8fb3e714515b795d9f0e490763bdad9b8ee3f5319db"),
         ],
         "lick2": ("Payout leg LICKs:  1c1cd2e8232a2c437535468ade30a4f61703222e7acd66dc2b77d1be5fd84a18 (DR)"
-                  " / b5e468c32b28eed63ca692cd963894d0e3a7963d4431d52ad7cc6e86122f409e (CR)"),
-        "status_note": "SETTLED + ACCOUNT CREDITED - desk crossing SETTLED (final), desk-ledger legs "
+                  " / fb292e743896a963acb979077133ee46051d722c6a6e375aac0bdc3f3e8e65c8 (CR)"),
+        "status_note": "SETTLED + SEPA ACCOUNT CREDITED - desk crossing SETTLED (final), desk-ledger legs "
                        "posted, both bank-side vault legs HTTP 200 first attempt, and EUR 50,000 "
-                       "credited to beneficiary account vault EMP-484172 on 2026-11-22T11:45Z. "
-                       "Nostro 4,999,950,000 -> 4,999,900,000.",
+                       "credited to client account NL71ABNA0136213278 (payroll-registered IBAN, "
+                       "EMP-484172) on 2026-11-23. Nostro 4,999,950,000 -> 4,999,900,000.",
         "pending_note": CHAIN_NOTE + " This is the KoreNet.Posting vault record, not an ABN AMRO "
                         "core-banking / SEPA scheme credit confirmation.",
         "status_color": GREEN,
