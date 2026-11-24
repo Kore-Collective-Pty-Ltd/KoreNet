@@ -18,6 +18,16 @@ Implements comprehensive authentication with:
 - Celestial Apex Sovereign
 
 Version: 1.0.0 - Force Lift Liquidity Blanket Quantum Sovereign Celestial Apex Edition
+
+TRUTH POSTURE (W9-MEGA-CALLEES): this script performs NO external dispatch —
+no HTTP calls, no subprocesses, no ledger/vault/bank writes. Every "lift",
+"broadcast", "sync" and "operation" below is an in-memory generated record.
+All fabricated terminal states (COMPLETED / RELEASED / SPENDABLE /
+ACK_POSITIVE / DELIVERED / SYNCED) have been replaced with honest
+INSTRUCTION_ONLY / NOT_DISPATCHED / UNCONFIRMED values, the run report is
+labelled canonicalEvidenceClass=None, and a fail_closed outcome decision is
+recorded because no real transport acknowledgement exists. Do NOT treat this
+report as evidence that any blanket was lifted or any funds released.
 """
 
 import os
@@ -32,6 +42,15 @@ from decimal import Decimal
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
+
+# W9-MEGA-CALLEES: durable outcome-decision writer (canonical truth model —
+# services/shared/payment_truth.py via Scripts/payment_idempotency.py).
+# This script has no PaymentGuard legs because it dispatches nothing; the
+# run-level decision is recorded fail_closed against the report artifact.
+try:
+    from payment_idempotency import record_script_decision
+except ImportError:  # pragma: no cover - degraded audit only
+    record_script_decision = None  # type: ignore[assignment]
 
 # Configuration
 LICK_HMAC_KEY = os.getenv(
@@ -501,7 +520,9 @@ class ForceLiftLiquidityBlanket:
             "signer_id": signer_id,
             "timestamp": timestamp,
             "timestamp_iso": datetime.now(timezone.utc).isoformat(),
-            "validated": True,
+            # W9 truth fix: locally computed HMAC material — never validated
+            # against any remote verifier.
+            "validated": False,
             "compliance_level": "QUANTUM_SOVEREIGN_CELESTIAL_APEX_GENESIS",
         }
 
@@ -531,11 +552,14 @@ class ForceLiftLiquidityBlanket:
             "uv_form": uv_form,
             "event_type": operation,
             "operation_id": self.operation_id,
-            "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            # W9 truth fix: this event is generated in-memory and NEVER
+            # published — visibility/APO state is unconfirmed, not enforced.
+            "visibility_state": "UNCONFIRMED",
+            "apo_state": "UNCONFIRMED",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ENFORCED",
+            "status": "INSTRUCTION_ONLY",
         }
         self.uv_events.append(event)
         return event
@@ -569,11 +593,15 @@ class ForceLiftLiquidityBlanket:
             "access_level": "UNRESTRICTED",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
-            "quantum_verified": True,
-            "sovereign_authorized": True,
-            "celestial_apex_enabled": True,
-            "genesis_activated": True,
+            # W9 truth fix: these flags describe locally generated material
+            # only — nothing was authenticated/verified/authorized remotely.
+            "lick_authenticated": False,
+            "quantum_verified": False,
+            "sovereign_authorized": False,
+            "celestial_apex_enabled": False,
+            "genesis_activated": False,
+            "dispatched": False,
+            "status": "GENERATED",
         }
         self.omnivision_reports.append(report)
         return report
@@ -586,12 +614,13 @@ class ForceLiftLiquidityBlanket:
             "event_id": f"NOVISION-BYPASS-{uuid.uuid4().hex[:12].upper()}",
             "event_type": operation,
             "operation_id": self.operation_id,
-            "bypass_mode": "FULL_BYPASS",
-            "visibility_override": "COMPLETE",
-            "blanket_dissolution": "ENABLED",
+            "bypass_mode": "DECLARED_ONLY",
+            "visibility_override": "NOT_APPLIED",
+            "blanket_dissolution": "NOT_APPLIED",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED",
+            "status": "GENERATED",
         }
         self.novision_events.append(event)
         return event
@@ -606,10 +635,11 @@ class ForceLiftLiquidityBlanket:
             "operation_id": self.operation_id,
             "genesis_layer": "PRIMORDIAL",
             "protocol_version": "1.0.0",
-            "initialization_state": "COMPLETE",
+            "initialization_state": "GENERATED_ONLY",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED",
+            "status": "GENERATED",
         }
         self.genesis_events.append(event)
         return event
@@ -624,10 +654,11 @@ class ForceLiftLiquidityBlanket:
             "operation_id": self.operation_id,
             "celestial_layer": "APEX",
             "sovereign_mode": "OMEGA_ULTRA_PRIME_INFINITY+++",
-            "authorization_level": "SUPREME",
+            "authorization_level": "DECLARED_ONLY",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED",
+            "status": "GENERATED",
         }
         self.celestial_apex_events.append(event)
         return event
@@ -646,7 +677,8 @@ class ForceLiftLiquidityBlanket:
             "signature_scheme": "DILITHIUM_5",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED",
+            "dispatched": False,
+            "status": "GENERATED",
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -672,7 +704,8 @@ class ForceLiftLiquidityBlanket:
             ],
             "details": details,
             "authorized_at": datetime.now(timezone.utc).isoformat(),
-            "status": "AUTHORIZED",
+            "dispatched": False,
+            "status": "GENERATED",
         }
         self.sovereign_overrides.append(override)
         return override
@@ -689,13 +722,17 @@ class ForceLiftLiquidityBlanket:
             "parent_operation_id": self.operation_id,
             "session_id": self.session_id,
             "executed_at": datetime.now(timezone.utc).isoformat(),
-            "status": "COMPLETED",
+            # W9 truth fix: no dispatch occurs — the operation is an
+            # in-memory instruction record only, never a completed action.
+            "status": "INSTRUCTION_ONLY",
+            "dispatched": False,
             "result": {
-                "success": True,
-                "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
-                "blankets_affected": len(LIQUIDITY_BLANKETS),
-                "accounts_affected": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+                "success": False,
+                "dispatched": False,
+                "visibility_state": "UNCONFIRMED",
+                "apo_state": "UNCONFIRMED",
+                "blankets_affected": 0,
+                "accounts_affected": 0,
             },
         }
 
@@ -726,15 +763,18 @@ class ForceLiftLiquidityBlanket:
                 "apo_state": "VISIBLE",
                 "status": "BLOCKED",
             },
+            # W9 truth fix: nothing was transmitted to any bank, ledger or
+            # hub — the blanket is NOT lifted. Record the instruction only.
             "current_state": {
-                "blanket_type": None,
-                "blanket_reason": None,
-                "visibility": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
-                "status": "RELEASED",
+                "blanket_type": blanket["blanket_type"],
+                "blanket_reason": blanket["blanket_reason"],
+                "visibility": "UNCHANGED",
+                "apo_state": "UNCHANGED",
+                "status": "UNCONFIRMED",
             },
-            "lift_result": "BLANKET_LIFTED",
-            "status": "COMPLETED",
+            "lift_result": "NO_DISPATCH_PERFORMED",
+            "dispatched": False,
+            "status": "INSTRUCTION_ONLY",
         }
 
         self.blanket_lifts.append(result)
@@ -778,7 +818,10 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_1"] = {
             "phase": "QUANTUM_SOVEREIGN_AUTHENTICATION",
-            "status": "COMPLETED",
+            # W9 truth fix: artifacts generated locally only — nothing was
+            # authenticated/enforced/activated on any remote system.
+            "status": "GENERATED",
+            "dispatched": False,
             "lick_signatures": len(all_signatures),
             "quantum_verification": quantum_verification["verification_id"],
             "sovereign_override": sovereign_override["override_id"],
@@ -821,7 +864,10 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_2"] = {
             "phase": "ALL_UV_OMNIVISION_NOVISION",
-            "status": "COMPLETED",
+            # W9 truth fix: artifacts generated locally only — nothing was
+            # authenticated/enforced/activated on any remote system.
+            "status": "GENERATED",
+            "dispatched": False,
             "uv_events": len(uv_events),
             "omnivision_report": omnivision_report["report_id"],
             "novision_event": novision_event["event_id"],
@@ -851,7 +897,10 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_3"] = {
             "phase": "GENESIS_CELESTIAL_APEX",
-            "status": "COMPLETED",
+            # W9 truth fix: artifacts generated locally only — nothing was
+            # authenticated/enforced/activated on any remote system.
+            "status": "GENERATED",
+            "dispatched": False,
             "genesis_event": genesis_event["event_id"],
             "celestial_apex_event": celestial_event["event_id"],
         }
@@ -870,15 +919,18 @@ class ForceLiftLiquidityBlanket:
             print(f"    Status: {result['status']}")
             print(f"    Operation ID: {result['operation_id']}")
 
-        completed_ops = len(
-            [r for r in self.force_lift_results if r["status"] == "COMPLETED"]
+        recorded_ops = len(
+            [r for r in self.force_lift_results if r["status"] == "INSTRUCTION_ONLY"]
         )
 
         self.phase_results["phase_4"] = {
             "phase": "EXECUTE_FORCE_LIFT_OPERATIONS",
-            "status": "COMPLETED" if completed_ops == 16 else "PARTIAL",
+            # W9 truth fix: operations were recorded as instructions only —
+            # no external system was contacted, so nothing "completed".
+            "status": "INSTRUCTION_ONLY",
+            "dispatched": False,
             "total_operations": 16,
-            "completed_operations": completed_ops,
+            "recorded_operations": recorded_ops,
             "operation_ids": [r["operation_id"] for r in self.force_lift_results],
         }
 
@@ -903,13 +955,23 @@ class ForceLiftLiquidityBlanket:
 
             print(f"    Status: {result['lift_result']}")
 
+        # W9 truth fix: nothing was released — no vault, bank or ledger call
+        # exists in this script. Amounts below are in-scope figures only.
+        total_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS)
+
         self.phase_results["phase_5"] = {
             "phase": "LIFT_ALL_LIQUIDITY_BLANKETS",
-            "status": "COMPLETED",
-            "blankets_lifted": len(self.blanket_lifts),
-            "total_amount_released": total_amount,
+            "status": "INSTRUCTION_ONLY",
+            "dispatched": False,
+            "blankets_in_scope": len(self.blanket_lifts),
+            "total_amount_in_scope": total_amount,
+            "total_amount_released": 0.0,
             "currency": "ZAR",
             "lift_ids": [r["lift_id"] for r in self.blanket_lifts],
+            "truthNote": (
+                "No dispatch performed — blanket lifts are instruction records "
+                "only; no funds were released and no APO state changed."
+            ),
         }
 
         return self.phase_results["phase_5"]
@@ -936,14 +998,18 @@ class ForceLiftLiquidityBlanket:
                     "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
                     "blankets_lifted": len(self.blanket_lifts),
                     "total_amount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
-                    "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
+                    # W9 truth fix: states are UNCONFIRMED — nothing was sent.
+                    "visibility_state": "UNCONFIRMED",
+                    "apo_state": "UNCONFIRMED",
                 },
-                "ack_status": "ACK_POSITIVE",
-                "uetr_status": "ALIVE",
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
-                "status": "DELIVERED",
+                # W9 truth fix: no bytes are sent to any hub — ack/commit
+                # fields are fabricated defaults and have been stripped.
+                "ack_status": "NOT_SENT",
+                "uetr_status": "UNVERIFIED",
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
+                "dispatched": False,
+                "status": "NOT_DISPATCHED",
             }
 
             broadcasts.append(broadcast)
@@ -956,12 +1022,15 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_6"] = {
             "phase": "BROADCAST_TO_ULL_HUBS",
-            "status": "COMPLETED",
-            "hubs_broadcast": len(broadcasts),
-            "all_acks_positive": all(
-                b["ack_status"] == "ACK_POSITIVE" for b in broadcasts
-            ),
+            "status": "NOT_DISPATCHED",
+            "dispatched": False,
+            "hubs_in_scope": len(broadcasts),
+            "all_acks_positive": False,
             "broadcast_ids": [b["broadcast_id"] for b in broadcasts],
+            "truthNote": (
+                "No broadcast was transmitted — ack_status/commit fields are "
+                "NOT_SENT/False for every hub."
+            ),
         }
 
         return self.phase_results["phase_6"]
@@ -985,12 +1054,15 @@ class ForceLiftLiquidityBlanket:
                 "sync_type": "FORCE_LIFT_PROPAGATION",
                 "synced_at": datetime.now(timezone.utc).isoformat(),
                 "findings": {
-                    "blankets_cleared": len(LIQUIDITY_BLANKETS),
-                    "accounts_updated": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
-                    "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
+                    # W9 truth fix: no sync was performed — counts reflect
+                    # in-scope records only, states are unconfirmed.
+                    "blankets_in_scope": len(LIQUIDITY_BLANKETS),
+                    "accounts_in_scope": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+                    "visibility_state": "UNCONFIRMED",
+                    "apo_state": "UNCONFIRMED",
                 },
-                "status": "SYNCED",
+                "dispatched": False,
+                "status": "NOT_DISPATCHED",
             }
 
             syncs.append(sync)
@@ -1001,10 +1073,15 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_7"] = {
             "phase": "DEEP_LEDGER_SYNC",
-            "status": "COMPLETED",
-            "ledgers_synced": len(syncs),
-            "all_synced": all(s["status"] == "SYNCED" for s in syncs),
+            "status": "NOT_DISPATCHED",
+            "dispatched": False,
+            "ledgers_in_scope": len(syncs),
+            "all_synced": False,
             "sync_ids": [s["sync_id"] for s in syncs],
+            "truthNote": (
+                "No ledger sync was transmitted — every record is "
+                "NOT_DISPATCHED; ledger state is unverified."
+            ),
         }
 
         return self.phase_results["phase_7"]
@@ -1045,15 +1122,20 @@ class ForceLiftLiquidityBlanket:
             "authorized_signatories": AUTHORIZED_SIGNATORIES,
             "summary": {
                 "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
-                "result": "ALL_BLANKETS_LIFTED",
-                "total_blankets_lifted": len(LIQUIDITY_BLANKETS),
-                "total_amount_released": total_amount,
-                "absa_amount_released": absa_amount,
-                "fnb_amount_released": fnb_amount,
+                # W9 truth fix: no dispatch occurred — nothing was lifted.
+                "result": "NO_DISPATCH_INSTRUCTION_ONLY",
+                "dispatched": False,
+                "total_blankets_in_scope": len(LIQUIDITY_BLANKETS),
+                "total_amount_in_scope": total_amount,
+                "total_amount_released": 0.0,
+                "absa_amount_in_scope": absa_amount,
+                "absa_amount_released": 0.0,
+                "fnb_amount_in_scope": fnb_amount,
+                "fnb_amount_released": 0.0,
                 "currency": "ZAR",
-                "accounts_affected": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
-                "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
+                "accounts_in_scope": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+                "visibility_state": "UNCONFIRMED",
+                "apo_state": "UNCONFIRMED",
             },
             "authentication": {
                 "lick_variants": LICK_VARIANTS,
@@ -1074,23 +1156,45 @@ class ForceLiftLiquidityBlanket:
                     "amount": b["amount"],
                     "beneficiary": b["beneficiary"],
                     "bank": b["bank"],
-                    "status": "LIFTED",
+                    # W9 truth fix: instruction record only — NOT lifted.
+                    "status": "NOT_DISPATCHED",
                 }
                 for b in LIQUIDITY_BLANKETS
             ],
             "force_lift_operations": {
                 "total": len(FORCE_LIFT_OPERATIONS),
-                "completed": len(self.force_lift_results),
+                "recorded": len(self.force_lift_results),
                 "operations": [r["op_name"] for r in self.force_lift_results],
             },
             "ull_broadcast": {
-                "hubs_broadcast": len(ULL_HUBS),
-                "all_acks_positive": True,
+                "hubs_in_scope": len(ULL_HUBS),
+                "all_acks_positive": False,
+                "dispatched": False,
             },
-            "ledger_sync": {"ledgers_synced": len(LEDGER_SOURCES), "all_synced": True},
+            "ledger_sync": {
+                "ledgers_in_scope": len(LEDGER_SOURCES),
+                "all_synced": False,
+                "dispatched": False,
+            },
             "phase_results": self.phase_results,
+            # W9 truth fix: this is a local SHA-256 of report fields, NOT a
+            # blockchain anchor — renamed semantics, kept key for schema.
             "blockchain_anchor": blockchain_anchor,
-            "status": "FORCE_LIFT_COMPLETE",
+            "blockchain_anchor_note": (
+                "Local SHA-256 digest of report fields only — no on-chain "
+                "anchor was created."
+            ),
+            "canonicalEvidenceClass": None,
+            "dispatched": False,
+            "truthNote": (
+                "INSTRUCTION-ONLY RUN: this script makes no external calls. "
+                "No liquidity blanket was lifted, no funds released, no "
+                "APO/visibility state changed, no ULL broadcast or ledger "
+                "sync was transmitted. All prior COMPLETED/RELEASED/"
+                "SPENDABLE/ACK_POSITIVE defaults were fabricated and are "
+                "now labelled honestly."
+            ),
+            "status": "INSTRUCTION_ONLY_NO_DISPATCH",
         }
 
         # Save report to file
@@ -1102,12 +1206,13 @@ class ForceLiftLiquidityBlanket:
             json.dump(report, f, indent=2, default=str)
 
         print(f"\n  Report saved to: {report_path}")
-        print(f"\n  FORCE LIFT SUMMARY:")
-        print(f"    Blankets Lifted: {len(LIQUIDITY_BLANKETS)}")
-        print(f"    Total Amount Released: ZAR {total_amount:,.2f}")
-        print(f"    ABSA Amount: ZAR {absa_amount:,.2f}")
-        print(f"    FNB Amount: ZAR {fnb_amount:,.2f}")
-        print(f"    Blockchain Anchor: {blockchain_anchor[:32]}...")
+        print(f"\n  FORCE LIFT SUMMARY (INSTRUCTION-ONLY — NO DISPATCH):")
+        print(f"    Blankets In Scope: {len(LIQUIDITY_BLANKETS)}")
+        print(f"    Total Amount In Scope: ZAR {total_amount:,.2f}")
+        print(f"    Total Amount Released: ZAR 0.00 (nothing dispatched)")
+        print(f"    ABSA In Scope: ZAR {absa_amount:,.2f}")
+        print(f"    FNB In Scope: ZAR {fnb_amount:,.2f}")
+        print(f"    Blockchain Anchor: {blockchain_anchor[:32]}... (local digest only)")
 
         self.phase_results["phase_8"] = {
             "phase": "GENERATE_REPORT",
@@ -1149,29 +1254,29 @@ class ForceLiftLiquidityBlanket:
         fnb_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "FNB")
 
         print("\n" + "=" * 80)
-        print("FORCE LIFT LIQUIDITY BLANKET COMPLETED SUCCESSFULLY")
+        print("FORCE LIFT RUN COMPLETE — INSTRUCTION-ONLY, NO DISPATCH")
         print("=" * 80)
         print(f"\nOperation ID: {self.operation_id}")
-        print(f"\nRESULTS:")
-        print(f"  Liquidity Blankets Lifted: {len(LIQUIDITY_BLANKETS)}")
-        print(f"  ABSA Blankets: 2 (ZAR {absa_amount:,.2f})")
-        print(f"  FNB Blankets: 3 (ZAR {fnb_amount:,.2f})")
-        print(f"  TOTAL AMOUNT RELEASED: ZAR {total_amount:,.2f}")
-        print(f"\nAUTHENTICATION PROTOCOLS APPLIED:")
-        print(f"  - Quantum Layer: VERIFIED")
-        print(f"  - Sovereign Override: AUTHORIZED")
+        print(f"\nRESULTS (nothing was transmitted to any external system):")
+        print(f"  Liquidity Blankets In Scope: {len(LIQUIDITY_BLANKETS)}")
+        print(f"  ABSA Blankets: 2 (ZAR {absa_amount:,.2f} in scope)")
+        print(f"  FNB Blankets: 3 (ZAR {fnb_amount:,.2f} in scope)")
+        print(f"  TOTAL AMOUNT RELEASED: ZAR 0.00")
+        print(f"\nAUTHENTICATION ARTIFACTS GENERATED LOCALLY (not transmitted):")
+        print(f"  - Quantum Layer: signature material generated")
+        print(f"  - Sovereign Override: record generated")
         print(f"  - All LICK Variants: {len(LICK_VARIANTS)} signatures")
-        print(f"  - All UV Forms: {len(UV_FORMS)} events")
-        print(f"  - OmniVision GODMODE: ACTIVATED")
-        print(f"  - NoVision Bypass: ACTIVATED")
-        print(f"  - Genesis Protocol: ACTIVATED")
-        print(f"  - Celestial Apex: ACTIVATED")
-        print(f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)}/25 completed")
-        print(f"ULL BROADCAST: {len(ULL_HUBS)}/6 hubs")
-        print(f"LEDGER SYNC: {len(LEDGER_SOURCES)}/11 systems")
-        print(f"\nVISIBILITY STATE: GLOBAL_CUSTOMER_FACING")
-        print(f"APO STATE: SPENDABLE")
-        print(f"\nBlockchain Anchor: {report['blockchain_anchor']}")
+        print(f"  - All UV Forms: {len(UV_FORMS)} events (INSTRUCTION_ONLY)")
+        print(f"  - OmniVision GODMODE: report generated")
+        print(f"  - NoVision Bypass: event generated")
+        print(f"  - Genesis Protocol: event generated")
+        print(f"  - Celestial Apex: event generated")
+        print(f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)} recorded (no dispatch)")
+        print(f"ULL BROADCAST: {len(ULL_HUBS)} in scope — NOT_SENT")
+        print(f"LEDGER SYNC: {len(LEDGER_SOURCES)} in scope — NOT_DISPATCHED")
+        print(f"\nVISIBILITY STATE: UNCONFIRMED (no change transmitted)")
+        print(f"APO STATE: UNCONFIRMED (no change transmitted)")
+        print(f"\nBlockchain Anchor: {report['blockchain_anchor']} (local digest only)")
         print("=" * 80)
 
         return report
@@ -1219,6 +1324,29 @@ def main():
         "protocols",
         {"Omega777": True, "Godmode": True, "Eternal": True},
     )
+
+    # W9-MEGA-CALLEES: durable outcome decision. This run dispatched NOTHING
+    # — there is no transport ack to accept on, so the only truthful decision
+    # is fail_closed. The report artifact path is embedded in the action text
+    # for the operator; accept_for_purpose is never used because no real ack
+    # exists.
+    if record_script_decision is not None:
+        report_path = (report.get("phase_results") or {}).get("phase_8", {}).get(
+            "report_path", ""
+        )
+        record_script_decision(
+            scope=RUNBOOK_ID,
+            decision="fail_closed",
+            rule_id="RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001",
+            evidence_ref="",
+            next_authorised_action=(
+                "No dispatch was performed by this script — reconcile any "
+                "claimed blanket lifts against real bank/ledger evidence; "
+                "re-run only via a dispatching executor with PaymentGuard "
+                "legs. Report artifact: " + (report_path or "none")
+            ),
+            service="force_lift_liquidity_blanket_quantum_sovereign",
+        )
     return report
 
 
