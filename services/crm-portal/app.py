@@ -4233,9 +4233,29 @@ def create_payment():
         return _err(str(e), 404)
 
 
+# Terminal payment states may only be written with evidence + decision refs —
+# a bare status flip to SETTLED/CREDITED/COMPLETED etc. is not beneficiary-credit
+# evidence (payment_truth classes: BENEFICIARY_CREDIT / END_TO_END required).
+_TERMINAL_PAYMENT_STATUSES = {
+    "SETTLED", "CREDITED", "COMPLETED", "CONFIRMED", "POSTED", "FINAL",
+    "RELEASED", "PAID", "RECONCILED", "SETTLEMENT_COMPLETE",
+}
+
+
 @app.route("/api/payments/<payment_id>", methods=["PATCH"])
 def update_payment(payment_id):
     body = request.get_json(force=True) or {}
+
+    new_status = str(body.get("status") or "").strip().upper()
+    if new_status in _TERMINAL_PAYMENT_STATUSES:
+        evidence_ref = str(body.get("evidence_ref") or "").strip()
+        decision_ref = str(body.get("decision_ref") or "").strip()
+        if not evidence_ref or not decision_ref:
+            return _err(
+                "terminal payment status requires evidence_ref and decision_ref "
+                "(beneficiary-credit evidence + recorded governance decision)",
+                409,
+            )
 
     async def _q():
         async with _pool.acquire() as conn:
