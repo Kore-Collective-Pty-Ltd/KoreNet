@@ -18,3 +18,7 @@ resources:
   limits:
     cpu: 500m
     memory: 256Mi
+# KSSCP authoritative member export; bank directory is not membership evidence.
+memberRegistrySecret:
+  name: ""
+  key: members.json
