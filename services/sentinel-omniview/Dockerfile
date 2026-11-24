@@ -7,10 +7,11 @@ WORKDIR /src
 COPY Directory.Build.props Directory.Build.targets Directory.Packages.props global.json ./
 COPY services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj services/sentinel-omniview/src/Sentinel.OmniView.Console/
 COPY KoreNet.Common/KoreNet.Common.csproj KoreNet.Common/
-RUN dotnet restore services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj
-
 COPY services/sentinel-omniview/src/ services/sentinel-omniview/src/
 COPY KoreNet.Common/ KoreNet.Common/
+# Restore after all sources are copied; never reuse host-generated NuGet assets.
+RUN find services/sentinel-omniview/src KoreNet.Common -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} + \
+    && dotnet restore services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj
 RUN dotnet publish services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj -c Release --no-restore -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
