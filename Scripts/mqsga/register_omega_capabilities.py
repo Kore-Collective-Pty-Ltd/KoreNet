@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mqsga_certification_run import load_stubs, wait_for_port, log  # noqa: E402
+from mqsga_certification_run import load_stubs, log, wait_for_port  # noqa: E402
 
 GRPC_ENDPOINT = os.environ.get("MQSGA_GRPC_ENDPOINT", "localhost:8444")
 CORRELATION_ID = os.environ.get(
@@ -39,6 +39,7 @@ def main():
         raise RuntimeError(f"gRPC endpoint {GRPC_ENDPOINT} not reachable")
 
     import grpc
+
     pb, pbg = load_stubs()
     channel = (
         grpc.secure_channel(GRPC_ENDPOINT, grpc.ssl_channel_credentials())
