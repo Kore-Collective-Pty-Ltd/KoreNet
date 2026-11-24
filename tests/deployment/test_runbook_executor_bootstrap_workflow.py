@@ -45,6 +45,7 @@ def test_bootstrap_restores_uid_bound_prior_pod_template():
 
 def test_bootstrap_snapshot_preserves_all_template_fields():
     import json
+    import os
     import re
     import subprocess
     import sys
@@ -56,12 +57,17 @@ def test_bootstrap_snapshot_preserves_all_template_fields():
         "spec": {"containers": [{"name": "executor", "image": "prior", "env": [{"name": "EXISTING", "value": "test-only"}]}], "volumes": [{"name": "evidence", "persistentVolumeClaim": {"claimName": "durable"}}]},
     }
     document = {"metadata": {"uid": "original-deployment"}, "spec": {"template": template}}
-    result = subprocess.run([sys.executable, "-c", emitter], input=json.dumps(document), capture_output=True, text=True, check=True)
+    env = {**os.environ, "DEPLOY_HOLDER": "test-lock-holder"}
+    result = subprocess.run(
+        [sys.executable, "-c", emitter], input=json.dumps(document),
+        capture_output=True, text=True, check=True, env=env,
+    )
     assert json.loads(result.stdout) == [
         {"op": "test", "path": "/metadata/uid", "value": "original-deployment"},
+        {"op": "add", "path": "/metadata/annotations/deploy.korenet~1lock-holder", "value": "test-lock-holder"},
         {"op": "replace", "path": "/spec/template", "value": template},
     ]
-    missing = subprocess.run([sys.executable, "-c", emitter], input="{}", capture_output=True, text=True)
+    missing = subprocess.run([sys.executable, "-c", emitter], input="{}", capture_output=True, text=True, env=env)
     assert missing.returncode != 0
     assert missing.stdout == ""
 

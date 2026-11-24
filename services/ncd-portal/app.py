@@ -4274,8 +4274,7 @@ var instrumentDetailRows = [];
 var analyticsDetailRows = [];
 
 function detailButton(kind, index, label) {
-  return '<button type="button" class="ncd-detail-button" data-detail-kind="' + kind
-    + '" data-detail-index="' + index + '" aria-haspopup="dialog">' + escHtml(label) + '</button>';
+  return '<button type="button" class="ncd-detail-button" data-detail-kind="' + kind + '" data-detail-index="' + index + '" aria-haspopup="dialog">' + escHtml(label) + '</button>';
 }
 
 function instrumentDetail(instrument) {
