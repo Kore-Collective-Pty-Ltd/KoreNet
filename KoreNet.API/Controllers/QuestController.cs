@@ -38,14 +38,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("create")]
         public async Task<IActionResult> CreateQuest([FromBody] QuestCreateRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
+            return StatusCode(501, new
             {
-                success = true,
-                questId = $"QST-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                name = request.Name,
-                questType = request.QuestType ?? "VERIFICATION",
-                status = "ACTIVE",
-                steps = request.Steps ?? Array.Empty<string>(),
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Quest creation is not implemented on this surface.",
+                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -61,7 +60,15 @@ namespace KoreNet.API.Controllers
         [HttpGet("{questId}")]
         public async Task<IActionResult> GetQuest(string questId)
         {
-            return Ok(new { success = true, questId, status = "IN_PROGRESS", progress = 0, timestamp = DateTime.UtcNow.ToString("O") });
+            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Quest status lookup is not implemented on this surface.",
+                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Advance Quest.
@@ -75,7 +82,15 @@ namespace KoreNet.API.Controllers
         [HttpPost("{questId}/advance")]
         public async Task<IActionResult> AdvanceQuest(string questId)
         {
-            return Ok(new { success = true, questId, status = "ADVANCED", currentStep = 1, timestamp = DateTime.UtcNow.ToString("O") });
+            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Quest advancement is not implemented on this surface.",
+                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Complete Quest.
@@ -89,7 +104,15 @@ namespace KoreNet.API.Controllers
         [HttpPost("{questId}/complete")]
         public async Task<IActionResult> CompleteQuest(string questId)
         {
-            return Ok(new { success = true, questId, status = "COMPLETED", completedAt = DateTime.UtcNow.ToString("O") });
+            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Quest completion is not implemented on this surface.",
+                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// List Active Quests.

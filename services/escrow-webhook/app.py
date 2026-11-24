@@ -9,6 +9,7 @@ import hmac
 import json
 import logging
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
 
@@ -52,22 +53,115 @@ WEBHOOK_SECRET = os.environ.get("ESCROW_WEBHOOK_SECRET")
 
 import threading
 
-_DELIVERY_LOCK = threading.Lock()
-_SEEN_DELIVERIES = {}
+# Canonical payment-truth dedupe: durable (JSONL + OS lockfile) when
+# ESCROW_DEDUPE_PATH is set, in-memory otherwise. Same escrow+kind resubmitted
+# with a DIFFERENT signed payload is a mutation attempt — DedupeConflict,
+# fail closed with 409, never silently re-recorded.
+try:
+    import payment_truth as _pt
+except ImportError:  # pragma: no cover - dev checkout layout fallback
+    _pt_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "shared")
+    )
+    if _pt_dir not in sys.path:
+        sys.path.insert(0, _pt_dir)
+    try:
+        import payment_truth as _pt  # type: ignore[no-redef]
+    except ImportError:
+        _pt = None
+
+_DEDUPE_PATH = os.environ.get("ESCROW_DEDUPE_PATH", "").strip()
+_dedupe_lock = threading.Lock()
+_dedupe = None
+_dedupe_failed = False
+
+
+class _FallbackDedupe:
+    """In-memory stand-in used ONLY when services/shared is not shipped in the
+    image. Mirrors PaymentDedupe semantics exactly: same (payment_id,
+    instruction_hash) => duplicate; same payment_id under a different hash =>
+    conflict. Volatile — deployments that ship services/shared get the durable
+    JsonlDedupeStore instead (set ESCROW_DEDUPE_PATH for cross-restart
+    durability)."""
+
+    class _Conflict(Exception):
+        pass
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._by_pid = {}
+
+    def check(self, payment_id, instruction_hash, *, channel="webhook"):
+        pid = str(payment_id or "").strip()
+        ih = str(instruction_hash or "").strip().lower()
+        if not pid or not ih:
+            raise RuntimeError("payment_id and instruction_hash are required")
+        with self._lock:
+            prior = self._by_pid.get(pid)
+            if prior is not None and prior != ih:
+                raise self._Conflict(
+                    f"payment {pid!r} resubmitted with a different payload"
+                )
+            duplicate = prior is not None
+            self._by_pid[pid] = ih
+        return type(
+            "Res", (), {"duplicate": duplicate, "attempts": 2 if duplicate else 1}
+        )()
+
+
+def _get_dedupe():
+    """Lazily build the dedupe guard. Canonical PaymentDedupe when
+    services/shared is importable; identical-semantics in-memory fallback
+    otherwise (the image does not ship services/shared)."""
+    global _dedupe, _dedupe_failed
+    if _dedupe is not None or _dedupe_failed:
+        return _dedupe
+    with _dedupe_lock:
+        if _dedupe is not None or _dedupe_failed:
+            return _dedupe
+        if _pt is not None:
+            try:
+                if _DEDUPE_PATH:
+                    store = _pt.JsonlDedupeStore(_DEDUPE_PATH)
+                else:
+                    store = _pt.InMemoryDedupeStore()
+                _dedupe = _pt.PaymentDedupe(store)
+                return _dedupe
+            except Exception as exc:  # noqa: BLE001
+                logger.error(f"dedupe store unavailable, using fallback: {exc}")
+        _dedupe = _FallbackDedupe()
+        if _pt is None:
+            logger.warning(
+                "services/shared/payment_truth not importable — using "
+                "in-memory dedupe fallback (ship services/shared and set "
+                "ESCROW_DEDUPE_PATH for durable dedupe)"
+            )
+        return _dedupe
 
 
 def _delivery_key(escrow_id, event_kind, raw_body):
-    """Dedup anchor: escrow id + event kind + exact signed payload."""
+    """Dedupe anchor: escrow id + event kind scopes the payment identity;
+    the exact signed payload is the instruction hash."""
     digest = hashlib.sha256(raw_body).hexdigest()
-    return f"{escrow_id}:{event_kind}:{digest}"
+    return f"escrow:{escrow_id}:{event_kind}", digest
 
 
-def _claim_delivery(key):
-    with _DELIVERY_LOCK:
-        if key in _SEEN_DELIVERIES:
-            return False
-        _SEEN_DELIVERIES[key] = datetime.now(timezone.utc).isoformat()
-        return True
+def _claim_delivery(escrow_id, event_kind, raw_body):
+    """Returns (claimed, conflict). claimed=False => exact replay (ignore);
+    conflict=True => same identity, mutated payload (refuse)."""
+    dedupe = _get_dedupe()
+    if dedupe is None:
+        return False, True
+    payment_id, ihash = _delivery_key(escrow_id, event_kind, raw_body)
+    try:
+        res = dedupe.check(payment_id, ihash, channel="webhook")
+    except Exception as exc:  # DedupeConflict / fallback conflict / store error
+        name = type(exc).__name__.lower()
+        if "conflict" in name or "different" in str(exc):
+            return False, True
+        logger.error(f"dedupe check failed (fail-closed): {exc}")
+        return False, True
+    return not res.duplicate, False
 
 
 def _receipt(event_kind, escrow_id, **extra):
@@ -154,8 +248,19 @@ def escrow_release():
             f"Escrow release: {escrow_id} - {amount} {currency} to {beneficiary}"
         )
 
-        key = _delivery_key(escrow_id, "release", request.data)
-        if not _claim_delivery(key):
+        claimed, conflict = _claim_delivery(escrow_id, "release", request.data)
+        if conflict:
+            return jsonify(
+                {
+                    "success": False,
+                    "escrow_id": escrow_id,
+                    "status": "conflict_refused",
+                    "error": "same escrow release re-submitted with a different "
+                    "signed payload — mutation refused (fail-closed)",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 409
+        if not claimed:
             return jsonify(
                 {
                     "success": True,
@@ -192,8 +297,19 @@ def escrow_lock():
 
         logger.info(f"Escrow lock: {escrow_id} - {amount} {currency}")
 
-        key = _delivery_key(escrow_id, "lock", request.data)
-        if not _claim_delivery(key):
+        claimed, conflict = _claim_delivery(escrow_id, "lock", request.data)
+        if conflict:
+            return jsonify(
+                {
+                    "success": False,
+                    "escrow_id": escrow_id,
+                    "status": "conflict_refused",
+                    "error": "same escrow lock re-submitted with a different "
+                    "signed payload — mutation refused (fail-closed)",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 409
+        if not claimed:
             return jsonify(
                 {
                     "success": True,
@@ -228,8 +344,19 @@ def escrow_dispute():
 
         logger.info(f"Escrow dispute: {escrow_id} - {dispute_reason}")
 
-        key = _delivery_key(escrow_id, "dispute", request.data)
-        if not _claim_delivery(key):
+        claimed, conflict = _claim_delivery(escrow_id, "dispute", request.data)
+        if conflict:
+            return jsonify(
+                {
+                    "success": False,
+                    "escrow_id": escrow_id,
+                    "status": "conflict_refused",
+                    "error": "same escrow dispute re-submitted with a different "
+                    "signed payload — mutation refused (fail-closed)",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 409
+        if not claimed:
             return jsonify(
                 {
                     "success": True,
@@ -264,8 +391,19 @@ def escrow_status():
 
         logger.info(f"Escrow status update: {escrow_id} - {status}")
 
-        key = _delivery_key(escrow_id, "status", request.data)
-        if not _claim_delivery(key):
+        claimed, conflict = _claim_delivery(escrow_id, "status", request.data)
+        if conflict:
+            return jsonify(
+                {
+                    "success": False,
+                    "escrow_id": escrow_id,
+                    "status": "conflict_refused",
+                    "error": "same escrow status re-submitted with a different "
+                    "signed payload — mutation refused (fail-closed)",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ), 409
+        if not claimed:
             return jsonify(
                 {
                     "success": True,

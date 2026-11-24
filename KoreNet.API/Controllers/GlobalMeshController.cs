@@ -37,19 +37,13 @@ namespace KoreNet.API.Controllers
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboard()
         {
-            return Ok(new
+            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
+            return StatusCode(501, new
             {
-                success = true,
-                regions = new[]
-                {
-                    new { region = "africa-south", nodes = 3, status = "ONLINE", latencyMs = 5 },
-                    new { region = "europe-west", nodes = 2, status = "ONLINE", latencyMs = 120 },
-                    new { region = "asia-east", nodes = 2, status = "ONLINE", latencyMs = 180 },
-                    new { region = "americas-north", nodes = 2, status = "ONLINE", latencyMs = 200 }
-                },
-                totalNodes = 9,
-                globalLatencyMs = 126,
-                meshHealth = "GREEN",
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Global mesh dashboard is not implemented on this surface.",
+                missingDependency = "Global mesh / region orchestration service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -65,13 +59,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("region/register")]
         public async Task<IActionResult> RegisterRegion([FromBody] GlobalMeshRegionRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
+            return StatusCode(501, new
             {
-                success = true,
-                regionId = $"GMR-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                regionName = request.RegionName,
-                endpoint = request.Endpoint,
-                status = "REGISTERED",
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Mesh region registration is not implemented on this surface.",
+                missingDependency = "Global mesh / region orchestration service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -87,14 +81,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("broadcast")]
         public async Task<IActionResult> GlobalBroadcast([FromBody] GlobalBroadcastRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
+            return StatusCode(501, new
             {
-                success = true,
-                broadcastId = $"GBC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                message = request.Message,
-                regionsReached = 4,
-                nodesReached = 9,
-                status = "DELIVERED",
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Global mesh broadcast is not implemented on this surface.",
+                missingDependency = "Global mesh / region orchestration service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -122,13 +115,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("sync")]
         public async Task<IActionResult> GlobalSync()
         {
-            return Ok(new
+            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
+            return StatusCode(501, new
             {
-                success = true,
-                syncId = $"GSYNC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                regionsSynced = 4,
-                nodesSynced = 9,
-                status = "SYNCHRONIZED",
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Global mesh synchronization is not implemented on this surface.",
+                missingDependency = "Global mesh / region orchestration service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

@@ -347,8 +347,13 @@ namespace Common.Fabric.SettlementTruth
         public int AttemptCount { get; set; } = 1;
     }
 
-    /// <summary>Process-wide execution guard. Safe default for retries/callbacks inside one process.</summary>
-    public sealed class InMemorySettlementExecutionGuard : ISettlementExecutionGuard
+    /// <summary>
+    /// In-memory execution-guard core. Safe default for retries/callbacks inside
+    /// one process. Use <see cref="InMemorySettlementExecutionGuard"/> (or
+    /// <see cref="PaymentTruthStores.ResolveExecutionGuard"/>) for the
+    /// production-resolved implementation.
+    /// </summary>
+    public sealed class MemorySettlementExecutionGuard : ISettlementExecutionGuard
     {
         private readonly ConcurrentDictionary<string, SettlementExecutionRecord> _executions = new();
 
@@ -397,5 +402,48 @@ namespace Common.Fabric.SettlementTruth
 
         public SettlementExecutionRecord? Get(string paymentIdentity)
             => _executions.TryGetValue(paymentIdentity, out var record) ? record : null;
+
+        /// <summary>
+        /// Restore a previously persisted record (latest snapshot wins). Used only
+        /// by the durable JSONL decorator when replaying its append-only log.
+        /// </summary>
+        internal void Restore(SettlementExecutionRecord record)
+        {
+            _executions[record.PaymentIdentity] = record;
+        }
+    }
+
+    /// <summary>
+    /// Settlement execution guard facade. Resolves its backing through
+    /// <see cref="PaymentTruthStores.ResolveExecutionGuard"/>: a durable JSONL
+    /// store when a store directory is configured, the in-memory core otherwise
+    /// (non-production only — Production without a durable path fails closed).
+    /// The name is retained for source compatibility with existing consumers.
+    /// </summary>
+    public sealed class InMemorySettlementExecutionGuard : ISettlementExecutionGuard
+    {
+        private readonly ISettlementExecutionGuard _inner;
+
+        public InMemorySettlementExecutionGuard()
+            : this(PaymentTruthStores.ResolveExecutionGuard())
+        {
+        }
+
+        internal InMemorySettlementExecutionGuard(ISettlementExecutionGuard inner)
+        {
+            _inner = inner;
+        }
+
+        public bool TryBegin(string paymentIdentity, out SettlementExecutionRecord record)
+            => _inner.TryBegin(paymentIdentity, out record);
+
+        public void MarkCompleted(string paymentIdentity)
+            => _inner.MarkCompleted(paymentIdentity);
+
+        public void MarkFailed(string paymentIdentity, string reason)
+            => _inner.MarkFailed(paymentIdentity, reason);
+
+        public SettlementExecutionRecord? Get(string paymentIdentity)
+            => _inner.Get(paymentIdentity);
     }
 }

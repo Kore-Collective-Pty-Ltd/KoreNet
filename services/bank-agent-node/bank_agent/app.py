@@ -172,6 +172,12 @@ def _emit_rtn_evidence(
     if not cfg.rtn_callback_enabled or not cfg.universal_settlement_url:
         outcome["callback"] = "DISABLED"
         return outcome
+    # Delivered-once: an identical replayed observation must not emit a
+    # second callback. Only a counterparty-accepted (2xx) delivery is marked;
+    # failures and refusals leave the key unmarked so retries still flow.
+    if rtn.envelope_already_delivered(envelope):
+        outcome["callback"] = "DUPLICATE"
+        return outcome
     try:
         result = rtn.post_rtn_evidence(
             cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope
@@ -186,6 +192,7 @@ def _emit_rtn_evidence(
     _state.rtn_last_callback_at = datetime.now(timezone.utc).isoformat()
     if result["httpStatus"] in (200, 201, 202):
         _state.rtn_callbacks_ok += 1
+        rtn.mark_envelope_delivered(envelope)
         outcome["callback"] = "DELIVERED"
     else:
         _state.rtn_callbacks_failed += 1
@@ -215,6 +222,9 @@ def _emit_rtn_evidence(
                 cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
                 provenance=provenance,
             )
+            if rtn.envelope_already_delivered(ack_env):
+                outcome["earlyAck"] = "DUPLICATE"
+                return outcome
             try:
                 result = rtn.post_rtn_evidence(
                     cfg.universal_settlement_url, cfg.rtn_evidence_path, ack_env
@@ -233,6 +243,7 @@ def _emit_rtn_evidence(
             )
             if result["httpStatus"] in (200, 201, 202):
                 _state.rtn_early_acks_emitted += 1
+                rtn.mark_envelope_delivered(ack_env)
                 outcome["earlyAck"] = "DELIVERED"
             else:
                 _state.rtn_early_acks_failed += 1
