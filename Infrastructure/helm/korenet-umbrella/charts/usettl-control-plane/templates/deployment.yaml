@@ -1,6 +1,7 @@
 {{- if .Values.enabled }}
 {{- $digest := required "usettl-control-plane.image.digest is required; pin an approved sha256 image" .Values.image.digest }}
 {{- $tokenSecret := required "usettl-control-plane.apiTokenSecret.name must reference an existing Secret" .Values.apiTokenSecret.name }}
+{{- $memberSecret := required "usettl-control-plane.memberRegistrySecret.name must reference the exported authoritative KSSCP member registry" .Values.memberRegistrySecret.name }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -55,6 +56,12 @@ spec:
                 secretKeyRef:
                   name: {{ $tokenSecret | quote }}
                   key: {{ .Values.apiTokenSecret.key | quote }}
+            - name: USETTL_MEMBER_REGISTRY_PATH
+              value: /etc/usettl-members/members.json
+          volumeMounts:
+            - name: ksscp-members
+              mountPath: /etc/usettl-members
+              readOnly: true
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
@@ -63,4 +70,11 @@ spec:
             capabilities:
               drop:
                 - ALL
+      volumes:
+        - name: ksscp-members
+          secret:
+            secretName: {{ $memberSecret | quote }}
+            items:
+              - key: {{ .Values.memberRegistrySecret.key | quote }}
+                path: members.json
 {{- end }}
