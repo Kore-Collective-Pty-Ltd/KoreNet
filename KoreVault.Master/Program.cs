@@ -8,16 +8,17 @@ using KoreNet.Common.Extensions;
 using Common.Fabric;
 using KoreVault.Master.Extensions;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
-// Always use Azure PostgreSQL
+// Always use Azure SQL
 var connectionString = Environment.GetEnvironmentVariable("KV_DB_DSN") ??
     builder.Configuration.GetConnectionString("KoreVaultDb") ??
-    Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ??
-    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, or POSTGRES_CONNECTION_STRING.");
+    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ??
+    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, or KORENET_SQL_CONNECTION_STRING.");
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString));
 
 builder.Services.AddControllers();
 
