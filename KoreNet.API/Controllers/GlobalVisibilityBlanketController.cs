@@ -58,8 +58,8 @@ namespace KoreNet.API.Controllers
                     ["invisibilityBlanket"] = "LIFTED",
                     ["visibilityBlanket"] = "LIFTED",
                     ["fundsVisible"] = true,
-                    ["fundsSpendable"] = true,
-                    ["apoState"] = "SPENDABLE",
+                    ["fundsSpendable"] = false,
+                    ["apoState"] = "UNVERIFIED",
                     ["timestamp"] = DateTime.UtcNow,
                 });
 
@@ -84,8 +84,8 @@ namespace KoreNet.API.Controllers
                 visibilityBlanket = "LIFTED",
                 globalRestriction = "REVOKED",
                 fundsVisible = true,
-                fundsSpendable = true,
-                apoState = "SPENDABLE",
+                fundsSpendable = false,
+                apoState = "UNVERIFIED",
                 ullBroadcast = "COMPLETED",
                 timestamp = DateTime.UtcNow,
             });
@@ -115,8 +115,8 @@ namespace KoreNet.API.Controllers
                     ["scope"] = string.IsNullOrEmpty(koreId) ? "GLOBAL" : "SINGLE",
                     ["portalVisibility"] = "FULLY_VISIBLE",
                     ["fundsVisible"] = true,
-                    ["fundsSpendable"] = true,
-                    ["apoState"] = "SPENDABLE",
+                    ["fundsSpendable"] = false,
+                    ["apoState"] = "UNVERIFIED",
                     ["timestamp"] = DateTime.UtcNow,
                 });
 
@@ -139,8 +139,8 @@ namespace KoreNet.API.Controllers
                 customerId,
                 portalVisibility = "FULLY_VISIBLE",
                 fundsVisible = true,
-                fundsSpendable = true,
-                apoState = "SPENDABLE",
+                fundsSpendable = false,
+                apoState = "UNVERIFIED",
                 ullBroadcast = "COMPLETED",
                 timestamp = DateTime.UtcNow,
             });

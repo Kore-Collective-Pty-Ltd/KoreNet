@@ -46,23 +46,42 @@ from korenet_mssql import connect  # noqa: E402
 
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 import payment_truth as _pt  # noqa: E402
+# W7-FAB: decisions must be DURABLE, not just in-process. record_script_decision
+# records the same KoreID-chained InternalOutcomeDecision via payment_truth's
+# OutcomeDecisionLog AND appends it to the durable JSONL decision log
+# (KORENET_SCRIPT_DECISION_LOG_PATH, default data/script-payment-decisions.jsonl).
+from payment_idempotency import record_script_decision  # noqa: E402
 
-_DECISIONS = _pt.OutcomeDecisionLog()
 _DECIDER = "script:finalize_csrb_disbursements_20261020"
 
 
 def record_decision(scope, decision, evidence_ref="", next_action=""):
-    """Record a KoreID-chained InternalOutcomeDecision; returns its dict."""
-    return _DECISIONS.record(
-        decision=decision,
+    """Record a durable KoreID-chained InternalOutcomeDecision; returns dict.
+
+    Falls back to an explicit ``durable: False`` marker when payment_truth is
+    unavailable so the report never silently drops a decision.
+    """
+    rec = record_script_decision(
         scope=scope,
+        decision=decision,
         rule_id="KORENET.VAULT_VS_BENEFICIARY_CREDIT",
         rule_version="1",
         decider=_DECIDER,
         next_authorised_action=next_action
         or "attach authenticated beneficiary-credit evidence then re-run",
         evidence_ref=evidence_ref,
-    ).as_dict()
+        service="finalize_csrb_disbursements_20261020",
+    )
+    if rec is None:
+        return {
+            "decision": decision,
+            "scope": scope,
+            "rule_id": "KORENET.VAULT_VS_BENEFICIARY_CREDIT",
+            "decider": _DECIDER,
+            "durable": False,
+            "note": "payment_truth unavailable — decision NOT recorded",
+        }
+    return rec
 
 BATCH = "finalize-20261020"
 NOTE_SETTLE = {

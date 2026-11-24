@@ -57,7 +57,7 @@ namespace KoreNet.API.Controllers
                 status = "COMPLETED",
                 koreId,
                 uetr,
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
                 sovereignMode = true,
                 timestamp = DateTime.UtcNow,
             });
