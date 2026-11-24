@@ -222,7 +222,8 @@ namespace KoreNet.API.Controllers
                 // clearing it is only permitted while no such confirmation exists
                 // (i.e. the flag was never evidence-backed and is being repaired).
                 // An evidenced GL posting cannot be silently unset by a caller.
-                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(transaction.Uetr);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(
+                    transaction.Uetr, transaction.Amount, transaction.Currency, HttpContext.RequestAborted);
                 if (request.Posted && !confirmedByBank)
                 {
                     return StatusCode(409, new
@@ -557,20 +558,24 @@ namespace KoreNet.API.Controllers
                 // GlPosted/SettledAt flags are recorded state, not credit evidence, so
                 // settled-but-unconfirmed amounts are excluded from spendable.
                 var settledCandidates = transactions.Where(t => t.SettledAt.HasValue).ToList();
-                var confirmedUetrs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var uetr in settledCandidates
-                    .Select(t => t.Uetr)
-                    .Where(u => !string.IsNullOrWhiteSpace(u))
-                    .Distinct())
+                // The confirmation must match UETR + instructed amount + currency,
+                // so dedupe on the full payment identity, not the UETR alone.
+                var confirmedIdentities = new HashSet<(string Uetr, decimal Amount, string Currency)>();
+                foreach (var candidate in settledCandidates
+                    .Where(t => !string.IsNullOrWhiteSpace(t.Uetr)))
                 {
-                    if (await _bankConfirmations.HasConfirmationAsync(uetr, ct))
+                    var identity = (candidate.Uetr!, candidate.Amount, candidate.Currency ?? string.Empty);
+                    if (confirmedIdentities.Contains(identity))
+                        continue;
+                    if (await _bankConfirmations.HasConfirmationAsync(candidate.Uetr, candidate.Amount, candidate.Currency, ct))
                     {
-                        confirmedUetrs.Add(uetr);
+                        confirmedIdentities.Add(identity);
                     }
                 }
 
                 var spendableBalance = settledCandidates
-                    .Where(t => !string.IsNullOrWhiteSpace(t.Uetr) && confirmedUetrs.Contains(t.Uetr))
+                    .Where(t => !string.IsNullOrWhiteSpace(t.Uetr)
+                        && confirmedIdentities.Contains((t.Uetr!, t.Amount, t.Currency ?? string.Empty)))
                     .Sum(t => t.Amount);
                 var unverifiedSettledBalance = settledBalance - spendableBalance;
 

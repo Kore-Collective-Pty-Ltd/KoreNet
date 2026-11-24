@@ -242,8 +242,12 @@ public class ReplaySettlementService : IReplaySettlementService
         return Task.CompletedTask; // Production: sync completion
     }
 
-    private Task ReconcileClearingAccountsAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
+    private async Task ReconcileClearingAccountsAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
     {
+        // W6: canonical evidence projection for truthful labelling.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { transaction.Uetr, transaction.KoreId, transaction.Id.ToString() });
+
         // Reconcile clearing account entries
         var clearingDetails = new
         {
@@ -265,7 +269,13 @@ public class ReplaySettlementService : IReplaySettlementService
                 IMAD = transaction.Imad,
                 OMAD = transaction.Omad,
                 SettledAt = transaction.SettledAt,
-                Status = "CONFIRMED"
+                // W6: was hardcoded "CONFIRMED" — settlement confirmation is now
+                // labelled by the canonical evidence class (never asserted
+                // beyond recorded facts; UNVERIFIED when the store is absent).
+                Status = truthReport.StoreAvailable ? truthReport.CanonicalEvidenceClass : "UNVERIFIED",
+                CanonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+                BeneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+                EndToEndVerified = truthReport.EndToEndComplete
             },
             ReconciliationResult = "CLEARED"
         };
@@ -274,11 +284,15 @@ public class ReplaySettlementService : IReplaySettlementService
         record.ClearingAccountsDetailsJson = JsonSerializer.Serialize(clearingDetails, new JsonSerializerOptions { WriteIndented = true });
 
         _logger.LogInformation("Reconciled clearing accounts for transaction {TransactionId}", transaction.Id);
-        return Task.CompletedTask; // Production: sync completion
     }
 
-    private Task CollectEvidenceAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
+    private async Task CollectEvidenceAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
     {
+        // W6: canonical evidence projection — replay evidence now carries the
+        // true evidence classes alongside internal ledger states.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { transaction.Uetr, transaction.KoreId, transaction.Id.ToString() });
+
         // Collect all evidence related to the transaction
         var evidence = new
         {
@@ -316,13 +330,27 @@ public class ReplaySettlementService : IReplaySettlementService
                 EscalationTier = transaction.EscalationTier,
                 IsFrozen = transaction.IsFrozen,
                 FreezeReason = transaction.FreezeReason
+            },
+            // W6: canonical settlement-truth projection. Internal states
+            // (SETTLED/POSTED/AVAILABLE/SPENDABLE) are internal facts; the
+            // evidence classes are the only settlement-truth claims.
+            CanonicalEvidence = new
+            {
+                StoreAvailable = truthReport.StoreAvailable,
+                CanonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+                RecordedEvidenceClasses = truthReport.RecordedClasses,
+                TransportAckVerified = truthReport.TransportAcknowledged,
+                RailSettlementVerified = truthReport.RailSettled,
+                DestinationPostingVerified = truthReport.DestinationPosted,
+                BeneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+                EndToEndVerified = truthReport.EndToEndComplete,
+                PartialOutcome = truthReport.PartialOutcome
             }
         };
 
         record.EvidenceCollectedJson = JsonSerializer.Serialize(evidence, new JsonSerializerOptions { WriteIndented = true });
 
         _logger.LogInformation("Collected evidence for transaction {TransactionId}", transaction.Id);
-        return Task.CompletedTask; // Production: sync completion
     }
 
     private async Task GenerateReconciliationReportAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)

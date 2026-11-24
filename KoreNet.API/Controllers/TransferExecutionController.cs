@@ -49,7 +49,7 @@ namespace KoreNet.API.Controllers
             string operation,
             CancellationToken ct)
         {
-            if (await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct))
+            if (await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct))
                 return null;
 
             _logger.LogWarning(
@@ -121,7 +121,7 @@ namespace KoreNet.API.Controllers
                     })
                 };
 
-                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", success = false, glPosted = false });
                 txn.GlPosted = confirmedByBank;
@@ -182,7 +182,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found", uetr, koreId, trn });
 
-                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 // Spendable is only claimable on bank-originated evidence (inward
                 // confirmation for this UETR) AND a recorded settlement timestamp.
                 // The internal GlPosted flag alone never promotes to SPENDABLE.
@@ -264,7 +264,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = txn.GlPosted });
                 }
 
-                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
@@ -332,7 +332,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
@@ -382,7 +382,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
 
                 return Ok(new
                 {

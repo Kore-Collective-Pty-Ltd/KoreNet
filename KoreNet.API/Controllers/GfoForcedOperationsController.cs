@@ -287,7 +287,8 @@ namespace KoreNet.API.Controllers
             }
 
             var bankConfirmed = _bankConfirmations is not null
-                && await _bankConfirmations.HasConfirmationAsync(transaction.Uetr, ct);
+                && await _bankConfirmations.HasConfirmationAsync(
+                    transaction.Uetr, transaction.Amount, transaction.Currency, ct);
             var evidencedLive = bankConfirmed && transaction.SettledAt.HasValue;
 
             _logger.LogInformation(

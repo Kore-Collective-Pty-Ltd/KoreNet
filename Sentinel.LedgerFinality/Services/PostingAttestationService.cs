@@ -237,6 +237,25 @@ public class PostingAttestationService : IPostingAttestationService
                 _logger.LogInformation(
                     "Transaction {TransactionId} transitioned to POSTED based on attestation {AttestationId}",
                     attestation.TransactionId, attestation.Id);
+
+                // W6: record the bank-confirmed posting as a canonical
+                // DestinationPosting fact so read/report surfaces can project
+                // it by true evidence class. Never BeneficiaryCredit —
+                // attestation statements are not the authenticated
+                // beneficiary-credit evidence channel.
+                try
+                {
+                    if (attestation.Transaction != null)
+                    {
+                        await SentinelLedgerFinalityTruthGuards.RecordDestinationPostingAsync(
+                            attestation.Transaction, attestation);
+                    }
+                }
+                catch (Exception truthEx)
+                {
+                    _logger.LogWarning(truthEx,
+                        "Failed to record DestinationPosting truth fact for attestation {AttestationId}", attestation.Id);
+                }
             }
             catch (LedgerStateMismatchException ex)
             {
