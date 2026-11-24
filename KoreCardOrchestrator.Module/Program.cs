@@ -25,7 +25,7 @@ builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddKoreVirtualCardManager();
 builder.Services.AddCardCorrespondence();
 
-// Database configuration - uses Azure PostgreSQL for persistent card storage
+// Database configuration - uses Azure SQL for persistent card storage
 var connectionString = builder.Configuration.GetConnectionString("CardOrchestratorDb")
     ?? builder.Configuration["Database:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("CARD_ORCHESTRATOR_DB_CONNECTION_STRING");

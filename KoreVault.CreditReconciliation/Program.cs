@@ -31,7 +31,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
 

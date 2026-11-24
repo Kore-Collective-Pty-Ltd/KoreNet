@@ -39,7 +39,7 @@ builder.Services.Configure<LiquidityPoolsPolicy>(builder.Configuration.GetSectio
 builder.Services.Configure<BroadcastConfig>(builder.Configuration.GetSection("Broadcast"));
 builder.Services.Configure<KoreChainAnchorConfig>(builder.Configuration.GetSection("KoreChainAnchor"));
 
-// Database configuration - uses Azure PostgreSQL for persistent bank case storage
+// Database configuration - uses Azure SQL for persistent bank case storage
 var connectionString = builder.Configuration.GetConnectionString("AccountsOrchestratorDb") 
     ?? builder.Configuration["Database:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING");

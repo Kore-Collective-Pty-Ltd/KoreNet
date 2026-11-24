@@ -1248,6 +1248,7 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.76.0, )",
           "JsonSchema.Net": "[7.3.4, )",
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
           "Microsoft.IdentityModel.Abstractions": "[8.19.1, )",

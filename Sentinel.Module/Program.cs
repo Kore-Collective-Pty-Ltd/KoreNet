@@ -57,11 +57,11 @@ builder.Services.AddApplicationInsightsTelemetry();
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
-// Add DbContext - Always use Azure PostgreSQL
+// Add DbContext - Always use Azure SQL
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or POSTGRES_CONNECTION_STRING.");
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or KORENET_SQL_CONNECTION_STRING.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
     options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>

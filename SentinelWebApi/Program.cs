@@ -194,10 +194,10 @@ if (secretClient != null)
 
 string connectionString;
 
-// Prefer explicit PostgreSQL connection string from environment
+// Prefer explicit SQL Server connection string from environment
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
+    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
 
 if (!string.IsNullOrWhiteSpace(envConnectionString))
 {
