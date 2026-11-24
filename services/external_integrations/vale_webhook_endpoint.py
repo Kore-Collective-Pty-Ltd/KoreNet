@@ -78,6 +78,12 @@ _KEY_ENV_NAMES = (
     "PAYROLL_CRM_API_KEY",
 )
 
+# Payment-initiation operations (real money movement) require the DEDICATED
+# Vale service key — never any of the unrelated shared fleet keys. With
+# ``VALE_SERVICE_KEY`` unset the gate fails closed (BYPASS remediation M4).
+_PAYMENT_INITIATION_PATHS = ("/api/vale/payment", "/api/vale/transfer")
+_VALE_KEY_ENV_NAMES = ("VALE_SERVICE_KEY",)
+
 
 def _configured_service_keys():
     keys = []
@@ -92,6 +98,15 @@ def _configured_service_keys():
     return keys
 
 
+def _configured_vale_keys():
+    keys = []
+    for name in _VALE_KEY_ENV_NAMES:
+        value = os.environ.get(name, "").strip()
+        if value and value not in keys:
+            keys.append(value)
+    return keys
+
+
 @app.before_request
 def _vale_write_gate():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
@@ -99,6 +114,34 @@ def _vale_write_gate():
     if not any(request.path.startswith(p) for p in _MUTATING_PREFIXES):
         return None
     provided = (request.headers.get("X-Kore-Service-Key") or "").strip()
+
+    # Payment/transfer initiation: dedicated VALE_SERVICE_KEY only.
+    if any(request.path.startswith(p) for p in _PAYMENT_INITIATION_PATHS):
+        vale_keys = _configured_vale_keys()
+        if provided and any(
+            hmac.compare_digest(provided, k) for k in vale_keys
+        ):
+            return None
+        logger.warning(
+            "Vale payment-initiation call blocked: path=%s "
+            "vale_service_key_configured=%s",
+            request.path,
+            bool(vale_keys),
+        )
+        return (
+            jsonify(
+                {
+                    "error": "forbidden",
+                    "code": "vale_payment_requires_dedicated_service_key",
+                    "message": (
+                        "Payment/transfer initiation requires "
+                        "X-Kore-Service-Key matching VALE_SERVICE_KEY."
+                    ),
+                }
+            ),
+            403,
+        )
+
     keys = _configured_service_keys()
     if provided and any(hmac.compare_digest(provided, k) for k in keys):
         return None
@@ -113,7 +156,7 @@ def _vale_write_gate():
                 "error": "forbidden",
                 "code": "vale_write_requires_service_key",
                 "message": (
-                    "Payment/transfer initiation requires X-Kore-Service-Key "
+                    "Mutating calls require X-Kore-Service-Key "
                     "matching a configured fleet service key."
                 ),
             }

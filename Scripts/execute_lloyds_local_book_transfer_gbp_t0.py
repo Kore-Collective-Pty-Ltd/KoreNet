@@ -71,6 +71,14 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
+
 logger = logging.getLogger("KoreNet.Lloyds.LocalBook.T0")
 logging.basicConfig(
     level=logging.INFO,
@@ -347,6 +355,22 @@ TRANSFER_CONFIG = {
     "emit_swift_audit": os.getenv("LLOYDS_EMIT_SWIFT_AUDIT", "1") == "1",
 }
 
+# Durable idempotency identity — stable across runs (business identity of the
+# book transfer), never keyed on per-run kore_id/uetr/transfer_id.
+LLOYDS_PAYMENT_ID = "lloyds-local-book-70m-eur-ops-to-iban"
+LLOYDS_INSTRUCTION = {
+    "amount": TRANSFER_CONFIG["amount"],
+    "currency": TRANSFER_CONFIG["currency"],
+    "rail": TRANSFER_CONFIG["rail"],
+    "transferType": TRANSFER_CONFIG["transfer_type"],
+    "settlementType": TRANSFER_CONFIG["settlement_type"],
+    "paymentMethod": TRANSFER_CONFIG["payment_method"],
+    "reference": TRANSFER_CONFIG["reference"],
+    "sourceAccount": SOURCE_VAULT["account_id"],
+    "destinationAccount": BENEFICIARY["iban"],
+    "beneficiaryName": BENEFICIARY.get("name", BENEFICIARY.get("iban", "")),
+}
+
 # ============================================================================
 # GFO 777 OPERATIONS (16-op protocol)
 # ============================================================================
@@ -531,6 +555,9 @@ def _post_api(
     endpoint: str,
     payload: Dict[str, Any],
     step_name: str,
+    *,
+    payment_id: Optional[str] = None,
+    instruction: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     url = endpoint if endpoint.startswith("http") else f"{API_BASE_URL}{endpoint}"
     headers = get_auth_headers(payload)
@@ -538,14 +565,27 @@ def _post_api(
     verify = _get_mtls_verify()
     err: Optional[str] = None
     try:
-        resp = requests.post(
-            url,
-            json=payload,
-            headers=headers,
-            timeout=30,
-            cert=cert_pair,
-            verify=verify,
-        )
+        if payment_id:
+            headers["Idempotency-Key"] = wire_idempotency_key(payment_id, instruction or payload)
+            resp = payment_post(
+                url,
+                payment_id=payment_id,
+                instruction=instruction or payload,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
+        else:
+            resp = requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
         if resp.status_code in (200, 201, 202):
             return resp.json() if resp.text else {}
         err = (
@@ -555,6 +595,10 @@ def _post_api(
         )
         if resp.status_code not in (400, 401, 403, 404, 502, 503):
             raise RuntimeError(f"{step_name} failed: {err}")
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        # Durable idempotency guard: fail closed — never fall back to a local
+        # compute for a payment-movement step.
+        raise RuntimeError(f"{step_name}: IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
     except requests.RequestException as exc:
         err = f"{type(exc).__name__}: {exc}"
     if STRICT_NO_FALLBACK:
@@ -578,21 +622,39 @@ def _post_api(
 
 
 def _post_release_step(
-    step_name: str, url: str, payload: Dict[str, Any]
+    step_name: str,
+    url: str,
+    payload: Dict[str, Any],
+    *,
+    payment_id: Optional[str] = None,
+    instruction: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     headers = get_auth_headers(payload)
     cert_pair = _get_mtls_cert_pair()
     verify = _get_mtls_verify()
     err: Optional[str] = None
     try:
-        resp = requests.post(
-            url,
-            json=payload,
-            headers=headers,
-            timeout=30,
-            cert=cert_pair,
-            verify=verify,
-        )
+        if payment_id:
+            headers["Idempotency-Key"] = wire_idempotency_key(payment_id, instruction or payload)
+            resp = payment_post(
+                url,
+                payment_id=payment_id,
+                instruction=instruction or payload,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
+        else:
+            resp = requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
         if resp.status_code in (200, 201, 202):
             body = resp.json() if resp.text else {}
             return {
@@ -607,6 +669,8 @@ def _post_release_step(
             if resp.text
             else f"HTTP {resp.status_code}"
         )
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        raise RuntimeError(f"Release step '{step_name}': IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
     except Exception as exc:
         err = f"{type(exc).__name__}: {exc}"
     if STRICT_NO_FALLBACK:
@@ -907,6 +971,8 @@ def build_lloyds_book_journal_entry(
         f"{API_BASE_URL}/api/v1/lloyds/internal-book-transfer/journal-entry",
         je_payload,
         "Lloyds GL journal entry posting",
+        payment_id=f"{LLOYDS_PAYMENT_ID}:journal-entry",
+        instruction=LLOYDS_INSTRUCTION,
     )
 
     lick_sig = generate_lick_headers(je_payload, variant="universal")
@@ -2139,6 +2205,8 @@ def execute_release_workflow(
             "currency": TRANSFER_CONFIG["currency"],
             "release_id": release_id,
         },
+        payment_id=f"{LLOYDS_PAYMENT_ID}:vault-release",
+        instruction=LLOYDS_INSTRUCTION,
     )
     steps.append(step1)
 

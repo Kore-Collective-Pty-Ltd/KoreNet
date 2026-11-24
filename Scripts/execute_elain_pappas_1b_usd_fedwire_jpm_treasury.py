@@ -25,6 +25,14 @@ import grpc
 import jwt
 import requests
 
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
@@ -285,13 +293,30 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         "x-lick-variant": "omega-celestial-sovereign-quantum",
     }
 
-    # Execute transfer via production API
+    # Execute transfer via production API — durable idempotency keyed on the
+    # stable payment identity (amount/accounts/rail), not per-run ids.
     url = f"{API_BASE_URL}/transfer/fedwire"
+    _pid = "elain-pappas-1b-usd-fedwire-jpm-citi"
+    _inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "paymentRail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "sourceAccount": SOURCE_TREASURY["account_number"],
+        "beneficiaryAccount": BENEFICIARY["account_number"],
+        "beneficiaryName": BENEFICIARY["name"],
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_pid, _inst)
 
     try:
         logger.info("Sending Fedwire transfer request to production API...")
-        response = requests.post(
-            url, json=transfer_payload, headers=headers, timeout=120
+        response = payment_post(
+            url,
+            payment_id=_pid,
+            instruction=_inst,
+            json=transfer_payload,
+            headers=headers,
+            timeout=120,
         )
 
         if response.status_code in [200, 201, 202]:
@@ -318,6 +343,15 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
             monitoring_id = f"MON-{transaction_id}"
             errors.append(f"API status {response.status_code}: {response.text[:200]}")
 
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+        # Durable idempotency guard: duplicate or ambiguous outcome — fail
+        # closed; operator must reconcile before any retry.
+        logger.error("IDEMPOTENCY_GUARD blocked Fedwire dispatch: %s", e)
+        api_transaction_id = transaction_id
+        api_status = "BLOCKED_IDEMPOTENCY"
+        settlement_time = datetime.now(timezone.utc).isoformat()
+        monitoring_id = f"MON-{transaction_id}"
+        errors.append(f"IDEMPOTENCY_GUARD {type(e).__name__}: {str(e)[:200]}")
     except requests.exceptions.RequestException as e:
         logger.warning(f"API request failed: {e}")
         # Continue with local execution for documentation
