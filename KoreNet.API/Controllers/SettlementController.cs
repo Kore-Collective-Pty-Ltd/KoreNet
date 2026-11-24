@@ -33,6 +33,9 @@ namespace KoreNet.API.Controllers
         private readonly ISettlementOrchestrator _settlementOrchestrator;
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        // Optional so existing test/manual constructions still compile; a null
+        // lookup fails CLOSED (no bank confirmation can ever be claimed).
+        private readonly IBankConfirmationLookup? _bankConfirmations;
         private readonly ILogger<SettlementController> _logger;
 
         public SettlementController(
@@ -45,10 +48,12 @@ namespace KoreNet.API.Controllers
             ISettlementOrchestrator settlementOrchestrator,
             ILogger<SettlementController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            IBankConfirmationLookup? bankConfirmations = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
+            _bankConfirmations = bankConfirmations;
             _svc = svc;
             _settlementRepo = settlementRepo;
             _reconciliationService = reconciliationService;
@@ -234,15 +239,21 @@ namespace KoreNet.API.Controllers
                 if (reconciliationResult)
                 {
                     await _settlementRepo.MarkAsReconciledAsync(settlement.Id, DateTime.UtcNow);
-                    
+
                     _logger.LogInformation("Successfully reconciled settlement {SettlementId}", settlement.Id);
+                    // Internal reconciliation is an INTERNAL milestone only. It is not
+                    // rail settlement, destination posting, or beneficiary credit and
+                    // must never be reported as such.
                     return Ok(new
                     {
                         message = "Ledger reconciled",
                         settlementId = settlement.Id,
                         paymentId = settlement.PaymentId,
                         reconciledAt = DateTime.UtcNow,
-                        status = "reconciled"
+                        status = "reconciled",
+                        evidenceClass = "INTERNAL_RECONCILIATION",
+                        authoritative = false,
+                        note = "Internal ledger reconciliation milestone; not bank/network settlement evidence."
                     });
                 }
                 else
@@ -282,7 +293,24 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "No vault ID associated with settlement" });
                 }
 
-                _logger.LogInformation("Rebinding vault {VaultId} for settlement {SettlementId}", 
+                // Vault rebind is an internal vault-delivery milestone. It may only run
+                // against a settlement that has bank-originated evidence behind it —
+                // rebinding on internal flags alone would fabricate a post-settlement
+                // state that never occurred at a bank.
+                var confirmedByBank = _bankConfirmations is not null
+                    && await _bankConfirmations.HasConfirmationAsync(settlement.Uetr);
+                if (!confirmedByBank)
+                {
+                    return StatusCode(409, new
+                    {
+                        error = "BANK_CONFIRMATION_REQUIRED",
+                        settlementId = settlement.Id,
+                        uetr = settlement.Uetr,
+                        message = "Vault rebind requires a bank-originated confirmation for this settlement's UETR"
+                    });
+                }
+
+                _logger.LogInformation("Rebinding vault {VaultId} for settlement {SettlementId}",
                     settlement.VaultId, settlement.Id);
 
                 await _vaultHandler.RebindAfterSettlementAsync(
@@ -300,7 +328,10 @@ namespace KoreNet.API.Controllers
                     settlementId = settlement.Id,
                     vaultId = settlement.VaultId,
                     paymentId = settlement.PaymentId,
-                    reboundAt = DateTime.UtcNow
+                    reboundAt = DateTime.UtcNow,
+                    evidenceClass = "INTERNAL_VAULT_DELIVERY",
+                    beneficiaryCredit = false,
+                    note = "Internal vault delivery only; not beneficiary credit unless the instruction explicitly named this vault."
                 });
             }
             catch (Exception ex)

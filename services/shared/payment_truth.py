@@ -54,6 +54,9 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
+import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -1087,18 +1090,85 @@ class InMemoryDedupeStore(DedupeStore):
         ]
 
 
+def _acquire_fd_lock(fd: int, path: str, timeout_s: float) -> None:
+    """Acquire an exclusive OS-level lock on ``fd`` with a bounded wait.
+
+    Uses ``fcntl.flock`` on POSIX and ``msvcrt.locking`` on Windows. Raises
+    ``PaymentTruthError`` on timeout — a dedupe store that cannot be locked
+    must fail closed rather than risk a lost record.
+    """
+    deadline = time.monotonic() + max(0.0, timeout_s)
+    if os.name == "nt":  # pragma: no cover - Windows path
+        import msvcrt
+
+        while True:
+            os.lseek(fd, 0, os.SEEK_SET)
+            try:
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                return
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise PaymentTruthError(
+                        f"dedupe lock timeout acquiring {path!r} after "
+                        f"{timeout_s}s — refusing unlocked dedupe access "
+                        "(fail-closed)"
+                    )
+                time.sleep(0.05)
+    else:  # pragma: no cover - POSIX path
+        import fcntl
+
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise PaymentTruthError(
+                        f"dedupe lock timeout acquiring {path!r} after "
+                        f"{timeout_s}s — refusing unlocked dedupe access "
+                        "(fail-closed)"
+                    )
+                time.sleep(0.05)
+
+
+def _release_fd_lock(fd: int) -> None:
+    """Release a lock taken by ``_acquire_fd_lock`` (best-effort)."""
+    try:
+        if os.name == "nt":  # pragma: no cover - Windows path
+            import msvcrt
+
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        else:  # pragma: no cover - POSIX path
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    except OSError:
+        pass
+
+
 class JsonlDedupeStore(DedupeStore):
     """Append-friendly JSONL file store — survives process restart/failover.
 
     Each ``put`` appends one line; ``get`` returns the latest record for the
     key. The file is fsynced on every write so a failover peer sees the same
     dedupe state.
+
+    Concurrency: ``PaymentDedupe.check`` is a check-then-act sequence, so the
+    store exposes ``exclusive()`` — a cross-process advisory lock on
+    ``<path>.lock`` (``fcntl.flock`` / ``msvcrt.locking``) that serialises the
+    whole check→put critical section. Concurrent writers can no longer both
+    observe "absent" and each append a first-seen record. The JSONL record
+    format is unchanged. Reentrant per thread; bounded wait, fail-closed on
+    timeout.
     """
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, *, lock_timeout_s: float = 30.0) -> None:
         if not path:
             raise PaymentTruthError("JsonlDedupeStore requires a path")
         self._path = path
+        self._lock_timeout_s = float(lock_timeout_s)
+        self._lock_tls = threading.local()
 
     def _read_all(self) -> Dict[str, Dict[str, Any]]:
         records: Dict[str, Dict[str, Any]] = {}
@@ -1122,10 +1192,51 @@ class JsonlDedupeStore(DedupeStore):
             return {}
         return records
 
+    @contextmanager
+    def exclusive(self):
+        """Hold the cross-process dedupe lock for a check→put critical section.
+
+        Reentrant within the calling thread (nested ``exclusive()`` calls and
+        ``put()`` inside a ``PaymentDedupe.check`` do not deadlock). The lock
+        is an advisory OS lock on ``<path>.lock``; it serialises writers that
+        share the filesystem. On lock timeout ``PaymentTruthError`` is raised
+        — fail closed, never proceed unlocked.
+        """
+        depth = getattr(self._lock_tls, "depth", 0)
+        if depth:
+            self._lock_tls.depth = depth + 1
+            try:
+                yield
+            finally:
+                self._lock_tls.depth = depth
+            return
+
+        lock_path = self._path + ".lock"
+        directory = os.path.dirname(os.path.abspath(lock_path))
+        os.makedirs(directory, exist_ok=True)
+        fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
+        acquired = False
+        try:
+            _acquire_fd_lock(fd, lock_path, self._lock_timeout_s)
+            acquired = True
+            self._lock_tls.depth = 1
+            yield
+        finally:
+            self._lock_tls.depth = 0
+            if acquired:
+                _release_fd_lock(fd)
+            os.close(fd)
+
     def get(self, key: str) -> Optional[Mapping[str, Any]]:
         return self._read_all().get(key)
 
     def put(self, key: str, record: Mapping[str, Any]) -> None:
+        # Serialise the append under the same cross-process lock so a bare
+        # put() cannot interleave with another writer's check→put section.
+        with self.exclusive():
+            self._put_locked(key, record)
+
+    def _put_locked(self, key: str, record: Mapping[str, Any]) -> None:
         rec = dict(record)
         rec["key"] = key
         os.makedirs(os.path.dirname(os.path.abspath(self._path)), exist_ok=True)
@@ -1202,6 +1313,24 @@ class PaymentDedupe:
         now = self._clock().astimezone(timezone.utc)
         key = self.key(pid, ihash)
 
+        # Atomic check→record: stores that expose ``exclusive()`` (e.g.
+        # JsonlDedupeStore's cross-process lockfile) serialise the whole
+        # find_by_payment → get → put sequence so two concurrent writers
+        # cannot both observe "absent" and each record a first-seen attempt.
+        exclusive = getattr(self._store, "exclusive", None)
+        if callable(exclusive):
+            with exclusive():
+                return self._check_locked(pid, ihash, chan, now, key)
+        return self._check_locked(pid, ihash, chan, now, key)
+
+    def _check_locked(
+        self,
+        pid: str,
+        ihash: str,
+        chan: str,
+        now: datetime,
+        key: str,
+    ) -> DedupeResult:
         # Mutation detection: this payment_id previously submitted under a
         # different instruction hash => fail closed, never resubmit.
         for prior in self._store.find_by_payment(pid):

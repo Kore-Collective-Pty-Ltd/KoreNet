@@ -369,11 +369,16 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Generate synthetic MT910 for an event
+        /// Generate synthetic MT910 for an event.
+        /// Mints bank-looking evidence, so it requires the same ZeroTrust gate
+        /// (JWT roles claim + client certificate) as other evidence-asserting
+        /// paths — routine authenticated credentials are not sufficient.
         /// </summary>
         [HttpPost("dpe/generate-synthetic-mt910/{eventId}")]
+        [Authorize(Policy = "ZeroTrust")]
         [ProducesResponseType(typeof(SyntheticMessageResult), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(403)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateSyntheticMT910(
             string eventId,
@@ -391,6 +396,12 @@ namespace KoreNet.API.Controllers
                     {
                         success = true,
                         message = "Synthetic MT910 generated",
+                        // A synthetic message is test/rehearsal artefacts only — it is
+                        // NOT bank-originated evidence and must never feed settlement
+                        // or credit decisions.
+                        synthetic = true,
+                        authoritative = false,
+                        evidenceClass = "SYNTHETIC_TEST_ONLY",
                         data = result
                     });
                 }
@@ -1060,12 +1071,16 @@ namespace KoreNet.API.Controllers
 
         #region Universal Settlement Assertion (USA)
         /// <summary>
-        /// Generate settlement assertion certificate
-        /// Overrides bank denial narratives
+        /// Generate settlement assertion certificate.
+        /// Mints an evidence-grade assertion, so it requires the same ZeroTrust
+        /// gate (JWT roles claim + client certificate) as other evidence-asserting
+        /// paths — routine authenticated credentials are not sufficient.
         /// </summary>
         [HttpPost("usa/generate-assertion")]
+        [Authorize(Policy = "ZeroTrust")]
         [ProducesResponseType(typeof(SettlementAssertionResult), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(403)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateSettlementAssertion(
             [FromBody] SettlementAssertionRequest request,
@@ -1189,11 +1204,16 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Assert settlement finality
+        /// Assert settlement finality.
+        /// Asserts a terminal settlement state, so it requires the same ZeroTrust
+        /// gate (JWT roles claim + client certificate) as other evidence-asserting
+        /// paths — routine authenticated credentials are not sufficient.
         /// </summary>
         [HttpPost("usa/assert-finality/{eventId}")]
+        [Authorize(Policy = "ZeroTrust")]
         [ProducesResponseType(typeof(SettlementAssertionResult), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(403)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> AssertSettlementFinality(
             Guid eventId,

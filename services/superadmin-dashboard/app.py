@@ -375,16 +375,12 @@ def dashboard():
         </tbody></table>
       </div>
       <div class="card">
-        <h3>Live Activity Feed <span class="badge badge-active">Real-time</span></h3>
-        <div style="font-size:12px;font-family:monospace;display:flex;flex-direction:column;gap:6px">
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ff6b35">[TXN]</span> Settlement batch #8421 completed &mdash; 284 transactions</div>
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[SWIFT]</span> MT103 processed &mdash; EUR 250,000 &rarr; Deutsche Bank</div>
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#a78bfa">[KYC]</span> New tenant onboarded: FNB Commercial Enterprise</div>
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[COMP]</span> Compliance scan completed &mdash; 0 violations across 847 tenants</div>
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#58a6ff">[LICK]</span> LICK-PG primeval grandmaster auth cycle &mdash; HMAC-SHA256 valid</div>
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ffd700">[ORACLE]</span> KoreOracle feeds updated &mdash; 142 live price sources</div>
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[VAULT]</span> KoreVault &mdash; 847 escrow contracts active, quantum secured</div>
-          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ff6b35">[APEX]</span> Global apex orchestration pulse &mdash; 30/30 services OK</div>
+        <h3>Live Activity Feed <span class="badge" style="background:#7f1d1d;color:#fca5a5;border:1px solid #fca5a5">UNVERIFIED</span></h3>
+        <div style="font-size:12px;font-family:monospace;display:flex;flex-direction:column;gap:6px;color:#fbbf24">
+          <div><strong>No live activity source is wired to this page.</strong></div>
+          <div>State: <strong>unverified</strong> &mdash; blocked: EventBus / settlement-ledger telemetry feed.</div>
+          <div>Previously displayed entries were static placeholders, not real-time events; they have been removed.</div>
+          <div style="color:#8b949e">Beneficiary-credit and settlement claims require verified evidence and are never asserted from this surface.</div>
         </div>
       </div>
     </div>

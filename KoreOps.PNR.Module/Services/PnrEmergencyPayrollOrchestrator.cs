@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Common.Fabric.Audit;
+using Common.Fabric.SettlementTruth;
 using KoreOps.PNR.Module.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -314,6 +315,29 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         if (!SameAuthority(release.ProcessAcknowledgedBy, ProcessAckAuthorityRef))
             return Halt(release, "Process acknowledgement missing from The Operator Ops", release.Phase);
 
+        // GUARD — durable internal-outcome decision: marking the batch Executed is an
+        // internal outcome advancing the workflow, so a durable decision must exist
+        // first. Absent/conflicting/ambiguous authority fails closed automatically.
+        var execScope = "EmergencyPayrollExecution";
+        await PnrSettlementTruthGuards.DecisionLedger.DecideAsync(new InternalOutcomeDecisionRequest(
+            PaymentId: ticketId,
+            Scope: execScope,
+            ProposedOutcome: ProposedInternalOutcome.InternallySettled,
+            CandidateAuthorities: new[] { ProcessAckAuthorityRef },
+            RuleId: PaymentTruthControls.RuleId,
+            RuleVersion: PaymentTruthControls.RuleVersion,
+            EvidenceRef: $"{release.Mt199Reference}|{release.PayrollRosterHash}",
+            Decider: "PNR-EMERGENCY-PAYROLL-ORCHESTRATOR",
+            NextAuthorisedAction: "MARK_EXECUTED"), ct);
+        var execVerdict = await PnrSettlementTruthGuards.DecisionLedger.AuthorizeAdvancementAsync(
+            ticketId, execScope, "MARK_EXECUTED", ct);
+        if (!execVerdict.Allowed)
+        {
+            return Halt(release,
+                $"Execution outcome cannot advance the workflow ({execVerdict.Code}): {execVerdict.Detail}",
+                release.Phase);
+        }
+
         var eftBatchRef = $"EFT-BATCH-EPR-{DateTime.UtcNow:yyyyMMddHHmmss}";
         var updatedPayments = new List<EmergencyPayrollPaymentLine>();
 
@@ -410,6 +434,48 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         var verifyGate = _gates.Evaluate(PnrDomain.Release, hasExplicitApproval: true, hasVerification: true);
         if (!verifyGate.Allowed)
             return Halt(release, verifyGate.Reason, release.Phase);
+
+        // GUARD — completion claim: 'Verified' asserts end-to-end payroll completion.
+        // That requires authenticated beneficiary-credit evidence per payment; this
+        // path only ever records rail transport acknowledgements, so the claim fails
+        // closed, the outstanding leg stays open, and reconciliation continues.
+        // Internal rail posting is never promoted to beneficiary credit.
+        var creditOutstanding = new List<string>();
+        foreach (var line in release.Payments.Where(p => p.Status == EmergencyPayrollPaymentStatus.Sent))
+        {
+            var projection = await PnrSettlementTruthGuards.EvidenceRegister.ProjectAsync(
+                $"EPR-{ticketId}-{line.BeneficiaryId}", ct);
+            if (!projection.BeneficiaryCredited)
+            {
+                creditOutstanding.Add($"{line.BeneficiaryId} (facts: {string.Join(",", projection.RecordedClasses)})");
+            }
+        }
+
+        if (creditOutstanding.Count > 0)
+        {
+            var decision = PaymentTruthControls.EvaluateCompletionClaim(
+                scope: "EmergencyPayrollVerification",
+                paymentIdentity: ticketId,
+                evidenceRef: release.EftBatchReference ?? string.Empty,
+                decider: "PNR-EMERGENCY-PAYROLL-ORCHESTRATOR");
+
+            await _auditTrail.LogAsync("EmergencyPayrollVerification.Blocked", new
+            {
+                ticketId,
+                decision.DecisionRecordId,
+                Decision = decision.Decision.ToString(),
+                decision.RuleId,
+                decision.RuleVersion,
+                decision.Reason,
+                beneficiaryCreditOutstanding = creditOutstanding.Count
+            });
+
+            return Halt(release,
+                $"Verification refused ({decision.Code}): beneficiary credit is outstanding for " +
+                $"{creditOutstanding.Count} payment(s) — rail acknowledgement is not beneficiary credit. " +
+                $"Decision {decision.DecisionRecordId}; reconciliation continues.",
+                release.Phase);
+        }
 
         var updated = release with
         {

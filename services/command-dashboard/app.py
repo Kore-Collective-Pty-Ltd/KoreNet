@@ -1057,12 +1057,12 @@ def deployments_page():
 @app.route("/transactions")
 def transactions_page():
     body = """
-    <div class="page-header">Transaction Operations <span class="badge badge-live">LIVE</span></div>
+    <div class="page-header">Transaction Operations <span class="badge">UNVERIFIED</span></div>
     <div class="stats-row">
-      <div class="stat-card"><div class="label">24h Volume</div><div class="value gold">$2.4M</div><div class="sub">14,847 transactions</div></div>
-      <div class="stat-card"><div class="label">Avg Latency</div><div class="value cyan">12ms</div><div class="sub">P99: 45ms</div></div>
-      <div class="stat-card"><div class="label">Success Rate</div><div class="value green">99.97%</div><div class="sub">4 failures in 24h</div></div>
-      <div class="stat-card"><div class="label">Active Rails</div><div class="value green">8</div><div class="sub">All operational</div></div>
+      <div class="stat-card"><div class="label">24h Volume</div><div class="value">&mdash;</div><div class="sub">No telemetry source wired</div></div>
+      <div class="stat-card"><div class="label">Avg Latency</div><div class="value">&mdash;</div><div class="sub">Unverified</div></div>
+      <div class="stat-card"><div class="label">Success Rate</div><div class="value">&mdash;</div><div class="sub">Cannot be asserted</div></div>
+      <div class="stat-card"><div class="label">Active Rails</div><div class="value">&mdash;</div><div class="sub">No rail health feed wired</div></div>
     </div>
     <div class="grid">
       <div class="card">
@@ -1086,17 +1086,14 @@ def transactions_page():
       </div>
     </div>
     <div class="card">
-      <h2>Recent Transactions <span class="badge badge-live">Live Feed</span></h2>
-      <table>
-        <thead><tr><th>TXN ID</th><th>Type</th><th>Amount</th><th>Source</th><th>Destination</th><th>Status</th><th>Time</th></tr></thead>
-        <tbody>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-A7F3B2C1-48E2</td><td>SWIFT</td><td style="color:#ffd700">$250,000</td><td>ABSA Nostro</td><td>Barclays London</td><td><span class="dot dot-green"></span>Settled</td><td>14:32</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-C4D8E1F6-91A3</td><td>RTGS</td><td style="color:#ffd700">R45,000,000</td><td>FNB Reserve</td><td>SARB</td><td><span class="dot dot-green"></span>Settled</td><td>14:28</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-B9E2F4A7-37D1</td><td>Blockchain</td><td style="color:#ffd700">2.5 BTC</td><td>KoreVault</td><td>0x7a2B...4f91</td><td><span class="dot dot-green"></span>Confirmed</td><td>14:25</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-E1A3C5D8-62F4</td><td>SEPA</td><td style="color:#ffd700">&euro;180,000</td><td>ABN AMRO</td><td>Deutsche Bank</td><td><span class="dot dot-green"></span>Settled</td><td>14:21</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-F7D4B2E9-85C3</td><td>EFT</td><td style="color:#ffd700">R2,450,000</td><td>Investec</td><td>FNB</td><td><span class="dot dot-yellow"></span>Processing</td><td>14:18</td></tr>
-        </tbody>
-      </table>
+      <h2>Recent Transactions <span class="badge">UNVERIFIED — NO LIVE FEED</span></h2>
+      <div style="border:1px solid #8a6d3b;background:rgba(138,109,59,.08);border-radius:8px;padding:14px 16px;color:#e6c87a;font-size:12px;line-height:1.6">
+        <strong>No live transaction feed is wired to this page.</strong><br>
+        No settlement ledger, EventBus, or beneficiary-credit evidence source is connected, so no
+        transaction status &mdash; settled, confirmed, or otherwise &mdash; can be truthfully reported here.
+        State: <strong>unverified</strong> &mdash; blocked: settlement ledger + beneficiary-credit evidence source.
+        Previously displayed rows were static placeholders, not evidence of any payment.
+      </div>
     </div>
     <script>
     function initiateTx() {
@@ -1104,7 +1101,8 @@ def transactions_page():
       fetch('/api/v1/ops/transaction', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('txResult');
         el.className = 'result-box active';
-        el.innerHTML = '<h3>Transaction Executed</h3><div class="q-metric"><span class="q-label">TXN ID</span><span class="q-val q-cyan">'+d.transactionId+'</span></div><div class="q-metric"><span class="q-label">Type</span><span class="q-val q-green">'+d.type+'</span></div><div class="q-metric"><span class="q-label">Amount</span><span class="q-val q-gold">'+d.amount+' '+d.currency+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Settlement</span><span class="q-val q-green">'+d.settlement+'</span></div><div class="q-metric"><span class="q-label">UETR</span><span class="q-val q-purple">'+d.uetr+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+        const blocked = d.status === 'NOT_IMPLEMENTED';
+        el.innerHTML = '<h3>'+(blocked ? 'Operation Blocked — Not Executed' : 'Transaction Submitted')+'</h3><div class="q-metric"><span class="q-label">Capability</span><span class="q-val q-cyan">'+(d.capability || d.transactionId || 'n/a')+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val">'+(d.status || '')+'</span></div>'+(d.message ? '<div class="q-metric"><span class="q-label">Message</span><span class="q-val">'+d.message+'</span></div>' : '')+(d.requiredBackend ? '<div class="q-metric"><span class="q-label">Required Backend</span><span class="q-val">'+d.requiredBackend+'</span></div>' : '');
       });
     }
     function traceTx() {
@@ -1112,6 +1110,10 @@ def transactions_page():
       fetch('/api/v1/ops/trace', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({transactionId:txId})}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('traceResult');
         el.className = 'result-box active';
+        if (d.status === 'NOT_IMPLEMENTED' || !Array.isArray(d.hops)) {
+          el.innerHTML = '<h3>Trace Unavailable</h3><div class="q-metric"><span class="q-label">Status</span><span class="q-val">'+(d.status || 'UNAVAILABLE')+'</span></div>'+(d.message ? '<div class="q-metric"><span class="q-label">Message</span><span class="q-val">'+d.message+'</span></div>' : '');
+          return;
+        }
         let hops = d.hops.map((h,i)=>'<div class="q-metric"><span class="q-label">Hop '+(i+1)+': '+h.layer+'</span><span class="q-val q-cyan">'+h.status+'</span></div>').join('');
         el.innerHTML = '<h3>Deep Root Trace: '+d.transactionId+'</h3>'+hops+'<div class="q-metric"><span class="q-label">Total Hops</span><span class="q-val q-gold">'+d.totalHops+'</span></div><div class="q-metric"><span class="q-label">Trace Time</span><span class="q-val q-green">'+d.traceTime+'</span></div>';
       });
@@ -1124,26 +1126,21 @@ def transactions_page():
 @app.route("/settlements")
 def settlements_page():
     body = """
-    <div class="page-header">Settlement Engine <span class="badge badge-live">T+0</span></div>
+    <div class="page-header">Settlement Engine <span class="badge">UNVERIFIED</span></div>
     <div class="stats-row">
-      <div class="stat-card"><div class="label">Settled (24h)</div><div class="value gold">$1.8B</div><div class="sub">4,821 settlements</div></div>
-      <div class="stat-card"><div class="label">Pending</div><div class="value cyan">12</div><div class="sub">In pipeline</div></div>
-      <div class="stat-card"><div class="label">Failed</div><div class="value green">0</div><div class="sub">100% success</div></div>
-      <div class="stat-card"><div class="label">Avg Time</div><div class="value cyan">1.2s</div><div class="sub">T+0 target met</div></div>
+      <div class="stat-card"><div class="label">Settled (24h)</div><div class="value">&mdash;</div><div class="sub">No settlement evidence source wired</div></div>
+      <div class="stat-card"><div class="label">Pending</div><div class="value">&mdash;</div><div class="sub">Unverified</div></div>
+      <div class="stat-card"><div class="label">Failed</div><div class="value">&mdash;</div><div class="sub">Cannot be asserted</div></div>
+      <div class="stat-card"><div class="label">Avg Time</div><div class="value">&mdash;</div><div class="sub">Unverified</div></div>
     </div>
     <div class="card">
-      <h2>Settlement Pipeline <span class="badge badge-live">Active</span></h2>
-      <table>
-        <thead><tr><th>Batch</th><th>Rail</th><th>Volume</th><th>Count</th><th>Status</th><th>Time</th></tr></thead>
-        <tbody>
-          <tr><td style="color:#00d4ff">BATCH-4821</td><td>SWIFT MT103</td><td style="color:#ffd700">$250M</td><td>1,204</td><td><span class="dot dot-green"></span>Settled</td><td>0.8s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4820</td><td>RTGS</td><td style="color:#ffd700">R890M</td><td>412</td><td><span class="dot dot-green"></span>Settled</td><td>1.1s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4819</td><td>SEPA</td><td style="color:#ffd700">&euro;180M</td><td>3,421</td><td><span class="dot dot-green"></span>Settled</td><td>0.9s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4818</td><td>Blockchain</td><td style="color:#ffd700">142 BTC</td><td>1,847</td><td><span class="dot dot-green"></span>Confirmed</td><td>1.4s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4817</td><td>EFT</td><td style="color:#ffd700">R2.1B</td><td>4,102</td><td><span class="dot dot-green"></span>Settled</td><td>1.0s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4816</td><td>ACH</td><td style="color:#ffd700">$45M</td><td>2,847</td><td><span class="dot dot-green"></span>Settled</td><td>1.3s</td></tr>
-        </tbody>
-      </table>
+      <h2>Settlement Pipeline <span class="badge">UNVERIFIED — NO LIVE FEED</span></h2>
+      <div style="border:1px solid #8a6d3b;background:rgba(138,109,59,.08);border-radius:8px;padding:14px 16px;color:#e6c87a;font-size:12px;line-height:1.6">
+        <strong>No settlement ledger feed is wired to this page.</strong><br>
+        Batch-level settlement status cannot be truthfully reported without beneficiary-credit
+        evidence. State: <strong>unverified</strong> &mdash; blocked: settlement ledger +
+        beneficiary-credit evidence source. Previously displayed rows were static placeholders.
+      </div>
     </div>
     <div class="grid" style="margin-top:20px">
       <div class="card">
@@ -1154,15 +1151,10 @@ def settlements_page():
         <div id="settResult" class="result-box"></div>
       </div>
       <div class="card">
-        <h2>Escrow Contracts <span class="badge badge-live">847 Active</span></h2>
-        <table>
-          <thead><tr><th>Contract</th><th>Amount</th><th>Parties</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td style="color:#00d4ff">ESC-0847</td><td style="color:#ffd700">$5M</td><td>KoreVault / ABSA</td><td><span class="dot dot-green"></span>Active</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0846</td><td style="color:#ffd700">R120M</td><td>FNB / Investec</td><td><span class="dot dot-green"></span>Active</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0845</td><td style="color:#ffd700">&euro;8M</td><td>ABN AMRO / Barclays</td><td><span class="dot dot-green"></span>Active</td></tr>
-          </tbody>
-        </table>
+        <h2>Escrow Contracts <span class="badge">UNVERIFIED</span></h2>
+        <div style="border:1px solid #8a6d3b;background:rgba(138,109,59,.08);border-radius:8px;padding:14px 16px;color:#e6c87a;font-size:12px;line-height:1.6">
+          No escrow registry feed is wired to this page; contract counts and states cannot be verified.
+        </div>
       </div>
     </div>
     <script>
@@ -1171,7 +1163,8 @@ def settlements_page():
       fetch('/api/v1/ops/settle', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('settResult');
         el.className = 'result-box active';
-        el.innerHTML = '<h3>Settlement Complete</h3><div class="q-metric"><span class="q-label">TXN</span><span class="q-val q-cyan">'+d.transactionId+'</span></div><div class="q-metric"><span class="q-label">Rail</span><span class="q-val q-green">'+d.rail+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Settlement Time</span><span class="q-val q-gold">'+d.settlementTime+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+        const blocked = d.status === 'NOT_IMPLEMENTED';
+        el.innerHTML = '<h3>'+(blocked ? 'Settlement Blocked — Not Executed' : 'Settlement Submitted')+'</h3><div class="q-metric"><span class="q-label">Capability</span><span class="q-val q-cyan">'+(d.capability || d.transactionId || 'n/a')+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val">'+(d.status || '')+'</span></div>'+(d.message ? '<div class="q-metric"><span class="q-label">Message</span><span class="q-val">'+d.message+'</span></div>' : '')+(d.requiredBackend ? '<div class="q-metric"><span class="q-label">Required Backend</span><span class="q-val">'+d.requiredBackend+'</span></div>' : '');
       });
     }
     </script>"""

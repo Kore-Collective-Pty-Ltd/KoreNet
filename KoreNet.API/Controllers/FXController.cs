@@ -37,7 +37,23 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("convert")]
-        public async Task<IActionResult> Convert([FromBody] FXConvertRequest request) => Ok(new { success = true, conversionId = $"FX-{Guid.NewGuid().ToString()[..8].ToUpper()}", fromCurrency = request.FromCurrency, toCurrency = request.ToCurrency, fromAmount = request.Amount, toAmount = request.Amount * 0.055m, rate = 0.055m, fee = request.Amount * 0.001m, status = "COMPLETED", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> Convert([FromBody] FXConvertRequest request)
+        {
+            // Truthful blocked: the previous stub returned COMPLETED with an
+            // invented rate (0.055) and fee. The real FX service lives in
+            // FX.Module (IFXService) which is not referenced by this API.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                fromCurrency = request.FromCurrency,
+                toCurrency = request.ToCurrency,
+                fromAmount = request.Amount,
+                error = "FX currency conversion is not implemented on this surface.",
+                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Rates.
         /// </summary>
@@ -48,7 +64,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("rates")]
-        public async Task<IActionResult> GetRates([FromQuery] string? baseCurrency) => Ok(new { success = true, baseCurrency = baseCurrency ?? "ZAR", rates = new[] { new { currency = "USD", rate = 0.055m }, new { currency = "EUR", rate = 0.051m }, new { currency = "GBP", rate = 0.044m }, new { currency = "CNY", rate = 0.40m } }, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetRates([FromQuery] string? baseCurrency)
+        {
+            // Truthful blocked: the previous stub returned hard-coded rates.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                baseCurrency = baseCurrency ?? "ZAR",
+                error = "FX rate lookup is not implemented on this surface.",
+                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Rate.
         /// </summary>
@@ -60,7 +88,20 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("rate/{fromCurrency}/{toCurrency}")]
-        public async Task<IActionResult> GetRate(string fromCurrency, string toCurrency) => Ok(new { success = true, fromCurrency, toCurrency, rate = 0.055m, spread = 0.001m, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetRate(string fromCurrency, string toCurrency)
+        {
+            // Truthful blocked: the previous stub returned a hard-coded rate.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                fromCurrency,
+                toCurrency,
+                error = "FX rate lookup is not implemented on this surface.",
+                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Create Hedge.
         /// </summary>
@@ -71,7 +112,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("hedge")]
-        public async Task<IActionResult> CreateHedge([FromBody] FXHedgeRequest request) => Ok(new { success = true, hedgeId = $"FXH-{Guid.NewGuid().ToString()[..8].ToUpper()}", currencyPair = request.CurrencyPair, notional = request.Notional, direction = request.Direction ?? "BUY", maturityDate = DateTime.UtcNow.AddDays(30).ToString("yyyy-MM-dd"), status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> CreateHedge([FromBody] FXHedgeRequest request)
+        {
+            // Truthful blocked: the previous stub returned an ACTIVE hedge with
+            // a fabricated maturity. No hedge service is wired into this API.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                currencyPair = request.CurrencyPair,
+                notional = request.Notional,
+                error = "FX hedge creation is not implemented on this surface.",
+                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// List Hedges.
         /// </summary>

@@ -60,6 +60,13 @@ import requests
 import urllib3
 from requests.exceptions import RequestException
 
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+)
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 LOG_FILE = "/tmp/investec_account_closures_marjorie_attorneys.log"
@@ -698,7 +705,44 @@ def sweep_residual_balance(ctx: ClosureContext) -> None:
     headers, body, _ = make_headers(
         ctx.kore_id, payload, "omega-celestial-sovereign-quantum"
     )
-    rec = _post("/api/investec/openbanking/payments", headers, body, timeout=120)
+    # Durable idempotency: the pre-closure residual sweep may only be
+    # dispatched once per source account across restarts/retries.
+    _pid = f"investec-closure-sweep-{ctx.account_id}"
+    _inst = {
+        "amount": float(ctx.residual_balance),
+        "currency": ctx.currency,
+        "rail": "PASA_UNIVERSAL_SETTLEMENT",
+        "reason": "PRE_CLOSURE_RESIDUAL_SWEEP",
+        "masterReference": MASTER_REFERENCE,
+        "sourceAccount": ctx.account_id,
+        "destinationAccount": SWEEP_TARGET_ACCOUNT_ID,
+    }
+    try:
+        _resp = payment_post(
+            f"{API_ROOT}/api/investec/openbanking/payments",
+            payment_id=_pid,
+            instruction=_inst,
+            data=body,
+            headers=headers,
+            timeout=120,
+            verify=False,
+        )
+        rec = {
+            "url": f"{API_BASE_URL}/api/investec/openbanking/payments",
+            "status_code": _resp.status_code,
+            "ok": 200 <= _resp.status_code < 300,
+        }
+        try:
+            rec["body"] = _resp.json()
+        except Exception:
+            rec["body"] = _resp.text[:2000]
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        rec = {
+            "url": f"{API_BASE_URL}/api/investec/openbanking/payments",
+            "status_code": None,
+            "ok": False,
+            "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+        }
     rec["step"] = "residual-sweep-payment"
     ctx.api_calls.append(rec)
 

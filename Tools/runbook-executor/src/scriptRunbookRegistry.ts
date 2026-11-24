@@ -45,6 +45,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-CSRB-DISBURSEMENT-001': 'Scripts/rb_csrb_disbursement_001.py',
   'RB-CSRB-INSTRUCTION-POSTING-001': 'Scripts/rb_csrb_instruction_posting_001.py',
   'RB-CSRB-PAIRED-WALLET-FUNDING-001': 'Scripts/rb_csrb_paired_wallet_funding_001.py',
+  'RB-CSOB-SK-MULTICASH-SUBMIT-001': 'Scripts/rb_csob_sk_multicash_submit_001.py',
   'RB-DEPLOY-001': 'Scripts/rb_deploy_001.py',
   'RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001': 'Scripts/rb_emirates_tenant_ingress_rollout_001.py',
   'RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001': 'Scripts/rb_emirates_tenant_portal_rollout_001.py',
