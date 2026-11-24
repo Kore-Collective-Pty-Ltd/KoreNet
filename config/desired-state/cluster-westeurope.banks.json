@@ -2,18 +2,19 @@
  "ManifestId": "dsm-bank-westeurope-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-westeurope",
- "Version": 1,
- "IssuedAtUtc": "2026-11-24T17:35:00Z",
+ "Version": 2,
+ "IssuedAtUtc": "2026-11-24T19:55:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
-  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — bank-* namespaces on aks-korenet-banks-westeurope, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. Non-member namespaces not declared here (owner decision): bank-cekoskbx (CSOB SK), bank-ubswchzh (UBS, documentary founder), bank-bnghnl2g, bank-bunqnl2a, bank-flornl2a, bank-fvlbnl22, bank-nwabnl2g, bank-snsbnl2a, bank-trionl2u",
+  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — bank-* namespaces on aks-korenet-banks-westeurope, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. W6 re-verify 2026-11-24: bank-ubswchzh live 1/1 bank-agent-node:1.1.7 (UBS Group AG, UBSWCHZH — documentary USETTL founder, not a member-bank-roots member) admitted as desk; bank-cekoskbx holds only a suspended CSOB SK statement-collector CronJob + network-contract ConfigMap (rail artifact, not a desk); bank-bnghnl2g, bank-bunqnl2a, bank-flornl2a, bank-fvlbnl22, bank-nwabnl2g, bank-snsbnl2a, bank-trionl2u are empty namespace shells (kube-root-ca.crt only, ~185d, zero workloads) — retired candidates, owner decision",
   "edgeNamespaces": [],
   "edgeAbsentNamespaces": [
    "bank-abnanl2a",
    "bank-deutdeff",
    "bank-ingbnl2a",
    "bank-rabonl2u",
+   "bank-ubswchzh",
    "bank-zkbkchzz"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
@@ -114,6 +115,25 @@
     "baselineSource": "live-inventory-2026-11-24; USETTL member zurich-cantonal-bank (ZKBKCHZZ, ADMITTED, pairingId BAP-ZKBKCHZZ-KORE-CH-001); deployed name is zurich-kantonalbank-agent-node — recorded as observed; codifies already-running desk (DESK-RECON W4)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
+  },
+  {
+   "Name": "ubs-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-ubswchzh",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24 (W6 desk-manifests re-verify); UBS Group AG (UBSWCHZH; account profiles config/accounts/ubs.yaml + _bank_accounts_ubs.yaml, site/usettl/banks/ubs + ubs-ubswchzh documentary founder dirs, correspondent-index europe_west-4); documentary founder only — NO USETTL member-bank-roots member — admitted as live desk, membership remains an owner decision (DESK-RECON W6)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
   }
  ],
  "Amendments": [
@@ -121,6 +141,11 @@
    "atUtc": "2026-11-24T17:35:00Z",
    "by": "Devin-W4-desk-targets-remediation",
    "change": "manifest created: codifies 5 live-verified USETTL member agent-node desks on aks-korenet-banks-westeurope that had no desired-state coverage (DESK-RECON gap closure; deployments pre-exist, 1/1 bank-agent-node:1.1.7)"
+  },
+  {
+   "atUtc": "2026-11-24T19:55:00Z",
+   "by": "Devin-W6-desk-manifests",
+   "change": "admitted ubs-agent-node @ bank-ubswchzh (UBSWCHZH, UBS Group AG — documentary founder, no member): live 1/1 bank-agent-node:1.1.7 verified read-only; membership stays owner decision. Re-verified 7 sibling namespaces as empty shells (no workloads) and bank-cekoskbx as CSOB rail artifact only — recorded in Baseline.source, retirement is owner decision"
   }
  ]
 }

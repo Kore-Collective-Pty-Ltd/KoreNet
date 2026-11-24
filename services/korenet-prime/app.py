@@ -28,6 +28,7 @@ import json
 import logging
 import os
 import sys
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -44,7 +45,7 @@ from enterprise_search import (
     MemorySearchSource,
 )
 from eventfabric import EventPublisher, EventValidationError
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from fleet_seed import seed_fleet
 from forecast import Forecaster, ForecastError
@@ -234,17 +235,49 @@ if _registry.backend() != "SqlServerBackend":
 # capability granted, no liveness asserted). Disable with
 # FLEET_SEED_ON_STARTUP=false. Live bus heartbeats supersede these markers once
 # event ingestion is wired.
-if os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false":
+_fleet_seed_pending = (
+    os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false"
+)
+_fleet_seed_lock = threading.Lock()
+
+
+def _seed_fleet_if_pending(cid: str = "startup") -> None:
+    """Seed once; retried after a durable registry recovers from a startup outage."""
+    global _fleet_seed_pending
+    if not _fleet_seed_pending or not _fleet_seed_lock.acquire(blocking=False):
+        return
     try:
-        _seeded = seed_fleet(_registry, _command_centre)
-        _emit("korenet_prime.fleet.seeded", "startup", {"agents": _seeded})
+        if not _fleet_seed_pending:
+            return
+        seeded = seed_fleet(_registry, _command_centre)
+        _fleet_seed_pending = False
+        _emit("korenet_prime.fleet.seeded", cid, {"agents": seeded})
     except Exception as exc:  # never block startup
         _emit(
             "korenet_prime.fleet.seed_failed",
-            "startup",
-            {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
+            cid,
+            {
+                "reasonType": type(exc).__name__,
+                "topic": "korenet-infrastructure-errors",
+            },
             severity="MEDIUM",
         )
+    finally:
+        _fleet_seed_lock.release()
+
+
+_seed_fleet_if_pending()
+
+
+def _check_dependencies(cid: str) -> Dict[str, bool]:
+    return check_dependencies(
+        _memory,
+        _registry,
+        _trust_ephemeral,
+        _publisher,
+        cid,
+        on_durable_registry=_seed_fleet_if_pending,
+    )
 
 
 # ---------------------------------------------------------------- models
@@ -437,43 +470,35 @@ async def stop_audit_readiness():
             pass
 
 
-@app.get("/readyz")
-def production_readiness():
-    checks = {
-        "memoryDurable": all(
-            value != "InMemoryBackend" for value in _memory.backends().values()
-        ),
-        "memoryNotDegraded": not _memory.degraded(),
-        "registryDurable": _registry.backend() != "InMemoryBackend",
-        "trustConfigured": not _trust_ephemeral,
-        "serviceBusDeliveryConfirmed": _publisher.delivery_confirmed("servicebus"),
-    }
-    try:
-        checks["databaseReachable"] = db.readiness()
-    except Exception as error:
-        checks["databaseReachable"] = False
-        _emit(
-            "korenet_prime.readiness.database_failed",
-            str(uuid.uuid4()),
-            {
-                "reasonType": type(error).__name__,
-                "topic": "korenet-infrastructure-errors",
-            },
-            severity="HIGH",
-        )
-    ready = all(checks.values())
-    return JSONResponse(
-        status_code=200 if ready else 503,
-        content={"service": SERVICE, "ready": ready, "checks": checks},
-    )
-
-
 class ReadinessResponse(BaseModel):
     service: str
     ready: bool
     checks: Dict[str, bool]
     correlationId: str
     timestampUtc: str
+
+
+@app.middleware("http")
+async def production_dependency_gate(request: Request, call_next):
+    """No API operations when durable production dependencies are unavailable."""
+    required = (
+        os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower()
+        == "true"
+    )
+    if required and request.url.path not in {
+        "/livez",
+        "/health",
+        "/readyz",
+        "/openapi.json",
+    }:
+        cid = _cid(request.headers.get("X-Correlation-ID"))
+        checks = _check_dependencies(cid)
+        if not all(checks.values()):
+            return JSONResponse(
+                status_code=503,
+                content={"service": SERVICE, "ready": False, "correlationId": cid},
+            )
+    return await call_next(request)
 
 
 @app.get(
@@ -490,7 +515,7 @@ class ReadinessResponse(BaseModel):
 )
 def readyz(x_correlation_id: Optional[str] = Header(default=None)):
     cid = _cid(x_correlation_id)
-    checks = check_dependencies(_memory, _registry, _trust_ephemeral, _publisher, cid)
+    checks = _check_dependencies(cid)
     ready = all(checks.values())
     if not ready:
         _emit(
@@ -511,12 +536,25 @@ def readyz(x_correlation_id: Optional[str] = Header(default=None)):
     )
 
 
+@app.get("/livez")
+def livez() -> Dict[str, Any]:
+    """Liveness is independent of credentials, queues and durable backends."""
+    return {"service": SERVICE, "live": True}
+
+
 @app.get("/health")
 def health() -> Dict[str, Any]:
+    required = (
+        os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").strip().lower()
+        == "true"
+    )
+    checks = _check_dependencies("health") if required else {}
+    ready = all(checks.values()) if required else True
     return {
         "service": SERVICE,
         "version": VERSION,
-        "status": "healthy",
+        "ready": ready,
+        "status": "healthy" if ready else "degraded",
         "eventSinks": _publisher.describe_sinks(),
         "embeddings": "configured" if embeddings.is_configured() else "lexical-only",
         "memoryBackends": _memory.backends(),

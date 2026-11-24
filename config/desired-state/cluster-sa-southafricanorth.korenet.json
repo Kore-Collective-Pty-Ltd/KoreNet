@@ -180,7 +180,8 @@
     "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
    },
    "Baseline": {
-    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): member fnb shares BIC FIRNZAJJ with member rmb (rmb-agent-node @ bank-firnzajj) - FIRNZAJJ is the FirstRand group BIC recorded by both config/accounts/fnb.yaml and config/accounts/rmb.yaml; owner to confirm which member this desk serves"
    }
   },
   {
