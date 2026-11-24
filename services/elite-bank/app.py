@@ -1092,12 +1092,13 @@ SETTLEMENTS_TEMPLATE = """<!DOCTYPE html>
 """ + _NAV_TABS + """
   <div class="kpi-grid">
     <div class="kpi-card"><div class="number">{{ settlements|length }}</div><div class="label">Total</div></div>
-    <div class="kpi-card"><div class="number" style="color:#00ff88">{{ settlements|selectattr('status','equalto','settled')|list|length }}</div><div class="label">Settled</div></div>
+    <div class="kpi-card"><div class="number" style="color:#00ff88">{{ settlements|selectattr('status','equalto','settled')|list|length }}</div><div class="label">Reported settled (unverified)</div></div>
     <div class="kpi-card"><div class="number" style="color:#ffcc00">{{ settlements|selectattr('status','equalto','pending')|list|length }}</div><div class="label">Pending</div></div>
     <div class="kpi-card"><div class="number" style="color:#4da6ff">{{ settlements|selectattr('status','equalto','processing')|list|length }}</div><div class="label">Processing</div></div>
   </div>
   <div class="card">
     <h2>Settlement History</h2>
+    <p style="color:#7a8ba8;font-size:12px;margin-top:0">Statuses are upstream-reported and unverified — 'settled' here is not beneficiary-credit evidence.</p>
     {% if settlements %}
     <table>
       <thead><tr><th>Reference</th><th>Rail</th><th>Currency</th><th>Amount</th><th>Status</th><th>Timestamp</th></tr></thead>
