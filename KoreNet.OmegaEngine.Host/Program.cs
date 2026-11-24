@@ -112,6 +112,13 @@ app.UseSwagger();
 app.UseSwaggerUI();
 app.MapHealthChecks("/health");
 
+app.MapGet("/omega/store-status", (IServiceProvider sp) => new
+{
+    sealStore = sp.GetService<SqlSealStore>() is not null,
+    truthStore = sp.GetService<SqlTruthStore>() is not null,
+    cascadeSql = sp.GetService<ICascadeStore>() is SqlCascadeStore,
+});
+
 // ---- Capability probes ----------------------------------------------------
 app.MapGet("/omega/capabilities", (IEnumerable<IOmegaCapabilityService> caps) =>
     caps.Select(c => c.Descriptor).OrderBy(d => d.CapabilityId));
