@@ -50,12 +50,12 @@ def generate_finality_certificate_pdf(tx: dict, output_dir: Path) -> Path:
         ["Runbook ID", tx["runbook_id"]],
         ["Execution ID", tx["exec_id"]],
         ["Correlation ID", tx["correlation_id"]],
-        ["Settlement Finality", "FINAL AND IRREVOCABLE"],
-        ["Settlement Type", "T+0 Immediate"],
+        ["Settlement Finality", "INTERNAL LEDGER DELIVERY — beneficiary-account credit NOT evidenced"],
+        ["Settlement Type", "T+0 Internal Journal Entry / Book Transfer"],
         ["Transfer Mode", "Internal Journal Entry / Book Transfer"],
         ["Timestamp (UTC)", tx["settlement_time_utc"]],
-        ["Blockchain Anchor", tx["blockchain_anchor"]],
-        ["Finality Hash", tx["finality_hash"]],
+        ["Internal Record Hash", tx["blockchain_anchor"]],
+        ["Finality Hash (internal)", tx["finality_hash"]],
     ]
 
     cert_table = Table(cert_rows, colWidths=[2.2 * inch, 4.3 * inch])
@@ -108,8 +108,9 @@ def generate_finality_certificate_pdf(tx: dict, output_dir: Path) -> Path:
     story.append(Paragraph("Attestation", styles["Head"]))
     story.append(
         Paragraph(
-            "This certificate confirms that the above transaction has reached settlement finality under KoreNation sovereign controls. "
-            "The transfer is recorded as final, complete, and irrevocable in the sovereign settlement lifecycle.",
+            "This certificate records an internal ledger (book-transfer) delivery under KoreNation sovereign controls. "
+            "It is NOT evidence of beneficiary-account credit, rail settlement, or external payment finality — "
+            "those require authenticated destination-side evidence per the settlement-truth policy.",
             styles["BodyText"],
         )
     )
