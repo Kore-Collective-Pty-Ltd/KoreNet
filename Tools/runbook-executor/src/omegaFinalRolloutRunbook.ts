@@ -16,6 +16,10 @@ export const MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-CONTROL-PLANE-ROLLOUT-001';
 export const MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-TREASURY-OPS-ROLLOUT-001';
+export const WISE_PORTAL_ROLLOUT_RUNBOOK_ID =
+  'RB-WISE-PORTAL-ROLLOUT-001';
+export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -87,6 +91,23 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
         && payload['signingConfigured'] === true
         ? null
         : 'autonomy health must report success=true, status=READY, and signingConfigured=true';
+    },
+  },
+  [KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_NS_FASTAPI',
+    namespace: 'korenet',
+    deployment: 'korenet-infrastructure-fastapi',
+    container: 'korenet-infrastructure-fastapi',
+    imagePattern:
+      /^korenetsacr\.azurecr\.io\/korenet\/korenet-infrastructure-fastapi@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000/api/v1/health',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'OPERATIONAL'
+        ? null
+        : 'korenet-ns fastapi health must report status=OPERATIONAL';
     },
   },
   [MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID]: {
@@ -185,6 +206,22 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       return payload['status'] === 'ready' && payload['service'] === 'mcp-treasury-ops-server'
         ? null
         : 'mcp-treasury-ops readiness must report status=ready and service=mcp-treasury-ops-server';
+    },
+  },
+  [WISE_PORTAL_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_WISE_PORTAL',
+    namespace: 'default',
+    deployment: 'wise',
+    container: 'wise',
+    verifyPodImages: true,
+    imagePattern: /^korenetsacr\.azurecr\.io\/wise-portal@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://wise.korenet.cloud/health/ready',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'wise-portal'
+        ? null
+        : 'wise portal readiness must report status=ready and service=wise-portal';
     },
   },
 };
