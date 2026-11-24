@@ -34,6 +34,11 @@ from .parsers import (
 )
 from .provenance import ProvenanceError, require_genuine_statement_source
 from .security import lick_sign
+from .truth_labels import (
+    confirmation_evidence_class,
+    statement_evidence_class,
+    system_ack_evidence_class,
+)
 
 # Messages that correlate on UETR and land in the confirmations store.
 _CONFIRMATION_PARSERS = {
@@ -79,6 +84,18 @@ def telemetry_payload(
         payload["messageType"] = evidence.source.value
         payload["channel"] = evidence.channel
         payload["entryCount"] = str(len(evidence.entries))
+        evidence_class = statement_evidence_class(evidence.source)
+    elif isinstance(evidence, SystemAck):
+        evidence_class = system_ack_evidence_class(evidence.source)
+    else:
+        evidence_class = confirmation_evidence_class(
+            evidence.source, evidence.ack_status
+        )
+    if evidence_class:
+        # Canonical payment_truth class of the captured evidence — audit
+        # consumers can separate transport/rail/posting evidence without
+        # re-deriving it from the message type.
+        payload["evidenceClass"] = evidence_class
     if evidence.evidence_ref:
         payload["evidenceRef"] = f"sha256:{payload_hash(evidence.evidence_ref)}"
     if evidence.raw_payload_hash:

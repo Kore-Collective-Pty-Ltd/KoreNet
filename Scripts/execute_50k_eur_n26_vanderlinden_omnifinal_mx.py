@@ -246,6 +246,11 @@ def print_execution_summary(tx_data):
     print("OMNIFINAL-MX T+0 SETTLEMENT - 50,000 EUR TO N26")
     print("NO BLOCKCHAIN ANCHOR POST TRANSFER COMPLETION T+0")
     print("=" * 80)
+    print(
+        "DISPATCH: NONE — payload/evidence generator only; "
+        "this script makes no outbound payment call and nothing below "
+        "represents a bank-confirmed settlement"
+    )
     print(f"Amount: {tx_data['formatted_amount']}")
     print(f"Amount in Words: {tx_data['amount_words']}")
     print(f"Settlement: {tx_data['settlement_type']}")
@@ -352,8 +357,8 @@ def main():
     print(f"LICK Variants: {len(LICK_VARIANTS)} applied")
     print(f"UV Variants: {len(UV_VARIANTS)} applied")
     print(f"OmniFinal Phases: {len(OMNIFINAL_PHASES)}/6 COMPLETED")
-    print(f"Status: OMNIFINAL_STATE_ACHIEVED")
-    print(f"Visibility: SPENDABLE (FINAL)")
+    print(f"Status: OMNIFINAL_STATE_ACHIEVED (SIMULATED — no dispatch performed)")
+    print(f"Visibility: SPENDABLE (FINAL) (SIMULATED)")
     print(f"Final Pack PDF: {pdf_path}")
     print("=" * 80)
 

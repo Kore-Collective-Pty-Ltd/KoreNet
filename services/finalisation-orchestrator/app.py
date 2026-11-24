@@ -19,12 +19,30 @@ as the dedicated automated authority `finalisation-orchestrator` /
 role `convergence-executor`, not that any gate is skipped."""
 import json
 import logging
+import os
+import sys
 import threading
 import time
 import uuid
-from typing import Any
+from typing import Any, Dict
 
 from fastapi import FastAPI
+
+# Canonical payment-truth controls (services/shared). The orchestrator's
+# convergence actions and its terminal-complete claim are internal outcomes
+# that advance workflow — each is now preceded by a durable
+# InternalOutcomeDecision (KoreID-chained, JSONL-appended when
+# FIN_DECISION_LOG_PATH is set). An action whose decision cannot be recorded
+# is refused, not executed.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import payment_truth as _pt
+except ImportError:  # pragma: no cover
+    _pt = None
 
 import fencing
 from canonical import sha256_hex
@@ -71,6 +89,52 @@ publisher = EventPublisher(
 _elector = fencing.elector_from_env(
     "finalisation-orchestrator", ttl_s=max(30.0, CONFIG.cycle_interval_s * 2)
 )
+
+# ---- durable internal-outcome decision log ---------------------------------
+_DECISION_LOG_PATH = os.environ.get("FIN_DECISION_LOG_PATH", "").strip()
+_decisions_lock = threading.Lock()
+_outcome_decisions = _pt.OutcomeDecisionLog() if _pt is not None else None
+
+
+def _record_cycle_decision(
+    *,
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_authorised_action: str,
+) -> Dict[str, Any]:
+    """Append a durable InternalOutcomeDecision before an internal outcome
+    advances workflow. Fail-closed: raises when the truth controls or the
+    durable append are unavailable — the caller must not proceed."""
+    if _outcome_decisions is None or _pt is None:
+        raise RuntimeError("payment-truth controls unavailable")
+    with _decisions_lock:
+        try:
+            rec = _outcome_decisions.record(
+                decision=decision,
+                scope=scope,
+                rule_id=rule_id,
+                rule_version="1",
+                decider=CONFIG.authority_id,
+                next_authorised_action=next_authorised_action,
+                evidence_ref=evidence_ref,
+            )
+        except _pt.PaymentTruthError as exc:
+            raise RuntimeError(f"outcome decision rejected: {exc}") from exc
+        body = rec.as_dict()
+        if _DECISION_LOG_PATH:
+            try:
+                parent = os.path.dirname(_DECISION_LOG_PATH)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(_DECISION_LOG_PATH, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(body, sort_keys=True) + "\n")
+            except OSError as exc:
+                raise RuntimeError(
+                    f"outcome decision log is not durable: {exc}"
+                ) from exc
+        return body
 
 
 def _require_cycle_leadership() -> int:
@@ -224,6 +288,19 @@ def run_cycle() -> dict:
 
     if verdict["claimed"]:
         if not _state["terminalCompleteEmitted"]:
+            # The terminal-complete claim is an internal outcome: it must be
+            # preceded by a durable recorded decision citing the verified
+            # register invocation. No decision record => no claim emitted.
+            _record_cycle_decision(
+                scope=f"finalisation:terminal-complete:{correlation_id}",
+                decision="accept_for_purpose",
+                rule_id="KORENET.OMEGAFINAL_TERMINAL_VERIFIED",
+                evidence_ref=(
+                    f"register-runbook:{OMEGAFINAL_REGISTER_RUNBOOK_ID}:"
+                    f"{correlation_id}"
+                ),
+                next_authorised_action="emit_FinTerminalComplete",
+            )
             publisher.publish(
                 "FinTerminalComplete",
                 correlation_id=correlation_id,
@@ -266,6 +343,33 @@ def run_cycle() -> dict:
                 correlation_id=correlation_id,
                 severity="MEDIUM",
                 payload={"action": action.identity, "reason": "MODE_VERIFY"},
+            )
+            continue
+
+        # A convergence action advances workflow — gate it on a durable
+        # InternalOutcomeDecision recorded BEFORE execution. If the decision
+        # cannot be recorded the action is refused, never run unrecorded.
+        try:
+            _record_cycle_decision(
+                scope=f"finalisation:{correlation_id}:action:{action.identity}",
+                decision="accept_for_purpose",
+                rule_id="KORENET.CONVERGENCE_ACTION",
+                evidence_ref=(
+                    f"fin-verdict:{correlation_id}:flag:{action.flag}"
+                ),
+                next_authorised_action=action.type,
+            )
+        except RuntimeError as exc:
+            publisher.publish(
+                "FinExecutionRefused",
+                correlation_id=correlation_id,
+                severity="HIGH",
+                payload={
+                    "action": action.identity,
+                    "runbookId": action.runbook_id,
+                    "error": str(exc),
+                    "reason": "OUTCOME_DECISION_UNAVAILABLE",
+                },
             )
             continue
 

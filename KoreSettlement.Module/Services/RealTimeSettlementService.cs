@@ -11,6 +11,7 @@ using KoreSettlement.Module.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
@@ -65,9 +66,9 @@ namespace KoreSettlement.Module.Services
         public async Task<ProtoSettlementResponse> ProcessSettlementAsync(ProtoSettlementRequest request)
         {
             _logger.LogInformation("Processing settlement for transaction {TransactionKoreId} via {SettlementRail}", request.TransactionKoreId, request.SettlementRail);
-            
+
             var settlementId = _koreIdService.GenerateSettlementKoreId();
-            
+
             await _auditTrail.LogAsync("SettlementInitiated", new
             {
                 settlementId,
@@ -75,9 +76,119 @@ namespace KoreSettlement.Module.Services
                 settlementRail = request.SettlementRail,
                 amount = request.Amount
             });
-            
-            var result = await ExecuteSettlementAsync(request, settlementId);
-            
+
+            // TRUTH CONTROL: payment-identity dedupe — the same settlement
+            // instruction (transaction + rail + amount + accounts + reference)
+            // can never be submitted twice across retries, concurrent callers,
+            // delayed callbacks or failover. A mutated destination is a
+            // different instruction, never a retry of the authenticated one.
+            var paymentId = !string.IsNullOrWhiteSpace(request.TransactionKoreId)
+                ? request.TransactionKoreId.Trim()
+                : settlementId;
+            var instructionHash = SettlementTruthGuards.InstructionHash(
+                $"rts|{request.SettlementRail}|{request.Amount}|{request.SourceAccount}|" +
+                $"{request.DestinationAccount}|{request.Reference}");
+            var executionId = $"KS-SET-{Guid.NewGuid():N}";
+            var execGate = await SettlementTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(paymentId, instructionHash), executionId,
+                "KORESETTLEMENT-RTS", CancellationToken.None);
+            if (!execGate.Granted)
+            {
+                _logger.LogWarning(
+                    "Settlement submission blocked for {PaymentId} by duplicate-execution guard: {Code} — {Detail}",
+                    paymentId, execGate.Code, execGate.Detail);
+                await _auditTrail.LogAsync("SettlementBlocked", new
+                {
+                    settlementId,
+                    paymentId,
+                    guardCode = execGate.Code,
+                    guardDetail = execGate.Detail
+                });
+                return new ProtoSettlementResponse
+                {
+                    SettlementKoreId = settlementId,
+                    TransactionKoreId = request.TransactionKoreId,
+                    Status = Protos.SettlementStatus.Failed,
+                    ActualCost = 0,
+                    SettlementTimestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                };
+            }
+
+            SettlementResult result;
+            try
+            {
+                result = await ExecuteSettlementAsync(request, settlementId);
+            }
+            catch (Exception ex)
+            {
+                // Definitive refusals (missing gateway config, gateway-reported
+                // failure) are InvalidOperationException → MarkFailed, retryable.
+                // Transport/timeout/ambiguous failures → MarkIndeterminate,
+                // which blocks resubmission until resolved with evidence.
+                if (ex is InvalidOperationException)
+                {
+                    await SettlementTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, CancellationToken.None);
+                }
+                else
+                {
+                    await SettlementTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, CancellationToken.None);
+                }
+                await _auditTrail.LogAsync("SettlementExecutionFailed", new
+                {
+                    settlementId,
+                    paymentId,
+                    error = ex.Message,
+                    guardMark = ex is InvalidOperationException ? "Failed" : "Indeterminate"
+                });
+                throw;
+            }
+
+            // TRUTH CONTROL: record rail evidence as independent facts.
+            // Acceptance is TransportAck; a gateway-reported settled status is
+            // RailSettlement. Beneficiary credit is never minted — no
+            // authenticated beneficiary-credit channel exists on these rails.
+            var evidenceCurrency = request.SettlementRail.Equals("SEPA", StringComparison.OrdinalIgnoreCase) ? "EUR" : "USD";
+            var evidenceAmount = (decimal)request.Amount;
+            var railIssuer = $"RAIL:{request.SettlementRail}";
+            var settled = result.Status == Protos.SettlementStatus.Settled;
+
+            if (!string.IsNullOrWhiteSpace(result.RailReference))
+            {
+                await SettlementTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.TransportAck, paymentId, evidenceAmount,
+                    evidenceCurrency, railIssuer, result.RailReference, settlementId,
+                    CancellationToken.None);
+            }
+            if (settled && !string.IsNullOrWhiteSpace(result.RailReference))
+            {
+                await SettlementTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.RailSettlement, paymentId, evidenceAmount,
+                    evidenceCurrency, railIssuer, result.RailReference, settlementId,
+                    CancellationToken.None);
+            }
+
+            // TRUTH CONTROL: reporting SETTLED is an internal outcome claim —
+            // it requires a durable internal-outcome decision. Absent,
+            // conflicting or ambiguous authority fails closed: the response
+            // reports PROCESSING (accepted, settlement outstanding), never a
+            // bare SETTLED.
+            if (settled && !string.IsNullOrWhiteSpace(result.RailReference))
+            {
+                var truthVerdict = await SettlementTruthGuards.AuthorizeSettledClaimAsync(
+                    paymentId, result.RailReference, request.SettlementRail, CancellationToken.None);
+                if (!truthVerdict.Allowed)
+                {
+                    _logger.LogWarning(
+                        "Settled claim denied for {PaymentId} by settlement-truth guard: {Code} — {Detail}",
+                        paymentId, truthVerdict.Code, truthVerdict.Detail);
+                    result.Status = Protos.SettlementStatus.Processing;
+                }
+            }
+
+            // The submission execution reached a definitive rail outcome.
+            await SettlementTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                executionId, result.RailReference ?? settlementId, CancellationToken.None);
+
             return new ProtoSettlementResponse
             {
                 SettlementKoreId = settlementId,
@@ -334,6 +445,7 @@ namespace KoreSettlement.Module.Services
             {
                 Status = blockchainSettled ? Protos.SettlementStatus.Settled : Protos.SettlementStatus.Processing,
                 BlockchainTxHash = txHash,
+                RailReference = txHash,
                 ActualCost = CalculateBlockchainCost(request.Amount)
             };
         }
@@ -429,6 +541,7 @@ namespace KoreSettlement.Module.Services
             {
                 Status = fedwireSettled ? Protos.SettlementStatus.Settled : Protos.SettlementStatus.Processing,
                 FedwireReference = fedwireRef,
+                RailReference = fedwireRef,
                 ActualCost = CalculateFedwireCost(request.Amount)
             };
         }
@@ -547,6 +660,7 @@ namespace KoreSettlement.Module.Services
             {
                 Status = swiftSettled ? Protos.SettlementStatus.Settled : Protos.SettlementStatus.Processing,
                 SwiftReference = swiftRef,
+                RailReference = swiftRef,
                 ActualCost = CalculateSwiftCost(request.Amount)
             };
         }
@@ -640,6 +754,7 @@ namespace KoreSettlement.Module.Services
             {
                 Status = sepaSettled ? Protos.SettlementStatus.Settled : Protos.SettlementStatus.Processing,
                 SwiftReference = sepaRef,
+                RailReference = sepaRef,
                 ActualCost = CalculateSepaCost(request.Amount)
             };
         }
@@ -863,6 +978,8 @@ namespace KoreSettlement.Module.Services
             public string BlockchainTxHash { get; set; } = string.Empty;
             public string SwiftReference { get; set; } = string.Empty;
             public string FedwireReference { get; set; } = string.Empty;
+            /// <summary>Rail-issued reference evidencing acceptance/settlement (tx hash, IMAD/OMAD, SWIFT ref, SEPA end-to-end id).</summary>
+            public string RailReference { get; set; } = string.Empty;
             public double ActualCost { get; set; }
         }
 
