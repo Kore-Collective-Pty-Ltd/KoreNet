@@ -314,6 +314,49 @@ Eleven parallel streams; reports `W6-*.md` in this directory.
   (ABN-AMRO CoreLedger accounts), InternationalRailsController auth
   wiring, generate_pops scripts, POP PDFs, env.txt files.
 
+## Wave-7 remediation (commit `58aae891ea`)
+
+Eight parallel streams; reports `W7-*.md` in this directory.
+
+**Closed:**
+- UV/visibility truth estate-wide: ~330 hardcoded `apoState="SPENDABLE"`/
+  pipeline assertions across ~300 KoreNet.API files → `UNVERIFIED`;
+  `fundsSpendable` blanket broadcasts, FlashMint/KIP doc claims, and
+  account-validation one-liners de-fabricated. Strict-gated SPENDABLE
+  retained only behind bank confirmation.
+- `TreasuryCryptoPurchaseOrchestrator` hardened: dedupe, evidence facts
+  per stage, durable decisions, COMPLETED requires confirmations +
+  DestinationPosting fact; ambiguous → indeterminate. 3/3 tests.
+- `KoreNet.Teams` EscalationPackService fabricated ACKs/milestones/attestations
+  replaced by canonical evidence classes; KoreReconcile gRPC carries truth
+  section in existing payload (no proto change).
+- `execute_godmode_autonomous_orchestrator.py` fully wired — all dispatch
+  legs guarded; vault release restricted to DISPATCHED payments;
+  fabricated defaults stripped.
+- 3 fabrication offenders given durable JSONL decisions + PaymentGuard.
+- 10 more Python dispatchers wired (kraken, mt199, FNB, ZAR batch,
+  hawman/owner, CSOB multicash, bank-rails orchestration, USDC swap,
+  KCSA withdraw).
+- `institutions.json` 10 stale BIC-derived tenantVaultIds corrected.
+- `KORS.GoLive.Module.Tests` compile repaired → **1495/1495 pass**;
+  hardened EIB module restored from `f2e60b7ab3` (502b075baf collateral
+  revert — flagged for owner confirmation) with wave-5 guards re-applied.
+- Wave-6 agent-manifest grant narrowing committed (62 files).
+
+**New handoffs:**
+- ~10 real Python dispatchers still unwired (W7-SCRIPTS-SWEEP "Known
+  gaps": fabric_ops grpcurl trio, HSBC UK withdrawals, ELAINE 1B Fedwire,
+  ms_instruments live, 3 mega-orchestrators, payroll/emergency delegators,
+  pacs008 connectors) — W8 candidates.
+- `BankBridgeController.GetVisibility` + `CreditSettlementStatusController`
+  derive SPENDABLE from internal flags — enshrined by tests, owner decision.
+- `InboundSignalProcessor` correctly produces NO facts (unauthenticated
+  inputs) — needs authenticated evidence channel before it can.
+- EIB `GetVaultConfigAsync` returns `UniversalSettlementEnabled=true`
+  contradicting module posture — pre-existing quirk.
+- KoreNet.Teams Microsoft.Graph 5.56↔5.78 unify warning — package bump.
+- barclays tenantVaultId pending owner BIC ruling.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
