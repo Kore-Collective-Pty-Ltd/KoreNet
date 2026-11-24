@@ -3802,3 +3802,6 @@ usettl-control-plane:
   apiTokenSecret:
     name: ""
     key: token
+  memberRegistrySecret:
+    name: ""
+    key: members.json
