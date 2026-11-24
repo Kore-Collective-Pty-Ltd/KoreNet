@@ -40,7 +40,7 @@ jobs:
           python-version: "3.12"
       - name: Test bank-specific policy and endpoint security
         run: python -m unittest discover -s tests -p "test_usettl_master_control_plane.py" -v
-      - name: Validate seven protected pairings and member-registry contract
+      - name: Validate ten prepared pairing scopes and member-registry contract
         run: python services/usettl-control-plane/server.py --check
       - name: Build control-plane image
         run: docker build -f services/usettl-control-plane/Dockerfile -t usettl-control-plane:ci .
@@ -108,4 +108,4 @@ jobs:
           kubectl -n korenet rollout status deployment/usettl-control-plane --timeout=120s
           test "$(kubectl -n korenet get deploy usettl-control-plane -o jsonpath='{.status.readyReplicas}')" -ge 2
       - name: Report strict scope
-        run: echo 'Institution-wide registry view; only seven prepared pairings disabled. Pre-existing bank-authorised KSSCP execution routes are unchanged. No financial authorization is issued by this service.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Institution-wide registry view; only ten explicitly prepared pairings held. Pre-existing bank-authorised KSSCP execution routes are unchanged. No financial authorization is issued by this service.' >> "$GITHUB_STEP_SUMMARY"
