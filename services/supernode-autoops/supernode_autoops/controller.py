@@ -188,7 +188,8 @@ def reconcile_matrix(registry: dict, matrix: Optional[dict]) -> List[Finding]:
         drift.append({"nodeId": "*", "field": "mqsgaPolicyOrSummary"})
     for row in rows:
         audit = row.get("mqsga") or {}
-        if (audit.get("subjectId") != row.get("id")
+        if (row.get("certification") != "NOT_CERTIFIED"
+                or audit.get("subjectId") != row.get("id")
                 or audit.get("status") != "NOT_EVIDENCED"
                 or audit.get("auditId") is not None
                 or audit.get("outcome") is not None
