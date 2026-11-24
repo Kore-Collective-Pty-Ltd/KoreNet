@@ -188,7 +188,7 @@ public sealed class KoreIdEntanglementServiceTests
             ["KoreId:TenantId"] = tenant,
             ["KoreId:ServiceKoreId"] = sender,
         }).Build();
-        Assert.Throws<InvalidOperationException>(() => new PostgresKoreIdEntanglementStore(configuration));
+        Assert.Throws<InvalidOperationException>(() => new SqlKoreIdEntanglementStore(configuration));
     }
 
     [Fact]
@@ -265,7 +265,7 @@ public sealed class KoreIdEntanglementServiceTests
         await command.ExecuteNonQueryAsync();
         await command.ExecuteNonQueryAsync();
         var tenantId = Guid.NewGuid();
-        PostgresKoreIdEntanglementStore Store(Guid tenant) => new(new ConfigurationBuilder()
+        SqlKoreIdEntanglementStore Store(Guid tenant) => new(new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:KoreId"] = connectionString,
