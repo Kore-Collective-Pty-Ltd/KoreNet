@@ -288,6 +288,8 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
                 var transactionId = Uri.UnescapeDataString(
                     remainder[..^"/artifacts".Length]);
                 var artifacts = await _institutionalCatalog.GetArtifactsAsync(connectorId, transactionId, ct);
+                if (artifacts == null)
+                    return EvidenceUnavailable(connectorId);
                 return (HttpStatusCode.OK, JsonSerializer.Serialize(artifacts, JsonOptions), "application/json");
             }
         }
@@ -298,7 +300,7 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
             var asOf = ParseAsOfDate(query);
             var nostro = await _institutionalCatalog.GetNostroAsync(connectorId, nostroAccountId, asOf, ct);
             if (nostro == null)
-                return (HttpStatusCode.NotFound, "{}", "application/json");
+                return EvidenceUnavailable(connectorId);
             return (HttpStatusCode.OK, JsonSerializer.Serialize(nostro, JsonOptions), "application/json");
         }
 

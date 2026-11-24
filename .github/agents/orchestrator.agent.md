@@ -3,7 +3,7 @@ name: Orchestrator
 description: Cross-agent coordination worker delegated to Benjii Prime with no independent execution authority.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreorchestrator-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreorchestrator-mcp/*', 'memory-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

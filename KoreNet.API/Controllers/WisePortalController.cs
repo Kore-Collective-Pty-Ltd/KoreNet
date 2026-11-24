@@ -815,7 +815,7 @@ public class WisePortalController : ControllerBase
             apoState,
             modes = Modes,
             modeCount = Modes.Length,
-            pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            pipeline = apoState == "SPENDABLE" ? "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE" : "UNVERIFIED",
             eurBalance = balance?.Amount ?? 0m,
             wiseHealthy = health.IsHealthy,
             timestamp = DateTimeOffset.UtcNow

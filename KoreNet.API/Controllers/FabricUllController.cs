@@ -75,7 +75,7 @@ namespace KoreNet.API.Controllers
                         accountNumber = a.Account,
                         accountName = a.Name,
                         balance = a.Balance,
-                        apoState = "SPENDABLE",
+                        apoState = "UNVERIFIED",
                         transactionCount = a.Count
                     }),
                     timestamp = DateTime.UtcNow.ToString("O")

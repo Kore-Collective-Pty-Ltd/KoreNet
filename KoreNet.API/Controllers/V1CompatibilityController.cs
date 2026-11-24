@@ -205,8 +205,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -285,8 +285,8 @@ namespace KoreNet.API.Controllers
                     realTimeSettlement = request.RealTimeSettlement,
                     status = "ACTIVE",
                     linkedAt = timestamp.ToString("O"),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     service = "V1Admin",
                     timestamp
                 });
@@ -331,8 +331,8 @@ namespace KoreNet.API.Controllers
                     productionMode = request.ProductionMode,
                     status = "PAIRED",
                     pairedAt = timestamp.ToString("O"),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     service = "V1Admin",
                     timestamp
                 });

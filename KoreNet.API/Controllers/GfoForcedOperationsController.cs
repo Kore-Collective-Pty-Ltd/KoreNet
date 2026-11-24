@@ -379,8 +379,8 @@ namespace KoreNet.API.Controllers
                 visibilityLevel = "UNIVERSAL",
                 cifVisible = true,
                 portalVisible = true,
-                apoState = "VISIBLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED"
             });
         }
 
@@ -474,9 +474,9 @@ namespace KoreNet.API.Controllers
             {
                 visibilityBlanket = "LIFTED",
                 fundsVisible = true,
-                fundsSpendable = true,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+                fundsSpendable = false,
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED"
             });
         }
 
@@ -812,10 +812,10 @@ namespace KoreNet.API.Controllers
             return ExecuteForcedOperation("FORCED_CREDIT", 11, request, new
             {
                 creditType = "IMMEDIATE",
-                credited = true,
+                credited = false,
                 creditedAt = DateTime.UtcNow,
-                apoState = "SPENDABLE",
-                balanceUpdated = true
+                apoState = "UNVERIFIED",
+                balanceUpdated = false
             });
         }
 
