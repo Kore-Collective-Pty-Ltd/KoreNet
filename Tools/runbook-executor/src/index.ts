@@ -17781,7 +17781,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+        throw new Error(`[RUNBOOK] ${buildRunbookExecutionMessage(runbookId, dispatched)}`);
       }
     } else if (CHAT_GADGET_SCRIPT_HANDLERS[runbookId]) {
       const dispatched = CHAT_GADGET_SCRIPT_HANDLERS[runbookId]
