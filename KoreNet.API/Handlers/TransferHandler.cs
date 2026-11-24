@@ -505,8 +505,23 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
+                    var approvedBalance = await _vaultHandler.GetBalanceAsync(fromVaultId);
+                    if (approvedBalance < amount)
+                    {
+                        await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Failed", CreatedAt = DateTime.UtcNow });
+                        return new TransferResult { Success = false, Error = "Insufficient balance", TransferId = transferId };
+                    }
+
                     var blockchainTxId = await GenerateActualTronTransactionAsync(toAddress, amount, currency);
 
+                    if (string.IsNullOrEmpty(blockchainTxId))
+                    {
+                        await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Failed", CreatedAt = DateTime.UtcNow });
+                        await _auditTrail.LogAsync("ApprovedExecutionBroadcastFailed", new { transferId, fromVaultId, toAddress, amount, currency });
+                        return new TransferResult { Success = false, Error = "Blockchain broadcast not confirmed — no transaction id", TransferId = transferId };
+                    }
+
+                    await _vaultHandler.UpdateBalanceAsync(fromVaultId, -amount);
                     await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Completed", CreatedAt = DateTime.UtcNow });
 
                     return new TransferResult
