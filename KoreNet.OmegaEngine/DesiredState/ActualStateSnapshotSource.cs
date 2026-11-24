@@ -46,14 +46,16 @@ public sealed class KubectlActualStateSnapshotSource(
             return null;
         }
 
-        var args = ns is null
-            ? $"--context {context} get deploy -A -o json"
-            : $"--context {context} -n {ns} get deploy -o json";
+        var namespaceArg = ns is null ? "-A" : $"-n {ns}";
 
-        string stdout;
+        string? deployOut;
+        string? cronJobOut;
         try
         {
-            stdout = await RunKubectlAsync(args, ct).ConfigureAwait(false);
+            deployOut = await RunKubectlAsync(
+                $"--context {context} {namespaceArg} get deploy -o json", ct).ConfigureAwait(false);
+            cronJobOut = await RunKubectlAsync(
+                $"--context {context} {namespaceArg} get cronjobs -o json", ct).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -61,11 +63,26 @@ public sealed class KubectlActualStateSnapshotSource(
             return null;
         }
 
-        if (stdout is null) return null;
+        if (deployOut is null) return null;
 
         try
         {
-            return ActualStateSnapshot.FromKubectlDeploymentsJson(stdout);
+            var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(deployOut, context);
+            if (cronJobOut is not null)
+            {
+                snapshot = ActualStateSnapshot.Merge(
+                    snapshot, ActualStateSnapshot.FromKubectlCronJobsJson(cronJobOut, context));
+            }
+            else
+            {
+                // A failed CronJob capture must not masquerade as "no
+                // CronJobs" — record the gap so desired CronJob components
+                // surface as missing rather than silently exempt.
+                snapshot = ActualStateSnapshot.Merge(snapshot, new ActualStateSnapshot(
+                    "snap-cronjob-unavailable", context, snapshot.CapturedAtUtc, [],
+                    [$"kubectl get cronjobs failed for scope '{scopeKey}'; CronJob observations unavailable"]));
+            }
+            return snapshot;
         }
         catch (Exception ex)
         {
