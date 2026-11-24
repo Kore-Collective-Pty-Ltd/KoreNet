@@ -7,6 +7,7 @@ on:
       - 'devin/**'
     paths:
       - 'services/sentinel-omniview/**'
+      - 'KoreNet.Common/**'
       - 'config/supernodes/**'
       - 'Scripts/build_supernode_command_center.py'
       - 'tests/test_build_supernode_command_center.py'
@@ -76,7 +77,7 @@ jobs:
         run: |
           IMAGE_FULL="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
           echo "Building Docker image: $IMAGE_FULL"
-          docker build -f services/sentinel-omniview/Dockerfile -t $IMAGE_FULL services/sentinel-omniview/
+          docker build -f services/sentinel-omniview/Dockerfile -t "$IMAGE_FULL" .
           docker push $IMAGE_FULL
           echo "Successfully pushed $IMAGE_FULL"
 
