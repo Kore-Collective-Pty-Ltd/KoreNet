@@ -68,6 +68,28 @@ remediationPolicy:
   externalAiRequiresOperatorIdentity: true
   noAutomaticFinancialExecution: true
   noAutomaticProductionAcceptance: true
+  # MQSGA is an independent audit, not a status toggle. The generator cannot
+  # authenticate to the audit store and therefore never assumes a passing audit.
+  # Real verdicts must be retrieved from the durable MQSGA audit store, checked
+  # against the exact node identity and deployed digest, independently seal-
+  # verified and bound to the approver and deployment acceptance.
+  mqsga:
+    required: true
+    mode: INDEPENDENT_AUDIT_REQUIRED
+    auditKind: PreDeployment
+    afterDeploymentAuditKind: PostDeployment
+    gates: [BUILD, UNIT, INTEGRATION, SECURITY, CRYPTO, POLICY,
+            AUTHORIZATION, RECONCILIATION, FAILURE, CHAOS, RECOVERY,
+            SBOM, CONTAINER_SCAN, DEPLOYMENT, POST_DEPLOYMENT, AUDIT]
+    successfulOutcome: ControlsVerified
+    requireAllGatesPass: true
+    requireAuditComplete: true
+    requireSealVerification: true
+    requireIndependentAuditor: true
+    requireDurableAuditStore: true
+    requiredPersistenceMode: "mssql:omega_mqsga"
+    requireDeployedDigestBinding: true
+    preventSelfCertification: true
 
 defaults: &bankCaps
   statementRead: READ
