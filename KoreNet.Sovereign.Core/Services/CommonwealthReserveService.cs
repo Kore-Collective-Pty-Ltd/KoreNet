@@ -162,10 +162,33 @@ public class CommonwealthReserveService : ICommonwealthReserveService
     public async Task<LiquidityBackstopDrawdown> DisburseBackstopAsync(Guid drawdownId, CancellationToken ct = default)
     {
         var drawdown = await GetBackstopDrawdownAsync(drawdownId, ct);
+
+        // TRUTH-ADOPT: stamping DisbursedAtUtc/DisbursedAmount asserts money
+        // moved out of the reserve. That may only happen under payment-identity
+        // dedupe and a durable internal-outcome decision. Fail closed — the
+        // drawdown is never marked disbursed on denial.
+        var instructionHash = CommonwealthTruthGuards.InstructionHash(
+            drawdownId, drawdown.ReserveId, drawdown.ApprovedAmount, drawdown.Purpose ?? string.Empty);
+        var gate = await CommonwealthTruthGuards.GateDisbursementAsync(
+            drawdownId, drawdown.ReserveId, drawdown.ApprovedAmount, drawdown.Purpose ?? string.Empty, ct);
+        if (!gate.Granted)
+        {
+            throw new InvalidOperationException(
+                $"Backstop disbursement {drawdownId} denied by settlement-truth gate: {gate.Detail}");
+        }
+
         drawdown.DisbursedAtUtc = DateTime.UtcNow;
         drawdown.DisbursedAmount = drawdown.ApprovedAmount;
         drawdown.ModifiedAtUtc = DateTime.UtcNow;
         await _context.SaveChangesAsync(ct);
+
+        // TRUTH-ADOPT: record the persisted disbursement as an evidence fact
+        // (TransportAck-class only — beneficiary credit is never minted here),
+        // then complete the deduped execution.
+        await CommonwealthTruthGuards.RecordDisbursementAsync(
+            drawdownId, drawdown.ReserveId, drawdown.ApprovedAmount,
+            drawdown.Purpose ?? string.Empty, instructionHash, ct);
+        await CommonwealthTruthGuards.CompleteAsync(gate.ExecutionId, instructionHash, ct);
         return drawdown;
     }
 

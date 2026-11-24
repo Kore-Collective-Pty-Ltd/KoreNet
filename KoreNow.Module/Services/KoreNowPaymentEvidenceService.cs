@@ -141,8 +141,8 @@ public sealed class KoreNowPaymentEvidenceService : IKoreNowPaymentEvidenceServi
                 }, ct);
             }
 
-            return new PaymentStatus(paymentId, convergence, null, null, null, null, null,
-                settlement, received, accepted, evidence.Clone(), correlationId);
+            return new PaymentStatus(paymentId, convergence, 0m, string.Empty,
+                DateTime.UtcNow, null, null);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

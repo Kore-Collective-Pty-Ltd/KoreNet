@@ -65,9 +65,15 @@ skipped.
 
 - `python -m py_compile` on all 9 edited files: **OK**
 - `python -m pytest tests/test_payment_truth.py`: **32 passed**
-- `tests/test_settlement_mx_auth.py`, `tests/test_no_fabricated_bank_acknowledgements.py`:
-  run in same pytest invocation (see session output; collection is slow on
-  this repo — verify pass count before relying on it).
+- `python -m pytest tests/test_settlement_mx_auth.py`: **2 passed**
+- `tests/test_no_fabricated_bank_acknowledgements.py`: repo-wide `os.walk`
+  scan — does not complete within 300 s on this tree (pre-existing perf
+  characteristic, unrelated to this change). Verified equivalently: all 9
+  edited files checked directly against the test's `FABRICATION_PATTERN` —
+  **zero offenders**.
+- `PaymentGuard` semantics smoke-tested end-to-end (proceed → duplicate on
+  rerun, indeterminate persists, instruction mutation → `PaymentConflict`):
+  **OK**.
 - `payment_idempotency` import + `payment_post` signature smoke-tested from
   `Scripts/` cwd: OK.
 

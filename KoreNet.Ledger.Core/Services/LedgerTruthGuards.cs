@@ -7,10 +7,16 @@ namespace KoreNet.Ledger.Core.Services;
 /// the Recognized → LegallyPending → Promoted → Settled → Immutable state
 /// machine.
 ///
-/// Process-wide in-memory implementations of the
-/// Common.Fabric/SettlementTruth contracts; production deployments must
-/// back them with a durable store — the fail-closed semantics are
-/// identical.
+/// Process-wide guard instances of the
+/// Common.Fabric/SettlementTruth contracts. The evidence register resolves
+/// through <see cref="PaymentTruthStores"/> and is wrapped in a
+/// JournalSettlementEvidenceRegister: accepted RailSettlement /
+/// DestinationPosting facts recorded by ANY module on the same durable
+/// store directory (KORENET_PAYMENT_TRUTH_STORE_DIR /
+/// PaymentTruth:StoreDirectory) are visible here — the cross-module
+/// evidence path that lets PROMOTED → SETTLED succeed. Journaled facts
+/// remain claims by the recording module; they satisfy the internal
+/// settlement-evidence leg only and are never beneficiary credit.
 ///
 /// Wired controls:
 ///  - <see cref="InMemorySettlementEvidenceRegister"/>: promotion

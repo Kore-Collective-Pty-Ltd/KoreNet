@@ -1,5 +1,6 @@
 using CoreWCF;
 using CoreWCF.Configuration;
+using CoreWCF.Description;
 using KoreNet.WCF.Services;
 using KoreNet.WCF.Infrastructure;
 using Microsoft.ApplicationInsights.Extensibility;
@@ -46,21 +47,11 @@ if (!string.IsNullOrEmpty(keyVaultUri))
 builder.Services.AddServiceModelServices();
 builder.Services.AddServiceModelMetadata();
 
-builder.Services.AddGrpcClient<Fabric.FabricClient>(o =>
-{
-    o.Address = new Uri(builder.Configuration["KoreNet:Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud");
-})
-.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-{
-    EnableMultipleHttp2Connections = true,
-    KeepAlivePingDelay = TimeSpan.FromSeconds(60),
-    KeepAlivePingTimeout = TimeSpan.FromSeconds(30)
-});
-
-builder.Services.AddGrpcClient<Vault.VaultClient>(o =>
-{
-    o.Address = new Uri(builder.Configuration["KoreNet:Vault:GrpcEndpoint"] ?? "https://vault.korenet.cloud");
-});
+// TRUTH-ADOPT/build-fix: Fabric.FabricClient / Vault.VaultClient are local
+// stub types (KoreOpsService.cs), not generated gRPC clients — AddGrpcClient
+// could never bind them. Register the stubs directly, fully qualified.
+builder.Services.AddSingleton<KoreNet.WCF.Services.Fabric.FabricClient>();
+builder.Services.AddSingleton<KoreNet.WCF.Services.Vault.VaultClient>();
 
 builder.Services.AddSingleton<IRabbitMQService, RabbitMQService>();
 

@@ -8,6 +8,7 @@ namespace Common.Fabric.Tests.SettlementTruth;
 /// guard interfaces. Verifies reload-on-init survival, append/fsync semantics,
 /// and the production fail-closed posture.
 /// </summary>
+[Collection("PaymentTruthStoreEnv")]
 public sealed class PaymentTruthDurableStoresTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 18, 12, 0, 0, TimeSpan.Zero);
@@ -191,7 +192,8 @@ public sealed class PaymentTruthDurableStoresTests : IDisposable
         {
             Environment.SetEnvironmentVariable("KORENET_PAYMENT_TRUTH_STORE_DIR", _dir);
             var register = PaymentTruthStores.ResolveEvidenceRegister();
-            Assert.IsType<DurableSettlementEvidenceRegister>(register);
+            var journalBacked = Assert.IsType<JournalSettlementEvidenceRegister>(register);
+            Assert.IsType<DurableSettlementEvidenceRegister>(journalBacked.Inner);
         }
         finally
         {
