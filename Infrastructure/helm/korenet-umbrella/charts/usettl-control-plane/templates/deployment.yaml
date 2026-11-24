@@ -1,0 +1,66 @@
+{{- if .Values.enabled }}
+{{- $digest := required "usettl-control-plane.image.digest is required; pin an approved sha256 image" .Values.image.digest }}
+{{- $tokenSecret := required "usettl-control-plane.apiTokenSecret.name must reference an existing Secret" .Values.apiTokenSecret.name }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: usettl-control-plane
+  labels:
+    app.kubernetes.io/name: usettl-control-plane
+    app.kubernetes.io/part-of: korenet
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: usettl-control-plane
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: usettl-control-plane
+        app.kubernetes.io/part-of: korenet
+      annotations:
+        checksum/image: {{ $digest | quote }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: usettl-control-plane
+          image: "{{ .Values.image.repository }}@{{ $digest }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          env:
+            - name: USETTL_CONTROL_PLANE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $tokenSecret | quote }}
+                  key: {{ .Values.apiTokenSecret.key | quote }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+{{- end }}
