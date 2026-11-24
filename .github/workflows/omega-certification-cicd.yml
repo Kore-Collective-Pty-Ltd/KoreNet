@@ -46,7 +46,7 @@ permissions:
 env:
   ACR_NAME: korenetsacr
   HOST_IMAGE: korenet-azuresql-host
-  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  AZURE_CONFIG_DIR: /tmp/azcli-omega-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   test:
@@ -103,7 +103,7 @@ jobs:
           az acr build --registry "$ACR_NAME" \
             --image "$HOST_IMAGE:${{ steps.tag.outputs.tag }}" \
             --file src/KoreNet.AzureSql.Host/Dockerfile \
-            src
+            .
 
   submit-probe-evidence:
     needs: build-and-push
