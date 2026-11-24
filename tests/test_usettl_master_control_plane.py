@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 import pathlib
+import tempfile
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -219,6 +220,58 @@ class MasterControlPlaneTests(unittest.TestCase):
         export["expiresAt"] = "2020-01-01T00:00:00Z"
         with self.assertRaises(ControlPlaneConfigError):
             USETTLControlPlane(PAIRINGS, TERMS, export)
+
+    def test_member_export_hot_reload_and_expiry_are_fail_closed(self):
+        export = self._synthetic_ksscp_export()
+        with tempfile.TemporaryDirectory() as dirname:
+            folder = pathlib.Path(dirname)
+            pairings = folder / "pairings.json"
+            terms = folder / "terms.json"
+            members = folder / "members.json"
+            pairings.write_text(json.dumps(PAIRINGS))
+            terms.write_text(json.dumps(TERMS))
+            members.write_text(json.dumps(export))
+            supplier = lambda: USETTLControlPlane.from_files(pairings, terms, members)
+            token = "r" * 48
+            server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(supplier, token))
+            server.daemon_threads = True
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+
+            def snapshot():
+                conn = HTTPConnection("127.0.0.1", server.server_port)
+                conn.request("GET", "/v1/institutions",
+                             headers={"Authorization": "Bearer " + token})
+                response = conn.getresponse()
+                code = response.status
+                body = json.loads(response.read())
+                conn.close()
+                return code, body
+
+            try:
+                code, first = snapshot()
+                self.assertEqual(code, 200)
+                self.assertEqual(first["memberCountFromKsscpExport"], 3)
+                export["members"].append({
+                    "institutionId": "CA-NEW-EXISTING",
+                    "name": "Fixture new authorised pairing",
+                    "pairingId": "KSSCP-CANADA-EXAMPLE",
+                    "status": "ACTIVE",
+                })
+                members.write_text(json.dumps(export))
+                code, updated = snapshot()
+                self.assertEqual(code, 200)
+                self.assertEqual(updated["memberCountFromKsscpExport"], 4)
+                self.assertNotEqual(first["policyDigest"], updated["policyDigest"])
+                export["expiresAt"] = "2020-01-01T00:00:00Z"
+                members.write_text(json.dumps(export))
+                code, stale = snapshot()
+                self.assertEqual(code, 503)
+                self.assertEqual(stale["error"], "MEMBERSHIP_REGISTRY_UNAVAILABLE")
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=3)
 
     def test_no_global_payment_switch_in_terms(self):
         self.assertNotIn("financialExecutionEnabled", TERMS)
