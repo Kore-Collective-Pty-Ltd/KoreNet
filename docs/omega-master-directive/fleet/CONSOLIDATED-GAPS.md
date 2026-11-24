@@ -205,6 +205,53 @@ Seven parallel streams; reports `W4-*.md` in this directory.
   hashes in tranches need reconciler; TreasuryCryptoPurchaseController +
   SettlementController:497 alias flagged for next wave.
 
+## Wave-5 remediation (commit `2dda7579d4`)
+
+Eight parallel streams; reports `W5-*.md` in this directory.
+
+**Closed:**
+- C# estate adoption effectively complete for payment executors: cluster A
+  wired 12 modules (KorePay, Treasury, Rails, UMA, UBI, JPM, KoreBridge,
+  KoreSwiftNet, KoreS2SIBAN, KoreISO20022, RailSync, KoreOrchestrator);
+  cluster B wired 18 projects incl. all 8 KmaUma adapters, JPM.Totality,
+  Sovereign.Core, WCF, EIB, PayBlockX, KoreNow, UAL, SettlementClearing,
+  NostroManagement, PaymentMirror, EdgeNode, LIFE — every payment boundary
+  now dedupes on payment identity and gates terminal claims on durable
+  decisions. BeneficiaryCredit/EndToEndCompletion still never minted
+  (no authenticated evidence channel exists — correct).
+- Cross-module evidence: SettlementFactJournal — shared JSONL fact journal
+  under the durable store dir; PromotionEngine et al. can now see
+  cross-module RailSettlement/DestinationPosting facts. 57/57 tests.
+- Python residual: 14 domain services + fabric-external executor +
+  reconciliation/reporting surfaces wired via shared truth_wiring helper.
+- TreasuryCryptoPurchaseController verified real; treasury-booking
+  post-query alias gated on UETR+amount+currency bank confirmation;
+  strict HasConfirmationAsync overload added.
+- MCP gateway Invoke restricted to kind:Mcp (403 for ControlPlane/Mesh/
+  Memory); 7/7 tests.
+- bank-agent pairing tests fixed (49 pass); fnb-qa-harness root cause =
+  expired FNB QA plan — owner must renew workbook → regenerate calendar
+  ConfigMap (repo side verified correct, fail-closed 503 is truthful).
+- Placeholder-hash reconciler built (dry-run default; production Postgres
+  scan blocked on KORENET_FABRIC_PG_DSN — owner must supply).
+
+**Still open after wave-5:**
+- Owner decisions: 13 desk-less USETTL members, ~24 unregistered live bank
+  desks, 12 desk↔member mismatches, 11 BIC drifts, 288 agent-grant
+  violations, FNB QA plan renewal, KORENET_FABRIC_PG_DSN for tranche scan.
+- Owner-apply deploy: omega-engine 0.2.0-full-caps rollout + scale-control
+  ConfigMap/RBAC + KORENET_PAYMENT_TRUTH_STORE_DIR + shared store volume
+  across modules + sea-southeastasia kubeconfig token.
+- Follow-ups flagged: HasConfirmationAsync legacy-overload call sites
+  (LedgerController, TransferExecutionController, GfoForced, AckRetrieval,
+  SettlementController rebind); usa/withdrawal-ready + treasury-booking
+  ZeroTrust recommendation; KoreNowPaymentEvidenceService minimal
+  PaymentStatus return; CoreBanking.ExecutePostingAsync payment-identity;
+  ~25 C# reporting/monitoring surfaces should consume FactLedger;
+  korenet-prime stale tests; ~18 Python executor scripts bulk + 11 shared
+  libs remain lower-priority unwired; pre-existing SIMULATED-PLACEHOLDER
+  tranches in prod Postgres unverified.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
