@@ -66,14 +66,12 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          for path in [
-              "Scripts/validate_supernode_registry.py",
-              "Scripts/build_supernode_certification_matrix.py",
-              "services/supernode-autoops/tests/test_supernode_full_remediation.py",
-              "services/supernode-autoops/supernode_autoops/controller.py",
-              "tests/test_build_supernode_certification_matrix.py",
-              "tests/test_validate_supernode_registry.py",
-          ]:
+          # Emit exact formatter changes for modified tracked Python files only.
+          # Never print environment values, credentials or unrelated files.
+          paths = subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", "--", "*.py"]
+          ).decode("utf-8").split("\0")
+          for path in filter(None, paths):
               previous = subprocess.check_output(["git", "show", "HEAD:" + path], text=True)
               current = Path(path).read_text(encoding="utf-8")
               before = previous.splitlines(keepends=True)
