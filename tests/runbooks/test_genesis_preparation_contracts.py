@@ -123,7 +123,9 @@ def test_owner_designated_issuer_does_not_infer_cryptographic_identity():
 
 def test_freeze_migration_is_sql_server_only_and_not_an_activation_runbook():
     document = load(MIGRATION)
-    assert document["target"]["provider"] == "AzureSQL"  # SQL Server engine, Azure SQL target
+    assert (
+        document["target"]["provider"] == "AzureSQL"
+    )  # SQL Server engine, Azure SQL target
     assert document["target"]["server"] == "korenet-sql-san-prod"
     assert document["target"]["database"] == "KoreNetProd"
     assert (ROOT / document["artifact"]["path"]).is_file()

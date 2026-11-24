@@ -34,11 +34,13 @@ def test_bootstrap_restores_uid_bound_prior_pod_template():
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
     assert 'DEPLOYMENT_SNAPSHOT="$(mktemp)"' in workflow
-    assert 'trap \'rm -f "${DEPLOYMENT_SNAPSHOT}"\' EXIT' in workflow
+    assert "trap 'rm -f \"${DEPLOYMENT_SNAPSHOT}\"' EXIT" in workflow
     assert "ROLLOUT_STARTED=false" in workflow
     assert 'if [ "${ROLLOUT_STARTED}" = "true" ]; then' in workflow
     assert '--type=json --patch-file "${DEPLOYMENT_SNAPSHOT}"' in workflow
-    assert workflow.index("ROLLOUT_STARTED=true") < workflow.index('patch "deployment/${DEPLOYMENT}" --type=strategic')
+    assert workflow.index("ROLLOUT_STARTED=true") < workflow.index(
+        'patch "deployment/${DEPLOYMENT}" --type=strategic'
+    )
     assert "for name in AZURE_CONFIG_DIR" not in workflow
     assert '"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"' in workflow
 
@@ -51,23 +53,53 @@ def test_bootstrap_snapshot_preserves_all_template_fields():
     import sys
 
     workflow = WORKFLOW.read_text(encoding="utf-8")
-    emitter = re.search(r"python -c '([^']*document=json.load[^']*)'", workflow).group(1)
+    emitter = re.search(r"python -c '([^']*document=json.load[^']*)'", workflow).group(
+        1
+    )
     template = {
         "metadata": {"annotations": {"existing": "retained"}},
-        "spec": {"containers": [{"name": "executor", "image": "prior", "env": [{"name": "EXISTING", "value": "test-only"}]}], "volumes": [{"name": "evidence", "persistentVolumeClaim": {"claimName": "durable"}}]},
+        "spec": {
+            "containers": [
+                {
+                    "name": "executor",
+                    "image": "prior",
+                    "env": [{"name": "EXISTING", "value": "test-only"}],
+                }
+            ],
+            "volumes": [
+                {"name": "evidence", "persistentVolumeClaim": {"claimName": "durable"}}
+            ],
+        },
     }
-    document = {"metadata": {"uid": "original-deployment"}, "spec": {"template": template}}
+    document = {
+        "metadata": {"uid": "original-deployment"},
+        "spec": {"template": template},
+    }
     env = {**os.environ, "DEPLOY_HOLDER": "test-lock-holder"}
     result = subprocess.run(
-        [sys.executable, "-c", emitter], input=json.dumps(document),
-        capture_output=True, text=True, check=True, env=env,
+        [sys.executable, "-c", emitter],
+        input=json.dumps(document),
+        capture_output=True,
+        text=True,
+        check=True,
+        env=env,
     )
     assert json.loads(result.stdout) == [
         {"op": "test", "path": "/metadata/uid", "value": "original-deployment"},
-        {"op": "add", "path": "/metadata/annotations/deploy.korenet~1lock-holder", "value": "test-lock-holder"},
+        {
+            "op": "add",
+            "path": "/metadata/annotations/deploy.korenet~1lock-holder",
+            "value": "test-lock-holder",
+        },
         {"op": "replace", "path": "/spec/template", "value": template},
     ]
-    missing = subprocess.run([sys.executable, "-c", emitter], input="{}", capture_output=True, text=True, env=env)
+    missing = subprocess.run(
+        [sys.executable, "-c", emitter],
+        input="{}",
+        capture_output=True,
+        text=True,
+        env=env,
+    )
     assert missing.returncode != 0
     assert missing.stdout == ""
 
@@ -79,21 +111,37 @@ def test_bootstrap_attempts_deployment_recovery_after_csi_failure(tmp_path):
 
     import pytest
 
-    bash = str(Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/bin/bash.exe") if os.name == "nt" else shutil.which("bash")
+    bash = (
+        str(
+            Path(os.environ.get("ProgramFiles", "C:/Program Files"))
+            / "Git/bin/bash.exe"
+        )
+        if os.name == "nt"
+        else shutil.which("bash")
+    )
     if not bash or not Path(bash).is_file():
         pytest.skip("Bash is unavailable")
     workflow = WORKFLOW.read_text(encoding="utf-8")
-    rollback = "rollback() {" + workflow.split("rollback() {", 1)[1].split("trap rollback ERR", 1)[0]
+    rollback = (
+        "rollback() {"
+        + workflow.split("rollback() {", 1)[1].split("trap rollback ERR", 1)[0]
+    )
     script = tmp_path / "rollback-test.sh"
     script.write_text(
         "set -euo pipefail\nNAMESPACE=test\nDEPLOYMENT=executor\nCSI_UPDATED=true\nROLLOUT_STARTED=true\nCSI_SNAPSHOT=unused-csi.json\nDEPLOYMENT_SNAPSHOT=unused-deployment.json\n"
         + 'kubectl() { printf "%s\\n" "$*"; case "$*" in *secretproviderclass*) return 9;; esac; }\n'
-        + rollback + "\ntrap rollback ERR\nfalse\n",
+        + rollback
+        + "\ntrap rollback ERR\nfalse\n",
         encoding="utf-8",
     )
-    result = subprocess.run([bash, str(script)], capture_output=True, text=True, timeout=10)
+    result = subprocess.run(
+        [bash, str(script)], capture_output=True, text=True, timeout=10
+    )
     assert result.returncode == 1
-    assert "patch deployment/executor --type=json --patch-file unused-deployment.json" in result.stdout
+    assert (
+        "patch deployment/executor --type=json --patch-file unused-deployment.json"
+        in result.stdout
+    )
     assert "rollout status deployment/executor" in result.stdout
     assert "rollback incomplete" in result.stdout
 
@@ -161,10 +209,7 @@ def test_bootstrap_applies_and_rolls_back_prologis_signing_key_csi():
         "test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY"
         in workflow
     )
-    assert (
-        "test -s /mnt/runbook-executor-kv/KORENET_API_JWT_SECRET"
-        in workflow
-    )
+    assert "test -s /mnt/runbook-executor-kv/KORENET_API_JWT_SECRET" in workflow
 
 
 def test_bootstrap_projects_api_jwt_from_key_vault():

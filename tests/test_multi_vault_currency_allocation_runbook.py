@@ -132,7 +132,9 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
         "executionAuthorized": False,
     }
     assert "Cards, Insurance, and Escrow Multi-Currency Allocation" in catalog_entry
-    assert "config/runbooks/rb-multi-vault-currency-allocation-001.yaml" in catalog_entry
+    assert (
+        "config/runbooks/rb-multi-vault-currency-allocation-001.yaml" in catalog_entry
+    )
     assert "disabledForExecution: true" in catalog_entry
     assert "executable: false" in catalog_entry
     assert "directExecutionSupported: false" in catalog_entry

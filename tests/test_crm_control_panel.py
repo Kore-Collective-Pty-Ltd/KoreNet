@@ -39,7 +39,9 @@ ECOSYSTEM_SPEC.loader.exec_module(ecosystem_wiring)
 
 @pytest.fixture(autouse=True)
 def crm_auth_module(monkeypatch):
-    spec = importlib.util.spec_from_file_location("korenet_auth", CRM_ROOT / "korenet_auth.py")
+    spec = importlib.util.spec_from_file_location(
+        "korenet_auth", CRM_ROOT / "korenet_auth.py"
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -48,27 +50,42 @@ def crm_auth_module(monkeypatch):
 
 def test_korenation_branding_preserves_service_identity():
     from flask import render_template, render_template_string
+
     import korenet_auth
 
-    app = Flask(__name__, template_folder=str(CRM_ROOT / "templates"),
-                static_folder=str(CRM_ROOT / "static"))
+    app = Flask(
+        __name__,
+        template_folder=str(CRM_ROOT / "templates"),
+        static_folder=str(CRM_ROOT / "static"),
+    )
     with app.test_request_context():
         shell = render_template("index.html", admin_forms_visible=True)
-        login = render_template_string(korenet_auth._LOGIN_HTML,
-                                       service_name="KoreNation Sovereign CRM", year=2026,
-                                       m365_login_url="/auth/login/m365", next_url="/")
+        login = render_template_string(
+            korenet_auth._LOGIN_HTML,
+            service_name="KoreNation Sovereign CRM",
+            year=2026,
+            m365_login_url="/auth/login/m365",
+            next_url="/",
+        )
     assert "<title>KoreNation Sovereign CRM</title>" in shell
     assert 'alt="KoreNation crest"' in shell
     assert "Sovereign CRM" in login and "KORENATION" in login
     assert 'href="/auth/login/m365"' in login
-    for filename in ("korenation_crest.png", "korenation_seal.png", "korelation_logo.png"):
+    for filename in (
+        "korenation_crest.png",
+        "korenation_seal.png",
+        "korelation_logo.png",
+    ):
         asset_path = f"/static/branding/{filename}"
         assert asset_path in shell and asset_path in login
         image = app.test_client().get(asset_path)
         assert image.status_code == 200
         assert image.mimetype == "image/png"
         assert image.data.startswith(b"\x89PNG\r\n\x1a\n")
-        assert image.data == (CRM_ROOT.parents[1] / "assets/branding" / filename).read_bytes()
+        assert (
+            image.data
+            == (CRM_ROOT.parents[1] / "assets/branding" / filename).read_bytes()
+        )
         image.close()
     assert 'alt="KoreNation seal"' in shell and 'alt="KoreNation seal"' in login
     assert 'alt="KoreNation"' in shell and 'alt="KoreNation"' in login
@@ -108,7 +125,9 @@ def test_health_service_name_satisfies_rollout_verifier(monkeypatch):
     )
 
     # The display name must still be free to carry branding.
-    assert "KoreNation Sovereign CRM" in (CRM_ROOT / "app.py").read_text(encoding="utf-8-sig")
+    assert "KoreNation Sovereign CRM" in (CRM_ROOT / "app.py").read_text(
+        encoding="utf-8-sig"
+    )
 
 
 def test_branding_display_name_cannot_rename_the_health_identity(monkeypatch):
@@ -117,7 +136,9 @@ def test_branding_display_name_cannot_rename_the_health_identity(monkeypatch):
 
     monkeypatch.setenv("AUTH_SESSION_SECRET", "test-only-shared-secret")
     unpinned = Flask(__name__)
-    korenet_auth.register_auth(unpinned, service_name="KoreNation Sovereign CRM · crm.korenet.cloud")
+    korenet_auth.register_auth(
+        unpinned, service_name="KoreNation Sovereign CRM · crm.korenet.cloud"
+    )
     service = unpinned.test_client().get("/health").get_json().get("serviceName", "")
     assert "crm-portal" not in service.lower()
 
@@ -125,29 +146,55 @@ def test_branding_display_name_cannot_rename_the_health_identity(monkeypatch):
     assert 'observability_service="crm-portal"' in source
 
 
-@pytest.mark.parametrize("records,expected", [
-    ([{"beneficiary_name": "Same Name"}], []),
-    ([{"crm_beneficiary_id": "CRM-42"}], [0]),
-    ([{"metadata": {"crm_beneficiary_id": "record-uuid"}}], [0]),
-    ([{"crm_beneficiary_id": "OTHER", "beneficiary_name": "Same Name"}], []),
-    ([{"crm_beneficiary_id": "CRM-42", "metadata": {"crm_beneficiary_id": "OTHER"}}], []),
-    ([{"crm_beneficiary_id": "CRM-42", "metadata": "invalid"}], []),
-    ([{"crm_beneficiary_id": 42}, None, {"crm_beneficiary_id": " "}], []),
-    (None, []),
-])
+@pytest.mark.parametrize(
+    "records,expected",
+    [
+        ([{"beneficiary_name": "Same Name"}], []),
+        ([{"crm_beneficiary_id": "CRM-42"}], [0]),
+        ([{"metadata": {"crm_beneficiary_id": "record-uuid"}}], [0]),
+        ([{"crm_beneficiary_id": "OTHER", "beneficiary_name": "Same Name"}], []),
+        (
+            [
+                {
+                    "crm_beneficiary_id": "CRM-42",
+                    "metadata": {"crm_beneficiary_id": "OTHER"},
+                }
+            ],
+            [],
+        ),
+        ([{"crm_beneficiary_id": "CRM-42", "metadata": "invalid"}], []),
+        ([{"crm_beneficiary_id": 42}, None, {"crm_beneficiary_id": " "}], []),
+        (None, []),
+    ],
+)
 def test_passport_ncd_links_require_recorded_identity(records, expected):
     source = ast.parse((CRM_ROOT / "app.py").read_text(encoding="utf-8-sig"))
-    helper = next(node for node in source.body if isinstance(node, ast.FunctionDef)
-                  and node.name == "_passport_linked_ncd_records")
+    helper = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_passport_linked_ncd_records"
+    )
     namespace = {}
-    exec(compile(ast.Module(body=[helper], type_ignores=[]), "passport-helper", "exec"), namespace)
+    exec(
+        compile(ast.Module(body=[helper], type_ignores=[]), "passport-helper", "exec"),
+        namespace,
+    )
     result = namespace[helper.name](records, "record-uuid", "CRM-42")
     assert result == [records[index] for index in expected]
     assert namespace[helper.name](records, "", None) == []
-    route = next(node for node in source.body if isinstance(node, ast.FunctionDef)
-                 and node.name == "api_enterprise_passport_beneficiary")
-    assert any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-               and node.func.id == helper.name for node in ast.walk(route))
+    route = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "api_enterprise_passport_beneficiary"
+    )
+    assert any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == helper.name
+        for node in ast.walk(route)
+    )
 
 
 def test_passport_never_asserts_an_unearned_certification():
@@ -161,12 +208,23 @@ def test_passport_never_asserts_an_unearned_certification():
 
     text = (CRM_ROOT / "app.py").read_text(encoding="utf-8-sig")
     source = ast.parse(text)
-    helper = next(node for node in source.body if isinstance(node, ast.FunctionDef)
-                  and node.name == "_passport_record_digest")
+    helper = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_passport_record_digest"
+    )
     namespace = {"_hashlib": hashlib, "datetime": datetime, "timezone": timezone}
-    exec(compile(ast.Module(body=[helper], type_ignores=[]), "digest-helper", "exec"), namespace)
+    exec(
+        compile(ast.Module(body=[helper], type_ignores=[]), "digest-helper", "exec"),
+        namespace,
+    )
 
-    covered = [("id", "b-1"), ("name", "ACME"), ("bic", "ABCDZAJJ"), ("account_number", "123")]
+    covered = [
+        ("id", "b-1"),
+        ("name", "ACME"),
+        ("bic", "ABCDZAJJ"),
+        ("account_number", "123"),
+    ]
     result = namespace[helper.name]("SVC-BEN", covered)
 
     assert result["signed"] is False
@@ -182,16 +240,21 @@ def test_passport_never_asserts_an_unearned_certification():
     assert result["digest_id"].endswith(expected[:16].upper())
 
     # Absent fields must not silently shift the digest onto different values.
-    assert namespace[helper.name]("SVC-BEN", [("a", None), ("b", "x")])["content_digest"] == \
-        hashlib.sha256(b"|x").hexdigest()
+    assert (
+        namespace[helper.name]("SVC-BEN", [("a", None), ("b", "x")])["content_digest"]
+        == hashlib.sha256(b"|x").hexdigest()
+    )
 
     for name in (
         "api_enterprise_passport_beneficiary",
         "api_enterprise_passport_contact",
         "api_enterprise_passport_institution",
     ):
-        route = next(node for node in source.body if isinstance(node, ast.FunctionDef)
-                     and node.name == name)
+        route = next(
+            node
+            for node in source.body
+            if isinstance(node, ast.FunctionDef) and node.name == name
+        )
         rendered = ast.dump(route)
         assert "sovereign_certification" not in rendered
         assert "record_digest" in rendered
@@ -221,8 +284,14 @@ def make_app(role=None):
 
 @pytest.mark.parametrize(
     "role,expected",
-    [(None, 401), ("m365_user", 403), ("service", 403),
-     ("admin", 200), ("superadmin", 200), ("crm_admin", 200)],
+    [
+        (None, 401),
+        ("m365_user", 403),
+        ("service", 403),
+        ("admin", 200),
+        ("superadmin", 200),
+        ("crm_admin", 200),
+    ],
 )
 def test_admin_forms_authorization(role, expected):
     response = make_app(role).test_client().get("/api/admin-forms/korebank")
@@ -234,7 +303,8 @@ def test_admin_forms_authorization(role, expected):
 
 def test_admin_forms_preserve_complete_owner_handoff():
     document = (
-        CRM_ROOT.parents[1] / "docs/specifications"
+        CRM_ROOT.parents[1]
+        / "docs/specifications"
         / "KOREBANK_2_0_MASTER_IMPLEMENTATION_SPECIFICATION.md"
     ).read_text(encoding="utf-8")
     expected = json.loads(re.search(r"```json\n(.*?)\n```", document, re.S)[1])
@@ -249,7 +319,9 @@ def test_admin_forms_do_not_apply_runtime_configuration():
     assert client.get("/api/admin-forms/korebank").get_json() == before
 
 
-@pytest.mark.parametrize("role,visible", [(None, False), ("m365_user", False), ("admin", True)])
+@pytest.mark.parametrize(
+    "role,visible", [(None, False), ("m365_user", False), ("admin", True)]
+)
 def test_admin_forms_menu_matches_server_role_boundary(role, visible):
     class MenuParser(HTMLParser):
         found = False
@@ -282,7 +354,7 @@ def test_admin_forms_editor_is_draft_only_and_registered():
     assert "financialExecution:false, submitted:false" in template
     assert "localStorage" not in template
     assert "method:" not in template
-    assert "role=\"tablist\"" in template
+    assert 'role="tablist"' in template
 
 
 def test_control_panel_requires_authentication():
