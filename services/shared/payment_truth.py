@@ -1384,3 +1384,30 @@ class PaymentDedupe:
             first_seen=first_seen,
             ts=now,
         )
+
+    def seen(self, payment_id: str, instruction_hash: str) -> bool:
+        """Read-only probe: True when this (payment_id, instruction_hash) pair
+        was already recorded. Never records — safe to call before deciding
+        whether an outbound delivery still needs to happen."""
+        pid = _norm(payment_id)
+        ihash = _norm(instruction_hash).lower()
+        if not pid or not ihash:
+            return False
+        return self._store.get(self.key(pid, ihash)) is not None
+
+    def mark_delivered(
+        self,
+        payment_id: str,
+        instruction_hash: str,
+        *,
+        channel: str = "callback",
+    ) -> DedupeResult:
+        """Record a confirmed delivery of an already-submitted identity.
+
+        Same mutation-conflict semantics as ``check`` — a same-id/different-
+        hash resubmission still raises ``DedupeConflict`` — but intended for
+        the two-phase pattern: ``seen()`` before the outbound call,
+        ``mark_delivered()`` only after the counterparty accepted it, so a
+        transport failure never suppresses a legitimate retry.
+        """
+        return self.check(payment_id, instruction_hash, channel=channel)

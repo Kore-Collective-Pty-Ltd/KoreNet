@@ -57,6 +57,17 @@ EVIDENCE_CLASSES = frozenset(
     {CLASS_CREDIT_EVIDENCE, CLASS_DEBIT_ADVICE, CLASS_REJECTION, CLASS_STATUS_UPDATE}
 )
 
+# Canonical payment_truth EvidenceClass per RTN class. The label names the
+# class of evidence the envelope CLAIMS to carry — it never upgrades:
+#   CREDIT_EVIDENCE -> beneficiary_credit (terminal beneficiary credit)
+#   DEBIT_ADVICE    -> rail_settlement (debit leg executed on the rail)
+# Every other class (acceptance, status, rejection, instruction, unknown,
+# EARLY_ACK) maps to None — explicitly NOT settlement or credit evidence.
+_CANONICAL_CLASS = {
+    CLASS_CREDIT_EVIDENCE: "beneficiary_credit",
+    CLASS_DEBIT_ADVICE: "rail_settlement",
+}
+
 # messageType/type/status tokens observed on the rails, mapped to RTN classes.
 _CREDIT_TOKENS = {
     "ACCC", "CRDT_CONFIRMED", "CREDIT_CONFIRMED", "DESTINATION_CREDIT_CONFIRMED",
@@ -249,6 +260,20 @@ def build_evidence_envelope(
         "upstreamDigest": "sha256:" + hashlib.sha256(raw_bytes).hexdigest(),
         "upstreamBytes": len(raw_bytes),
         "correlationId": correlation_id,
+        # Canonical payment_truth EvidenceClass this envelope claims (None
+        # for non-terminal classes — never an upgrade).
+        "canonicalEvidenceClass": _CANONICAL_CLASS.get(rtn_class),
+        # Beneficiary-destination preservation: the account the instruction
+        # names, carried verbatim when the upstream event supplied one.
+        "beneficiaryDestination": _first_present(
+            merged,
+            "beneficiaryAccount",
+            "beneficiary_account",
+            "creditorAccount",
+            "creditor_account",
+            "destinationAccount",
+            "destination_account",
+        ),
     }
 
 

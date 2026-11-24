@@ -244,19 +244,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("{bondId}/coupon-payment")]
         public async Task<IActionResult> CouponPayment(string bondId)
         {
-            var bond = await _dbContext.BondRecords.AsNoTracking().FirstOrDefaultAsync(b => b.BondId == bondId);
-            if (bond == null)
+            // Truthful blocked: no coupon payment execution service is wired into this controller; the previous stub returned a fabricated PAID coupon payment with no funds movement.
+            return StatusCode(501, new
             {
-                return NotFound(new { error = "Bond not found" });
-            }
-
-            return Ok(new
-            {
-                success = true,
-                bondId,
-                paymentId = $"CPMT-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
-                status = "PAID",
-                paidAt = DateTime.UtcNow.ToString("O")
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Bond coupon payment is not implemented on this surface.",
+                missingDependency = "Bond coupon payment service",
+                timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 

@@ -3,6 +3,7 @@ using System.Text;
 using Common.Fabric.Audit;
 using Common.Fabric.Clients;
 using Common.Fabric.Logging;
+using Common.Fabric.SettlementTruth;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
@@ -41,7 +42,42 @@ public class EscrowService : IEscrowService
     {
         _logger.LogInformation("PRODUCTION: Processing escrow request {Operation}", request.Operation);
         await _auditTrail.LogAsync("Escrow.Process", new { request.Operation, timestamp = DateTime.UtcNow });
-        return new ServiceResult(true, "Processed successfully", new Dictionary<string, object> { ["operation"] = request.Operation, ["timestamp"] = DateTime.UtcNow });
+
+        // TRUTH CONTROL: this entrypoint previously returned "Processed
+        // successfully" for ANY operation with no processing having
+        // occurred — a canned success. A completion claim requires a
+        // settlement-truth decision record; none can exist here because no
+        // execution channel is wired. Fail closed and report the missing
+        // dependency truthfully.
+        var decision = PaymentTruthControls.EvaluateCompletionClaim(
+            scope: "CompletionClaim",
+            paymentIdentity: request.Operation ?? "unknown",
+            evidenceRef: string.Empty,
+            decider: "ESCROW_MODULE",
+            suppliedDecision: null);
+
+        await _auditTrail.LogAsync("Escrow.Operation.Blocked", new
+        {
+            request.Operation,
+            Success = false,
+            decision.DecisionRecordId,
+            Decision = decision.Decision.ToString(),
+            decision.RuleId,
+            decision.RuleVersion,
+            decision.Reason
+        });
+
+        return new ServiceResult(false,
+            $"blocked: escrow-execution-pipeline — operation '{request.Operation}' has no execution channel or decision record; it is not claimed complete. Next authorised action: {decision.NextAuthorisedAction}.",
+            new Dictionary<string, object>
+            {
+                ["decisionRecordId"] = decision.DecisionRecordId,
+                ["decision"] = decision.Decision.ToString(),
+                ["ruleId"] = decision.RuleId,
+                ["ruleVersion"] = decision.RuleVersion,
+                ["nextAuthorisedAction"] = decision.NextAuthorisedAction,
+                ["timestamp"] = DateTime.UtcNow
+            });
     }
 
     public Task<HealthCheckResult> GetHealthAsync() => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
@@ -99,9 +135,56 @@ public class EscrowService : IEscrowService
         if (escrow is null)
             return new ReleaseEscrowResult(false, request.EscrowId, null, null, 0, "NOT_FOUND", DateTime.UtcNow, "Escrow not found");
 
+        // TRUTH CONTROL: a terminal escrow can never release again —
+        // release is a one-way money movement.
+        if (escrow.Status is "RELEASED" or "REFUNDED" or "CANCELLED")
+        {
+            return new ReleaseEscrowResult(false, request.EscrowId, null, null, escrow.FundedAmount,
+                escrow.Status, DateTime.UtcNow, $"Escrow already {escrow.Status}; release refused");
+        }
+
         var fundedAmount = escrow.FundedAmount;
         var settlementId = GenerateId("SET");
         var anchorHash = ComputeSha256Hash(escrow.EscrowId + escrow.PayeeId + fundedAmount + settlementId);
+
+        // TRUTH CONTROL: payment-identity dedupe — the same release
+        // instruction (escrow + payee + amount + currency) can never
+        // execute twice across retries, concurrent callers, delayed
+        // callbacks or failover.
+        var instructionHash = EscrowTruthGuards.InstructionHash(
+            $"escrow-release|{escrow.PayeeId}|{fundedAmount}|{escrow.Currency}|{escrow.EscrowId}");
+        var executionId = $"ESC-REL-{Guid.NewGuid():N}";
+        var execGate = await EscrowTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(escrow.EscrowId, instructionHash), executionId, "ESCROW-MODULE", ct);
+        if (!execGate.Granted)
+        {
+            await _auditTrail.LogAsync("Escrow.Release.Blocked", new
+            {
+                request.EscrowId, guardCode = execGate.Code, guardDetail = execGate.Detail
+            });
+            return new ReleaseEscrowResult(false, request.EscrowId, null, null, fundedAmount,
+                escrow.Status, DateTime.UtcNow, $"Release blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}");
+        }
+
+        // TRUTH CONTROL: advancing the escrow to RELEASED is an internal
+        // outcome — a durable internal-outcome decision must authorise
+        // MARK_RELEASED before the irreversible Fabric credit is attempted.
+        // Absent, conflicting or ambiguous authority fails closed: no money
+        // moves.
+        var truthVerdict = await EscrowTruthGuards.AuthorizeReleaseAsync(
+            escrow.EscrowId, anchorHash, request.ReleaserId, ct);
+        if (!truthVerdict.Allowed)
+        {
+            await EscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
+            await _auditTrail.LogAsync("Escrow.Release.Blocked", new
+            {
+                request.EscrowId,
+                guardCode = truthVerdict.Code,
+                guardDetail = truthVerdict.Detail
+            });
+            return new ReleaseEscrowResult(false, request.EscrowId, null, null, fundedAmount,
+                escrow.Status, DateTime.UtcNow, $"Release blocked by settlement-truth guard: {truthVerdict.Code} — {truthVerdict.Detail}");
+        }
 
         // Money movement is routed through the Fabric settlement layer (system of record).
         // The module never credits another service directly — it isolates via IFabricClient.
@@ -110,10 +193,18 @@ public class EscrowService : IEscrowService
             escrow.PayeeId, fundedAmount, escrow.Currency, settlementId, "ESCROW_RELEASE", request.ReleaserId, ct);
         if (!credit.Success)
         {
+            await EscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
             _logger.LogError("Escrow release credit failed via Fabric for {EscrowId}: {Message}", escrow.EscrowId, credit.Message);
             await _auditTrail.LogAsync("Escrow.Release.Failed", new { request.EscrowId, request.ReleaserId, settlementId, reason = credit.Message });
             return new ReleaseEscrowResult(false, request.EscrowId, null, null, fundedAmount, escrow.Status, DateTime.UtcNow, $"Fabric settlement failed: {credit.Message}");
         }
+
+        // TRUTH CONTROL: the confirmed Fabric credit is recorded as a
+        // DestinationPosting fact — an internal ledger posting, never
+        // beneficiary credit.
+        await EscrowTruthGuards.RecordDestinationPostingAsync(
+            escrow.EscrowId, fundedAmount, escrow.Currency, "FABRIC-SETTLEMENT",
+            credit.TransactionId ?? settlementId, settlementId, ct);
 
         // Anchor the release for immutable audit (best-effort — the credit above is authoritative).
         var anchor = await _fabricClient.AnchorToBlockchainAsync(
@@ -124,6 +215,8 @@ public class EscrowService : IEscrowService
 
         escrow.Status = "RELEASED";
         await _db.SaveChangesAsync(ct);
+        await EscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+            executionId, txHash ?? settlementId, ct);
         await _auditTrail.LogAsync("Escrow.Release", new { request.EscrowId, request.ReleaserId, settlementId, txHash, fabricTxId = credit.TransactionId, anchored = anchor.Success });
         return new ReleaseEscrowResult(true, request.EscrowId, txHash, settlementId, fundedAmount, "RELEASED", DateTime.UtcNow, null);
     }

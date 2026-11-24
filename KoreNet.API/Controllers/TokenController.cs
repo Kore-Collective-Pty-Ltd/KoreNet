@@ -1,4 +1,5 @@
 ﻿using global::Common.Fabric.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
@@ -40,21 +42,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create")]
-        public async Task<IActionResult> CreateToken([FromBody] CreateTokenRequest request)
+        public async Task<IActionResult> CreateToken([FromBody] CreateTokenRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            // Wired to the korenet-tokens backend via ITokenService. When the
+            // backend is unreachable the service reports service_unavailable and
+            // this endpoint returns 503 rather than a fabricated token/contract.
+            return await ExecuteTokenOperationAsync("create", new Dictionary<string, object>
             {
-                success = true,
-                tokenId = $"TKN-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                name = request.Name,
-                symbol = request.Symbol,
-                decimals = request.Decimals,
-                totalSupply = request.InitialSupply,
-                contractAddress = $"0x{Guid.NewGuid():N}"[..42],
-                network = request.Network ?? "korechain",
-                status = "DEPLOYED",
-                createdAt = DateTime.UtcNow.ToString("O")
-            });
+                ["name"] = request.Name,
+                ["symbol"] = request.Symbol,
+                ["decimals"] = request.Decimals,
+                ["initialSupply"] = request.InitialSupply,
+                ["network"] = request.Network ?? "korechain"
+            }, ct);
         }
         /// <summary>
         /// Mint Tokens.
@@ -67,18 +67,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{tokenId}/mint")]
-        public async Task<IActionResult> MintTokens(string tokenId, [FromBody] TokenMintRequest request)
+        public async Task<IActionResult> MintTokens(string tokenId, [FromBody] TokenMintRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteTokenOperationAsync("mint", new Dictionary<string, object>
             {
-                success = true,
-                tokenId,
-                amount = request.Amount,
-                toAddress = request.ToAddress,
-                transactionHash = $"0x{Guid.NewGuid():N}",
-                status = "MINTED",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["tokenId"] = tokenId,
+                ["amount"] = request.Amount,
+                ["toAddress"] = request.ToAddress
+            }, ct);
         }
         /// <summary>
         /// Burn Tokens.
@@ -91,18 +87,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{tokenId}/burn")]
-        public async Task<IActionResult> BurnTokens(string tokenId, [FromBody] TokenBurnRequest request)
+        public async Task<IActionResult> BurnTokens(string tokenId, [FromBody] TokenBurnRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteTokenOperationAsync("burn", new Dictionary<string, object>
             {
-                success = true,
-                tokenId,
-                amount = request.Amount,
-                fromAddress = request.FromAddress,
-                transactionHash = $"0x{Guid.NewGuid():N}",
-                status = "BURNED",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["tokenId"] = tokenId,
+                ["amount"] = request.Amount,
+                ["fromAddress"] = request.FromAddress
+            }, ct);
         }
         /// <summary>
         /// Transfer Tokens.
@@ -115,19 +107,15 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{tokenId}/transfer")]
-        public async Task<IActionResult> TransferTokens(string tokenId, [FromBody] TokenTransferRequest request)
+        public async Task<IActionResult> TransferTokens(string tokenId, [FromBody] TokenTransferRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteTokenOperationAsync("transfer", new Dictionary<string, object>
             {
-                success = true,
-                tokenId,
-                from = request.FromAddress,
-                to = request.ToAddress,
-                amount = request.Amount,
-                transactionHash = $"0x{Guid.NewGuid():N}",
-                status = "COMPLETED",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["tokenId"] = tokenId,
+                ["fromAddress"] = request.FromAddress,
+                ["toAddress"] = request.ToAddress,
+                ["amount"] = request.Amount
+            }, ct);
         }
         /// <summary>
         /// Get Token.
@@ -139,17 +127,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{tokenId}")]
-        public async Task<IActionResult> GetToken(string tokenId)
+        public async Task<IActionResult> GetToken(string tokenId, CancellationToken ct = default)
         {
-            return Ok(new
+            // Token state is read from the korenet-tokens backend, never assumed.
+            var result = await _tokenService.GetStatusAsync(tokenId, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsTokenServiceUnavailable(element))
             {
-                success = true,
-                tokenId,
-                status = "ACTIVE",
-                totalSupply = 0m,
-                holders = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return TokenServiceUnavailable(tokenId);
+            }
+
+            return Ok(element);
         }
         /// <summary>
         /// Get Token Balance.
@@ -162,17 +150,62 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{tokenId}/balance/{address}")]
-        public async Task<IActionResult> GetTokenBalance(string tokenId, string address)
+        public async Task<IActionResult> GetTokenBalance(string tokenId, string address, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteTokenOperationAsync("balance", new Dictionary<string, object>
             {
-                success = true,
-                tokenId,
-                address,
-                balance = 0m,
+                ["tokenId"] = tokenId,
+                ["address"] = address
+            }, ct);
+        }
+        /// <summary>
+        /// Executes an operation against the korenet-tokens backend via
+        /// <see cref="ITokenService"/>. Returns 503 when the backend is
+        /// unreachable instead of fabricating a success/terminal status.
+        /// </summary>
+        private async Task<IActionResult> ExecuteTokenOperationAsync(
+            string operation, Dictionary<string, object> parameters, CancellationToken ct)
+        {
+            var result = await _tokenService.ExecuteAsync(operation, parameters, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsTokenServiceUnavailable(element))
+            {
+                return TokenServiceUnavailable(operation);
+            }
+
+            return Ok(element);
+        }
+
+        private static bool IsTokenServiceUnavailable(JsonElement element)
+        {
+            if (element.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            var unavailable = element.TryGetProperty("reason", out var reason)
+                && reason.ValueKind == JsonValueKind.String
+                && string.Equals(reason.GetString(), "service_unavailable", StringComparison.OrdinalIgnoreCase);
+
+            var failedUnknown = element.TryGetProperty("success", out var success)
+                && success.ValueKind == JsonValueKind.False
+                && element.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && string.Equals(status.GetString(), "UNKNOWN", StringComparison.OrdinalIgnoreCase);
+
+            return unavailable || failedUnknown;
+        }
+
+        private IActionResult TokenServiceUnavailable(string operation) =>
+            StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                status = "UNAVAILABLE",
+                operation,
+                error = "Token backend service (korenet-tokens) is unreachable; no token state can be confirmed.",
+                missingDependency = "korenet-tokens service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
-        }
         /// <summary>
         /// Health.
         /// </summary>

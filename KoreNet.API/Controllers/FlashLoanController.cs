@@ -1,4 +1,5 @@
 using global::Common.Fabric.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
@@ -41,29 +43,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate")]
-        public async Task<IActionResult> Initiate([FromBody] FlashLoanInitRequest request)
+        public async Task<IActionResult> Initiate([FromBody] FlashLoanInitRequest request, CancellationToken ct = default)
         {
-            var loanId = $"FL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            return Ok(new
+            // Wired to the korenet-flashloan backend via IFlashLoanService. When
+            // the backend is unreachable the service reports service_unavailable
+            // and this endpoint returns 503 rather than a fabricated loan/fee.
+            return await ExecuteFlashLoanOperationAsync("initiate", new Dictionary<string, object>
             {
-                success = true,
-                loanId,
-                amount = request.Amount,
-                currency = request.Currency,
-                fee = request.Amount * 0.0009m,
-                borrower = request.BorrowerAddress,
-                callbackContract = request.CallbackContract,
-                blockDeadline = request.BlockDeadline,
-                status = "INITIATED",
-                validations = new
-                {
-                    liquidityAvailable = true,
-                    borrowerWhitelisted = true,
-                    callbackVerified = true,
-                    collateralSufficient = true
-                },
-                initiatedAt = DateTime.UtcNow.ToString("O")
-            });
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency,
+                ["borrowerAddress"] = request.BorrowerAddress,
+                ["callbackContract"] = request.CallbackContract,
+                ["blockDeadline"] = request.BlockDeadline
+            }, ct);
         }
         /// <summary>
         /// Execute.
@@ -75,21 +67,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{loanId}/execute")]
-        public async Task<IActionResult> Execute(string loanId)
+        public async Task<IActionResult> Execute(string loanId, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteFlashLoanOperationAsync("execute", new Dictionary<string, object>
             {
-                success = true,
-                simulated = true,
-                loanId,
-                transactionHash = $"0x{Guid.NewGuid():N}",
-                executedInBlock = 19000000,
-                gasUsed = 250000,
-                feeCollected = 0m,
-                repaid = true,
-                status = "SIMULATED_SETTLED",
-                executedAt = DateTime.UtcNow.ToString("O")
-            });
+                ["loanId"] = loanId
+            }, ct);
         }
         /// <summary>
         /// Settle.
@@ -101,20 +84,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{loanId}/settle")]
-        public async Task<IActionResult> Settle(string loanId)
+        public async Task<IActionResult> Settle(string loanId, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteFlashLoanOperationAsync("settle", new Dictionary<string, object>
             {
-                success = true,
-                simulated = true,
-                loanId,
-                settled = true,
-                settlementHash = $"0x{Guid.NewGuid():N}",
-                repaymentVerified = true,
-                feeDeducted = true,
-                status = "SIMULATED_COMPLETED",
-                settledAt = DateTime.UtcNow.ToString("O")
-            });
+                ["loanId"] = loanId
+            }, ct);
         }
         /// <summary>
         /// Get Loan.
@@ -126,15 +101,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{loanId}")]
-        public async Task<IActionResult> GetLoan(string loanId)
+        public async Task<IActionResult> GetLoan(string loanId, CancellationToken ct = default)
         {
-            return Ok(new
+            // Loan state is read from the korenet-flashloan backend, never assumed.
+            var result = await _flashLoanService.GetStatusAsync(loanId, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsFlashLoanServiceUnavailable(element))
             {
-                success = true,
-                loanId,
-                status = "COMPLETED",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return FlashLoanServiceUnavailable(loanId);
+            }
+
+            return Ok(element);
         }
         /// <summary>
         /// Get Pools.
@@ -145,20 +122,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("pools")]
-        public async Task<IActionResult> GetPools()
+        public async Task<IActionResult> GetPools(CancellationToken ct = default)
         {
-            return Ok(new
-            {
-                success = true,
-                pools = new[]
-                {
-                    new { currency = "KUSD", available = 0m, utilizationRate = 0.0, feeRate = 0.0009 },
-                    new { currency = "KEUR", available = 0m, utilizationRate = 0.0, feeRate = 0.0009 },
-                    new { currency = "ETH", available = 0m, utilizationRate = 0.0, feeRate = 0.0009 },
-                    new { currency = "USDT", available = 0m, utilizationRate = 0.0, feeRate = 0.0009 }
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return await ExecuteFlashLoanOperationAsync("pools", new Dictionary<string, object>(), ct);
         }
         /// <summary>
         /// Validate Flash Loan.
@@ -170,25 +136,64 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("validate")]
-        public async Task<IActionResult> ValidateFlashLoan([FromBody] FlashLoanValidationRequest request)
+        public async Task<IActionResult> ValidateFlashLoan([FromBody] FlashLoanValidationRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteFlashLoanOperationAsync("validate", new Dictionary<string, object>
             {
-                success = true,
-                validationId = $"FLV-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                checks = new
-                {
-                    liquidityCheck = new { passed = true, available = request.Amount * 2, required = request.Amount },
-                    borrowerCheck = new { passed = true, whitelisted = true, kycCleared = true },
-                    callbackCheck = new { passed = true, contractVerified = true, reentrancyGuard = true },
-                    collateralCheck = new { passed = true, ratio = 1.5m },
-                    complianceCheck = new { passed = true, amlCleared = true, sanctionsCleared = true },
-                    riskCheck = new { passed = true, riskScore = 0.15, maxAllowed = 0.5 }
-                },
-                allPassed = true,
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency,
+                ["borrowerAddress"] = request.BorrowerAddress,
+                ["callbackContract"] = request.CallbackContract
+            }, ct);
+        }
+        /// <summary>
+        /// Executes an operation against the korenet-flashloan backend via
+        /// <see cref="IFlashLoanService"/>. Returns 503 when the backend is
+        /// unreachable instead of fabricating a success/terminal status.
+        /// </summary>
+        private async Task<IActionResult> ExecuteFlashLoanOperationAsync(
+            string operation, Dictionary<string, object> parameters, CancellationToken ct)
+        {
+            var result = await _flashLoanService.ExecuteAsync(operation, parameters, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsFlashLoanServiceUnavailable(element))
+            {
+                return FlashLoanServiceUnavailable(operation);
+            }
+
+            return Ok(element);
+        }
+
+        private static bool IsFlashLoanServiceUnavailable(JsonElement element)
+        {
+            if (element.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            var unavailable = element.TryGetProperty("reason", out var reason)
+                && reason.ValueKind == JsonValueKind.String
+                && string.Equals(reason.GetString(), "service_unavailable", StringComparison.OrdinalIgnoreCase);
+
+            var failedUnknown = element.TryGetProperty("success", out var success)
+                && success.ValueKind == JsonValueKind.False
+                && element.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && string.Equals(status.GetString(), "UNKNOWN", StringComparison.OrdinalIgnoreCase);
+
+            return unavailable || failedUnknown;
+        }
+
+        private IActionResult FlashLoanServiceUnavailable(string operation) =>
+            StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                status = "UNAVAILABLE",
+                operation,
+                error = "FlashLoan backend service (korenet-flashloan) is unreachable; no loan state can be confirmed.",
+                missingDependency = "korenet-flashloan service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
-        }
         /// <summary>
         /// Health.
         /// </summary>
