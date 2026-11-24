@@ -1,0 +1,10 @@
+{{- if (.Values.federation | default dict).enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kbtcnode.fullname" . }}-federation-check
+  labels: {{ include "kbtcnode.labels" . | nindent 4 }}
+data:
+  federation-check.py: |
+{{ .Files.Get "files/federation-check.py" | indent 4 }}
+{{- end }}

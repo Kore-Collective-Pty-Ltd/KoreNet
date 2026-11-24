@@ -38,6 +38,8 @@ federation:
   pubkeysKey: "KOREBTC_FEDERATION_PUBKEYS"
   ## Set to "true" to skip live signing round (cold-start mode only)
   skipChallenge: "false"
+  ## Init-container image for federation-check.py (needs python3 stdlib only)
+  checkImage: "python:3.12-slim"
 
 ## Ports: signet RPC=38332, signet P2P=38333
 ## mainnet RPC=8332, mainnet P2P=8333
