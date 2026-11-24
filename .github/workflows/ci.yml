@@ -56,6 +56,37 @@ jobs:
           git fetch origin "${BASE_REF}"
           pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
 
+      - name: Pre-commit formatter patch diagnostics (read-only)
+        if: failure()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import difflib
+          import json
+          import subprocess
+          from pathlib import Path
+
+          for path in [
+              "Scripts/validate_supernode_registry.py",
+              "Scripts/build_supernode_certification_matrix.py",
+              "services/supernode-autoops/tests/test_supernode_full_remediation.py",
+              "services/supernode-autoops/supernode_autoops/controller.py",
+              "tests/test_build_supernode_certification_matrix.py",
+              "tests/test_validate_supernode_registry.py",
+          ]:
+              previous = subprocess.check_output(["git", "show", "HEAD:" + path], text=True)
+              current = Path(path).read_text(encoding="utf-8")
+              before = previous.splitlines(keepends=True)
+              after = current.splitlines(keepends=True)
+              for op, a, b, c, d in difflib.SequenceMatcher(
+                      None, before, after, autojunk=False).get_opcodes():
+                  if op != "equal":
+                      print("GENPATCH " + json.dumps({
+                          "path": path, "start": a, "end": b,
+                          "text": "".join(after[c:d]),
+                      }, ensure_ascii=True, separators=(",", ":")))
+          PY
+
   register-audit:
     name: Register Audit
     runs-on: ubuntu-latest
