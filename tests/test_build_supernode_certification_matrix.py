@@ -150,3 +150,24 @@ class CertificationMatrixTests(TestCase):
     def test_blockers_have_owners(self):
         for b in gen.build(REGISTRY)["blockers"]:
             self.assertTrue(b["owner"] and b["requirement"])
+
+
+
+    def test_remediation_queue_matches_all_33_nodes_without_promoting_any(self):
+        matrix = gen.build(REGISTRY)
+        remediation = matrix["remediation"]
+        self.assertEqual(remediation["mode"], "EVIDENCE_ONLY")
+        self.assertEqual(remediation["summary"], {
+            "pending": 33, "internal": 30, "externalOperator": 3,
+        })
+        self.assertEqual(len(remediation["nodes"]), 33)
+        rows = {row["id"]: row for row in remediation["nodes"]}
+        bank = rows["SN-BANK-ZA-FNB"]
+        self.assertEqual(bank["track"], "BANK_FACING")
+        self.assertIn("Settlement", bank["independentEvidenceDimensions"])
+        self.assertNotIn("Settlement", bank["engineeringEvidenceDimensions"])
+        external = rows["SN-AI-GENERAL-BENJII-EXTERNAL"]
+        self.assertEqual(external["track"], "EXTERNAL_OPERATOR")
+        self.assertEqual(external["engineeringEvidenceDimensions"], [])
+        self.assertIn("Federation", external["independentEvidenceDimensions"])
+        self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": 33})
