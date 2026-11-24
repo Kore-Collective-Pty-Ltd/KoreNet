@@ -77,12 +77,23 @@ spec:
           jqPathExpressions:
             - .spec.template.spec.containers[].image
             - .spec.template.spec.initContainers[].image
+        # Replica counts are governed by the scale-control corpus
+        # (config/scale-control/instructions + DSM approved targets), not by
+        # chart values — self-heal must never scale a workload up or down.
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+            - /spec/replicas
         - group: apps
           kind: StatefulSet
           jqPathExpressions:
             - .spec.template.spec.containers[].env
             - .spec.template.spec.containers[].envFrom
             - .spec.template.spec.nodeSelector
+        - group: apps
+          kind: StatefulSet
+          jsonPointers:
+            - /spec/replicas
         # StatefulSet identity/claim fields are immutable once created; flagging
         # them cannot be resolved without a data-bearing delete+recreate.
         - group: apps
@@ -102,6 +113,12 @@ spec:
           kind: CronJob
           jqPathExpressions:
             - .spec.jobTemplate.spec.template.spec.nodeSelector
+        # CronJob suspension is the scale fact for scheduled workloads —
+        # governed by scale-control instructions, not chart drift.
+        - group: batch
+          kind: CronJob
+          jsonPointers:
+            - /spec/suspend
       syncPolicy:
         automated:
           prune: false

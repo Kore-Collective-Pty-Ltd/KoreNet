@@ -47709,7 +47709,7 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels: 
       app.kubernetes.io/name: flashloan-service
@@ -98519,7 +98519,7 @@ metadata:
     orchestration: military
     category: financial
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels: 
       app.kubernetes.io/name: pre-genesis-readiness
