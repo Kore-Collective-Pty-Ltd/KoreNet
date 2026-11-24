@@ -22,15 +22,18 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<GlobalPaymentEscrowOpsController> _logger;
+        private readonly IServiceProvider _services;
 
         public GlobalPaymentEscrowOpsController(
             ILogger<GlobalPaymentEscrowOpsController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            IServiceProvider services)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
+            _services = services;
         }
         /// <summary>
         /// Verify Payment Escrow (lightweight, no orchestrator dependency).
@@ -43,23 +46,24 @@ namespace KoreNet.API.Controllers
         [HttpGet("verify/{escrowId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public ActionResult<EscrowVerificationResult> VerifyPaymentEscrow(string escrowId, CancellationToken ct)
+        public async Task<ActionResult<EscrowVerificationResult>> VerifyPaymentEscrow(string escrowId, CancellationToken ct)
         {
             try
             {
                 _logger.LogInformation("GLOBAL_PAYMENT_ESCROW: Verifying escrow {EscrowId}", escrowId);
 
-                var result = new EscrowVerificationResult
+                var orchestrator = _services.GetService<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator>();
+                if (orchestrator == null)
                 {
-                    Success = true,
-                    PaymentId = escrowId,
-                    IsEscrowActive = true,
-                    IsFullyFunded = true,
-                    AllConditionsMet = true,
-                    ComplianceVerified = true,
-                    VerifiedAt = DateTime.UtcNow
-                };
+                    return StatusCode(503, new EscrowVerificationResult
+                    {
+                        Success = false,
+                        PaymentId = escrowId,
+                        ErrorMessage = "Escrow verification orchestrator is unavailable; verification cannot be performed."
+                    });
+                }
 
+                var result = await orchestrator.VerifyPaymentEscrowAsync(escrowId, ct);
                 return Ok(result);
             }
             catch (Exception ex)
