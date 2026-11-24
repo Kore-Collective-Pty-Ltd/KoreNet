@@ -97,3 +97,14 @@ immediate cycle. It has not been run. Prerequisites the owner has to provide:
 ## Estate-wide remediation
 
 See `docs/operations/SUPERNODE-REMEDIATION-WAVE-2026-11-24.md` for the current 33-node evidence baseline, remediation ownership and acceptance gates. The controller emits one scoped and idempotent engineering evidence backlog per eligible internal node when the certification matrix matches the registry. External-operator nodes stay operator-dependent; bank-authoritative onboarding/settlement dimensions remain external. `--dry-run --no-probes` can preview the backlog without performing external writes. A green health endpoint never implies production certification or authorized bank/AI federation.
+
+
+## MQSGA audit gating
+
+AutoOps work orders now carry 16 MQSGA gates and state `NOT_EVIDENCED`;
+they never claim an audit verdict. The controller rejects certification
+matrices containing a forged `ControlsVerified` status, audit ID or seal
+verification claim. Operators must use the authenticated MQSGA audit service
+(`KoreNet.OmegaEngine/Mqsga`), with a separate auditor and seal verification,
+pre- and post-deployment, before claiming production acceptance. A CI green
+result or proposed work order is not an audit.
