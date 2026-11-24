@@ -6,6 +6,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Compliance;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 
 namespace KoreSwiftNet.Module.Services;
@@ -72,6 +73,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
 
     public async Task<SwiftNetResponse> ProcessPaymentAsync(SwiftNetPaymentRequest request)
     {
+        string? paymentExecutionId = null;
         try
         {
             _logger.LogInformation("Processing SwiftNet payment: {Amount} {Currency}", request.Amount, request.Currency);
@@ -90,6 +92,30 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             }
             var uetr = request.Uetr;
 
+            // TRUTH CONTROL: payment-identity dedupe on the canonical UETR +
+            // instruction hash binding amount, currency and both IBANs — the
+            // same payment can never be submitted twice across retries,
+            // concurrent callers, delayed callbacks or failover.
+            var paymentHash = SwiftNetTruthGuards.InstructionHash(
+                $"swiftnet-payment|{request.Amount}|{request.Currency}|{request.SenderIban}|{request.BeneficiaryIban}");
+            var gate = await SwiftNetTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(uetr, paymentHash),
+                $"SWIFT-PAY-{Guid.NewGuid():N}", "KORENS-MODULE", CancellationToken.None);
+            if (!gate.Granted)
+            {
+                _logger.LogWarning(
+                    "SwiftNet payment blocked for UETR {Uetr} by duplicate-execution guard: {Code} — {Detail}",
+                    uetr, gate.Code, gate.Detail);
+                return new SwiftNetResponse
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    Uetr = uetr,
+                    ErrorMessage = $"Duplicate execution blocked: {gate.Code}"
+                };
+            }
+            paymentExecutionId = gate.ExecutionId!;
+
             await _messageBus.PublishAsync("swiftnet.payment.initiated", new
             {
                 KoreId = koreId,
@@ -98,6 +124,15 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 Currency = request.Currency,
                 Timestamp = DateTime.UtcNow
             });
+
+            // TRUTH CONTROL: message-bus publication is TransportAck
+            // evidence only — never rail settlement, beneficiary credit or
+            // end-to-end completion.
+            await SwiftNetTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, uetr, request.Amount, request.Currency,
+                "KORENS-MESSAGEBUS", $"SWIFT-PAY:{koreId}", koreId, uetr, CancellationToken.None);
+            await SwiftNetTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                paymentExecutionId, koreId, CancellationToken.None);
 
             return new SwiftNetResponse
             {
@@ -110,18 +145,50 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing SwiftNet payment");
+            if (paymentExecutionId is not null)
+            {
+                await SwiftNetTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    paymentExecutionId, CancellationToken.None);
+            }
             throw;
         }
     }
 
     public async Task<SwiftNetResponse> ProcessPain001Async(string pain001Xml)
     {
+        string? messageExecutionId = null;
         try
         {
             _logger.LogInformation("Processing pain.001 message");
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            var uetr = ExtractUetrFromXml(pain001Xml) ?? Guid.NewGuid().ToString();
+            var extractedUetr = ExtractUetrFromXml(pain001Xml);
+            var uetr = extractedUetr ?? Guid.NewGuid().ToString();
+
+            // TRUTH CONTROL: payment-identity dedupe on the UETR (or an
+            // XML-content fingerprint when the message carries none) +
+            // instruction hash of the full payload — the same message can
+            // never be processed twice across retries, concurrent callers,
+            // delayed callbacks or failover.
+            var payloadHash = SwiftNetTruthGuards.PayloadHash(pain001Xml ?? string.Empty);
+            var messageIdentity = extractedUetr ?? $"SWXML-{payloadHash[..24]}";
+            var messageGate = await SwiftNetTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(messageIdentity, payloadHash),
+                $"SWIFT-PAIN001-{Guid.NewGuid():N}", "KORENS-MODULE", CancellationToken.None);
+            if (!messageGate.Granted)
+            {
+                _logger.LogWarning(
+                    "pain.001 processing blocked for identity {Identity} by duplicate-execution guard: {Code} — {Detail}",
+                    messageIdentity, messageGate.Code, messageGate.Detail);
+                return new SwiftNetResponse
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    Uetr = uetr,
+                    ErrorMessage = $"Duplicate execution blocked: {messageGate.Code}"
+                };
+            }
+            messageExecutionId = messageGate.ExecutionId!;
 
             await _messageBus.PublishAsync("swift.pain001.received", new { KoreId = koreId, Uetr = uetr, Payload = pain001Xml });
 
@@ -130,6 +197,8 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 var outbound = await TransmitOutboundIso20022Async(pain001Xml, "pain.001.001.09", uetr, koreId);
                 if (!outbound.Success)
                 {
+                    await SwiftNetTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                        messageExecutionId, CancellationToken.None);
                     return new SwiftNetResponse
                     {
                         Success = false,
@@ -140,23 +209,63 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 }
             }
 
+            // TRUTH CONTROL: bus publication / SWIFT outbound acceptance is
+            // TransportAck evidence only — never settlement or credit.
+            await SwiftNetTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, messageIdentity, 0m, "UNSPECIFIED",
+                "KORENS-SWIFT-OUTBOUND", payloadHash, koreId, uetr, CancellationToken.None);
+            await SwiftNetTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                messageExecutionId, koreId, CancellationToken.None);
+
             return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = uetr };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing pain.001 message");
+            if (messageExecutionId is not null)
+            {
+                await SwiftNetTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    messageExecutionId, CancellationToken.None);
+            }
             throw;
         }
     }
 
     public async Task<SwiftNetResponse> ProcessPacs008Async(string pacs008Xml)
     {
+        string? messageExecutionId = null;
         try
         {
             _logger.LogInformation("Processing pacs.008 message");
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            var uetr = ExtractUetrFromXml(pacs008Xml) ?? Guid.NewGuid().ToString();
+            var extractedUetr = ExtractUetrFromXml(pacs008Xml);
+            var uetr = extractedUetr ?? Guid.NewGuid().ToString();
+
+            // TRUTH CONTROL: payment-identity dedupe on the UETR (or an
+            // XML-content fingerprint when the message carries none) +
+            // instruction hash of the full payload — the same message can
+            // never be processed twice across retries, concurrent callers,
+            // delayed callbacks or failover.
+            var payloadHash = SwiftNetTruthGuards.PayloadHash(pacs008Xml ?? string.Empty);
+            var messageIdentity = extractedUetr ?? $"SWXML-{payloadHash[..24]}";
+            var messageGate = await SwiftNetTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(messageIdentity, payloadHash),
+                $"SWIFT-PACS008-{Guid.NewGuid():N}", "KORENS-MODULE", CancellationToken.None);
+            if (!messageGate.Granted)
+            {
+                _logger.LogWarning(
+                    "pacs.008 processing blocked for identity {Identity} by duplicate-execution guard: {Code} — {Detail}",
+                    messageIdentity, messageGate.Code, messageGate.Detail);
+                return new SwiftNetResponse
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    Uetr = uetr,
+                    ErrorMessage = $"Duplicate execution blocked: {messageGate.Code}"
+                };
+            }
+            messageExecutionId = messageGate.ExecutionId!;
 
             await _messageBus.PublishAsync("swift.pacs008.received", new { KoreId = koreId, Uetr = uetr, Payload = pacs008Xml });
 
@@ -165,6 +274,8 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 var outbound = await TransmitOutboundIso20022Async(pacs008Xml, "pacs.008.001.08", uetr, koreId);
                 if (!outbound.Success)
                 {
+                    await SwiftNetTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                        messageExecutionId, CancellationToken.None);
                     return new SwiftNetResponse
                     {
                         Success = false,
@@ -175,11 +286,24 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 }
             }
 
+            // TRUTH CONTROL: bus publication / SWIFT outbound acceptance is
+            // TransportAck evidence only — never settlement or credit.
+            await SwiftNetTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, messageIdentity, 0m, "UNSPECIFIED",
+                "KORENS-SWIFT-OUTBOUND", payloadHash, koreId, uetr, CancellationToken.None);
+            await SwiftNetTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                messageExecutionId, koreId, CancellationToken.None);
+
             return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = uetr };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing pacs.008 message");
+            if (messageExecutionId is not null)
+            {
+                await SwiftNetTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    messageExecutionId, CancellationToken.None);
+            }
             throw;
         }
     }

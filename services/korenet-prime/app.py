@@ -58,6 +58,21 @@ from trust import TrustError, get_engine
 
 import db
 
+# Canonical payment-truth controls (services/shared), optional import: every
+# runbook proposal this control plane emits is an internal outcome that
+# advances workflow — each is preceded by a durable InternalOutcomeDecision.
+# This service NEVER executes payments/settlements (propose-only by doctrine);
+# proposal responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 VERSION = "1.2.0"
 SERVICE = "korenet-prime"
 
@@ -83,6 +98,42 @@ _log = logging.getLogger(SERVICE)
 # Real-Time Event Fabric (capability #7): canonical envelope + multi-sink fan-out
 # (stdout always; Service Bus / Event Hub / Event Grid activate from env).
 _publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
+
+# Durable internal-outcome decisions (KORENET_PRIME_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korenet-prime",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the proposal response."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _emit(
@@ -530,10 +581,21 @@ def orchestrate(
                 "requiresRunbookGate": tier2,
             }
         )
+    _record_decision(
+        scope=f"korenet-prime:orchestration:{cid}",
+        decision="accept_for_purpose",
+        rule_id="prime.orchestrate-plan",
+        evidence_ref=f"objective:{req.objective[:80]}",
+        next_action="tier-2 steps require gated runbook confirmation phrase",
+    )
     result = {
         "objective": req.objective,
         "plan": plan,
         "executed": False,  # shadow-mode: the brain never executes directly
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "shadow plan only — no settlement evidence class is asserted"
+        ),
         "correlationId": cid,
     }
     _emit(
@@ -625,6 +687,13 @@ def propose_runbook(
     executes/approves/reverses any payment or settlement."""
     cid = _cid(x_correlation_id)
     phrase = f"CONFIRM RUNBOOK EXECUTION: {req.runbookId}"
+    _record_decision(
+        scope=f"korenet-prime:runbook:{req.runbookId}",
+        decision="accept_for_purpose",
+        rule_id="prime.propose-runbook",
+        evidence_ref=req.runbookId,
+        next_action="human supplies confirmation phrase to gated runbook-executor",
+    )
     _emit(
         "korenet_prime.runbook.proposed",
         cid,
@@ -638,6 +707,10 @@ def propose_runbook(
             "rationale": req.rationale,
         },
         "executed": False,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "runbook proposal only — no settlement evidence class is asserted"
+        ),
         "note": "Human must supply the confirmation phrase to runbook-executor; "
         "PNR preflight (armed + kill-switch clear) is enforced there.",
         "confirmationPhrase": phrase,

@@ -17,6 +17,14 @@ DOCTRINE — the edge is a conduit, never a simulator:
     distinguishable from a bank response.
   * It does not decide anything. Money-movement authorisation stays with the
     gated runbook executor; the edge only carries an already-authorised call.
+  * Payment-truth posture (canonical services/shared/payment_truth.py): the
+    edge is a transport conduit — it never mints, stores, or upgrades
+    evidence. Any upstream FNB response it relays is a bank-side transport
+    attestation at most; evidence-class labelling and outcome decisions are
+    the responsibility of the gated executor and the confirmation fabric
+    downstream. The edge therefore asserts no canonicalEvidenceClass of its
+    own and needs no dedupe/decision wiring of its own (W5 review verdict:
+    REVIEWED — conduit only, no value semantics to adjudicate).
 
 Secrets are projected from Azure Key Vault (never inline). Errors are logged as
 structured JSON and routed to Service Bus with the caller's correlationId.

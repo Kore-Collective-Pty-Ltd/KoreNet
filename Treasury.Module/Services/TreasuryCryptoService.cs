@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Services;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 
 namespace Treasury.Module.Services;
@@ -91,6 +92,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         var koreId = $"KORE-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        string? intentExecutionId = null;
 
         _logger.LogInformation(
             "Creating Treasury Crypto Payment Intent: {CorrelationId}, Amount: {Amount} USD, Destination: {Wallet}",
@@ -131,6 +133,30 @@ public class TreasuryCryptoService : ITreasuryCryptoService
                 }
             }
 
+            // TRUTH CONTROL: payment-identity dedupe (PaymentDedupe
+            // semantics) on the idempotency key + instruction hash binding
+            // amount, destination wallet, network, asset and requester —
+            // the same intent can never be created twice across retries,
+            // concurrent callers, delayed callbacks or failover. The
+            // in-memory idempotency-key scan above remains the replay path
+            // for already-created intents; this guard covers the execution
+            // identity itself.
+            var intentHash = TreasuryTruthGuards.InstructionHash(
+                $"tcpi|{request.AmountUsd}|{request.DestinationWallet}|" +
+                $"{request.WithdrawalNetwork}|{request.TargetAsset}|{request.RequestedBy}");
+            intentExecutionId = $"TCPI-{Guid.NewGuid():N}";
+            var intentGate = await TreasuryTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(request.IdempotencyKey, intentHash),
+                intentExecutionId, "TREASURY-CRYPTO", cancellationToken);
+            if (!intentGate.Granted)
+            {
+                _logger.LogWarning(
+                    "Payment-intent creation blocked for key {Key} by duplicate-execution guard: {Code} — {Detail}",
+                    request.IdempotencyKey, intentGate.Code, intentGate.Detail);
+                return new TreasuryCryptoIntentResult(false, correlationId, "FAILED",
+                    $"Duplicate execution blocked: {intentGate.Code}", DateTime.UtcNow, "DUPLICATE_EXECUTION");
+            }
+
             var intent = new PaymentIntentState
             {
                 Id = Guid.NewGuid(),
@@ -155,6 +181,10 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             _approvals[correlationId] = new List<ApprovalState>();
             _auditEvents[correlationId] = new List<AuditEventState>();
             _stateTransitions[correlationId] = new List<StateTransitionState>();
+
+            // Intent record persisted locally — the creation execution is complete.
+            await TreasuryTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                intentExecutionId, correlationId, cancellationToken);
 
             await LogAuditEventAsync(correlationId, "PAYMENT_INTENT_CREATED", "PaymentIntent", intent.Id, new
             {
@@ -198,6 +228,14 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating payment intent: {CorrelationId}", correlationId);
+            // Creation has no external side effects before the intent record
+            // is persisted; a granted-but-unfinished execution is marked
+            // failed so a corrected retry may proceed.
+            if (intentExecutionId is not null)
+            {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    intentExecutionId, CancellationToken.None);
+            }
             return new TreasuryCryptoIntentResult(false, correlationId, "FAILED",
                 $"Error creating payment intent: {ex.Message}", DateTime.UtcNow, "CREATION_ERROR");
         }
@@ -302,6 +340,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Executing payment intent: {CorrelationId}", correlationId);
 
+        string? execExecutionId = null;
+
         try
         {
             if (!_paymentIntents.TryGetValue(correlationId, out var intent))
@@ -318,18 +358,55 @@ public class TreasuryCryptoService : ITreasuryCryptoService
                     null, "INVALID_STATUS");
             }
 
+            // TRUTH CONTROL: payment-identity dedupe on the intent
+            // correlation id + instruction hash binding amount, destination
+            // wallet, network, asset and rail — the same approved intent can
+            // never be executed twice across retries, concurrent callers,
+            // delayed callbacks or failover. Ambiguous rail outcomes are
+            // marked indeterminate and block resubmission until resolved
+            // with evidence.
+            var execHash = TreasuryTruthGuards.InstructionHash(
+                $"tcpi-exec|{intent.AmountUsd}|{intent.DestinationWallet}|" +
+                $"{intent.WithdrawalNetwork}|{intent.TargetAsset}|{intent.Rail}|{intent.KoreId}");
+            execExecutionId = $"TCPI-EXEC-{Guid.NewGuid():N}";
+            var execGate = await TreasuryTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(correlationId, execHash),
+                execExecutionId, "TREASURY-CRYPTO", cancellationToken);
+            if (!execGate.Granted)
+            {
+                _logger.LogWarning(
+                    "Payment-intent execution blocked for {CorrelationId} by duplicate-execution guard: {Code} — {Detail}",
+                    correlationId, execGate.Code, execGate.Detail);
+                return new TreasuryCryptoExecutionResult(false, correlationId, "DUPLICATE",
+                    null, null, null, null, null,
+                    $"Duplicate execution blocked: {execGate.Code}", null, "DUPLICATE_EXECUTION");
+            }
+
             var fedwireResult = await InitiateFedwireTransferAsync(correlationId, intent, cancellationToken);
             if (!fedwireResult.Success)
             {
+                // Fedwire submission outcome is ambiguous (the rail may have
+                // accepted before the failure surfaced) → indeterminate.
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     null, null, null, null, null, fedwireResult.Message, null, "FEDWIRE_ERROR");
             }
+
+            // TRUTH CONTROL: Fedwire submission acknowledgement is
+            // TransportAck evidence only — never rail settlement or credit.
+            await TreasuryTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, correlationId, intent.AmountUsd,
+                "USD", "FEDWIRE", fedwireResult.IMAD ?? correlationId, correlationId,
+                CancellationToken.None);
 
             await TransitionStateAsync(correlationId, "APPROVED", "FEDWIRE_SUBMITTED", "FEDWIRE_INITIATED", "SYSTEM");
 
             var ackResult = await WaitForFedwireAckAsync(correlationId, cancellationToken);
             if (!ackResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, null, null, null, null, ackResult.Message, null, "FEDWIRE_ACK_ERROR");
             }
@@ -339,15 +416,30 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             var settlementResult = await WaitForSettlementAsync(correlationId, cancellationToken);
             if (!settlementResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, null, null, null, settlementResult.Message, null, "SETTLEMENT_ERROR");
             }
+
+            // TRUTH CONTROL: a Fedwire-reported settlement is RailSettlement
+            // evidence — rail finality, NOT beneficiary credit. The credit
+            // leg stays outstanding until authenticated beneficiary-credit
+            // evidence exists (none does on this path).
+            await TreasuryTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.RailSettlement, correlationId, intent.AmountUsd,
+                "USD", "FEDWIRE", ackResult.OMAD ?? fedwireResult.IMAD ?? correlationId,
+                correlationId, CancellationToken.None);
 
             await TransitionStateAsync(correlationId, "FEDWIRE_ACKED", "SETTLED", "FEDWIRE_SETTLED", "SYSTEM");
 
             var creditResult = await CreditLiquidityPoolAsync(correlationId, intent, cancellationToken);
             if (!creditResult.Success)
             {
+                // Funds settled at the rail but the internal credit leg
+                // failed — partial outcome; indeterminate pending recovery.
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, null, null, null, creditResult.Message, null, "CREDIT_ERROR");
             }
@@ -357,6 +449,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             var orderResult = await ExecuteMarketBuyAsync(correlationId, intent, cancellationToken);
             if (!orderResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, null, null, null, orderResult.Message, null, "ORDER_ERROR");
             }
@@ -364,9 +458,43 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             var withdrawalResult = await ExecuteWithdrawalAsync(correlationId, intent, orderResult, cancellationToken);
             if (!withdrawalResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, orderResult.OrderId, null, null,
                     withdrawalResult.Message, null, "WITHDRAWAL_ERROR");
+            }
+
+            // TRUTH CONTROL: advancing the intent to COMPLETED is an
+            // internal outcome claim — it requires a durable
+            // internal-outcome decision. Absent/conflicting/ambiguous
+            // authority fails closed: the workflow stays at the last
+            // evidenced state (CREDITED) and the claim is not advanced.
+            var completeVerdict = await TreasuryTruthGuards.AuthorizeInternalOutcomeAsync(
+                correlationId, "TreasuryCrypto.PaymentCompleted",
+                ProposedInternalOutcome.InternallyFinalised,
+                withdrawalResult.TxId ?? orderResult.OrderId ?? correlationId,
+                "TREASURY-CRYPTO", "ADVANCE_TO_COMPLETED", cancellationToken);
+            if (!completeVerdict.Allowed)
+            {
+                _logger.LogWarning(
+                    "Payment-intent completion denied for {CorrelationId} by settlement-truth guard: {Code} — {Detail}",
+                    correlationId, completeVerdict.Code, completeVerdict.Detail);
+                intent.Status = "CREDITED";
+                intent.UpdatedAt = DateTime.UtcNow;
+                await _auditTrail.LogAsync("TreasuryCrypto.CompletionDenied", new
+                {
+                    correlationId,
+                    guardCode = completeVerdict.Code,
+                    guardDetail = completeVerdict.Detail
+                });
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
+                return new TreasuryCryptoExecutionResult(true, correlationId, "CREDITED",
+                    fedwireResult.IMAD, ackResult.OMAD, orderResult.OrderId, withdrawalResult.WithdrawalId,
+                    withdrawalResult.TxId,
+                    $"Execution reached CREDITED; COMPLETED claim denied by settlement-truth guard: {completeVerdict.Code}",
+                    intent.UpdatedAt, null);
             }
 
             await TransitionStateAsync(correlationId, "CREDITED", "COMPLETED", "WITHDRAWAL_COMPLETE", "SYSTEM");
@@ -399,6 +527,11 @@ public class TreasuryCryptoService : ITreasuryCryptoService
                 ["status"] = "COMPLETED"
             });
 
+            // The execution reached a definitive terminal outcome.
+            await TreasuryTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                execExecutionId, withdrawalResult.TxId ?? orderResult.OrderId ?? correlationId,
+                CancellationToken.None);
+
             return new TreasuryCryptoExecutionResult(true, correlationId, "COMPLETED",
                 fedwireResult.IMAD, ackResult.OMAD, orderResult.OrderId, withdrawalResult.WithdrawalId,
                 withdrawalResult.TxId, "Payment intent executed successfully", intent.CompletedAt);
@@ -406,7 +539,16 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing payment intent: {CorrelationId}", correlationId);
-            
+
+            // Ambiguous rail/step outcome → indeterminate: blocks
+            // resubmission until resolved with evidence. Only mark when the
+            // execution identity was actually granted (null before the gate).
+            if (execExecutionId is not null)
+            {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
+            }
+
             if (_paymentIntents.TryGetValue(correlationId, out var intent))
             {
                 intent.Status = "FAILED";

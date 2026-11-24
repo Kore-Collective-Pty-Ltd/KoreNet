@@ -139,14 +139,42 @@ namespace Common.Fabric.SettlementTruth
         private static string StorePath(string baseDirectory, string fileName, string? subdirectory = null)
             => Path.Combine(baseDirectory, subdirectory ?? DefaultSubdirectory, fileName);
 
-        /// <summary>Resolve the settlement-evidence register (durable when configured).</summary>
+        /// <summary>
+        /// Resolve the shared settlement-fact journal (W5 evidence bus). Durable
+        /// JSONL journals under the configured store base when a directory is
+        /// configured; the process-wide in-memory journal otherwise (non-production
+        /// only — Production without a durable path fails closed).
+        /// </summary>
+        public static SettlementFactJournal ResolveEvidenceJournal(IConfiguration? configuration = null)
+            => SettlementFactJournal.ForBaseDirectory(RequireOrFallbackBaseDirectory(configuration));
+
+        /// <summary>
+        /// Resolve the settlement-evidence register (durable when configured),
+        /// wrapped in a <see cref="JournalSettlementEvidenceRegister"/> so every
+        /// accepted fact also enters the shared cross-module fact journal and
+        /// reads merge local + journaled facts. This is what makes a
+        /// RailSettlement/DestinationPosting fact recorded by one module
+        /// visible to consumers in other modules/processes on the same store
+        /// directory — without it each module's register is an isolated silo.
+        /// </summary>
         public static ISettlementEvidenceRegister ResolveEvidenceRegister(IConfiguration? configuration = null)
         {
             var directory = RequireOrFallbackBaseDirectory(configuration);
             var inner = new MemorySettlementEvidenceRegister();
-            return directory is null
+            ISettlementEvidenceRegister resolved = directory is null
                 ? inner
                 : new DurableSettlementEvidenceRegister(inner, StorePath(directory, "settlement-evidence.jsonl"));
+
+            // Cross-module evidence bus (W5): only when a durable store
+            // directory is configured. The journal shares facts across
+            // modules/processes on that directory. With no durable path the
+            // register keeps its prior per-resolution isolation — the
+            // in-memory fallback is a non-production dev posture, and
+            // silently sharing facts between unrelated registers would
+            // change evidence semantics for existing consumers.
+            return directory is null
+                ? resolved
+                : new JournalSettlementEvidenceRegister(resolved, SettlementFactJournal.ForBaseDirectory(directory));
         }
 
         /// <summary>Resolve the internal-outcome decision ledger (durable when configured).</summary>

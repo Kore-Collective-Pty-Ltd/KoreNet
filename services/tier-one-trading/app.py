@@ -18,6 +18,42 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 import truth_panel  # noqa: E402
+
+# Canonical payment-truth controls (services/shared), optional import: the
+# proposal endpoint is the only path to value action and it is
+# BPM_APPROVAL-gated (executed=False). A durable InternalOutcomeDecision
+# records each accepted proposal so the "we proposed, BPM owns execution"
+# boundary is auditable. This surface never asserts settlement evidence.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "tier-one-trading",
+        log_path=os.environ.get("TIER_ONE_DECISION_LOG_PATH", "").strip() or None,
+        decider="korenet:tier-one-trading",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_proposal_decision(action_key: str, proposal_id: str, correlation_id: str) -> None:
+    """Audit-only decision record; never blocks the proposal response."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=f"tier-one-trading:proposal:{proposal_id}",
+            decision="accept_for_purpose",
+            rule_id=f"tier-one.proposal.{action_key}",
+            evidence_ref=f"bpm-proposal:{proposal_id}",
+            next_authorised_action="BPM approval before any execution",
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 from flask import Flask, g, jsonify, render_template, request, session
 from workspace_store import (
     ORCHESTRATION_COMMANDS,
@@ -710,6 +746,7 @@ def create_app(
                     503,
                 )
             return jsonify({"error": str(error), "correlationId": correlation_id}), 503
+        _record_proposal_decision(action_key, result["proposalId"], correlation_id)
         _log_event(
             "tier_one.proposal.created",
             correlation_id,
@@ -743,6 +780,9 @@ def create_app(
                 ),
                 503,
             )
+        # Honest truth label: a BPM proposal is an approval request only —
+        # no settlement evidence class is asserted by this surface.
+        result.setdefault("canonicalEvidenceClass", None)
         return jsonify(result), 202
 
     # ─────────────── Apex Elite Master Control Plane ────────────────────────

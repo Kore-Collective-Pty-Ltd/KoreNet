@@ -30,6 +30,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <ProjectReference Include="../RailSync.Contracts/RailSync.Contracts.csproj" />
   </ItemGroup>
