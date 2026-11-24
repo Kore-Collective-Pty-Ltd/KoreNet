@@ -7,12 +7,12 @@
     "placement": "config/supernodes/cluster-placement.v1.yaml"
   },
   "summary": {
-    "nodes": 32,
+    "nodes": 33,
     "active": 0,
     "byCurrentStage": {
       "CLASSIFICATION": 19,
       "NOT_STARTED": 2,
-      "REGISTRATION": 11
+      "REGISTRATION": 12
     }
   },
   "nodes": [
@@ -4188,6 +4188,173 @@
       ]
     },
     {
+      "id": "SN-CORE-OMEGA-ENDSTATE",
+      "class": "A",
+      "category": "GLOBAL_SOVEREIGN",
+      "hosting": "KORENET_HOSTED",
+      "status": "LIVE_HTTP",
+      "deployableByFactory": true,
+      "currentStage": "REGISTRATION",
+      "nextStage": "IDENTITY_ISSUANCE",
+      "waitingOn": {
+        "owner": "Engineering (KoreID / Entra workload identity)",
+        "detail": "needs ENROLLMENT"
+      },
+      "onboarding": [
+        {
+          "stage": "DISCOVERY",
+          "result": "PASS",
+          "detail": "",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CLASSIFICATION",
+          "result": "PASS",
+          "detail": "class A",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "PROVISIONING",
+          "result": "PASS",
+          "detail": "public HTTP probe OK",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "REGISTRATION",
+          "result": "PASS",
+          "detail": "canonical registry record",
+          "missing": [],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "IDENTITY_ISSUANCE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs ENROLLMENT",
+          "missing": [
+            "ENROLLMENT"
+          ],
+          "owner": "Engineering (KoreID / Entra workload identity)"
+        },
+        {
+          "stage": "CERTIFICATE_ATTESTATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs CREDENTIAL_VALIDATION",
+          "missing": [
+            "CREDENTIAL_VALIDATION"
+          ],
+          "owner": "Engineering (Key Vault certificate issuance)"
+        },
+        {
+          "stage": "TRUST_ENROLLMENT",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs TRUST_RELATIONSHIP",
+          "missing": [
+            "TRUST_RELATIONSHIP"
+          ],
+          "owner": "Engineering (KSSCP trust fabric)"
+        },
+        {
+          "stage": "HANDSHAKE",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs BIDIRECTIONAL_CONNECTIVITY",
+          "missing": [
+            "BIDIRECTIONAL_CONNECTIVITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "CAPABILITY_NEGOTIATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs DATA_CONTRACT",
+          "missing": [
+            "DATA_CONTRACT"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "TOPOLOGY_INTEGRATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs SERVICE_INTEGRATION",
+          "missing": [
+            "SERVICE_INTEGRATION"
+          ],
+          "owner": "Engineering (KoreMesh)"
+        },
+        {
+          "stage": "SECURITY_VALIDATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs AUDIT_TRAIL",
+          "missing": [
+            "AUDIT_TRAIL"
+          ],
+          "owner": "Security and Compliance"
+        },
+        {
+          "stage": "INSTITUTIONAL_AUTHORIZATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs GOVERNANCE_APPROVAL",
+          "missing": [
+            "GOVERNANCE_APPROVAL"
+          ],
+          "owner": "Bryan (owner)"
+        },
+        {
+          "stage": "PRODUCTION_READINESS",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs OBSERVABILITY+EVENT_DELIVERY+FAILOVER_TEST",
+          "missing": [
+            "EVENT_DELIVERY",
+            "FAILOVER_TEST",
+            "OBSERVABILITY"
+          ],
+          "owner": "Engineering"
+        },
+        {
+          "stage": "ACTIVATION",
+          "result": "NOT_EVIDENCED",
+          "detail": "needs PRODUCTION_ACCEPTANCE",
+          "missing": [
+            "PRODUCTION_ACCEPTANCE"
+          ],
+          "owner": "Bryan (owner)"
+        }
+      ],
+      "operate": [
+        {
+          "stage": "CONTINUOUS_MONITORING",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECONCILIATION",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "UPGRADE",
+          "result": "N/A",
+          "detail": "node not active"
+        },
+        {
+          "stage": "RECOVERY",
+          "result": "N/A",
+          "detail": "node not active"
+        }
+      ],
+      "exit": [
+        {
+          "stage": "CONTROLLED_RETIREMENT",
+          "result": "N/A",
+          "detail": "no retirement decision recorded",
+          "missing": [],
+          "owner": "Bryan (owner)"
+        }
+      ]
+    },
+    {
       "id": "SN-AI-BENJII-PRIME",
       "class": "I",
       "category": "AI_FEDERATION",
@@ -5380,6 +5547,7 @@
     "SN-CHAIN-KORECHAIN",
     "SN-CORE-KOREID",
     "SN-CORE-KOREORACLE",
+    "SN-CORE-OMEGA-ENDSTATE",
     "SN-CORE-OMEGAPRIME",
     "SN-CORE-OMNIVIEW",
     "SN-CORE-SENTINEL",
@@ -5649,6 +5817,12 @@
       },
       {
         "from": "SN-CORE-OMEGAPRIME",
+        "to": "SN-CORE-KOREMESH",
+        "kind": "COORDINATED_BY",
+        "observed": false
+      },
+      {
+        "from": "SN-CORE-OMEGA-ENDSTATE",
         "to": "SN-CORE-KOREMESH",
         "kind": "COORDINATED_BY",
         "observed": false
