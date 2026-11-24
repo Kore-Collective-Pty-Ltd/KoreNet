@@ -3789,3 +3789,16 @@ whitepapers:
 # Omega engine host — off until its Key Vault seal secrets and image are provisioned.
 omega-engine:
   enabled: false
+
+# USETTL Master Control Plane: disabled until governed internal release.
+# Never grants bank-side pairing or settlement authority.
+usettl-control-plane:
+  enabled: false
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/usettl-control-plane
+    digest: ""
+    pullPolicy: IfNotPresent
+  apiTokenSecret:
+    name: ""
+    key: token
