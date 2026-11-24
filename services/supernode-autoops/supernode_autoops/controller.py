@@ -243,13 +243,17 @@ def certification_gap_findings(registry: dict, matrix: Optional[dict]) -> List[F
         missing = row.get("outstandingDimensions") or []
         internal = sorted(d for d in missing if d in engineering_dimensions)
         external = sorted(d for d in missing if d not in INTERNAL_EVIDENCE_DIMENSIONS)
-        if not internal:
+        audit_pending = (row.get("mqsga") or {}).get("status") != "CONTROLS_VERIFIED"
+        # A node with all engineering dimensions resolved still needs its
+        # independently sealed MQSGA audit before production certification.
+        if not internal and not audit_pending:
             continue
         findings.append(
             Finding(
                 "SUPERNODE_EVIDENCE_BACKLOG", row["id"], "MEDIUM",
                 f"{len(internal)} engineering-observable certification gaps "
-                f"require independently sourced evidence (not self-certification)",
+                f"and MQSGA independent audit require source receipts "
+                f"(not self-certification)",
                 workOrder=True,
                 data={
                     "engineeringDimensions": internal,
