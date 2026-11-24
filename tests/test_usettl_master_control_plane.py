@@ -1,4 +1,4 @@
-"""Contract/security tests for one master USETTL policy plane with seven bank terms."""
+"""Contract/security tests for one master USETTL policy plane with ten institution-specific pairing terms."""
 import copy
 import importlib.util
 import json
@@ -31,11 +31,11 @@ class MasterControlPlaneTests(unittest.TestCase):
             "correlationId": "TEST-1", **extra,
         })
 
-    def test_seven_unique_distinct_terms(self):
+    def test_ten_unique_distinct_terms(self):
         rows = self.plane.list_institutions()["institutions"]
-        self.assertEqual(len(rows), 7)
-        self.assertEqual(len(set(x["pairingId"] for x in rows)), 7)
-        self.assertEqual(len(set(x["institutionId"] for x in rows)), 7)
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(len(set(x["pairingId"] for x in rows)), 10)
+        self.assertEqual(len(set(x["institutionId"] for x in rows)), 10)
         self.assertEqual(self.plane.list_institutions()["financialExecutionPolicy"], "PER_PAIRING_ONLY")
         self.assertFalse(self.plane.list_institutions()["memberRegistryConnected"])
         self.assertTrue(all(row["financialExecutionEnabled"] is False
@@ -52,9 +52,40 @@ class MasterControlPlaneTests(unittest.TestCase):
                     self.assertIn(decision.status, {"DENIED", "BLOCKED"})
 
     def test_observer_cannot_settle_even_with_forged_claim(self):
-        for target in ("EU-ECB", "JP-BANK-OF-JAPAN", "DE-DEUTSCHE-BUNDESBANK"):
+        for target in ("EU-ECB", "JP-BANK-OF-JAPAN", "DE-DEUTSCHE-BUNDESBANK",
+                       "INT-IMF", "INT-WORLD-BANK-GROUP", "INT-BIS"):
             self.assertEqual(self.request(target, "BANK_TRANSFER",
                              bankAcceptance=True, productionApproved=True).status, "DENIED")
+
+    def test_imf_world_bank_bis_only_have_proposed_read_only_scopes(self):
+        for target in ("INT-IMF", "INT-WORLD-BANK-GROUP", "INT-BIS"):
+            policy = next(p for p in TERMS["institutions"] if p["institutionId"] == target)
+            pairing = next(p for p in PAIRINGS["institutions"] if p["institutionId"] == target)
+            with self.subTest(target=target):
+                self.assertEqual(policy["role"], "OBSERVER_CANDIDATE")
+                self.assertEqual(policy["financialCandidateOperations"], [])
+                self.assertIs(policy["institutionalAgreementSigned"], False)
+                self.assertIs(policy["financialExecutionEnabled"], False)
+                self.assertEqual(pairing["bankAcceptanceStatus"], "NOT_VERIFIED")
+                self.assertIs(pairing["productionEnabled"], False)
+                self.assertIs(pairing["paymentDispatchEnabled"], False)
+                self.assertEqual(self.request(target, "BANK_TRANSFER",
+                                 pairingId=pairing["pairingId"]).status, "DENIED")
+                preparation = self.request(target, "PREPARE_PAIRING")
+                self.assertTrue(preparation.allowed)
+                self.assertFalse(preparation.trusted)
+                self.assertFalse(preparation.bank_execution_performed)
+
+    def test_multilateral_draft_does_not_authorise_existing_ksscp_members(self):
+        plane = USETTLControlPlane(PAIRINGS, TERMS, self._synthetic_ksscp_export())
+        decision = plane.evaluate({
+            "institutionId": "GB-EXISTING-EXAMPLE",
+            "pairingId": "KSSCP-ACTIVE-EXAMPLE-001",
+            "operation": "BANK_TRANSFER",
+            "correlationId": "IMF-BIS-REGRESSION",
+        })
+        self.assertEqual(decision.status, "DELEGATE_TO_EXISTING_KSSCP")
+        self.assertFalse(decision.allowed)
 
     def test_korenet_internal_preparation_is_not_bank_trust(self):
         d = self.request("DE-DEUTSCHE-BANK-AG", "PREPARE_PAIRING")
@@ -169,9 +200,9 @@ class MasterControlPlaneTests(unittest.TestCase):
     def test_all_existing_members_discovered_without_global_disabling(self):
         plane = USETTLControlPlane(PAIRINGS, TERMS, self._synthetic_ksscp_export())
         snapshot = plane.list_institutions()
-        self.assertEqual(snapshot["preparedPairingCount"], 7)
+        self.assertEqual(snapshot["preparedPairingCount"], 10)
         self.assertEqual(snapshot["memberCountFromKsscpExport"], 3)
-        self.assertEqual(len(snapshot["institutions"]), 10)
+        self.assertEqual(len(snapshot["institutions"]), 13)
         self.assertEqual(snapshot["globalFinancialExecutionOverride"], "NONE")
         self.assertFalse(snapshot["bankExecutionSupportedByThisService"])
         decision = plane.evaluate({"institutionId": "GB-EXISTING-EXAMPLE",
