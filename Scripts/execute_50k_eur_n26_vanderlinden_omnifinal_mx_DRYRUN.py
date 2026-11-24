@@ -226,6 +226,11 @@ def print_execution_summary(tx_data: dict) -> None:
     print("\n" + "=" * 80)
     print(f"{p}OMNIFINAL-MX EXECUTION SUMMARY")
     print("=" * 80)
+    print(
+        f"{p}DISPATCH: NONE — payload/evidence generator only; "
+        "this script makes no outbound payment call and nothing below "
+        "represents a bank-confirmed settlement"
+    )
     print(f"{p}Amount:        {tx_data['formatted_amount']}")
     print(f"{p}Settlement:    {tx_data['settlement_type']}")
     print(f"{p}Originator:    {tx_data['originator_name']}")
@@ -339,9 +344,10 @@ def main():
     print(f"{p}  LICK Variants:     {len(LICK_VARIANTS)} applied")
     print(f"{p}  UV Variants:       {len(UV_VARIANTS)} applied")
     print(f"{p}  OmniFinal Phases:  {len(OMNIFINAL_PHASES)}/6 COMPLETED")
-    print(f"{p}  Status:            OMNIFINAL_STATE_ACHIEVED")
-    print(f"{p}  Visibility:        SPENDABLE (FINAL)")
+    print(f"{p}  Status:            OMNIFINAL_STATE_ACHIEVED (SIMULATED — no dispatch performed)")
+    print(f"{p}  Visibility:        SPENDABLE (FINAL) (SIMULATED)")
     print(f"{p}  Final Pack PDF:    {pdf_path}")
+    print(f"{p}  NOTE: This script performs NO outbound payment dispatch in any mode; statuses above are simulated payload output only.")
     if DRY_RUN:
         print(f"[DRY RUN]  *** This was a DRY RUN. No live transfer was submitted. ***")
     print("=" * 80)

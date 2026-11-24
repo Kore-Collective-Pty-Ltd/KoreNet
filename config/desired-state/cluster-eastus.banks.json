@@ -1,0 +1,146 @@
+{
+ "ManifestId": "dsm-bank-eastus-v1",
+ "Scope": "Bank",
+ "ScopeKey": "aks-korenet-banks-eastus",
+ "Version": 1,
+ "IssuedAtUtc": "2026-11-24T17:35:00Z",
+ "IssuedBy": "Devin-DSM-authoring",
+ "Baseline": {
+  "capturedAtUtc": "2026-11-24",
+  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — 6 bank-* namespaces on aks-korenet-banks-eastus, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present",
+  "edgeNamespaces": [],
+  "edgeAbsentNamespaces": [
+   "bank-bofaus3n",
+   "bank-chasus33",
+   "bank-citius33",
+   "bank-irvtus3n",
+   "bank-trusus33",
+   "bank-wfbius6s"
+  ],
+  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+  "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"
+ },
+ "Components": [
+  {
+   "Name": "jpmorgan-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-chasus33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24; USETTL member jpmorgan (CHASUS33, FOUNDING, pairingId BAP-CHASUS33-KORE-INTERMEDIARY-001); codifies already-running desk that had no desired-state coverage (DESK-RECON W4)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "citibank-ny-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-citius33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24; USETTL member citibank (CITIUS33, ADMITTED, pairingId BAP-CITIUS33-KORE-US-001); deployed name is citibank-ny-agent-node — distinct from citibank-uganda-agent-node @ bank-citiugka (no registry member); codifies already-running desk (DESK-RECON W4)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "bank-of-america-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-bofaus3n",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24; USETTL member bank-of-america (BOFAUS3N, ADMITTED, pairingId BAP-BOFAUS3N-KORE-US-001); codifies already-running desk (DESK-RECON W4)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "bny-mellon-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-irvtus3n",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24; USETTL member bny-mellon (IRVTUS3N, ADMITTED, pairingId BAP-IRVTUS3N-KORE-US-001); codifies already-running desk (DESK-RECON W4)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "truist-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-trusus33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24; USETTL member truist (TRUSUS33, ADMITTED, pairingId BAP-TRUSUS33-KORE-US-001); codifies already-running desk (DESK-RECON W4)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "wells-fargo-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-wfbius6s",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24; USETTL member wells-fargo (WFBIUS6S, ADMITTED, pairingId BAP-WFBIUS6S-KORE-US-001); codifies already-running desk (DESK-RECON W4)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-24T17:35:00Z",
+   "by": "Devin-W4-desk-targets-remediation",
+   "change": "manifest created: codifies 6 live-verified USETTL member agent-node desks on aks-korenet-banks-eastus that had no desired-state coverage (DESK-RECON gap closure; deployments pre-exist, 1/1 bank-agent-node:1.1.7)"
+  }
+ ]
+}

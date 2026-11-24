@@ -38,16 +38,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("trace")]
         public async Task<IActionResult> StartTrace([FromBody] HBTraceRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
+            return StatusCode(501, new
             {
-                success = true,
-                traceId = $"HB-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                transactionId = request.TransactionId,
-                koreId = request.KoreId,
-                traceLevel = request.Level > 0 ? request.Level : 1,
-                status = "TRACING",
-                datalogicEnabled = true,
-                behavioralAnalysis = true,
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Transaction tracing is not implemented on this surface.",
+                missingDependency = "Hummingbird tracing / observability service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -63,20 +60,13 @@ namespace KoreNet.API.Controllers
         [HttpGet("trace/{traceId}")]
         public async Task<IActionResult> GetTrace(string traceId)
         {
-            return Ok(new
+            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
+            return StatusCode(501, new
             {
-                success = true,
-                traceId,
-                hops = new[]
-                {
-                    new { hop = 1, service = "API Gateway", latencyMs = 2, status = "OK" },
-                    new { hop = 2, service = "Transfer Handler", latencyMs = 5, status = "OK" },
-                    new { hop = 3, service = "Vault Service", latencyMs = 8, status = "OK" },
-                    new { hop = 4, service = "PACS Webhook", latencyMs = 12, status = "OK" },
-                    new { hop = 5, service = "Settlement Engine", latencyMs = 15, status = "OK" }
-                },
-                totalLatencyMs = 42,
-                status = "COMPLETED",
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Trace lookup is not implemented on this surface.",
+                missingDependency = "Hummingbird tracing / observability service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -92,21 +82,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("trace/deep")]
         public async Task<IActionResult> DeepTrace([FromBody] HBDeepTraceRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
+            return StatusCode(501, new
             {
-                success = true,
-                traceId = $"HB-DEEP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                transactionId = request.TransactionId,
-                levels = new
-                {
-                    level1 = new { service = "Entry Point", status = "OK", details = "Request received" },
-                    level2 = new { service = "Authentication", status = "OK", details = "LICK validated" },
-                    level3 = new { service = "Business Logic", status = "OK", details = "Transfer processed" },
-                    level4 = new { service = "Data Layer", status = "OK", details = "Persisted to database" },
-                    level5 = new { service = "Blockchain Anchor", status = "OK", details = "Anchored on KoreChain" }
-                },
-                behavioralFlags = Array.Empty<string>(),
-                anomalies = Array.Empty<string>(),
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Deep tracing is not implemented on this surface.",
+                missingDependency = "Hummingbird tracing / observability service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -136,18 +118,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("trace/downstream")]
         public async Task<IActionResult> DownstreamTrace([FromBody] HBTraceRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
+            return StatusCode(501, new
             {
-                success = true,
-                traceId = $"HB-DS-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                transactionId = request.TransactionId,
-                downstreamSystems = new[]
-                {
-                    new { system = "ABSA", status = "DELIVERED", latencyMs = 120 },
-                    new { system = "PASA Rail", status = "DELIVERED", latencyMs = 200 },
-                    new { system = "ULL Hub", status = "SYNCED", latencyMs = 50 }
-                },
-                verbose = true,
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Downstream tracing is not implemented on this surface.",
+                missingDependency = "Hummingbird tracing / observability service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

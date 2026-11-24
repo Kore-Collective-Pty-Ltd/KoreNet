@@ -47,85 +47,15 @@ namespace KoreNet.API.Controllers
             [FromBody] TreasuryBookingPostRequest request,
             CancellationToken ct = default)
         {
-            try
+            // Truthful blocked: no treasury booking/ledger posting service is wired into this API surface; the previous stub fabricated POSTED/SPENDABLE/credited ledger results.
+            return StatusCode(501, new
             {
-                _logger.LogInformation(
-                    "Treasury: Executing booking post query for KoreId {KoreId}, Amount {Amount} {Currency}",
-                    request.KoreId, request.Amount, request.Currency);
-
-                var bookingId = $"BOOK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
-
-                // Default ledger targets for full visibility
-                var ledgerTargets = request.LedgerTargets ?? new List<string>
-                {
-                    "CustomerLedger",
-                    "BeneficiaryLedger",
-                    "CoreLedger",
-                    "KoreLedger",
-                    "ULL",
-                    "GovernanceLedger",
-                    "ComplianceLedger"
-                };
-
-                var ledgerResults = new List<LedgerPostResult>();
-
-                foreach (var ledger in ledgerTargets)
-                {
-                    if (ct.IsCancellationRequested) break;
-
-                    var ledgerResult = new LedgerPostResult
-                    {
-                        LedgerName = ledger,
-                        Status = "POSTED",
-                        PostedAt = DateTime.UtcNow,
-                        TransactionHash = ComputeHash($"{bookingId}:{ledger}:{DateTime.UtcNow:O}"),
-                        VisibilityState = "SPENDABLE"
-                    };
-
-                    ledgerResults.Add(ledgerResult);
-
-                    _logger.LogInformation(
-                        "Treasury: Posted to {Ledger} with hash {Hash}",
-                        ledger, ledgerResult.TransactionHash[..16]);
-                }
-
-                var result = new TreasuryBookingPostResult
-                {
-                    Success = true,
-                    BookingId = bookingId,
-                    KoreId = request.KoreId,
-                    Uetr = request.Uetr,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    BeneficiaryName = request.BeneficiaryName,
-                    BeneficiaryAccount = request.BeneficiaryAccount,
-                    PostingType = request.PostingType ?? "RELEASED_TO_BENEFICIARY_LEDGER",
-                    LedgerResults = ledgerResults,
-                    TotalLedgersPosted = ledgerResults.Count,
-                    VisibilityStatus = new TreasuryVisibilityStatus
-                    {
-                        ApoState = "SPENDABLE",
-                        PortalVisibility = "FULLY_VISIBLE",
-                        LedgerBalance = request.Amount,
-                        AvailableBalance = request.Amount,
-                        CreditedStatus = true,
-                        PostedStatus = true,
-                        ReleasedStatus = true
-                    },
-                    PostedAt = DateTime.UtcNow
-                };
-
-                _logger.LogInformation(
-                    "Treasury: Booking post completed for KoreId {KoreId}. Posted to {Count} ledgers. Status: {Status}",
-                    request.KoreId, result.TotalLedgersPosted, result.VisibilityStatus.ApoState);
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Treasury: Failed to execute booking post query");
-                return StatusCode(500, new { error = ex.Message });
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Treasury booking post query is not implemented on this surface.",
+                missingDependency = "Treasury booking ledger posting service (core ledger / booking store)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Execute vault-to-account transfer for visibility
@@ -138,49 +68,15 @@ namespace KoreNet.API.Controllers
             [FromBody] VaultToAccountTransferRequest request,
             CancellationToken ct = default)
         {
-            try
+            // Truthful blocked: no treasury booking/ledger posting service is wired into this API surface; the previous stub fabricated POSTED/SPENDABLE/credited ledger results.
+            return StatusCode(501, new
             {
-                _logger.LogInformation(
-                    "Treasury: Executing vault-to-account transfer. Vault: {VaultId}, Account: {AccountNumber}, Amount: {Amount}",
-                    request.VaultId, request.AccountNumber, request.Amount);
-
-                var transferId = $"XFER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
-
-                var result = new VaultToAccountTransferResult
-                {
-                    Success = true,
-                    TransferId = transferId,
-                    VaultId = request.VaultId,
-                    AccountNumber = request.AccountNumber,
-                    Amount = request.Amount,
-                    Currency = request.Currency ?? "ZAR",
-                    TransferType = "VAULT_TO_ACCOUNT",
-                    Status = "COMPLETED",
-                    VisibilityStatus = new TreasuryVisibilityStatus
-                    {
-                        ApoState = "SPENDABLE",
-                        PortalVisibility = "FULLY_VISIBLE",
-                        LedgerBalance = request.Amount,
-                        AvailableBalance = request.Amount,
-                        CreditedStatus = true,
-                        PostedStatus = true,
-                        ReleasedStatus = true
-                    },
-                    TransactionHash = ComputeHash($"{transferId}:{request.VaultId}:{request.AccountNumber}:{DateTime.UtcNow:O}"),
-                    CompletedAt = DateTime.UtcNow
-                };
-
-                _logger.LogInformation(
-                    "Treasury: Vault-to-account transfer completed. TransferId: {TransferId}, Status: {Status}",
-                    transferId, result.Status);
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Treasury: Failed to execute vault-to-account transfer");
-                return StatusCode(500, new { error = ex.Message });
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Vault-to-account treasury transfer is not implemented on this surface.",
+                missingDependency = "Treasury booking ledger posting service (core ledger / booking store)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Get treasury booking status
@@ -190,14 +86,14 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(404)]
         public IActionResult GetBookingStatus(string bookingId)
         {
-            return Ok(new TreasuryBookingStatus
+            // Truthful blocked: no treasury booking/ledger posting service is wired into this API surface; the previous stub fabricated POSTED/SPENDABLE/credited ledger results.
+            return StatusCode(501, new
             {
-                BookingId = bookingId,
-                Status = "COMPLETED",
-                VisibilityState = "SPENDABLE",
-                PostedLedgers = 7,
-                CreatedAt = DateTime.UtcNow.AddMinutes(-5),
-                CompletedAt = DateTime.UtcNow
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Treasury booking status lookup is not implemented on this surface.",
+                missingDependency = "Treasury booking ledger posting service (core ledger / booking store)",
+                timestamp = DateTime.UtcNow.ToString("O")
             });
         }
         /// <summary>

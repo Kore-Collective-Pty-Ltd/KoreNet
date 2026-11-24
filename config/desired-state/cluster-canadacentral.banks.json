@@ -1,0 +1,46 @@
+{
+ "ManifestId": "dsm-bank-canadacentral-v1",
+ "Scope": "Bank",
+ "ScopeKey": "aks-korenet-banks-canadacentral",
+ "Version": 1,
+ "IssuedAtUtc": "2026-11-24T17:35:00Z",
+ "IssuedBy": "Devin-DSM-authoring",
+ "Baseline": {
+  "capturedAtUtc": "2026-11-24",
+  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — 2 bank-* namespaces on aks-korenet-banks-canadacentral, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. bank-tdomcatt (TD Bank, BIC TDOMCATT) has no USETTL member — unregistered desk, owner decision, not declared here",
+  "edgeNamespaces": [],
+  "edgeAbsentNamespaces": [
+   "bank-royccat2"
+  ],
+  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+  "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"
+ },
+ "Components": [
+  {
+   "Name": "rbc-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-royccat2",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24; USETTL member rbc (ROYCCAT2, FOUNDING, pairingId BAP-ROYCCAT2-KORE-VANDAL-001); codifies already-running desk that had no desired-state coverage (DESK-RECON W4)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-24T17:35:00Z",
+   "by": "Devin-W4-desk-targets-remediation",
+   "change": "manifest created: codifies live-verified USETTL member rbc agent-node desk on aks-korenet-banks-canadacentral (pre-exists, 1/1 bank-agent-node:1.1.7)"
+  }
+ ]
+}

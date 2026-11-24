@@ -296,11 +296,13 @@ namespace Common.Fabric.SettlementTruth
     }
 
     /// <summary>
-    /// In-memory settlement-evidence register. Production deployments must back this
-    /// contract with a durable store — the register is the system of record for
-    /// independent facts.
+    /// In-memory settlement-evidence register core. Production deployments must
+    /// back this contract with a durable store — the register is the system of
+    /// record for independent facts. Use <see cref="InMemorySettlementEvidenceRegister"/>
+    /// (or <see cref="PaymentTruthStores.ResolveEvidenceRegister"/>) for the
+    /// production-resolved implementation.
     /// </summary>
-    public sealed class InMemorySettlementEvidenceRegister : ISettlementEvidenceRegister
+    public sealed class MemorySettlementEvidenceRegister : ISettlementEvidenceRegister
     {
         private readonly object _gate = new();
         private readonly Dictionary<string, SettlementEvidenceFact> _facts = new(StringComparer.Ordinal);
@@ -452,6 +454,64 @@ namespace Common.Fabric.SettlementTruth
 
             return null;
         }
+
+        /// <summary>
+        /// Restore a previously validated fact without re-validation. Used only by
+        /// the durable JSONL decorator when replaying its append-only log — every
+        /// persisted fact was already accepted (and therefore validated) when it
+        /// was first recorded.
+        /// </summary>
+        internal void RestoreFact(SettlementEvidenceFact fact)
+        {
+            lock (_gate)
+            {
+                if (_facts.ContainsKey(fact.FactId))
+                {
+                    return;
+                }
+                _facts[fact.FactId] = fact;
+                if (!_factIdsByPayment.TryGetValue(fact.PaymentId, out var ids))
+                {
+                    ids = new List<string>();
+                    _factIdsByPayment[fact.PaymentId] = ids;
+                }
+                ids.Add(fact.FactId);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Settlement-evidence register facade. Resolves its backing through
+    /// <see cref="PaymentTruthStores.ResolveEvidenceRegister"/>: a durable JSONL
+    /// store when a store directory is configured, the in-memory core otherwise
+    /// (non-production only — Production without a durable path fails closed).
+    /// The name is retained for source compatibility with existing consumers.
+    /// </summary>
+    public sealed class InMemorySettlementEvidenceRegister : ISettlementEvidenceRegister
+    {
+        private readonly ISettlementEvidenceRegister _inner;
+
+        public InMemorySettlementEvidenceRegister()
+            : this(PaymentTruthStores.ResolveEvidenceRegister())
+        {
+        }
+
+        internal InMemorySettlementEvidenceRegister(ISettlementEvidenceRegister inner)
+        {
+            _inner = inner;
+        }
+
+        public Task<EvidenceAcceptanceResult> RecordAsync(
+            SettlementEvidenceFact fact, PaymentIdentity expected, CancellationToken cancellationToken = default)
+            => _inner.RecordAsync(fact, expected, cancellationToken);
+
+        public Task<IReadOnlyList<SettlementEvidenceFact>> GetFactsAsync(
+            string paymentId, CancellationToken cancellationToken = default)
+            => _inner.GetFactsAsync(paymentId, cancellationToken);
+
+        public Task<PaymentOutcomeProjection> ProjectAsync(
+            string paymentId, CancellationToken cancellationToken = default)
+            => _inner.ProjectAsync(paymentId, cancellationToken);
     }
 
     #endregion
@@ -520,13 +580,13 @@ namespace Common.Fabric.SettlementTruth
     /// Acceptance unlocks only the named next leg. Production deployments must back this
     /// contract with a durable store.
     /// </summary>
-    public sealed class InMemoryInternalOutcomeDecisionLedger : IInternalOutcomeDecisionLedger
+    public sealed class MemoryInternalOutcomeDecisionLedger : IInternalOutcomeDecisionLedger
     {
         private readonly object _gate = new();
         private readonly List<PaymentTruthDecisionRecord> _records = new();
         private readonly TimeProvider _time;
 
-        public InMemoryInternalOutcomeDecisionLedger(TimeProvider? timeProvider = null)
+        public MemoryInternalOutcomeDecisionLedger(TimeProvider? timeProvider = null)
         {
             _time = timeProvider ?? TimeProvider.System;
         }
@@ -683,6 +743,57 @@ namespace Common.Fabric.SettlementTruth
             _records.Add(record);
             return record;
         }
+
+        /// <summary>
+        /// Restore a previously produced decision record without re-running the
+        /// decision logic. Used only by the durable JSONL decorator when replaying
+        /// its append-only log.
+        /// </summary>
+        internal void RestoreDecision(PaymentTruthDecisionRecord record)
+        {
+            lock (_gate)
+            {
+                if (_records.Any(r => r.DecisionRecordId == record.DecisionRecordId))
+                {
+                    return;
+                }
+                _records.Add(record);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Internal-outcome decision ledger facade. Resolves its backing through
+    /// <see cref="PaymentTruthStores.ResolveDecisionLedger"/>: a durable JSONL
+    /// store when a store directory is configured, the in-memory core otherwise
+    /// (non-production only — Production without a durable path fails closed).
+    /// The name is retained for source compatibility with existing consumers.
+    /// </summary>
+    public sealed class InMemoryInternalOutcomeDecisionLedger : IInternalOutcomeDecisionLedger
+    {
+        private readonly IInternalOutcomeDecisionLedger _inner;
+
+        public InMemoryInternalOutcomeDecisionLedger(TimeProvider? timeProvider = null)
+            : this(PaymentTruthStores.ResolveDecisionLedger(timeProvider))
+        {
+        }
+
+        internal InMemoryInternalOutcomeDecisionLedger(IInternalOutcomeDecisionLedger inner)
+        {
+            _inner = inner;
+        }
+
+        public Task<PaymentTruthDecisionRecord> DecideAsync(
+            InternalOutcomeDecisionRequest request, CancellationToken cancellationToken = default)
+            => _inner.DecideAsync(request, cancellationToken);
+
+        public Task<AdvancementVerdict> AuthorizeAdvancementAsync(
+            string paymentId, string scope, string requestedAction, CancellationToken cancellationToken = default)
+            => _inner.AuthorizeAdvancementAsync(paymentId, scope, requestedAction, cancellationToken);
+
+        public Task<IReadOnlyList<PaymentTruthDecisionRecord>> GetDecisionsAsync(
+            string paymentId, CancellationToken cancellationToken = default)
+            => _inner.GetDecisionsAsync(paymentId, cancellationToken);
     }
 
     #endregion
@@ -760,13 +871,13 @@ namespace Common.Fabric.SettlementTruth
     /// a partial or indeterminate outcome can always be reconstructed for recovery
     /// coordination. No rollback, reversal or finality may be claimed without evidence.
     /// </summary>
-    public sealed class InMemoryAtomicityGuard : IAtomicityGuard
+    public sealed class MemoryAtomicityGuard : IAtomicityGuard
     {
         private readonly object _gate = new();
         private readonly Dictionary<string, AtomicOperationState> _operations = new(StringComparer.Ordinal);
         private readonly TimeProvider _time;
 
-        public InMemoryAtomicityGuard(TimeProvider? timeProvider = null)
+        public MemoryAtomicityGuard(TimeProvider? timeProvider = null)
         {
             _time = timeProvider ?? TimeProvider.System;
         }
@@ -945,6 +1056,39 @@ namespace Common.Fabric.SettlementTruth
         }
     }
 
+    /// <summary>
+    /// Atomicity guard facade. Resolves its backing through
+    /// <see cref="PaymentTruthStores.ResolveAtomicityGuard"/>: a durable JSONL
+    /// event store when a store directory is configured, the in-memory core
+    /// otherwise (non-production only — Production without a durable path fails
+    /// closed). The name is retained for source compatibility.
+    /// </summary>
+    public sealed class InMemoryAtomicityGuard : IAtomicityGuard
+    {
+        private readonly IAtomicityGuard _inner;
+
+        public InMemoryAtomicityGuard(TimeProvider? timeProvider = null)
+            : this(PaymentTruthStores.ResolveAtomicityGuard(timeProvider))
+        {
+        }
+
+        internal InMemoryAtomicityGuard(IAtomicityGuard inner)
+        {
+            _inner = inner;
+        }
+
+        public Task RegisterOperationAsync(AtomicOperationPlan plan, CancellationToken cancellationToken = default)
+            => _inner.RegisterOperationAsync(plan, cancellationToken);
+
+        public Task<LegTransitionResult> RecordLegStateAsync(
+            string operationId, string legId, AtomicLegState state, string? evidenceRef = null,
+            CancellationToken cancellationToken = default)
+            => _inner.RecordLegStateAsync(operationId, legId, state, evidenceRef, cancellationToken);
+
+        public Task<AtomicOperationOutcome> EvaluateAsync(string operationId, CancellationToken cancellationToken = default)
+            => _inner.EvaluateAsync(operationId, cancellationToken);
+    }
+
     #endregion
 
     #region 5. Duplicate Execution Guard — payment-identity dedupe (paymentId + instructionHash)
@@ -996,7 +1140,7 @@ namespace Common.Fabric.SettlementTruth
     /// failover. An indeterminate execution (e.g. an ambiguous timeout after submit) blocks
     /// re-submission until resolved with evidence — the guard never permits a double submit.
     /// </summary>
-    public sealed class InMemoryDuplicateExecutionGuard : IDuplicateExecutionGuard
+    public sealed class MemoryDuplicateExecutionGuard : IDuplicateExecutionGuard
     {
         private readonly object _gate = new();
         private readonly Dictionary<string, ExecutionRecord> _byIdentity = new(StringComparer.Ordinal);
@@ -1004,7 +1148,7 @@ namespace Common.Fabric.SettlementTruth
         private long _fence;
         private readonly TimeProvider _time;
 
-        public InMemoryDuplicateExecutionGuard(TimeProvider? timeProvider = null)
+        public MemoryDuplicateExecutionGuard(TimeProvider? timeProvider = null)
         {
             _time = timeProvider ?? TimeProvider.System;
         }
@@ -1170,6 +1314,49 @@ namespace Common.Fabric.SettlementTruth
             public DateTimeOffset CreatedAt { get; }
             public DateTimeOffset UpdatedAt { get; set; }
         }
+    }
+
+    /// <summary>
+    /// Duplicate-execution guard facade. Resolves its backing through
+    /// <see cref="PaymentTruthStores.ResolveDuplicateExecutionGuard"/>: a durable
+    /// JSONL event store when a store directory is configured, the in-memory
+    /// core otherwise (non-production only — Production without a durable path
+    /// fails closed). The name is retained for source compatibility with all
+    /// existing consumers (Sentinel.Core, KoreOps.PNR.Module, RTGSConnector.Module,
+    /// MessagingRail.Adapters.Module, KoreSettlement.Module, PaymentFinality.Module).
+    /// </summary>
+    public sealed class InMemoryDuplicateExecutionGuard : IDuplicateExecutionGuard
+    {
+        private readonly IDuplicateExecutionGuard _inner;
+
+        public InMemoryDuplicateExecutionGuard(TimeProvider? timeProvider = null)
+            : this(PaymentTruthStores.ResolveDuplicateExecutionGuard(timeProvider))
+        {
+        }
+
+        internal InMemoryDuplicateExecutionGuard(IDuplicateExecutionGuard inner)
+        {
+            _inner = inner;
+        }
+
+        public Task<ExecutionGateResult> TryBeginAsync(
+            PaymentExecutionIdentity identity, string executionId, string agentId,
+            CancellationToken cancellationToken = default)
+            => _inner.TryBeginAsync(identity, executionId, agentId, cancellationToken);
+
+        public Task<bool> MarkCompletedAsync(string executionId, string evidenceRef, CancellationToken cancellationToken = default)
+            => _inner.MarkCompletedAsync(executionId, evidenceRef, cancellationToken);
+
+        public Task<bool> MarkFailedAsync(string executionId, CancellationToken cancellationToken = default)
+            => _inner.MarkFailedAsync(executionId, cancellationToken);
+
+        public Task<bool> MarkIndeterminateAsync(string executionId, CancellationToken cancellationToken = default)
+            => _inner.MarkIndeterminateAsync(executionId, cancellationToken);
+
+        public Task<bool> ResolveIndeterminateAsync(
+            string executionId, IndeterminateResolution resolution, string evidenceRef,
+            CancellationToken cancellationToken = default)
+            => _inner.ResolveIndeterminateAsync(executionId, resolution, evidenceRef, cancellationToken);
     }
 
     #endregion
