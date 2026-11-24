@@ -3,6 +3,7 @@ using KoreNet.OmegaEngine.Cascades;
 using KoreNet.OmegaEngine.Extensions;
 using KoreNet.OmegaEngine.Harmonic;
 using KoreNet.OmegaEngine.Mqsga;
+using KoreNet.OmegaEngine.TruthMesh;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,7 @@ if (!string.IsNullOrWhiteSpace(omegaSqlServer) && !string.IsNullOrWhiteSpace(ome
     });
     builder.Services.AddSingleton<ICascadeStore>(sp => new SqlCascadeStore(sp.GetRequiredService<System.Data.Common.DbConnection>()));
     builder.Services.AddSingleton<SqlSealStore>(sp => new SqlSealStore(sp.GetRequiredService<System.Data.Common.DbConnection>()));
+    builder.Services.AddSingleton<SqlTruthStore>(sp => new SqlTruthStore(sp.GetRequiredService<System.Data.Common.DbConnection>()));
 }
 else
 {
@@ -94,6 +96,18 @@ builder.Services.AddSingleton<KoreNet.OmegaEngine.Orchestration.ClosedLoopOrches
 
 var app = builder.Build();
 
+// Rehydrate the truth mesh from durable storage when configured — the
+// in-memory TruthGraph is a query projection, never the record of truth.
+// A hydration failure fails startup closed rather than serve an empty mesh
+// as if it were complete.
+var truthStore = app.Services.GetService<SqlTruthStore>();
+if (truthStore is not null)
+{
+    var graph = app.Services.GetRequiredService<TruthGraph>();
+    foreach (var obj in await truthStore.LoadAllAsync())
+        graph.Add(obj);
+}
+
 app.UseSwagger();
 app.UseSwaggerUI();
 app.MapHealthChecks("/health");
@@ -113,15 +127,39 @@ app.MapPost("/omega/capabilities/{capabilityId}/probe",
     });
 
 // ---- Harmonic seals --------------------------------------------------------
-app.MapPost("/omega/seals", (SealRequest req, HarmonicSealService seals) =>
+app.MapPost("/omega/seals", async (SealRequest req, HarmonicSealService seals,
+        IServiceProvider services, CancellationToken ct) =>
 {
     if (!Enum.TryParse<SealTier>(req.Tier, ignoreCase: true, out var tier))
         return Results.BadRequest(new { error = $"unknown tier {req.Tier}" });
     try
     {
-        return Results.Ok(seals.Create(tier, req.Evidence, req.LedgerEntries, req.Dependencies,
+        var seal = seals.Create(tier, req.Evidence, req.LedgerEntries, req.Dependencies,
             req.PolicyCommitment, req.AuthorityCommitment, req.Signatures, req.Scope,
-            req.Limitations, req.PreviousSealId, DateTimeOffset.UtcNow));
+            req.Limitations, req.PreviousSealId, DateTimeOffset.UtcNow);
+        var store = services.GetService<SqlSealStore>();
+        if (store is not null) await store.SaveAsync(seal);
+        return Results.Ok(seal);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
+app.MapPost("/omega/seals/compose", async (ComposeSealRequest req, HarmonicSealService seals,
+        IServiceProvider services, CancellationToken ct) =>
+{
+    if (!Enum.TryParse<SealTier>(req.Tier, ignoreCase: true, out var tier))
+        return Results.BadRequest(new { error = $"unknown tier {req.Tier}" });
+    try
+    {
+        var seal = seals.Compose(req.Constituents, tier, req.Scope, req.Signatures,
+            req.PreviousSealId, DateTimeOffset.UtcNow, req.PolicyCommitment,
+            req.AuthorityCommitment);
+        var store = services.GetService<SqlSealStore>();
+        if (store is not null) await store.SaveAsync(seal);
+        return Results.Ok(seal);
     }
     catch (InvalidOperationException ex)
     {
@@ -131,6 +169,95 @@ app.MapPost("/omega/seals", (SealRequest req, HarmonicSealService seals) =>
 
 app.MapPost("/omega/seals/verify", (HarmonicSeal seal, HarmonicSealService seals) =>
     Results.Ok(new { valid = seals.Verify(seal) }));
+
+app.MapGet("/omega/seals/{sealId}", async (string sealId, IServiceProvider services) =>
+{
+    var store = services.GetService<SqlSealStore>();
+    if (store is null)
+        return Results.Json(new { error = "durable seal store not configured" },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    return await store.GetAsync(sealId) is { } seal ? Results.Ok(seal) : Results.NotFound();
+});
+
+// ---- Truth mesh (§10–§12 objects, §11 graph, §31 reconstruction) ------------
+// Every write is durable-first: the object is persisted before it enters the
+// in-memory graph, so a store failure never produces a graph-only truth that
+// would not survive restart.
+app.MapPost("/omega/truth/objects", async (TruthObject obj, TruthGraph graph,
+        IServiceProvider services, CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(obj.EventId))
+        return Results.BadRequest(new { error = "eventId is required" });
+
+    var commitment = TruthObjectCommitment.Of(obj);
+    var existing = graph.Objects.FirstOrDefault(o => o.EventId == obj.EventId && o.Version == obj.Version);
+    if (existing is not null)
+    {
+        // Idempotent replay returns the stored object; a same-version object
+        // with a different commitment is a forked truth claim — reject it.
+        return string.Equals(TruthObjectCommitment.Of(existing), commitment, StringComparison.Ordinal)
+            ? Results.Ok(existing)
+            : Results.Conflict(new { error = "eventId/version already committed with a different commitment" });
+    }
+
+    var store = services.GetService<SqlTruthStore>();
+    if (store is not null) await store.SaveAsync(obj);
+    graph.Add(obj);
+    return Results.Accepted($"/omega/truth/objects/{obj.EventId}",
+        new { commitment, versions = graph.Objects.Count(o => o.EventId == obj.EventId) });
+});
+
+app.MapGet("/omega/truth/objects/{eventId}", (string eventId, TruthGraph graph) =>
+{
+    var versions = graph.Objects
+        .Where(o => o.EventId == eventId)
+        .OrderBy(o => o.Version)
+        .ToList();
+    return versions.Count == 0 ? Results.NotFound() : Results.Ok(versions);
+});
+
+app.MapGet("/omega/truth/dimension/{dimension}/{value}", (string dimension, string value, TruthGraph graph) =>
+{
+    if (!TruthGraph.Dimensions.Contains(dimension, StringComparer.Ordinal))
+        return Results.BadRequest(new { error = $"unknown dimension {dimension}", dimensions = TruthGraph.Dimensions });
+    return Results.Ok(graph.ByDimension(dimension, value));
+});
+
+app.MapGet("/omega/truth/conflicts", (TruthGraph graph) => Results.Ok(graph.Conflicts()));
+
+app.MapGet("/omega/truth/reconstruct", (string at, TruthGraph graph) =>
+{
+    if (!DateTimeOffset.TryParse(at, out var instant))
+        return Results.BadRequest(new { error = "at must be an ISO-8601 timestamp" });
+    return Results.Ok(graph.ReconstructAt(instant));
+});
+
+app.MapPost("/omega/truth/objects/{eventId}/promote",
+    async (string eventId, PromoteTruthRequest req, TruthGraph graph,
+        IServiceProvider services, CancellationToken ct) =>
+{
+    if (!Enum.TryParse<TruthClass>(req.Next, ignoreCase: true, out var next))
+        return Results.BadRequest(new { error = $"unknown truth class {req.Next}" });
+    var latest = graph.Objects
+        .Where(o => o.EventId == eventId)
+        .OrderByDescending(o => o.Version)
+        .FirstOrDefault();
+    if (latest is null) return Results.NotFound();
+    try
+    {
+        var promoted = latest.Promote(next, req.EvidenceRef);
+        if (graph.Objects.Any(o => o.EventId == eventId && o.Version == promoted.Version))
+            return Results.Conflict(new { error = $"version {promoted.Version} already committed for {eventId}" });
+        var store = services.GetService<SqlTruthStore>();
+        if (store is not null) await store.SaveAsync(promoted);
+        graph.Add(promoted);
+        return Results.Ok(promoted);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
 
 // ---- Cascades ---------------------------------------------------------------
 app.MapPost("/omega/cascades/{family}/events",
@@ -211,3 +338,14 @@ public sealed record AuditRequest(
     IReadOnlyList<MqsgaGateResult> Gates,
     IReadOnlyList<string> Exceptions,
     IReadOnlyList<string> Limitations);
+
+public sealed record ComposeSealRequest(
+    IReadOnlyList<HarmonicSeal> Constituents,
+    string Tier,
+    string Scope,
+    IReadOnlyList<string> Signatures,
+    string? PreviousSealId,
+    string PolicyCommitment = "",
+    string AuthorityCommitment = "");
+
+public sealed record PromoteTruthRequest(string Next, string EvidenceRef);
