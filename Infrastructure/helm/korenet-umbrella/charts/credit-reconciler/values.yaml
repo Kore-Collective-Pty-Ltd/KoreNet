@@ -310,14 +310,19 @@ env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__FabricDb
+        name: korenet-secrets
+        key: database-connection-string
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
   - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
