@@ -2693,6 +2693,7 @@ MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-c
 MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip|MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip
 MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip|MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip
 MicrosoftFabric.Integration.Module/k8s.yaml|MicrosoftFabric.Integration.Module/k8s.yaml
+PaymentConfirmationFabric.Module/k8s.yaml|PaymentConfirmationFabric.Module/k8s.yaml
 RTGSConnector.Module/k8s.yaml|RTGSConnector.Module/k8s.yaml
 Scripts/Add-SwaggerDocs.ps1|Scripts/Add-SwaggerDocs.ps1
 Scripts/Align-PortalIngressReadiness.ps1|Scripts/Align-PortalIngressReadiness.ps1
@@ -4315,6 +4316,7 @@ config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml|config/runbooks/RB-KORENET
 config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml|config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml
 config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml|config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
 config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml|config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
+config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml|config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml
 config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml|config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml
 config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml|config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml
 config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml|config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml
@@ -4370,6 +4372,7 @@ config/runbooks/RB-NET-002.yaml|config/runbooks/RB-NET-002.yaml
 config/runbooks/RB-OMEGA-001.yaml|config/runbooks/RB-OMEGA-001.yaml
 config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml|config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
+config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml
 config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml|config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml
 config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml|config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml
@@ -4387,6 +4390,7 @@ config/runbooks/RB-PAYLOCKX-SITE-DEPLOY-001.yaml|config/runbooks/RB-PAYLOCKX-SIT
 config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml|config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml|config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml
 config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml|config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml|config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml
 config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml|config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml
 config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml|config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml
 config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml|config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
