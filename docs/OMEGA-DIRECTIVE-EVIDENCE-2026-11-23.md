@@ -167,8 +167,21 @@ remediations:
 - Failover/cutover playbooks are abstract docs with zero automation binding; ESSL scaling/incident-response runbooks are raw kubectl; DR drill script exists but unregistered; recon playbooks' re-enqueue/restart steps unannotated; ~25 money runbooks BLOCKED on missing transmit adapters; dual-approval code exists but is never invoked by `runbooks_execute` (single-envelope gate only; 19 specs declare `dualApprovalRequired: true` unenforced).
 - `zeroReplicaPinScaleRunbook.ts` orphaned (not registered); `PNR_PREFLIGHT_DISABLED` env escape hatch must be verified unset in prod.
 
+### Wave-2b remediations (autoscaler/GitOps + entry-point findings)
+
+| Finding | Fix | Commit |
+|---|---|---|
+| `values-adopt.yaml` flashloan-service `replicaCount: 0` (armed via .wt-unified-build appset) | → 1 | `e20f39fbc7` |
+| `rendered.yaml` stale `replicas: 0` ×2 (flashloan-service, pre-genesis-readiness) | → 1 | `e20f39fbc7` |
+| ArgoCD self-heal enforced `/spec/replicas` + CronJob `/spec/suspend` with no scale-control check | Added both to `ignoreDifferences` — scale-control corpus is sole replica authority | `e20f39fbc7` |
+| `cleanup-redundant.sh`, `btc-recreate-pvc.sh`, `scale-down-small-clusters.ps1`, `ensure-fabric-data-deployment.ps1`, `nostro-operations/rollback.sh` — ungated scale-to-zero/suspend/delete | All now require `KORENET_SCALE_INSTRUCTION_ID` → valid instruction artifact, fail closed | `e20f39fbc7` |
+| `plan-fixAllIngressErrors` doc instructed bare `kubectl scale --replicas=0` | Now requires instruction; prefers keeping service running | `e20f39fbc7` |
+| customer-portal `/api/payments/{bank,bonds,cards,crypto}` returned success+initiated with no dispatch (crypto minted fake tx hash) | 503 `NOT_DISPATCHED` naming missing dependency | `a6578f7d37` |
+| quantum-v13-router settle returned bare `SETTLED` for simulation | Added `settlementEvidence: NONE_SIMULATED` | `a6578f7d37` |
+| morrisonbank `pay_payee` returned `completed` on internal treasury credit | `internal_settlement_pending_payee_credit` + `beneficiary_credit: NOT_EVIDENCED` | `a6578f7d37` |
+
 ### Still running at time of writing
-- Payment entry-point enumeration agent; autoscaler/GitOps deep-scan agent.
+- (none — all 10 wave-2 agents reported)
 
 ## Bug fixed during verification
 
