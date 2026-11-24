@@ -15,6 +15,7 @@ import signal
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Callable
 from urllib.parse import urlsplit
 
 from control_plane import USETTLControlPlane, ControlPlaneConfigError
@@ -25,8 +26,15 @@ TERMS = ROOT / "config/onboarding/usettl-control-plane-bank-terms.v1.json"
 MAX_BODY = 16 * 1024
 
 
-def make_handler(plane: USETTLControlPlane, api_token: str):
-    """Construct an isolated handler for one specific policy instance."""
+def make_handler(plane: USETTLControlPlane | Callable[[], USETTLControlPlane], api_token: str):
+    """Construct a handler; a supplier reloads the canonical member export.
+
+    The callable resolves the CURRENT KSSCP export per authenticated request,
+    so signed registry changes appear without restarting this deployment.
+    Validation failures return 503 and NEVER authorize payments.
+    """
+    def current_plane() -> USETTLControlPlane:
+        return plane() if callable(plane) else plane
     class Handler(BaseHTTPRequestHandler):
         server_version = "USETTLControlPlane/1.0"
         sys_version = ""
@@ -57,13 +65,22 @@ def make_handler(plane: USETTLControlPlane, api_token: str):
             if path == "/healthz":
                 return self._send(200, {"alive": True, "bankConnected": False})
             if path == "/readyz":
+                try:
+                    connected = current_plane().list_institutions()["memberRegistryConnected"]
+                except (OSError, ValueError, ControlPlaneConfigError):
+                    return self._send(503, {"ready": False, "bankConnected": False,
+                                             "memberRegistryConnected": False})
                 return self._send(200, {"ready": True, "bankConnected": False,
                                         "bankExecutionSupportedByThisService": False,
-                                        "memberRegistryConnected": plane.list_institutions()["memberRegistryConnected"]})
+                                        "memberRegistryConnected": connected})
             if not self._authorised():
                 return self._send(401, {"error": "AUTHENTICATION_REQUIRED"})
             if path == "/v1/institutions":
-                return self._send(200, plane.list_institutions())
+                try:
+                    snapshot = current_plane().list_institutions()
+                except (OSError, ValueError, ControlPlaneConfigError):
+                    return self._send(503, {"error": "MEMBERSHIP_REGISTRY_UNAVAILABLE"})
+                return self._send(200, snapshot)
             return self._send(404, {"error": "NOT_FOUND"})
 
         def do_POST(self):
@@ -78,7 +95,11 @@ def make_handler(plane: USETTLControlPlane, api_token: str):
                 return self._send(415, {"error": "JSON_REQUIRED"})
             try:
                 payload = json.loads(self.rfile.read(int(length)))
-                result = plane.evaluate(payload)
+                current = current_plane()
+            except (OSError, ValueError, ControlPlaneConfigError):
+                return self._send(503, {"error": "MEMBERSHIP_REGISTRY_UNAVAILABLE"})
+            try:
+                result = current.evaluate(payload)
             except (ValueError, TypeError, json.JSONDecodeError):
                 return self._send(400, {"error": "INVALID_REQUEST"})
             # 200 represents a successful policy evaluation, NOT bank acceptance.
@@ -119,7 +140,13 @@ def main() -> int:
     if len(token) < 32:
         print("USETTL_CONTROL_PLANE_TOKEN must be provisioned securely (>=32 chars)", file=sys.stderr)
         return 3
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(plane, token))
+    # Kubernetes Secret projected volumes rotate via atomic file replacement.
+    # Re-open the registry for every request so the all-member view follows
+    # new/revoked signed membership, instead of retaining a stale boot snapshot.
+    supplier = lambda: USETTLControlPlane.from_files(
+        args.pairings, args.terms, args.member_registry,
+    )
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(supplier, token))
     server.daemon_threads = True
     def shutdown(*_):
         import threading
