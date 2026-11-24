@@ -143,3 +143,18 @@ class SuperNodeRegistryTests(TestCase):
     def test_live_http_requires_successful_probe(self):
         _node(self.reg, "SN-CORE-KOREID")["evidence"][0]["result"] = "FAILED"
         self.assertTrue(any("successful HTTP_PROBE" in e for e in self._errors()))
+
+
+
+    def test_remediation_policy_fails_closed_on_internal_bank_authority(self):
+        self.reg["remediationPolicy"]["engineeringEvidenceDimensions"].append("Settlement")
+        self._assert_error("uniquely partition")
+        self._assert_error("cannot internally authorize bank/federation evidence")
+
+    def test_remediation_policy_cannot_disable_independent_acceptance(self):
+        self.reg["remediationPolicy"]["noAutomaticProductionAcceptance"] = False
+        self._assert_error("noAutomaticProductionAcceptance must be true")
+
+    def test_remediation_policy_cannot_claim_non_evidence_mode(self):
+        self.reg["remediationPolicy"]["mode"] = "AUTO_CERTIFY"
+        self._assert_error("mode must be EVIDENCE_ONLY")
