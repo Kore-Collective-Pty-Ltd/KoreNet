@@ -1,0 +1,47 @@
+name: One-off USETTL PR 8459 pre-commit remediation
+on:
+  push:
+    branches:
+      - feat/usettl-three-route-preflight
+    paths:
+      - ".github/workflows/usettl-pr8459-autoformat.yml"
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.repository == 'Kore-Collective-Pty-Ltd/KoreNet'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+          ref: feat/usettl-three-route-preflight
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run repository pre-commit formatters
+        run: |
+          set -euo pipefail
+          python -m pip install pre-commit==3.4.0
+          git fetch origin main
+          pre-commit run --from-ref=origin/main --to-ref=HEAD || true
+          pre-commit run --from-ref=origin/main --to-ref=HEAD
+      - name: Commit formatting-only repairs
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- \
+              Scripts/usettl_route_preflight.py \
+              Scripts/eswatini_rollout_task_input.py \
+              services/usettl-control-plane/control_plane.py \
+              services/usettl-control-plane/server.py \
+              tests/test_eswatini_rollout_task_input.py \
+              tests/test_usettl_master_control_plane.py \
+              docs/bank-onboarding/ESWATINI_CONVERGED_ROLLOUT_TASK_INTAKE.md
+            git diff --cached --check
+            git diff --cached --quiet || git commit -m "style: comply with repository pre-commit hooks for USETTL PR 8459"
+            git push origin HEAD:feat/usettl-three-route-preflight
+          fi
