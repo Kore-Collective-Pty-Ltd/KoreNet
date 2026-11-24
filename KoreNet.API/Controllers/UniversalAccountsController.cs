@@ -609,7 +609,7 @@ namespace KoreNet.API.Controllers
                 authentication = "LICK",
                 authMetadata = BuildAuthMetadata(),
                 settlementMode = "T+0",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
                 timestamp = DateTime.UtcNow,
                 totalAccounts = accounts.Count,
                 accounts
@@ -1365,8 +1365,8 @@ namespace KoreNet.API.Controllers
                 authentication = "LICK",
                 authMetadata = BuildAuthMetadata(),
                 visibility = "FULL_OMNIVISION",
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 timestamp = DateTime.UtcNow,
                 summary = new
                 {
@@ -1398,7 +1398,7 @@ namespace KoreNet.API.Controllers
                 authentication = "LICK",
                 authMetadata = BuildAuthMetadata(),
                 visibility = "FULL_OMNIVISION",
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
                 timestamp = DateTime.UtcNow,
                 totalAccounts = accounts.Count,
                 accounts
@@ -1577,8 +1577,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

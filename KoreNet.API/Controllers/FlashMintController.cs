@@ -111,7 +111,7 @@ namespace KoreNet.API.Controllers
                     ["chain"] = request.Chain ?? "KoreChain",
                     ["txHash"] = txHash,
                     ["status"] = "MINTED",
-                    ["apoState"] = "SPENDABLE"
+                    ["apoState"] = "UNVERIFIED"
                 });
 
                 var response = new FlashMintResponse
@@ -125,7 +125,7 @@ namespace KoreNet.API.Controllers
                     Chain = request.Chain ?? "KoreChain",
                     TxHash = txHash,
                     Status = "MINTED",
-                    ApoState = "SPENDABLE",
+                    ApoState = "UNVERIFIED",
                     Message = $"Successfully flash minted {request.Amount:N0} KORE coin",
                     BlockNumber = (ulong)(DateTime.UtcNow.Ticks % 1000000000),
                     GasUsed = 21000UL,
@@ -181,7 +181,7 @@ namespace KoreNet.API.Controllers
                     Success = true,
                     MintId = mintId,
                     Status = "MINTED",
-                    ApoState = "SPENDABLE",
+                    ApoState = "UNVERIFIED",
                     Message = "Flash mint operation completed successfully"
                 });
             }
@@ -282,8 +282,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

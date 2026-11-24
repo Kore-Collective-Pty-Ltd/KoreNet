@@ -115,7 +115,9 @@ namespace KoreNet.API.Controllers
                         settlementRail,
                         senderAccount,
                         senderName,
-                        apoState = "SPENDABLE",
+                        // Recorded pre-confirmation metadata: spendability is not
+                        // evidenced until a bank-originated confirmation is captured.
+                        apoState = "UNVERIFIED",
                         gfoSession = Request.Headers["X-GFO-Session"].FirstOrDefault() ?? "GFO-777",
                         executedAt = DateTime.UtcNow.ToString("O")
                     })

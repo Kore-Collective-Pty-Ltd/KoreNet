@@ -533,8 +533,8 @@ namespace KoreNet.API.Controllers
                         uetr = request.Uetr,
                         status = "BROADCAST",
                         mode = request.Mode ?? "full",
-                        apoState = "SPENDABLE",
-                        pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                        apoState = "UNVERIFIED",
+                        pipeline = "UNVERIFIED",
                         broadcastAt = DateTime.UtcNow.ToString("O")
                     },
                     service = "UV",

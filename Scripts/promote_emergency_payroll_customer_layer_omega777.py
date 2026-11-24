@@ -34,13 +34,38 @@ RUNBOOK_ID = "EPR-RB-20260607211128-BCB3D24B"
 _SHARED = REPO / "services" / "shared"
 if str(_SHARED) not in sys.path:
     sys.path.insert(0, str(_SHARED))
+# Scripts dir for the canonical payment idempotency / durable decision helpers.
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
 try:
     import payment_truth as _pt
 except ImportError:  # pragma: no cover - fail closed at runtime
     _pt = None
 
-_DECISIONS = _pt.OutcomeDecisionLog() if _pt is not None else None
+# W7-FAB: (a) outcome decisions are DURABLE — record_script_decision appends
+# the KoreID-chained InternalOutcomeDecision to the JSONL decision log, not
+# just in-process memory; (b) each customer-layer balance post is claimed
+# under a durable (payment_id, instruction_hash) idempotency guard keyed on
+# the settlement koreId so a rerun cannot double-post.
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - fail closed at runtime
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+
 _DECIDER = "script:promote_emergency_payroll_customer_layer_omega777"
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 SOVEREIGN_PROFILE = "OMEGA ULTRA omega777 godmode eternal life genesis satoshi"
 VISIBILITY_REGISTRY_PATHS = [
     REPO / "korenet_portal" / "visibility_settlements.json",
@@ -360,11 +385,33 @@ def post_customer_layer(
     posted = 0
     failed = 0
     blocked = 0
+    duplicates = 0
+    indeterminate = 0
+    guard_refused = 0
     samples: list[dict] = []
     targets = settlements[:limit] if limit else settlements
     api_roots = [api_base.rstrip("/")]
     if internal_api_base:
         api_roots.append(internal_api_base.rstrip("/"))
+
+    if not dry_run and PaymentGuard is None:
+        # Fail closed: without the durable idempotency guard a rerun could
+        # double-post customer-layer balances — refuse to post at all.
+        return {
+            "posted": 0,
+            "failed": 0,
+            "blocked": 0,
+            "duplicates": 0,
+            "indeterminate": 0,
+            "guardRefused": len(targets),
+            "attempted": len(targets),
+            "samples": [
+                {
+                    "error": "payment_idempotency unavailable — "
+                    "customer-layer posts refused (fail-closed)"
+                }
+            ],
+        }
 
     for item in targets:
         emp_id = str(item.get("customerId") or "")
@@ -399,6 +446,61 @@ def post_customer_layer(
                 "status": "AVAILABLE_SPENDABLE",
             },
         }
+        # W7-FAB: durable idempotency claim BEFORE any balance post.
+        # payment_id is stable per (runbook, employee, settlement koreId);
+        # the instruction hash covers the full update body, so a replay is a
+        # DUPLICATE and a mutated body is a PaymentConflict — both fail closed.
+        guard_payment_id = (
+            f"{RUNBOOK_ID}:client-layer:{emp_id}:"
+            f"{item.get('koreId') or item.get('reference') or 'unkeyed'}"
+        )
+        guard_claim = None
+        if not dry_run:
+            try:
+                guard_claim = _get_payment_guard().claim(
+                    guard_payment_id, body, channel="client-apps/update")
+            except Exception as exc:
+                guard_claim = {"_claim_error": f"{type(exc).__name__}: {exc}"}
+            if isinstance(guard_claim, dict):
+                # claim() raised (e.g. PaymentConflict) — fail closed, no post.
+                guard_refused += 1
+                item["customerLayerPosted"] = False
+                if len(samples) < 8:
+                    samples.append(
+                        {
+                            "employeeId": emp_id,
+                            "guardRefused": guard_claim["_claim_error"],
+                        }
+                    )
+                continue
+            if guard_claim.status == "duplicate":
+                duplicates += 1
+                item["customerLayerPosted"] = True
+                item["customerLayerDuplicate"] = True
+                if len(samples) < 8:
+                    samples.append(
+                        {
+                            "employeeId": emp_id,
+                            "duplicate": True,
+                            "detail": guard_claim.detail,
+                        }
+                    )
+                continue
+            if guard_claim.status == "indeterminate":
+                # Prior attempt outcome unknown — NEVER auto-resubmit.
+                indeterminate += 1
+                item["customerLayerPosted"] = False
+                item["customerLayerIndeterminate"] = True
+                if len(samples) < 8:
+                    samples.append(
+                        {
+                            "employeeId": emp_id,
+                            "indeterminate": True,
+                            "detail": guard_claim.detail,
+                        }
+                    )
+                continue
+
         success = False
         last_code = 0
         last_resp: object = None
@@ -433,10 +535,28 @@ def post_customer_layer(
                     {"employeeId": emp_id, "httpStatus": last_code, "error": last_resp}
                 )
 
+        # Close out the idempotency claim with the dispatch outcome.
+        if guard_claim is not None:
+            if success:
+                _outcome = "acknowledged"
+            elif 400 <= last_code < 500:
+                _outcome = "rejected"  # definitive refusal — safe to retry
+            else:
+                _outcome = "indeterminate"  # timeout/5xx/conn-error — never resubmit
+            try:
+                _get_payment_guard().finish(
+                    guard_payment_id, body, _outcome, detail=f"HTTP {last_code}"
+                )
+            except Exception:
+                pass
+
     return {
         "posted": posted,
         "failed": failed,
         "blocked": blocked,
+        "duplicates": duplicates,
+        "indeterminate": indeterminate,
+        "guardRefused": guard_refused,
         "attempted": len(targets),
         "samples": samples,
     }
@@ -516,17 +636,18 @@ def main() -> int:
         if str(s.get("customerId", "")).startswith("EMP-")
     ]
 
-    # Route every customer-layer promotion through a KoreID-chained
-    # InternalOutcomeDecision (BYPASS H4). Unevidenced employees get a
-    # fail_closed decision; evidenced ones get accept_for_purpose citing the
-    # recorded beneficiary-credit evidence. Without payment_truth the script
-    # cannot govern promotions — fail closed.
+    # Route every customer-layer promotion through a KoreID-chained,
+    # JSONL-durable InternalOutcomeDecision (BYPASS H4 + W7-FAB durability).
+    # Unevidenced employees get a fail_closed decision; evidenced ones get
+    # accept_for_purpose citing the recorded beneficiary-credit evidence.
+    # Without payment_truth the script cannot govern promotions — fail closed.
     outcome_decisions: list[dict] = []
-    if _DECISIONS is None:
+    if _pt is None or record_script_decision is None:
         if not args.dry_run:
             print(
-                "BLOCKED: services/shared/payment_truth.py unavailable — "
-                "cannot record outcome decisions (fail-closed)"
+                "BLOCKED: services/shared/payment_truth.py or "
+                "Scripts/payment_idempotency.py unavailable — cannot record "
+                "durable outcome decisions (fail-closed)"
             )
             return 1
     else:
@@ -535,35 +656,47 @@ def main() -> int:
             recon = item.get("reconciliation") or {}
             scope = f"customer_layer_promotion:{emp_id}"
             if recon.get("status") == "NOT_EVIDENCED":
-                outcome_decisions.append(
-                    _DECISIONS.record(
-                        decision="fail_closed",
-                        scope=scope,
-                        rule_id="KORENET.REQUIRE_BENEFICIARY_CREDIT_EVIDENCE",
-                        rule_version="1",
-                        decider=_DECIDER,
-                        next_authorised_action="attach authenticated "
-                        "beneficiary bank credit evidence (MT910/camt.054/ICI) "
-                        "then re-run",
-                    ).as_dict()
+                rec = record_script_decision(
+                    scope=scope,
+                    decision="fail_closed",
+                    rule_id="KORENET.REQUIRE_BENEFICIARY_CREDIT_EVIDENCE",
+                    rule_version="1",
+                    decider=_DECIDER,
+                    next_authorised_action="attach authenticated "
+                    "beneficiary bank credit evidence (MT910/camt.054/ICI) "
+                    "then re-run",
+                    service="promote_emergency_payroll_customer_layer_omega777",
                 )
             else:
-                outcome_decisions.append(
-                    _DECISIONS.record(
-                        decision="accept_for_purpose",
-                        scope=scope,
-                        rule_id="KORENET.BENEFICIARY_CREDIT_EVIDENCED",
-                        rule_version="1",
-                        decider=_DECIDER,
-                        next_authorised_action="none - evidenced promotion",
-                        evidence_ref=str(
-                            recon.get("evidence")
-                            or item.get("uetr")
-                            or item.get("reference")
-                            or "config/portal/beneficiary_bank_credits.json"
-                        ),
-                    ).as_dict()
+                rec = record_script_decision(
+                    scope=scope,
+                    decision="accept_for_purpose",
+                    rule_id="KORENET.BENEFICIARY_CREDIT_EVIDENCED",
+                    rule_version="1",
+                    decider=_DECIDER,
+                    next_authorised_action="none - evidenced promotion",
+                    evidence_ref=str(
+                        recon.get("evidence")
+                        or item.get("uetr")
+                        or item.get("reference")
+                        or "config/portal/beneficiary_bank_credits.json"
+                    ),
+                    service="promote_emergency_payroll_customer_layer_omega777",
                 )
+            outcome_decisions.append(
+                rec
+                if rec is not None
+                else {
+                    "scope": scope,
+                    "decision": (
+                        "fail_closed"
+                        if recon.get("status") == "NOT_EVIDENCED"
+                        else "accept_for_purpose"
+                    ),
+                    "durable": False,
+                    "note": "payment_truth unavailable — decision NOT recorded",
+                }
+            )
 
     report: dict[str, object] = {
         "runbookId": RUNBOOK_ID,
