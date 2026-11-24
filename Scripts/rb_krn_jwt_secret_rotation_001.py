@@ -235,7 +235,9 @@ def main() -> int:
         )
         for ns, dep in CONSUMERS:
             log(f"  restart {ns}/{dep}")
-        log("re-run under the runbook-executor with approvedExecution=true to perform the rotation")
+        log(
+            "re-run under the runbook-executor with approvedExecution=true to perform the rotation"
+        )
         return 0
 
     new_b64 = generate_new_key_b64()
