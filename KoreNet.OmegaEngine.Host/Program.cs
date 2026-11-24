@@ -364,9 +364,7 @@ app.MapPost("/omega/desired-state/evaluate",
         // Fail-closed by construction: unparseable kubectl output yields an
         // empty snapshot with counted warnings and an Incomplete verdict —
         // never a fabricated convergence.
-        var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(
-            req.KubectlDeploymentsJson, req.ClusterContext ?? "unknown");
-        return Results.Ok(evaluator.Evaluate(manifest, snapshot, req.Strict));
+        return Results.Ok(evaluator.Evaluate(manifest, req.ToSnapshot(), req.Strict));
     });
 
 // ---- Live feed reports ----------------------------------------------------
@@ -461,8 +459,7 @@ app.MapPost("/omega/scale-control/evaluate",
         if (store.Get(req.ManifestId) is not { } manifest)
             return Results.NotFound(new { error = $"unknown manifest {req.ManifestId}" });
 
-        var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(
-            req.KubectlDeploymentsJson, req.ClusterContext ?? "unknown");
+        var snapshot = req.ToSnapshot();
         instructions.Reload();
         var report = ScaleInstructionReconciler.Reconcile(
             DesiredStateEvaluationWorker.ToScaleTargets(manifest, snapshot),
@@ -527,6 +524,34 @@ app.MapGet("/omega/desired-state/evaluate/{manifestId}",
         }
 
         var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(json);
+
+        // Optional CronJob half of the observed state. Configured but
+        // unreadable fails closed the same way the Deployment feed does;
+        // unconfigured simply means no CronJob observations this cycle.
+        var cronJobsPath = config["Omega:DesiredState:CronJobsSnapshotFile"];
+        if (!string.IsNullOrWhiteSpace(cronJobsPath))
+        {
+            try
+            {
+                var full = Path.GetFullPath(cronJobsPath, env.ContentRootPath);
+                var cronJobsJson = await File.ReadAllTextAsync(full, ct);
+                snapshot = ActualStateSnapshot.Merge(snapshot,
+                    ActualStateSnapshot.FromKubectlCronJobsJson(cronJobsJson));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                or ArgumentException or System.Security.SecurityException
+                or NotSupportedException)
+            {
+                return Results.Json(
+                    new
+                    {
+                        error = "SNAPSHOT_UNAVAILABLE",
+                        detail = $"cronjob snapshot file could not be read: {ex.Message}",
+                    },
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+        }
+
         return Results.Ok(evaluator.Evaluate(manifest, snapshot, strict));
     });
 
@@ -853,6 +878,25 @@ public sealed record DesiredStateEvaluateRequest(
     /// to "unknown" when the caller does not name the source cluster.
     /// </summary>
     public string? ClusterContext { get; init; }
+
+    /// <summary>
+    /// Optional raw <c>kubectl get cronjobs -o json</c> output. When supplied
+    /// it is merged into the observed snapshot so CronJob-kind desired
+    /// components (e.g. scheduled snapshotters) are evaluated rather than
+    /// reported missing.
+    /// </summary>
+    public string? KubectlCronJobsJson { get; init; }
+
+    /// <summary>Merge supplied kubectl outputs into one observed snapshot.</summary>
+    public ActualStateSnapshot ToSnapshot()
+    {
+        var snapshot = ActualStateSnapshot.FromKubectlDeploymentsJson(
+            KubectlDeploymentsJson, ClusterContext ?? "unknown");
+        return string.IsNullOrWhiteSpace(KubectlCronJobsJson)
+            ? snapshot
+            : ActualStateSnapshot.Merge(snapshot, ActualStateSnapshot.FromKubectlCronJobsJson(
+                KubectlCronJobsJson, ClusterContext ?? "unknown"));
+    }
 }
 
 /// <summary>
