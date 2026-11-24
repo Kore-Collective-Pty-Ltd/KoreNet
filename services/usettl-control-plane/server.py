@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Internal HTTP front-end for USETTL Master Control Plane.
+"""Internal authenticated USETTL institutional coverage and policy API.
 
-No bank/settlement connector is present. All APIs are read-only or evaluate
-non-financial readiness. Auth uses a dedicated Kubernetes Secret / mesh token.
+All KSSCP USETTL members are discovered from a scoped registry export mounted
+in Kubernetes, not from the general bank catalogue. Financial authority
+always belongs to the existing bank-verified KSSCP connector.
 """
 from __future__ import annotations
 
@@ -57,7 +58,8 @@ def make_handler(plane: USETTLControlPlane, api_token: str):
                 return self._send(200, {"alive": True, "bankConnected": False})
             if path == "/readyz":
                 return self._send(200, {"ready": True, "bankConnected": False,
-                                        "financialExecutionEnabled": False})
+                                        "bankExecutionSupportedByThisService": False,
+                                        "memberRegistryConnected": plane.list_institutions()["memberRegistryConnected"]})
             if not self._authorised():
                 return self._send(401, {"error": "AUTHENTICATION_REQUIRED"})
             if path == "/v1/institutions":
@@ -92,15 +94,24 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--pairings", type=Path, default=PAIRINGS)
     parser.add_argument("--terms", type=Path, default=TERMS)
+    parser.add_argument("--member-registry", type=Path,
+                        default=os.environ.get("USETTL_MEMBER_REGISTRY_PATH") or None,
+                        help="Bank-trust KSSCP member export, read-only mounted Secret")
     args = parser.parse_args()
+    if not args.check and not args.member_registry:
+        print("Cannot serve institution-wide USETTL without KSSCP member export", file=sys.stderr)
+        return 4
     try:
-        plane = USETTLControlPlane.from_files(args.pairings, args.terms)
+        plane = USETTLControlPlane.from_files(args.pairings, args.terms,
+                                             args.member_registry)
     except (OSError, ValueError, ControlPlaneConfigError) as exc:
         print(f"USETTL configuration invalid: {exc}", file=sys.stderr)
         return 2
     if args.check:
         snapshot = plane.list_institutions()
-        print(json.dumps({"status": "CONFIG_VALID", "institutionCount": len(snapshot["institutions"]),
+        print(json.dumps({"status": "CONFIG_VALID", "preparedPairingCount": snapshot["preparedPairingCount"],
+                          "memberRegistryConnected": snapshot["memberRegistryConnected"],
+                          "memberCountFromKsscpExport": snapshot["memberCountFromKsscpExport"],
                           "policyDigest": snapshot["policyDigest"], "bankConnected": False}))
         return 0
 
