@@ -97,6 +97,79 @@ Desks observed in the desired-state corpus (`bank-*` namespaces):
 | `KoreNet.OmegaEngine.Host` build | succeeded, 0 warnings |
 | pytest `tests/test_directive_controls.py` + `test_payment_truth.py` + `test_verify_scale_targets.py` | **all passed** (1 xfail) — after fixing a real cross-namespace leak found by `test_instruction_does_not_leak_namespaces` |
 
+## Parallel audit wave 2 (2026-11-24) — findings and remediations
+
+Ten scoped audit agents covered: payment entry points, bypass paths,
+idempotency/retries, dashboard truthfulness, autoscalers/GitOps, USETTL↔DSM
+reconciliation, Omega capability/tier mapping, agent tool grants, EventBus
+payment events, runbook manual gates. Completed reports and their
+remediations:
+
+### Remediated this wave
+
+| Finding | Fix | Commit |
+|---|---|---|
+| 6 umbrella workloads at agent-authored 0/0 | DSM uplifted to chart-approved positive targets | `24b192f9e3` |
+| `pre-genesis-readiness` pinned replicaCount 0 | Restored to 1; image-invariant caveat retained (verification OPEN) | `24b192f9e3` |
+| `flashloan-service` disabled in values-prod | `enabled: true` (chart default replicaCount 1) | `67992fec55` |
+| No CronJob observed state (snapshotter invisible) | `FromKubectlCronJobsJson` parser, source+endpoint wiring, `spec.suspend`→scale mapping; DSM snapshotter declared CronJob | `67992fec55` |
+| Umbrella topology wrong (root chart = ns `korenet` Deployments floor 2; controlplane chart = ns `korenet-umbrella`) | DSM corrected: pdf-renderer/snapshotter → Deployment 2/2; 5 new `korenet-umbrella` components added (237 total) | `b01eb6ef28` |
+| PCR dedup recorded after `complete_message` — crash window → duplicate `BankConfirmationRequestResolved` | Dedup key now recorded before complete | `e9a7fa3d89` |
+| `crypto-transfer-legacy` approved-execution path skipped balance check and reported Completed on failed TRC20 broadcast | Balance check + txId verification + vault debit only on confirmed broadcast; fails closed | `e9a7fa3d89` |
+| `/sa/remediation/run` + `/sweep` unauthenticated state-advancing endpoints | `[Authorize]` added (matches KoreNet.API controller + global-repair) | `2245fe629f` |
+| CRM `PATCH /api/payments/<id>` accepted bare `SETTLED` | Terminal statuses require `evidence_ref` + `decision_ref` (409 otherwise) | `09b59fbc99` |
+| banking-portal rendered missing status as `settled` | Defaults to `unverified` | `09b59fbc99` |
+| payroll sync script defaulted missing status to `SETTLED` | Defaults to `UNVERIFIED` | `09b59fbc99` |
+| Finality certificate claimed "FINAL AND IRREVOCABLE" for internal book transfer | Relabelled INTERNAL LEDGER DELIVERY — beneficiary credit NOT evidenced | `09b59fbc99` |
+| MLG IOLTA script reported `COMPLETED` on submitted-only legs | Status now `ORCHESTRATION_COMPLETE_AWAITING_CREDIT_EVIDENCE` | `09b59fbc99` |
+| elite-bank settlements rendered raw `settled` as fact | KPI + caption label statuses upstream-reported/unverified | `ef71f475c3` |
+
+### Audit findings — OPEN (need owner decision or larger remediation)
+
+**Critical anonymous money/state endpoints (KoreNet.API, no `[Authorize]`):**
+`TransferController.crypto-transfer-legacy`, `VaultController` (update/transfer-usdt/release/dissolve/master-sync — several return fabricated success), `AtomicSettlementController` (incl. `atomic/legacy`), `GlobalReleaseController` (all mutating endpoints `[AllowAnonymous]`), `EscrowSettlementController` (`settlement/initiate` `[AllowAnonymous]` → production MT103), `BeneficiaryAckController` (webhook accepts caller-supplied signature — `BeneficiaryAckService` has NO signature verification), `SentinelForceLocalPostingController`, `SettlementCallbacksController.logicapps` (bare `Status=Completed`). These need an auth policy decision — slapping `[Authorize]` unilaterally could break legitimate internal callers; recommend owner picks policy per controller.
+
+**Payment truth — structural gaps:**
+- `Common.Fabric/SettlementTruth/PaymentTruthGuards.cs` is dead code — zero consumers.
+- Dual `payment-confirmation-fabric` deployments (Python PCF + .NET module) share `app:` selector and Service name in `default` ns → finality-vector endpoint nondeterministic; both vector dialects differ; `final` unreachable on both paths (attestation inputs never supplied).
+- `IPaymentFinalityVectorClient` registered but never consumed; `PaymentFinalityPolicy` never invoked.
+- PaymentFinality.Module transition endpoints are caller-asserted (no evidence verification); `FinalityNotificationService` sends state names without evidence refs.
+- `krpt.payment.*` and `payment.*` lifecycle events carry no beneficiary account identity or finality vector.
+- `LedgerOutbox` is in-memory (events lost on restart); `DurableInbox/DurableOutbox` exist but unused.
+- `ServiceBusTransactionEventListenerService`/`TransactionEventHandler` have no dedup.
+- `BankservHttpAdapter.SubmitForClearingAsync` has no journal/idempotency header/ambiguous-timeout protocol.
+- `KoreNet.Payments.SA` `TransactionService` create/settle/visibility/compliance have no idempotency keys (table exists, unused by commands); `VisibilityPipelineWorker`/`SettlementReconcilerService`/`SaSweepExecutor` hold no leader lease.
+- Several Python services fall back to pod-local JSONL/in-memory dedupe when SQL connection absent.
+
+**Scale-down automation still present:**
+- `Infrastructure/scripts/scale-down-small-clusters.ps1` — `kubectl scale --replicas=0` ×5 clusters + `kubectl delete cronjobs --all`, no fence/confirmation.
+- `Infrastructure/scripts/scale-to-19.sh` — scales EVERY deployment to 19 incl. singleton-assuming signing/sweep workloads, no leader check.
+- `ESSL/docs/runbooks/scaling.md` documents raw `kubectl scale`/`az aks nodepool scale` as default path.
+- 44 agent manifests grant `kubernetes/*`; ~53 grant `runbook-mcp/*` (incl. read-only agents); universal `'execute'` tool grant. Governance text embedded (70/70 ✓) but enforcement is prompt-level for kubectl.
+- `RB-GENESIS-RECONCILE-BANK-001.yaml` documents fail-open ACK gate (`HUMAN_ACK_REQUIRED` defaults false).
+- `Scripts/mint_approval_envelope.py` mints sovereign-signer RS256 envelopes for ANY runbookId via KV sign — collapses human-signature gate to KV RBAC.
+- `Scripts/freeze_7777m_resend_instructions.py` direct SQL UPDATE of payment status.
+
+**USETTL↔DSM reconciliation (49 registry vs 32 DSM desks):**
+- 28 registry members have NO DSM desk coverage (abn-amro, barclays, jpmorgan, rbc, hsbc, citibank, bofa, wells-fargo, deutsche-bank, ing, lloyds, rabobank, zurich-cantonal, bny-mellon, truist, us-bancorp, macquarie, etc.). Most have config/vault/edge artifacts but no declared node target.
+- 12 DSM desks have no registry entry (uganda banks ×6, eml-mutual, sbsw, standardchartered, stanlib, bank-of-uganda, charles-schwab-ny, bdo).
+- Data-quality: ~10 registry BIC typos vs deployed namespaces; barclays BIC conflict (BUKBGB22 vs BARCGB22); bni conflict (BNINIDJA vs BRINIDJA); fnb/rmb share FIRNZAJJ.
+- Only 5 signed pairing manifests for 49 members.
+
+**Omega coverage matrix (§8):**
+- 77 capabilities enumerated + probe-tested (214/214 engine tests pass), BUT: certification registry seeds only 21/77 (OmegaSeedProfiles covers OMEGA-01..20 + ABIF-FNB; other 56 `SubmitOmegaProbe` → NotFound).
+- Probes are self-checks only — no live dependency on discovered modules; no per-capability desk/endpoint/test matrix exists.
+- `/omega/capabilities*` endpoints unauthenticated; portal refresh is on-demand POST (no scheduled runner); AzureSql worker re-certifies ~24h.
+- OMEGA-13 has no domain-method test; tiers 21-50 + A01-A16 have probe-suite coverage only.
+- Stale comments claim "twenty Omega capabilities" in `OmegaCapability.cs`/`OmegaCapabilityContracts.cs`.
+
+**Runbook manual gates (§6):**
+- Failover/cutover playbooks are abstract docs with zero automation binding; ESSL scaling/incident-response runbooks are raw kubectl; DR drill script exists but unregistered; recon playbooks' re-enqueue/restart steps unannotated; ~25 money runbooks BLOCKED on missing transmit adapters; dual-approval code exists but is never invoked by `runbooks_execute` (single-envelope gate only; 19 specs declare `dualApprovalRequired: true` unenforced).
+- `zeroReplicaPinScaleRunbook.ts` orphaned (not registered); `PNR_PREFLIGHT_DISABLED` env escape hatch must be verified unset in prod.
+
+### Still running at time of writing
+- Payment entry-point enumeration agent; autoscaler/GitOps deep-scan agent.
+
 ## Bug fixed during verification
 
 `Scripts/verify_scale_targets.py` — `Instruction.covers` matched the bare
