@@ -31,6 +31,44 @@ sources:
   discoveryReport: docs/omegafinal/SUPERNODE-DISCOVERY-2026-11-03.md
 writeGate: mcp-fabric-proxy/pnr-preflight
 
+# Scope of the evidence-backlog queue, not evidence of deployment, access or
+# certification. Runtime statuses and evidence are independently sourced.
+# This policy feeds the Part XXI matrix and the SuperNode AutoOps proposal-only
+# controller. Bank settlement, external federation and acceptance permissions
+# cannot be created by a registry change or an internal health probe.
+remediationPolicy:
+  mode: EVIDENCE_ONLY
+  acceptance: INDEPENDENT_REVIEW_REQUIRED
+  engineeringEvidenceDimensions:
+    - Discovery
+    - Enrollment
+    - Security
+    - Networking
+    - Trust
+    - Services
+    - Data
+    - Events
+    - AI
+    - Memory
+    - Audit
+    - Observability
+    - Resilience
+    - Governance
+    - Production
+    - Omega
+  authorityGatedDimensions:
+    - Identity
+    - Ownership
+    - Registration
+    - Federation
+    - Banking
+    - Settlement
+  # These are never satisfied by KoreNet ledger, mirror, vault or Swagger data.
+  bankAuthoritativeEvidence: [INSTITUTION_AGREEMENT, SETTLEMENT_FINALITY, BANK_STATEMENT]
+  externalAiRequiresOperatorIdentity: true
+  noAutomaticFinancialExecution: true
+  noAutomaticProductionAcceptance: true
+
 defaults: &bankCaps
   statementRead: READ
   balanceRead: READ
