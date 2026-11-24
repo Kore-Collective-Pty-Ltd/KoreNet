@@ -40,7 +40,7 @@ jobs:
           python-version: "3.12"
       - name: Test bank-specific policy and endpoint security
         run: python -m unittest discover -s tests -p "test_usettl_master_control_plane.py" -v
-      - name: Validate all seven pairing records
+      - name: Validate seven protected pairings and member-registry contract
         run: python services/usettl-control-plane/server.py --check
       - name: Build control-plane image
         run: docker build -f services/usettl-control-plane/Dockerfile -t usettl-control-plane:ci .
@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           helm lint Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane
-          helm template usettl-control-plane Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane --set enabled=true --set image.digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --set apiTokenSecret.name=usettl-control-plane-token > /tmp/usettl-rendered.yaml
+          helm template usettl-control-plane Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane --set enabled=true --set image.digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --set apiTokenSecret.name=usettl-control-plane-token --set memberRegistrySecret.name=usettl-ksscp-member-registry > /tmp/usettl-rendered.yaml
           grep -q "kind: Deployment" /tmp/usettl-rendered.yaml
           grep -q "kind: NetworkPolicy" /tmp/usettl-rendered.yaml
           ! grep -q "^kind: Ingress" /tmp/usettl-rendered.yaml
@@ -83,6 +83,7 @@ jobs:
           test -n "$RESOURCE_GROUP" && test -n "$CLUSTER_NAME"
           az aks get-credentials -g "$RESOURCE_GROUP" -n "$CLUSTER_NAME" --overwrite-existing
           kubectl -n korenet get secret usettl-control-plane-token -o jsonpath='{.data.token}' | grep -q .
+          kubectl -n korenet get secret usettl-ksscp-member-registry -o jsonpath='{.data.members\.json}' | grep -q .
       - name: Build immutable internal-only image
         env:
           ACR_NAME: ${{ vars.ACR_NAME }}
@@ -103,8 +104,8 @@ jobs:
           ACR_NAME: ${{ vars.ACR_NAME }}
         run: |
           set -euo pipefail
-          helm upgrade --install usettl-control-plane Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane -n korenet --atomic --wait --timeout 10m --set enabled=true --set image.repository="$ACR_NAME.azurecr.io/usettl-control-plane" --set image.digest="$USETTL_IMAGE_DIGEST" --set apiTokenSecret.name=usettl-control-plane-token
+          helm upgrade --install usettl-control-plane Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane -n korenet --atomic --wait --timeout 10m --set enabled=true --set image.repository="$ACR_NAME.azurecr.io/usettl-control-plane" --set image.digest="$USETTL_IMAGE_DIGEST" --set apiTokenSecret.name=usettl-control-plane-token --set memberRegistrySecret.name=usettl-ksscp-member-registry
           kubectl -n korenet rollout status deployment/usettl-control-plane --timeout=120s
           test "$(kubectl -n korenet get deploy usettl-control-plane -o jsonpath='{.status.readyReplicas}')" -ge 2
       - name: Report strict scope
-        run: echo 'Internal policy evaluator only; no bank access, payment, settlement or pairing activated.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Institution-wide registry view; only seven prepared pairings disabled. Pre-existing bank-authorised KSSCP execution routes are unchanged. No financial authorization is issued by this service.' >> "$GITHUB_STEP_SUMMARY"
