@@ -219,8 +219,16 @@
     "failClosedOnUnknownOperation": true
   },
   "financialExecutionPolicy": "PER_INSTITUTION_PAIRING",
-  "scope": "PREPARED_PAIRINGS_ONLY",
+  "scope": "ALL_USETTL_MEMBERS_WITH_INDIVIDUAL_PAIRING_HOLDS",
   "globalFinancialExecutionOverride": "NONE",
   "legacyApprovedPairingsPolicy": "UNCHANGED_REQUIRE_CANONICAL_KSSCP_AUTHORIZATION",
-  "unknownInstitutionDisposition": "NOT_MANAGED_NO_AUTHORIZATION"
+  "unknownInstitutionDisposition": "NOT_AUTHORIZED_BY_NEW_CONTROL_PLANE_NO_EFFECT_ON_EXISTING_RAILS",
+  "memberDiscovery": {
+    "canonicalMemberRosterFile": "config/onboarding/usettl-member-roster.v1.json",
+    "includesPreparedPairings": true,
+    "requiresIndividualTerms": true,
+    "doesNotOverrideExistingExecution": true,
+    "noImplicitInstitutionOrBankAuthority": true,
+    "newPlaneCanAuthorizeBankTransfers": false
+  }
 }
