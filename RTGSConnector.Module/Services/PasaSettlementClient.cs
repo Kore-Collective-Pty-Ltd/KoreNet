@@ -16,9 +16,8 @@ public interface IPasaSettlementClient
 /// <summary>
 /// Real PASA universal settlement client. Submits pacs.008 over HTTPS and
 /// polls the node-desk crossing endpoint until the instruction has physically
-/// crossed the node desk — only then is the settlement promoted to SPENDABLE.
-/// This enforces the architectural invariant that funds are never marked
-/// available before PASA rail crossing.
+/// crossed the node desk. Crossing is transport evidence, not beneficiary-account credit.
+/// This client cannot assert availability or spendability without independent evidence.
 /// </summary>
 public sealed class PasaSettlementClient : IPasaSettlementClient
 {
@@ -149,17 +148,19 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
             uetr = req.Uetr, pasaRef, state = ApoState.DEPENDABLE.ToString()
         });
 
-        // Node-desk crossing gate — funds are NOT spendable until this returns crossed=true
+        // Crossing is transport evidence only. This client has no authenticated
+        // beneficiary-account posting/availability proof, so it cannot promote funds.
+        // Preserve the rail acknowledgement while independent reconciliation is pending.
         var crossed = await AwaitNodeDeskCrossingAsync(req.Uetr, req.NodeDeskId, client, ct);
-        var final   = crossed ? ApoState.SPENDABLE : ApoState.AVAILABLE;
+        const ApoState final = ApoState.DEPENDABLE;
 
         await _ledger.UpdateStateAsync(req.Uetr, final, pasaRef);
         await _events.PublishAsync("rtgs-events",
             crossed ? "pasa.node_desk.crossed" : "pasa.node_desk.timeout",
-            new { uetr = req.Uetr, pasaRef, nodeDeskId = req.NodeDeskId, state = final.ToString() });
+            new { uetr = req.Uetr, pasaRef, nodeDeskId = req.NodeDeskId, state = final.ToString(), beneficiaryCreditVerified = false, retryAllowed = false });
 
         return new PasaSettlementResponse(req.Uetr, pasaRef!, final, crossed, DateTime.UtcNow,
-            crossed ? null : "Node desk crossing not confirmed within timeout (funds remain AVAILABLE, not SPENDABLE).");
+            crossed ? "Node desk crossing observed; beneficiary-account credit and availability unverified. Reconcile; do not redispatch." : "Node desk crossing unconfirmed; beneficiary-account credit and availability unverified. Reconcile; do not redispatch.");
     }
 
     private async Task<bool> AwaitNodeDeskCrossingAsync(string uetr, string nodeDeskId, HttpClient client, CancellationToken ct)
