@@ -25,12 +25,30 @@ jobs:
           set -euo pipefail
           python -m pip install pre-commit==3.4.0
           git fetch origin main
-          pre-commit run --from-ref=origin/main --to-ref=HEAD || true
-          pre-commit run --from-ref=origin/main --to-ref=HEAD
+          # Hook modifications must be staged before the next check; otherwise
+          # pre-commit stashes them and rolls back competing formatter edits.
+          for attempt in 1 2 3 4; do
+            if pre-commit run --from-ref=origin/main --to-ref=HEAD; then
+              echo "All pre-commit gates green after pass $attempt"
+              break
+            fi
+            git add -- \
+              Scripts/usettl_route_preflight.py \
+              Scripts/eswatini_rollout_task_input.py \
+              services/usettl-control-plane/control_plane.py \
+              services/usettl-control-plane/server.py \
+              tests/test_eswatini_rollout_task_input.py \
+              tests/test_usettl_master_control_plane.py \
+              docs/bank-onboarding/ESWATINI_CONVERGED_ROLLOUT_TASK_INTAKE.md
+            if [ "$attempt" -eq 4 ]; then
+              echo "Unresolved pre-commit check after four passes"
+              exit 1
+            fi
+          done
       - name: Commit formatting-only repairs
         run: |
           set -euo pipefail
-          if ! git diff --quiet; then
+          if ! git diff --quiet || ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- \
