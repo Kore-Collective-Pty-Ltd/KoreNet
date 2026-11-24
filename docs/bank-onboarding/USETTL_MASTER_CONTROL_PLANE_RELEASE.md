@@ -1,75 +1,85 @@
-# USETTL Master Control Plane — seven-institution internal release
+# USETTL Unified Master Control Plane — all members, per-pairing authority
 
-**Release:** 2026-11-24
-**State:** GitHub implementation; internal deployment GATED
-**Pull request:** #8459
-**Bank-side acceptance:** NOT VERIFIED
+Release: 2026-11-24 | PR: #8459 (draft). Internal release gated; no bank production status established.
 
-## Implemented
+## Scope
 
-- One KoreNet-side policy evaluator for Deutsche Bank AG, Sumitomo Mitsui
-  Banking Corporation (SMBC), Bank of Japan, Deutsche Bundesbank, European
-  Central Bank, Eswatini Development and Savings Bank (EswatiniBank),
-  and Standard Bank Eswatini Limited.
-- Seven sets of independent institutional terms, including contractual
-  boundaries, internal preparation permissions, candidate settlement operations,
-  permitted corridors, proposed settlement-finality evidence, fee terms and
-  bank account mandates.
-- Cross-institution corridor DE-JP-DB-SMBC-CANDIDATE is restricted to its two
-  named institutions and is NOT a live route.
-- Central-bank and ECB entries are observer candidates only; they cannot
-  submit payment operations through this service.
-- All payment, beneficiary credit, nostro crossing, token redemption and bank
-  release decisions remain blocked until a separately authorised bank-facing
-  connector is implemented, tested and approved.
-- Authenticated non-financial readiness and policy evaluation API with
-  health, readiness, institution-list and evaluate endpoints.
-- Docker image, isolated two-replica ClusterIP Helm chart, default-deny
-  egress, restricted ingress, immutable image digest, dedicated Kubernetes
-  Secret reference and no public ingress.
-- GitHub Actions tests + optional, governance-gated internal-only AKS deployment.
+The unified control plane is intended for ALL USETTL members, not only the
+seven institutions with new draft pairings. It uses a current, authenticated
+KSSCP Institution/Trust/Mandate Registry export for discovery and per-pairing
+policy evaluation. General bank directories, BICs, vaults, and KoreNet-owned
+nodes do not prove member acceptance or bank execution authority.
 
-## Settlement policy
+The *only seven pairing IDs* with explicit financial disable flags in this
+change are:
 
-The bank-specific contractual authority, credentials, lawful account rights,
-bank-controlled KSSCP manifest, and independent beneficiary booking evidence
-must all be verified before any separate live financial adapter can operate.
-The represented 200T Japan movement, 12T Deutsche Bank debt settlement and
-500B ECB interim relief are different, unverified proposals and must not be
-aggregated, represented as completed, or used as payment instructions.
+- USETTL-PREP-DE-DB-20261124: Deutsche Bank AG
+- USETTL-PREP-JP-SMBC-20261124: Sumitomo Mitsui Banking Corporation
+- USETTL-PREP-JP-BOJ-20261124: Bank of Japan (observer)
+- USETTL-PREP-DE-BUBA-20261124: Deutsche Bundesbank (observer)
+- USETTL-PREP-EU-ECB-20261124: ECB (observer)
+- USETTL-PREP-SZ-ESWATINIBANK-20261124: EswatiniBank
+- USETTL-PREP-SZ-STANDARD-20261124: Standard Bank Eswatini
 
-An ownership/purchase approval statement does not replace bank-side
-signatory or change-of-control authorisation. EswatiniBank and Standard Bank
-Eswatini remain separate legal institutions with separate mandates.
+A separate bank-approved pairing at any of those same institutions retains
+its original scope and permissions; this control plane cannot freeze it by
+institution name. The new proposed pairings remain disabled until independently
+signed, certified and activated by the authorised institution.
 
-## Tests and release commands
+## Existing USETTL membership
 
-~~~sh
-python -m unittest discover -s tests -p "test_usettl_master_control_plane.py" -v
-python services/usettl-control-plane/server.py --check
-docker build -f services/usettl-control-plane/Dockerfile -t usettl-control-plane:ci .
-helm lint Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane
-~~~
+For the entire estate, use a current KSSCP member-registry export mounted as
+a read-only secret (name: usettl-ksscp-member-registry; key: members.json).
+Its records must carry canonical institutionId, pairingId, institution name
+and an ACTIVE/PENDING/SUSPENDED/REVOKED registry status, and the envelope must
+include schemaVersion=1.0.0, source=KSSCP_TRUST_REGISTRY_EXPORT, issuedAt and
+expiresAt. This data must originate with the authenticated KSSCP registry;
+source strings alone are not independent validation or signed bank proof.
 
-Manual deployment via .github/workflows/usettl-master-control-plane.yml:
-require CI green, security review, configured Azure OIDC access, an
-approved ACR image, cluster/namespace access, existing non-Git Secret
-usettl-control-plane-token (random 32+ character bearer token), approval
-from the usettl-internal GitHub environment, and release_internal=true.
+Importing a record never authorises a financial instruction. An ACTIVE
+existing pairing returns status DELEGATE_TO_EXISTING_KSSCP with allowed=false
+and trusted=false, which means that the existing bank-controlled KSSCP pairing
+guard continues to determine authorisation. This new plane neither overrules
+nor blocks that guard. Suspended, revoked, mismatched and unknown pairings
+are rejected. A separate draft pairing remains blocked even if its parent
+institution has a different approved pairing.
 
-The workflow deploys ONLY an internal, no-egress, non-financial policy API.
-The Helm release is disabled by default within the umbrella chart. A code
-commit or passing unit test is not production deployment. Verification
-requires cluster rollout receipts and two ready replicas.
+When the KSSCP membership snapshot is absent, the service refuses normal
+startup rather than falsely claiming complete member coverage. Offline tests
+and policy preflight still run.
 
-## Acceptance evidence
+## Functional architecture
 
-Each institution must separately supply signed institutional agreement,
-verified legal entity and officer authority, signed Bank Node Manifest,
-KSSCP trust-anchor approval, bank-side endpoint and certificate authority,
-allowed purposes/accounts/currencies/limits, finality evidence path,
-revocation, and competent regulator approvals as applicable.
+- One institution-wide inventory and control-plane API.
+- Bank-by-bank signed terms, distinct permissions, permissible corridors,
+  treasury/nostro scopes, proposed collateral, limits, costs, bank-origin
+  evidence and finality rules.
+- Explicit pairing IDs, no global financial execution disable.
+- Authenticated GET /v1/institutions and POST /v1/evaluate.
+- This service does NOT dispatch funds, activate bank nodes, create bank
+  credentials or assert settlement; live payment adapters remain independently
+  authorised under KSSCP, and their routes are unchanged by this change.
 
-For observer institutions, access must be read-only and approved under their
-statutory mandates. Internal mirroring, vault receipt, transport ACK or a
-smart contract state is not proof of external bank credit.
+## Tests and release
+
+Run from the root of the KoreNet repository:
+
+    python -m unittest discover -s tests -p "test_usettl_master_control_plane.py" -v
+    python services/usettl-control-plane/server.py --check
+    docker build -f services/usettl-control-plane/Dockerfile -t usettl-control-plane:ci .
+    helm lint Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane
+
+Manual internal deployment via .github/workflows/usettl-master-control-plane.yml
+requires CI green, security approval, a digest-pinned ACR image, Azure OIDC
+and AKS access, the Kubernetes token Secret, a current KSSCP member-registry
+Secret, and approval of the usettl-internal environment.
+
+The optional service's Helm chart is disabled by default until approved.
+This is NOT a global USETTL disable and does not change existing bank rails.
+
+## Not verified
+
+Current live KSSCP member roster/count, signed bank authorisations, bank-node
+deployments and settlement, or successful AKS rollout have not been proven
+by this implementation. Proposed 12T Deutsche Bank debt settlement, 200T
+Japan movement and ECB 500B interim relief remain separate and unverified.
