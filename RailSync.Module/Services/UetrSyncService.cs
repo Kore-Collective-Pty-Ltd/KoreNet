@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.SettlementTruth;
 
 namespace RailSync.Module.Services
 {
@@ -137,6 +138,13 @@ namespace RailSync.Module.Services
                 result.StatusRecord = record;
                 result.ExternalStatus = externalStatus;
                 result.Divergence = divergence;
+
+                // TRUTH CONTROL (FactLedger read): surface the independent
+                // settlement-evidence projection for this UETR alongside
+                // local sync state. UETR-keyed evidence registers use the
+                // canonical uppercase-hyphenated form.
+                result.FactLedger = await RailSyncTruthGuards.ProjectSettlementFactsAsync(
+                    uetr.ToString().ToUpperInvariant(), ct);
 
                 _logger.LogInformation(
                     "UETR_SYNC: Sync completed for UETR {Uetr}. Status: {Status}, Divergent: {IsDivergent}",
@@ -568,6 +576,13 @@ namespace RailSync.Module.Services
         public UetrStatusRecord? StatusRecord { get; set; }
         public UetrTrackerStatus? ExternalStatus { get; set; }
         public UetrDivergence? Divergence { get; set; }
+        /// <summary>
+        /// TRUTH-ADOPT: independent settlement-evidence projection read from
+        /// the payment-truth fact ledger for this UETR. Exposes recorded
+        /// TransportAck / RailSettlement / DestinationPosting /
+        /// BeneficiaryCredit / EndToEndCompletion facts and partial outcomes.
+        /// </summary>
+        public PaymentOutcomeProjection? FactLedger { get; set; }
         public string? ErrorCode { get; set; }
         public string? ErrorMessage { get; set; }
     }

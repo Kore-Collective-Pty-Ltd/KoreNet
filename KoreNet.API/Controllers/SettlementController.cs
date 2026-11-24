@@ -532,9 +532,42 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                if (request == null
+                    || string.IsNullOrWhiteSpace(request.Uetr)
+                    || request.Amount <= 0
+                    || string.IsNullOrWhiteSpace(request.Currency))
+                {
+                    return BadRequest(new
+                    {
+                        error = "INVALID_REQUEST",
+                        message = "Uetr, a positive Amount and Currency are required"
+                    });
+                }
+
                 _logger.LogInformation(
                     "Triggering treasury booking post query for KoreId: {KoreId}, Amount: {Amount} {Currency}",
                     request.KoreId, request.Amount, request.Currency);
+
+                // This alias produces beneficiary-ledger posting evidence (the
+                // Dynamics entry asserts BENEFICIARY_LEDGER_CREDITED / SPENDABLE).
+                // It must not bypass the bank-confirmation gate the main
+                // settlement paths enforce: a captured inward bank confirmation
+                // matching UETR + amount + currency is required, fail-closed.
+                var confirmedByBank = _bankConfirmations is not null
+                    && await _bankConfirmations.HasConfirmationAsync(request.Uetr, request.Amount, request.Currency, ct);
+                if (!confirmedByBank)
+                {
+                    _logger.LogWarning(
+                        "Treasury booking post query refused for KoreId {KoreId} uetr={Uetr}: no matching bank-originated confirmation",
+                        request.KoreId, request.Uetr);
+                    return StatusCode(409, new
+                    {
+                        error = "BANK_CONFIRMATION_REQUIRED",
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        message = "Treasury booking post query requires a bank-originated confirmation matching this UETR, amount and currency"
+                    });
+                }
 
                 var postRequest = new global::Common.Fabric.Services.TreasuryBookingPostRequest
                 {
@@ -560,6 +593,7 @@ namespace KoreNet.API.Controllers
                         postId = result.PostId,
                         koreId = result.KoreId,
                         status = result.Status,
+                        evidenceClass = "BANK_CONFIRMATION",
                         dynamicsEntry = result.DynamicsEntry,
                         ledgerPostings = result.LedgerPostingResults,
                         duration = result.Duration.TotalMilliseconds
@@ -578,6 +612,7 @@ namespace KoreNet.API.Controllers
                         koreId = result.KoreId,
                         status = result.Status,
                         error = result.ErrorMessage,
+                        evidenceClass = "BANK_CONFIRMATION",
                         dynamicsEntry = result.DynamicsEntry,
                         ledgerPostings = result.LedgerPostingResults,
                         duration = result.Duration.TotalMilliseconds
@@ -601,13 +636,64 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                if (request?.Transactions == null || request.Transactions.Count == 0)
+                {
+                    return BadRequest(new { error = "INVALID_REQUEST", message = "At least one transaction is required" });
+                }
+
                 _logger.LogInformation(
                     "Triggering batch treasury booking post query for {Count} transactions",
                     request.Transactions.Count);
 
+                // Each batch item mints beneficiary-ledger posting evidence, so
+                // every transaction must individually satisfy the bank-confirmation
+                // gate (UETR + amount + currency). Items without a matching
+                // captured confirmation are refused and reported, never posted.
+                var confirmedTransactions = new List<TreasuryBookingPostQueryRequest>();
+                var refusedTransactions = new List<object>();
+                foreach (var transaction in request.Transactions)
+                {
+                    var itemConfirmed = transaction != null
+                        && !string.IsNullOrWhiteSpace(transaction.Uetr)
+                        && transaction.Amount > 0
+                        && !string.IsNullOrWhiteSpace(transaction.Currency)
+                        && _bankConfirmations is not null
+                        && await _bankConfirmations.HasConfirmationAsync(transaction.Uetr, transaction.Amount, transaction.Currency, ct);
+
+                    if (itemConfirmed)
+                    {
+                        confirmedTransactions.Add(transaction);
+                    }
+                    else
+                    {
+                        refusedTransactions.Add(new
+                        {
+                            koreId = transaction?.KoreId,
+                            uetr = transaction?.Uetr,
+                            amount = transaction?.Amount,
+                            currency = transaction?.Currency,
+                            error = "BANK_CONFIRMATION_REQUIRED",
+                            message = "No bank-originated confirmation matching this UETR, amount and currency"
+                        });
+                    }
+                }
+
+                if (confirmedTransactions.Count == 0)
+                {
+                    _logger.LogWarning(
+                        "Batch treasury booking post query refused: none of {Count} transactions have matching bank confirmation",
+                        request.Transactions.Count);
+                    return StatusCode(409, new
+                    {
+                        error = "BANK_CONFIRMATION_REQUIRED",
+                        message = "No transaction in the batch has a bank-originated confirmation matching UETR, amount and currency",
+                        refused = refusedTransactions
+                    });
+                }
+
                 var batchRequest = new TreasuryBookingBatchPostRequest
                 {
-                    Transactions = request.Transactions.Select(t => new BeneficiaryLedgerTransaction
+                    Transactions = confirmedTransactions.Select(t => new BeneficiaryLedgerTransaction
                     {
                         KoreId = t.KoreId,
                         Uetr = t.Uetr,
@@ -626,14 +712,17 @@ namespace KoreNet.API.Controllers
 
                 return Ok(new
                 {
-                    message = result.Success 
-                        ? "Batch treasury booking post query completed successfully" 
+                    message = result.Success
+                        ? "Batch treasury booking post query completed successfully"
                         : "Batch treasury booking post query completed with some failures",
                     batchId = result.BatchId,
                     status = result.Status,
                     totalProcessed = result.TotalProcessed,
                     successCount = result.SuccessCount,
                     failedCount = result.FailedCount,
+                    refusedCount = refusedTransactions.Count,
+                    refused = refusedTransactions,
+                    evidenceClass = "BANK_CONFIRMATION",
                     results = result.Results.Select(r => new
                     {
                         postId = r.PostId,

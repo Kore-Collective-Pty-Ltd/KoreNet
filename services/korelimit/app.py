@@ -24,6 +24,21 @@ from typing import Any, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose-approval/propose-remediation transitions are internal outcomes
+# that advance workflow — each is preceded by a durable
+# InternalOutcomeDecision. These services NEVER hold settlement evidence:
+# payment-adjacent responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from domain import (  # noqa: E402
     BreachEvent,
     CreditLimit,
@@ -54,6 +69,41 @@ _publisher = EventPublisher()
 _limits = Repository(_store, _publisher, CreditLimit.rehydrate)
 _overrides = Repository(_store, _publisher, LimitOverride.rehydrate)
 _breaches = Repository(_store, _publisher, BreachEvent.rehydrate)
+
+# Durable internal-outcome decisions (KORELIMIT_DECISION_LOG_PATH; in-memory
+# only when unset/unavailable). Internal opinions — never settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORELIMIT_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korelimit",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -322,6 +372,17 @@ def propose_override_approval(
         _cid(x_correlation_id),
         runbook_id=OVERRIDE_RUNBOOK,
     )
+    _record_decision(
+        scope=f"korelimit:override:{override_id}",
+        decision="accept_for_purpose",
+        rule_id="limit.propose-approval",
+        evidence_ref=OVERRIDE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before override",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         OVERRIDE_RUNBOOK,
         "Limit override is not approved here — confirm the runbook to permit the breach.",
@@ -421,6 +482,17 @@ def propose_remediation(
         "propose_remediation",
         _cid(x_correlation_id),
         runbook_id=REMEDIATE_RUNBOOK,
+    )
+    _record_decision(
+        scope=f"korelimit:breach:{breach_id}",
+        decision="accept_for_purpose",
+        rule_id="limit.propose-remediation",
+        evidence_ref=REMEDIATE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before remediation",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
     )
     snap["gatedExecution"] = _gate(
         REMEDIATE_RUNBOOK,
