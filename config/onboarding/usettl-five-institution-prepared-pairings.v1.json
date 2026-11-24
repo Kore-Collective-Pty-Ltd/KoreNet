@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "documentId": "KORENET-USETTL-PREPARED-PAIRINGS-DE-JP-ECB-20261124",
+  "documentId": "KORENET-USETTL-PREPARED-PAIRINGS-SEVEN-INSTITUTIONS-20261124",
   "createdDate": "2026-11-24",
   "purpose": "OFFLINE_PRESTAGED_NODE_DESK_PAIRING_REQUESTS_ONLY",
   "sourcePullRequest": 8459,
@@ -177,6 +177,80 @@
       "bankEndpointReference": null,
       "bankIssuedAccountReference": null,
       "bankAuthorizedSigner": null
+    },
+    {
+      "institutionId": "SZ-ESWATINIBANK-SDSBSZMB",
+      "name": "Eswatini Development and Savings Bank (EswatiniBank / Swazi Bank)",
+      "country": "SZ",
+      "institutionType": "COMMERCIAL_BANK",
+      "candidateBic": "SDSBSZMB",
+      "pairingId": "USETTL-PREP-SZ-ESWATINIBANK-20261124",
+      "nodeDeskCandidateId": "USETTL-ND-SZ-ESWATINIBANK-PENDING",
+      "role": "SETTLEMENT_MEMBER_CANDIDATE",
+      "requestedCapabilities": [
+        "BANK_APPROVED_ACCOUNT_PAIRING",
+        "BANK_APPROVED_H2H_API",
+        "AUTHORIZED_SETTLEMENT_EVIDENCE"
+      ],
+      "profilePath": "config/banks/sdsbszmb-swazi-bank.yaml",
+      "requestedSponsorSignatory": "Kore Collective (Pty) Ltd — proposed purchaser / programme sponsor ONLY",
+      "ownershipClaimStatus": "USER_STATED_PURCHASE_APPROVAL_NOT_INDEPENDENTLY_VERIFIED",
+      "ownershipMandateStatus": "TRANSFER_AND_CHANGE_OF_CONTROL_EVIDENCE_REQUIRED",
+      "regulatoryApprovalRequired": "Central Bank of Eswatini and other competent approval(s) as applicable",
+      "jurisdictionNotes": "A proposed acquisition or permission to purchase does not by itself provide legal authority to sign for this bank, operate its nodes or order payment execution; bank-authorised directors/signatories must countersign following required approvals.",
+      "status": "PREPARED_UNVERIFIED",
+      "bankSignatureStatus": "NOT_RECEIVED",
+      "bankAcceptanceStatus": "NOT_VERIFIED",
+      "institutionalIdentityAttested": false,
+      "productionEnabled": false,
+      "paymentDispatchEnabled": false,
+      "nodeDeskActivated": false,
+      "bankNetworkNodeAttested": false,
+      "credentialsProvisioned": false,
+      "accountOwnershipVerified": false,
+      "evidenceReferences": [],
+      "approvedPermissionScopes": [],
+      "signedManifestReference": null,
+      "bankEndpointReference": null,
+      "bankIssuedAccountReference": null,
+      "bankAuthorizedSigner": null
+    },
+    {
+      "institutionId": "SZ-STANDARD-BANK-ESWATINI-SBICSZMX",
+      "name": "Standard Bank Eswatini Limited",
+      "country": "SZ",
+      "institutionType": "COMMERCIAL_BANK",
+      "candidateBic": "SBICSZMX",
+      "pairingId": "USETTL-PREP-SZ-STANDARD-20261124",
+      "nodeDeskCandidateId": "USETTL-ND-SZ-STANDARD-PENDING",
+      "role": "SETTLEMENT_MEMBER_CANDIDATE",
+      "requestedCapabilities": [
+        "BANK_APPROVED_ACCOUNT_PAIRING",
+        "BANK_APPROVED_H2H_API",
+        "AUTHORIZED_SETTLEMENT_EVIDENCE"
+      ],
+      "profilePath": "config/banks/standard-bank-eswatini.yaml",
+      "requestedSponsorSignatory": "Kore Collective (Pty) Ltd — programme sponsor ONLY",
+      "ownershipClaimStatus": "NO_BANK_CONTROL_VERIFIED",
+      "ownershipMandateStatus": "BANK_BOARD_AND_AUTHORISED_SIGNATORY_EVIDENCE_REQUIRED",
+      "regulatoryApprovalRequired": "Central Bank of Eswatini and other competent approval(s) as applicable",
+      "jurisdictionNotes": "Institution is a distinct legal person. Kore signature does not replace a bank-authorised acceptance, funding mandate, operational credential or node attestation.",
+      "status": "PREPARED_UNVERIFIED",
+      "bankSignatureStatus": "NOT_RECEIVED",
+      "bankAcceptanceStatus": "NOT_VERIFIED",
+      "institutionalIdentityAttested": false,
+      "productionEnabled": false,
+      "paymentDispatchEnabled": false,
+      "nodeDeskActivated": false,
+      "bankNetworkNodeAttested": false,
+      "credentialsProvisioned": false,
+      "accountOwnershipVerified": false,
+      "evidenceReferences": [],
+      "approvedPermissionScopes": [],
+      "signedManifestReference": null,
+      "bankEndpointReference": null,
+      "bankIssuedAccountReference": null,
+      "bankAuthorizedSigner": null
     }
   ],
   "candidateRelationships": [
@@ -265,5 +339,14 @@
       "linkedToPairing": false
     }
   ],
-  "stateSemantics": "PREPARED_UNVERIFIED only means draft records exist in the KoreNet repository. No bank relationship, live connection, settlement, grant, account, creditor release or endorsement is implied."
+  "stateSemantics": "PREPARED_UNVERIFIED means draft records exist in KoreNet repository only. Purchase approval claim is user-supplied and unverified; it does not establish legal control, bank mandate, signed bank pairing, connectivity or settlement.",
+  "institutionCount": 7,
+  "acquisitionDocumentationRequired": [
+    "Corporate acquirer signature only",
+    "Signed sale and purchase agreement and closing evidence (if applicable)",
+    "Written change-of-control or regulatory approvals where legally required",
+    "Evidence of bank board approval and names of authorised signatories",
+    "Separate bank countersignature on USETTL pairing and bank-controlled permissions",
+    "Bank-issued network credentials, accounts, scopes and signed settlement mandate"
+  ]
 }
