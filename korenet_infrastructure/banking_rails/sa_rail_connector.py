@@ -485,22 +485,15 @@ class SARailConnector(BankingRailConnector):
 
         pacs008 = instruction.to_pacs008_dict()
 
-        # Generate rail-specific identifiers
+        # Generate rail-specific identifiers.
+        # rail_payment_id is our internal correlation id. Bank-facing references
+        # (sarb_ref, settlement_ref, confirmation_number) are NEVER synthesized
+        # locally — they are populated only from the bank's actual response
+        # below. A locally minted "SARB-SAMOS-…"/"CNF-…" is not bank evidence.
         rail_payment_id = f"SA-{selected_rail.value}-{uuid.uuid4().hex[:16].upper()}"
         sarb_ref = ""
         settlement_ref = ""
-
-        if selected_rail == BankingRailType.SAMOS_RTGS:
-            sarb_ref = f"SARB-SAMOS-{now_sast.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-            settlement_ref = f"RTGS-{now_sast.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-        elif selected_rail == BankingRailType.PAYSHAP:
-            settlement_ref = f"PSHP-{now_sast.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-        else:
-            settlement_ref = (
-                f"EFT-{now_sast.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-            )
-
-        confirmation_number = f"CNF-{uuid.uuid4().hex[:10].upper()}"
+        confirmation_number = ""
 
         # Determine settlement date
         if selected_rail in (BankingRailType.SAMOS_RTGS, BankingRailType.PAYSHAP):
@@ -559,8 +552,14 @@ class SARailConnector(BankingRailConnector):
                 and selected_rail == BankingRailType.SAMOS_RTGS
                 and self._is_production_rail_fail_gate(api_result.get("body", ""))
             )
+            # Fail-closed by default: a failed bank submission must never
+            # produce a DISPATCHED response. The computed-dispatch bypass is
+            # dev-only and must be explicitly opted into.
+            bypass_enabled = os.environ.get(
+                "KORENET_RAIL_FAIL_GATE_BYPASS", ""
+            ).strip().lower() in ("1", "true", "yes", "on")
             if (
-                not _is_prod()
+                bypass_enabled
                 and (api_result["status_code"] in unavailable_codes or rail_fail_gate)
             ):
                 logger.warning(
@@ -630,7 +629,7 @@ class SARailConnector(BankingRailConnector):
             settlement_reference=settlement_ref,
             sarb_reference=sarb_ref,
             confirmation_number=confirmation_number,
-            bank_slip_available=True,
+            bank_slip_available=False,
             submitted_at=now.isoformat(),
             acknowledged_at=now.isoformat(),
             fee_amount=self._calculate_fee(selected_rail, request.amount),
