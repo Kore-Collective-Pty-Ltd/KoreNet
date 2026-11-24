@@ -1120,11 +1120,16 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Generate withdrawal-ready confirmation
+        /// Generate withdrawal-ready confirmation.
+        /// Mints an evidence-grade withdrawal-readiness document, so it requires
+        /// the same ZeroTrust gate (JWT roles claim + client certificate) as other
+        /// evidence-asserting paths — routine authenticated credentials are not sufficient.
         /// </summary>
         [HttpPost("usa/withdrawal-ready/{eventId}")]
+        [Authorize(Policy = "ZeroTrust")]
         [ProducesResponseType(typeof(WithdrawalReadyResult), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(403)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateWithdrawalReadyConfirmation(
             Guid eventId,
@@ -1162,11 +1167,16 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Generate treasury booking instruction
+        /// Generate treasury booking instruction.
+        /// Mints an evidence-grade booking instruction, so it requires the same
+        /// ZeroTrust gate (JWT roles claim + client certificate) as other
+        /// evidence-asserting paths — routine authenticated credentials are not sufficient.
         /// </summary>
         [HttpPost("usa/treasury-booking/{eventId}")]
+        [Authorize(Policy = "ZeroTrust")]
         [ProducesResponseType(typeof(TreasuryBookingResult), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(403)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateTreasuryBookingInstruction(
             Guid eventId,

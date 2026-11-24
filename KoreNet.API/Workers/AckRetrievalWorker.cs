@@ -139,8 +139,11 @@ public sealed class AckRetrievalWorker : BackgroundService
 
             try
             {
-                // 1) Evidence may have arrived since the last cycle.
-                if (await confirmations.HasConfirmationAsync(txn.Uetr, ct))
+                // 1) Evidence may have arrived since the last cycle. The
+                // confirmation must match the instructed amount and currency —
+                // a confirmation captured for a different amount does not end
+                // retrieval for this payment.
+                if (await confirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct))
                 {
                     confirmed++;
                     continue;

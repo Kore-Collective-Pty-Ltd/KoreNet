@@ -34,7 +34,8 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-11; BDO Unibank (BNORPHMM)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically (BDO Unibank, BNORPHMM)"
    }
   },
   {
@@ -72,7 +73,8 @@
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-11; onboarded 2026-11-10 under RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001 (MODHUMOTI/MODHBDDH, shadow mode \u00e2\u20ac\u201d vault 0 balance, ledger sync/STP/escrow off)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "note": "NOTE (W6-DESK-RECON): BIC is consistent - registry and onboarding record MODHBDDH (RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001); namespace slug 'bank-modbddh' is a live-verified typo (missing H) - renaming the live namespace is an owner action, not a registry fix"
    }
   }
  ],
