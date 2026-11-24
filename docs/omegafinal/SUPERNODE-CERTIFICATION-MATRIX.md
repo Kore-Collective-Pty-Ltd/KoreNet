@@ -118,3 +118,47 @@ that are not bank-authoritative settlement evidence (rule XX.4).
 | SN-AI-COPILOT-TEAMS | Kore Collective M365 tenant admin (Bryan Maiden) | Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md) |
 | SN-AI-COPILOT-TEAMS | Kore Collective M365 tenant admin (Bryan Maiden) | Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key |
 | SN-AI-COPILOT-TEAMS | Kore Collective Power Platform admin (Bryan Maiden) | Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced |
+
+## Evidence-only remediation queue
+
+Engineering items are proposals for collecting and validating evidence,
+not authority to change production, accept settlement or certify a node.
+External operator and bank claims need independent source receipts.
+
+**Pending:** 33; **Internal:** 30; **External operator:** 3.
+
+| Node | Track | Engineering evidence to collect | Independent evidence needed | Existing blocker owner(s) |
+|---|---|---|---|---|
+| SN-BANK-ZA-FNB | BANK_FACING | Audit, Data, Enrollment, Events, Governance, Observability, Omega, Production, Resilience, Services, Trust | Banking, Settlement | FNB |
+| SN-BANK-ZA-INVESTEC | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Investec |
+| SN-BANK-ZA-STANDARDBANK | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Standard Bank access admin |
+| SN-BANK-US-CITI | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Citibank onboarding |
+| SN-BANK-ZA-ABSA | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Absa |
+| SN-BANK-ZA-CAPITEC | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Capitec |
+| SN-BANK-ZA-CAPITEC-BUSINESS | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Capitec |
+| SN-BANK-ZA-NEDBANK | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Nedbank |
+| SN-BANK-ZA-AFRICANBANK | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | African Bank |
+| SN-BANK-ZA-BIDVEST | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Bidvest Bank |
+| SN-BANK-ZA-ITHALA | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Ithala |
+| SN-BANK-ZA-TYMEBANK | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | TymeBank |
+| SN-BANK-ZA-BANKZERO | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Bank Zero |
+| SN-BANK-SK-CSOB | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | ČSOB |
+| SN-BANK-LU-EFG | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | EFG Bank |
+| SN-BANK-BH-SGBD | BANK_FACING | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Banking, Settlement | Singapore Gulf Bank |
+| SN-CORE-KOREID | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
+| SN-CORE-OMNIVIEW | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
+| SN-CORE-SENTINEL | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
+| SN-CORE-KOREORACLE | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
+| SN-CHAIN-KORECHAIN | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
+| SN-TREASURY-KOREVAULTS | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Settlement | none |
+| SN-SETTLE-PCF | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Settlement | none |
+| SN-CORE-OMEGAPRIME | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
+| SN-CORE-KOREMESH | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
+| SN-CORE-OMEGA-ENDSTATE | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | KoreNet platform engineering |
+| SN-AI-BENJII-PRIME | KORENET_INTERNAL | AI, Audit, Data, Enrollment, Events, Governance, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Federation | none |
+| SN-AI-BENJII-MIRROR | KORENET_INTERNAL | AI, Audit, Data, Discovery, Enrollment, Events, Governance, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Federation, Identity | Engineering |
+| SN-AI-INSPECTOR-GADGET | KORENET_INTERNAL | AI, Audit, Data, Enrollment, Events, Governance, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Federation | none |
+| SN-AI-VECTORMESH | KORENET_INTERNAL | AI, Audit, Data, Enrollment, Events, Governance, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Federation | none |
+| SN-AI-GENERAL-BENJII-EXTERNAL | EXTERNAL_OPERATOR | none | AI, Audit, Data, Discovery, Enrollment, Events, Federation, Governance, Identity, Memory, Networking, Observability, Omega, Ownership, Production, Resilience, Security, Services, Trust | Bryan (owner) / original Kore.ai operator |
+| SN-AI-CHATGPT | EXTERNAL_OPERATOR | none | AI, Audit, Data, Discovery, Enrollment, Events, Federation, Governance, Identity, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Bryan (owner), Entra admin (Kore Collective tenant), Platform engineering |
+| SN-AI-COPILOT-TEAMS | EXTERNAL_OPERATOR | none | AI, Audit, Data, Discovery, Enrollment, Events, Federation, Governance, Identity, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Engineering, Kore Collective M365 tenant admin (Bryan Maiden), Kore Collective Power Platform admin (Bryan Maiden) |
