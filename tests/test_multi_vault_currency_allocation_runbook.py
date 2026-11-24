@@ -113,13 +113,10 @@ def test_runbook_preserves_exact_nine_allocation_matrix_and_totals() -> None:
 def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> None:
     registration = json.loads(REGISTRATION_PATH.read_text(encoding="utf-8"))
     index_source = EXECUTOR_INDEX_PATH.read_text(encoding="utf-8")
-    pending_start = index_source.index(
-        "const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = ["
-    )
-    pending_end = index_source.index(
-        "const PIPELINE_PROJECT_INDEX_RUNBOOKS", pending_start
-    )
-    pending_registry = index_source[pending_start:pending_end]
+    runbook_id = "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
+    marker = f"runbookId: '{runbook_id}',"
+    assert index_source.count(marker) == 1
+    catalog_entry = index_source.split(marker, 1)[1].split("\n  },", 1)[0]
 
     assert registration["runbookId"] == load_runbook()["runbookId"]
     assert registration["moneyMovement"] is True
@@ -134,17 +131,16 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
         "executorBound": False,
         "executionAuthorized": False,
     }
-    assert (
-        "['RB-MULTI-VAULT-CURRENCY-ALLOCATION-001', "
-        "'Cards, Insurance, and Escrow Multi-Currency Allocation', 'CRITICAL', "
-        "'config/runbooks/rb-multi-vault-currency-allocation-001.yaml']"
-    ) in pending_registry
-    # Every pending-spec entry is mapped onto one forced fail-closed shape.
-    mapped_shape = pending_registry[pending_registry.index("].map(") :]
-    assert "disabledForExecution: true" in mapped_shape
-    assert "executable: false" in mapped_shape
-    assert "directExecutionSupported: false" in mapped_shape
-    assert "implementationStatus: 'PENDING'" in mapped_shape
+    assert "Cards, Insurance, and Escrow Multi-Currency Allocation" in catalog_entry
+    assert "config/runbooks/rb-multi-vault-currency-allocation-001.yaml" in catalog_entry
+    assert "disabledForExecution: true" in catalog_entry
+    assert "executable: false" in catalog_entry
+    assert "directExecutionSupported: false" in catalog_entry
+    assert "executionIntentRequired: true" in catalog_entry
+    assert "implementationStatus: 'AUTHORED_INERT'" in catalog_entry
+    assert "executionPath:" not in catalog_entry
+    assert "scriptPath:" not in catalog_entry
+    assert f"runbookId === '{runbook_id}'" not in index_source
 
 
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:

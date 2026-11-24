@@ -3704,7 +3704,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/rb_corridor_rescore_001.py ./Scripts/rb_corridor_rescore_001.py
 # COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_rollout_001.py
 # COPY Scripts/rb_crm_payroll_koreid_backfill_001.py ./Scripts/rb_crm_payroll_koreid_backfill_001.py
-# COPY Scripts/rb_crm_sql_cutover_resync_001.py ./Scripts/rb_crm_sql_cutover_resync_001.py
 # COPY Scripts/rb_crm_sql_schema_align_001.py ./Scripts/rb_crm_sql_schema_align_001.py
 # COPY Scripts/rb_cronjob_suspend_duplicate_001.py ./Scripts/rb_cronjob_suspend_duplicate_001.py
 # COPY Scripts/rb_crypto_browser_rollout_001.py ./Scripts/rb_crypto_browser_rollout_001.py
@@ -4270,7 +4269,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 # COPY config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml ./config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml
-# COPY config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml ./config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml
 # COPY config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml ./config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 # COPY config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml ./config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml
 # COPY config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml ./config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
@@ -4389,7 +4387,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml
 # COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 # COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml ./config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
-# COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
 # COPY config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml ./config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml
 # COPY config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml ./config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml
 # COPY config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml ./config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml

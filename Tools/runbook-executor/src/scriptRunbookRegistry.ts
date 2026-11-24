@@ -36,7 +36,6 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-CORRIDOR-RESCORE-001': 'Scripts/rb_corridor_rescore_001.py',
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001': 'Scripts/rb_crm_benjii_search_rollout_001.py',
   'RB-CRM-PAYROLL-KOREID-BACKFILL-001': 'Scripts/rb_crm_payroll_koreid_backfill_001.py',
-  'RB-CRM-SQL-CUTOVER-RESYNC-001': 'Scripts/rb_crm_sql_cutover_resync_001.py',
   'RB-CRM-SQL-SCHEMA-ALIGN-001': 'Scripts/rb_crm_sql_schema_align_001.py',
   'RB-PCF-STATE-SCHEMA-PREPARE-001': 'Scripts/rb_pcf_state_schema_prepare_001.py',
   'RB-CRONJOB-SUSPEND-DUPLICATE-001': 'Scripts/rb_cronjob_suspend_duplicate_001.py',

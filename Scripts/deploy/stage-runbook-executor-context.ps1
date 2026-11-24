@@ -248,7 +248,6 @@ $scriptFiles = @(
     "Scripts/rb_pcf_state_schema_prepare_001.py",
     "config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml",
     "services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql",
-    "Scripts/rb_crm_sql_cutover_resync_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
@@ -525,7 +524,6 @@ Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml"
-Copy-RepoPath "config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
