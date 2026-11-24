@@ -45,7 +45,9 @@ from typing import Any, Dict, List, Optional, Tuple
 RUNBOOK_ID = "RB-KRN-FLEET-SECRET-ROTATION-002"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 ROLLOUT_TIMEOUT = "300s"
-EVIDENCE_SUBDIR = Path("deployments") / "sovereign_evidence" / "fleet_secret_rotation" / RUNBOOK_ID
+EVIDENCE_SUBDIR = (
+    Path("deployments") / "sovereign_evidence" / "fleet_secret_rotation" / RUNBOOK_ID
+)
 
 # Secret kinds whose pods carry credentials -> restart discovery scans Deployments.
 WORKLOAD_KINDS = ("Deployment",)
@@ -65,16 +67,32 @@ KEY_PLAN: List[Dict[str, Any]] = [
         "strategy": "mirror-of",
         "mirrorOf": {"secret": "korenet-secrets", "key": "jwt-secret-key"},
     },
-    {"secret": "korenet-secrets", "key": "UNIVERSAL_LICK_HMAC_KEY", "strategy": "fresh-random"},
+    {
+        "secret": "korenet-secrets",
+        "key": "UNIVERSAL_LICK_HMAC_KEY",
+        "strategy": "fresh-random",
+    },
     {
         "secret": "korenet-secrets",
         "key": "KORE_LICK_HMAC_KEY",
         "strategy": "mirror-of",
         "mirrorOf": {"secret": "korenet-secrets", "key": "UNIVERSAL_LICK_HMAC_KEY"},
     },
-    {"secret": "korenet-secrets", "key": "SENTINEL_LICK_MASTER_SECRET", "strategy": "fresh-random"},
-    {"secret": "korenet-secrets", "key": "korevault-jwt-secret", "strategy": "fresh-random"},
-    {"secret": "korenet-secrets", "key": "korevault-hmac-key", "strategy": "fresh-random"},
+    {
+        "secret": "korenet-secrets",
+        "key": "SENTINEL_LICK_MASTER_SECRET",
+        "strategy": "fresh-random",
+    },
+    {
+        "secret": "korenet-secrets",
+        "key": "korevault-jwt-secret",
+        "strategy": "fresh-random",
+    },
+    {
+        "secret": "korenet-secrets",
+        "key": "korevault-hmac-key",
+        "strategy": "fresh-random",
+    },
     {
         "secret": "korenet-secrets",
         "key": "OVEX_JWT_TOKEN",
@@ -110,13 +128,24 @@ KEY_PLAN: List[Dict[str, Any]] = [
     },
     # Live 2026-10-24: the joke literals also sit in korenet-sql-connection and
     # korenet-api-vector-zulu-credentials.
-    {"secret": "korenet-sql-connection", "key": "VECTOR_ZULU_JWT_SECRET", "strategy": "fresh-random"},
-    {"secret": "korenet-sql-connection", "key": "VECTOR_ZULU_LICK_KEY", "strategy": "fresh-random"},
+    {
+        "secret": "korenet-sql-connection",
+        "key": "VECTOR_ZULU_JWT_SECRET",
+        "strategy": "fresh-random",
+    },
+    {
+        "secret": "korenet-sql-connection",
+        "key": "VECTOR_ZULU_LICK_KEY",
+        "strategy": "fresh-random",
+    },
     {
         "secret": "korenet-api-vector-zulu-credentials",
         "key": "VECTOR_ZULU_JWT_SECRET",
         "strategy": "mirror-of",
-        "mirrorOf": {"secret": "korenet-sql-connection", "key": "VECTOR_ZULU_JWT_SECRET"},
+        "mirrorOf": {
+            "secret": "korenet-sql-connection",
+            "key": "VECTOR_ZULU_JWT_SECRET",
+        },
     },
     {
         "secret": "korenet-api-vector-zulu-credentials",
@@ -168,6 +197,7 @@ def kubectl(args: List[str], check: bool = True) -> subprocess.CompletedProcess:
 
 # --- gating -----------------------------------------------------------------
 
+
 def load_context() -> Dict[str, Any]:
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "").strip() or RUNBOOK_ID
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "").strip()
@@ -218,11 +248,14 @@ def pnr_preflight() -> None:
     if bool(body.get("killSwitchArmed", body.get("KillSwitchArmed", False))):
         raise SystemExit("FAIL-CLOSED: PNR kill-switch armed — refusing rotation")
     if state not in ("armed", "1"):
-        raise SystemExit(f"FAIL-CLOSED: PNR not Armed (state={state}) — refusing rotation")
+        raise SystemExit(
+            f"FAIL-CLOSED: PNR not Armed (state={state}) — refusing rotation"
+        )
     log("PNR preflight passed (Armed, kill-switch clear)")
 
 
 # --- cluster access -----------------------------------------------------------
+
 
 def all_namespaces() -> List[str]:
     cp = kubectl(["get", "ns", "-o", "jsonpath={.items[*].metadata.name}"])
@@ -241,7 +274,12 @@ def secret_exists(ns: str, secret: str) -> bool:
 def get_key_b64(ns: str, secret: str, key: str) -> Optional[str]:
     cp = kubectl(
         [
-            "get", "secret", secret, "-n", ns, "-o",
+            "get",
+            "secret",
+            secret,
+            "-n",
+            ns,
+            "-o",
             f"jsonpath={{.data.{key}}}",
         ],
         check=False,
@@ -266,7 +304,10 @@ def discover_consumer_deployments(
 
     cp = kubectl(["get", "deployments", "-A", "-o", "json"], check=False)
     if cp.returncode != 0 or not cp.stdout.strip():
-        log("consumer discovery: kubectl get deployments failed", stderr_tail=cp.stderr[-500:])
+        log(
+            "consumer discovery: kubectl get deployments failed",
+            stderr_tail=cp.stderr[-500:],
+        )
         return []
     items = json.loads(cp.stdout).get("items", [])
     for item in items:
@@ -293,9 +334,7 @@ def rebind_literal_envs() -> List[str]:
     rebound: List[str] = []
     for entry in LITERAL_ENV_REBINDS:
         ns, dep, env_name = entry["namespace"], entry["deployment"], entry["env"]
-        cp = kubectl(
-            ["get", "deployment", dep, "-n", ns, "-o", "json"], check=False
-        )
+        cp = kubectl(["get", "deployment", dep, "-n", ns, "-o", "json"], check=False)
         if cp.returncode != 0:
             log(f"rebind: {ns}/{dep} not found — skipping")
             continue
@@ -312,9 +351,7 @@ def rebind_literal_envs() -> List[str]:
         for ci, container in enumerate(containers):
             for ei, env in enumerate(container.get("env", []) or []):
                 if env.get("name") == env_name and "value" in env:
-                    path = (
-                        f"/spec/template/spec/containers/{ci}/env/{ei}"
-                    )
+                    path = f"/spec/template/spec/containers/{ci}/env/{ei}"
                     patch_ops.append(
                         {
                             "op": "replace",
@@ -334,12 +371,21 @@ def rebind_literal_envs() -> List[str]:
         if changed:
             kubectl(
                 [
-                    "patch", "deployment", dep, "-n", ns,
-                    "--type", "json", "-p", json.dumps(patch_ops),
+                    "patch",
+                    "deployment",
+                    dep,
+                    "-n",
+                    ns,
+                    "--type",
+                    "json",
+                    "-p",
+                    json.dumps(patch_ops),
                 ]
             )
             rebound.append(f"{ns}/{dep}:{env_name}")
-            log(f"rebind: {ns}/{dep} env {env_name} -> secretKeyRef {entry['secret']}/{entry['secretKey']}")
+            log(
+                f"rebind: {ns}/{dep} env {env_name} -> secretKeyRef {entry['secret']}/{entry['secretKey']}"
+            )
     return rebound
 
 
@@ -354,7 +400,11 @@ def wait_rollouts(consumers: List[Tuple[str, str]]) -> List[str]:
     for ns, dep in consumers:
         cp = kubectl(
             [
-                "rollout", "status", f"deployment/{dep}", "-n", ns,
+                "rollout",
+                "status",
+                f"deployment/{dep}",
+                "-n",
+                ns,
                 f"--timeout={ROLLOUT_TIMEOUT}",
             ],
             check=False,
@@ -365,6 +415,7 @@ def wait_rollouts(consumers: List[Tuple[str, str]]) -> List[str]:
 
 
 # --- rotation core ------------------------------------------------------------
+
 
 def generate_key_b64() -> str:
     return base64.b64encode(secrets.token_urlsafe(48).encode("utf-8")).decode("ascii")
@@ -488,7 +539,9 @@ def write_evidence(repo_root: Path, payload: Dict[str, Any]) -> Path:
 def main() -> int:
     ctx = load_context()
     params = ctx["params"]
-    repo_root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
+    repo_root = Path(
+        os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])
+    ).resolve()
 
     pnr_preflight()
 
@@ -519,7 +572,8 @@ def main() -> int:
             skipped=skipped,
             consumers=[f"{ns}/{d}" for ns, d in consumers],
             literalRebinds=[
-                f"{e['namespace']}/{e['deployment']}:{e['env']}" for e in LITERAL_ENV_REBINDS
+                f"{e['namespace']}/{e['deployment']}:{e['env']}"
+                for e in LITERAL_ENV_REBINDS
             ],
         )
         write_evidence(
