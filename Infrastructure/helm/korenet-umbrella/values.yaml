@@ -3790,6 +3790,13 @@ whitepapers:
 omega-engine:
   enabled: false
 
+# OMEGA777 sovereign-monetary orchestration (korenet-omega777 Python service).
+# Disabled until the standalone deploy/k8s-omega777.yaml workload is retired
+# or namespace-aligned — enabling alongside it would duplicate the
+# omega777.korenet.cloud ingress.
+omega777:
+  enabled: false
+
 # USETTL Master Control Plane: disabled until governed internal release.
 # Never grants bank-side pairing or settlement authority.
 usettl-control-plane:
