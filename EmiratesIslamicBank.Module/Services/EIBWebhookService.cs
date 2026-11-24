@@ -4,10 +4,9 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Azure.Identity;
-using Azure.Security.KeyVault.Secrets;
 using Common.Fabric.Audit;
 using EmiratesIslamicBank.Module.Models;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace EmiratesIslamicBank.Module.Services
@@ -19,6 +18,7 @@ namespace EmiratesIslamicBank.Module.Services
     /// </summary>
     public interface IEIBWebhookService
     {
+        bool IsConfigured { get; }
         Task<bool> ProcessWebhookAsync(EIBWebhookPayload payload, CancellationToken ct = default);
         bool ValidateWebhookSignature(string payload, string signature, string timestamp);
     }
@@ -27,39 +27,20 @@ namespace EmiratesIslamicBank.Module.Services
     {
         private readonly ILogger<EIBWebhookService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private string _webhookSecretKey = string.Empty;
+        private readonly string _webhookSecretKey;
+
+        public bool IsConfigured => !string.IsNullOrWhiteSpace(_webhookSecretKey);
 
         public EIBWebhookService(
             ILogger<EIBWebhookService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            LoadConfiguration();
-        }
-
-        private void LoadConfiguration()
-        {
-            try
-            {
-                var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-                var client = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
-
-                try
-                {
-                    var webhookSecretSecret = client.GetSecret("EIB-WEBHOOK-SECRET");
-                    _webhookSecretKey = webhookSecretSecret.Value.Value;
-                    _logger.LogInformation("EIB Webhook Service: Configuration loaded from Azure Key Vault");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning("EIB Webhook Service: Could not load webhook secret from Key Vault: {Message}", ex.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("EIB Webhook Service: Failed to connect to Azure Key Vault: {Message}", ex.Message);
-            }
+            _webhookSecretKey = configuration["EmiratesIslamicBank:Webhook:Secret"]
+                ?? configuration["EIB_WEBHOOK_SECRET"]
+                ?? string.Empty;
         }
 
         public async Task<bool> ProcessWebhookAsync(EIBWebhookPayload payload, CancellationToken ct = default)
@@ -216,36 +197,29 @@ namespace EmiratesIslamicBank.Module.Services
 
         public bool ValidateWebhookSignature(string payload, string signature, string timestamp)
         {
-            if (string.IsNullOrEmpty(_webhookSecretKey))
+            if (string.IsNullOrWhiteSpace(_webhookSecretKey)
+                || string.IsNullOrWhiteSpace(payload)
+                || string.IsNullOrWhiteSpace(timestamp)
+                || string.IsNullOrEmpty(signature)
+                || signature.Length != 64
+                || !signature.All(char.IsAsciiHexDigit))
             {
-                // Fail closed: an unsigned/unverifiable webhook must never be
-                // treated as bank-originated settlement evidence.
-                _logger.LogError("EIB Webhook: Secret key not configured - rejecting webhook (fail closed)");
+                _logger.LogWarning("EIB Webhook: Signature validation requirements were not met");
                 return false;
             }
 
-            try
+            var computedHash = HMACSHA256.HashData(
+                Encoding.UTF8.GetBytes(_webhookSecretKey),
+                Encoding.UTF8.GetBytes(payload + timestamp));
+            var suppliedHash = Convert.FromHexString(signature);
+            var isValid = CryptographicOperations.FixedTimeEquals(computedHash, suppliedHash);
+
+            if (!isValid)
             {
-                // EIB uses HMAC-SHA256 signature: HMAC(payload + timestamp, secret)
-                var signaturePayload = payload + timestamp;
-                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_webhookSecretKey));
-                var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(signaturePayload));
-                var computedSignature = BitConverter.ToString(computedHash).Replace("-", "").ToLowerInvariant();
-
-                var isValid = computedSignature.Equals(signature, StringComparison.OrdinalIgnoreCase);
-
-                if (!isValid)
-                {
-                    _logger.LogWarning("EIB Webhook: Signature validation failed");
-                }
-
-                return isValid;
+                _logger.LogWarning("EIB Webhook: Signature validation failed");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "EIB Webhook: Error validating signature");
-                return false;
-            }
+
+            return isValid;
         }
     }
 }

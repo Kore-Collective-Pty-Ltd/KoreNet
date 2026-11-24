@@ -75,14 +75,26 @@ import korenet_cluster_keys as keys  # noqa: E402
 import korenet_mssql  # noqa: E402
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 import payment_truth as _pt  # noqa: E402
+# W7-FAB: (a) decisions must be DURABLE — record_script_decision appends the
+# KoreID-chained InternalOutcomeDecision to the durable JSONL decision log
+# (KORENET_SCRIPT_DECISION_LOG_PATH), not just in-process memory;
+# (b) rail/crypto dispatches get a durable (payment_id, instruction_hash)
+# idempotency claim BEFORE the POST so a retry after a timeout cannot
+# double-dispatch, and an ambiguous prior attempt fails closed.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
 
-# Durable internal-outcome decisions (BYPASS remediation H2): every attempt to
-# promote an internal/rail observation to beneficiary-facing SETTLED or
-# is_spendable state is routed through this KoreID-chained decision log. Where
-# authenticated beneficiary-credit evidence is absent the promotion is
-# refused (fail_closed) and the row is NEVER written spendable/settled.
-_DECISIONS = _pt.OutcomeDecisionLog()
 _DECIDER = "script:rb_csrb_paired_wallet_funding_001"
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 
 RUNBOOK_ID = "RB-CSRB-PAIRED-WALLET-FUNDING-001"
 REQUESTED_ACTION = "FUND_CSRB_PAIRED_WALLETS"
@@ -187,19 +199,29 @@ RAIL_SETTLED_STATUSES = SETTLED_STATUSES | {
 
 
 def _record_decision(result, scope, decision, evidence_ref="", next_action=""):
-    """Append a KoreID-chained InternalOutcomeDecision to the run result."""
-    rec = _DECISIONS.record(
-        decision=decision,
+    """Append a durable KoreID-chained InternalOutcomeDecision to the run
+    result (W7-FAB: JSONL-durable via record_script_decision)."""
+    rec = record_script_decision(
         scope=scope,
+        decision=decision,
         rule_id="KORENET.VAULT_VS_BENEFICIARY_CREDIT",
         rule_version="1",
         decider=_DECIDER,
         next_authorised_action=next_action
         or "attach authenticated BENEFICIARY_CREDIT evidence then re-run",
         evidence_ref=evidence_ref,
+        service="rb_csrb_paired_wallet_funding_001",
     )
-    result.setdefault("decisions", []).append(rec.as_dict())
-    return rec
+    entry = rec if rec is not None else {
+        "decision": decision,
+        "scope": scope,
+        "rule_id": "KORENET.VAULT_VS_BENEFICIARY_CREDIT",
+        "decider": _DECIDER,
+        "durable": False,
+        "note": "payment_truth unavailable — decision NOT recorded",
+    }
+    result.setdefault("decisions", []).append(entry)
+    return entry
 
 
 def _block_spendable_promotion(result, corr, evidence_ref=""):
@@ -274,6 +296,100 @@ def _post(path: str, body: dict) -> dict:
         return {"http": e.code, "body": payload}
     except Exception as exc:
         return {"http": 0, "body": {"error": str(exc)[:300]}}
+
+
+def _dispatch_outcome(resp, ack_predicate=None):
+    """Map a rail/crypto dispatch response to a guard outcome.
+
+    ``acknowledged`` = transport accepted AND the caller's ack predicate (when
+    given) confirms a dispatch artefact (e.g. tx id). A business-level
+    REJECTED/FAILED/ERROR status or HTTP 4xx is a definitive ``rejected``
+    (safe to retry); anything else — timeout, HTTP 0/5xx, 2xx without the
+    expected artefact — is ``indeterminate`` and must NEVER be auto-resubmitted.
+    """
+    code = int(resp.get("http") or 0)
+    b = resp.get("body") if isinstance(resp.get("body"), dict) else {}
+    status = str(b.get("status") or "").upper()
+    if (
+        status in ("REJECTED", "FAILED", "ERROR")
+        or b.get("success") is False
+        or 400 <= code < 500
+    ):
+        return "rejected"
+    if 200 <= code < 300 and (ack_predicate is None or ack_predicate(b)):
+        return "acknowledged"
+    return "indeterminate"
+
+
+def _guarded_dispatch(path, body, payment_id, instruction, ack_predicate=None):
+    """Claim -> dispatch -> finish under the durable payment idempotency guard.
+
+    ``payment_id`` is stable per funding row+rail (``RUNBOOK_ID:corr:RAIL``);
+    the instruction hash covers the full dispatch body (incl. the deterministic
+    uuid5 UETR), so a replay of the same instruction is a DUPLICATE and a
+    mutated instruction is a PaymentConflict — both fail closed. A prior
+    ``indeterminate`` outcome (crash/timeout/5xx) also fails closed: the
+    original attempt must be reconciled, never auto-resubmitted.
+
+    Returns the ``_post`` result dict, or a synthetic ``{"_guard": ...}``
+    refusal dict when the guard blocks — callers MUST treat ``_guard`` as
+    skip-row, never dispatch.
+    """
+    channel = path.rsplit("/", 1)[-1] or "dispatch"
+    try:
+        claim = _get_payment_guard().claim(
+            payment_id, instruction, channel=channel)
+    except Exception as exc:
+        return {
+            "http": 0,
+            "_guard": "refused",
+            "body": {
+                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                "guardRefused": True,
+            },
+        }
+    if claim.status == "duplicate":
+        return {
+            "http": 0,
+            "_guard": "duplicate",
+            "body": {
+                "error": "IDEMPOTENCY_GUARD: identical instruction already "
+                         "dispatched and acknowledged — not resubmitted",
+                "guardRefused": True,
+                "guardStatus": "duplicate",
+            },
+        }
+    if claim.status == "indeterminate":
+        return {
+            "http": 0,
+            "_guard": "indeterminate",
+            "body": {
+                "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+                         "attempt outcome unknown — reconcile the original "
+                         "dispatch, never auto-resubmit",
+                "guardRefused": True,
+                "guardStatus": "indeterminate",
+            },
+        }
+    resp = _post(path, body)
+    outcome = _dispatch_outcome(resp, ack_predicate)
+    try:
+        _get_payment_guard().finish(payment_id, instruction, outcome,
+                                    detail=f"HTTP {resp.get('http')}")
+    except Exception:
+        pass
+    return resp
+
+
+def _guard_refused_entry(result, entry, alloc, resp):
+    """Record a guard refusal on the row entry; returns nothing."""
+    entry["outcome"] = "idempotencyGuardRefused"
+    entry["guardStatus"] = resp.get("_guard")
+    b = resp.get("body")
+    entry["guardDetail"] = (
+        str(b.get("error"))[:300] if isinstance(b, dict) else str(b)[:300]
+    )
+    result["leg2Funding"]["skipped"].append(alloc)
 
 
 def main() -> int:
@@ -502,7 +618,27 @@ def main() -> int:
                 "reference": corr,
                 "uetr": uetr,
             }
-            resp = _post(lane["apiBase"] + lane["endpoint"], body)
+            # W7-FAB: durable idempotency claim before the on-chain dispatch.
+            # payment_id is stable per row+rail; the instruction hash covers
+            # the full body incl. the deterministic uuid5 UETR.
+            resp = _guarded_dispatch(
+                lane["apiBase"] + lane["endpoint"],
+                body,
+                payment_id=f"{RUNBOOK_ID}:{corr}:{lane['rail']}",
+                instruction=body,
+                ack_predicate=lambda b: bool(
+                    b.get("blockchainTxId")
+                    or b.get("txHash")
+                    or b.get("transactionHash")
+                    or b.get("hash")
+                    or b.get("transferId")
+                    or b.get("id")
+                ),
+            )
+            if resp.get("_guard"):
+                _guard_refused_entry(result, entry, alloc, resp)
+                result["rows"].append(entry)
+                continue
             b = resp["body"] if isinstance(resp["body"], dict) else {}
             status = str(b.get("status") or "").upper()
             tx = (
@@ -586,7 +722,17 @@ def main() -> int:
                 "reference": corr,
                 "mandate_id": f"CSRB-{alloc}",
             }
-            resp = _post(lane["endpoint"], body)
+            # W7-FAB: durable idempotency claim before the SAMOS dispatch.
+            resp = _guarded_dispatch(
+                lane["endpoint"],
+                body,
+                payment_id=f"{RUNBOOK_ID}:{corr}:{lane['rail']}",
+                instruction=body,
+            )
+            if resp.get("_guard"):
+                _guard_refused_entry(result, entry, alloc, resp)
+                result["rows"].append(entry)
+                continue
             status = str(resp["body"].get("status") or "").upper()
             ok = (
                 resp["http"] in (200, 201, 202)

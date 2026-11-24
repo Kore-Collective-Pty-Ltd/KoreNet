@@ -320,7 +320,7 @@ public class WiseBridgeController : ControllerBase
             modeCount = Modes.Length,
             apoState,
             eurBalance = balance?.Amount ?? 0m,
-            pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            pipeline = apoState == "SPENDABLE" ? "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE" : "UNVERIFIED",
             traceId,
             service = "WiseBridge",
             timestamp = DateTime.UtcNow

@@ -202,9 +202,11 @@ public class KipReportDocxController : ControllerBase
 
         },
 
-        customer_flags = new[] { "CREDITED", "RELEASED", "SPENDABLE", "SETTLEMENT_CONFIRMED" },
+        // No per-payment bank-originated evidence is consulted on this stub
+        // generation path, so no credit/spendable flag may be asserted.
+        customer_flags = new string[0],
 
-        apo_state = "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        apo_state = "UNVERIFIED",
 
         status = "GENERATED",
 
@@ -300,9 +302,9 @@ public class KipReportDocxController : ControllerBase
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 
