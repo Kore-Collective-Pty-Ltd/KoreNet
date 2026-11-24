@@ -5,12 +5,15 @@ using KoreNet.OmegaEngine.Harmonic;
 using KoreNet.OmegaEngine.Mqsga;
 using KoreNet.OmegaEngine.TruthMesh;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks();
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddOmegaCapabilities();
 builder.Services.AddOmegaSubsystems();
