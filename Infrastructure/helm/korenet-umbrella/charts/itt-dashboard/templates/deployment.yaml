@@ -36,13 +36,11 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
         env:
-          - name: Teams__ApprovalPersistence__ExpectedDatabase
-            value: KoreNetProd
           - name: ConnectionStrings__KoreNetDb
             valueFrom:
               secretKeyRef:
-                name: korenet-postgres-conn
-                key: ConnectionStrings__KoreNetDb
+                name: korenet-secrets
+                key: database-connection-string
           - name: ConnectionStrings__SqlServerConnection
             valueFrom:
               secretKeyRef:

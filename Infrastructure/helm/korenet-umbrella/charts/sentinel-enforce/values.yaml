@@ -74,6 +74,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: KORE_DB_PROVIDER
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
