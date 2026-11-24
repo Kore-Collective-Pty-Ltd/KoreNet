@@ -184,7 +184,12 @@ def main() -> int:
         if cp.returncode != 0:
             failures.append(target)
 
-    evidence_root = repo_root / EVIDENCE_SUBDIR
+    evidence_base = os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "").strip()
+    evidence_root = (
+        Path(evidence_base) / "svc_rollout_restart" / RUNBOOK_ID
+        if evidence_base
+        else repo_root / EVIDENCE_SUBDIR
+    )
     evidence_root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     payload = {
