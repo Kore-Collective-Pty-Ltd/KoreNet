@@ -51,6 +51,11 @@ INTERNAL_EVIDENCE_DIMENSIONS = {
     "Services", "Data", "Events", "AI", "Memory", "Audit",
     "Observability", "Resilience", "Governance", "Production", "Omega",
 }
+MQSGA_GATES = (
+    "BUILD", "UNIT", "INTEGRATION", "SECURITY", "CRYPTO", "POLICY",
+    "AUTHORIZATION", "RECONCILIATION", "FAILURE", "CHAOS", "RECOVERY",
+    "SBOM", "CONTAINER_SCAN", "DEPLOYMENT", "POST_DEPLOYMENT", "AUDIT",
+)
 SEVERITY_RANK = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 
 FULL, OBSERVE_ONLY, HALTED = "FULL", "OBSERVE_ONLY", "HALTED"
@@ -172,6 +177,29 @@ def reconcile_matrix(registry: dict, matrix: Optional[dict]) -> List[Finding]:
         summary.get("byCertification") != dict(counts)
     ):
         drift.append({"nodeId": "*", "field": "matrixSummaryOrDuplicates"})
+    mqsga = matrix.get("mqsga") or {}
+    audit_summary = mqsga.get("summary") or {}
+    if (mqsga.get("gates") != list(MQSGA_GATES)
+            or audit_summary.get("required") != len(rows)
+            or audit_summary.get("notEvidenced") != len(rows)
+            or audit_summary.get("independentlyVerified") != 0
+            or mqsga.get("offlineVerification")
+               != "NOT_POSSIBLE: requires authenticated durable audit store"):
+        drift.append({"nodeId": "*", "field": "mqsgaPolicyOrSummary"})
+    for row in rows:
+        audit = row.get("mqsga") or {}
+        if (audit.get("subjectId") != row.get("id")
+                or audit.get("status") != "NOT_EVIDENCED"
+                or audit.get("auditId") is not None
+                or audit.get("outcome") is not None
+                or audit.get("auditComplete") is not False
+                or audit.get("sealVerified") is not False
+                or audit.get("independentAuditorVerified") is not False
+                or audit.get("deployedDigestVerified") is not False
+                or audit.get("persistenceVerified") is not False
+                or audit.get("gateVerdicts")
+                   != {g: "NOT_RUN" for g in MQSGA_GATES}):
+            drift.append({"nodeId": row.get("id"), "field": "mqsgaUntrustedAssertion"})
     if reg_ids != mat_ids or drift:
         return [
             Finding(
@@ -231,6 +259,7 @@ def certification_gap_findings(registry: dict, matrix: Optional[dict]) -> List[F
                     "category": node.get("category"),
                     "requiredMethod": "Observe -> verify provenance -> attach receipts -> "
                     "review certification; preserve bank/external approval boundaries",
+                    "mqsga": row.get("mqsga") or {},
                 },
             )
         )
@@ -444,6 +473,19 @@ def to_work_order(f: Finding, registry: dict) -> Dict[str, Any]:
         "acceptance": acceptance,
         "state": "PENDING",
         "evidenceRequirements": f.data if f.code == "SUPERNODE_EVIDENCE_BACKLOG" else {},
+        "mqsga": {
+            "required": bool((registry.get("remediationPolicy") or {}).get("mqsga")),
+            "state": "NOT_EVIDENCED",
+            "auditKind": "PreDeployment",
+            "postDeploymentAuditKind": "PostDeployment",
+            "requiredGates": list(MQSGA_GATES),
+            "auditId": None,
+            "sealVerified": False,
+            "auditorIndependentVerified": False,
+            "deployedDigestVerified": False,
+            "releaseCondition": "ControlsVerified from independently verified, durable and "
+                                "seal-valid MQSGA audit; producer cannot self-certify",
+        },
     }
 
 
@@ -551,6 +593,10 @@ def run_cycle(
     }
     if matrix:
         report["certification"] = matrix.get("summary")
+        report["mqsga"] = {
+            "summary": (matrix.get("mqsga") or {}).get("summary"),
+            "source": "canonical offline MQSGA requirements; not an audit verdict",
+        }
 
     targets = (
         approved_targets(registry, settings.probe_suffixes)
