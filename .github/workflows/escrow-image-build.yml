@@ -71,7 +71,8 @@ jobs:
           test -f Escrow.Module/Escrow.Module.csproj
           test -f Escrow.Module/packages.lock.json
           test -f Infrastructure/helm/korenet-umbrella/charts/escrow/Chart.yaml
-          grep -Fq 'RB-ESCROW-IMAGE-BUILD-001' Tools/runbook-executor/src/index.ts
+          grep -Fq "'RB-ESCROW-IMAGE-BUILD-001': 'Scripts/rb_escrow_image_build_001.py'" Tools/runbook-executor/src/scriptRunbookRegistry.ts
+          test -f Scripts/rb_escrow_image_build_001.py
 
       - uses: actions/setup-dotnet@v4
         with:
