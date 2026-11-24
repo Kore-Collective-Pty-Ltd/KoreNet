@@ -2,13 +2,16 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 LABEL version="7.7.7"
 WORKDIR /src
 
-COPY src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj src/Sentinel.OmniView.Console/
+COPY Directory.Build.props Directory.Build.targets Directory.Packages.props global.json ./
+COPY KoreNet.Common/KoreNet.Common.csproj KoreNet.Common/
+COPY services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj services/sentinel-omniview/src/Sentinel.OmniView.Console/
 
-RUN dotnet restore src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj
+RUN dotnet restore services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj
 
-COPY src/ src/
+COPY KoreNet.Common/ KoreNet.Common/
+COPY services/sentinel-omniview/src/Sentinel.OmniView.Console/ services/sentinel-omniview/src/Sentinel.OmniView.Console/
 
-RUN dotnet publish src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj -c Release -o /app/publish
+RUN dotnet publish services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
