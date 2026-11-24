@@ -154,3 +154,30 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
                     and w["state"] in (CREATED, EXISTS))
     assert seen == expected
     assert "SN-AI-GENERAL-BENJII-EXTERNAL" not in seen
+
+
+
+def test_mqsga_work_orders_and_matrix_are_independently_gated(canonical):
+    registry, matrix = canonical
+    assert matrix["mqsga"]["summary"] == {
+        "required": 33, "notEvidenced": 33, "independentlyVerified": 0,
+    }
+    orders = [to_work_order(f, registry) for f in certification_gap_findings(*canonical)]
+    assert len(orders) == 30
+    assert all(w["mqsga"]["required"] for w in orders)
+    assert all(len(w["mqsga"]["requiredGates"]) == 16 for w in orders)
+    assert all(w["mqsga"]["auditId"] is None and not w["mqsga"]["sealVerified"] for w in orders)
+    assert all("ControlsVerified" in w["mqsga"]["releaseCondition"] for w in orders)
+
+
+def test_offline_matrix_cannot_forge_mqsga_verification(canonical):
+    registry, matrix = canonical
+    forged = json.loads(json.dumps(matrix))
+    node = forged["nodes"][0]["mqsga"]
+    node["status"] = "ControlsVerified"
+    node["auditId"] = "mqsga-forged"
+    node["sealVerified"] = True
+    result = reconcile_matrix(registry, forged)
+    assert len(result) == 1
+    assert result[0].code == "CERTIFICATION_MATRIX_STALE"
+    assert any(d["field"] == "mqsgaUntrustedAssertion" for d in result[0].data["drift"])
