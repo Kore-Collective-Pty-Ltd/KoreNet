@@ -54,3 +54,39 @@ The dry run emits an actionable backlog without creating missions or publishing 
 Completion is not a zero-issue spreadsheet. Require independently attested CURRENT evidence per applicable dimension; bank-authored proof for bank-resident status and settlement; explicit upstream operator grants for external AI; a recorded negative authorization test; approved production rollout; and a regenerated Part XXI matrix whose rows actually pass the certification rules. Unknowns remain **NOT_CERTIFIED**.
 
 **Current conclusion:** common engineering backlog and matrix correctness have an implementation candidate; production deployment and 33-node certification have **not** been demonstrated.
+
+
+## MQSGA — independent audit plus remediation control
+
+This wave integrates the canonical **16-gate MQSGA** from
+`KoreNet.OmegaEngine/Mqsga/MqsgaAuditEngine.cs`: BUILD, UNIT,
+INTEGRATION, SECURITY, CRYPTO, POLICY, AUTHORIZATION, RECONCILIATION,
+FAILURE, CHAOS, RECOVERY, SBOM, CONTAINER_SCAN, DEPLOYMENT,
+POST_DEPLOYMENT and AUDIT. All 33 registered nodes have an evidence-only
+audit request; all gate verdicts start **NOT_RUN**. Neither an implementation
+commit nor an HTTP health response is an MQSGA audit.
+
+**Sequence per node:** collect attributable engineering and independent bank
+or upstream operator receipts; run code tests and static security checks;
+independently inspect role/scopes/PNR, failures, rollback, artifact signing,
+SBOM and deployed digest; submit a `PreDeployment` MQSGA audit to the
+existing authenticated service; have an **independent auditor**, not the
+implementer, owner or subject signer, review. Preserve failed gates and
+remediation work orders. Obtain governed deployment approval, perform the
+authorized canary and negative tests, and run `PostDeployment` MQSGA against
+the *actual deployed digest*. A result of `AuditIncomplete` or
+`ControlsFailed` is not an acceptance. A completed audit alone is not enough.
+
+**Strict acceptance:** all 16 gates PASS with source evidence; independently
+verified auditor permissions and independence; immutable audit stored in
+`mssql:omega_mqsga` (runtime persistence must be inspected, never presumed);
+content-bound harmonic seal verified against the durable report; validated
+identity, deployment digest and bank/external authority as applicable;
+independent production acceptance. The registry and offline matrix **cannot**
+assert this result or invent an `mqsgaAuditId`. The live MQSGA audit service
+is the source of truth, not this report.
+
+**Caveat:** the current generator and AutoOps controller prepare audit
+requirements only. They do not reach into the authenticated audit store or
+issue a production certificate. Until a properly authorized verification
+integration supplies genuine receipts, all 33 remain MQSGA NOT_EVIDENCED.
