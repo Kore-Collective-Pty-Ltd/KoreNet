@@ -298,6 +298,7 @@ import {
 import { dispatchKorechainGenesisResetRunbook, KORECHAIN_GENESIS_RESET_RUNBOOK_ID } from './korechainGenesisResetRunbook';
 import { dispatchKorechainMonetaryRedeployRunbook, KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID } from './korechainMonetaryRedeployRunbook';
 import { dispatchGenesisGapClosureRunbook, GENESIS_GAP_CLOSURE_RUNBOOK_ID } from './genesisGapClosureRunbook';
+import { dispatchGenesisMasterSequenceRunbook, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID } from './genesisMasterSequenceRunbook';
 import {
   dispatchSentinelRecoveryRunbook,
   SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -7278,6 +7279,62 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
   },
+  {
+    runbookId: GENESIS_MASTER_SEQUENCE_RUNBOOK_ID,
+    title: 'Genesis Master Sequence',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GENESIS_MASTER_SEQUENCE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-genesis-master-sequence-evaluator',
+    requiredParams: [
+      'mode', 'correlationId', 'context', 'namespace',
+      'roleMappingSha256', 'monetaryDefinitionsSha256', 'executionIntentObject',
+    ],
+    optionalParams: ['evidenceConfigMapName', 'stageEvidence', 'execute'],
+    movesMoney: true,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-GENESIS-MASTER-SEQUENCE-001.yaml',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-GENESIS-MASTER-SEQUENCE-001',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Owner-directed 12-stage genesis pipeline evaluator/orchestrator. Read-only chain identity queries plus sealed-evidence verification; EXECUTE mode seals a hash-addressed verdict and never dispatches child runbooks itself — each stage still runs through its own registered runbook. Disabled by default (SPEC_LOCKED); enable only after the owner delivers korenet-killswitch and arms the sequence. Fail-closed on any evidence-chain or monetary-definition mismatch.',
+  },
+  {
+    runbookId: 'RB-CSOB-SK-MULTICASH-SUBMIT-001',
+    title: 'CSOB Slovakia MultiCash pain.001 Submission',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CSOB_SK_MULTICASH_SUBMIT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_csob_sk_multicash_submit_001.py',
+    requiredParams: [
+      'uetr', 'koreId', 'amount', 'currency', 'creditorIban', 'creditorName',
+      'debtorIban', 'instructionFingerprint', 'statementEvidenceSha256',
+      'beneficiaryVerificationRef', 'executionIntentObject',
+    ],
+    optionalParams: ['remittanceInformation', 'execute', 'dryRun'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CSOB-SK-MULTICASH-SUBMIT-001',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Intermediated MultiCash SFTP submit of a deterministic pain.001. Every spec precondition is re-checked fail-closed at runtime: route-authority mandate artifact, CSOB_SK_H2H_ENABLED, recorded confirmation path, statement-evidenced funds (SHA-256 bound), debtor mandate, independent beneficiary verification, and UETR uniqueness in the submission register. A transport receipt is delivery to the route operator only — bank acceptance requires a pain.002 via the recorded confirmation path, and an ambiguous upload is UNKNOWN/terminal (never resent). Fails closed while CSOB_SK_SFTP_* Key Vault credentials and the mandate/statement/beneficiary evidence artifacts are absent.',
+  },
 ];
 
 const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [
@@ -10097,7 +10154,18 @@ function createMcpServer(): McpServer {
       const dispatched = (() => {
         const proc = spawnSync('python', args, {
           cwd: REPO_ROOT, encoding: 'utf8', timeout: 1_800_000,
-          env: { ...process.env, REPO_ROOT },
+          env: {
+            ...process.env,
+            REPO_ROOT,
+            // Script-bound runbooks read the same env contract the dedicated
+            // dispatchers set; without it corridor/parameter-aware scripts
+            // (e.g. execute_zar1_proving_transaction.py) cannot identify
+            // their runbook or receive approval-bound parameters.
+            KORENET_RUNBOOK_ID: runbookId,
+            KORENET_CORRELATION_ID: corrId,
+            KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+            KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+          },
         });
         return {
           status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
@@ -11895,6 +11963,22 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID) {
       const dispatched = await dispatchKorechainMonetaryRedeployRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-settlement-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === GENESIS_MASTER_SEQUENCE_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisMasterSequenceRunbook(corrId, runbookId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),

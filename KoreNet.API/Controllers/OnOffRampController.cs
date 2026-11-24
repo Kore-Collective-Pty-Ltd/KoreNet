@@ -37,7 +37,25 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("on-ramp")]
-        public async Task<IActionResult> OnRamp([FromBody] RampRequest request) => Ok(new { success = true, rampId = $"ONR-{Guid.NewGuid().ToString()[..8].ToUpper()}", direction = "ON_RAMP", fiatAmount = request.Amount, fiatCurrency = request.FiatCurrency ?? "ZAR", cryptoAsset = request.CryptoAsset ?? "USDT", estimatedCryptoAmount = request.Amount * 0.055m, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> OnRamp([FromBody] RampRequest request)
+        {
+            // Truthful blocked: the previous stub fabricated an ONR- id, an
+            // estimated crypto amount and a PROCESSING lifecycle. The real
+            // on/off-ramp service lives in OnOffRamp.Module which is not
+            // referenced by this API.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                direction = "ON_RAMP",
+                fiatAmount = request.Amount,
+                fiatCurrency = request.FiatCurrency ?? "ZAR",
+                cryptoAsset = request.CryptoAsset ?? "USDT",
+                error = "On-ramp execution is not implemented on this surface.",
+                missingDependency = "OnOffRamp.Module.Services.IOnOffRampService (on-off-ramp service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Off Ramp.
         /// </summary>
@@ -48,7 +66,23 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("off-ramp")]
-        public async Task<IActionResult> OffRamp([FromBody] RampRequest request) => Ok(new { success = true, rampId = $"OFR-{Guid.NewGuid().ToString()[..8].ToUpper()}", direction = "OFF_RAMP", cryptoAmount = request.Amount, cryptoAsset = request.CryptoAsset ?? "USDT", fiatCurrency = request.FiatCurrency ?? "ZAR", estimatedFiatAmount = request.Amount * 18.2m, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> OffRamp([FromBody] RampRequest request)
+        {
+            // Truthful blocked: the previous stub fabricated an OFR- id, an
+            // estimated fiat amount and a PROCESSING lifecycle.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                direction = "OFF_RAMP",
+                cryptoAmount = request.Amount,
+                cryptoAsset = request.CryptoAsset ?? "USDT",
+                fiatCurrency = request.FiatCurrency ?? "ZAR",
+                error = "Off-ramp execution is not implemented on this surface.",
+                missingDependency = "OnOffRamp.Module.Services.IOnOffRampService (on-off-ramp service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Rates.
         /// </summary>
@@ -59,7 +93,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("rates")]
-        public async Task<IActionResult> GetRates([FromQuery] string? currency) => Ok(new { success = true, rates = new[] { new { pair = "USDT/ZAR", buy = 18.25m, sell = 18.15m }, new { pair = "BTC/ZAR", buy = 1850000m, sell = 1845000m }, new { pair = "ETH/ZAR", buy = 65000m, sell = 64800m } }, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetRates([FromQuery] string? currency)
+        {
+            // Truthful blocked: the previous stub returned hard-coded ramp rates.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                currency = currency ?? "ZAR",
+                error = "On/off-ramp rate lookup is not implemented on this surface.",
+                missingDependency = "OnOffRamp.Module.Services.IOnOffRampService (on-off-ramp service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Transaction.
         /// </summary>
@@ -70,7 +116,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("transaction/{rampId}")]
-        public async Task<IActionResult> GetTransaction(string rampId) => Ok(new { success = true, rampId, status = "COMPLETED", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetTransaction(string rampId)
+        {
+            // Truthful blocked: the previous stub returned COMPLETED for any id.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                rampId,
+                error = "On/off-ramp transaction status lookup is not implemented on this surface.",
+                missingDependency = "OnOffRamp.Module.Services.IOnOffRampService (on-off-ramp service)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get History.
         /// </summary>

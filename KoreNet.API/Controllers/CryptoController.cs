@@ -1,11 +1,14 @@
 ﻿using global::Common.Fabric.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
@@ -40,22 +43,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("transfer")]
-        public async Task<IActionResult> Transfer([FromBody] CryptoTransferRequest request)
+        public async Task<IActionResult> Transfer([FromBody] CryptoTransferRequest request, CancellationToken ct = default)
         {
-            var txHash = $"0x{Guid.NewGuid():N}";
-            return Ok(new
+            // Wired to the korenet-crypto backend via ICryptoService. When the
+            // backend is unreachable the service reports service_unavailable and
+            // this endpoint returns 503 rather than a fabricated tx hash/status.
+            return await ExecuteCryptoOperationAsync("transfer", new Dictionary<string, object>
             {
-                success = true,
-                transactionHash = txHash,
-                from = request.FromAddress,
-                to = request.ToAddress,
-                amount = request.Amount,
-                currency = request.Currency,
-                network = request.Network ?? "ethereum",
-                confirmations = 0,
-                status = "PENDING",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["fromAddress"] = request.FromAddress,
+                ["toAddress"] = request.ToAddress,
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency,
+                ["network"] = request.Network ?? "ethereum"
+            }, ct);
         }
         /// <summary>
         /// Get Balance.
@@ -67,21 +67,13 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("balance/{address}")]
-        public async Task<IActionResult> GetBalance(string address, [FromQuery] string network = "ethereum")
+        public async Task<IActionResult> GetBalance(string address, [FromQuery] string network = "ethereum", CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteCryptoOperationAsync("balance", new Dictionary<string, object>
             {
-                success = true,
-                address,
-                network,
-                balances = new[]
-                {
-                    new { currency = "ETH", balance = 0m, usdValue = 0m },
-                    new { currency = "USDT", balance = 0m, usdValue = 0m },
-                    new { currency = "USDC", balance = 0m, usdValue = 0m }
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["address"] = address,
+                ["network"] = network
+            }, ct);
         }
         /// <summary>
         /// Get Transaction.
@@ -93,18 +85,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("transaction/{txHash}")]
-        public async Task<IActionResult> GetTransaction(string txHash)
+        public async Task<IActionResult> GetTransaction(string txHash, CancellationToken ct = default)
         {
-            return Ok(new
+            // Status is read from the korenet-crypto backend, never assumed.
+            var result = await _cryptoService.GetStatusAsync(txHash, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsCryptoServiceUnavailable(element))
             {
-                success = true,
-                transactionHash = txHash,
-                status = "CONFIRMED",
-                confirmations = 12,
-                blockNumber = 19000000,
-                gasUsed = 21000,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return CryptoServiceUnavailable(txHash);
+            }
+
+            return Ok(element);
         }
         /// <summary>
         /// Create Wallet.
@@ -116,17 +107,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("wallet/create")]
-        public async Task<IActionResult> CreateWallet([FromBody] CreateWalletRequest request)
+        public async Task<IActionResult> CreateWallet([FromBody] CreateWalletRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteCryptoOperationAsync("wallet_create", new Dictionary<string, object>
             {
-                success = true,
-                walletId = $"KWLT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                address = $"0x{Guid.NewGuid():N}"[..42],
-                network = request.Network ?? "ethereum",
-                walletType = request.WalletType ?? "hot",
-                createdAt = DateTime.UtcNow.ToString("O")
-            });
+                ["network"] = request.Network ?? "ethereum",
+                ["walletType"] = request.WalletType ?? "hot",
+                ["ownerId"] = request.OwnerId
+            }, ct);
         }
         /// <summary>
         /// Swap.
@@ -138,21 +126,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("swap")]
-        public async Task<IActionResult> Swap([FromBody] CryptoSwapRequest request)
+        public async Task<IActionResult> Swap([FromBody] CryptoSwapRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteCryptoOperationAsync("swap", new Dictionary<string, object>
             {
-                success = true,
-                swapId = $"SWP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                fromCurrency = request.FromCurrency,
-                toCurrency = request.ToCurrency,
-                fromAmount = request.Amount,
-                toAmount = request.Amount * 0.99m,
-                exchangeRate = 0.99m,
-                fee = request.Amount * 0.01m,
-                status = "COMPLETED",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["fromCurrency"] = request.FromCurrency,
+                ["toCurrency"] = request.ToCurrency,
+                ["amount"] = request.Amount
+            }, ct);
         }
         /// <summary>
         /// Get Gas Estimate.
@@ -163,17 +144,62 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("gas-estimate")]
-        public async Task<IActionResult> GetGasEstimate([FromQuery] string network = "ethereum")
+        public async Task<IActionResult> GetGasEstimate([FromQuery] string network = "ethereum", CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteCryptoOperationAsync("gas_estimate", new Dictionary<string, object>
             {
-                success = true,
-                network,
-                gasPrice = new { slow = "20 gwei", standard = "30 gwei", fast = "50 gwei" },
-                estimatedCost = new { slow = "0.00042 ETH", standard = "0.00063 ETH", fast = "0.00105 ETH" },
+                ["network"] = network
+            }, ct);
+        }
+
+        /// <summary>
+        /// Executes an operation against the korenet-crypto backend via
+        /// <see cref="ICryptoService"/>. Returns 503 when the backend is
+        /// unreachable instead of fabricating a success/terminal status.
+        /// </summary>
+        private async Task<IActionResult> ExecuteCryptoOperationAsync(
+            string operation, Dictionary<string, object> parameters, CancellationToken ct)
+        {
+            var result = await _cryptoService.ExecuteAsync(operation, parameters, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsCryptoServiceUnavailable(element))
+            {
+                return CryptoServiceUnavailable(operation);
+            }
+
+            return Ok(element);
+        }
+
+        private static bool IsCryptoServiceUnavailable(JsonElement element)
+        {
+            if (element.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            var unavailable = element.TryGetProperty("reason", out var reason)
+                && reason.ValueKind == JsonValueKind.String
+                && string.Equals(reason.GetString(), "service_unavailable", StringComparison.OrdinalIgnoreCase);
+
+            var failedUnknown = element.TryGetProperty("success", out var success)
+                && success.ValueKind == JsonValueKind.False
+                && element.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && string.Equals(status.GetString(), "UNKNOWN", StringComparison.OrdinalIgnoreCase);
+
+            return unavailable || failedUnknown;
+        }
+
+        private IActionResult CryptoServiceUnavailable(string operation) =>
+            StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                status = "UNAVAILABLE",
+                operation,
+                error = "Crypto backend service (korenet-crypto) is unreachable; no transaction state can be confirmed.",
+                missingDependency = "korenet-crypto service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
-        }
         /// <summary>
         /// Health.
         /// </summary>

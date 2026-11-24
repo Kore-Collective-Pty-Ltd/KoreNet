@@ -188,15 +188,25 @@ namespace KoreNet.API.Controllers
 
                     lickVariants = request.LickVariants,
 
-                    apoState = "SPENDABLE",
+                    apoState = "UNVERIFIED",
 
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    pipeline = "UNVERIFIED",
 
                     broadcastResults = syncResults,
 
                     subsystemSync,
 
-                    allSystemsSynced = true,
+                    allSystemsSynced = false,
+
+                    // Truth fix: no subsystem sync is performed by this endpoint;
+                    // per-target SYNCED rows above are simulated acknowledgements
+                    // only and must not be read as verified state.
+
+                    simulated = true,
+
+                    evidenceClass = "NONE_SIMULATED",
+
+                    authoritative = false,
 
                     productionMode = request.ProductionMode,
 
@@ -268,23 +278,32 @@ namespace KoreNet.API.Controllers
 
                     {
 
-                        coreLedger = new { status = "POSTED", verified = true },
+                        // Truth fix: this endpoint is a simulated sync — no ledger,
+                        // chain, or settlement verification is performed, so every
+                        // layer reports UNVERIFIED rather than fabricated POSTED /
+                        // verified:true attestations.
 
-                        koreLedger = new { status = "ANCHORED", verified = true },
+                        coreLedger = new { status = "UNVERIFIED", verified = false },
 
-                        vaultLayer = new { status = "ACTIVE" },
+                        koreLedger = new { status = "UNVERIFIED", verified = false },
 
-                        complianceLayer = new { status = "CLEARED" },
+                        vaultLayer = new { status = "UNVERIFIED" },
+
+                        complianceLayer = new { status = "UNVERIFIED" },
 
                         settlementLayer = new { status = "UNVERIFIED", t0 = false },
 
-                        ullLayer = new { status = "BROADCAST_COMPLETE", hubs = 6 },
+                        ullLayer = new { status = "UNVERIFIED", hubs = 0 },
 
-                        apoLayer = new { state = "SPENDABLE" }
+                        apoLayer = new { state = "UNVERIFIED" }
 
                     },
 
-                    apoState = "SPENDABLE",
+                    apoState = "UNVERIFIED",
+
+                    evidenceClass = "NONE_SIMULATED",
+
+                    authoritative = false,
 
                     pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
 
