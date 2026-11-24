@@ -93,6 +93,50 @@ public sealed class Pacs002AcknowledgementTests
         Assert.Contains(events.Topics, topic => topic == "korenet-settlement-errors");
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PasaCrossingNeverProvesBeneficiaryCreditOrAvailability(bool crossed)
+    {
+        using var transport = new CrossingResponseHandler();
+        using var http = new HttpClient(transport);
+        var ledger = new TestLedger();
+        var events = new TestEvents();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["LICK:HMAC_KEY"] = "offline-only-test-signing-key",
+            ["PASA_SUBMIT_ENDPOINT"] = "https://switch.invalid/pasa",
+            ["PASA_NODEDESK_ENDPOINT"] = "https://switch.invalid/nodedesk",
+            ["PASA_NODEDESK_TIMEOUT_SEC"] = crossed ? "10" : "0"
+        }).Build();
+        var client = new PasaSettlementClient(new ClientFactory(http), new LickSigner(configuration),
+            ledger, events, configuration, NullLogger<PasaSettlementClient>.Instance);
+
+        var result = await client.SettleAsync(new PasaSettlementRequest(
+            Uetr, "Test Sender", "TESTZAJJ", "test-source", "Test Receiver", "TESTZAJJ",
+            "test-destination", "000000", 1m, "ZAR", "test-node"));
+
+        Assert.Equal(crossed, result.NodeDeskCrossed);
+        Assert.Equal(ApoState.DEPENDABLE, result.State);
+        Assert.All(ledger.Updates, state => Assert.Equal(ApoState.DEPENDABLE, state));
+        Assert.Contains("beneficiary-account credit and availability unverified", result.RejectReason);
+        Assert.Contains("do not redispatch", result.RejectReason);
+        Assert.Equal(crossed ? 2 : 1, transport.Calls);
+    }
+
+    private sealed class CrossingResponseHandler : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            var body = request.Method == HttpMethod.Post
+                ? Document("<TxInfAndSts><TxSts>ACSC</TxSts><AcctSvcrRef>offline-bank-ref</AcctSvcrRef></TxInfAndSts>")
+                : "{\"crossed\":true}";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
+        }
+    }
+
     private sealed class ResponseHandler : HttpMessageHandler
     {
         public int Calls { get; private set; }
