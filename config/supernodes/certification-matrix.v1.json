@@ -1873,5 +1873,891 @@
       "owner": "Kore Collective Power Platform admin (Bryan Maiden)",
       "requirement": "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced"
     }
-  ]
+  ],
+  "remediation": {
+    "mode": "EVIDENCE_ONLY",
+    "acceptance": "INDEPENDENT_REVIEW_REQUIRED",
+    "summary": {
+      "pending": 33,
+      "internal": 30,
+      "externalOperator": 3
+    },
+    "nodes": [
+      {
+        "id": "SN-BANK-ZA-FNB",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "FNB"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-INVESTEC",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Investec"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-STANDARDBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Standard Bank access admin"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-US-CITI",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Citibank onboarding"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-ABSA",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Absa"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-CAPITEC",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Capitec"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-CAPITEC-BUSINESS",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Capitec"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-NEDBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Nedbank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-AFRICANBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "African Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-BIDVEST",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Bidvest Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-ITHALA",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Ithala"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-TYMEBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "TymeBank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-BANKZERO",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Bank Zero"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-SK-CSOB",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "ČSOB"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-LU-EFG",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "EFG Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-BH-SGBD",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Singapore Gulf Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-KOREID",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-OMNIVIEW",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-SENTINEL",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-KOREORACLE",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CHAIN-KORECHAIN",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-TREASURY-KOREVAULTS",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Settlement"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-SETTLE-PCF",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Settlement"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-OMEGAPRIME",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-KOREMESH",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-OMEGA-ENDSTATE",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [
+          "KoreNet platform engineering"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-BENJII-PRIME",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-BENJII-MIRROR",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation",
+          "Identity"
+        ],
+        "blockerOwners": [
+          "Engineering"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-INSPECTOR-GADGET",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-VECTORMESH",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-GENERAL-BENJII-EXTERNAL",
+        "track": "EXTERNAL_OPERATOR",
+        "engineeringEvidenceDimensions": [],
+        "independentEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Federation",
+          "Governance",
+          "Identity",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Ownership",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "blockerOwners": [
+          "Bryan (owner) / original Kore.ai operator"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-CHATGPT",
+        "track": "EXTERNAL_OPERATOR",
+        "engineeringEvidenceDimensions": [],
+        "independentEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Federation",
+          "Governance",
+          "Identity",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "blockerOwners": [
+          "Bryan (owner)",
+          "Entra admin (Kore Collective tenant)",
+          "Platform engineering"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-COPILOT-TEAMS",
+        "track": "EXTERNAL_OPERATOR",
+        "engineeringEvidenceDimensions": [],
+        "independentEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Federation",
+          "Governance",
+          "Identity",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "blockerOwners": [
+          "Engineering",
+          "Kore Collective M365 tenant admin (Bryan Maiden)",
+          "Kore Collective Power Platform admin (Bryan Maiden)"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      }
+    ]
+  }
 }
