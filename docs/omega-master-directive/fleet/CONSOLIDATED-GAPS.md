@@ -357,6 +357,46 @@ Eight parallel streams; reports `W7-*.md` in this directory.
 - KoreNet.Teams Microsoft.Graph 5.56↔5.78 unify warning — package bump.
 - barclays tenantVaultId pending owner BIC ruling.
 
+## Wave-8/9 remediation (commits `3e35542aa1`, `3fd80e549f`)
+
+Nine parallel streams; reports `W8-*.md` + `W9-*.md` in this directory.
+
+**Closed:**
+- fabric_ops grpcurl dispatchers wired via shared `_grpc_guard.py`
+  (deterministic keys, gRPC-result classification, fail-closed abort).
+- HSBC-UK withdrawals + Elaine 1B Fedwire: were **pure fabricators with
+  zero transport** — now fenced indeterminate/INSTRUCTION_PREPARED;
+  fabricated COMPLETED/hash evidence removed. Real transports still
+  needed (eng gap, owner-visible).
+- `execute_ms_instruments_live`, all 6 pacs008/pain executors (citi, MS,
+  stdbank ×3, abnamro), godmode orchestrator, sovereign_full_stack,
+  customer_visible_go_live, gfo36 batch, 6 payroll delegators — all
+  PaymentGuard-wired with honest aggregation.
+- Wave-9 callees: gfo777 funnel (covers 4 payment loops incl. both gfo36
+  legs), jpm_groth_600m (fabricated settlement evidence stripped),
+  wire_complete_mesh, global_vault_sync (~100 POSTs one choke point),
+  force_lift_liquidity_blanket (instruction-only, fail-closed).
+- **Payroll money core** (`korenet_infrastructure/sovereign/`): per-leg
+  PaymentGuard across all 4 rails + run-level claim + stable run_id;
+  17/17 tests. Fresh-uuid runbook-per-execute double-dispatch hole closed.
+
+**New handoffs (W10 candidates):**
+- Sibling gfo777 executors at repo root (`execute_wf_mx_*`,
+  `execute_absa_*`, `execute_bofa_treasury_50k_*`, `resend_standard_bank_*`)
+  likely share the same exposure — unaudited.
+- `korenet_infrastructure.*` in-process orchestrators beyond payroll
+  (delegation-chain audit pending).
+- `lock_funds` mints duplicate evidence locks per rerun (no transport).
+- Missing scripts: `run_sovereign_stack_global_activations.py`,
+  `run_unify_topology_orchestration.py` exist only in snapshots.
+- groth script residuals: self-minted IMAD/OMAD, PDF auth-table literals.
+- `paypack.py` FNB nostro `62792142095` or-fallback — owner review.
+- force_lift_liquidity_blanket: no real dispatch path exists — if owner
+  expects actual blanket lifts, a real executor must be built.
+- `data/payment-idempotency.jsonl` + `script-payment-decisions.jsonl`
+  are live runtime stores — must ship with deployments
+  (`KORENET_PAYMENT_IDEMPOTENCY_PATH` override available).
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
