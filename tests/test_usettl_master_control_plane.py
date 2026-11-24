@@ -5,6 +5,7 @@ import json
 import pathlib
 import sys
 import unittest
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPConnection
 from threading import Thread
 from http.server import ThreadingHTTPServer
@@ -34,7 +35,10 @@ class MasterControlPlaneTests(unittest.TestCase):
         self.assertEqual(len(rows), 7)
         self.assertEqual(len(set(x["pairingId"] for x in rows)), 7)
         self.assertEqual(len(set(x["institutionId"] for x in rows)), 7)
-        self.assertFalse(self.plane.list_institutions()["financialExecutionEnabled"])
+        self.assertEqual(self.plane.list_institutions()["financialExecutionPolicy"], "PER_PAIRING_ONLY")
+        self.assertFalse(self.plane.list_institutions()["memberRegistryConnected"])
+        self.assertTrue(all(row["financialExecutionEnabled"] is False
+                            for row in self.plane.list_institutions()["institutions"]))
 
     def test_all_financial_actions_fail_closed(self):
         for inst in TERMS["institutions"]:
@@ -60,6 +64,7 @@ class MasterControlPlaneTests(unittest.TestCase):
     def test_unknown_institution_and_operations_denied(self):
         self.assertFalse(self.request("DE-FAKE-BANK", "PREPARE_PAIRING").allowed)
         self.assertFalse(self.request("DE-DEUTSCHE-BANK-AG", "RUN_ANY_SCRIPT").allowed)
+        self.assertFalse(self.request("DE-DEUTSCHE-BANK-AG", "BANK_TRANSFER", pairingId="UNKNOWN").allowed)
 
     def test_cross_bank_permissions_remain_segregated(self):
         denied = self.request("SZ-ESWATINIBANK-SDSBSZMB", "PREPARE_PAIRING",
@@ -74,7 +79,7 @@ class MasterControlPlaneTests(unittest.TestCase):
     def test_eswatini_purchase_not_bank_signature(self):
         d = self.request("SZ-ESWATINIBANK-SDSBSZMB", "BENEFICIARY_CREDIT")
         self.assertFalse(d.allowed)
-        self.assertEqual(d.reason, "BANK_MANDATE_AND_PRODUCTION_CONNECTOR_REQUIRED")
+        self.assertEqual(d.reason, "PREPARED_PAIRING_NOT_BANK_AUTHORIZED")
 
     def test_policies_are_immutable_and_deny_unsafe_activation(self):
         unsafe = copy.deepcopy(PAIRINGS)
@@ -128,6 +133,88 @@ class MasterControlPlaneTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=3)
+
+
+    def _synthetic_ksscp_export(self):
+        now = datetime.now(timezone.utc)
+        return {
+            "schemaVersion": "1.0.0",
+            "source": "KSSCP_TRUST_REGISTRY_EXPORT",
+            "issuedAt": (now - timedelta(minutes=1)).isoformat(),
+            "expiresAt": (now + timedelta(minutes=20)).isoformat(),
+            "members": [
+                {"institutionId": "GB-EXISTING-EXAMPLE",
+                 "name": "Fixture existing bank only",
+                 "pairingId": "KSSCP-ACTIVE-EXAMPLE-001", "status": "ACTIVE"},
+                {"institutionId": "DE-DEUTSCHE-BANK-AG",
+                 "name": "Fixture distinct Deutsche pairing only",
+                 "pairingId": "KSSCP-ACTIVE-DE-EXAMPLE", "status": "ACTIVE"},
+                {"institutionId": "GB-SUSPENDED-EXAMPLE",
+                 "name": "Fixture suspended bank only",
+                 "pairingId": "KSSCP-SUSPENDED-EXAMPLE", "status": "SUSPENDED"},
+            ],
+        }
+
+    def test_all_existing_members_discovered_without_global_disabling(self):
+        plane = USETTLControlPlane(PAIRINGS, TERMS, self._synthetic_ksscp_export())
+        snapshot = plane.list_institutions()
+        self.assertEqual(snapshot["preparedPairingCount"], 7)
+        self.assertEqual(snapshot["memberCountFromKsscpExport"], 3)
+        self.assertEqual(len(snapshot["institutions"]), 10)
+        self.assertEqual(snapshot["globalFinancialExecutionOverride"], "NONE")
+        self.assertFalse(snapshot["bankExecutionSupportedByThisService"])
+        decision = plane.evaluate({"institutionId": "GB-EXISTING-EXAMPLE",
+                                   "pairingId": "KSSCP-ACTIVE-EXAMPLE-001",
+                                   "operation": "BANK_TRANSFER",
+                                   "correlationId": "CASE-1"})
+        self.assertEqual(decision.status, "DELEGATE_TO_EXISTING_KSSCP")
+        self.assertEqual(decision.scope_disposition,
+                         "EXISTING_PAIRING_UNCHANGED_NO_NEW_AUTHORIZATION")
+        self.assertFalse(decision.allowed)
+        self.assertFalse(decision.trusted)
+        self.assertFalse(decision.bank_execution_performed)
+
+    def test_same_bank_existing_pairing_is_not_disabled_by_new_draft(self):
+        plane = USETTLControlPlane(PAIRINGS, TERMS, self._synthetic_ksscp_export())
+        existing = plane.evaluate({"institutionId": "DE-DEUTSCHE-BANK-AG",
+                                   "pairingId": "KSSCP-ACTIVE-DE-EXAMPLE",
+                                   "operation": "BANK_TRANSFER", "correlationId": "C1"})
+        draft = plane.evaluate({"institutionId": "DE-DEUTSCHE-BANK-AG",
+                                "pairingId": "USETTL-PREP-DE-DB-20261124",
+                                "operation": "BANK_TRANSFER", "correlationId": "C2"})
+        self.assertEqual(existing.status, "DELEGATE_TO_EXISTING_KSSCP")
+        self.assertEqual(draft.status, "BLOCKED")
+        self.assertFalse(draft.allowed)
+
+    def test_suspended_existing_pairing_is_denied(self):
+        plane = USETTLControlPlane(PAIRINGS, TERMS, self._synthetic_ksscp_export())
+        denied = plane.evaluate({"institutionId": "GB-SUSPENDED-EXAMPLE",
+                                 "pairingId": "KSSCP-SUSPENDED-EXAMPLE",
+                                 "operation": "BANK_TRANSFER", "correlationId": "CASE-2"})
+        self.assertEqual(denied.status, "DENIED")
+        self.assertEqual(denied.reason, "EXISTING_PAIRING_NOT_ACTIVE")
+
+    def test_cannot_replace_protected_pairing_with_claimed_member(self):
+        export = self._synthetic_ksscp_export()
+        export["members"][0]["pairingId"] = "USETTL-PREP-DE-DB-20261124"
+        with self.assertRaises(ControlPlaneConfigError):
+            USETTLControlPlane(PAIRINGS, TERMS, export)
+
+    def test_stale_and_generic_bank_directory_not_accepted_as_members(self):
+        export = self._synthetic_ksscp_export()
+        export["source"] = "GENERAL_BANK_CATALOGUE"
+        with self.assertRaises(ControlPlaneConfigError):
+            USETTLControlPlane(PAIRINGS, TERMS, export)
+        export = self._synthetic_ksscp_export()
+        export["expiresAt"] = "2020-01-01T00:00:00Z"
+        with self.assertRaises(ControlPlaneConfigError):
+            USETTLControlPlane(PAIRINGS, TERMS, export)
+
+    def test_no_global_payment_switch_in_terms(self):
+        self.assertNotIn("financialExecutionEnabled", TERMS)
+        self.assertEqual(TERMS["financialExecutionPolicy"], "PER_INSTITUTION_PAIRING")
+        self.assertEqual(TERMS["scope"], "PREPARED_PAIRINGS_ONLY")
+        self.assertFalse(any(p["financialExecutionEnabled"] for p in TERMS["institutions"]))
 
 
 if __name__ == "__main__":
