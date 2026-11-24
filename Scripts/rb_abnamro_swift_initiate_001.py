@@ -428,24 +428,53 @@ def main() -> int:
             )
         except Exception:
             pass
+        if 400 <= status < 500:
+            # Definitive bank refusal — the instruction was never accepted.
+            # Release the idempotency key so a corrected resubmission is not
+            # blocked forever (mirrors PaymentGuard STATUS_REJECTED).
+            _idem.record_rejected(_idem_key, {"httpStatus": status})
+            print(
+                json.dumps(
+                    {
+                        "executionStatus": "REJECTED",
+                        "instructionStatus": "NOT_SUBMITTED",
+                        "bankInstructionSent": True,
+                        "paymentOrSettlementTriggered": False,
+                        "httpStatus": status,
+                        "idempotencyKeyReleased": True,
+                        "correlationId": correlation_id,
+                    }
+                )
+            )
+            print(
+                f"ABN AMRO rejected the wire (HTTP {status}). Instruction NOT accepted. "
+                f"CorrelationId={correlation_id}",
+                file=sys.stderr,
+            )
+            return 2
+        # Ambiguous outcome (transport error status=0, HTTP 5xx, redirects):
+        # the bank may have received the instruction — the key stays claimed
+        # and every rerun fails closed until an operator reconciles.
         print(
             json.dumps(
                 {
-                    "executionStatus": "REJECTED",
-                    "instructionStatus": "NOT_SUBMITTED",
+                    "executionStatus": "UNKNOWN",
+                    "instructionStatus": "UNKNOWN",
                     "bankInstructionSent": True,
-                    "paymentOrSettlementTriggered": False,
+                    "paymentOrSettlementTriggered": None,
                     "httpStatus": status,
+                    "idempotencyKeyReleased": False,
                     "correlationId": correlation_id,
                 }
             )
         )
         print(
-            f"ABN AMRO rejected the wire (HTTP {status}). Instruction NOT accepted. "
-            f"CorrelationId={correlation_id}",
+            f"ABN AMRO wire outcome ambiguous (HTTP {status or 'transport error'}). "
+            "DO NOT RETRY — reconcile against the bank's own status report; "
+            f"idempotency key remains claimed. CorrelationId={correlation_id}",
             file=sys.stderr,
         )
-        return 2
+        return 3
 
     # The bank's own acknowledgement decides the state — a 2xx without a
     # recognisable reference is UNKNOWN, not success.

@@ -25,6 +25,47 @@ import time
 import base64
 import hashlib
 import requests
+
+# W10-FINAL-SWEEP — durable idempotency guard for money-moving POSTs
+# (forced-credit fix / push-to-settlement / release-from-suspense /
+# trigger-posting-authority). Claimed on (payment_id, instruction_hash)
+# before send; duplicate -> fail closed, indeterminate -> reconcile,
+# never auto-resubmit.
+try:
+    from payment_idempotency import payment_post
+except ImportError:  # invoked outside Scripts/ on sys.path
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from payment_idempotency import payment_post
+
+_W10_VOLATILE = (
+    "timestamp", "time", "uuid", "nonce", "signature", "lick", "idempot",
+    "requestid", "request_id", "trace", "correlation", "audit", "sent",
+    "created", "updated", "date", "expir", "batchid", "batch_id", "runid",
+)
+
+
+def _w10_stable(obj):
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not any(t in str(k).lower().replace("-", "_").replace("_", "")
+                       for t in _W10_VOLATILE)
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_pid(url: str, body) -> str:
+    canon = json.dumps(
+        {"u": url.split("?")[0], "b": _w10_stable(body or {})},
+        sort_keys=True, default=str,
+    )
+    digest = hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"forced-credits-playbook:{url.split('?')[0]}:{digest}"
+
+
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, List, Any, Tuple
 from dataclasses import dataclass, field, asdict
@@ -338,12 +379,25 @@ class KoreNetClient:
 
     def _post(self, url: str, body: Optional[Dict] = None, params: Optional[Dict] = None, timeout: int = 60) -> Optional[Dict]:
         try:
-            r = self.session.post(url, json=body, params=params, timeout=timeout)
+            r = payment_post(
+                url,
+                payment_id=_w10_pid(url, body),
+                instruction={"url": url.split("?")[0], "body": _w10_stable(body or {})},
+                session=self.session,
+                json=body,
+                params=params,
+                timeout=timeout,
+            )
             if r.status_code in (200, 201, 202):
                 return r.json()
             print(f"  [API] POST {url} -> {r.status_code}")
         except requests.exceptions.RequestException as exc:
             print(f"  [API] POST {url} -> {exc}")
+        except Exception as exc:
+            # PaymentIdempotencyError (duplicate/indeterminate/conflict) and
+            # any other guard failure: fail closed — do NOT dispatch, surface
+            # for operator reconciliation.
+            print(f"  [API] POST {url} -> GUARD_BLOCKED {type(exc).__name__}: {exc}")
         return None
 
     def list_vaults(self) -> List[Dict]:

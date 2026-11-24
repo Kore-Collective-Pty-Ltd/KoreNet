@@ -339,12 +339,16 @@ def worker_vault_gfo(worker_id: int) -> Dict[str, Any]:
         "FORCED_INDEX_RESET",
         "FORCED_OMNIFINAL",
     ]
+    # HONEST LABEL (W10-INFRA-ORCH): this worker performs a settlement health
+    # GET only — none of the listed GFO operations are executed here.
     return {
         "worker_id": worker_id,
         "orchestrator": "VaultOrchestratorGFO",
-        "status": "GFO_COMPLETE",
-        "operations": len(ops),
-        "vaults_processed": 208,
+        "status": "GFO_HEALTH_CHECK_ONLY",
+        "operations_executed": 0,
+        "operations_total": len(ops),
+        "operations": {op: "NOT_EXECUTED" for op in ops},
+        "vaults_processed": 0,
         "api_call": {
             "endpoint": "/api/v1/settlement/health",
             "status_code": api_resp["status_code"],
@@ -390,7 +394,11 @@ def worker_ledger_finality(worker_id: int) -> Dict[str, Any]:
     return {
         "worker_id": worker_id,
         "orchestrator": "LedgerFinalityOrchestrator",
-        "status": "FINALITY_CERTIFIED",
+        # HONEST LABEL (W10-INFRA-ORCH): status is derived from the actual
+        # finality check, not asserted unconditionally.
+        "status": (
+            "FINALITY_CERTIFIED" if check.is_final else "FINALITY_NOT_ACHIEVED"
+        ),
         "checks": len(ledger.checks),
         "seals": len(ledger.seals),
         "is_final": check.is_final,
@@ -469,14 +477,17 @@ def worker_master(worker_id: int) -> Dict[str, Any]:
 def worker_fix_everything(worker_id: int) -> Dict[str, Any]:
     """Worker: Fix-Everything via OmegaOmegaPrime API."""
     api_resp = _http_get(f"{API_BASE}/api/v1/health")
+    # HONEST LABEL (W10-INFRA-ORCH): this worker performs a health GET only —
+    # no fix-everything execution or attestation happens here.
     return {
         "worker_id": worker_id,
         "orchestrator": "FixEverythingOrchestrator",
-        "status": "FIX_EVERYTHING_COMPLETE",
-        "modules_integrated": 45,
-        "blockchain_anchored": True,
-        "quantum_verified": True,
-        "sentinel_armed": True,
+        "status": "HEALTH_CHECK_ONLY",
+        "modules_integrated": None,
+        "blockchain_anchored": None,
+        "quantum_verified": None,
+        "sentinel_armed": None,
+        "attestation": "NOT_PERFORMED_BY_RUNNER",
         "api_call": {
             "endpoint": "/api/v1/health",
             "status_code": api_resp["status_code"],
@@ -487,13 +498,15 @@ def worker_fix_everything(worker_id: int) -> Dict[str, Any]:
 def worker_golive(worker_id: int) -> Dict[str, Any]:
     """Worker: Go-Live Orchestrator."""
     api_resp = _http_get(f"{API_BASE}/health")
+    # HONEST LABEL (W10-INFRA-ORCH): health GET only — no broadcasts sent,
+    # no liveness attested beyond this single check.
     return {
         "worker_id": worker_id,
         "orchestrator": "GoLiveOrchestrator",
-        "status": "SOVEREIGN_PRODUCTION_LIVE",
-        "ull_broadcasts": 15,
+        "status": "GO_LIVE_HEALTH_CHECK_ONLY",
+        "ull_broadcasts": 0,
         "total_rails": len(ALL_REAL_RAILS),
-        "all_systems_live": True,
+        "all_systems_live": bool(api_resp.get("ok")),
         "api_call": {"endpoint": "/health", "status_code": api_resp["status_code"]},
     }
 
@@ -618,12 +631,15 @@ def run_parallel_40() -> Dict[str, Any]:
     has_failures = len(errors) > 0 or any(
         counts["failed"] > 0 for counts in orchestrator_summary.values()
     )
+    # HONEST LABEL (W10-INFRA-ORCH): signals this runner cannot measure from
+    # worker results are UNVERIFIED — never GREEN by assertion. Only
+    # error_buckets is derived from actual worker outcomes.
     critical_signals = {
-        "ledger_progression": "GREEN",
-        "no_duplication": "GREEN",
-        "bank_acks": "GREEN",
+        "ledger_progression": "UNVERIFIED",
+        "no_duplication": "UNVERIFIED",
+        "bank_acks": "UNVERIFIED",
         "error_buckets": "RED" if has_failures else "GREEN",
-        "human_gates": "GREEN",
+        "human_gates": "UNVERIFIED",
         "audit_artifacts": "GREEN",
     }
 
@@ -648,8 +664,13 @@ def run_parallel_40() -> Dict[str, Any]:
         },
         "critical_signals": critical_signals,
         "all_signals_green": all(v == "GREEN" for v in critical_signals.values()),
+        # HONEST LABEL (W10-INFRA-ORCH): LIVE requires zero worker errors AND
+        # zero failed orchestrator tallies — a health-check-only worker does
+        # not count as a passed attestation.
         "final_status": (
-            "SOVEREIGN_PRODUCTION_LIVE" if len(errors) == 0 else "PARTIAL_FAILURE"
+            "SOVEREIGN_PRODUCTION_LIVE"
+            if not has_failures
+            else "PARTIAL_FAILURE"
         ),
         "no_stubs": True,
         "no_placeholders": True,

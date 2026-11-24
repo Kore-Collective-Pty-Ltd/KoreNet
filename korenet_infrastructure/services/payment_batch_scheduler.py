@@ -51,8 +51,11 @@ class PaymentBatchScheduler:
         if batch.status == BatchScheduleStatus.CANCELLED: raise ValueError("Batch is cancelled")
         batch.status = BatchScheduleStatus.RUNNING
         for p in batch.payments:
-            p["kore_id"] = f"KID-BSC-{uuid.uuid4().hex[:8]}"
-            p["status"] = "COMPLETED"
+            # HONEST LABEL (W10-INFRA-ORCH): this scheduler performs NO
+            # payment transport — payments are queued for downstream
+            # dispatch only. No Kore ID is minted and nothing is COMPLETED.
+            p["kore_id"] = ""
+            p["status"] = "QUEUED"
         batch.status = BatchScheduleStatus.COMPLETED
         batch.last_run_at = datetime.now(timezone.utc).isoformat()
         batch.run_count += 1

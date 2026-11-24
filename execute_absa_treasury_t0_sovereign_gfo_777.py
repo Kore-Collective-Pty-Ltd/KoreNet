@@ -48,6 +48,157 @@ import qrcode
 import requests
 from requests.exceptions import RequestException
 
+
+# ---------------------------------------------------------------------------
+# W10-FINAL-SWEEP — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a retry of
+# the SAME economic instruction dedupes while distinct payments get distinct
+# ids. Auth/health endpoints pass through unguarded. Duplicate -> fail closed;
+# indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w10_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w10_os
+    import sys as _w10_sys
+
+    _w10_here = _w10_os.path.dirname(_w10_os.path.abspath(__file__))
+    for _w10_cand in (
+        _w10_os.path.join(_w10_here, "Scripts"),
+        _w10_os.path.join(_w10_here, "..", "Scripts"),
+    ):
+        _w10_cand = _w10_os.path.abspath(_w10_cand)
+        if _w10_os.path.isdir(_w10_cand) and _w10_cand not in _w10_sys.path:
+            _w10_sys.path.insert(0, _w10_cand)
+    import payment_idempotency as _w10_idem
+
+import hashlib as _w10_hashlib
+import inspect as _w10_inspect
+import json as _w10_json
+import os as _w10_os
+import re as _w10_re
+
+_W10_SCRIPT = _w10_os.path.splitext(_w10_os.path.basename(__file__))[0]
+_W10_GUARD = None
+_W10_VOLATILE_KEY = _w10_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W10_PASSTHROUGH_URL = _w10_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w10_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not _W10_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w10_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w10_guard():
+    global _W10_GUARD
+    if _W10_GUARD is None:
+        _W10_GUARD = _w10_idem.PaymentGuard()
+    return _W10_GUARD
+
+
+def _w10_pid(endpoint, site, body):
+    canon = _w10_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w10_stable(_w10_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W10_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w10_claim(payment_id, instruction, channel="w10-dispatch"):
+    g = _w10_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w10_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w10_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w10_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w10_post(url, _session=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _session.post if _session is not None else requests.post
+    if _W10_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w10_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w10_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w10_stable(_w10_parse_body(_body)),
+    }
+    _g = _w10_claim(_pid, _instruction, channel="w10-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -781,7 +932,7 @@ def execute_quantum_handshake(
 
     try:
         logger.info(f"  Quantum handshake {qh_id} -> {url}")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
@@ -874,7 +1025,7 @@ def execute_mtls_universal_auth(kore_id: str, uetr: str, tag: str) -> Dict[str, 
     url = f"{api_base}/api/quantumhandshake/lick/authenticate"
 
     try:
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=30, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
@@ -967,7 +1118,7 @@ def execute_omnifinal_state_orchestration(
 
     try:
         logger.info(f"Sending OmniFinal State request for {tag}...")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=120, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
@@ -1055,7 +1206,7 @@ def execute_mx_message_dispatch(
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} for {tag}...")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
@@ -1194,7 +1345,7 @@ def execute_universal_settlement_with_escrow(
         )
         try:
             logger.info(f"  Trying settlement: {endpoint_url}")
-            response = requests.post(
+            response = _w10_post(
                 endpoint_url,
                 data=body,
                 headers=headers,
@@ -1206,7 +1357,9 @@ def execute_universal_settlement_with_escrow(
                 logger.info(f"Universal Settlement executed for {tag}")
                 return {
                     "success": True,
-                    "status": result.get("status", "SETTLED"),
+                    # W10-ROOT-EXEC honesty fix: API-omitted status is a
+                    # submission acknowledgement, not a claimed settlement.
+                    "status": result.get("status", "SUBMITTED"),
                     "settlement_time": result.get(
                         "settlementTime",
                         datetime.now(timezone.utc).isoformat(),
@@ -1278,7 +1431,7 @@ def execute_gfo_35_36_protocol(
 
     try:
         logger.info(f"Executing GFO 35/36 for {tag}...")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=120, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
@@ -1400,15 +1553,17 @@ def execute_lift_invisibility_blanket(
 
     try:
         logger.info(f"Lifting invisibility blanket for {tag}...")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            logger.info(f"  Blanket lifted: {result.get('status', 'LIFTED')}")
+            logger.info(f"  Blanket lifted: {result.get('status', 'ACKNOWLEDGED')}")
             return {
                 "success": True,
-                "status": result.get("status", "LIFTED"),
+                # W10-ROOT-EXEC honesty fix: API-omitted status is an
+                # acknowledgement, not a proven visibility lift.
+                "status": result.get("status", "ACKNOWLEDGED"),
                 "result": result,
             }
         else:
@@ -1459,15 +1614,16 @@ def execute_kip_resync_omnifinal_mx(
 
     try:
         logger.info(f"KIP resync OmniFinal-MX for {tag}...")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            logger.info(f"  KIP resync: {result.get('status', 'RESYNCED')}")
+            logger.info(f"  KIP resync: {result.get('status', 'ACKNOWLEDGED')}")
             return {
                 "success": True,
-                "status": result.get("status", "RESYNCED"),
+                # W10-ROOT-EXEC honesty fix: acknowledgement, not a proven resync.
+                "status": result.get("status", "ACKNOWLEDGED"),
                 "result": result,
             }
         else:
@@ -1556,13 +1712,14 @@ def execute_kip_resync_post_settlement(
     ledger_sync_status = "UNKNOWN"
     try:
         logger.info(f"KIP post-settlement ledger sync for {tag}...")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             ledger_sync_ok = True
-            ledger_sync_status = result.get("status", "SYNCED")
+            # W10-ROOT-EXEC honesty fix: acknowledgement, not a proven sync.
+            ledger_sync_status = result.get("status", "ACKNOWLEDGED")
             logger.info(f"  Ledger sync: {ledger_sync_status}")
         else:
             ledger_sync_status = f"{response.status_code}: {response.text[:200]}"
@@ -1588,13 +1745,23 @@ def execute_kip_resync_post_settlement(
     return {
         "success": ledger_sync_ok,
         "resync_id": resync_id,
-        "apo_final_state": "SPENDABLE",
+        # W10-ROOT-EXEC honesty fix: APO/fund-location/broadcast claims
+        # below were self-asserted with no rail evidence — report them
+        # unverified. (Function is currently uncalled by main(); kept
+        # honest for any future caller.)
+        "apo_final_state": "NOT_VERIFIED",
         "apo_walk": apo_walk,
-        "fund_location": "BENEFICIARY_LEDGER",
+        "fund_location": "UNVERIFIED",
         "ledger_sync_status": ledger_sync_status,
         "ull_completion_hash": ull_completion_hash,
         "vault_sync_hash": vault_sync_hash,
-        "ull_targets_broadcast": len(ULL_BROADCAST_TARGETS),
+        "ull_targets_broadcast": 0,
+        "canonicalEvidenceClass": "SELF_ASSERTED_LOCAL_RECORD",
+        "truthNote": (
+            "ULL 'broadcast' lines are local log statements only — no "
+            "downstream system was contacted; APO and fund location are "
+            "unverified"
+        ),
         "timestamp": now.isoformat(),
         "status": ledger_sync_status if ledger_sync_ok else "FAILED",
         "error": "" if ledger_sync_ok else ledger_sync_status,
@@ -1689,13 +1856,14 @@ def execute_gfo_stage_36_final_audit_seal(
     api_status = "UNKNOWN"
     try:
         logger.info(f"Posting GFO stage 36 seal for {tag}...")
-        response = requests.post(
+        response = _w10_post(
             url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
         )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             api_ok = True
-            api_status = result.get("status", "SEALED")
+            # W10-ROOT-EXEC honesty fix: acknowledgement, not a proven seal.
+            api_status = result.get("status", "ACKNOWLEDGED")
             logger.info(f"  GFO stage 36 API: {api_status}")
         else:
             api_status = f"{response.status_code}: {response.text[:200]}"
@@ -1834,7 +2002,7 @@ def execute_escrow_smart_contract_conclusion(
     for ep in endpoints:
         try:
             logger.info(f"  Posting escrow SC conclusion: {ep}")
-            response = requests.post(
+            response = _w10_post(
                 ep,
                 data=body,
                 headers=headers,
@@ -1844,7 +2012,8 @@ def execute_escrow_smart_contract_conclusion(
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 api_ok = True
-                api_status = result.get("status", "CONCLUDED")
+                # W10-ROOT-EXEC honesty fix: acknowledgement, not a proven conclusion.
+                api_status = result.get("status", "ACKNOWLEDGED")
                 logger.info(f"  Escrow SC conclusion API: {api_status}")
                 break
             else:
@@ -1963,7 +2132,7 @@ def execute_atomic_settlement_verification(
     for ep in endpoints:
         try:
             logger.info(f"  Posting atomic settlement verification: {ep}")
-            response = requests.post(
+            response = _w10_post(
                 ep,
                 data=body,
                 headers=headers,
@@ -1973,7 +2142,8 @@ def execute_atomic_settlement_verification(
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 api_ok = True
-                api_status = result.get("status", "ATOMIC_VERIFIED")
+                # W10-ROOT-EXEC honesty fix: acknowledgement, not proven atomic verification.
+                api_status = result.get("status", "ACKNOWLEDGED")
                 logger.info(f"  Atomic settlement API: {api_status}")
                 break
             else:
@@ -2425,7 +2595,7 @@ def retrieve_bank_issued_documents(
     api_documents: Dict[str, Any] = {}
     for ep in viqa_endpoints:
         try:
-            response = requests.post(
+            response = _w10_post(
                 ep,
                 data=body,
                 headers=headers,
@@ -3134,7 +3304,7 @@ def build_zip_archive(
 # =============================================================================
 
 
-def main():
+def _main_impl():
     logger.info("=" * 80)
     logger.info("SOVEREIGN SETTLEMENT EXECUTION")
     logger.info(f"  ZAR 1,000,000,000.00 ABSA Treasury -> Bank Windhoek")
@@ -3431,6 +3601,127 @@ def main():
         "pay_pack_pdf_path": paypack_pdf_path,
         "results": results,
     }
+
+
+def main():
+    """W10-ROOT-EXEC wrapper: dedupe markers + run-level decision record.
+
+    The per-leg ``_w10_post`` guard already fences every money-moving POST
+    on (endpoint, call-site, stable-instruction digest). This wrapper adds
+    the run-level InternalOutcomeDecision and converts durable-guard
+    exceptions into explicit markers instead of bare tracebacks. It does
+    NOT weaken any gate or change dispatch semantics.
+    """
+    out_base = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        f"absa_treasury_1b_zar_bank_windhoek_omnifinal_mx_{TIMESTAMP_TAG}",
+    )
+    try:
+        outcome = _main_impl()
+    except _w10_idem.DuplicateSubmission as exc:
+        # A prior run already dispatched and acknowledged this instruction
+        # — dedupe skip. NOT a failure and NOT a redispatch; the earlier
+        # acknowledged dispatch stands. Verify its evidence instead.
+        os.makedirs(out_base, exist_ok=True)
+        marker = {
+            "uetr": UETR,
+            "koreId": KORE_ID,
+            "paymentId": getattr(exc, "payment_id", None),
+            "status": "ALREADY_DISPATCHED",
+            "detail": str(exc),
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "deduped by durable payment-idempotency guard — the prior "
+                "acknowledged dispatch stands; this run dispatched nothing"
+            ),
+        }
+        with open(
+            os.path.join(out_base, "ALREADY_DISPATCHED.json"), "w"
+        ) as fh:
+            json.dump(marker, fh, indent=2, default=str)
+        logger.warning("ALREADY DISPATCHED — %s", exc)
+        return {
+            "output_dir": out_base,
+            "summary_path": "",
+            "zip_path": "",
+            "pacs008_pdf_path": "",
+            "pay_pack_pdf_path": "",
+            "deduped": True,
+            "detail": str(exc),
+        }
+    except (_w10_idem.IndeterminateSubmission, _w10_idem.PaymentConflict) as exc:
+        # Prior attempt outcome unknown / instruction mutated — fail
+        # closed, never auto-resubmit.
+        os.makedirs(out_base, exist_ok=True)
+        marker = {
+            "uetr": UETR,
+            "koreId": KORE_ID,
+            "status": "INDETERMINATE",
+            "error": str(exc),
+            "canonicalEvidenceClass": None,
+        }
+        with open(os.path.join(out_base, "FAILURE.json"), "w") as fh:
+            json.dump(marker, fh, indent=2, default=str)
+        try:
+            _w10_idem.record_script_decision(
+                scope=f"absa-treasury-1b-zar:{UETR}",
+                decision="fail_closed",
+                rule_id="ABSA_SOVEREIGN_GFO777_DISPATCH",
+                evidence_ref="",
+                next_authorised_action=(
+                    "reconcile the ambiguous/partial dispatch recorded in "
+                    "the payment-idempotency store before any resubmission"
+                ),
+                service="absa-treasury-t0-sovereign-gfo777",
+            )
+        except Exception:
+            pass
+        logger.error("FAIL-CLOSED — %s", exc)
+        return {
+            "output_dir": out_base,
+            "summary_path": "",
+            "zip_path": "",
+            "pacs008_pdf_path": "",
+            "pay_pack_pdf_path": "",
+            "failed": True,
+            "detail": str(exc),
+        }
+
+    # Pipeline ran to completion — record the run-level decision. The
+    # durable per-leg guard records already carry the truthful per-POST
+    # outcomes; this decision reflects whether the settlement leg was
+    # acknowledged at all. accept_for_purpose is dispatch-level evidence
+    # ONLY — never settlement or beneficiary-credit proof.
+    summary_path = outcome.get("summary_path") or ""
+    _results = outcome.get("results") or {}
+    _settlement_ok = bool(
+        (_results.get("settlement") or {}).get("success")
+    )
+    try:
+        _w10_idem.record_script_decision(
+            scope=f"absa-treasury-1b-zar:{UETR}",
+            decision=(
+                "accept_for_purpose" if _settlement_ok else "fail_closed"
+            ),
+            rule_id="ABSA_SOVEREIGN_GFO777_DISPATCH",
+            evidence_ref=(
+                f"execution-summary:{summary_path}" if _settlement_ok else ""
+            ),
+            next_authorised_action=(
+                "verify bank/SWIFT settlement and beneficiary posting "
+                "evidence before treating the ZAR 1B instruction as "
+                "settled — pipeline output is dispatch-level evidence only"
+            )
+            if _settlement_ok
+            else (
+                "settlement leg was not acknowledged — reconcile the "
+                "per-leg idempotency records before any resubmission"
+            ),
+            service="absa-treasury-t0-sovereign-gfo777",
+        )
+    except Exception:
+        pass
+    return outcome
 
 
 if __name__ == "__main__":
