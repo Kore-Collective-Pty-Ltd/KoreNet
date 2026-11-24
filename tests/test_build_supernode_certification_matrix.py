@@ -151,15 +151,18 @@ class CertificationMatrixTests(TestCase):
         for b in gen.build(REGISTRY)["blockers"]:
             self.assertTrue(b["owner"] and b["requirement"])
 
-
-
     def test_remediation_queue_matches_all_33_nodes_without_promoting_any(self):
         matrix = gen.build(REGISTRY)
         remediation = matrix["remediation"]
         self.assertEqual(remediation["mode"], "EVIDENCE_ONLY")
-        self.assertEqual(remediation["summary"], {
-            "pending": 33, "internal": 30, "externalOperator": 3,
-        })
+        self.assertEqual(
+            remediation["summary"],
+            {
+                "pending": 33,
+                "internal": 30,
+                "externalOperator": 3,
+            },
+        )
         self.assertEqual(len(remediation["nodes"]), 33)
         rows = {row["id"]: row for row in remediation["nodes"]}
         bank = rows["SN-BANK-ZA-FNB"]
@@ -172,12 +175,15 @@ class CertificationMatrixTests(TestCase):
         self.assertIn("Federation", external["independentEvidenceDimensions"])
         self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": 33})
 
-
     def test_33_mqsga_audits_are_not_inferred_from_registry(self):
         matrix = gen.build(REGISTRY)
-        self.assertEqual(matrix["mqsga"]["summary"],
-                         {"required": 33, "notEvidenced": 33, "independentlyVerified": 0})
-        self.assertEqual(list(gen.registry_validator.MQSGA_GATES), matrix["mqsga"]["gates"])
+        self.assertEqual(
+            matrix["mqsga"]["summary"],
+            {"required": 33, "notEvidenced": 33, "independentlyVerified": 0},
+        )
+        self.assertEqual(
+            list(gen.registry_validator.MQSGA_GATES), matrix["mqsga"]["gates"]
+        )
         for row in matrix["nodes"]:
             audit = row["mqsga"]
             self.assertEqual(audit["subjectId"], row["id"])
