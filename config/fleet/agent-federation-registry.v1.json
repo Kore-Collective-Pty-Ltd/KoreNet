@@ -4361,7 +4361,11 @@
         "humanApproval": "NONE"
       },
       "blockers": [
-        "Decide on integration; OpenAI workspace + app registration, read-only tool scopes"
+        "Decide on integration; OpenAI workspace + app registration, read-only tool scopes",
+        "Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI",
+        "Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered",
+        "Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence",
+        "Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then"
       ]
     },
     {
@@ -4381,7 +4385,10 @@
         "humanApproval": "NONE"
       },
       "blockers": [
-        "Read tenant app catalog via Graph; generate manifests for 14 agents without one"
+        "Read tenant app catalog via Graph; generate manifests for 14 agents without one",
+        "Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md)",
+        "Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key",
+        "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced"
       ]
     },
     {
