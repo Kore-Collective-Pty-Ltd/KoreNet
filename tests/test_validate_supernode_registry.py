@@ -158,3 +158,18 @@ class SuperNodeRegistryTests(TestCase):
     def test_remediation_policy_cannot_claim_non_evidence_mode(self):
         self.reg["remediationPolicy"]["mode"] = "AUTO_CERTIFY"
         self._assert_error("mode must be EVIDENCE_ONLY")
+
+
+    def test_mqsga_policy_requires_canonical_gates_and_seal_verification(self):
+        self.reg["remediationPolicy"]["mqsga"]["gates"][0] = "FAKE"
+        self._assert_error("canonical 16 MQSGA gates")
+        self.reg["remediationPolicy"]["mqsga"]["gates"][0] = "BUILD"
+        self.reg["remediationPolicy"]["mqsga"]["requireSealVerification"] = False
+        self._assert_error("mqsga.requireSealVerification")
+
+    def test_mqsga_registry_outcome_is_never_self_attested(self):
+        _node(self.reg, "SN-CORE-KOREID")["mqsga"] = {
+            "status": "ControlsVerified",
+            "auditId": "synthetic-or-unverified",
+        }
+        self._assert_error("MQSGA outcomes cannot be self-asserted")
