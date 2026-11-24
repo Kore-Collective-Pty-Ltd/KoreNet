@@ -3908,7 +3908,7 @@
   },
   {
    "Name": "umbrella-snapshotter",
-   "Kind": "Deployment",
+   "Kind": "CronJob",
    "Namespace": "korenet",
    "MinReplicas": 1,
    "MaxReplicas": 1,
