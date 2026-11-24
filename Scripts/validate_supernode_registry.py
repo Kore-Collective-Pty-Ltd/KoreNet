@@ -128,6 +128,48 @@ def validate(registry: dict, root: Path = ROOT) -> list[str]:
     if not write_gate:
         errors.append("writeGate must be declared")
 
+    # The remediation policy describes *which receipts to collect*. It never
+    # authorizes an agent to grant itself trust, execute settlement or declare
+    # production certification. Every known Part XXI dimension has one owner lane.
+    policy = registry.get("remediationPolicy")
+    if policy is not None:
+        dims = {
+            "Discovery", "Identity", "Ownership", "Registration",
+            "Enrollment", "Security", "Networking", "Trust",
+            "Federation", "Services", "Data", "Events", "AI",
+            "Memory", "Banking", "Settlement", "Audit",
+            "Observability", "Resilience", "Governance",
+            "Production", "Omega",
+        }
+        if not isinstance(policy, dict):
+            errors.append("remediationPolicy must be an object")
+        else:
+            if policy.get("mode") != "EVIDENCE_ONLY":
+                errors.append("remediationPolicy.mode must be EVIDENCE_ONLY")
+            if policy.get("acceptance") != "INDEPENDENT_REVIEW_REQUIRED":
+                errors.append("remediationPolicy must require independent review")
+            for key in ("externalAiRequiresOperatorIdentity",
+                        "noAutomaticFinancialExecution",
+                        "noAutomaticProductionAcceptance"):
+                if policy.get(key) is not True:
+                    errors.append(f"remediationPolicy.{key} must be true")
+            engineering = policy.get("engineeringEvidenceDimensions")
+            gated = policy.get("authorityGatedDimensions")
+            if (not isinstance(engineering, list) or not isinstance(gated, list)
+                    or not all(isinstance(d, str) for d in engineering + gated)):
+                errors.append("remediationPolicy dimensions must be string lists")
+            else:
+                lanes = engineering + gated
+                if len(lanes) != len(set(lanes)) or set(lanes) != dims:
+                    errors.append("remediationPolicy dimensions must uniquely partition Part XXI")
+                if {"Banking", "Settlement", "Federation"} & set(engineering):
+                    errors.append("remediationPolicy cannot internally authorize bank/federation evidence")
+            bank_kinds = policy.get("bankAuthoritativeEvidence")
+            if (not isinstance(bank_kinds, list) or
+                    set(bank_kinds) != BANK_ONLY_KINDS or
+                    len(bank_kinds) != len(BANK_ONLY_KINDS)):
+                errors.append("remediationPolicy must preserve bank-only evidence kinds")
+
     nodes = registry.get("nodes") or []
     if not isinstance(nodes, list) or not nodes:
         return errors + ["nodes must be a non-empty list"]
