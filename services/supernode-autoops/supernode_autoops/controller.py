@@ -47,14 +47,40 @@ FINANCIAL_CATEGORIES = {"INSTITUTIONAL", "SETTLEMENT", "TREASURY"}
 # This is *not* an assertion that engineering can grant bank permissions,
 # attest external identity, certify itself, or authorize production changes.
 INTERNAL_EVIDENCE_DIMENSIONS = {
-    "Discovery", "Enrollment", "Security", "Networking", "Trust",
-    "Services", "Data", "Events", "AI", "Memory", "Audit",
-    "Observability", "Resilience", "Governance", "Production", "Omega",
+    "Discovery",
+    "Enrollment",
+    "Security",
+    "Networking",
+    "Trust",
+    "Services",
+    "Data",
+    "Events",
+    "AI",
+    "Memory",
+    "Audit",
+    "Observability",
+    "Resilience",
+    "Governance",
+    "Production",
+    "Omega",
 }
 MQSGA_GATES = (
-    "BUILD", "UNIT", "INTEGRATION", "SECURITY", "CRYPTO", "POLICY",
-    "AUTHORIZATION", "RECONCILIATION", "FAILURE", "CHAOS", "RECOVERY",
-    "SBOM", "CONTAINER_SCAN", "DEPLOYMENT", "POST_DEPLOYMENT", "AUDIT",
+    "BUILD",
+    "UNIT",
+    "INTEGRATION",
+    "SECURITY",
+    "CRYPTO",
+    "POLICY",
+    "AUTHORIZATION",
+    "RECONCILIATION",
+    "FAILURE",
+    "CHAOS",
+    "RECOVERY",
+    "SBOM",
+    "CONTAINER_SCAN",
+    "DEPLOYMENT",
+    "POST_DEPLOYMENT",
+    "AUDIT",
 )
 SEVERITY_RANK = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 
@@ -127,7 +153,9 @@ def load_matrix(path: Optional[Path]) -> Optional[dict]:
     try:
         matrix = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise RegistryInvalid(f"cannot parse certification matrix {path}: {type(exc).__name__}") from exc
+        raise RegistryInvalid(
+            f"cannot parse certification matrix {path}: {type(exc).__name__}"
+        ) from exc
     if not isinstance(matrix, dict):
         raise RegistryInvalid("certification matrix must be an object")
     return matrix
@@ -152,10 +180,18 @@ def reconcile_matrix(registry: dict, matrix: Optional[dict]) -> List[Finding]:
             )
         ]
     rows = matrix.get("nodes")
-    if not isinstance(rows, list) or any(not isinstance(r, dict) or not r.get("id") for r in rows):
-        return [Finding("CERTIFICATION_MATRIX_STALE", "*", "HIGH",
-                        "certification matrix contains missing or malformed node entries",
-                        workOrder=True)]
+    if not isinstance(rows, list) or any(
+        not isinstance(r, dict) or not r.get("id") for r in rows
+    ):
+        return [
+            Finding(
+                "CERTIFICATION_MATRIX_STALE",
+                "*",
+                "HIGH",
+                "certification matrix contains missing or malformed node entries",
+                workOrder=True,
+            )
+        ]
     reg_nodes = {n["id"]: n for n in registry["nodes"]}
     mat_nodes = {n["id"]: n for n in rows}
     reg_ids, mat_ids = set(reg_nodes), set(mat_nodes)
@@ -173,38 +209,45 @@ def reconcile_matrix(registry: dict, matrix: Optional[dict]) -> List[Finding]:
             drift.append({"nodeId": node_id, "field": "outstandingDimensions"})
     counts = Counter(r.get("certification") for r in rows)
     summary = matrix.get("summary") or {}
-    if len(rows) != len(mat_nodes) or summary.get("nodes") != len(rows) or (
-        summary.get("byCertification") != dict(counts)
+    if (
+        len(rows) != len(mat_nodes)
+        or summary.get("nodes") != len(rows)
+        or (summary.get("byCertification") != dict(counts))
     ):
         drift.append({"nodeId": "*", "field": "matrixSummaryOrDuplicates"})
     mqsga = matrix.get("mqsga") or {}
     audit_summary = mqsga.get("summary") or {}
-    if (mqsga.get("gates") != list(MQSGA_GATES)
-            or audit_summary.get("required") != len(rows)
-            or audit_summary.get("notEvidenced") != len(rows)
-            or audit_summary.get("independentlyVerified") != 0
-            or mqsga.get("offlineVerification")
-               != "NOT_POSSIBLE: requires authenticated durable audit store"):
+    if (
+        mqsga.get("gates") != list(MQSGA_GATES)
+        or audit_summary.get("required") != len(rows)
+        or audit_summary.get("notEvidenced") != len(rows)
+        or audit_summary.get("independentlyVerified") != 0
+        or mqsga.get("offlineVerification")
+        != "NOT_POSSIBLE: requires authenticated durable audit store"
+    ):
         drift.append({"nodeId": "*", "field": "mqsgaPolicyOrSummary"})
     for row in rows:
         audit = row.get("mqsga") or {}
-        if (row.get("certification") != "NOT_CERTIFIED"
-                or audit.get("subjectId") != row.get("id")
-                or audit.get("status") != "NOT_EVIDENCED"
-                or audit.get("auditId") is not None
-                or audit.get("outcome") is not None
-                or audit.get("auditComplete") is not False
-                or audit.get("sealVerified") is not False
-                or audit.get("independentAuditorVerified") is not False
-                or audit.get("deployedDigestVerified") is not False
-                or audit.get("persistenceVerified") is not False
-                or audit.get("gateVerdicts")
-                   != {g: "NOT_RUN" for g in MQSGA_GATES}):
+        if (
+            row.get("certification") != "NOT_CERTIFIED"
+            or audit.get("subjectId") != row.get("id")
+            or audit.get("status") != "NOT_EVIDENCED"
+            or audit.get("auditId") is not None
+            or audit.get("outcome") is not None
+            or audit.get("auditComplete") is not False
+            or audit.get("sealVerified") is not False
+            or audit.get("independentAuditorVerified") is not False
+            or audit.get("deployedDigestVerified") is not False
+            or audit.get("persistenceVerified") is not False
+            or audit.get("gateVerdicts") != {g: "NOT_RUN" for g in MQSGA_GATES}
+        ):
             drift.append({"nodeId": row.get("id"), "field": "mqsgaUntrustedAssertion"})
     if reg_ids != mat_ids or drift:
         return [
             Finding(
-                "CERTIFICATION_MATRIX_STALE", "*", "HIGH",
+                "CERTIFICATION_MATRIX_STALE",
+                "*",
+                "HIGH",
                 "certification matrix identity, node metadata or summary is out of sync; "
                 "rerun Scripts/build_supernode_certification_matrix.py",
                 workOrder=True,
@@ -251,7 +294,9 @@ def certification_gap_findings(registry: dict, matrix: Optional[dict]) -> List[F
             continue
         findings.append(
             Finding(
-                "SUPERNODE_EVIDENCE_BACKLOG", row["id"], "MEDIUM",
+                "SUPERNODE_EVIDENCE_BACKLOG",
+                row["id"],
+                "MEDIUM",
                 f"{len(internal)} engineering-observable certification gaps "
                 f"and MQSGA independent audit require source receipts "
                 f"(not self-certification)",
@@ -269,7 +314,6 @@ def certification_gap_findings(registry: dict, matrix: Optional[dict]) -> List[F
             )
         )
     return findings
-
 
 
 def assess_probes(
@@ -427,7 +471,9 @@ def recommendations(
 
 def work_order_id(node_id: str, code: str, discriminator: str = "") -> str:
     digest = hashlib.sha256(
-        (f"{node_id}|{code}" + (f"|{discriminator}" if discriminator else "")).encode("utf-8")
+        (f"{node_id}|{code}" + (f"|{discriminator}" if discriminator else "")).encode(
+            "utf-8"
+        )
     ).hexdigest()
     return f"AUTOOPS-{digest[:16].upper()}"
 
@@ -458,8 +504,13 @@ def to_work_order(f: Finding, registry: dict) -> Dict[str, Any]:
     }.get(f.code, "Finding no longer reported by the controller")
     return {
         "workOrderId": work_order_id(
-            f.nodeId, f.code,
-            str(f.data.get("requirement", "")) if f.code == "ENGINEERING_BLOCKER_OPEN" else "",
+            f.nodeId,
+            f.code,
+            (
+                str(f.data.get("requirement", ""))
+                if f.code == "ENGINEERING_BLOCKER_OPEN"
+                else ""
+            ),
         ),
         "nodeId": f.nodeId,
         "code": f.code,
@@ -477,7 +528,9 @@ def to_work_order(f: Finding, registry: dict) -> Dict[str, Any]:
         "desired": acceptance,
         "acceptance": acceptance,
         "state": "PENDING",
-        "evidenceRequirements": f.data if f.code == "SUPERNODE_EVIDENCE_BACKLOG" else {},
+        "evidenceRequirements": (
+            f.data if f.code == "SUPERNODE_EVIDENCE_BACKLOG" else {}
+        ),
         "mqsga": {
             "required": bool((registry.get("remediationPolicy") or {}).get("mqsga")),
             "state": "NOT_EVIDENCED",
@@ -489,7 +542,7 @@ def to_work_order(f: Finding, registry: dict) -> Dict[str, Any]:
             "auditorIndependentVerified": False,
             "deployedDigestVerified": False,
             "releaseCondition": "ControlsVerified from independently verified, durable and "
-                                "seal-valid MQSGA audit; producer cannot self-certify",
+            "seal-valid MQSGA audit; producer cannot self-certify",
         },
     }
 
@@ -616,8 +669,7 @@ def run_cycle(
     # Never create gap-remediation work orders based on stale or malformed
     # evidence. Only the safe matrix-rebuild proposal is emitted in that case.
     gap_findings = (
-        certification_gap_findings(registry, matrix)
-        if not matrix_findings else []
+        certification_gap_findings(registry, matrix) if not matrix_findings else []
     )
     findings = (
         matrix_findings
