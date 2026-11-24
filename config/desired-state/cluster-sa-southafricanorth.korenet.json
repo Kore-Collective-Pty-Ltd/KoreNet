@@ -3891,14 +3891,14 @@
    "Name": "umbrella-pdf-renderer",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "1",
-    "korenet.io/floor-basis": "redundancy-floor-1; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; charts/korenet-umbrella clamps every chartedImages service to max(2,replicaCount); uplift 2026-11-24 per owner directive"
    },
    "Baseline": {
     "scaledToZero": "false",
@@ -3908,16 +3908,16 @@
   },
   {
    "Name": "umbrella-snapshotter",
-   "Kind": "CronJob",
+   "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
-    "korenet.io/approved-replicas": "1",
-    "korenet.io/floor-basis": "redundancy-floor-1; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; charts/korenet-umbrella clamps every chartedImages service to max(2,replicaCount); uplift 2026-11-24 per owner directive"
    },
    "Baseline": {
     "scaledToZero": "false",
@@ -3957,6 +3957,96 @@
     "role": "observer-evidence-tier",
     "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.3@sha256:2efdaa96819406ad4976f1cbace8b6232977a4abb572fccdedf0591de9da989c",
     "observedReplicas": "2/2"
+   }
+  },
+  {
+   "Name": "umbrella-api",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-dashboard",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-evidence-worker",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-pdf-renderer",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-snapshotter",
+   "Kind": "CronJob",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
    }
   }
  ],
