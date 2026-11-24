@@ -446,3 +446,28 @@ prior exceptions. `TeamsApprovalOutboxWorker` — previously failing HIGH every
   `PostgresObservationStore`, OmniView adapters, Krpt `NpgsqlDataSource` binding,
   KoreEcoSystem subrepos, then data migration via `KoreNet.Data.Migrator` and
   server decommission. `korenetprog` still shows ~211 active connections.
+
+## Session 9 addendum — 2026-11-23/24 (Postgres→SQL migration, first store ported)
+
+**Scope decision:** Postgres (`korenetprog`) is live — ~211 active connections
+(Azure metric). Target is **Azure SQL Database** (`korenet-sql-san-prod`), not
+Managed Instance — FabricDb/audit/settlement already consolidated there;
+no instance-level features are needed.
+
+- **First port landed:** `IAnomalyRepository` in `KoreNet.API` swapped from
+  `PostgresAnomalyRepository` → `SqlAnomalyRepository` (already existed,
+  KoreDb dialect-aware). Queries schema-qualified to `fabric.sentinel_*`
+  matching `db/azure-sql/002_fabric_api_parity.sql`. The startup
+  `PostgresManagedServicePolicy` enforcement at Program.cs is removed — the
+  API no longer requires a managed-PG `FabricDb` string to boot.
+- Deployed `korenet-api:20261122-4bd81ea0cc` → digest `sha256:9f80cdcb` on
+  all 4 surfaces (korenet-api, korenet-korenet-api, + both api-clients).
+  Verified 8h+: all pods Ready, zero 28P01 / PRODUCTION-ENFORCEMENT /
+  sentinel_anomalies errors.
+- **Remaining PG surface** (~100 files): ~40 *UetrSearchService clones,
+  dedicated stores (KoreIdEntanglement, EdgeNode ObservationStore,
+  PaymentMirror Tranche, RTGS Ledger, JPM CallbackArchive, OracleProvenance,
+  KoreOps, OmniView adapters), Krpt outbox binding, KoreEcoSystem subrepos.
+  SQL twins already exist for the Krpt stores — pattern established.
+- Data migration of `korenetprog` tables still pending (KoreNet.Data.Migrator
+  is verify-only today); secrets/env/decommission after consumers drain.
