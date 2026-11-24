@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: true
           ref: feat/usettl-three-route-preflight
       - uses: actions/setup-python@v5
