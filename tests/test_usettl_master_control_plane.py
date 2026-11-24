@@ -76,8 +76,17 @@ class MasterControlPlaneTests(unittest.TestCase):
         self.assertFalse(self.request("DE-DEUTSCHE-BANK-AG", "NOSTRO_CROSSING",
                                       relationshipId="DE-JP-DB-SMBC-CANDIDATE").allowed)
 
+    def test_no_unscoped_bank_wide_financial_hold(self):
+        # Requiring exact pairing ID preserves any independently authorised
+        # legacy bank pairing for the same institution.
+        decision = self.request("DE-DEUTSCHE-BANK-AG", "BANK_TRANSFER")
+        self.assertEqual(decision.reason, "EXACT_PAIRING_ID_REQUIRED")
+        self.assertEqual(decision.scope_disposition, "UNSCOPED_NOT_A_GLOBAL_ROUTE_HOLD")
+        self.assertFalse(decision.allowed)
+
     def test_eswatini_purchase_not_bank_signature(self):
-        d = self.request("SZ-ESWATINIBANK-SDSBSZMB", "BENEFICIARY_CREDIT")
+        d = self.request("SZ-ESWATINIBANK-SDSBSZMB", "BENEFICIARY_CREDIT",
+                         pairingId="USETTL-PREP-SZ-ESWATINIBANK-20261124")
         self.assertFalse(d.allowed)
         self.assertEqual(d.reason, "PREPARED_PAIRING_NOT_BANK_AUTHORIZED")
 
@@ -118,6 +127,7 @@ class MasterControlPlaneTests(unittest.TestCase):
             connection.close()
             conn = HTTPConnection("127.0.0.1", server.server_port)
             payload = json.dumps({"institutionId": "JP-SMBC",
+                                  "pairingId": "USETTL-PREP-JP-SMBC-20261124",
                                   "operation": "BENEFICIARY_CREDIT",
                                   "correlationId": "TEST-HTTP"})
             conn.request("POST", "/v1/evaluate", payload, {
@@ -214,6 +224,7 @@ class MasterControlPlaneTests(unittest.TestCase):
         self.assertNotIn("financialExecutionEnabled", TERMS)
         self.assertEqual(TERMS["financialExecutionPolicy"], "PER_INSTITUTION_PAIRING")
         self.assertEqual(TERMS["scope"], "PREPARED_PAIRINGS_ONLY")
+        self.assertEqual(TERMS["coverageScope"], "ALL_CANONICAL_USETTL_KSSCP_MEMBERS")
         self.assertFalse(any(p["financialExecutionEnabled"] for p in TERMS["institutions"]))
 
 
