@@ -37,7 +37,18 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lock")]
-        public async Task<IActionResult> LockPayment([FromBody] PLXLockRequest request) => Ok(new { success = true, lockId = $"PLX-{Guid.NewGuid().ToString()[..8].ToUpper()}", transactionId = request.TransactionId, amount = request.Amount, currency = request.Currency ?? "ZAR", lockType = request.LockType ?? "STANDARD", expiresAt = DateTime.UtcNow.AddHours(24).ToString("O"), status = "LOCKED", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> LockPayment([FromBody] PLXLockRequest request)
+        {
+            // Truthful blocked: no PayLockX lock/escrow service is wired into this API surface; the previous stub fabricated lock lifecycle states with no persistence or settlement evidence.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "PayLockX payment locking is not implemented on this surface.",
+                missingDependency = "PayLockX payment-lock / escrow service",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Release Lock.
         /// </summary>
@@ -48,7 +59,18 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lock/{lockId}/release")]
-        public async Task<IActionResult> ReleaseLock(string lockId) => Ok(new { success = true, lockId, status = "RELEASED", releasedAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ReleaseLock(string lockId)
+        {
+            // Truthful blocked: no PayLockX lock/escrow service is wired into this API surface; the previous stub fabricated lock lifecycle states with no persistence or settlement evidence.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "PayLockX lock release is not implemented on this surface.",
+                missingDependency = "PayLockX payment-lock / escrow service",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Extend Lock.
         /// </summary>
@@ -60,7 +82,18 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lock/{lockId}/extend")]
-        public async Task<IActionResult> ExtendLock(string lockId, [FromBody] PLXExtendRequest request) => Ok(new { success = true, lockId, newExpiry = DateTime.UtcNow.AddHours(request.ExtendHours > 0 ? request.ExtendHours : 24).ToString("O"), status = "EXTENDED", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ExtendLock(string lockId, [FromBody] PLXExtendRequest request)
+        {
+            // Truthful blocked: no PayLockX lock/escrow service is wired into this API surface; the previous stub fabricated lock lifecycle states with no persistence or settlement evidence.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "PayLockX lock extension is not implemented on this surface.",
+                missingDependency = "PayLockX payment-lock / escrow service",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Lock.
         /// </summary>
@@ -71,7 +104,18 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("lock/{lockId}")]
-        public async Task<IActionResult> GetLock(string lockId) => Ok(new { success = true, lockId, status = "LOCKED", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetLock(string lockId)
+        {
+            // Truthful blocked: no PayLockX lock/escrow service is wired into this API surface; the previous stub fabricated lock lifecycle states with no persistence or settlement evidence.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "PayLockX lock status lookup is not implemented on this surface.",
+                missingDependency = "PayLockX payment-lock / escrow service",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// List Locks.
         /// </summary>
@@ -92,7 +136,18 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow")]
-        public async Task<IActionResult> CreateEscrowLock([FromBody] PLXEscrowRequest request) => Ok(new { success = true, escrowLockId = $"PLX-ESC-{Guid.NewGuid().ToString()[..8].ToUpper()}", amount = request.Amount, conditions = request.Conditions, status = "ESCROWED", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> CreateEscrowLock([FromBody] PLXEscrowRequest request)
+        {
+            // Truthful blocked: no PayLockX lock/escrow service is wired into this API surface; the previous stub fabricated lock lifecycle states with no persistence or settlement evidence.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "PayLockX escrow locking is not implemented on this surface.",
+                missingDependency = "PayLockX payment-lock / escrow service",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Health.
         /// </summary>

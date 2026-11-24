@@ -179,6 +179,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            {{- if .Values.scaleControl.enabled }}
+            # Scale-control instruction store directory — the host resolves
+            # Omega:ScaleControl:InstructionDirectory (Program.cs) and the
+            # FileScaleInstructionStore scans it for *.json instructions.
+            - name: Omega__ScaleControl__InstructionDirectory
+              value: {{ .Values.scaleControl.instructionDirectory | quote }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
@@ -195,6 +202,11 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.scaleControl.enabled }}
+            - name: scale-control-instructions
+              mountPath: {{ .Values.scaleControl.instructionDirectory }}
+              readOnly: true
+            {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -204,6 +216,11 @@ spec:
             name: korenet-sentinel-yaml
         - name: tmp
           emptyDir: {}
+        {{- if .Values.scaleControl.enabled }}
+        - name: scale-control-instructions
+          configMap:
+            name: {{ .Values.scaleControl.instructionsConfigMap }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

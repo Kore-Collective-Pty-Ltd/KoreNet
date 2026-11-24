@@ -16,19 +16,22 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class StablecoinApiController : ControllerBase
     {
-        private readonly IStablecoinService _stablecoinService;
         private readonly ILogger<StablecoinApiController> _logger;
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalVisibilityService _visibilityService;
 
-        public StablecoinApiController(IStablecoinService stablecoinService, ILogger<StablecoinApiController> logger,
+        // NOTE: KoreNet.API.Services.IStablecoinService (cluster proxy) is not
+        // registered in DI, and Stablecoin.Module.Services.IStablecoinService
+        // requires an AuthorizationCode for mint/burn plus walletId (not
+        // address) semantics — so no truthful backing service exists for these
+        // endpoints and they return 501 NOT_IMPLEMENTED.
+        public StablecoinApiController(ILogger<StablecoinApiController> logger,
             IUniversalLickService lickService,
             IUniversalVisibilityService visibilityService)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
 
-            _stablecoinService = stablecoinService;
             _logger = logger;
         }
         /// <summary>
@@ -43,17 +46,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("mint")]
         public async Task<IActionResult> Mint([FromBody] StablecoinMintRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no stablecoin mint/burn/transfer/supply service is reachable from this API surface (the KoreNet.API.Services proxy is unregistered and the Stablecoin.Module service requires an AuthorizationCode plus walletId semantics); the previous stub fabricated MINTED/BURNED/COMPLETED/REDEEMED states, supplies and peg data.
+            return StatusCode(501, new
             {
-                success = true,
-                mintId = $"MINT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                currency = request.StablecoinType ?? "KUSD",
-                toAddress = request.ToAddress,
-                transactionHash = $"0x{Guid.NewGuid():N}",
-                collateralLocked = request.Amount,
-                status = "MINTED",
-                mintedAt = DateTime.UtcNow.ToString("O")
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Stablecoin mint is not implemented on this surface.",
+                missingDependency = "Stablecoin mint/burn/transfer/supply service (Stablecoin.Module with AuthorizationCode-gated mint/burn)",
+                timestamp = DateTime.UtcNow.ToString("O")
             });
         }
         /// <summary>
@@ -68,17 +68,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("burn")]
         public async Task<IActionResult> Burn([FromBody] StablecoinBurnRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no stablecoin mint/burn/transfer/supply service is reachable from this API surface (the KoreNet.API.Services proxy is unregistered and the Stablecoin.Module service requires an AuthorizationCode plus walletId semantics); the previous stub fabricated MINTED/BURNED/COMPLETED/REDEEMED states, supplies and peg data.
+            return StatusCode(501, new
             {
-                success = true,
-                burnId = $"BURN-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                currency = request.StablecoinType ?? "KUSD",
-                fromAddress = request.FromAddress,
-                transactionHash = $"0x{Guid.NewGuid():N}",
-                collateralReleased = request.Amount,
-                status = "BURNED",
-                burnedAt = DateTime.UtcNow.ToString("O")
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Stablecoin burn is not implemented on this surface.",
+                missingDependency = "Stablecoin mint/burn/transfer/supply service (Stablecoin.Module with AuthorizationCode-gated mint/burn)",
+                timestamp = DateTime.UtcNow.ToString("O")
             });
         }
         /// <summary>
@@ -93,16 +90,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer([FromBody] StablecoinTransferRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no stablecoin mint/burn/transfer/supply service is reachable from this API surface (the KoreNet.API.Services proxy is unregistered and the Stablecoin.Module service requires an AuthorizationCode plus walletId semantics); the previous stub fabricated MINTED/BURNED/COMPLETED/REDEEMED states, supplies and peg data.
+            return StatusCode(501, new
             {
-                success = true,
-                transferId = $"STXF-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                from = request.FromAddress,
-                to = request.ToAddress,
-                amount = request.Amount,
-                currency = request.StablecoinType ?? "KUSD",
-                transactionHash = $"0x{Guid.NewGuid():N}",
-                status = "COMPLETED",
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Stablecoin transfer is not implemented on this surface.",
+                missingDependency = "Stablecoin mint/burn/transfer/supply service (Stablecoin.Module with AuthorizationCode-gated mint/burn)",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -118,14 +112,13 @@ namespace KoreNet.API.Controllers
         [HttpGet("supply/{stablecoinType}")]
         public async Task<IActionResult> GetSupply(string stablecoinType)
         {
-            return Ok(new
+            // Truthful blocked: no stablecoin mint/burn/transfer/supply service is reachable from this API surface (the KoreNet.API.Services proxy is unregistered and the Stablecoin.Module service requires an AuthorizationCode plus walletId semantics); the previous stub fabricated MINTED/BURNED/COMPLETED/REDEEMED states, supplies and peg data.
+            return StatusCode(501, new
             {
-                success = true,
-                stablecoinType,
-                totalSupply = 0m,
-                circulatingSupply = 0m,
-                collateralRatio = 1.0,
-                pegPrice = 1.0m,
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Stablecoin supply lookup is not implemented on this surface.",
+                missingDependency = "Stablecoin mint/burn/transfer/supply service (Stablecoin.Module with AuthorizationCode-gated mint/burn)",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -141,12 +134,13 @@ namespace KoreNet.API.Controllers
         [HttpGet("balance/{address}")]
         public async Task<IActionResult> GetBalance(string address, [FromQuery] string type = "KUSD")
         {
-            return Ok(new
+            // Truthful blocked: no stablecoin mint/burn/transfer/supply service is reachable from this API surface (the KoreNet.API.Services proxy is unregistered and the Stablecoin.Module service requires an AuthorizationCode plus walletId semantics); the previous stub fabricated MINTED/BURNED/COMPLETED/REDEEMED states, supplies and peg data.
+            return StatusCode(501, new
             {
-                success = true,
-                address,
-                stablecoinType = type,
-                balance = 0m,
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Stablecoin balance lookup is not implemented on this surface.",
+                missingDependency = "Stablecoin mint/burn/transfer/supply service (Stablecoin.Module with AuthorizationCode-gated mint/burn)",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -162,16 +156,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("redeem")]
         public async Task<IActionResult> Redeem([FromBody] StablecoinRedeemRequest request)
         {
-            return Ok(new
+            // Truthful blocked: no stablecoin mint/burn/transfer/supply service is reachable from this API surface (the KoreNet.API.Services proxy is unregistered and the Stablecoin.Module service requires an AuthorizationCode plus walletId semantics); the previous stub fabricated MINTED/BURNED/COMPLETED/REDEEMED states, supplies and peg data.
+            return StatusCode(501, new
             {
-                success = true,
-                redeemId = $"RDM-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                stablecoinBurned = request.Amount,
-                fiatReleased = request.Amount,
-                fiatCurrency = "USD",
-                toAccount = request.ToAccount,
-                status = "REDEEMED",
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Stablecoin redemption is not implemented on this surface.",
+                missingDependency = "Stablecoin mint/burn/transfer/supply service (Stablecoin.Module with AuthorizationCode-gated mint/burn)",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

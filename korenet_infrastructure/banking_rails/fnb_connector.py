@@ -643,7 +643,7 @@ class FNBConnector(BankingRailConnector):
         status_map = {
             "COMPLETED": PaymentStatus.SETTLED,
             "PROCESSED": PaymentStatus.SETTLED,
-            "PENDING": PaymentStatus.PENDING,
+            "PENDING": PaymentStatus.PROCESSING,
             "IN_PROGRESS": PaymentStatus.PROCESSING,
             "FAILED": PaymentStatus.FAILED,
             "REJECTED": PaymentStatus.REJECTED,

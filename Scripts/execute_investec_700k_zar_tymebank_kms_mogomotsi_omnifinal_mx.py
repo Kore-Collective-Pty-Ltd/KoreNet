@@ -68,6 +68,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import urllib3
 from scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
 
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
+
 # Suppress SSL warnings for self-signed Kore Collective Root CA
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -775,6 +783,23 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
         ),
     ]
 
+    # Durable idempotency: ONE stable (payment_id, instruction_hash) across the
+    # hydration fallback loop — hydration moves the payment amount into the
+    # nostro, so a duplicate here is a funding double-count. A definitive 4xx
+    # is safe to retry on the next endpoint; timeout/5xx is INDETERMINATE.
+    _hyd_pid = (
+        "investec-700k-zar-tymebank-kms-mogomotsi:nostro-hydration"
+    )
+    _hyd_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "operationType": "NOSTRO_HYDRATION",
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "infinityFundId": SOURCE_TREASURY["infinity_fund_id"],
+        "leg": "nostro-hydration",
+    }
+
     last_error = ""
     for endpoint_url, lick_variant, skip_lick in hydration_endpoints:
         headers, body = make_api_headers_and_body(
@@ -782,11 +807,18 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
         )
         headers["X-Krpt-Route"] = "nostro-hydration-infinity-fund"
         headers["X-Infinity-Fund-Id"] = SOURCE_TREASURY["infinity_fund_id"]
+        headers["X-Idempotency-Key"] = wire_idempotency_key(_hyd_pid, _hyd_inst)
 
         try:
             logger.info(f"Trying nostro hydration endpoint: {endpoint_url}")
-            response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120, verify=False
+            response = payment_post(
+                endpoint_url,
+                payment_id=_hyd_pid,
+                instruction=_hyd_inst,
+                data=body,
+                headers=headers,
+                timeout=120,
+                verify=False,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -814,6 +846,37 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
                     f"{response.status_code}: {response.text[:200]}"
                 )
                 logger.warning(f"  {last_error}")
+        except DuplicateSubmission as exc:
+            logger.error(
+                "Nostro hydration already executed — refusing resubmit: %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "DUPLICATE_BLOCKED",
+                "error": str(exc),
+            }
+        except IndeterminateSubmission as exc:
+            logger.error(
+                "Nostro hydration outcome UNKNOWN — reconcile before "
+                "resubmit: %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "INDETERMINATE",
+                "error": str(exc),
+            }
+        except PaymentConflict as exc:
+            logger.error(
+                "Nostro hydration instruction conflict (fail-closed): %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": str(exc),
+            }
         except RequestException as e:
             last_error = f"Nostro hydration endpoint {endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
@@ -963,10 +1026,32 @@ def execute_mx_message_dispatch(
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/orchestration/resync"
 
+    # Durable idempotency: stable (payment_id, instruction_hash) claimed BEFORE
+    # dispatch. Instruction identity is amount/currency/rail/party accounts
+    # only — per-run kore_id/uetr/mx ids are deliberately excluded.
+    _mx_pid = "investec-700k-zar-tymebank-kms-mogomotsi:mx-pacs008-dispatch"
+    _mx_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "creditorAccount": BENEFICIARY["account_number"],
+        "creditorBic": BENEFICIARY["swift_bic"],
+        "leg": "pacs008-dispatch",
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_mx_pid, _mx_inst)
+
     try:
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
-        response = requests.post(
-            url, data=body, headers=headers, timeout=60, verify=False
+        response = payment_post(
+            url,
+            payment_id=_mx_pid,
+            instruction=_mx_inst,
+            data=body,
+            headers=headers,
+            timeout=60,
+            verify=False,
         )
         if response.status_code in [200, 201, 202]:
             try:
@@ -990,6 +1075,32 @@ def execute_mx_message_dispatch(
                 "status": "FAILED",
                 "error": error_msg,
             }
+    except DuplicateSubmission as exc:
+        error_msg = f"MX dispatch already completed — refusing resubmit: {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "DUPLICATE_BLOCKED",
+            "error": error_msg,
+        }
+    except IndeterminateSubmission as exc:
+        error_msg = (
+            f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "INDETERMINATE",
+            "error": error_msg,
+        }
+    except PaymentConflict as exc:
+        error_msg = f"MX dispatch instruction conflict (fail-closed): {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "FAILED",
+            "error": error_msg,
+        }
     except RequestException as e:
         error_msg = f"MX dispatch API request failed: {e}"
         logger.error(error_msg)
@@ -1098,17 +1209,42 @@ def execute_universal_settlement(
         ),
     ]
 
+    # Durable idempotency: ONE stable (payment_id, instruction_hash) across the
+    # whole endpoint fallback loop — a definitive 4xx on one endpoint is safe
+    # to retry on the next, but a timeout/5xx is INDETERMINATE and aborts.
+    _st_pid = (
+        "investec-700k-zar-tymebank-kms-mogomotsi:universal-settlement"
+    )
+    _st_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "creditorAccount": BENEFICIARY["account_number"],
+        "creditorBic": BENEFICIARY["swift_bic"],
+        "leg": "universal-settlement",
+    }
+
     last_error = ""
     for endpoint_url, lick_variant, skip_lick in settlement_endpoints:
         headers, body = make_api_headers_and_body(
             kore_id, settlement_payload, lick_variant, skip_lick=skip_lick
         )
         headers["X-Krpt-Route"] = "investec-universal-settlement-international-transfer"
+        headers["X-Idempotency-Key"] = wire_idempotency_key(_st_pid, _st_inst)
 
         try:
             logger.info(f"Trying settlement endpoint: {endpoint_url}")
-            response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120, verify=False
+            response = payment_post(
+                endpoint_url,
+                payment_id=_st_pid,
+                instruction=_st_inst,
+                data=body,
+                headers=headers,
+                timeout=120,
+                verify=False,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -1136,6 +1272,34 @@ def execute_universal_settlement(
                     f"{response.status_code}: {response.text[:200]}"
                 )
                 logger.warning(f"  {last_error}")
+        except DuplicateSubmission as exc:
+            logger.error(
+                "Settlement already dispatched — refusing resubmit: %s", exc
+            )
+            return {
+                "success": False,
+                "status": "DUPLICATE_BLOCKED",
+                "error": str(exc),
+            }
+        except IndeterminateSubmission as exc:
+            logger.error(
+                "Settlement outcome UNKNOWN — reconcile before resubmit: %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "INDETERMINATE",
+                "error": str(exc),
+            }
+        except PaymentConflict as exc:
+            logger.error(
+                "Settlement instruction conflict (fail-closed): %s", exc
+            )
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": str(exc),
+            }
         except RequestException as e:
             last_error = f"Settlement endpoint {endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
@@ -1271,9 +1435,31 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
     headers, body = make_api_headers_and_body(kore_id, gfo_payload, "gfo-execute-full")
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/execute-full"
 
+    # Durable idempotency: GFO execute-full carries Amount/AccountNumber with
+    # IsSimulation=False — it is a payment-protocol execution leg, so it gets
+    # the same stable (payment_id, instruction_hash) claim as dispatch/settle.
+    _gfo_pid = "investec-700k-zar-tymebank-kms-mogomotsi:gfo-crossing"
+    _gfo_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "creditorAccount": BENEFICIARY["account_number"],
+        "creditorBic": BENEFICIARY["swift_bic"],
+        "leg": "gfo-crossing",
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_gfo_pid, _gfo_inst)
+
     try:
-        response = requests.post(
-            url, data=body, headers=headers, timeout=120, verify=False
+        response = payment_post(
+            url,
+            payment_id=_gfo_pid,
+            instruction=_gfo_inst,
+            data=body,
+            headers=headers,
+            timeout=120,
+            verify=False,
         )
         if response.status_code in [200, 201]:
             result = response.json()
@@ -1305,6 +1491,37 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
                 "node_desk_status": "UNKNOWN",
                 "error": error_msg,
             }
+    except DuplicateSubmission as exc:
+        error_msg = (
+            f"GFO crossing already executed — refusing resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "DUPLICATE_BLOCKED",
+            "error": error_msg,
+        }
+    except IndeterminateSubmission as exc:
+        error_msg = (
+            f"GFO crossing outcome UNKNOWN — reconcile before resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "INDETERMINATE",
+            "error": error_msg,
+        }
+    except PaymentConflict as exc:
+        error_msg = f"GFO crossing instruction conflict (fail-closed): {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "FAILED",
+            "error": error_msg,
+        }
     except RequestException as e:
         error_msg = f"GFO protocol request failed: {e}"
         logger.error(error_msg)
