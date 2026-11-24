@@ -95,6 +95,9 @@ def make_handler(plane: USETTLControlPlane | Callable[[], USETTLControlPlane], a
                 return self._send(415, {"error": "JSON_REQUIRED"})
             try:
                 payload = json.loads(self.rfile.read(int(length)))
+            except (ValueError, TypeError, json.JSONDecodeError):
+                return self._send(400, {"error": "INVALID_REQUEST"})
+            try:
                 current = current_plane()
             except (OSError, ValueError, ControlPlaneConfigError):
                 return self._send(503, {"error": "MEMBERSHIP_REGISTRY_UNAVAILABLE"})
