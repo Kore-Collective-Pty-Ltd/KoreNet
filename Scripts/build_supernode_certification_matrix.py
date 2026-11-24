@@ -252,7 +252,10 @@ def mqsga_audit_requirement(node: dict, registry: dict) -> dict:
         "independentAuditorVerified": False,
         "deployedDigestVerified": False,
         "persistenceVerified": False,
-        "requiredKinds": [policy.get("auditKind"), policy.get("afterDeploymentAuditKind")],
+        "requiredKinds": [
+            policy.get("auditKind"),
+            policy.get("afterDeploymentAuditKind"),
+        ],
         "requiredGateCount": len(gates),
         "gateVerdicts": {gate: "NOT_RUN" for gate in gates},
         "acceptance": (
@@ -283,27 +286,37 @@ def remediation_queue(registry: dict, rows: list[dict]) -> dict:
         hosting = node["hosting"]
         external = hosting == "EXTERNAL_OPERATOR"
         track = (
-            "EXTERNAL_OPERATOR" if external else
-            "BANK_FACING" if hosting == "KORENET_HOSTED_BANK_FACING" else
-            "KORENET_INTERNAL"
+            "EXTERNAL_OPERATOR"
+            if external
+            else (
+                "BANK_FACING"
+                if hosting == "KORENET_HOSTED_BANK_FACING"
+                else "KORENET_INTERNAL"
+            )
         )
         internal_dims = (
             sorted(d for d in row["outstandingDimensions"] if d in engineering)
-            if not external else []
+            if not external
+            else []
         )
         independent_dims = sorted(
             d for d in row["outstandingDimensions"] if d not in internal_dims
         )
-        items.append({
-            "id": row["id"],
-            "track": track,
-            "engineeringEvidenceDimensions": internal_dims,
-            "independentEvidenceDimensions": independent_dims,
-            "blockerOwners": sorted({
-                str(b.get("owner") or "UNKNOWN") for b in node.get("blockers") or []
-            }),
-            "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION",
-        })
+        items.append(
+            {
+                "id": row["id"],
+                "track": track,
+                "engineeringEvidenceDimensions": internal_dims,
+                "independentEvidenceDimensions": independent_dims,
+                "blockerOwners": sorted(
+                    {
+                        str(b.get("owner") or "UNKNOWN")
+                        for b in node.get("blockers") or []
+                    }
+                ),
+                "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION",
+            }
+        )
     return {
         "mode": policy.get("mode", "EVIDENCE_ONLY"),
         "acceptance": policy.get("acceptance", "INDEPENDENT_REVIEW_REQUIRED"),
@@ -530,13 +543,16 @@ def render_markdown(matrix: dict, registry: dict) -> str:
         }
         for item in plan["nodes"]
     ]
-    lines += _table(queue_rows, [
-        ("Node", "id"),
-        ("Track", "track"),
-        ("Engineering evidence to collect", "engineering"),
-        ("Independent evidence needed", "independent"),
-        ("Existing blocker owner(s)", "owners"),
-    ])
+    lines += _table(
+        queue_rows,
+        [
+            ("Node", "id"),
+            ("Track", "track"),
+            ("Engineering evidence to collect", "engineering"),
+            ("Independent evidence needed", "independent"),
+            ("Existing blocker owner(s)", "owners"),
+        ],
+    )
     lines += [
         "",
         "## MQSGA — independent 16-gate audit and remediation",
@@ -567,8 +583,10 @@ def render_markdown(matrix: dict, registry: dict) -> str:
             for row in matrix["nodes"]
         ],
         [
-            ("Supernode", "id"), ("MQSGA status", "status"),
-            ("Verified audit ID", "auditId"), ("Gate backlog", "gates"),
+            ("Supernode", "id"),
+            ("MQSGA status", "status"),
+            ("Verified audit ID", "auditId"),
+            ("Gate backlog", "gates"),
             ("Acceptance", "next"),
         ],
     )
