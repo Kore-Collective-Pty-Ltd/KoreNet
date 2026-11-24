@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Fabric.Payments.Adapters.AkoPay;
 using Common.Fabric.Payments.Adapters.Wise;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
@@ -15,6 +16,7 @@ namespace Common.Fabric.Payments
     {
         private readonly IPaymentGateway _stripeGateway;
         private readonly IWisePaymentsPort _wisePort;
+        private readonly IAkoPayPaymentsPort _akoPayPort;
         private readonly IGlobalPaymentEscrowOrchestrator _escrowOrchestrator;
         private readonly IComprehensiveSettlementOrchestrator _comprehensiveSettlementOrchestrator;
         private readonly ILogger<PaymentService> _logger;
@@ -22,12 +24,14 @@ namespace Common.Fabric.Payments
         public PaymentService(
             IPaymentGateway stripeGateway, 
             IWisePaymentsPort wisePort,
+            IAkoPayPaymentsPort akoPayPort,
             IGlobalPaymentEscrowOrchestrator escrowOrchestrator,
             IComprehensiveSettlementOrchestrator comprehensiveSettlementOrchestrator,
             ILogger<PaymentService> logger)
         {
             _stripeGateway = stripeGateway;
             _wisePort = wisePort;
+            _akoPayPort = akoPayPort;
             _escrowOrchestrator = escrowOrchestrator;
             _comprehensiveSettlementOrchestrator = comprehensiveSettlementOrchestrator;
             _logger = logger;
@@ -77,6 +81,19 @@ namespace Common.Fabric.Payments
                 case PaymentMethod.WiseGbp:
                 case PaymentMethod.WiseEuroAccount:
                     paymentResult = await _wisePort.ExecuteWiseAsync(request, ct);
+                    break;
+                case PaymentMethod.AkoPayPayout:
+                    paymentResult = await _akoPayPort.ExecutePayoutAsync(new Adapters.AkoPay.AkoPayPayoutRequest(
+                        Reference: request.Trn ?? $"KORE-AKO-{request.Uetr ?? System.Guid.NewGuid().ToString("N")[..12]}",
+                        Amount: request.Amount,
+                        Currency: request.Currency,
+                        Destination: new Adapters.AkoPay.AkoPayDestination(
+                            Type: "bank_transfer",
+                            Account: request.ToAccount,
+                            AccountName: request.Description),
+                        Description: request.Description,
+                        IdempotencyKey: request.Uetr,
+                        Uetr: request.Uetr), ct);
                     break;
                 default:
                     return new PaymentResult(false, string.Empty, "Unsupported payment method");

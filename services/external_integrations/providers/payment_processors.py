@@ -7,6 +7,7 @@ Manages all payment processor integrations through Fabric-first architecture
 import asyncio
 import json
 import logging
+import os
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 import aiohttp
@@ -71,6 +72,12 @@ class PaymentProcessorManager:
                 "supported_currencies": ["USD", "EUR", "GBP", "ZAR", "NGN"],
                 "supported_methods": ["bank_transfer", "swift", "local_transfer"],
             },
+            "akopay": {
+                "name": "AkoPay",
+                "api_base": os.environ.get("AKOPAY_BASE_URL", "https://api.akopay.io/v1"),
+                "supported_currencies": ["USD", "EUR", "GBP", "ZAR", "NGN", "KES", "GHS"],
+                "supported_methods": ["bank_transfer", "mobile_money", "wallet", "card", "usdt"],
+            },
         }
 
         # Active sessions
@@ -102,7 +109,7 @@ class PaymentProcessorManager:
                 headers["Authorization"] = f"Basic {credentials}"
             elif processor_id == "stripe":
                 headers["Authorization"] = f"Bearer {self._get_api_key(processor_id)}"
-            elif processor_id in ["paystack", "flutterwave"]:
+            elif processor_id in ["paystack", "flutterwave", "akopay"]:
                 headers["Authorization"] = f"Bearer {self._get_api_key(processor_id)}"
             elif processor_id == "vertofx":
                 headers["X-API-Key"] = self._get_api_key(processor_id)
@@ -135,6 +142,7 @@ class PaymentProcessorManager:
             "paystack": "PAYSTACK_SECRET_KEY",
             "flutterwave": "FLUTTERWAVE_SECRET_KEY",
             "vertofx": "VERTOFX_API_KEY",
+            "akopay": "AKOPAY_API_KEY",
         }
 
         return os.getenv(key_mapping.get(processor_id), "")
@@ -164,6 +172,7 @@ class PaymentProcessorManager:
                 "paystack": "/bank",
                 "flutterwave": "/banks/NG",
                 "vertofx": "/health",
+                "akopay": "/health",
             }
 
             endpoint = health_endpoints.get(processor_id, "/")
@@ -238,6 +247,8 @@ class PaymentProcessorManager:
                 return await self._flutterwave_payment(session, payment_data)
             elif processor_id == "vertofx":
                 return await self._vertofx_payment(session, payment_data)
+            elif processor_id == "akopay":
+                return await self._akopay_payment(session, payment_data)
             else:
                 raise ValueError(f"Unsupported processor: {processor_id}")
 
@@ -544,6 +555,57 @@ class PaymentProcessorManager:
                     "success": False,
                     "error": result.get("message", "Unknown error"),
                     "processor": "vertofx",
+                }
+
+    async def _akopay_payment(
+        self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Process AkoPay payout payment"""
+
+        base_url = self.processors["akopay"]["api_base"].rstrip("/")
+        akopay_data = {
+            "reference": payment_data.get(
+                "transaction_id", f"KORE-AKO-{datetime.now().timestamp()}"
+            ),
+            "amount": payment_data.get("amount", 0),
+            "currency": payment_data.get("currency", "USD"),
+            "destination": {
+                "type": payment_data.get("destination_type", "bank_transfer"),
+                "account": payment_data.get("recipient_account"),
+                "bank_code": payment_data.get("recipient_bank"),
+                "name": payment_data.get("recipient_name"),
+            },
+            "metadata": {
+                "korenet_transaction_id": payment_data.get("transaction_id", "")
+            },
+        }
+
+        async with session.post(
+            f"{base_url}/payouts", json=akopay_data
+        ) as response:
+            try:
+                result = await response.json()
+            except Exception:
+                result = {}
+
+            data = result.get("data", result) if isinstance(result, dict) else {}
+            if response.status in (200, 201) and data.get("id"):
+                return {
+                    "success": True,
+                    "payment_id": data.get("id"),
+                    "status": data.get("status", "submitted"),
+                    "amount": payment_data.get("amount"),
+                    "currency": payment_data.get("currency"),
+                    "processor": "akopay",
+                }
+            else:
+                return {
+                    "success": False,
+                    "error": result.get("message", "Unknown error")
+                    if isinstance(result, dict)
+                    else "Unknown error",
+                    "status_code": response.status,
+                    "processor": "akopay",
                 }
 
     async def _process_payout(

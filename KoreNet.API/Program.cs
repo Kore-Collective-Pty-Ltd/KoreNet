@@ -2060,6 +2060,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService>(sp => sp.G
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentGateway, global::Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
 // builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>(); // WisePaymentsAdapter excluded (WiseBeneficiaryRequest missing fields)
+builder.Services.AddHttpClient("AkoPay");
+builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.AkoPay.IAkoPayPaymentsPort, global::Common.Fabric.Payments.Adapters.AkoPay.AkoPayPaymentsPort>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentService, global::Common.Fabric.Payments.PaymentService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalCryptoExchangeService, KoreNet.API.Services.UniversalCryptoExchangeService>();

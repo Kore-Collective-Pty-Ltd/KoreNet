@@ -7,6 +7,7 @@ Centralized webhook processing for all external providers through Fabric-first a
 import asyncio
 import json
 import logging
+import os
 from typing import Dict, Any, List, Optional, Callable
 from datetime import datetime, timezone
 import hashlib
@@ -99,6 +100,16 @@ class WebhookManager:
             "charge.completed": self._handle_flutterwave_payment_success,
             "charge.failed": self._handle_flutterwave_payment_failed,
             "transfer.completed": self._handle_flutterwave_transfer_success,
+        }
+
+        # AkoPay webhook handlers (payout status + callback events)
+        self.event_handlers["akopay"] = {
+            "payout.completed": self._handle_akopay_payout_completed,
+            "payout.failed": self._handle_akopay_payout_failed,
+            "payout.processing": self._handle_akopay_payout_processing,
+            "payment.completed": self._handle_akopay_payment_completed,
+            "payment.failed": self._handle_akopay_payment_failed,
+            "callback.received": self._handle_akopay_callback_received,
         }
 
         # Razorpay webhook handlers
@@ -235,6 +246,7 @@ class WebhookManager:
                 "eagleflycard": "EAGLEFLYCARD_WEBHOOK_SECRET",
                 "ovex": "OVEX_WEBHOOK_SECRET",
                 "binance": "BINANCE_WEBHOOK_SECRET",
+                "akopay": "AKOPAY_WEBHOOK_SECRET",
             }
 
             secret = os.getenv(secret_env_vars.get(provider_id), "")
@@ -279,6 +291,8 @@ class WebhookManager:
                 return self._verify_hmac_sha512_signature(
                     webhook_data, secret, provided_signature
                 )
+            elif provider_id == "akopay":
+                return self._verify_akopay_signature(webhook_data, secret)
             elif provider_id == "coinbase":
                 return self._verify_coinbase_signature(webhook_data, secret)
             else:
@@ -417,6 +431,10 @@ class WebhookManager:
             return webhook_data.get("type", "unknown")
         elif provider_id in ["paystack", "flutterwave"]:
             return webhook_data.get("event", "unknown")
+        elif provider_id == "akopay":
+            return webhook_data.get(
+                "event", webhook_data.get("type", "unknown")
+            )
         elif provider_id == "coinbase":
             return webhook_data.get("type", "unknown")
         elif provider_id == "wise":
@@ -591,6 +609,87 @@ class WebhookManager:
     ) -> Dict[str, Any]:
         """Handle successful Flutterwave transfer"""
         return {"status": "transfer_success_processed", "provider": "flutterwave"}
+
+    def _verify_akopay_signature(
+        self, webhook_data: Dict[str, Any], secret: str
+    ) -> bool:
+        """Verify AkoPay webhook signature.
+
+        AkoPay signs the raw JSON body with HMAC-SHA256 and sends the hex
+        digest in the ``signature`` field (or ``X-AkoPay-Signature`` header,
+        surfaced as ``signature`` by the ingress). The signing scheme is
+        configurable via AKOPAY_WEBHOOK_ALGO (default sha256) so it can be
+        tightened to sha512 if AkoPay's contract requires it.
+        """
+        import hashlib
+
+        try:
+            provided_signature = (
+                webhook_data.get("signature")
+                or webhook_data.get("akopay_signature")
+                or ""
+            )
+            if not provided_signature:
+                return False
+
+            payload = webhook_data.get("raw_body")
+            if payload is None:
+                payload = json.dumps(
+                    {k: v for k, v in webhook_data.items() if k != "signature"},
+                    separators=(",", ":"),
+                    sort_keys=True,
+                )
+            if isinstance(payload, str):
+                payload = payload.encode("utf-8")
+
+            algo = os.environ.get("AKOPAY_WEBHOOK_ALGO", "sha256").lower()
+            digestmod = hashlib.sha512 if algo == "sha512" else hashlib.sha256
+            expected_signature = hmac.new(
+                secret.encode("utf-8"), payload, digestmod
+            ).hexdigest()
+
+            return hmac.compare_digest(
+                str(provided_signature).lower(), expected_signature
+            )
+        except Exception as e:
+            self.logger.error(f"AkoPay signature verification error: {e}")
+            return False
+
+    async def _handle_akopay_payout_completed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle completed AkoPay payout"""
+        return {"status": "payout_completed_processed", "provider": "akopay"}
+
+    async def _handle_akopay_payout_failed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle failed AkoPay payout"""
+        return {"status": "payout_failed_processed", "provider": "akopay"}
+
+    async def _handle_akopay_payout_processing(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle in-flight AkoPay payout"""
+        return {"status": "payout_processing_processed", "provider": "akopay"}
+
+    async def _handle_akopay_payment_completed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle completed AkoPay payment"""
+        return {"status": "payment_completed_processed", "provider": "akopay"}
+
+    async def _handle_akopay_payment_failed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle failed AkoPay payment"""
+        return {"status": "payment_failed_processed", "provider": "akopay"}
+
+    async def _handle_akopay_callback_received(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle generic AkoPay callback event"""
+        return {"status": "callback_processed", "provider": "akopay"}
 
     # Additional webhook handlers for other providers would follow the same pattern...
     # (Coinbase, Wise, Revolut, Visa, Mastercard, OVEX, Binance, etc.)

@@ -14,6 +14,7 @@ All connectors implement the BankingRailConnector interface.
 """
 
 from .absa_connector import ABSAConnector
+from .akopay_connector import AkoPayConnector
 from .bank_profiles import (
     CSOB_SK_PROFILE,
     FNB_PROFILE,
@@ -70,6 +71,7 @@ from .zig_rail_connector import ZIGRailConnector
 __all__ = [
     "BankingRailConnector",
     "BankingRailType",
+    "AkoPayConnector",
     "PaymentRequest",
     "PaymentResponse",
     "PaymentStatus",

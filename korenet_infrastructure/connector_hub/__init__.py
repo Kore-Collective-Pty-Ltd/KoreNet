@@ -41,9 +41,17 @@ from .registry import (
     HotSwapRejected,
     VersionConflict,
 )
+from .specs import (
+    AKOPAY_OUTBOUND_KEY,
+    AKOPAY_USETTL_KEY,
+    akopay_connector_specs,
+    register_akopay_connectors,
+)
 
 __all__ = [
     "AUDIT_SOURCE",
+    "AKOPAY_OUTBOUND_KEY",
+    "AKOPAY_USETTL_KEY",
     "EVENT_ACTIVATED",
     "EVENT_DEREGISTERED",
     "EVENT_HEALTH_CHANGED",
@@ -70,5 +78,7 @@ __all__ = [
     "SecurityScope",
     "TelemetryContract",
     "VersionConflict",
+    "akopay_connector_specs",
     "parse_semver",
+    "register_akopay_connectors",
 ]
