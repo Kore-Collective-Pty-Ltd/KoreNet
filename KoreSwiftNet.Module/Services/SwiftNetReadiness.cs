@@ -1,3 +1,5 @@
+using KoreNet.Common.Persistence;
+
 namespace KoreSwiftNet.Module.Services;
 
 public sealed record SwiftNetReadinessState(
@@ -66,12 +68,7 @@ public static class SwiftNetReadiness
 
     public static string? ResolvePersistenceConnectionString(IConfiguration configuration)
     {
-        return FirstConfigured(
-            configuration["KORENET_PG_CONNECTION_STRING"],
-            configuration["POSTGRES_CONNECTION_STRING"],
-            configuration["ConnectionStrings:PostgresConnection"],
-            configuration["AZURE_POSTGRESQL_CONNECTION_STRING"],
-            configuration["DATABASE_CONNECTION_STRING"]);
+        return KoreDb.ResolveConnectionString(configuration, "SwiftNetPersistenceDb");
     }
 
     private static bool ReadBooleanSetting(
