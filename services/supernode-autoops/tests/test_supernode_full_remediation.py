@@ -1,4 +1,5 @@
 """Registry-wide, fail-closed certification-remediation regression tests."""
+
 from __future__ import annotations
 
 import json
@@ -7,7 +8,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from supernode_autoops.controller import (
     RegistryInvalid,
     certification_gap_findings,
@@ -54,7 +54,9 @@ def test_work_orders_carry_dimensions_without_claiming_acceptance(canonical):
     assert len({o["workOrderId"] for o in orders}) == len(orders)
     assert all(o["state"] == "PENDING" for o in orders)
     assert all("independent" in o["acceptance"] for o in orders)
-    assert all(o["evidenceRequirements"]["certification"] == "NOT_CERTIFIED" for o in orders)
+    assert all(
+        o["evidenceRequirements"]["certification"] == "NOT_CERTIFIED" for o in orders
+    )
     assert all("requires human approval" in o["description"] for o in orders)
 
 
@@ -90,20 +92,38 @@ def test_multiple_engineering_blockers_get_distinct_work_order_ids(canonical):
     registry, _ = canonical
     node = next(n for n in registry["nodes"] if n["category"] != "INSTITUTIONAL")
     from supernode_autoops.controller import Finding
-    a = Finding("ENGINEERING_BLOCKER_OPEN", node["id"], "LOW",
-                "first blocker", True, {"requirement": "first"})
-    b = Finding("ENGINEERING_BLOCKER_OPEN", node["id"], "LOW",
-                "second blocker", True, {"requirement": "second"})
-    assert to_work_order(a, registry)["workOrderId"] != to_work_order(b, registry)["workOrderId"]
+
+    a = Finding(
+        "ENGINEERING_BLOCKER_OPEN",
+        node["id"],
+        "LOW",
+        "first blocker",
+        True,
+        {"requirement": "first"},
+    )
+    b = Finding(
+        "ENGINEERING_BLOCKER_OPEN",
+        node["id"],
+        "LOW",
+        "second blocker",
+        True,
+        {"requirement": "second"},
+    )
+    assert (
+        to_work_order(a, registry)["workOrderId"]
+        != to_work_order(b, registry)["workOrderId"]
+    )
     assert work_order_id("A", "B") == work_order_id("A", "B")
 
 
 def test_external_dependences_remain_explicit(canonical):
     registry, _ = canonical
     deps = external_dependencies(registry)
-    assert any(d["nodeId"] == "SN-AI-GENERAL-BENJII-EXTERNAL"
-               and d["internallyActionable"] is False for d in deps)
-
+    assert any(
+        d["nodeId"] == "SN-AI-GENERAL-BENJII-EXTERNAL"
+        and d["internallyActionable"] is False
+        for d in deps
+    )
 
 
 def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canonical):
@@ -132,8 +152,12 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
             return True
 
     sink = Sink()
-    settings = Settings(registry_path=REGISTRY, matrix_path=MATRIX,
-                        probe_enabled=False, max_work_orders=25)
+    settings = Settings(
+        registry_path=REGISTRY,
+        matrix_path=MATRIX,
+        probe_enabled=False,
+        max_work_orders=25,
+    )
     expected = {f.nodeId for f in certification_gap_findings(*canonical)}
     seen = set()
     for _ in range(3):
@@ -149,24 +173,32 @@ def test_all_internal_backlogs_are_reachable_under_bounded_repeated_cycles(canon
         assert cycle.report["registry"]["nodes"] == 33
         assert cycle.report["mode"] == "FULL"
         assert sum(w["state"] == CREATED for w in cycle.report["workOrders"]) <= 25
-        seen.update(w["nodeId"] for w in cycle.report["workOrders"]
-                    if w["code"] == "SUPERNODE_EVIDENCE_BACKLOG"
-                    and w["state"] in (CREATED, EXISTS))
+        seen.update(
+            w["nodeId"]
+            for w in cycle.report["workOrders"]
+            if w["code"] == "SUPERNODE_EVIDENCE_BACKLOG"
+            and w["state"] in (CREATED, EXISTS)
+        )
     assert seen == expected
     assert "SN-AI-GENERAL-BENJII-EXTERNAL" not in seen
-
 
 
 def test_mqsga_work_orders_and_matrix_are_independently_gated(canonical):
     registry, matrix = canonical
     assert matrix["mqsga"]["summary"] == {
-        "required": 33, "notEvidenced": 33, "independentlyVerified": 0,
+        "required": 33,
+        "notEvidenced": 33,
+        "independentlyVerified": 0,
     }
-    orders = [to_work_order(f, registry) for f in certification_gap_findings(*canonical)]
+    orders = [
+        to_work_order(f, registry) for f in certification_gap_findings(*canonical)
+    ]
     assert len(orders) == 30
     assert all(w["mqsga"]["required"] for w in orders)
     assert all(len(w["mqsga"]["requiredGates"]) == 16 for w in orders)
-    assert all(w["mqsga"]["auditId"] is None and not w["mqsga"]["sealVerified"] for w in orders)
+    assert all(
+        w["mqsga"]["auditId"] is None and not w["mqsga"]["sealVerified"] for w in orders
+    )
     assert all("ControlsVerified" in w["mqsga"]["releaseCondition"] for w in orders)
 
 
@@ -186,12 +218,14 @@ def test_offline_matrix_cannot_forge_mqsga_verification(canonical):
 def test_mqsga_still_requires_audit_when_engineering_gaps_are_filled(canonical):
     registry, matrix = canonical
     completed_engineering = json.loads(json.dumps(matrix))
-    row = next(n for n in completed_engineering["nodes"]
-               if n["id"] == "SN-CORE-KOREID")
+    row = next(n for n in completed_engineering["nodes"] if n["id"] == "SN-CORE-KOREID")
     row["outstandingDimensions"] = []
     row["certification"] = "NOT_CERTIFIED"
-    audit_work = [f for f in certification_gap_findings(registry, completed_engineering)
-                  if f.nodeId == "SN-CORE-KOREID"]
+    audit_work = [
+        f
+        for f in certification_gap_findings(registry, completed_engineering)
+        if f.nodeId == "SN-CORE-KOREID"
+    ]
     assert len(audit_work) == 1
     assert audit_work[0].data["engineeringDimensions"] == []
     assert audit_work[0].data["mqsga"]["status"] == "NOT_EVIDENCED"
@@ -206,4 +240,6 @@ def test_certified_claim_and_rebalanced_summary_cannot_bypass_mqsga(canonical):
     findings = reconcile_matrix(registry, forged)
     assert len(findings) == 1
     assert findings[0].code == "CERTIFICATION_MATRIX_STALE"
-    assert any(d["field"] == "mqsgaUntrustedAssertion" for d in findings[0].data["drift"])
+    assert any(
+        d["field"] == "mqsgaUntrustedAssertion" for d in findings[0].data["drift"]
+    )
