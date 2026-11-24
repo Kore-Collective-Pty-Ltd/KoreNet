@@ -12,7 +12,9 @@ spec:
     matchLabels: {{ include "wise.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels: {{ include "wise.selectorLabels" . | nindent 8 }}
+      labels:
+        app: {{ include "wise.name" . | quote }}
+        {{- include "wise.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
