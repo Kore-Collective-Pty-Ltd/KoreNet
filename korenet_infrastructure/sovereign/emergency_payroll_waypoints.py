@@ -195,8 +195,13 @@ class EmergencyPayrollWaypointRunner:
                     return False, data, raw
                 return True, data, "API_OK"
         except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode() if exc.fp else str(exc)
-            return False, {}, err_body
+            try:
+                err_body = exc.read().decode() if exc.fp else str(exc)
+            except Exception:  # noqa: BLE001
+                err_body = str(exc)
+            # W9: surface the HTTP status so callers can distinguish a
+            # definitive 4xx refusal (safe retry) from ambiguous 5xx.
+            return False, {}, f"HTTP {exc.code}: {err_body}"
         except Exception as exc:
             return False, {}, str(exc)
 
