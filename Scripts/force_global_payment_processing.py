@@ -78,6 +78,143 @@ except ImportError:
     PaymentContext = None
     build_kip_pack = None
 
+# W7-SCRIPTS-SWEEP: durable per-(payment, stage-endpoint) dedupe + outcome
+# decisions. Every stage POST is claimed on a stable (payment_id,
+# instruction_hash) BEFORE dispatch — the per-call X-Idempotency-Key UUIDs
+# are volatile and provide no cross-run dedupe. A rerun skips stage posts
+# already acknowledged; an ambiguous prior attempt fails closed as
+# INDETERMINATE and is never auto-resubmitted.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard, record_script_decision
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+    record_script_decision = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+# Keys that are regenerated per run and must not participate in the
+# instruction hash — otherwise every rerun looks like a mutated instruction
+# (PaymentConflict) instead of an idempotent replay.
+_VOLATILE_KEYS = frozenset({
+    "timestamp", "generatedAt", "tracerId", "queueId", "nonce", "requestId",
+    "traceId", "auditPackId", "gfoSessionId", "sessionId", "idempotencyKey",
+})
+
+
+def _strip_volatile(value):
+    if isinstance(value, dict):
+        return {
+            k: _strip_volatile(v)
+            for k, v in value.items()
+            if str(k) not in _VOLATILE_KEYS
+        }
+    if isinstance(value, list):
+        return [_strip_volatile(v) for v in value]
+    return value
+
+
+class _DuplicateStageResponse:
+    """Local dedupe marker for a stage POST already acknowledged on a prior
+    run. NOT a bank acknowledgement — it lets an idempotent rerun skip the
+    stage without re-dispatching, and is labelled as such."""
+
+    status_code = 200
+    ok = True
+    text = '{"dedupe":"already_acknowledged"}'
+
+    def json(self):
+        return {
+            "dedupeSkipped": True,
+            "dedupe": "already_acknowledged",
+            "canonicalEvidenceClass": None,
+            "truthNote": "stage post was already acknowledged on a prior "
+                         "run (local dedupe marker, not a new bank ack)",
+        }
+
+    def raise_for_status(self):
+        return None
+
+
+class _GuardedSession(Session):
+    """requests.Session whose POSTs are claimed on the durable payment
+    idempotency store before dispatch. GETs pass through untouched."""
+
+    @staticmethod
+    def _identity(data, json_body):
+        body = json_body if isinstance(json_body, dict) else (
+            data if isinstance(data, dict) else {}
+        )
+        pid = str(
+            body.get("paymentId") or body.get("uetr") or body.get("koreId") or ""
+        )
+        if not pid:
+            pid = "payload-" + hashlib.sha256(
+                json.dumps(body, sort_keys=True, default=str).encode("utf-8")
+            ).hexdigest()[:24]
+        return pid, body
+
+    def post(self, url, data=None, json=None, **kwargs):
+        guard = _get_payment_guard()
+        if guard is None:
+            return super().post(url, data=data, json=json, **kwargs)
+        pid, body = self._identity(data, json)
+        channel = str(url).rstrip("/").rsplit("/", 1)[-1] or "post"
+        # Same endpoint can legitimately carry distinct operations (e.g. the
+        # three override_auth_ack passes) — fold the stable operation
+        # discriminator into payment_id so they dedupe independently instead
+        # of tripping PaymentConflict.
+        op = str(body.get("operation") or "")
+        pnum = str(body.get("passNumber") or body.get("pass") or "")
+        payment_id = f"FORCE-GLOBAL:{pid}:{channel}:{op}:{pnum}"
+        instruction = {"url": str(url), "body": _strip_volatile(body)}
+        try:
+            claim = guard.claim(payment_id, instruction, channel=channel)
+        except Exception as exc:  # PaymentConflict etc. — fail closed
+            raise RuntimeError(
+                f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+            ) from exc
+        if claim.status == "duplicate":
+            logger.info(
+                "dedupe skip %s for payment %s (already acknowledged)",
+                channel, pid,
+            )
+            return _DuplicateStageResponse()
+        if claim.status == "indeterminate":
+            raise RuntimeError(
+                "IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+                "outcome unknown — reconcile, never auto-resubmit"
+            )
+        try:
+            resp = super().post(url, data=data, json=json, **kwargs)
+        except Exception:
+            try:
+                guard.finish(payment_id, instruction, "indeterminate",
+                             detail="transport exception — outcome unknown")
+            except Exception:
+                pass
+            raise
+        code = getattr(resp, "status_code", 0) or 0
+        outcome = (
+            "acknowledged" if 200 <= code < 300
+            else "rejected" if 400 <= code < 500
+            else "indeterminate"
+        )
+        try:
+            guard.finish(payment_id, instruction, outcome,
+                         detail=f"HTTP {code}")
+        except Exception:
+            pass
+        return resp
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -585,7 +722,7 @@ class PaymentDataService:
 
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = Session()
+        self.session = _GuardedSession()
         self.timeout = 60
 
     def fetch_all_payments(
@@ -696,7 +833,7 @@ class ForceGlobalProcessor:
 
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = Session()
+        self.session = _GuardedSession()
         self.timeout = 60
         self.output_dir = Path(OUTPUT_DIR)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -2528,6 +2665,33 @@ class ForceGlobalProcessor:
 
         result.processing_completed = datetime.now(timezone.utc).isoformat()
         result.success = len(result.stages_failed) == 0
+
+        # W7-SCRIPTS-SWEEP: internal outcome decision — recorded only on the
+        # real stage-dispatch outcome. "accept_for_purpose" here means the
+        # forced lifecycle posts were acknowledged/dedupe-skipped; it is an
+        # internal opinion, never settlement or beneficiary-credit evidence.
+        if record_script_decision is not None:
+            try:
+                record_script_decision(
+                    scope=f"force-global:{info['payment_id']}",
+                    decision=(
+                        "accept_for_purpose" if result.success else "fail_closed"
+                    ),
+                    rule_id="FORCE_GLOBAL_LIFECYCLE",
+                    evidence_ref=(
+                        f"stage-results:{info['payment_id']}:"
+                        f"{len(result.stages_completed)}-of-35"
+                        if result.success else ""
+                    ),
+                    next_authorised_action=(
+                        "verify bank-side settlement/credit evidence before "
+                        "treating the payment as settled — forced lifecycle "
+                        "posts are transport attestations only"
+                    ),
+                    service="force_global_payment_processing",
+                )
+            except Exception:
+                pass
 
         logger.info(
             f"Completed payment {info['payment_id']}: {len(result.stages_completed)}/35 stages succeeded"

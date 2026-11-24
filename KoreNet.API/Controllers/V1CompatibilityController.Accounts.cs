@@ -229,8 +229,8 @@ namespace KoreNet.API.Controllers
                         description = s.Description,
                         createdAt = s.CreatedAt.ToString("O"),
                     }),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     digitalNotarization = new
                     {
                         notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },

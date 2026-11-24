@@ -277,7 +277,7 @@ namespace KoreNet.API.Controllers
                     reserved = 0.00m
                 },
                 currency = "ZAR",
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
                 lastUpdated = DateTime.UtcNow.ToString("O"),
                 service = "V1BankBalance",
                 timestamp = DateTime.UtcNow
