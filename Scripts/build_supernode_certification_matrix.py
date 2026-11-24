@@ -233,6 +233,58 @@ def evaluate(node: dict, omega_uncertified: int = 0) -> dict[str, str]:
     return {d: cells[d] for d in DIMENSIONS}
 
 
+def remediation_queue(registry: dict, rows: list[dict]) -> dict:
+    """Derive evidence collection lanes; never infer permissions or acceptance.
+
+    External integrations are operator-controlled even when the record has
+    source files or reachable endpoints. Internal nodes may gather engineering
+    receipts, but bank finality, federation rights and approvals require their
+    independent authorities.
+    """
+    policy = registry.get("remediationPolicy") or {}
+    engineering = set(policy.get("engineeringEvidenceDimensions") or [])
+    by_id = {n["id"]: n for n in registry["nodes"]}
+    items = []
+    for row in rows:
+        if row["certification"] == "CERTIFIED":
+            continue
+        node = by_id[row["id"]]
+        hosting = node["hosting"]
+        external = hosting == "EXTERNAL_OPERATOR"
+        track = (
+            "EXTERNAL_OPERATOR" if external else
+            "BANK_FACING" if hosting == "KORENET_HOSTED_BANK_FACING" else
+            "KORENET_INTERNAL"
+        )
+        internal_dims = (
+            sorted(d for d in row["outstandingDimensions"] if d in engineering)
+            if not external else []
+        )
+        independent_dims = sorted(
+            d for d in row["outstandingDimensions"] if d not in internal_dims
+        )
+        items.append({
+            "id": row["id"],
+            "track": track,
+            "engineeringEvidenceDimensions": internal_dims,
+            "independentEvidenceDimensions": independent_dims,
+            "blockerOwners": sorted({
+                str(b.get("owner") or "UNKNOWN") for b in node.get("blockers") or []
+            }),
+            "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION",
+        })
+    return {
+        "mode": policy.get("mode", "EVIDENCE_ONLY"),
+        "acceptance": policy.get("acceptance", "INDEPENDENT_REVIEW_REQUIRED"),
+        "summary": {
+            "pending": len(items),
+            "internal": sum(x["track"] != "EXTERNAL_OPERATOR" for x in items),
+            "externalOperator": sum(x["track"] == "EXTERNAL_OPERATOR" for x in items),
+        },
+        "nodes": items,
+    }
+
+
 def build(registry: dict) -> dict:
     errors = registry_validator.validate(registry)
     if errors:
@@ -278,6 +330,7 @@ def build(registry: dict) -> dict:
         },
         "nodes": rows,
         "blockers": blockers,
+        "remediation": remediation_queue(registry, rows),
     }
 
 
@@ -397,6 +450,37 @@ def render_markdown(matrix: dict, registry: dict) -> str:
         matrix["blockers"],
         [("Node", "node"), ("Owner", "owner"), ("Requirement", "requirement")],
     )
+    plan = matrix["remediation"]
+    summary = plan["summary"]
+    lines += [
+        "",
+        "## Evidence-only remediation queue",
+        "",
+        "Engineering items are proposals for collecting and validating evidence,",
+        "not authority to change production, accept settlement or certify a node.",
+        "External operator and bank claims need independent source receipts.",
+        "",
+        f"**Pending:** {summary['pending']}; **Internal:** {summary['internal']}; "
+        f"**External operator:** {summary['externalOperator']}.",
+        "",
+    ]
+    queue_rows = [
+        {
+            "id": item["id"],
+            "track": item["track"],
+            "engineering": ", ".join(item["engineeringEvidenceDimensions"]) or "none",
+            "independent": ", ".join(item["independentEvidenceDimensions"]) or "none",
+            "owners": ", ".join(item["blockerOwners"]) or "none",
+        }
+        for item in plan["nodes"]
+    ]
+    lines += _table(queue_rows, [
+        ("Node", "id"),
+        ("Track", "track"),
+        ("Engineering evidence to collect", "engineering"),
+        ("Independent evidence needed", "independent"),
+        ("Existing blocker owner(s)", "owners"),
+    ])
     return "\n".join(lines) + "\n"
 
 
