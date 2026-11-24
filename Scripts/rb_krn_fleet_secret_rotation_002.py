@@ -472,7 +472,12 @@ def restore_snapshot(snap: Dict[str, str]) -> None:
 
 
 def write_evidence(repo_root: Path, payload: Dict[str, Any]) -> Path:
-    root = repo_root / EVIDENCE_SUBDIR
+    evidence_base = os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "").strip()
+    root = (
+        Path(evidence_base) / "fleet_secret_rotation" / RUNBOOK_ID
+        if evidence_base
+        else repo_root / EVIDENCE_SUBDIR
+    )
     root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = root / f"execution_summary_{stamp}.json"
