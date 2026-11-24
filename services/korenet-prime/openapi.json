@@ -62,6 +62,26 @@
         "x-ms-visibility": "internal"
       }
     },
+    "/livez": {
+      "get": {
+        "summary": "Livez",
+        "description": "Liveness is independent of credentials, queues and durable backends.",
+        "operationId": "livez_livez_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Livez Livez Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",

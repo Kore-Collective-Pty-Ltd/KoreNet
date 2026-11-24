@@ -38,6 +38,18 @@ spec:
               name: http
               protocol: TCP
           env:
+            # Production remains UNREADY until real SQL, signing and broker
+            # identities are configured; no in-memory authority is accepted.
+            - name: KORENET_PRIME_REQUIRE_PRODUCTION_READINESS
+              value: "true"
+            - name: KORENET_MEMORY_REQUIRE_DURABLE
+              value: "true"
+            - name: KORENET_MEMORY_BACKEND_MODE
+              value: "sqlserver"
+            - name: KORENET_SQL_EXPECTED_DATABASE
+              value: "KoreNetProd"
+            - name: KORENET_TRUST_REQUIRE_CONFIGURED
+              value: "true"
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: ""  # set to enable the Service Bus event sink (Workload Identity)
             - name: KORENET_PRIME_EVENT_TOPIC
@@ -98,13 +110,13 @@ spec:
               drop: ["ALL"]
           livenessProbe:
             httpGet:
-              path: /health
+              path: /livez
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 20
           readinessProbe:
             httpGet:
-              path: /health
+              path: /readyz
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10

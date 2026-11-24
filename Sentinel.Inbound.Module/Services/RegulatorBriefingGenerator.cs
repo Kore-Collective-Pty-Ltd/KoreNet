@@ -361,10 +361,24 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
             .Include(nc => nc.CurrentNarrative)
             .ToListAsync();
 
+        // W6 settlement-truth reporting: project canonical evidence for this
+        // payment. Inbound-signal settlement/ledger flags are caller claims —
+        // the briefing now carries the true evidence class alongside them.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { incident.Uetr, incident.KoreId, incident.Trn }, CancellationToken.None);
+
         var briefing = new RegulatorBriefing
         {
             BriefingId = Guid.NewGuid().ToString(),
             GeneratedAtUtc = DateTime.UtcNow,
+            CanonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+            BeneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+            EndToEndVerified = truthReport.EndToEndComplete,
+            SettlementTruthNote = truthReport.StoreAvailable
+                ? (truthReport.BeneficiaryCredited || truthReport.EndToEndComplete
+                    ? $"Canonical evidence class {truthReport.CanonicalEvidenceClass} recorded."
+                    : $"No authenticated beneficiary-credit or end-to-end evidence recorded (canonicalEvidenceClass={truthReport.CanonicalEvidenceClass}). Settlement/ledger flags in this briefing are inbound-signal claims, not verified beneficiary credit.")
+                : "Canonical payment-truth store unavailable — settlement states in this briefing are UNVERIFIED (fail-closed).",
             Identification = new BriefingIdentification
             {
                 Bank = bankBrand,
@@ -409,8 +423,8 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
             timeline.Add(new TimelineEvent
             {
                 TimestampUtc = incident.SettlementConfirmedAtUtc.Value,
-                Event = "Settlement Confirmed",
-                Source = "SWIFT"
+                Event = "Settlement Confirmed (inbound-signal claim — unverified)",
+                Source = "Inbound Signal"
             });
         }
 
@@ -731,6 +745,10 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
         {
             col.Item().Text("SECTION 6 — CURRENT STATUS").Bold().FontSize(11);
             col.Item().PaddingTop(8).Text(briefing.CurrentStatus).Bold().FontSize(12);
+            // W6: canonical settlement-truth annotation — resolution labels
+            // reflect incident workflow state, not verified beneficiary credit.
+            col.Item().PaddingTop(6).Text($"Canonical evidence class: {briefing.CanonicalEvidenceClass} | Beneficiary credit verified: {(briefing.BeneficiaryCreditVerified ? "YES" : "NO")} | End-to-end verified: {(briefing.EndToEndVerified ? "YES" : "NO")}").FontSize(8);
+            col.Item().Text(briefing.SettlementTruthNote).FontSize(8);
         });
     }
 

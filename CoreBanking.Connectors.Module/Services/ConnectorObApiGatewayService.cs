@@ -87,6 +87,14 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
                 return proxied.Value;
         }
 
+        if (_institutionalCatalog != null
+            && relativePath.Equals("api/v1/postings/execute", StringComparison.OrdinalIgnoreCase))
+        {
+            var institutional = await TryInstitutionalPostingExecuteAsync(connectorId, jsonBody, ct);
+            if (institutional != null)
+                return institutional.Value;
+        }
+
         _logger.LogWarning(
             "No upstream or institutional handler for POST {Path} on connector {ConnectorId}",
             relativePath, connectorId);
@@ -215,10 +223,6 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
         string connectorId, string relativePathAndQuery, CancellationToken ct)
     {
         var path = relativePathAndQuery.Split('?', 2)[0];
-        if (path.Equals("health", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("api/v1/transactions/", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("api/v1/nostro/", StringComparison.OrdinalIgnoreCase))
-            return EvidenceUnavailable(connectorId);
 
         if (_institutionalCatalog == null)
             return EvidenceUnavailable(connectorId);
@@ -239,7 +243,7 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
         {
             var accountId = path["api/v1/accounts/".Length..^"/balance".Length];
             var asOf = ParseAsOfDate(query);
-            var state = await _institutionalCatalog.GetLedgerStateAsync(accountId, asOf, ct);
+            var state = await _institutionalCatalog.GetLedgerStateAsync(connectorId, accountId, asOf, ct);
             if (state == null)
                 return (HttpStatusCode.NotFound, "{}", "application/json");
             return (HttpStatusCode.OK, JsonSerializer.Serialize(state, JsonOptions), "application/json");
@@ -250,11 +254,79 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
         {
             var accountId = path["api/v1/accounts/".Length..^"/transactions".Length];
             var (fromDate, toDate) = ParseDateRange(query);
-            var txns = await _institutionalCatalog.GetTransactionsAsync(accountId, fromDate, toDate, ct);
+            var txns = await _institutionalCatalog.GetTransactionsAsync(connectorId, accountId, fromDate, toDate, ct);
             return (HttpStatusCode.OK, JsonSerializer.Serialize(txns, JsonOptions), "application/json");
         }
 
+        if (path.Equals("health", StringComparison.OrdinalIgnoreCase))
+        {
+            var healthy = await _institutionalCatalog.CheckHealthAsync(connectorId, ct);
+            if (!healthy)
+                return EvidenceUnavailable(connectorId);
+            return (HttpStatusCode.OK, JsonSerializer.Serialize(new
+            {
+                status = "HEALTHY",
+                connectorId,
+                source = "institutional-catalog"
+            }, JsonOptions), "application/json");
+        }
+
+        if (path.StartsWith("api/v1/transactions/", StringComparison.OrdinalIgnoreCase))
+        {
+            var remainder = path["api/v1/transactions/".Length..];
+            if (remainder.EndsWith("/status", StringComparison.OrdinalIgnoreCase))
+            {
+                var transactionId = Uri.UnescapeDataString(
+                    remainder[..^"/status".Length]);
+                var status = await _institutionalCatalog.GetPostingStatusAsync(connectorId, transactionId, ct);
+                if (status == null)
+                    return EvidenceUnavailable(connectorId);
+                return (HttpStatusCode.OK, JsonSerializer.Serialize(status, JsonOptions), "application/json");
+            }
+            if (remainder.EndsWith("/artifacts", StringComparison.OrdinalIgnoreCase))
+            {
+                var transactionId = Uri.UnescapeDataString(
+                    remainder[..^"/artifacts".Length]);
+                var artifacts = await _institutionalCatalog.GetArtifactsAsync(connectorId, transactionId, ct);
+                return (HttpStatusCode.OK, JsonSerializer.Serialize(artifacts, JsonOptions), "application/json");
+            }
+        }
+
+        if (path.StartsWith("api/v1/nostro/", StringComparison.OrdinalIgnoreCase))
+        {
+            var nostroAccountId = Uri.UnescapeDataString(path["api/v1/nostro/".Length..]);
+            var asOf = ParseAsOfDate(query);
+            var nostro = await _institutionalCatalog.GetNostroAsync(connectorId, nostroAccountId, asOf, ct);
+            if (nostro == null)
+                return (HttpStatusCode.NotFound, "{}", "application/json");
+            return (HttpStatusCode.OK, JsonSerializer.Serialize(nostro, JsonOptions), "application/json");
+        }
+
         return (HttpStatusCode.NotFound, "[]", "application/json");
+    }
+
+    private async Task<(HttpStatusCode StatusCode, string Body, string ContentType)?> TryInstitutionalPostingExecuteAsync(
+        string connectorId, string? jsonBody, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(jsonBody))
+            return null;
+        PostingExecutionRequest? request;
+        try
+        {
+            request = JsonSerializer.Deserialize<PostingExecutionRequest>(jsonBody, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+        if (request == null)
+            return null;
+
+        var result = await _institutionalCatalog!.ExecutePostingAsync(connectorId, request, ct);
+        if (result == null)
+            return null;
+        var status = result.Success ? HttpStatusCode.OK : HttpStatusCode.BadGateway;
+        return (status, JsonSerializer.Serialize(result, JsonOptions), "application/json");
     }
 
     private (HttpStatusCode StatusCode, string Body, string ContentType) EvidenceUnavailable(string connectorId)
