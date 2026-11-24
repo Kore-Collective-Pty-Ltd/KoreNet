@@ -364,3 +364,11 @@ artifacts/virtual_card_readiness/*
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
 !assets/branding/korenation_branding_full_transparent.png
+
+# Final exclusions: project re-inclusions must never reintroduce host build assets.
+KoreNet.Common/**/bin
+KoreNet.Common/**/obj
+KoreNet.Common/bin
+KoreNet.Common/obj
+services/sentinel-omniview/**/bin
+services/sentinel-omniview/**/obj
