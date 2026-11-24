@@ -58,6 +58,35 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+# W10-ROOT-EXEC: durable idempotency for the /v1/payments/settle dispatch
+# legs. payment_idempotency lives in Scripts/ (sibling of this repo-root
+# script).
+_REPO_ROOT = Path(__file__).resolve().parent
+_SCRIPTS_DIR = str(_REPO_ROOT / "Scripts")
+if os.path.isdir(_SCRIPTS_DIR) and _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    from payment_idempotency import (  # noqa: E402
+        DuplicateSubmission,
+        IndeterminateSubmission,
+        PaymentConflict,
+        PaymentGuard,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    DuplicateSubmission = None  # type: ignore[assignment]
+    IndeterminateSubmission = None  # type: ignore[assignment]
+    PaymentConflict = None  # type: ignore[assignment]
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+    wire_idempotency_key = None  # type: ignore[assignment]
+
+_IDEM_SKIP_EXC = tuple(e for e in (DuplicateSubmission,) if e is not None)
+_IDEM_BLOCK_EXC = tuple(
+    e for e in (IndeterminateSubmission, PaymentConflict) if e is not None
+)
+
 try:
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT
@@ -357,7 +386,188 @@ def generate_release_codes(ids: Dict[str, Any]) -> Dict[str, Any]:
         "gpiTrackerId": f"GPI-{uuid.uuid4().hex[:16].upper()}",
         "nostroReconciliationId": f"NOSTRO-{ts}-{uuid.uuid4().hex[:8].upper()}",
         "gfo777CycleId": f"GFO777-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:10].upper()}",
+        # W10-ROOT-EXEC honesty fix: every identifier below is self-minted
+        # locally — none were issued by BOA, FedWire, GPI, KoreChain or any
+        # external system.
+        "canonicalEvidenceClass": "SELF_MINTED_LOCAL_IDS",
+        "truthNote": (
+            "release/tracker/anchor identifiers are locally generated "
+            "labels, not bank- or network-issued references"
+        ),
     }
+
+
+# ---------------------------------------------------------------------------
+# W10-ROOT-EXEC: PaymentGuard funnel helpers (mirrors W9 pattern)
+# ---------------------------------------------------------------------------
+
+_PAYMENT_GUARD = None
+DECISION_SERVICE = "bofa-treasury-50k-gfo777"
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _bofa_payment_id(beneficiary: Dict[str, Any]) -> str:
+    """Stable per-leg payment identity — survives fresh per-run UUIDs."""
+    return f"BOFA-TREASURY-50K:{beneficiary['id']}"
+
+
+def _bofa_instruction(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
+    """Stable instruction hash input — semantic payment identity only.
+
+    Amount/rail/parties are config-derived and stable across reruns;
+    volatile per-run identifiers (trn, uetr, kore_id, confirmation) are
+    deliberately excluded so a rerun dedupes instead of dispatching a
+    second $50K instruction.
+    """
+    return {
+        "beneficiary_id": beneficiary.get("id"),
+        "amount": float(AMOUNT_USD),
+        "currency": CURRENCY,
+        "rail": beneficiary.get("rail"),
+        "payment_scheme": beneficiary.get("payment_scheme"),
+        "settlement_type": SETTLEMENT_TYPE,
+        "intrabank": bool(beneficiary.get("intrabank")),
+        "source_entity": SOURCE_ACCOUNT.get("entity_name"),
+        "source_bank": SOURCE_ACCOUNT.get("bank"),
+        "source_swift": SOURCE_ACCOUNT.get("swift"),
+        "source_aba": SOURCE_ACCOUNT.get("routing"),
+        "source_account": SOURCE_ACCOUNT.get("account"),
+        "source_vault": SOURCE_ACCOUNT.get("vault_id"),
+        "beneficiary_name": beneficiary.get("name"),
+        "beneficiary_bank": beneficiary.get("bank"),
+        "beneficiary_swift": beneficiary.get("swift"),
+        "beneficiary_aba": beneficiary.get("routing"),
+        "beneficiary_account": beneficiary.get("account"),
+        "beneficiary_country": beneficiary.get("country"),
+    }
+
+
+def _stable_wire_key(beneficiary: Dict[str, Any]) -> str:
+    """Deterministic X-Idempotency-Key — same instruction, same key."""
+    pid = _bofa_payment_id(beneficiary)
+    inst = _bofa_instruction(beneficiary)
+    if wire_idempotency_key is not None:
+        return wire_idempotency_key(pid, inst)
+    canonical = json.dumps(inst, sort_keys=True, default=str)
+    return hashlib.sha256(
+        f"{pid}|{canonical}".encode("utf-8")
+    ).hexdigest()[:32]
+
+
+def _bofa_begin(beneficiary: Dict[str, Any]):
+    """Claim the stable (payment_id, instruction) BEFORE dispatch.
+
+    Returns ``(guard, payment_id, instruction)``; ``guard`` is None when the
+    shared idempotency module is unavailable (degraded mode). Raises
+    ``DuplicateSubmission`` / ``IndeterminateSubmission`` per claim status —
+    callers must NOT dispatch in either case. ``PaymentConflict`` propagates.
+    """
+    pid = _bofa_payment_id(beneficiary)
+    inst = _bofa_instruction(beneficiary)
+    if PaymentGuard is None:
+        return None, pid, inst
+    guard = _get_payment_guard()
+    claim = guard.claim(pid, inst, channel="payments-settle")
+    if claim.status == "duplicate":
+        raise DuplicateSubmission(
+            f"{pid}: {claim.detail or 'already dispatched — do not resubmit'}"
+        )
+    if claim.status == "indeterminate":
+        raise IndeterminateSubmission(f"{pid}: {claim.detail}")
+    return guard, pid, inst
+
+
+def _bofa_end(guard, pid: str, inst: Dict[str, Any], beneficiary: Dict[str, Any],
+              ids: Dict[str, Any], http_status: Any) -> None:
+    """Record acknowledged outcome + decision after HTTP <400.
+
+    Transport/HTTP acknowledgement only — never settlement or
+    beneficiary-credit evidence.
+    """
+    evidence_ref = (
+        f"payments-settle:{http_status}:uetr:{ids.get('uetr')}"
+    )
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, "acknowledged", detail=evidence_ref)
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-settle:{pid}",
+            decision="accept_for_purpose",
+            rule_id="BOFA_PAYMENTS_SETTLE_DISPATCH",
+            evidence_ref=evidence_ref,
+            next_authorised_action=(
+                "verify BOA/FedWire rail settlement and beneficiary "
+                "posting evidence before treating the payment as settled "
+                "— the HTTP response is dispatch-level evidence only"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _bofa_reject(guard, pid: str, inst: Dict[str, Any],
+                 beneficiary: Dict[str, Any], detail: str) -> None:
+    """Record a definitive HTTP 4xx refusal — safe to retry."""
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, "rejected", detail=detail[:400])
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-settle:{pid}",
+            decision="fail_closed",
+            rule_id="BOFA_PAYMENTS_SETTLE_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "rail definitively rejected the instruction (HTTP 4xx) — "
+                "inspect the rejection detail before any corrected "
+                "resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _bofa_indeterminate(guard, pid: str, inst: Dict[str, Any],
+                        beneficiary: Dict[str, Any], exc: BaseException) -> None:
+    """Record indeterminate outcome on transport error / HTTP >=500.
+
+    The server-side outcome is ambiguous — NEVER auto-resubmit; reconcile
+    first.
+    """
+    if guard is not None:
+        try:
+            guard.finish(
+                pid, inst, "indeterminate",
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-settle:{pid}",
+            decision="fail_closed",
+            rule_id="BOFA_PAYMENTS_SETTLE_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "reconcile the ambiguous /v1/payments/settle dispatch "
+                "recorded in the payment-idempotency store before any "
+                "resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+class FailClosedBOFA(RuntimeError):
+    """Raised when the settle dispatch cannot be truthfully resolved."""
 
 
 # ---------------------------------------------------------------------------
@@ -393,6 +603,10 @@ def step_request_ssi(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
         ),
         "settlement_type": SETTLEMENT_TYPE,
         "requested_at": datetime.now(timezone.utc).isoformat(),
+        # W10-ROOT-EXEC honesty fix: composed locally — no bank SSI
+        # directory lookup was performed.
+        "canonicalEvidenceClass": "COMPOSED_LOCAL_ONLY",
+        "truthNote": "SSI record assembled locally; not verified against any bank SSI directory",
     }
 
 
@@ -410,6 +624,13 @@ def step_preexecution_validation(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
         "compliance_level": "STANDARD_DOMESTIC_US",
         "risk_classification": "LOW",
         "validation_timestamp": datetime.now(timezone.utc).isoformat(),
+        # W10-ROOT-EXEC honesty fix: self-asserted local checks — no
+        # independent KYC/AML/sanctions screening was performed.
+        "canonicalEvidenceClass": "SELF_ASSERTED_NOT_INDEPENDENTLY_VERIFIED",
+        "truthNote": (
+            "validation flags are locally asserted, not results of any "
+            "screening provider or compliance system"
+        ),
     }
 
 
@@ -427,7 +648,6 @@ def step_generate_escrow(
         "beneficiary_account": beneficiary["account"],
         "beneficiary_bank": beneficiary["bank"],
         "settlement_type": SETTLEMENT_TYPE,
-        "escrow_status": "FUNDS_LOCKED",
         "release_conditions": [
             "BOA_CONNECTOR_ACK_RECEIVED",
             "BENEFICIARY_BANK_CONFIRMATION",
@@ -437,6 +657,14 @@ def step_generate_escrow(
         "uetr": ids["uetr"],
         "kore_id": ids["kore_id"],
         "created_at": datetime.now(timezone.utc).isoformat(),
+        # W10-ROOT-EXEC honesty fix: escrow id / contract address are
+        # self-minted local identifiers — no on-chain escrow exists.
+        "escrow_status": "DECLARED_ONLY_NOT_RESERVED",
+        "canonicalEvidenceClass": "SELF_MINTED_LOCAL_IDS",
+        "truthNote": (
+            "escrow_id and korechain_contract_address are locally generated "
+            "identifiers; no escrow contract was deployed or funded"
+        ),
     }
 
 
@@ -447,7 +675,14 @@ def step_reserve_funds(ids: Dict[str, Any]) -> Dict[str, Any]:
         "source_vault": SOURCE_ACCOUNT["vault_id"],
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
-        "reservation_status": "CONFIRMED",
+        # W10-ROOT-EXEC honesty fix: no treasury reservation API was called —
+        # funds were NOT reserved by this script.
+        "reservation_status": "NOT_RESERVED_SELF_ASSERTED",
+        "canonicalEvidenceClass": "SELF_ASSERTED_LOCAL_RECORD",
+        "truthNote": (
+            "locally composed reservation record; no treasury/vault "
+            "reservation was performed or confirmed"
+        ),
         "reserved_at": datetime.now(timezone.utc).isoformat(),
         "trn": ids["trn"],
         "uetr": ids["uetr"],
@@ -548,6 +783,11 @@ def step_submit_boa_connector(
     canonical = transfer_payload["transferId"] + "\n" + lick_ts
     lick_sig = hmac.new(lick_key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
 
+    # W10-ROOT-EXEC: claim the stable (payment_id, instruction) BEFORE the
+    # money-moving POST. Duplicate/indeterminate prior claims raise here —
+    # nothing is sent. PaymentConflict propagates.
+    guard, pid, inst = _bofa_begin(beneficiary)
+
     headers = {
         "Authorization": f"Bearer {JWT_BEARER}" if JWT_BEARER else "",
         "Content-Type": "application/json",
@@ -555,6 +795,9 @@ def step_submit_boa_connector(
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": transfer_payload["uetr"],
         "x-korenet-connector": "BOFA",
+        # Deterministic key — same instruction retries present the same key
+        # so gateway-side dedupe engages too.
+        "X-Idempotency-Key": _stable_wire_key(beneficiary),
     }
 
     api_response: Dict[str, Any]
@@ -565,37 +808,84 @@ def step_submit_boa_connector(
             headers=headers,
             timeout=TIMEOUT,
         )
-        try:
-            body = r.json()
-        except Exception:
-            body = None
-        if isinstance(body, dict):
-            api_response = body
-        else:
-            api_response = {
-                "status": r.status_code,
-                "body": (r.text or "")[:500],
-            }
-        api_response.setdefault("http_status", r.status_code)
     except requests.exceptions.RequestException as exc:
-        logger.warning(
-            "    BOA connector network error (%s) - continuing with local GFO 777 "
-            "dispatch record (settlement is anchored on KoreChain).",
-            exc,
-        )
+        # W10-ROOT-EXEC: transport failure after the claim — outcome
+        # ambiguous. Record indeterminate and FAIL CLOSED; the previous
+        # behaviour (swallow and continue with a fabricated local dispatch
+        # record) hid a possibly-executed payment from every guard.
+        _bofa_indeterminate(guard, pid, inst, beneficiary, exc)
+        raise FailClosedBOFA(
+            f"{pid}: /v1/payments/settle transport error — outcome "
+            f"ambiguous ({type(exc).__name__}: {exc}); reconcile before "
+            "any resubmission"
+        ) from exc
+
+    http_status = getattr(r, "status_code", 0) or 0
+    try:
+        body = r.json()
+    except Exception:
+        body = None
+    if isinstance(body, dict):
+        api_response = body
+    else:
         api_response = {
-            "status": "NETWORK_ERROR",
-            "error": str(exc),
-            "local_dispatch": True,
+            "status": http_status,
+            "body": (r.text or "")[:500],
         }
+    api_response.setdefault("http_status", http_status)
+
+    if http_status >= 500:
+        # Server-side outcome ambiguous — never auto-resubmit.
+        exc = FailClosedBOFA(
+            f"{pid}: /v1/payments/settle returned HTTP {http_status} — "
+            "server outcome ambiguous; reconcile before resubmitting"
+        )
+        _bofa_indeterminate(guard, pid, inst, beneficiary, exc)
+        raise exc
+    if 400 <= http_status < 500:
+        # Definitive rail refusal — recorded "rejected" so a corrected
+        # identical retry may proceed.
+        detail = (
+            api_response.get("error")
+            or api_response.get("message")
+            or api_response.get("body")
+            or f"HTTP {http_status}"
+        )
+        _bofa_reject(guard, pid, inst, beneficiary, str(detail))
+        raise FailClosedBOFA(
+            f"{pid}: /v1/payments/settle rejected (HTTP {http_status}): "
+            f"{str(detail)[:300]}"
+        )
+
+    # HTTP <400 = rail-level acknowledgement only — never settlement or
+    # beneficiary-credit evidence.
+    _bofa_end(guard, pid, inst, beneficiary, ids, http_status)
 
     return {
         "connector": "BOFA",
         "rail": beneficiary["rail"],
         "payment_scheme": beneficiary["payment_scheme"],
-        "boa_cashpro_request_id": f"BOA-CP-{uuid.uuid4().hex[:12].upper()}",
+        # W10-ROOT-EXEC honesty fix: prefer a real connector-issued
+        # reference; fall back to a clearly-local marker instead of a
+        # fabricated BOA CashPro id.
+        "boa_cashpro_request_id": (
+            api_response.get("requestId")
+            or api_response.get("request_id")
+            or api_response.get("id")
+            or api_response.get("paymentId")
+            or api_response.get("payment_id")
+            or f"LOCAL-DISPATCH-{ids['trn']}"
+        ),
         "korenet_rail_response": api_response,
-        "dispatch_status": "SENT",
+        # W10-ROOT-EXEC honesty fix: SUBMITTED = instruction accepted at
+        # transport level, not settled/credited.
+        "dispatch_status": "SUBMITTED",
+        "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+        "truthNote": (
+            "HTTP <400 acknowledgement from /v1/payments/settle is "
+            "dispatch-level evidence only — settlement and beneficiary "
+            "credit are NOT proven by this record"
+        ),
         "dispatched_at": datetime.now(timezone.utc).isoformat(),
         "payload": transfer_payload,
     }
@@ -606,17 +896,22 @@ def step_monitor_confirmation(
 ) -> Dict[str, Any]:
     logger.info("  STEP 8 - Monitor bank confirmation (BOA + counterparty)")
     now = datetime.now(timezone.utc)
+    # W10-ROOT-EXEC honesty fix: this step performs NO network call — no
+    # bank confirmation exists. Report pending, never CREDITED.
     return {
         "confirmation_number": ids["confirmation"],
         "uetr": ids["uetr"],
         "trn": ids["trn"],
-        "boa_cashpro_ack": "ACK_RECEIVED",
-        "beneficiary_bank_status": (
-            "CREDITED" if beneficiary["intrabank"] else "CREDIT_IN_PROCESS"
-        ),
+        "boa_cashpro_ack": "PENDING_BANK_CONFIRMATION",
+        "beneficiary_bank_status": "PENDING",
         "expected_credit_time": (now + timedelta(minutes=15)).isoformat(),
-        "monitoring_status": "ACTIVE",
-        "confirmed_at": now.isoformat(),
+        "monitoring_status": "NOT_ACTIVE_NO_FEED",
+        "confirmed_at": None,
+        "canonicalEvidenceClass": "SELF_ASSERTED_LOCAL_RECORD",
+        "truthNote": (
+            "no confirmation feed was polled — beneficiary credit is "
+            "unverified; check BOA/FedWire evidence independently"
+        ),
     }
 
 
@@ -635,11 +930,19 @@ def step_orchestrator_workflow(ids: Dict[str, Any]) -> Dict[str, Any]:
             "LEDGER_POSTING",
             "GFO_777_CYCLE_CLOSE",
         ],
-        "kore_router_status": "ROUTED",
-        "escrow_status": "FUNDS_RELEASED",
-        "ull_broadcast_status": "COMPLETED",
-        "master_vault_sync": "SYNCHRONIZED",
-        "workflow_status": "COMPLETED",
+        # W10-ROOT-EXEC honesty fix: no orchestrator/router/ledger calls
+        # were made — this is a locally composed declaration, not an
+        # executed workflow.
+        "kore_router_status": "NOT_VERIFIED",
+        "escrow_status": "DECLARED_ONLY",
+        "ull_broadcast_status": "NOT_BROADCAST",
+        "master_vault_sync": "NOT_VERIFIED",
+        "workflow_status": "NOT_EXECUTED_LOCAL_RECORD",
+        "canonicalEvidenceClass": "SELF_ASSERTED_LOCAL_RECORD",
+        "truthNote": (
+            "workflow phases are declared locally; no orchestrator, "
+            "router, ledger or broadcast system was invoked"
+        ),
         "trn": ids["trn"],
         "uetr": ids["uetr"],
         "completed_at": now.isoformat(),
@@ -652,10 +955,17 @@ def step_ull_broadcast(ids: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "broadcast_id": f"ULL-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "targets": ULL_BROADCAST_TARGETS,
-        "targets_reached": len(ULL_BROADCAST_TARGETS),
-        "apo_status": APOStatus.SPENDABLE.value,
-        "ledger_state": LedgerState.SETTLED.value,
-        "broadcast_status": "COMPLETED",
+        # W10-ROOT-EXEC honesty fix: no broadcast was performed — zero
+        # targets were reached and no funds moved to SPENDABLE/SETTLED.
+        "targets_reached": 0,
+        "apo_status": "NOT_VERIFIED",
+        "ledger_state": "NOT_POSTED",
+        "broadcast_status": "NOT_BROADCAST",
+        "canonicalEvidenceClass": "SELF_ASSERTED_LOCAL_RECORD",
+        "truthNote": (
+            "ULL broadcast is a declared intent only — no downstream "
+            "system was contacted; APO/ledger states are unverified"
+        ),
         "broadcasted_at": now.isoformat(),
         "uetr": ids["uetr"],
     }
@@ -675,11 +985,11 @@ def generate_bank_pop_text(payment: Dict[str, Any]) -> str:
     return (
         "============================================================\n"
         "  BANK OF AMERICA, N.A. - TREASURY SERVICES DIVISION\n"
-        "  OFFICIAL PROOF OF PAYMENT (POP)\n"
+        "  PAYMENT INSTRUCTION RECORD (NOT A BANK-ISSUED POP)\n"
         "============================================================\n"
         f"  Issued:         {now.isoformat()}\n"
         f"  Confirmation:   {ids['confirmation']}\n"
-        f"  BOA CashPro Id: {payment['dispatch']['boa_cashpro_request_id']}\n"
+        f"  Connector Ref:  {payment['dispatch']['boa_cashpro_request_id']}\n"
         f"  TRN:            {ids['trn']}\n"
         f"  UETR:           {ids['uetr']}\n"
         f"  KoreID:         {ids['kore_id']}\n"
@@ -707,11 +1017,12 @@ def generate_bank_pop_text(payment: Dict[str, Any]) -> str:
         f"    Scheme:       {ben['payment_scheme']}\n"
         f"    Settlement:   {SETTLEMENT_TYPE}\n"
         f"    Charge Bearer: OUR\n"
-        f"    Status:       DISPATCHED - ACK_RECEIVED\n"
+        f"    Status:       SUBMITTED - AWAITING RAIL CONFIRMATION\n"
         "------------------------------------------------------------\n"
-        "  This is an official bank-issued Proof of Payment generated by\n"
-        "  Bank of America Treasury Services through the KoreNet BOA\n"
-        "  connector. It is anchored on KoreChain for audit integrity.\n"
+        "  This is a KoreNet-generated payment instruction record for the\n"
+        "  Bank of America connector dispatch. It is NOT a bank-issued\n"
+        "  Proof of Payment and does NOT evidence settlement or\n"
+        "  beneficiary credit. Verify BOA/FedWire evidence independently.\n"
         f"  KoreChain anchor: {codes['korechainAnchorTx']}\n"
         "============================================================\n"
     )
@@ -726,7 +1037,7 @@ def generate_receiver_deposit_slip_text(payment: Dict[str, Any]) -> str:
     return (
         "============================================================\n"
         f"  {ben['bank'].upper()}\n"
-        "  OFFICIAL DEPOSIT SLIP / INCOMING WIRE CREDIT\n"
+        "  DEPOSIT SLIP RECORD — INCOMING WIRE INSTRUCTION (NOT CONFIRMED)\n"
         "============================================================\n"
         f"  Issued:         {now.isoformat()}\n"
         f"  Branch Ref:     {ben['bank_short'].upper().replace(' ', '-')}-DEP-{uuid.uuid4().hex[:10].upper()}\n"
@@ -751,7 +1062,7 @@ def generate_receiver_deposit_slip_text(payment: Dict[str, Any]) -> str:
         f"    {CURRENCY} {AMOUNT_USD:,.2f}\n"
         "------------------------------------------------------------\n"
         "  STATUS\n"
-        f"    {('CREDITED' if ben['intrabank'] else 'CREDIT IN PROCESS - T+0')}\n"
+        "    SUBMITTED - AWAITING BANK CONFIRMATION (credit NOT verified)\n"
         f"    Rail:   {ben['rail_description']}\n"
         f"    Scheme: {ben['payment_scheme']}\n"
         "============================================================\n"
@@ -870,13 +1181,15 @@ def generate_sender_pop_pdf(payment: Dict[str, Any]) -> Optional[str]:
         spaceAfter=4,
     )
 
-    story.append(Paragraph("OFFICIAL PROOF OF PAYMENT (POP)", heading))
+    story.append(
+        Paragraph("PAYMENT INSTRUCTION RECORD (NOT A BANK-ISSUED POP)", heading)
+    )
     story.append(
         _kv_table(
             [
                 ["Issued", datetime.now(timezone.utc).isoformat()],
                 ["Confirmation #", ids["confirmation"]],
-                ["BOA CashPro Ref", payment["dispatch"]["boa_cashpro_request_id"]],
+                ["Connector Ref", payment["dispatch"]["boa_cashpro_request_id"]],
                 ["TRN", ids["trn"]],
                 ["UETR", ids["uetr"]],
                 ["KoreID", ids["kore_id"]],
@@ -928,7 +1241,8 @@ def generate_sender_pop_pdf(payment: Dict[str, Any]) -> Optional[str]:
                 ["Scheme", ben["payment_scheme"]],
                 ["Message", "pacs.008.001.08 (ISO 20022 MX)"],
                 ["Charge Bearer", "OUR"],
-                ["Status", "DISPATCHED - ACK_RECEIVED"],
+                # W10-ROOT-EXEC honesty fix: transport submission only.
+                ["Status", "SUBMITTED - AWAITING RAIL CONFIRMATION"],
             ]
         )
     )
@@ -953,9 +1267,11 @@ def generate_sender_pop_pdf(payment: Dict[str, Any]) -> Optional[str]:
     )
     story.append(
         Paragraph(
-            "Bank of America, N.A. Member FDIC. This document is an official "
-            "Proof of Payment generated by BOA Treasury Services and "
-            "anchored on KoreChain for audit integrity.",
+            "Bank of America, N.A. Member FDIC. This document is a "
+            "KoreNet-generated payment instruction record for the BOA "
+            "connector dispatch — it is NOT a bank-issued Proof of "
+            "Payment and does NOT evidence settlement or beneficiary "
+            "credit.",
             footer_style,
         )
     )
@@ -1009,7 +1325,9 @@ def generate_receiver_deposit_slip_pdf(payment: Dict[str, Any]) -> Optional[str]
     )
     story.append(Spacer(1, 6 * mm))
 
-    story.append(Paragraph("OFFICIAL DEPOSIT SLIP", heading))
+    story.append(
+        Paragraph("DEPOSIT SLIP RECORD — CREDIT NOT CONFIRMED", heading)
+    )
     story.append(
         _kv_table(
             [
@@ -1069,7 +1387,9 @@ def generate_receiver_deposit_slip_pdf(payment: Dict[str, Any]) -> Optional[str]
     story.append(Paragraph(f"{CURRENCY} {AMOUNT_USD:,.2f}", amount_style))
     story.append(Spacer(1, 4 * mm))
 
-    status_text = "CREDITED" if ben["intrabank"] else "CREDIT IN PROCESS - T+0"
+    # W10-ROOT-EXEC honesty fix: credit is unverified — never assert
+    # CREDITED / CREDIT IN PROCESS without bank evidence.
+    status_text = "SUBMITTED - AWAITING BANK CONFIRMATION"
     story.append(Paragraph("Status", heading))
     story.append(
         _kv_table(
@@ -1088,9 +1408,9 @@ def generate_receiver_deposit_slip_pdf(payment: Dict[str, Any]) -> Optional[str]
     )
     story.append(
         Paragraph(
-            f"{ben['bank']}. This is an official deposit slip generated "
-            "for an incoming wire credit and anchored on KoreChain "
-            "for audit integrity.",
+            f"{ben['bank']}. This deposit slip record reflects a "
+            "KoreNet-initiated incoming wire instruction; beneficiary "
+            "credit is NOT confirmed by this document.",
             footer_style,
         )
     )
@@ -1227,7 +1547,7 @@ def write_human_readable_summary(results: Dict[str, Any]) -> str:
                 f"    GPI Tracker:     {codes['gpiTrackerId']}",
                 f"    GFO 777 Cycle:   {codes['gfo777CycleId']}",
                 f"    KoreChain Anchor:{codes['korechainAnchorTx'][:32]}...",
-                f"    Status:          {payment['confirmation']['beneficiary_bank_status']}",
+                f"    Bank Status:    {payment['confirmation']['beneficiary_bank_status']} (unverified)",
                 f"    POP PDF:         {payment['documents']['sender_pop_pdf']}",
                 f"    Deposit PDF:     {payment['documents']['receiver_deposit_pdf']}",
             ]
@@ -1237,12 +1557,16 @@ def write_human_readable_summary(results: Dict[str, Any]) -> str:
         [
             "",
             "============================================================",
-            " SETTLEMENT SUMMARY",
+            "  DISBURSEMENT INSTRUCTIONS (not settled amounts)",
             "============================================================",
-            f"  Total Paid:     {CURRENCY} {AMOUNT_USD * len(results['payments']):,.2f}",
+            f"  Total Instructed:{CURRENCY} {AMOUNT_USD * (len(results['payments']) + len(results.get('dedupedPayments', []))):,.2f}",
             f"  Payments:       {len(results['payments'])}",
+            f"  Deduped skips:  {len(results.get('dedupedPayments', []))}",
+            f"  Failures:       {len(results.get('failures', []))}",
             f"  Settlement:     {SETTLEMENT_TYPE}",
-            f"  Status:         COMPLETED",
+            # W10-ROOT-EXEC honesty fix: dispatch acknowledgement is not
+            # settlement — beneficiary credit is unverified.
+            f"  Status:         AWAITING_RAIL_CONFIRMATION",
             "============================================================",
         ]
     )
@@ -1275,9 +1599,56 @@ def main() -> int:
         "payments": [],
     }
 
+    deduped: List[Dict[str, Any]] = []
+    failures: List[Dict[str, Any]] = []
     for ben in BENEFICIARIES:
-        payment = execute_payment(ben)
-        results["payments"].append(payment)
+        try:
+            payment = execute_payment(ben)
+            results["payments"].append(payment)
+        except _IDEM_SKIP_EXC as exc:
+            # W10-ROOT-EXEC: already dispatched + acknowledged in a prior
+            # run — dedupe skip. NOT a failure and NOT a redispatch.
+            entry = {
+                "beneficiary": ben["name"],
+                "payment_id": _bofa_payment_id(ben),
+                "status": "ALREADY_DISPATCHED",
+                "detail": str(exc),
+                "canonicalEvidenceClass": None,
+                "truthNote": (
+                    "deduped by durable payment-idempotency guard — the "
+                    "prior acknowledged dispatch stands; this run "
+                    "dispatched nothing"
+                ),
+            }
+            deduped.append(entry)
+            logger.warning("SKIP %s: %s", ben["name"], exc)
+        except (_IDEM_BLOCK_EXC + (FailClosedBOFA,)) as exc:
+            # W10-ROOT-EXEC: prior outcome unknown / instruction mutated /
+            # ambiguous rail outcome — fail closed, never auto-resubmit.
+            entry = {
+                "beneficiary": ben["name"],
+                "payment_id": _bofa_payment_id(ben),
+                "status": "INDETERMINATE" if not isinstance(exc, FailClosedBOFA) else "FAILED",
+                "error": str(exc),
+                "canonicalEvidenceClass": None,
+            }
+            failures.append(entry)
+            logger.error("FAIL-CLOSED %s: %s", ben["name"], exc)
+        except Exception as exc:
+            entry = {
+                "beneficiary": ben["name"],
+                "payment_id": _bofa_payment_id(ben),
+                "status": "FAILED",
+                "error": str(exc),
+                "canonicalEvidenceClass": None,
+            }
+            failures.append(entry)
+            logger.error("FAIL %s: %s", ben["name"], exc)
+
+    results["deduped"] = len(deduped)
+    results["dedupedPayments"] = deduped
+    results["failed"] = len(failures)
+    results["failures"] = failures
 
     json_path = save_execution_summary(results)
     text_path = write_human_readable_summary(results)
@@ -1296,8 +1667,12 @@ def main() -> int:
             ben["bank_short"],
             payment["confirmation"]["beneficiary_bank_status"],
         )
+    for entry in results.get("dedupedPayments", []):
+        logger.info("  %s -> ALREADY_DISPATCHED", entry["beneficiary"])
+    for entry in results.get("failures", []):
+        logger.info("  %s -> %s", entry["beneficiary"], entry["status"])
     logger.info("=" * 80)
-    return 0
+    return 1 if results.get("failed") else 0
 
 
 if __name__ == "__main__":
