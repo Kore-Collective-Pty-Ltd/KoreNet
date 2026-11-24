@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryType": "USETTL_CANONICAL_MEMBER_EXPORT",
+  "sourceOfTruth": "SIGNED_USETTL_MEMBERSHIP_REGISTRY",
+  "snapshotState": "SOURCE_NOT_CONNECTED",
+  "generatedAt": "2026-11-24",
+  "verification": "NO_MEMBERS_IMPORTED_NO_BANK_AUTHORITY_ASSERTED",
+  "notes": "Import only current individually verified USETTL members from the canonical membership authority; a bank profile, account number or onboarding folder is not proof of membership.",
+  "members": [],
+  "sampleSchemaOnly": {
+    "institutionId": "<canonical id>",
+    "name": "<legal entity>",
+    "country": "<ISO 3166-1 alpha-2>",
+    "memberRole": "COMMERCIAL_BANK_OR_OTHER_APPROVED_ROLE",
+    "membershipStatus": "EXISTING_LEGACY_MANAGED",
+    "termsReference": "<bank-signed agreement reference>",
+    "authorityReference": "<trusted KSSCP/rail authority reference>",
+    "sourceReference": "<verified registry source event>",
+    "candidatePairingReference": null
+  }
+}
