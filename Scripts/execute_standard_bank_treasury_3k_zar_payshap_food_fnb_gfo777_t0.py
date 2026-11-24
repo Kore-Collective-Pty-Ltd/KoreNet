@@ -103,6 +103,13 @@ JWT_SECRET_NAME = "JWT-API-KEY"
 
 import jwt as pyjwt
 
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    STATUS_ACKNOWLEDGED,
+    STATUS_INDETERMINATE,
+    STATUS_REJECTED,
+)
+
 JWT_SECRET = ""
 LICK_HMAC_SECRET = ""
 KORENET_PROD_TOKEN = ""
@@ -5160,7 +5167,38 @@ class StandardBankPayShapFoodPayment:
 
         request = self.build_payment_request()
 
-        if not self.dispatch_payment(request):
+        # Durable idempotency (payment_id, instruction_hash) claimed BEFORE
+        # dispatch: a retry after restart/timeout must never pay twice.
+        _pid = "stdbank-payshap-3k-food-fnb-gfo777"
+        _inst = {
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "reference": TRANSFER_REFERENCE,
+            "rail": "PAYSHAP",
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+            "beneficiaryPayshapId": BENEFICIARY_ACCOUNT["payshapId"],
+        }
+        _guard = PaymentGuard()
+        _claim = _guard.claim(_pid, _inst, channel="rail-dispatch")
+        if _claim.status == "duplicate":
+            print(f"\nFATAL: PayShap payment already dispatched: {_claim.detail}")
+            return False
+        if _claim.status == "indeterminate":
+            print(f"\nFATAL: PayShap prior attempt outcome unknown: {_claim.detail}")
+            return False
+        try:
+            _dispatched = self.dispatch_payment(request)
+            _guard.finish(
+                _pid,
+                _inst,
+                STATUS_ACKNOWLEDGED if _dispatched else STATUS_REJECTED,
+                detail="rail-dispatch",
+            )
+        except Exception:
+            _guard.finish(_pid, _inst, STATUS_INDETERMINATE,
+                          detail="dispatch raised — outcome unknown")
+            raise
+        if not _dispatched:
             print("\nFATAL: PayShap dispatch failed")
             return False
         if not self.execute_fabric_backend():

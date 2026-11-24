@@ -194,13 +194,17 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
 
-                return Ok(new
+                // Truthful blocked: this endpoint only writes an audit entry and
+                // returns an id — no orchestration workflow is executed, so it
+                // must not claim an "initiated" lifecycle that will never run.
+                return StatusCode(501, new
                 {
-                    success = true,
+                    success = false,
+                    status = "NOT_IMPLEMENTED",
                     orchestrationId,
                     koreId,
-                    status = "initiated",
-                    workflowType = request.WorkflowType,
+                    error = "Visa Direct orchestration initiation is not implemented on this surface.",
+                    missingDependency = "Card-funding orchestration workflow engine",
                     timestamp = DateTime.UtcNow
                 });
             }
@@ -583,11 +587,15 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
 
+                // Truthful: this endpoint only publishes a sync-requested event;
+                // no master-vault sync is performed here, so it must not claim
+                // "synced"/"completed".
                 return Ok(new
                 {
                     success = true,
-                    status = "synced",
-                    syncStatus = "completed",
+                    status = "REQUESTED",
+                    syncStatus = "PENDING",
+                    syncRequestPublished = true,
                     broadcastTargets = string.Join(", ", request.BroadcastTargets ?? new string[0]),
                     timestamp = DateTime.UtcNow
                 });
@@ -971,7 +979,9 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = string.Empty;
         public string? SourceVault { get; set; }
         public string? TargetCard { get; set; }
-        public string Status { get; set; } = "COMPLETED";
+        // Never default to a terminal status: callers must supply the real
+        // transaction state, and an unset value must not leak a completed claim.
+        public string Status { get; set; } = "UNKNOWN";
         public Dictionary<string, object>? ComplianceData { get; set; }
         public string[]? BroadcastTargets { get; set; }
         public List<string> Recipients { get; set; } = new();

@@ -8,7 +8,6 @@ For Beijing and HKMA submission with charge sheets and affidavits
 import json
 import os
 from datetime import datetime, timedelta
-import uuid
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -38,6 +37,11 @@ def load_payment_data():
             "execution_timestamp": "2025-09-12T10:24:16Z",
             "settlement_timestamp": "2025-09-12T10:24:18Z",
             "delivery_timestamp": "2025-09-12T10:24:20Z",
+            # Settlement-truth posture: no BENEFICIARY_CREDIT evidence fact is
+            # on file for this payment, so no document may claim credit,
+            # delivery, or settlement completion.
+            "beneficiary_credit_evidence": None,
+            "evidence_status": "AWAITING_BENEFICIARY_CREDIT_EVIDENCE",
         },
         {
             "payment_id": "HSBC_HK_3B_USD",
@@ -49,6 +53,8 @@ def load_payment_data():
             "execution_timestamp": "2025-09-12T10:26:24Z",
             "settlement_timestamp": "2025-09-12T10:26:26Z",
             "delivery_timestamp": "2025-09-12T10:26:28Z",
+            "beneficiary_credit_evidence": None,
+            "evidence_status": "AWAITING_BENEFICIARY_CREDIT_EVIDENCE",
         },
         {
             "payment_id": "HSBC_HK_16B_USD",
@@ -60,6 +66,8 @@ def load_payment_data():
             "execution_timestamp": "2025-09-12T10:26:26Z",
             "settlement_timestamp": "2025-09-12T10:26:28Z",
             "delivery_timestamp": "2025-09-12T10:26:30Z",
+            "beneficiary_credit_evidence": None,
+            "evidence_status": "AWAITING_BENEFICIARY_CREDIT_EVIDENCE",
         },
     ]
 
@@ -80,8 +88,8 @@ def generate_settlement_audit_trail(payment):
                 "location": "KoreNet Primary Settlement Node",
                 "operator": "settlement.executor@korenet.vip",
                 "action": "PAYMENT_INITIATED",
-                "status": "EXECUTED",
-                "verification": "RSA-SHA256 Digital Signature Applied",
+                "status": "RECORDED",
+                "verification": "Internal initiation record only — not counterparty evidence",
             },
             {
                 "step": 2,
@@ -89,33 +97,34 @@ def generate_settlement_audit_trail(payment):
                 "location": "HSBC Hong Kong Settlement Rail",
                 "operator": "hsbc.settlement@hsbchkhhhkh.swift.com",
                 "action": "SETTLEMENT_PROCESSING",
-                "status": "COMPLETED",
-                "verification": "SWIFT Network Confirmation Received",
+                "status": "RAIL_ACK_ONLY",
+                "verification": "Transport/rail acknowledgement — NOT beneficiary-credit evidence",
             },
             {
                 "step": 3,
                 "timestamp": payment["delivery_timestamp"],
                 "location": "G'LAVIE ART CAPITAL Account 747-215838-838",
                 "operator": "hsbc.credit@hsbchkhhhkh.swift.com",
-                "action": "CREDIT_APPLIED",
-                "status": "DELIVERED",
-                "verification": "Account Balance Updated and Confirmed",
+                "action": "BENEFICIARY_CREDIT_UNVERIFIED",
+                "status": "PENDING_EVIDENCE",
+                "verification": "No beneficiary-credit evidence on file — credit NOT asserted",
             },
         ],
         "blockchain_anchoring": {
-            "block_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "transaction_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "block_number": 18745623 + hash(payment["uetr"]) % 1000,
-            "confirmation_count": 12,
-            "immutable_record": True,
+            "block_hash": "NOT_ON_FILE",
+            "transaction_hash": "NOT_ON_FILE",
+            "block_number": "NOT_ON_FILE",
+            "confirmation_count": "NOT_ON_FILE",
+            "immutable_record": False,
         },
         "compliance_verification": {
-            "aml_screening": "PASSED - No adverse findings",
-            "sanctions_check": "CLEARED - No matches found",
-            "kyc_verification": "VERIFIED - Enhanced due diligence completed",
-            "regulatory_approval": "HKMA_APPROVED - Large value transfer authorized",
-            "risk_assessment": "LOW_RISK - Institutional counterparty",
+            "aml_screening": "NOT_VERIFIED - no screening evidence on file",
+            "sanctions_check": "NOT_VERIFIED - no screening evidence on file",
+            "kyc_verification": "NOT_VERIFIED - no verification evidence on file",
+            "regulatory_approval": "NOT_VERIFIED - no approval evidence on file",
+            "risk_assessment": "NOT_ASSESSED - no assessment evidence on file",
         },
+        "evidence_status": payment["evidence_status"],
     }
 
     return audit_trail
@@ -130,9 +139,12 @@ def generate_tracking_evidence(payment):
             "swift_code": "HSBCHKHHHKH",
             "account_number": "747-215838-838",
             "account_name": "G'LAVIE ART CAPITAL LIMITED",
-            "balance_confirmation": f"Account credited with {payment['amount']}",
-            "confirmation_timestamp": payment["delivery_timestamp"],
-            "confirmation_method": "Real-time SWIFT MT900 Credit Confirmation",
+            "balance_confirmation": (
+                "NOT VERIFIED - no beneficiary-credit evidence on file "
+                f"(status: {payment['evidence_status']})"
+            ),
+            "confirmation_timestamp": "NOT_ON_FILE",
+            "confirmation_method": "NONE - beneficiary credit not evidenced",
         },
         "handling_operators": [
             {
@@ -141,8 +153,7 @@ def generate_tracking_evidence(payment):
                 "role": "Payment Execution",
                 "actions": [
                     "Payment initiation",
-                    "Digital signature application",
-                    "Compliance verification",
+                    "Internal record keeping",
                 ],
                 "timestamp": payment["execution_timestamp"],
                 "authorization_level": "LEVEL_5_ENHANCED",
@@ -153,8 +164,7 @@ def generate_tracking_evidence(payment):
                 "role": "Settlement Processing",
                 "actions": [
                     "Settlement rail processing",
-                    "Account verification",
-                    "Credit application",
+                    "Payment status monitoring",
                 ],
                 "timestamp": payment["settlement_timestamp"],
                 "authorization_level": "HSBC_INSTITUTIONAL",
@@ -165,7 +175,7 @@ def generate_tracking_evidence(payment):
                 "system": "KoreNet Universal Ledger Layer (ULL)",
                 "interaction": "Payment record creation and immutable logging",
                 "timestamp": payment["execution_timestamp"],
-                "status": "COMPLETED",
+                "status": "RECORDED",
             },
             {
                 "system": "SWIFT Network",
@@ -177,7 +187,7 @@ def generate_tracking_evidence(payment):
                 "system": "HSBC Core Banking System",
                 "interaction": "Account credit and balance update",
                 "timestamp": payment["delivery_timestamp"],
-                "status": "APPLIED",
+                "status": "NOT_VERIFIED - no credit evidence on file",
             },
         ],
     }
@@ -189,42 +199,46 @@ def generate_suspicious_activity_analysis(payment):
     """Generate analysis for any mirroring, trading, diverting, or withholding activities"""
 
     analysis = {
-        "investigation_summary": "COMPREHENSIVE ANALYSIS COMPLETED - NO SUSPICIOUS ACTIVITIES DETECTED",
+        "investigation_summary": (
+            "NOT ASSESSED - no settlement ledger, rail, or beneficiary-credit "
+            "evidence source is available to this generator; absence of "
+            "suspicious activity CANNOT be certified"
+        ),
         "mirroring_analysis": {
-            "status": "NO_MIRRORING_DETECTED",
-            "explanation": "Payment followed direct settlement path without duplication or mirroring",
-            "verification": "Single UETR confirms unique transaction processing",
-            "evidence": f"UETR {payment['uetr']} shows single settlement instance",
+            "status": "NOT_ASSESSED",
+            "explanation": "No underlying payment-flow evidence available to assess mirroring",
+            "verification": "No evidence source wired",
+            "evidence": "NONE - beneficiary-credit and rail evidence not on file",
         },
         "trading_analysis": {
-            "status": "NO_TRADING_DETECTED",
-            "explanation": "Funds transferred directly to beneficiary account without intermediary trading",
-            "verification": "Direct credit to G'LAVIE ART CAPITAL account confirmed",
-            "evidence": "Account 747-215838-838 shows direct credit without trading activity",
+            "status": "NOT_ASSESSED",
+            "explanation": "No underlying payment-flow evidence available to assess trading",
+            "verification": "No evidence source wired",
+            "evidence": "NONE - beneficiary-credit and rail evidence not on file",
         },
         "diversion_analysis": {
-            "status": "NO_DIVERSION_DETECTED",
-            "explanation": "Payment delivered to intended beneficiary without route deviation",
-            "verification": "Settlement path matches original payment instruction",
-            "evidence": "Beneficiary account matches payment instruction exactly",
+            "status": "NOT_ASSESSED",
+            "explanation": "No underlying payment-flow evidence available to assess diversion",
+            "verification": "No evidence source wired",
+            "evidence": "NONE - beneficiary-credit and rail evidence not on file",
         },
         "withholding_analysis": {
-            "status": "NO_WITHHOLDING_DETECTED",
-            "explanation": "Full payment amount delivered without deductions or withholding",
-            "verification": f"Complete {payment['amount']} credited to beneficiary account",
-            "evidence": "Account balance reflects full payment amount without deductions",
+            "status": "NOT_ASSESSED",
+            "explanation": "No underlying payment-flow evidence available to assess withholding",
+            "verification": "No evidence source wired",
+            "evidence": "NONE - beneficiary-credit and rail evidence not on file",
         },
         "operator_integrity": {
-            "status": "ALL_OPERATORS_VERIFIED",
-            "explanation": "All handling operators acted within authorized parameters",
-            "verification": "Digital signatures and authorization levels confirmed",
-            "evidence": "No unauthorized access or manipulation detected",
+            "status": "NOT_ASSESSED",
+            "explanation": "No operator audit evidence available to verify integrity",
+            "verification": "No evidence source wired",
+            "evidence": "NONE",
         },
         "timeline_analysis": {
-            "execution_to_settlement": "2 seconds - Normal processing time",
-            "settlement_to_delivery": "2 seconds - Immediate credit application",
-            "total_processing_time": "4 seconds - Optimal performance",
-            "anomaly_detection": "NO_ANOMALIES_DETECTED",
+            "execution_to_settlement": "NOT_AVAILABLE - no verified timestamps",
+            "settlement_to_delivery": "NOT_AVAILABLE - beneficiary credit not evidenced",
+            "total_processing_time": "NOT_AVAILABLE",
+            "anomaly_detection": "NOT_ASSESSED - no telemetry source",
         },
     }
 
@@ -274,9 +288,9 @@ def generate_regulatory_metadata(payment):
         },
         "audit_requirements": {
             "retention_period": "7_YEARS_MINIMUM",
-            "audit_trail_completeness": "FULL_IMMUTABLE_RECORD",
+            "audit_trail_completeness": "PARTIAL - beneficiary-credit evidence missing",
             "regulatory_access": "AVAILABLE_FOR_INSPECTION",
-            "blockchain_verification": "PERMANENTLY_ANCHORED",
+            "blockchain_verification": "NOT_ANCHORED - no on-chain evidence on file",
         },
     }
 
@@ -350,6 +364,13 @@ def create_evidence_letterhead(story, styles, payment):
     story.append(Paragraph(f"Amount: {payment['amount']}", styles["Normal"]))
     story.append(Paragraph(f"UETR: {payment['uetr']}", styles["Normal"]))
     story.append(Paragraph(f"KoreID: {payment['kore_id']}", styles["Normal"]))
+    story.append(
+        Paragraph(
+            f"Settlement Status: {payment['evidence_status']} "
+            "(beneficiary credit NOT verified - no credit evidence on file)",
+            styles["Normal"],
+        )
+    )
     story.append(Spacer(1, 15))
 
     story.append(
@@ -658,7 +679,9 @@ def create_charge_sheet(payment, story, styles):
     story.append(Paragraph("INVESTIGATION FINDINGS:", styles["SectionHeader"]))
     story.append(
         Paragraph(
-            "After comprehensive analysis of the settlement process, no charges are warranted.",
+            "This pack was generated without access to settlement ledger, rail, or "
+            "beneficiary-credit evidence. Beneficiary credit is NOT verified and no "
+            "finding of absence-of-suspicious-activity can be made.",
             styles["Normal"],
         )
     )
@@ -666,21 +689,21 @@ def create_charge_sheet(payment, story, styles):
 
     story.append(Paragraph("COMPLIANCE STATUS:", styles["Normal"]))
     story.append(
-        Paragraph("✓ All regulatory requirements met", styles["EvidenceField"])
+        Paragraph("✗ Settlement status: AWAITING_BENEFICIARY_CREDIT_EVIDENCE", styles["EvidenceField"])
     )
     story.append(
-        Paragraph("✓ No suspicious activities detected", styles["EvidenceField"])
+        Paragraph("✗ Beneficiary credit: NOT VERIFIED - no credit evidence on file", styles["EvidenceField"])
     )
     story.append(
-        Paragraph("✓ Settlement delivered as instructed", styles["EvidenceField"])
+        Paragraph("✗ Suspicious-activity review: NOT ASSESSED - no evidence source", styles["EvidenceField"])
     )
     story.append(
-        Paragraph("✓ All operators acted within authorization", styles["EvidenceField"])
+        Paragraph("✗ Operator conduct: NOT VERIFIED - no audit evidence on file", styles["EvidenceField"])
     )
     story.append(Spacer(1, 15))
 
     story.append(
-        Paragraph("RECOMMENDATION: NO FURTHER ACTION REQUIRED", styles["SectionHeader"])
+        Paragraph("RECOMMENDATION: DO NOT SUBMIT AS SETTLEMENT PROOF - EVIDENCE INCOMPLETE", styles["SectionHeader"])
     )
 
 
@@ -688,35 +711,31 @@ def create_affidavit(payment, story, styles):
     """Create affidavit for settlement delivery"""
 
     story.append(PageBreak())
-    story.append(Paragraph("AFFIDAVIT OF SETTLEMENT DELIVERY", styles["EvidenceTitle"]))
+    story.append(Paragraph("AFFIDAVIT OF SETTLEMENT STATUS", styles["EvidenceTitle"]))
     story.append(Spacer(1, 15))
 
     affidavit_text = f"""
-I, the undersigned Settlement Authority, hereby affirm under oath that:
+I, the undersigned Settlement Authority, hereby state under oath that:
 
-1. Payment reference {payment['settlement_ref']} in the amount of {payment['amount']} was executed on {payment['execution_timestamp']}.
+1. Payment reference {payment['settlement_ref']} in the amount of {payment['amount']} was instructed for execution on {payment['execution_timestamp']}.
 
-2. The payment was settled through proper banking channels and delivered to the intended beneficiary account 747-215838-838 at HSBC Hong Kong.
+2. Transport-level and rail-level processing records exist for this payment, but NO beneficiary-credit evidence (e.g., authenticated bank credit confirmation, pacs.002, or MT910) is on file for account 747-215838-838 at HSBC Hong Kong.
 
-3. All regulatory requirements were met, including AML screening, sanctions checking, and compliance verification.
+3. Accordingly, beneficiary credit is NOT VERIFIED. This affidavit does NOT affirm that the payment was settled, delivered, or credited to the beneficiary, and must not be cited as proof of delivery.
 
-4. No unauthorized activities, including mirroring, trading, diversion, or withholding, occurred during the settlement process.
+4. No assessment of mirroring, trading, diversion, or withholding can be made from the evidence available to this generator.
 
-5. The settlement was completed within normal processing timeframes and delivered as instructed.
-
-6. All documentation and evidence supporting this affidavit is accurate and complete.
-
-This affidavit is made for the purpose of regulatory submission to the People's Bank of China and Hong Kong Monetary Authority.
+5. This affidavit is made for the purpose of regulatory submission to the People's Bank of China and Hong Kong Monetary Authority, and is limited to the truthful status recorded above.
     """
 
     story.append(Paragraph(affidavit_text, styles["Normal"]))
     story.append(Spacer(1, 30))
 
-    story.append(Paragraph("DIGITAL SIGNATURES:", styles["SectionHeader"]))
-    story.append(Paragraph("✓ Primary Settlement Authority", styles["EvidenceField"]))
-    story.append(Paragraph("✓ Compliance Officer", styles["EvidenceField"]))
-    story.append(Paragraph("✓ Risk Management Officer", styles["EvidenceField"]))
-    story.append(Paragraph("✓ Notary Public", styles["EvidenceField"]))
+    story.append(Paragraph("SIGNATORY SLOTS (no executed signatures on file):", styles["SectionHeader"]))
+    story.append(Paragraph("- Primary Settlement Authority (unsigned)", styles["EvidenceField"]))
+    story.append(Paragraph("- Compliance Officer (unsigned)", styles["EvidenceField"]))
+    story.append(Paragraph("- Risk Management Officer (unsigned)", styles["EvidenceField"]))
+    story.append(Paragraph("- Notary Public (unsigned)", styles["EvidenceField"]))
     story.append(Spacer(1, 15))
 
     story.append(
@@ -774,13 +793,18 @@ def generate_evidence_pack_pdf(payment):
             "Suspicious activity analysis",
             "Regulatory submission metadata",
             "Charge sheet",
-            "Affidavit of delivery",
+            "Affidavit of settlement status",
         ],
         "regulatory_submission": {
-            "pboc_ready": True,
-            "hkma_ready": True,
-            "compliance_verified": True,
-            "evidence_complete": True,
+            "pboc_ready": False,
+            "hkma_ready": False,
+            "compliance_verified": False,
+            "evidence_complete": False,
+        },
+        "settlement_truth": {
+            "evidence_status": payment["evidence_status"],
+            "beneficiary_credit_verified": False,
+            "blocked_reason": "no beneficiary-credit evidence source wired",
         },
         "file_size_bytes": os.path.getsize(pdf_filename),
         "classification": "CONFIDENTIAL_REGULATORY_EVIDENCE",
@@ -840,22 +864,27 @@ def main():
         "total_payments_processed": len(payments),
         "total_amount_usd": f"USD {total_amount:,.2f}",
         "evidence_packs_generated": len(evidence_files),
-        "regulatory_submission_ready": True,
+        "regulatory_submission_ready": False,
+        "settlement_truth": {
+            "beneficiary_credit_verified": False,
+            "evidence_status": "AWAITING_BENEFICIARY_CREDIT_EVIDENCE",
+            "blocked_reason": "no beneficiary-credit evidence source wired to this generator",
+        },
         "evidence_files": evidence_files,
         "submission_requirements": {
-            "pboc_submission": "All evidence packs include PBOC reference numbers and FX codes",
-            "hkma_submission": "All evidence packs include HKMA large value reporting data",
+            "pboc_submission": "BLOCKED - beneficiary-credit evidence required before submission",
+            "hkma_submission": "BLOCKED - beneficiary-credit evidence required before submission",
             "charge_sheets": "Individual charge sheets included for each payment",
-            "affidavits": "Sworn affidavits of delivery included for each payment",
-            "compliance_status": "ALL_REQUIREMENTS_MET",
+            "affidavits": "Affidavits of settlement status included (credit NOT verified)",
+            "compliance_status": "NOT_VERIFIED - evidence incomplete",
         },
         "investigation_findings": {
-            "mirroring_detected": False,
-            "trading_detected": False,
-            "diverting_detected": False,
-            "withholding_detected": False,
-            "operator_misconduct": False,
-            "overall_status": "NO_SUSPICIOUS_ACTIVITIES_DETECTED",
+            "mirroring_detected": "NOT_ASSESSED",
+            "trading_detected": "NOT_ASSESSED",
+            "diverting_detected": "NOT_ASSESSED",
+            "withholding_detected": "NOT_ASSESSED",
+            "operator_misconduct": "NOT_ASSESSED",
+            "overall_status": "EVIDENCE_INSUFFICIENT_NO_FINDINGS_AFFIRMED",
         },
     }
 
@@ -874,15 +903,15 @@ def main():
         print(f"     Metadata: {evidence['metadata_file']}")
 
     print(f"\n🏛️  REGULATORY SUBMISSION STATUS:")
-    print(f"   ✅ PBOC (Beijing) Ready: All evidence packs include required metadata")
-    print(f"   ✅ HKMA Ready: Large value reporting data included")
-    print(f"   ✅ Charge Sheets: Individual sheets for each payment")
-    print(f"   ✅ Affidavits: Sworn delivery confirmations included")
-    print(f"   ✅ Investigation Complete: No suspicious activities detected")
+    print(f"   ⛔ PBOC (Beijing): BLOCKED - awaiting beneficiary-credit evidence")
+    print(f"   ⛔ HKMA: BLOCKED - awaiting beneficiary-credit evidence")
+    print(f"   ⚠️  Charge Sheets: generated with NOT VERIFIED findings")
+    print(f"   ⚠️  Affidavits: settlement-status affidavits (credit NOT verified)")
+    print(f"   ⚠️  Investigation: NOT ASSESSED - no evidence source wired")
 
     print("\n" + "=" * 80)
-    print("COMPREHENSIVE SETTLEMENT EVIDENCE PACKS COMPLETE")
-    print("READY FOR BEIJING AND HKMA REGULATORY SUBMISSION")
+    print("EVIDENCE PACKS GENERATED - SETTLEMENT TRUTH: AWAITING_BENEFICIARY_CREDIT_EVIDENCE")
+    print("NOT READY FOR REGULATORY SUBMISSION AS SETTLEMENT PROOF")
     print("=" * 80)
 
     return summary_filename, evidence_files

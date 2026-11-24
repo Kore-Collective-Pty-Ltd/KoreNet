@@ -217,30 +217,59 @@ namespace KoreNet.API.Controllers
                     return NotFound(new { error = "Transaction not found" });
                 }
 
-                if (request.Posted)
+                // GlPosted is an evidence-derived flag, not a caller-writable field.
+                // Setting it requires a bank-originated confirmation for the UETR;
+                // clearing it is only permitted while no such confirmation exists
+                // (i.e. the flag was never evidence-backed and is being repaired).
+                // An evidenced GL posting cannot be silently unset by a caller.
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(transaction.Uetr);
+                if (request.Posted && !confirmedByBank)
                 {
-                    var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(transaction.Uetr);
-                    if (!confirmedByBank)
+                    return StatusCode(409, new
                     {
-                        return StatusCode(409, new
-                        {
-                            error = "BANK_CONFIRMATION_REQUIRED",
-                            transactionId = transaction.Id,
-                            uetr = transaction.Uetr,
-                            message = "GL posting cannot be marked without a bank-originated confirmation for this UETR"
-                        });
-                    }
+                        error = "BANK_CONFIRMATION_REQUIRED",
+                        transactionId = transaction.Id,
+                        uetr = transaction.Uetr,
+                        message = "GL posting cannot be marked without a bank-originated confirmation for this UETR"
+                    });
+                }
+                if (!request.Posted && confirmedByBank)
+                {
+                    return StatusCode(409, new
+                    {
+                        error = "EVIDENCED_GL_POSTING_LOCKED",
+                        transactionId = transaction.Id,
+                        uetr = transaction.Uetr,
+                        message = "A bank-originated confirmation exists for this UETR; the evidenced GL posting cannot be cleared by a status update"
+                    });
                 }
 
-                transaction.GlPosted = request.Posted;
-                if (request.Posted && !transaction.PostedAt.HasValue)
+                if (request.Posted)
                 {
-                    transaction.PostedAt = DateTime.UtcNow;
+                    transaction.GlPosted = true;
+                    if (!transaction.PostedAt.HasValue)
+                    {
+                        transaction.PostedAt = DateTime.UtcNow;
+                    }
+                }
+                else
+                {
+                    // Only reachable when no bank confirmation exists: clearing an
+                    // unevidenced flag is a repair, not an evidence override.
+                    transaction.GlPosted = false;
                 }
 
                 await _dbContext.SaveChangesAsync();
 
-                return Ok(new { success = true, message = "Transaction status updated" });
+                return Ok(new
+                {
+                    success = true,
+                    message = "Transaction status updated",
+                    transactionId = transaction.Id,
+                    glPosted = transaction.GlPosted,
+                    evidenceClass = confirmedByBank ? "BANK_CONFIRMATION" : "NONE",
+                    bankConfirmationCaptured = confirmedByBank
+                });
             }
             catch (Exception ex)
             {
@@ -523,25 +552,51 @@ namespace KoreNet.API.Controllers
                 var totalBalance = transactions.Sum(t => t.Amount);
                 var settledBalance = transactions.Where(t => t.SettledAt.HasValue).Sum(t => t.Amount);
 
+                // Spendable/available balance may ONLY be derived from bank-originated
+                // evidence (an inward confirmation captured for the UETR). The internal
+                // GlPosted/SettledAt flags are recorded state, not credit evidence, so
+                // settled-but-unconfirmed amounts are excluded from spendable.
+                var settledCandidates = transactions.Where(t => t.SettledAt.HasValue).ToList();
+                var confirmedUetrs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var uetr in settledCandidates
+                    .Select(t => t.Uetr)
+                    .Where(u => !string.IsNullOrWhiteSpace(u))
+                    .Distinct())
+                {
+                    if (await _bankConfirmations.HasConfirmationAsync(uetr, ct))
+                    {
+                        confirmedUetrs.Add(uetr);
+                    }
+                }
+
+                var spendableBalance = settledCandidates
+                    .Where(t => !string.IsNullOrWhiteSpace(t.Uetr) && confirmedUetrs.Contains(t.Uetr))
+                    .Sum(t => t.Amount);
+                var unverifiedSettledBalance = settledBalance - spendableBalance;
+
                 return Ok(new
                 {
                     accountNumber,
                     totalBalance,
                     settledBalance,
-                    availableBalance = settledBalance,
-                    spendableBalance = settledBalance,
+                    availableBalance = spendableBalance,
+                    spendableBalance,
                     currency = transactions.FirstOrDefault()?.Currency ?? "ZAR",
                     apoState = new
                     {
                         visible = totalBalance,
                         dependable = settledBalance,
-                        available = settledBalance,
-                        spendable = settledBalance
+                        available = spendableBalance,
+                        spendable = spendableBalance
                     },
+                    evidenceClass = "BANK_CONFIRMATION",
+                    bankConfirmationBackedSpendable = spendableBalance,
+                    recordedOnlySettledBalanceExcludedFromSpendable = unverifiedSettledBalance,
+                    spendableNote = "Spendable/available require a bank-originated confirmation (inward_confirmations) for the UETR; internal GlPosted/SettledAt flags alone do not confer spendable balance.",
                     transactionCount = transactions.Count,
                     lastActivity = transactions.Max(t => (DateTime?)t.CreatedAt)?.ToString("O"),
-                    coreLedgerState = "POSTED",
-                    koreLedgerState = "VERIFIED"
+                    coreLedgerState = "UNVERIFIED",
+                    koreLedgerState = "UNVERIFIED"
                 });
             }
             catch (Exception ex)

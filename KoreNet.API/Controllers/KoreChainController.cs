@@ -180,7 +180,9 @@ namespace KoreNet.API.Controllers
                     expectedHash,
                     hashMatches = result.HashMatches,
                     anchorIntegrity = result.ChainIntegrityValid ? "VALID" : "INVALID",
-                    chainState = result.Verified ? "CONFIRMED" : "UNCONFIRMED",
+                    // Describes anchor verification on KoreChain only — never a
+                    // payment/settlement finality claim.
+                    chainState = result.Verified ? "ANCHOR_VERIFIED" : "ANCHOR_UNVERIFIED",
                     blockHeight = anchor.BlockHeight,
                     chainHeight = result.ChainHeight,
                     confirmations = result.Confirmations,
@@ -473,7 +475,10 @@ namespace KoreNet.API.Controllers
                 {
                     success = true,
                     operation_id = settlementId,
-                    status = "Finalized",
+                    // Honest status: the finalisation record was anchored and
+                    // broadcast on KoreChain; this is not a beneficiary-credit
+                    // or external settlement-finality claim.
+                    status = "FINALIZATION_ANCHORED",
                     transaction_hash = anchor.TxId,
                     anchor_hash = anchor.AnchorHash,
                     block_height = anchor.BlockHeight,
@@ -600,7 +605,10 @@ namespace KoreNet.API.Controllers
                     transaction_hash = anchor.TxId,
                     anchor_hash = anchor.AnchorHash,
                     block_height = anchor.BlockHeight,
-                    status = "Completed",
+                    // Honest status: the completion attestation was anchored on
+                    // KoreChain; the swap's external completion is asserted by
+                    // the caller, not proven here.
+                    status = "COMPLETION_ANCHORED",
                     chain = "KoreChain",
                     network = anchor.Network,
                     timestamp = anchor.Timestamp.UtcDateTime.ToString("O")
@@ -644,7 +652,9 @@ namespace KoreNet.API.Controllers
                     transaction_hash = anchor.TxId,
                     anchor_hash = anchor.AnchorHash,
                     block_height = anchor.BlockHeight,
-                    status = "Refunded",
+                    // Honest status: the refund attestation was anchored on
+                    // KoreChain; funds movement is not proven by this anchor.
+                    status = "REFUND_ANCHORED",
                     chain = "KoreChain",
                     network = anchor.Network,
                     timestamp = anchor.Timestamp.UtcDateTime.ToString("O")

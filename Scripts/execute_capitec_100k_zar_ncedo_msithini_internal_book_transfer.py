@@ -32,6 +32,14 @@ from typing import Any, Dict, List, Tuple
 
 import requests
 
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -618,6 +626,21 @@ def execute_capitec_api_transfer(
     api_http_status = None
     api_errors = []
 
+    # Durable idempotency keyed on the stable payment identity — a retry after
+    # restart/timeout must never re-dispatch, across ANY fallback endpoint.
+    _pid = "capitec-100k-ncedo-msithini-internal-book"
+    _inst = {
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
+        "rail": TRANSFER_CONFIG["rail"],
+        "transferType": TRANSFER_CONFIG["transfer_type"],
+        "settlementType": TRANSFER_CONFIG["settlement_type"],
+        "sourceAccount": SOURCE_ACCOUNT["account_number"],
+        "destinationAccount": BENEFICIARY["account_number"],
+        "beneficiaryName": BENEFICIARY["account_holder"],
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_pid, _inst)
+
     for endpoint in [
         f"{API_BASE_URL}/transfer/internal-book",
         f"{API_BASE_URL}/transfer/domestic-eft",
@@ -625,8 +648,13 @@ def execute_capitec_api_transfer(
     ]:
         try:
             logger.info(f"Attempting transfer via: {endpoint}")
-            response = requests.post(
-                endpoint, json=transfer_payload, headers=headers, timeout=120
+            response = payment_post(
+                endpoint,
+                payment_id=_pid,
+                instruction=_inst,
+                json=transfer_payload,
+                headers=headers,
+                timeout=120,
             )
             api_http_status = response.status_code
 
@@ -642,6 +670,13 @@ def execute_capitec_api_transfer(
                 )
                 api_errors.append(f"{endpoint}: HTTP {response.status_code}")
 
+        except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+            # Durable idempotency guard: duplicate or ambiguous outcome — fail
+            # closed; do NOT try further endpoints for this payment.
+            logger.error(f"IDEMPOTENCY_GUARD blocked dispatch via {endpoint}: {e}")
+            api_errors.append(f"{endpoint}: IDEMPOTENCY_GUARD {type(e).__name__}")
+            api_http_status = None
+            break
         except requests.exceptions.RequestException as e:
             logger.warning(f"Endpoint {endpoint} failed: {e}")
             api_errors.append(f"{endpoint}: {str(e)[:100]}")

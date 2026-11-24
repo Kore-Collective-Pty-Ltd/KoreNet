@@ -14,6 +14,7 @@ confirmation phrase + PNR preflight elsewhere. Money is Decimal everywhere.
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 import uuid
@@ -53,19 +54,49 @@ _publisher = EventPublisher()
 _ledgers = Repository(_store, _publisher, Ledger.rehydrate)
 _payments = Repository(_store, _publisher, PaymentOrder.rehydrate)
 
-# In-process instruction-hash index backing draft dedupe (idempotency on
-# instruction hash — a retried/duplicated draft must not mint a second
-# payment aggregate). JSONL dedupe store when KORELEDGER_DEDUPE_PATH is set so
-# the dedupe state survives process restart / failover.
-_dedupe = (
-    _pt.PaymentDedupe(
-        store=_pt.JsonlDedupeStore(os.environ["KORELEDGER_DEDUPE_PATH"])
-        if os.getenv("KORELEDGER_DEDUPE_PATH")
-        else None
+_log = logging.getLogger(SERVICE)
+
+
+def _resolve_dedupe_path(env_prefix: str) -> Optional[str]:
+    """Durable-by-default dedupe path resolution.
+
+    Dedupe is durable by default: ``JsonlDedupeStore`` backs it at
+    ``<DATA_DIR>/dedupe.jsonl`` so a restart/failover cannot re-mint a
+    duplicate payment order. Override the file with ``<PREFIX>_DEDUPE_PATH``;
+    override the directory with ``<PREFIX>_DATA_DIR`` (default
+    ``/var/lib/korenet/<service>`` — mount persistent storage there or point
+    ``_DEDUPE_PATH`` at shared storage for cross-replica safety).
+
+    Explicit opt-out: set ``<PREFIX>_DEDUPE=off`` (also accepts
+    false/0/no/disabled) to fall back to the in-memory store — a loud warning
+    is emitted because restart duplicates become possible again.
+    """
+    flag = os.getenv(f"{env_prefix}_DEDUPE", "").strip().lower()
+    if flag in ("0", "false", "no", "off", "disabled"):
+        _log.warning(
+            "%s_DEDUPE=%s — durable dedupe DISABLED; dedupe state is "
+            "in-memory only and restart/failover duplicates are possible",
+            env_prefix,
+            flag,
+        )
+        return None
+    explicit = os.getenv(f"{env_prefix}_DEDUPE_PATH")
+    if explicit:
+        return explicit
+    data_dir = os.getenv(
+        f"{env_prefix}_DATA_DIR", f"/var/lib/korenet/{SERVICE}"
     )
-    if _pt is not None
-    else None
+    return os.path.join(data_dir, "dedupe.jsonl")
+
+
+_dedupe_path = _resolve_dedupe_path("KORELEDGER")
+_dedupe = (
+    _pt.PaymentDedupe(store=_pt.JsonlDedupeStore(_dedupe_path))
+    if _pt is not None and _dedupe_path
+    else (_pt.PaymentDedupe() if _pt is not None else None)
 )
+if _dedupe is not None and _dedupe_path:
+    _log.info("durable dedupe enabled: %s", _dedupe_path)
 _draft_index: Dict[str, str] = {}
 
 
