@@ -251,11 +251,19 @@ class JPMGrothIOLTATransfer:
         self.trn = (
             f"PAY-{self.timestamp.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         )
+        # W10: IMAD/OMAD are Fedwire bank-assigned identifiers. This script
+        # never receives them from a rail response (the only dispatch is the
+        # guarded /v1/payments/settle POST, which returns no IMAD/OMAD), so
+        # these are LOCAL placeholders explicitly labelled NOT_ISSUED /
+        # SELF_ASSERTED — they must never be mistaken for bank-issued IDs.
+        # A real IMAD/OMAD may only come from a bank ack (pacs.002/camt.053).
         self.imad = (
-            f"IMAD{self.timestamp.strftime('%Y%m%d')}{str(uuid.uuid4())[:12].upper()}"
+            f"NOT_ISSUED_SELF_ASSERTED_IMAD_{self.timestamp.strftime('%Y%m%d')}"
+            f"{str(uuid.uuid4())[:12].upper()}"
         )
         self.omad = (
-            f"OMAD{self.timestamp.strftime('%Y%m%d')}{str(uuid.uuid4())[:12].upper()}"
+            f"NOT_ISSUED_SELF_ASSERTED_OMAD_{self.timestamp.strftime('%Y%m%d')}"
+            f"{str(uuid.uuid4())[:12].upper()}"
         )
 
         # PID Codes
@@ -424,9 +432,11 @@ class JPMGrothIOLTATransfer:
             "compliance_id": f"COMP-{self.timestamp.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
             "kyc_clearance": {
                 "status": "LOCALLY_DECLARED",
-                "verification_level": "ENHANCED",
-                "last_verified": self.timestamp.isoformat(),
-                "risk_rating": "LOW",
+                # W10: no KYC verification was performed — declared fields
+                # must not read as verified facts.
+                "verification_level": "DECLARED",
+                "last_verified": None,
+                "risk_rating": "UNVERIFIED",
             },
             "aml_screening": {
                 "status": "SELF_ASSERTED",
@@ -436,10 +446,12 @@ class JPMGrothIOLTATransfer:
             },
             "sanctions_check": {
                 "status": "SELF_ASSERTED",
-                "ofac_check": "PASSED",
-                "eu_sanctions": "PASSED",
-                "un_sanctions": "PASSED",
-                "pep_screening": "CLEARED",
+                # W10: no screening was performed — verdict fields are
+                # UNVERIFIED, never PASSED/CLEARED.
+                "ofac_check": "UNVERIFIED",
+                "eu_sanctions": "UNVERIFIED",
+                "un_sanctions": "UNVERIFIED",
+                "pep_screening": "UNVERIFIED",
             },
             "source_of_funds": {
                 "status": "SELF_ASSERTED",
@@ -534,7 +546,9 @@ class JPMGrothIOLTATransfer:
                 "client_portal_visibility_flag_set",
             ],
             "dispute_window": "24 hours",
-            "audit_trail": "always-on, immutable, LICK signature",
+            # W10: locally generated contract — no immutable audit trail or
+            # LICK attestation exists.
+            "audit_trail": "locally generated log — not immutable, no LICK attestation",
             "anchor_timestamp": self.timestamp.isoformat(),
             # W9: locally composed contract — no live escrow exists.
             "status": "COMPOSED_LOCAL_ONLY",
@@ -1269,11 +1283,13 @@ T+0 FEDWIRE SETTLEMENT
             "currency": TRANSFER_CURRENCY,
             "beneficiary": BENEFICIARY_ACCOUNT["account_name"],
             "compliance_checks": {
-                "kyc": "PASSED",
-                "aml": "PASSED",
-                "sanctions": "CLEARED",
-                "source_of_funds": "VERIFIED",
-                "pep_screening": "CLEARED",
+                # W10: self-issued template — checks are UNVERIFIED, never
+                # PASSED/CLEARED/VERIFIED.
+                "kyc": "UNVERIFIED",
+                "aml": "UNVERIFIED",
+                "sanctions": "UNVERIFIED",
+                "source_of_funds": "UNVERIFIED",
+                "pep_screening": "UNVERIFIED",
             },
             "regulatory_framework": "PACS.008.001.08",
             "issued_by": "KoreNet Compliance Authority",
@@ -2028,13 +2044,16 @@ T+0 FEDWIRE SETTLEMENT
 
             story.append(
                 Paragraph(
-                    "This document has been digitally notarized and authenticated.",
+                    "This document was locally generated. The signature blocks "
+                    "below are locally recorded declarations — SELF_ASSERTED, "
+                    "not notarized and not independently verified.",
                     body_style,
                 )
             )
             story.append(Spacer(1, 0.2 * inch))
 
             notarization_data = [
+                ["Status", "SELF_ASSERTED — LOCALLY DECLARED, NOT NOTARIZED"],
                 ["Primary Authority", "BW Maiden"],
                 ["Role", "Governor / Treasury Authority"],
                 ["Signature ID", f"SIG-BWM-{str(uuid.uuid4())[:8].upper()}"],
@@ -2069,13 +2088,20 @@ T+0 FEDWIRE SETTLEMENT
             auth_hash = hashlib.sha256(
                 f"{self.kore_id}{self.uetr}{self.timestamp.isoformat()}".encode()
             ).hexdigest()
+            story.append(
+                Paragraph(
+                    "Document Hash (local integrity hash — SELF_ASSERTED, "
+                    "not a verified signature):", small_style
+                )
+            )
             story.append(Paragraph(f"Document Hash: {auth_hash}", small_style))
             story.append(
                 Paragraph(f"Generated: {self.timestamp.isoformat()}", small_style)
             )
             story.append(
                 Paragraph(
-                    "This document is electronically signed and verified.", small_style
+                    "This document is self-generated; no signature or "
+                    "verification authority has attested it.", small_style
                 )
             )
 

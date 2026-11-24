@@ -18,6 +18,7 @@ Currencies supported:
 - BWP, MZN, ZMW, MWK, TZS, KES, NAD, SZL, LSL -- SADC regional
 """
 
+import hashlib
 import logging
 import os
 import time
@@ -32,6 +33,25 @@ import requests
 logger = logging.getLogger("KoreNet.MultiCurrency")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
 
 # Live FX rate cache TTL (seconds)
 _FX_CACHE_TTL = 3600  # 1 hour
@@ -428,12 +448,18 @@ class MultiCurrencySettlementEngine:
         converted = round(amount * quote.rate, 2)
         return converted, quote
 
-    def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def _post(
+        self,
+        path: str,
+        payload: Dict[str, Any],
+        idempotency_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Execute a production POST request with idempotency."""
         url = f"{API_BASE_URL}/settlement/multicurrency/{path}"
         headers = {
             "Content-Type": "application/json",
-            "X-Idempotency-Key": str(uuid.uuid4()),
+            # Deterministic key when supplied so server-side dedupe works.
+            "X-Idempotency-Key": idempotency_key or str(uuid.uuid4()),
             "X-KoreNet-Service": "MultiCurrencySettlementEngine",
         }
         resp = requests.post(url, json=payload, headers=headers, timeout=15)
@@ -490,7 +516,71 @@ class MultiCurrencySettlementEngine:
             "corridor_type": corridor_type,
             "corridor": corridor,
         }
-        api_result = self._post("execute", payload)
+
+        # Durable PaymentGuard claim BEFORE transport (W10-INFRA-ORCH).
+        # settle() carries no caller reference, so identity is the stable
+        # economic tuple (amount/currencies/corridor/fee). fx_rate and
+        # target_amount are rate-derived and volatile — excluded so a retry
+        # of the same obligation dedupes instead of conflicting. NOTE: two
+        # genuinely distinct settlements with identical economics are
+        # indistinguishable to the guard (fail-closed by design).
+        idem = _idem()
+        if idem is None:
+            raise RuntimeError(
+                "payment idempotency guard unavailable — refusing settlement"
+            )
+        _eco = "|".join([
+            f"{amount:.2f}", source_currency, target_currency,
+            corridor_type, corridor, f"{fee_amount:.2f}", str(fee_bps),
+        ])
+        leg_payment_id = "MCS-ECO:" + hashlib.sha256(
+            _eco.encode("utf-8")).hexdigest()[:32]
+        leg_instruction = {
+            "rail": "multicurrency_settlement",
+            "source_amount": f"{amount:.2f}",
+            "source_currency": source_currency,
+            "target_currency": target_currency,
+            "corridor_type": corridor_type,
+            "corridor": corridor,
+            "fee_amount": f"{fee_amount:.2f}",
+            "fee_bps": fee_bps,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, leg_instruction, channel="multicurrency_settlement")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = (
+                getattr(claim, "status", "error") if claim is not None else "error"
+            )
+            raise RuntimeError(
+                f"idempotency claim {cstatus} for {leg_payment_id}: "
+                f"{getattr(claim, 'detail', '') or claim_err}"
+            )
+
+        try:
+            api_result = self._post(
+                "execute", payload, idempotency_key=leg_payment_id
+            )
+        except Exception as exc:
+            idem.finish_leg(
+                guard, leg_payment_id, leg_instruction,
+                idem.leg_failure_outcome(str(exc)),
+                detail=f"multicurrency settle failed: {exc}",
+            )
+            raise
+
+        _rs = str(api_result.get("status") or "").upper()
+        if _rs in {"SETTLED", "COMPLETED", "SUCCESS", "SUCCEEDED",
+                   "ACKNOWLEDGED", "ACCEPTED", "ACSC", "ACSP"}:
+            leg_outcome = idem.STATUS_ACKNOWLEDGED
+        elif _rs in {"FAILED", "REJECTED", "RJCT", "CANCELLED"}:
+            leg_outcome = idem.STATUS_REJECTED
+        else:
+            leg_outcome = idem.STATUS_INDETERMINATE
+        idem.finish_leg(
+            guard, leg_payment_id, leg_instruction, leg_outcome,
+            detail=f"settlement result status={_rs or 'none'}",
+        )
 
         result = SettlementResult(
             settlement_id=api_result["settlement_id"],
