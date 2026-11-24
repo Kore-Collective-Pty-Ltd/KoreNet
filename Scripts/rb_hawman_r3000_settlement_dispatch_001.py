@@ -58,6 +58,24 @@ from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_con
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
+# W7-SCRIPTS-SWEEP: durable idempotency on the settlement/dispatch-bank-leg
+# POST — the actual money-moving release. Claim on the stable escrow_id;
+# fail closed on duplicate/indeterminate.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
 RUNBOOK_ID = "RB-HAWMAN-R3000-SETTLEMENT-001"
 SETTLE_API = ("http://universal-settlement.korenet.svc.cluster.local:8080"
               "/api/universal/settlement")
@@ -242,8 +260,42 @@ def apply_treasury_owner_override(cur, escrow_id: str) -> None:
 
 
 def dispatch_bank_leg(escrow_id: str, token: str) -> dict:
+    _guard = _get_payment_guard()
+    _pid = f"{RUNBOOK_ID}:dispatch-bank-leg:{escrow_id}"
+    _instruction = {"escrowId": escrow_id, "endpoint": "settlement/dispatch-bank-leg"}
+    if _guard is not None:
+        try:
+            _claim = _guard.claim(_pid, _instruction, channel="settlement-dispatch")
+        except Exception as exc:
+            return {"ok": False, "dispatched": False, "skipped": False,
+                    "status": 0, "reason": None,
+                    "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}"}
+        if _claim.status == "duplicate":
+            return {"ok": True, "dispatched": False, "skipped": True,
+                    "status": 200, "reason": None,
+                    "error": None,
+                    "dedupe": "already_acknowledged",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "dispatch-bank-leg already acknowledged "
+                                 "on a prior run — not resubmitted"}
+        if _claim.status == "indeterminate":
+            return {"ok": False, "dispatched": False, "skipped": False,
+                    "status": 0, "reason": None,
+                    "error": ("IDEMPOTENCY_GUARD IndeterminateSubmission: "
+                              "prior attempt outcome unknown — reconcile, "
+                              "never auto-resubmit")}
     resp = _post(f"{OPS_API}/settlement/dispatch-bank-leg",
                  {"escrowId": escrow_id}, token, timeout=120)
+    if _guard is not None:
+        _code = resp.get("httpStatus") or 0
+        _outcome = ("acknowledged" if 200 <= _code < 300
+                    else "rejected" if 400 <= _code < 500
+                    else "indeterminate")
+        try:
+            _guard.finish(_pid, _instruction, _outcome,
+                          detail=f"HTTP {_code}")
+        except Exception:
+            pass
     b = resp.get("body") or {}
     return {"ok": bool(b.get("dispatched")) or bool(b.get("skipped")),
             "status": resp.get("httpStatus"),

@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.SettlementTruth;
 
 namespace Common.Fabric.Services.TreasuryCryptoPurchase
 {
@@ -387,6 +388,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             TreasuryPaymentIntentModel? intent = null;
             var executionDetails = new TreasuryCryptoExecutionDetails();
+            string? executionId = null;
 
             try
             {
@@ -423,6 +425,37 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     _logger.LogWarning(
                         "TreasuryCryptoPurchase: Deadline exceeded for {CorrelationId}",
                         request.CorrelationId);
+                }
+
+                // TRUTH CONTROL: payment-identity dedupe (PaymentDedupe
+                // semantics) on the correlation id + instruction hash binding
+                // amount, destination wallet, network, asset, rail and
+                // idempotency key — the same approved intent can never be
+                // executed twice across retries, concurrent callers, delayed
+                // callbacks or failover. Ambiguous outcomes are marked
+                // indeterminate and block resubmission until resolved with
+                // evidence.
+                var execHash = TreasuryCryptoPurchaseTruthGuards.InstructionHash(
+                    $"tcp-exec|{intent.AmountUsd}|{intent.DestinationWalletErc20}|" +
+                    $"{intent.WithdrawalNetwork}|{intent.Asset}|{intent.Rail}|{intent.IdempotencyKey}");
+                executionId = $"TCP-EXEC-{Guid.NewGuid():N}";
+                var execGate = await TreasuryCryptoPurchaseTruthGuards.DuplicateExecutions.TryBeginAsync(
+                    new PaymentExecutionIdentity(request.CorrelationId, execHash),
+                    executionId, "TREASURY-CRYPTO-PURCHASE", ct);
+                if (!execGate.Granted)
+                {
+                    _logger.LogWarning(
+                        "TreasuryCryptoPurchase: Execution blocked for {CorrelationId} by duplicate-execution guard: {Code} — {Detail}",
+                        request.CorrelationId, execGate.Code, execGate.Detail);
+                    return new ExecuteTreasuryCryptoIntentResponse
+                    {
+                        Success = false,
+                        CorrelationId = request.CorrelationId,
+                        Status = intent.Status,
+                        Message = $"Duplicate execution blocked: {execGate.Code} — {execGate.Detail}",
+                        ErrorCode = "DUPLICATE_EXECUTION",
+                        ExecutionDetails = executionDetails
+                    };
                 }
 
                 _logger.LogInformation(
@@ -509,6 +542,20 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 intent.UpdatedAt = DateTime.UtcNow;
                 await _repository.UpdateIntentAsync(intent, ct);
 
+                // TRUTH CONTROL: a Fedwire acknowledgement (OMAD) is
+                // TransportAck evidence only — delivery mechanics, never
+                // rail settlement or credit. The fact must be durably
+                // recorded before the acked state is relied upon.
+                var ackEvidence = await TreasuryCryptoPurchaseTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.TransportAck, request.CorrelationId, intent.AmountUsd,
+                    "USD", "CITI-FEDWIRE", fedwireDetails.OMAD ?? fedwireDetails.IMAD ?? request.CorrelationId,
+                    request.CorrelationId, ct);
+                if (!ackEvidence.Accepted)
+                {
+                    throw new InvalidOperationException(
+                        $"TransportAck evidence rejected by settlement-truth register: {ackEvidence.Code} — {ackEvidence.Detail}");
+                }
+
                 executionDetails.IMAD = fedwireDetails.IMAD;
                 executionDetails.OMAD = fedwireDetails.OMAD;
                 executionDetails.FedwireAmount = fedwireDetails.Amount;
@@ -543,6 +590,31 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 fedwireDetails.Status = "SETTLED";
                 fedwireDetails.SettledAt = settlementResult.SettledAt;
                 await _repository.UpdateFedwireDetailsAsync(fedwireDetails, ct);
+
+                // TRUTH CONTROL: a Fedwire-reported settlement is
+                // RailSettlement evidence — rail finality between
+                // institutions, NOT beneficiary credit and NOT end-to-end
+                // completion. The SETTLED transition may only advance when
+                // that fact is durably recorded in the evidence register;
+                // absent or rejected evidence fails closed.
+                var railEvidence = await TreasuryCryptoPurchaseTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.RailSettlement, request.CorrelationId, intent.AmountUsd,
+                    "USD", "CITI-FEDWIRE",
+                    settlementResult.OMAD ?? fedwireDetails.IMAD ?? request.CorrelationId,
+                    request.CorrelationId, ct);
+                if (!railEvidence.Accepted)
+                {
+                    throw new InvalidOperationException(
+                        $"RailSettlement evidence rejected by settlement-truth register: {railEvidence.Code} — {railEvidence.Detail}");
+                }
+
+                var outcomeProjection = await TreasuryCryptoPurchaseTruthGuards.EvidenceRegister
+                    .ProjectAsync(request.CorrelationId, ct);
+                if (!outcomeProjection.RailSettled)
+                {
+                    throw new InvalidOperationException(
+                        "RailSettlement evidence fact is not visible in the settlement-truth projection; SETTLED transition refused.");
+                }
 
                 intent.Status = TreasuryPaymentIntentStatus.SETTLED;
                 intent.UpdatedAt = DateTime.UtcNow;
@@ -595,6 +667,47 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 liquidityCredit.BalanceAfter = creditResult.NewBalance;
                 liquidityCredit.LedgerEntryHash = creditResult.LedgerEntryHash;
                 await _repository.UpdateLiquidityCreditAsync(liquidityCredit, ct);
+
+                // TRUTH CONTROL: advancing the intent to CREDITED is an
+                // internal-outcome claim (liquidity pool credited) — it
+                // requires a durable internal-outcome decision. Absent,
+                // conflicting or ambiguous authority fails closed: the
+                // intent remains at SETTLED and the claim is not advanced.
+                var creditVerdict = await TreasuryCryptoPurchaseTruthGuards.AuthorizeInternalOutcomeAsync(
+                    request.CorrelationId, "TreasuryCryptoPurchase.LiquidityCredited",
+                    ProposedInternalOutcome.InternallyCredited,
+                    liquidityCredit.LedgerEntryHash ?? creditResult.NewBalance.ToString()
+                        ?? request.CorrelationId,
+                    "TREASURY-CRYPTO-PURCHASE", "ADVANCE_TO_CREDITED", ct);
+                if (!creditVerdict.Allowed)
+                {
+                    _logger.LogWarning(
+                        "Liquidity-credit advancement denied for {CorrelationId} by settlement-truth guard: {Code} — {Detail}",
+                        request.CorrelationId, creditVerdict.Code, creditVerdict.Detail);
+
+                    await EmitAuditEventAsync(request.CorrelationId, "CryptoPurchase.CreditDenied", new
+                    {
+                        guardCode = creditVerdict.Code,
+                        guardDetail = creditVerdict.Detail,
+                        ledgerEntryHash = liquidityCredit.LedgerEntryHash
+                    }, ct);
+
+                    if (executionId is not null)
+                    {
+                        await TreasuryCryptoPurchaseTruthGuards.DuplicateExecutions
+                            .MarkIndeterminateAsync(executionId, CancellationToken.None);
+                    }
+
+                    return new ExecuteTreasuryCryptoIntentResponse
+                    {
+                        Success = false,
+                        CorrelationId = request.CorrelationId,
+                        Status = TreasuryPaymentIntentStatus.SETTLED,
+                        Message = $"Liquidity credit recorded but CREDITED claim denied by settlement-truth guard: {creditVerdict.Code} — {creditVerdict.Detail}",
+                        ErrorCode = "TRUTH_DECISION_DENIED",
+                        ExecutionDetails = executionDetails
+                    };
+                }
 
                 intent.Status = TreasuryPaymentIntentStatus.CREDITED;
                 intent.UpdatedAt = DateTime.UtcNow;
@@ -744,6 +857,17 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                         usdtRetained = marketBuyResult.FilledAmount
                     }, ct);
 
+                    // TRUTH CONTROL: the withdrawal outcome is ambiguous —
+                    // the chain may have accepted the transaction before the
+                    // failure surfaced. Mark the execution indeterminate so
+                    // resubmission stays blocked until resolved with
+                    // evidence; retained USDT requires recovery coordination.
+                    if (executionId is not null)
+                    {
+                        await TreasuryCryptoPurchaseTruthGuards.DuplicateExecutions
+                            .MarkIndeterminateAsync(executionId, CancellationToken.None);
+                    }
+
                     return new ExecuteTreasuryCryptoIntentResponse
                     {
                         Success = false,
@@ -788,26 +912,32 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     request.CorrelationId, withdrawalResult.TxId);
 
                 var confirmationResult = await _erc20WithdrawalService.WaitForConfirmationsAsync(
-                    withdrawalResult.TxId!, 12, TimeSpan.FromMinutes(30), ct);
-
-                if (!confirmationResult.Success)
-                {
-                    _logger.LogWarning(
-                        "TreasuryCryptoPurchase: Confirmation wait timed out for {CorrelationId}. TxId: {TxId}",
-                        request.CorrelationId, withdrawalResult.TxId);
-                }
+                    withdrawalResult.TxId!, withdrawal.RequiredConfirmations, TimeSpan.FromMinutes(30), ct);
 
                 withdrawal.CurrentConfirmations = confirmationResult.Confirmations;
                 withdrawal.ConfirmedAt = confirmationResult.ConfirmedAt;
                 withdrawal.ActualGasUsd = confirmationResult.ActualGasUsd ?? withdrawal.ActualGasUsd;
 
-                if (confirmationResult.Confirmations >= 12)
+                // TRUTH CONTROL: a timed-out or under-confirmed withdrawal is
+                // an INDETERMINATE outcome — the transaction was submitted
+                // (txid assigned) but finality is not evidenced. It must
+                // never be reported as COMPLETED.
+                var requiredConfirmations = withdrawal.RequiredConfirmations > 0
+                    ? withdrawal.RequiredConfirmations : 12;
+                var withdrawalFinal = confirmationResult.Success
+                    && confirmationResult.Confirmations >= requiredConfirmations;
+
+                if (withdrawalFinal)
                 {
                     withdrawal.Status = CryptoWithdrawalStatus.COMPLETE;
                     withdrawal.CompletedAt = DateTime.UtcNow;
                 }
                 else
                 {
+                    _logger.LogWarning(
+                        "TreasuryCryptoPurchase: Confirmation outcome indeterminate for {CorrelationId}. TxId: {TxId}, confirmations: {Confirmations}/{Required}, success: {Success}",
+                        request.CorrelationId, withdrawalResult.TxId,
+                        confirmationResult.Confirmations, requiredConfirmations, confirmationResult.Success);
                     withdrawal.Status = CryptoWithdrawalStatus.CONFIRMED_ONCHAIN;
                 }
 
@@ -821,6 +951,90 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 executionDetails.Confirmations = withdrawal.CurrentConfirmations;
                 executionDetails.TxConfirmedAt = withdrawal.ConfirmedAt;
                 executionDetails.CompletedAt = withdrawal.CompletedAt;
+
+                if (!withdrawalFinal)
+                {
+                    await EmitAuditEventAsync(request.CorrelationId, "CryptoPurchase.ConfirmationIndeterminate", new
+                    {
+                        txId = withdrawal.TxId,
+                        confirmations = withdrawal.CurrentConfirmations,
+                        requiredConfirmations,
+                        confirmationSuccess = confirmationResult.Success,
+                        error = confirmationResult.ErrorMessage
+                    }, ct);
+
+                    if (executionId is not null)
+                    {
+                        await TreasuryCryptoPurchaseTruthGuards.DuplicateExecutions
+                            .MarkIndeterminateAsync(executionId, CancellationToken.None);
+                    }
+
+                    return new ExecuteTreasuryCryptoIntentResponse
+                    {
+                        Success = false,
+                        CorrelationId = request.CorrelationId,
+                        Status = intent.Status,
+                        Message = $"Withdrawal outcome indeterminate: {withdrawal.CurrentConfirmations}/{requiredConfirmations} confirmations observed for tx {withdrawal.TxId}. Workflow remains at {intent.Status}; not completed.",
+                        ErrorCode = "CONFIRMATION_INDETERMINATE",
+                        ExecutionDetails = executionDetails
+                    };
+                }
+
+                // TRUTH CONTROL: confirmed delivery to the instructed
+                // ERC20 wallet is recorded as DestinationPosting evidence —
+                // a posting at the destination, never BeneficiaryCredit or
+                // EndToEndCompletion (no authenticated beneficiary-credit
+                // channel exists on this path).
+                var postingEvidence = await TreasuryCryptoPurchaseTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.DestinationPosting, request.CorrelationId, withdrawal.Amount,
+                    intent.Asset, "KORENET-ERC20-WITHDRAWAL",
+                    withdrawal.TxId ?? withdrawal.WithdrawalId ?? request.CorrelationId,
+                    request.CorrelationId, ct);
+                if (!postingEvidence.Accepted)
+                {
+                    throw new InvalidOperationException(
+                        $"DestinationPosting evidence rejected by settlement-truth register: {postingEvidence.Code} — {postingEvidence.Detail}");
+                }
+
+                // TRUTH CONTROL: advancing the intent to COMPLETED is an
+                // internal outcome claim — it requires a durable
+                // internal-outcome decision. Absent, conflicting or
+                // ambiguous authority fails closed: the workflow stays at
+                // CREDITED and the claim is not advanced.
+                var completeVerdict = await TreasuryCryptoPurchaseTruthGuards.AuthorizeInternalOutcomeAsync(
+                    request.CorrelationId, "TreasuryCryptoPurchase.PaymentCompleted",
+                    ProposedInternalOutcome.InternallyFinalised,
+                    withdrawal.TxId ?? withdrawal.WithdrawalId ?? request.CorrelationId,
+                    "TREASURY-CRYPTO-PURCHASE", "ADVANCE_TO_COMPLETED", ct);
+                if (!completeVerdict.Allowed)
+                {
+                    _logger.LogWarning(
+                        "Payment completion denied for {CorrelationId} by settlement-truth guard: {Code} — {Detail}",
+                        request.CorrelationId, completeVerdict.Code, completeVerdict.Detail);
+
+                    await EmitAuditEventAsync(request.CorrelationId, "CryptoPurchase.CompletionDenied", new
+                    {
+                        guardCode = completeVerdict.Code,
+                        guardDetail = completeVerdict.Detail,
+                        txId = withdrawal.TxId
+                    }, ct);
+
+                    if (executionId is not null)
+                    {
+                        await TreasuryCryptoPurchaseTruthGuards.DuplicateExecutions
+                            .MarkIndeterminateAsync(executionId, CancellationToken.None);
+                    }
+
+                    return new ExecuteTreasuryCryptoIntentResponse
+                    {
+                        Success = false,
+                        CorrelationId = request.CorrelationId,
+                        Status = TreasuryPaymentIntentStatus.CREDITED,
+                        Message = $"Withdrawal confirmed on-chain but COMPLETED claim denied by settlement-truth guard: {completeVerdict.Code} — {completeVerdict.Detail}",
+                        ErrorCode = "TRUTH_DECISION_DENIED",
+                        ExecutionDetails = executionDetails
+                    };
+                }
 
                 intent.Status = TreasuryPaymentIntentStatus.COMPLETED;
                 intent.CompletedAt = DateTime.UtcNow;
@@ -850,6 +1064,15 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     "TreasuryCryptoPurchase: Execution completed for {CorrelationId}. TxId: {TxId}",
                     request.CorrelationId, withdrawal.TxId);
 
+                // The execution reached a definitive terminal outcome on
+                // recorded evidence + durable decision.
+                if (executionId is not null)
+                {
+                    await TreasuryCryptoPurchaseTruthGuards.DuplicateExecutions
+                        .MarkCompletedAsync(executionId, withdrawal.TxId ?? withdrawal.WithdrawalId
+                            ?? request.CorrelationId, CancellationToken.None);
+                }
+
                 return new ExecuteTreasuryCryptoIntentResponse
                 {
                     Success = true,
@@ -863,6 +1086,16 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TreasuryCryptoPurchase: Execution failed for {CorrelationId}");
+
+                // Ambiguous rail/step outcome → indeterminate: blocks
+                // resubmission until resolved with evidence. Only mark when
+                // the execution identity was actually granted.
+                if (executionId is not null)
+                {
+                    await TreasuryCryptoPurchaseTruthGuards.DuplicateExecutions
+                        .MarkIndeterminateAsync(executionId, CancellationToken.None);
+                }
+
                 throw;
             }
         }
