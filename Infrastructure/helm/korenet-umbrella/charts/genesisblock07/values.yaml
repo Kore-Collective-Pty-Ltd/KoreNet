@@ -53,13 +53,16 @@ ingress:
       port:
         number: 8080
 env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__FabricSqlDb
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
