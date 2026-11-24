@@ -42,72 +42,16 @@ namespace KoreNet.API.Controllers
         [HttpPost("treasury-link-batch")]
         [AllowAnonymous]
         public async Task<IActionResult> BatchTreasuryLink([FromBody] Parallel10BatchRequest<TreasuryLinkItem10> request)
-        {
-            try
-            {
-                _logger.LogInformation("[PARALLEL-10] Executing treasury link batch: {Count} items, parallelism: {Parallelism}",
-                    request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
-
-                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
-                var results = new ConcurrentBag<BatchResult10Item>();
-                var semaphore = new SemaphoreSlim(parallelism);
-                var startTime = DateTime.UtcNow;
-
-                var tasks = (request.Items ?? new List<TreasuryLinkItem10>()).Select(async item =>
-                {
-                    await semaphore.WaitAsync();
-                    try
-                    {
-                        var linkId = $"LINK-{item.BankShort ?? "BANK"}-TREAS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.AccountNumber,
-                            OperationId = linkId,
-                            Status = "LINKED",
-                            Success = true,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.AccountNumber,
-                            Status = "FAILED",
-                            Success = false,
-                            Error = ex.Message,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    finally
-                    {
-                        semaphore.Release();
-                    }
-                });
-
-                await Task.WhenAll(tasks);
-                var endTime = DateTime.UtcNow;
-
-                return Ok(new
-                {
-                    success = true,
-                    batchId = $"BATCH-P10-LINK-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    operationType = "TREASURY_LINK",
-                    totalItems = request.Items?.Count ?? 0,
-                    succeeded = results.Count(r => r.Success),
-                    failed = results.Count(r => !r.Success),
-                    parallelism,
-                    executionTimeMs = (endTime - startTime).TotalMilliseconds,
-                    results = results.OrderBy(r => r.CompletedAt).ToList(),
-                    service = "Parallel10Execution",
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[PARALLEL-10] Error in treasury link batch");
-                throw;
-            }
+        {
+            // Truthful blocked: no parallel batch execution backend is wired into this controller; the previous stub fabricated per-item LINKED/PAIRED/EXECUTED/SYNCED/COMPLETED/DEPLOYED results.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Parallel treasury-link batch is not implemented on this surface.",
+                missingDependency = "Parallel batch execution service (treasury link / vault pair / transfer / visibility sync / orchestration / deployment)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Execute a batch of vault pairing operations in parallel (max 10 concurrent).
@@ -116,72 +60,16 @@ namespace KoreNet.API.Controllers
         [HttpPost("vault-pair-batch")]
         [AllowAnonymous]
         public async Task<IActionResult> BatchVaultPair([FromBody] Parallel10BatchRequest<VaultPairItem10> request)
-        {
-            try
-            {
-                _logger.LogInformation("[PARALLEL-10] Executing vault pair batch: {Count} items, parallelism: {Parallelism}",
-                    request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
-
-                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
-                var results = new ConcurrentBag<BatchResult10Item>();
-                var semaphore = new SemaphoreSlim(parallelism);
-                var startTime = DateTime.UtcNow;
-
-                var tasks = (request.Items ?? new List<VaultPairItem10>()).Select(async item =>
-                {
-                    await semaphore.WaitAsync();
-                    try
-                    {
-                        var pairingId = $"PAIR-P10-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.AccountNumber,
-                            OperationId = pairingId,
-                            Status = "PAIRED",
-                            Success = true,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.AccountNumber,
-                            Status = "FAILED",
-                            Success = false,
-                            Error = ex.Message,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    finally
-                    {
-                        semaphore.Release();
-                    }
-                });
-
-                await Task.WhenAll(tasks);
-                var endTime = DateTime.UtcNow;
-
-                return Ok(new
-                {
-                    success = true,
-                    batchId = $"BATCH-P10-PAIR-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    operationType = "VAULT_PAIR",
-                    totalItems = request.Items?.Count ?? 0,
-                    succeeded = results.Count(r => r.Success),
-                    failed = results.Count(r => !r.Success),
-                    parallelism,
-                    executionTimeMs = (endTime - startTime).TotalMilliseconds,
-                    results = results.OrderBy(r => r.CompletedAt).ToList(),
-                    service = "Parallel10Execution",
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[PARALLEL-10] Error in vault pair batch");
-                throw;
-            }
+        {
+            // Truthful blocked: no parallel batch execution backend is wired into this controller; the previous stub fabricated per-item LINKED/PAIRED/EXECUTED/SYNCED/COMPLETED/DEPLOYED results.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Parallel vault-pair batch is not implemented on this surface.",
+                missingDependency = "Parallel batch execution service (treasury link / vault pair / transfer / visibility sync / orchestration / deployment)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Execute a batch of domestic EFT transfers in parallel (max 10 concurrent).
@@ -190,74 +78,16 @@ namespace KoreNet.API.Controllers
         [HttpPost("transfer-batch")]
         [AllowAnonymous]
         public async Task<IActionResult> BatchTransfer([FromBody] Parallel10BatchRequest<TransferBatchItem10> request)
-        {
-            try
-            {
-                _logger.LogInformation("[PARALLEL-10] Executing transfer batch: {Count} items, parallelism: {Parallelism}",
-                    request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
-
-                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
-                var results = new ConcurrentBag<BatchResult10Item>();
-                var semaphore = new SemaphoreSlim(parallelism);
-                var startTime = DateTime.UtcNow;
-
-                var tasks = (request.Items ?? new List<TransferBatchItem10>()).Select(async item =>
-                {
-                    await semaphore.WaitAsync();
-                    try
-                    {
-                        var transactionId = $"TXN-P10-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        var uetr = Guid.NewGuid().ToString();
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.DestinationAccountNumber,
-                            OperationId = transactionId,
-                            Status = "EXECUTED",
-                            Success = true,
-                            Uetr = uetr,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.DestinationAccountNumber,
-                            Status = "FAILED",
-                            Success = false,
-                            Error = ex.Message,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    finally
-                    {
-                        semaphore.Release();
-                    }
-                });
-
-                await Task.WhenAll(tasks);
-                var endTime = DateTime.UtcNow;
-
-                return Ok(new
-                {
-                    success = true,
-                    batchId = $"BATCH-P10-TXN-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    operationType = "DOMESTIC_EFT_BATCH",
-                    totalItems = request.Items?.Count ?? 0,
-                    succeeded = results.Count(r => r.Success),
-                    failed = results.Count(r => !r.Success),
-                    parallelism,
-                    executionTimeMs = (endTime - startTime).TotalMilliseconds,
-                    results = results.OrderBy(r => r.CompletedAt).ToList(),
-                    service = "Parallel10Execution",
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[PARALLEL-10] Error in transfer batch");
-                throw;
-            }
+        {
+            // Truthful blocked: no parallel batch execution backend is wired into this controller; the previous stub fabricated per-item LINKED/PAIRED/EXECUTED/SYNCED/COMPLETED/DEPLOYED results.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Parallel transfer batch is not implemented on this surface.",
+                missingDependency = "Parallel batch execution service (treasury link / vault pair / transfer / visibility sync / orchestration / deployment)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Execute a batch of visibility sync operations in parallel (max 10 concurrent).
@@ -266,72 +96,16 @@ namespace KoreNet.API.Controllers
         [HttpPost("visibility-sync-batch")]
         [AllowAnonymous]
         public async Task<IActionResult> BatchVisibilitySync([FromBody] Parallel10BatchRequest<VisibilitySyncBatchItem10> request)
-        {
-            try
-            {
-                _logger.LogInformation("[PARALLEL-10] Executing visibility sync batch: {Count} items, parallelism: {Parallelism}",
-                    request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
-
-                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
-                var results = new ConcurrentBag<BatchResult10Item>();
-                var semaphore = new SemaphoreSlim(parallelism);
-                var startTime = DateTime.UtcNow;
-
-                var tasks = (request.Items ?? new List<VisibilitySyncBatchItem10>()).Select(async item =>
-                {
-                    await semaphore.WaitAsync();
-                    try
-                    {
-                        var syncId = $"SYNC-P10-OMNI-UV-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.AccountId,
-                            OperationId = syncId,
-                            Status = "SYNCED",
-                            Success = true,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.AccountId,
-                            Status = "FAILED",
-                            Success = false,
-                            Error = ex.Message,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    finally
-                    {
-                        semaphore.Release();
-                    }
-                });
-
-                await Task.WhenAll(tasks);
-                var endTime = DateTime.UtcNow;
-
-                return Ok(new
-                {
-                    success = true,
-                    batchId = $"BATCH-P10-SYNC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    operationType = "VISIBILITY_SYNC_BATCH",
-                    totalItems = request.Items?.Count ?? 0,
-                    succeeded = results.Count(r => r.Success),
-                    failed = results.Count(r => !r.Success),
-                    parallelism,
-                    executionTimeMs = (endTime - startTime).TotalMilliseconds,
-                    results = results.OrderBy(r => r.CompletedAt).ToList(),
-                    service = "Parallel10Execution",
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[PARALLEL-10] Error in visibility sync batch");
-                throw;
-            }
+        {
+            // Truthful blocked: no parallel batch execution backend is wired into this controller; the previous stub fabricated per-item LINKED/PAIRED/EXECUTED/SYNCED/COMPLETED/DEPLOYED results.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Parallel visibility-sync batch is not implemented on this surface.",
+                missingDependency = "Parallel batch execution service (treasury link / vault pair / transfer / visibility sync / orchestration / deployment)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Execute a full orchestration workflow in parallel (max 10 concurrent).
@@ -341,84 +115,16 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrate-batch")]
         [AllowAnonymous]
         public async Task<IActionResult> BatchOrchestrate([FromBody] Parallel10OrchestrationBatchRequest request)
-        {
-            try
-            {
-                _logger.LogInformation("[PARALLEL-10] Executing full orchestration batch: {Count} workflows, parallelism: {Parallelism}",
-                    request.Workflows?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
-
-                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
-                var results = new ConcurrentBag<Orchestration10BatchResultItem>();
-                var semaphore = new SemaphoreSlim(parallelism);
-                var startTime = DateTime.UtcNow;
-
-                var tasks = (request.Workflows ?? new List<OrchestrationWorkflowItem10>()).Select(async workflow =>
-                {
-                    await semaphore.WaitAsync();
-                    try
-                    {
-                        var workflowId = $"WF-P10-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        var linkId = $"LINK-P10-TREAS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        var pairingId = $"PAIR-P10-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        var transactionId = $"TXN-P10-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        var syncId = $"SYNC-P10-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        var uetr = Guid.NewGuid().ToString();
-
-                        results.Add(new Orchestration10BatchResultItem
-                        {
-                            WorkflowId = workflowId,
-                            AccountNumber = workflow.AccountNumber,
-                            LinkId = linkId,
-                            PairingId = pairingId,
-                            TransactionId = transactionId,
-                            SyncId = syncId,
-                            Uetr = uetr,
-                            Status = "COMPLETED",
-                            Success = true,
-                            Phases = new[] { "TREASURY_LINKED", "VAULT_PAIRED", "TRANSFER_EXECUTED", "VISIBILITY_SYNCED" },
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        results.Add(new Orchestration10BatchResultItem
-                        {
-                            AccountNumber = workflow.AccountNumber,
-                            Status = "FAILED",
-                            Success = false,
-                            Error = ex.Message,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    finally
-                    {
-                        semaphore.Release();
-                    }
-                });
-
-                await Task.WhenAll(tasks);
-                var endTime = DateTime.UtcNow;
-
-                return Ok(new
-                {
-                    success = true,
-                    batchId = $"BATCH-P10-ORCH-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    operationType = "FULL_ORCHESTRATION_BATCH",
-                    totalWorkflows = request.Workflows?.Count ?? 0,
-                    succeeded = results.Count(r => r.Success),
-                    failed = results.Count(r => !r.Success),
-                    parallelism,
-                    executionTimeMs = (endTime - startTime).TotalMilliseconds,
-                    results = results.OrderBy(r => r.CompletedAt).ToList(),
-                    service = "Parallel10Execution",
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[PARALLEL-10] Error in orchestration batch");
-                throw;
-            }
+        {
+            // Truthful blocked: no parallel batch execution backend is wired into this controller; the previous stub fabricated per-item LINKED/PAIRED/EXECUTED/SYNCED/COMPLETED/DEPLOYED results.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Parallel orchestration batch is not implemented on this surface.",
+                missingDependency = "Parallel batch execution service (treasury link / vault pair / transfer / visibility sync / orchestration / deployment)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Health.
@@ -564,72 +270,16 @@ namespace KoreNet.API.Controllers
         [HttpPost("deployment/batch")]
         [AllowAnonymous]
         public async Task<IActionResult> BatchDeployment([FromBody] Parallel10BatchRequest<DeploymentItem10> request)
-        {
-            try
-            {
-                _logger.LogInformation("[PARALLEL-10] Executing deployment batch: {Count} items, parallelism: {Parallelism}",
-                    request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
-
-                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
-                var results = new ConcurrentBag<BatchResult10Item>();
-                var semaphore = new SemaphoreSlim(parallelism);
-                var startTime = DateTime.UtcNow;
-
-                var tasks = (request.Items ?? new List<DeploymentItem10>()).Select(async item =>
-                {
-                    await semaphore.WaitAsync();
-                    try
-                    {
-                        var deployId = $"DEPLOY-P10-{item.ServiceName?.ToUpper() ?? "SVC"}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.ServiceName,
-                            OperationId = deployId,
-                            Status = "DEPLOYED",
-                            Success = true,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        results.Add(new BatchResult10Item
-                        {
-                            ItemId = item.ServiceName,
-                            Status = "FAILED",
-                            Success = false,
-                            Error = ex.Message,
-                            CompletedAt = DateTime.UtcNow
-                        });
-                    }
-                    finally
-                    {
-                        semaphore.Release();
-                    }
-                });
-
-                await Task.WhenAll(tasks);
-                var endTime = DateTime.UtcNow;
-
-                return Ok(new
-                {
-                    success = true,
-                    batchId = $"BATCH-P10-DEPLOY-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    operationType = "DEPLOYMENT_BATCH",
-                    totalItems = request.Items?.Count ?? 0,
-                    succeeded = results.Count(r => r.Success),
-                    failed = results.Count(r => !r.Success),
-                    parallelism,
-                    executionTimeMs = (endTime - startTime).TotalMilliseconds,
-                    results = results.OrderBy(r => r.CompletedAt).ToList(),
-                    service = "Parallel10Execution",
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[PARALLEL-10] Error in deployment batch");
-                throw;
-            }
+        {
+            // Truthful blocked: no parallel batch execution backend is wired into this controller; the previous stub fabricated per-item LINKED/PAIRED/EXECUTED/SYNCED/COMPLETED/DEPLOYED results.
+            return StatusCode(501, new
+            {
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Parallel deployment batch is not implemented on this surface.",
+                missingDependency = "Parallel batch execution service (treasury link / vault pair / transfer / visibility sync / orchestration / deployment)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
     }
 

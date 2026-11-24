@@ -181,6 +181,32 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
 
         verdict.PayloadHash = ComputePayloadHash(verdict);
 
+        // TRUTH CONTROL: an Allow verdict is an internal "release" outcome
+        // advancing the transaction toward irreversible execution. Under the
+        // settlement-truth contract it requires a durable internal-outcome
+        // decision; absent, conflicting or ambiguous authority fails closed —
+        // the verdict is downgraded to Reject before the audit record is
+        // persisted, so the release can never proceed on a bare layer pass.
+        if (verdict.Allowed)
+        {
+            var truthVerdict = await TransactionGateTruthGuards.AuthorizeReleaseAsync(
+                context.TransactionId, context.CorrelationId, verdict.PayloadHash, cancellationToken);
+
+            if (!truthVerdict.Allowed)
+            {
+                _logger.LogWarning(
+                    "Settlement release truth guard denied {TransactionId}: {Code} — {Detail}",
+                    context.TransactionId, truthVerdict.Code, truthVerdict.Detail);
+
+                verdict.Decision = GovernanceDecision.Reject;
+                verdict.Allowed = false;
+                verdict.ReasonCode = $"TRUTH_GUARD_{truthVerdict.Code}";
+                verdict.ReasonDescription =
+                    $"Release blocked by settlement-truth guard: {truthVerdict.Detail}";
+                verdict.PayloadHash = ComputePayloadHash(verdict);
+            }
+        }
+
         // Persist audit record
         try
         {

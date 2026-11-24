@@ -1,4 +1,5 @@
 ﻿using global::Common.Fabric.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
@@ -40,28 +42,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] KmaRegisterRequest request)
+        public async Task<IActionResult> Register([FromBody] KmaRegisterRequest request, CancellationToken ct = default)
         {
-            var kmaId = $"KMA-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            return Ok(new
+            // Wired to the korenet-kma backend via IKmaService. When the backend
+            // is unreachable the service reports service_unavailable and this
+            // endpoint returns 503 rather than a fabricated wallet/vault.
+            return await ExecuteKmaOperationAsync("register", new Dictionary<string, object>
             {
-                success = true,
-                kmaId,
-                address = request.Address,
-                koreSafeWallet = new
-                {
-                    walletId = $"KSAFE-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    address = $"0x{Guid.NewGuid():N}"[..42],
-                    status = "ACTIVE"
-                },
-                vault = new
-                {
-                    vaultId = $"KVLT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                    type = "custody",
-                    status = "ACTIVE"
-                },
-                createdAt = DateTime.UtcNow.ToString("O")
-            });
+                ["address"] = request.Address,
+                ["fullName"] = request.FullName,
+                ["email"] = request.Email
+            }, ct);
         }
         /// <summary>
         /// Get Kma Details.
@@ -73,17 +64,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{kmaId}")]
-        public async Task<IActionResult> GetKmaDetails(string kmaId)
+        public async Task<IActionResult> GetKmaDetails(string kmaId, CancellationToken ct = default)
         {
-            return Ok(new
+            // KMA state is read from the korenet-kma backend, never assumed.
+            var result = await _kmaService.GetStatusAsync(kmaId, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsKmaServiceUnavailable(element))
             {
-                success = true,
-                kmaId,
-                status = "ACTIVE",
-                koreSafeWallet = new { walletId = $"KSAFE-{kmaId}", status = "ACTIVE" },
-                vault = new { vaultId = $"KVLT-{kmaId}", status = "ACTIVE" },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return KmaServiceUnavailable(kmaId);
+            }
+
+            return Ok(element);
         }
         /// <summary>
         /// Deposit.
@@ -96,19 +87,15 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{kmaId}/deposit")]
-        public async Task<IActionResult> Deposit(string kmaId, [FromBody] KmaDepositRequest request)
+        public async Task<IActionResult> Deposit(string kmaId, [FromBody] KmaDepositRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteKmaOperationAsync("deposit", new Dictionary<string, object>
             {
-                success = true,
-                kmaId,
-                depositId = $"DEP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                currency = request.Currency,
-                destination = request.Destination ?? "koresafe",
-                status = "COMPLETED",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["kmaId"] = kmaId,
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency,
+                ["destination"] = request.Destination ?? "koresafe"
+            }, ct);
         }
         /// <summary>
         /// Withdraw.
@@ -121,19 +108,15 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{kmaId}/withdraw")]
-        public async Task<IActionResult> Withdraw(string kmaId, [FromBody] KmaWithdrawRequest request)
+        public async Task<IActionResult> Withdraw(string kmaId, [FromBody] KmaWithdrawRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteKmaOperationAsync("withdraw", new Dictionary<string, object>
             {
-                success = true,
-                kmaId,
-                withdrawalId = $"WDR-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                currency = request.Currency,
-                toAddress = request.ToAddress,
-                status = "PROCESSING",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["kmaId"] = kmaId,
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency,
+                ["toAddress"] = request.ToAddress
+            }, ct);
         }
         /// <summary>
         /// Get Balance.
@@ -145,17 +128,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{kmaId}/balance")]
-        public async Task<IActionResult> GetBalance(string kmaId)
+        public async Task<IActionResult> GetBalance(string kmaId, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteKmaOperationAsync("balance", new Dictionary<string, object>
             {
-                success = true,
-                kmaId,
-                walletBalance = new { currency = "USDT", available = 0m, pending = 0m },
-                vaultBalance = new { currency = "USD", available = 0m, reserved = 0m },
-                totalUsdValue = 0m,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                ["kmaId"] = kmaId
+            }, ct);
         }
         /// <summary>
         /// Transfer.
@@ -168,20 +146,64 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{kmaId}/transfer")]
-        public async Task<IActionResult> Transfer(string kmaId, [FromBody] KmaTransferRequest request)
+        public async Task<IActionResult> Transfer(string kmaId, [FromBody] KmaTransferRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            return await ExecuteKmaOperationAsync("transfer", new Dictionary<string, object>
             {
-                success = true,
-                transferId = $"KMAT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                fromKmaId = kmaId,
-                toKmaId = request.ToKmaId,
-                amount = request.Amount,
-                currency = request.Currency,
-                status = "COMPLETED",
+                ["kmaId"] = kmaId,
+                ["toKmaId"] = request.ToKmaId,
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency
+            }, ct);
+        }
+        /// <summary>
+        /// Executes an operation against the korenet-kma backend via
+        /// <see cref="IKmaService"/>. Returns 503 when the backend is
+        /// unreachable instead of fabricating a success/terminal status.
+        /// </summary>
+        private async Task<IActionResult> ExecuteKmaOperationAsync(
+            string operation, Dictionary<string, object> parameters, CancellationToken ct)
+        {
+            var result = await _kmaService.ExecuteAsync(operation, parameters, ct);
+            var element = JsonSerializer.SerializeToElement(result);
+            if (IsKmaServiceUnavailable(element))
+            {
+                return KmaServiceUnavailable(operation);
+            }
+
+            return Ok(element);
+        }
+
+        private static bool IsKmaServiceUnavailable(JsonElement element)
+        {
+            if (element.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            var unavailable = element.TryGetProperty("reason", out var reason)
+                && reason.ValueKind == JsonValueKind.String
+                && string.Equals(reason.GetString(), "service_unavailable", StringComparison.OrdinalIgnoreCase);
+
+            var failedUnknown = element.TryGetProperty("success", out var success)
+                && success.ValueKind == JsonValueKind.False
+                && element.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && string.Equals(status.GetString(), "UNKNOWN", StringComparison.OrdinalIgnoreCase);
+
+            return unavailable || failedUnknown;
+        }
+
+        private IActionResult KmaServiceUnavailable(string operation) =>
+            StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                status = "UNAVAILABLE",
+                operation,
+                error = "KMA backend service (korenet-kma) is unreachable; no KMA state can be confirmed.",
+                missingDependency = "korenet-kma service",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
-        }
         /// <summary>
         /// Health.
         /// </summary>

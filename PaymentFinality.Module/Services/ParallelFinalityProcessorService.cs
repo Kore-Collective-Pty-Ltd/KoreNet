@@ -355,6 +355,31 @@ namespace PaymentFinality.Module.Services
                     var conditions = await _finalityService.CheckEconomicFinalityConditionsAsync(koreId, ct);
                     if (conditions.AllConditionsMet)
                     {
+                        // TRUTH CONTROL: recording ECONOMICALLY_FINAL is the
+                        // completion claim for this payment. Under the
+                        // settlement-truth contract a durable internal-outcome
+                        // decision must authorise RECORD_ECONOMICALLY_FINAL
+                        // before the state may advance; absent, conflicting or
+                        // ambiguous authority fails closed and the payment
+                        // stays RECONCILED.
+                        var truthVerdict = await FinalityTruthGuards.AuthorizeEconomicFinalityAsync(
+                            koreId, $"econ-finality-conditions:{koreId}",
+                            "PARALLEL-FINALITY-PROCESSOR", ct);
+                        if (!truthVerdict.Allowed)
+                        {
+                            _logger.LogWarning(
+                                "Economic finality blocked for {KoreId} by settlement-truth guard: {Code} — {Detail}",
+                                koreId, truthVerdict.Code, truthVerdict.Detail);
+                            return new PaymentFinalityResult
+                            {
+                                Success = false,
+                                KoreId = koreId,
+                                CurrentState = PaymentFinalityStates.RECONCILED,
+                                ErrorMessage = $"blocked: TRUTH_GUARD_{truthVerdict.Code} — {truthVerdict.Detail}",
+                                Timestamp = DateTime.UtcNow
+                            };
+                        }
+
                         return await _finalityService.RecordEconomicFinalityAsync(koreId, new EconomicFinalityEvent
                         {
                             ClientCanWithdraw = conditions.ClientCanWithdraw,

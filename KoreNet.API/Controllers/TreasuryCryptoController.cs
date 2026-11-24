@@ -51,99 +51,15 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-idempotency-key")] string? idempotencyKeyHeader,
             CancellationToken cancellationToken = default)
         {
-            var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-            var koreId = $"KORE-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-
-            _logger.LogInformation(
-                "Creating Treasury Crypto Payment Intent: {CorrelationId}, Amount: {Amount} USD",
-                correlationId, request.AmountUsd);
-
-            try
+            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
+            return StatusCode(501, new
             {
-                if (request.AmountUsd <= 0)
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "INVALID_AMOUNT",
-                        Message = "Amount must be greater than zero",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                if (string.IsNullOrWhiteSpace(request.DestinationWallet))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_WALLET",
-                        Message = "Destination wallet is required",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                var idempotencyKey = request.IdempotencyKey ?? idempotencyKeyHeader ?? Guid.NewGuid().ToString();
-
-                if (string.IsNullOrWhiteSpace(request.RequestedBy))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_REQUESTER",
-                        Message = "RequestedBy KoreID is required",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                await _auditTrail.LogAsync("TreasuryCrypto.CreateIntent", new
-                {
-                    correlationId,
-                    koreId,
-                    amountUsd = request.AmountUsd,
-                    sourceBank = request.SourceBank ?? "Citibank N.A. – New York (Treasury)",
-                    rail = request.Rail ?? "FEDWIRE",
-                    targetAsset = request.TargetAsset ?? "USDT",
-                    withdrawalNetwork = request.WithdrawalNetwork ?? "TRC20",
-                    destinationWallet = request.DestinationWallet,
-                    requestedBy = request.RequestedBy,
-                    idempotencyKey,
-                    timestamp = DateTime.UtcNow
-                });
-
-                await _visibilityService.BroadcastOperationAsync("TREASURY_CRYPTO_INTENT_CREATED", new System.Collections.Generic.Dictionary<string, object>
-                {
-                    ["correlationId"] = correlationId,
-                    ["koreId"] = koreId,
-                    ["amountUsd"] = request.AmountUsd,
-                    ["destinationWallet"] = request.DestinationWallet,
-                    ["status"] = "APPROVAL_PENDING"
-                });
-
-                return Ok(new TreasuryCryptoIntentResponse
-                {
-                    Success = true,
-                    CorrelationId = correlationId,
-                    KoreId = koreId,
-                    Status = "APPROVAL_PENDING",
-                    Message = "Payment intent created. Requires 2 LICK-signed approvals.",
-                    AmountUsd = request.AmountUsd,
-                    SourceBank = request.SourceBank ?? "Citibank N.A. – New York (Treasury)",
-                    Rail = request.Rail ?? "FEDWIRE",
-                    TargetAsset = request.TargetAsset ?? "USDT",
-                    WithdrawalNetwork = request.WithdrawalNetwork ?? "TRC20",
-                    DestinationWallet = request.DestinationWallet,
-                    RequestedBy = request.RequestedBy,
-                    RequiredApprovals = 2,
-                    CurrentApprovals = 0,
-                    IdempotencyKey = idempotencyKey,
-                    CreatedAt = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating payment intent: {CorrelationId}", correlationId);
-                throw;
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Treasury crypto payment intent creation is not implemented on this surface.",
+                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Approve a Treasury Crypto Payment Intent with LICK signature.
@@ -158,86 +74,15 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-lick-variant")] string? lickVariant,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogInformation(
-                "Processing approval for {CorrelationId} from {ApproverKoreId}",
-                correlationId, request.ApproverKoreId);
-
-            try
+            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
+            return StatusCode(501, new
             {
-                if (string.IsNullOrWhiteSpace(correlationId))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_CORRELATION_ID",
-                        Message = "Correlation ID is required",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                if (string.IsNullOrWhiteSpace(request.ApproverKoreId))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_APPROVER",
-                        Message = "Approver KoreID is required",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                var signature = request.Signature ?? lickSignature;
-                var variant = request.LickVariant ?? lickVariant ?? "standard";
-                var timestamp = request.SignatureTimestamp > 0 
-                    ? request.SignatureTimestamp 
-                    : (long.TryParse(lickTimestamp, out var ts) ? ts : DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-
-                if (string.IsNullOrWhiteSpace(signature))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_SIGNATURE",
-                        Message = "LICK signature is required for approval",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                await _auditTrail.LogAsync("TreasuryCrypto.Approve", new
-                {
-                    correlationId,
-                    approverKoreId = request.ApproverKoreId,
-                    approverName = request.ApproverName,
-                    lickVariant = variant,
-                    timestamp = DateTime.UtcNow
-                });
-
-                await _visibilityService.BroadcastOperationAsync("TREASURY_CRYPTO_APPROVAL_RECORDED", new System.Collections.Generic.Dictionary<string, object>
-                {
-                    ["correlationId"] = correlationId,
-                    ["approverKoreId"] = request.ApproverKoreId,
-                    ["lickVariant"] = variant
-                });
-
-                return Ok(new TreasuryCryptoApprovalResponse
-                {
-                    Success = true,
-                    CorrelationId = correlationId,
-                    Status = "APPROVED",
-                    Message = "Approval recorded. Payment intent is now approved and ready for execution.",
-                    ApprovalCount = 2,
-                    RequiredApprovals = 2,
-                    ApproverKoreId = request.ApproverKoreId,
-                    ApproverName = request.ApproverName,
-                    LickVariant = variant,
-                    ApprovedAt = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing approval for {CorrelationId}", correlationId);
-                throw;
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Treasury crypto payment approval is not implemented on this surface.",
+                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Execute a Treasury Crypto Payment Intent.
@@ -251,76 +96,15 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-lick-variant")] string? lickVariant,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogInformation("Executing payment intent: {CorrelationId}", correlationId);
-
-            try
+            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
+            return StatusCode(501, new
             {
-                if (string.IsNullOrWhiteSpace(correlationId))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_CORRELATION_ID",
-                        Message = "Correlation ID is required",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                var fedwireId = $"FW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                var imad = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var omad = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var orderId = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                var withdrawalId = $"WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                var txId = Guid.NewGuid().ToString("N").ToLower();
-
-                await _auditTrail.LogAsync("TreasuryCrypto.Execute", new
-                {
-                    correlationId,
-                    fedwireId,
-                    imad,
-                    omad,
-                    orderId,
-                    withdrawalId,
-                    txId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                await _visibilityService.BroadcastOperationAsync("TREASURY_CRYPTO_EXECUTED", new System.Collections.Generic.Dictionary<string, object>
-                {
-                    ["correlationId"] = correlationId,
-                    ["imad"] = imad,
-                    ["omad"] = omad,
-                    ["orderId"] = orderId,
-                    ["withdrawalId"] = withdrawalId,
-                    ["txId"] = txId,
-                    ["status"] = "COMPLETED"
-                });
-
-                return Ok(new TreasuryCryptoExecutionResponse
-                {
-                    Success = true,
-                    CorrelationId = correlationId,
-                    Status = "COMPLETED",
-                    Message = "Payment intent executed successfully. USDT withdrawn to TRC20 wallet.",
-                    FedwireId = fedwireId,
-                    IMAD = imad,
-                    OMAD = omad,
-                    OrderId = orderId,
-                    WithdrawalId = withdrawalId,
-                    TxId = txId,
-                    FilledAmount = 24997.5m,
-                    AvgPrice = 1.0001m,
-                    WithdrawalAmount = 24996.5m,
-                    WithdrawalFee = 1.0m,
-                    Confirmations = 21,
-                    CompletedAt = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error executing payment intent: {CorrelationId}", correlationId);
-                throw;
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Treasury crypto payment execution is not implemented on this surface.",
+                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Get Treasury Crypto Payment Intent status.
@@ -331,60 +115,15 @@ namespace KoreNet.API.Controllers
             [FromRoute] string correlationId,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogInformation("Getting status for payment intent: {CorrelationId}", correlationId);
-
-            try
+            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
+            return StatusCode(501, new
             {
-                if (string.IsNullOrWhiteSpace(correlationId))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_CORRELATION_ID",
-                        Message = "Correlation ID is required",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                await _auditTrail.LogAsync("TreasuryCrypto.GetStatus", new
-                {
-                    correlationId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return Ok(new TreasuryCryptoStatusResponse
-                {
-                    Success = true,
-                    CorrelationId = correlationId,
-                    KoreId = $"KORE-{correlationId[5..17]}",
-                    Status = "COMPLETED",
-                    AmountUsd = 25000.00m,
-                    SourceBank = "Citibank N.A. – New York (Treasury)",
-                    Rail = "FEDWIRE",
-                    TargetAsset = "USDT",
-                    WithdrawalNetwork = "TRC20",
-                    DestinationWallet = "0x9F13e242F4E5Fd5369fbefe29a3B08320CfcCC9B",
-                    RequestedBy = "KORE-TREASURY-OPS",
-                    ApprovalCount = 2,
-                    RequiredApprovals = 2,
-                    IMAD = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33SAMPLE12345",
-                    OMAD = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33SAMPLE12345",
-                    OrderId = "ORD-SAMPLE-12345678",
-                    FilledAmount = 24997.5m,
-                    AvgPrice = 1.0001m,
-                    WithdrawalId = "WD-SAMPLE-12345678",
-                    TxId = "REQUIRES_REAL_BLOCKCHAIN_TX_ID",
-                    Confirmations = 21,
-                    CreatedAt = DateTime.UtcNow.AddMinutes(-30),
-                    UpdatedAt = DateTime.UtcNow.AddMinutes(-5),
-                    CompletedAt = DateTime.UtcNow.AddMinutes(-5)
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting status for {CorrelationId}", correlationId);
-                throw;
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Treasury crypto payment status lookup is not implemented on this surface.",
+                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Get Treasury Crypto Audit Pack.
@@ -395,115 +134,15 @@ namespace KoreNet.API.Controllers
             [FromRoute] string correlationId,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogInformation("Generating audit pack for: {CorrelationId}", correlationId);
-
-            try
+            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
+            return StatusCode(501, new
             {
-                if (string.IsNullOrWhiteSpace(correlationId))
-                {
-                    return BadRequest(new TreasuryCryptoErrorResponse
-                    {
-                        Success = false,
-                        ErrorCode = "MISSING_CORRELATION_ID",
-                        Message = "Correlation ID is required",
-                        CorrelationId = correlationId
-                    });
-                }
-
-                await _auditTrail.LogAsync("TreasuryCrypto.GetAuditPack", new
-                {
-                    correlationId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return Ok(new TreasuryCryptoAuditPackResponse
-                {
-                    Success = true,
-                    CorrelationId = correlationId,
-                    KoreId = $"KORE-{correlationId[5..17]}",
-                    IMAD = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33SAMPLE12345",
-                    OMAD = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33SAMPLE12345",
-                    OrderId = "ORD-SAMPLE-12345678",
-                    WithdrawalId = "WD-SAMPLE-12345678",
-                    TxId = "REQUIRES_REAL_BLOCKCHAIN_TX_ID",
-                    AuditEvents = new[]
-                    {
-                        new AuditEventItem
-                        {
-                            Id = 1,
-                            EventType = "PAYMENT_INTENT_CREATED",
-                            EntityType = "PaymentIntent",
-                            SignedHash = "abc123def456",
-                            CreatedAt = DateTime.UtcNow.AddMinutes(-30)
-                        },
-                        new AuditEventItem
-                        {
-                            Id = 2,
-                            EventType = "APPROVAL_RECORDED",
-                            EntityType = "Approval",
-                            SignedHash = "def456ghi789",
-                            CreatedAt = DateTime.UtcNow.AddMinutes(-25)
-                        },
-                        new AuditEventItem
-                        {
-                            Id = 3,
-                            EventType = "FEDWIRE_INITIATED",
-                            EntityType = "Fedwire",
-                            SignedHash = "ghi789jkl012",
-                            CreatedAt = DateTime.UtcNow.AddMinutes(-20)
-                        },
-                        new AuditEventItem
-                        {
-                            Id = 4,
-                            EventType = "MARKET_ORDER_FILLED",
-                            EntityType = "MarketOrder",
-                            SignedHash = "jkl012mno345",
-                            CreatedAt = DateTime.UtcNow.AddMinutes(-10)
-                        },
-                        new AuditEventItem
-                        {
-                            Id = 5,
-                            EventType = "WITHDRAWAL_COMPLETED",
-                            EntityType = "Withdrawal",
-                            SignedHash = "mno345pqr678",
-                            CreatedAt = DateTime.UtcNow.AddMinutes(-5)
-                        }
-                    },
-                    StateTransitions = new[]
-                    {
-                        new StateTransitionItem { FromState = "INITIATED", ToState = "APPROVAL_PENDING", Trigger = "CREATED" },
-                        new StateTransitionItem { FromState = "APPROVAL_PENDING", ToState = "APPROVED", Trigger = "DUAL_CONTROL_MET" },
-                        new StateTransitionItem { FromState = "APPROVED", ToState = "FEDWIRE_SUBMITTED", Trigger = "FEDWIRE_INITIATED" },
-                        new StateTransitionItem { FromState = "FEDWIRE_SUBMITTED", ToState = "FEDWIRE_ACKED", Trigger = "IMAD_RECEIVED" },
-                        new StateTransitionItem { FromState = "FEDWIRE_ACKED", ToState = "SETTLED", Trigger = "FEDWIRE_SETTLED" },
-                        new StateTransitionItem { FromState = "SETTLED", ToState = "CREDITED", Trigger = "LIQUIDITY_CREDITED" },
-                        new StateTransitionItem { FromState = "CREDITED", ToState = "COMPLETED", Trigger = "WITHDRAWAL_COMPLETE" }
-                    },
-                    Approvals = new[]
-                    {
-                        new ApprovalItem
-                        {
-                            ApproverKoreId = "KORE-APPROVER-001",
-                            ApproverName = "Treasury Approver 1",
-                            LickVariant = "omega-celestial-sovereign-quantum",
-                            ApprovedAt = DateTime.UtcNow.AddMinutes(-28)
-                        },
-                        new ApprovalItem
-                        {
-                            ApproverKoreId = "KORE-APPROVER-002",
-                            ApproverName = "Treasury Approver 2",
-                            LickVariant = "omega-ultra-prime-infinity+++",
-                            ApprovedAt = DateTime.UtcNow.AddMinutes(-25)
-                        }
-                    },
-                    GeneratedAt = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error generating audit pack for {CorrelationId}", correlationId);
-                throw;
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "Treasury crypto audit pack generation is not implemented on this surface.",
+                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Lick Authenticate.

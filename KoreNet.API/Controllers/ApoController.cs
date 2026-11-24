@@ -40,40 +40,15 @@ namespace KoreNet.API.Controllers
         [HttpPost("finalize")]
         public async Task<IActionResult> Finalize([FromBody] ApoFinalizeRequest request)
         {
-            try
+            // Truthful blocked: no APO (available-to-spend) state engine is wired into this API surface; the previous stub fabricated POSTED/ANCHORED/SPENDABLE state transitions and lock claims.
+            return StatusCode(501, new
             {
-                _logger.LogInformation(
-                    "APO finalize: TransferId={TransferId}, TargetState={TargetState}",
-                    request.TransferId, request.TargetState);
-
-                var previousState = "AVAILABLE";
-                var targetState = request.TargetState ?? "SPENDABLE";
-
-                return Ok(new
-                {
-                    success = true,
-                    transferId = request.TransferId,
-                    koreId = request.KoreId,
-                    previousState,
-                    currentState = targetState,
-                    pipeline = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-                    fundLocation = string.IsNullOrEmpty(request.BeneficiaryAccount)
-                        ? "Beneficiary Ledger"
-                        : $"Beneficiary Ledger - {request.Beneficiary} ({request.BeneficiaryAccount})",
-                    coreStatus = "POSTED",
-                    koreStatus = "ANCHORED",
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    locked = true,
-                    lockedAt = DateTime.UtcNow.ToString("O"),
-                    timestamp = DateTime.UtcNow.ToString("O")
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "APO finalize failed for TransferId={TransferId}", request.TransferId);
-                throw;
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "APO finalize is not implemented on this surface.",
+                missingDependency = "APO state / visibility engine",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Get Status.
@@ -87,24 +62,15 @@ namespace KoreNet.API.Controllers
         [HttpGet("status/{transferId}")]
         public async Task<IActionResult> GetStatus(string transferId)
         {
-            try
+            // Truthful blocked: no APO (available-to-spend) state engine is wired into this API surface; the previous stub fabricated POSTED/ANCHORED/SPENDABLE state transitions and lock claims.
+            return StatusCode(501, new
             {
-                return Ok(new
-                {
-                    success = true,
-                    transferId,
-                    currentState = "SPENDABLE",
-                    pipeline = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-                    coreStatus = "POSTED",
-                    koreStatus = "ANCHORED",
-                    timestamp = DateTime.UtcNow.ToString("O")
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Operation failed.");
-                throw;
-            }
+                success = false,
+                status = "NOT_IMPLEMENTED",
+                error = "APO status lookup is not implemented on this surface.",
+                missingDependency = "APO state / visibility engine",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Health.
