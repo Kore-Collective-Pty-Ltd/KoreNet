@@ -8415,7 +8415,7 @@ flashloan-service:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
-  replicaCount: 0
+  replicaCount: 1
 flashmint:
   enabled: true
   env:
