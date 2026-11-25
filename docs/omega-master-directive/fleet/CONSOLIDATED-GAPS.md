@@ -466,6 +466,35 @@ Five parallel streams; reports `W12-*.md` + `W12-UNWIRED-MONEY-DISPATCHERS.txt`.
 - `hydrate_nostro` fallback `success: True`; `_http_post_form` token
   double-post (harmless); ~940 PDF-truth residual files.
 
+## Wave-13 remediation (commit `8f3cbf809c`)
+
+Nine parallel streams; reports `W13-*.md`.
+
+**Closed — the mass-dispatcher frontier:**
+- **983 of 1,046** W12-audited unwired money dispatchers now carry the
+  canonical `_w12_*` PaymentGuard pattern — every HTTP write call claims
+  durable idempotency; ~1,400 write sites rewritten; ~700 fabricated
+  status literals de-fabricated; subprocess/grpcurl/kubectl legs claimed
+  via `_w12_guarded_run`.
+- FILEWIDE 130 candidates individually verified: 103 real dispatchers
+  wired, 27 documented non-dispatch.
+- All 33 services/+korenet_infrastructure flagged files verified
+  non-dispatch or already guarded.
+
+**Remaining:**
+- ~60 verified non-dispatch (correctly untouched).
+- Residual unguarded surfaces needing different guard classes:
+  direct gRPC stub calls (~8 files), kubectl-embedded remote-python
+  dispatches, `emergency_payroll_crm.py` (uncertain — service-level
+  review), artifact-level fabrication under non-status keys, ~940
+  PDF-truth residual files, generic `status: COMPLETED` bookkeeping
+  literals (~189, preserved by design).
+- Pre-existing defects: `execute_real_sunnex_alpha_refinery_level34_
+  traces.py` duplicate-arg; `execute_stanbic_uganda_sunex_*` NameError;
+  FNB sugar-creek dedent-orphan.
+- Owner-gated items unchanged (deploy apply, desk decisions, grants
+  residual, DSN/secrets, transports that don't exist).
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
