@@ -44,7 +44,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 RUNBOOK_ID = "RB-KRN-FLEET-SECRET-ROTATION-002"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
-ROLLOUT_TIMEOUT = "300s"
+# Slow-starting consumers (SQL/MI-token readiness gates) need >300s after a
+# mass restart — observed korenet-approvals and teams-approval-integration
+# taking ~10min to ready when 693 deployments restart concurrently, which
+# false-failed rollout status and forced full rollback (corr 4ff6e588).
+ROLLOUT_TIMEOUT = "900s"
 EVIDENCE_SUBDIR = (
     Path("deployments") / "sovereign_evidence" / "fleet_secret_rotation" / RUNBOOK_ID
 )
