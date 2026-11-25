@@ -37,22 +37,27 @@ public sealed class OmegaEvaluationRunner
         IReadOnlyList<OmegaCertificationEngine.FailedRequirement> FailedRequirements);
 
     /// <summary>
-    /// Idempotent registration of the twenty Omega profiles and the OMEGA
+    /// Idempotent registration of the Omega profiles, the ABIF connector
+    /// profiles, the canonical 77-entry capability catalogue and the OMEGA
     /// scorecard weight set (directive §3, §10). Inserts missing identities
     /// only — it never moves a status. The caller saves.
     /// </summary>
     public async Task<int> EnsureSeededAsync(string actor, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        var existing = await _db.OmegaCapabilities
-            .Select(c => c.CapabilityId)
-            .ToListAsync(ct);
+        var existing = (await _db.OmegaCapabilities
+                .Select(c => c.CapabilityId)
+                .ToListAsync(ct))
+            .ToHashSet(StringComparer.Ordinal);
 
         var added = 0;
         foreach (var profile in OmegaSeedProfiles.Build()
-                     .Concat(OmegaSeedProfiles.BuildAbif()))
+                     .Concat(OmegaSeedProfiles.BuildAbif())
+                     .Concat(OmegaSeedProfiles.BuildCatalogue()))
         {
-            if (existing.Contains(profile.CapabilityId, StringComparer.Ordinal))
+            // The catalogue overlaps the hand-seeded profiles on OMEGA-01..20;
+            // ids added earlier in this same pass must also be skipped.
+            if (!existing.Add(profile.CapabilityId))
             {
                 continue;
             }

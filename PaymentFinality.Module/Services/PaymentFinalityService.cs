@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
+using Fabric.Data.Repositories;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -29,19 +30,24 @@ namespace PaymentFinality.Module.Services
         private readonly IBookingClassificationService _bookingClassification;
         private readonly IReconciliationEngineService _reconciliationEngine;
         private readonly ILogger<PaymentFinalityService> _logger;
+        // Optional so existing constructions still compile; a null lookup fails
+        // CLOSED — no bank-evidence claim can ever be marked verified without it.
+        private readonly IBankConfirmationLookup? _bankConfirmations;
 
         public PaymentFinalityService(
             FabricDbContext dbContext,
             IPostingSentinelService postingSentinel,
             IBookingClassificationService bookingClassification,
             IReconciliationEngineService reconciliationEngine,
-            ILogger<PaymentFinalityService> logger)
+            ILogger<PaymentFinalityService> logger,
+            IBankConfirmationLookup? bankConfirmations = null)
         {
             _dbContext = dbContext;
             _postingSentinel = postingSentinel;
             _bookingClassification = bookingClassification;
             _reconciliationEngine = reconciliationEngine;
             _logger = logger;
+            _bankConfirmations = bankConfirmations;
         }
 
         #region Payment Lifecycle
@@ -194,6 +200,40 @@ namespace PaymentFinality.Module.Services
 
         public async Task<PaymentFinalityResult> RecordInterbankSettlementAsync(string koreId, InterbankSettlementEvent eventData, CancellationToken cancellationToken = default)
         {
+            // TRUTH CONTROL: interbank settlement is a bank-evidence claim. The event
+            // must carry a reference to the underlying bank artifact, and the settled
+            // flag may only be persisted when the captured bank confirmation
+            // (inward-confirmations evidence) verifies this payment's UETR/amount/
+            // currency. Caller-asserted claims are still recorded for audit, but are
+            // stamped UNVERIFIED and never set InterbankSettled.
+            var evidenceRef = ExtractEvidenceReference(eventData.Evidence)
+                ?? FirstNonEmpty(eventData.SettlementReference, eventData.RawArtifactHash);
+
+            if (string.IsNullOrWhiteSpace(evidenceRef))
+            {
+                _logger.LogWarning(
+                    "Interbank settlement claim for {KoreId} rejected: no evidence reference supplied", koreId);
+                return new PaymentFinalityResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    ErrorMessage = "Interbank settlement claim requires an evidence reference " +
+                                   "(EvidenceId/ConfirmationRef/BankReference/SettlementReference/artifact ref)",
+                    ValidationErrors = new List<string> { "missing-evidence-reference" }
+                };
+            }
+
+            var payment = await _dbContext.PaymentFinalities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken);
+
+            var bankVerified = payment != null && await VerifyBankConfirmationAsync(payment, cancellationToken);
+
+            var evidence = CopyEvidence(eventData.Evidence);
+            evidence["evidenceRef"] = evidenceRef;
+            evidence["evidenceVerification"] = bankVerified ? "VERIFIED" : "UNVERIFIED";
+            evidence["evidenceStatus"] = bankVerified ? "BANK_CONFIRMED" : "CALLER_ASSERTED";
+
             return await TransitionStateAsync(
                 koreId,
                 PaymentFinalityStates.INSTRUCTION_ACCEPTED,
@@ -203,17 +243,51 @@ namespace PaymentFinality.Module.Services
                     entity.SettlementReference = eventData.SettlementReference;
                     entity.SettlementSystem = eventData.SettlementSystem;
                     entity.SettlementArtifactType = eventData.ArtifactType;
-                    entity.InterbankSettledAt = eventData.SettledAt;
+                    entity.InterbankSettledAt = bankVerified ? eventData.SettledAt : null;
                     entity.SettlementArtifactHash = eventData.RawArtifactHash?.Length > 64 ? eventData.RawArtifactHash[^64..] : eventData.RawArtifactHash;
-                    entity.InterbankSettled = true;
+                    // Fail-closed: only bank-verified evidence may assert settlement.
+                    entity.InterbankSettled = bankVerified;
                 },
-                $"Interbank settlement confirmed via {eventData.SettlementSystem}",
-                eventData.Evidence,
+                $"Interbank settlement {(bankVerified ? "confirmed" : "claimed — evidence UNVERIFIED")} via {eventData.SettlementSystem}",
+                evidence,
                 cancellationToken);
         }
 
         public async Task<PaymentFinalityResult> RecordNostroConfirmationAsync(string koreId, NostroConfirmationEvent eventData, CancellationToken cancellationToken = default)
         {
+            // TRUTH CONTROL: nostro confirmation is external bank/statement evidence.
+            // Same fail-closed contract as interbank settlement — an evidence
+            // reference is mandatory, and NostroConfirmed is only persisted when the
+            // bank-confirmation lookup verifies the payment identity. Unverified
+            // claims are audited as CALLER_ASSERTED without setting the flag.
+            var evidenceRef = ExtractEvidenceReference(eventData.Evidence)
+                ?? FirstNonEmpty(eventData.StatementRef);
+
+            if (string.IsNullOrWhiteSpace(evidenceRef))
+            {
+                _logger.LogWarning(
+                    "Nostro confirmation claim for {KoreId} rejected: no evidence reference supplied", koreId);
+                return new PaymentFinalityResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    ErrorMessage = "Nostro confirmation claim requires an evidence reference " +
+                                   "(EvidenceId/ConfirmationRef/BankReference/StatementRef)",
+                    ValidationErrors = new List<string> { "missing-evidence-reference" }
+                };
+            }
+
+            var payment = await _dbContext.PaymentFinalities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken);
+
+            var bankVerified = payment != null && await VerifyBankConfirmationAsync(payment, cancellationToken);
+
+            var evidence = CopyEvidence(eventData.Evidence);
+            evidence["evidenceRef"] = evidenceRef;
+            evidence["evidenceVerification"] = bankVerified ? "VERIFIED" : "UNVERIFIED";
+            evidence["evidenceStatus"] = bankVerified ? "BANK_CONFIRMED" : "CALLER_ASSERTED";
+
             return await TransitionStateAsync(
                 koreId,
                 PaymentFinalityStates.INTERBANK_SETTLED,
@@ -222,11 +296,12 @@ namespace PaymentFinality.Module.Services
                 {
                     entity.NostroAccountRef = eventData.NostroAccountRef;
                     entity.NostroStatementRef = eventData.StatementRef;
-                    entity.NostroConfirmedAt = eventData.ConfirmedAt;
-                    entity.NostroConfirmed = true;
+                    entity.NostroConfirmedAt = bankVerified ? eventData.ConfirmedAt : null;
+                    // Fail-closed: only bank-verified evidence may assert nostro confirmation.
+                    entity.NostroConfirmed = bankVerified;
                 },
-                $"Nostro account {eventData.NostroAccountRef} confirmed",
-                eventData.Evidence,
+                $"Nostro account {eventData.NostroAccountRef} {(bankVerified ? "confirmed" : "claimed — evidence UNVERIFIED")}",
+                evidence,
                 cancellationToken);
         }
 
@@ -341,6 +416,14 @@ namespace PaymentFinality.Module.Services
                 };
             }
 
+            // TRUTH CONTROL: the five economic-finality booleans are caller-asserted.
+            // Check whether the bank-confirmation evidence store independently
+            // verifies this payment; the persisted record must say so either way.
+            var payment = await _dbContext.PaymentFinalities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken);
+            var bankVerified = payment != null && await VerifyBankConfirmationAsync(payment, cancellationToken);
+
             // TRUTH CONTROL: economic finality is the completion claim — issue the
             // decision record authorising it, carried in the transition evidence.
             var finalityDecision = Common.Fabric.SettlementTruth.PaymentTruthControls.AcceptForPurpose(
@@ -350,12 +433,15 @@ namespace PaymentFinality.Module.Services
                 reason: "All economic-finality conditions verified: withdraw, pledge, portal-visible, non-reversible, legal ownership.",
                 nextAuthorisedAction: "RELEASE_FUNDS_TO_CLIENT");
 
-            var evidence = eventData.Evidence ?? new Dictionary<string, object>();
+            var evidence = CopyEvidence(eventData.Evidence);
             evidence["decisionRecordId"] = finalityDecision.DecisionRecordId;
             evidence["decision"] = finalityDecision.Decision.ToString();
             evidence["decisionScope"] = finalityDecision.Scope;
             evidence["ruleId"] = finalityDecision.RuleId;
             evidence["ruleVersion"] = finalityDecision.RuleVersion;
+            // Caller-asserted unless the verification port confirms bank evidence.
+            evidence["evidenceVerification"] = bankVerified ? "VERIFIED" : "UNVERIFIED";
+            evidence["evidenceStatus"] = bankVerified ? "BANK_CONFIRMED" : "CALLER_ASSERTED";
 
             return await TransitionStateAsync(
                 koreId,
@@ -689,6 +775,78 @@ namespace PaymentFinality.Module.Services
         #endregion
 
         #region Private Methods
+
+        /// <summary>
+        /// Evidence-dictionary keys recognised as pointers to underlying bank or
+        /// settlement artefacts. Matched case-insensitively.
+        /// </summary>
+        private static readonly HashSet<string> EvidenceReferenceKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "evidenceid", "confirmationref", "bankreference", "bankref", "statementref",
+            "settlementreference", "artifactref", "imad", "omad", "chipsref", "uetr", "trn"
+        };
+
+        /// <summary>Extracts an evidence reference from an event evidence dictionary, if present.</summary>
+        private static string? ExtractEvidenceReference(Dictionary<string, object>? evidence)
+        {
+            if (evidence == null)
+            {
+                return null;
+            }
+
+            foreach (var pair in evidence)
+            {
+                if (!EvidenceReferenceKeys.Contains(pair.Key) || pair.Value == null)
+                {
+                    continue;
+                }
+
+                var value = pair.Value.ToString();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value;
+                }
+            }
+
+            return null;
+        }
+
+        private static string? FirstNonEmpty(params string?[] values)
+            => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+
+        private static Dictionary<string, object> CopyEvidence(Dictionary<string, object>? evidence)
+            => evidence != null
+                ? new Dictionary<string, object>(evidence)
+                : new Dictionary<string, object>();
+
+        /// <summary>
+        /// Verifies a payment's bank evidence via <see cref="IBankConfirmationLookup"/>.
+        /// Fails CLOSED: no verification port, no UETR, or a lookup failure all
+        /// resolve to unverified — never to confirmed.
+        /// </summary>
+        private async Task<bool> VerifyBankConfirmationAsync(PaymentFinalityEntity payment, CancellationToken cancellationToken)
+        {
+            if (_bankConfirmations == null || payment.UETR == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                return await _bankConfirmations.HasConfirmationAsync(
+                    payment.UETR.Value.ToString("D"),
+                    payment.Amount,
+                    payment.Currency,
+                    cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex,
+                    "Bank confirmation lookup failed for {KoreId} (UETR {Uetr}); claim recorded as unverified",
+                    payment.KoreId, payment.UETR);
+                return false;
+            }
+        }
 
         private async Task<PaymentFinalityResult> TransitionStateAsync(
             string koreId,

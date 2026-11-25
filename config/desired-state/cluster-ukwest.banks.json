@@ -2,8 +2,8 @@
  "ManifestId": "dsm-bank-ukwest-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-ukwest",
- "Version": 2,
- "IssuedAtUtc": "2026-11-24T19:55:00Z",
+ "Version": 3,
+ "IssuedAtUtc": "2026-11-25T00:00:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
@@ -74,6 +74,44 @@
     "baselineSource": "live-inventory-2026-11-24; USETTL member lloyds-uk (LOYDGB2L, ADMITTED, pairingId BAP-LOYDGB2L-KORE-GB-001); deployed name is lloyds-agent-node (not lloyds-uk-agent-node) — recorded as observed; codifies already-running desk (DESK-RECON W4)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
+  },
+  {
+   "Name": "hsbc-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-midlgb22",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "unverified — no live inventory for this desk",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member hsbc (MIDLGB22, ADMITTED, pairingId BAP-MIDLGB22-KORE-GB-001, jurisdiction GB); HSBC Bank plc (GB); distinct from member hsbc-uk (HBUKGB4B, bank-hbukgb4b) and non-member desk hsbc-hong-kong (HSBCHKHH, eastasia); correspondent europe_west-6; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+   }
+  },
+  {
+   "Name": "bank-of-ceylon-london-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-bceygb2l",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "unverified — no live inventory for this desk",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member bank-of-ceylon-london (BCEYGB2L, ADMITTED, pairingId BAP-BCEYGB2L-KORE-LDN-USD-001, jurisdiction GB); Bank of Ceylon UK Ltd (GB); correspondent europe_west-7; vaults/bank-of-ceylon-maldives-vault-pairing.yaml; pairing manifest config/usettl/pairing-manifests/bank-of-ceylon-london.json; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+   }
   }
  ],
  "Amendments": [
@@ -86,6 +124,11 @@
    "atUtc": "2026-11-24T19:55:00Z",
    "by": "Devin-W6-desk-manifests",
    "change": "W6 re-verify: bank-trwigb22 (Triodos, TRWIGB22) namespace contains ZERO workloads (no Deployment/RS/Pod/Service; kube-root-ca.crt only, ~185d) — not a live desk; retirement of the empty namespace shell is an owner decision, nothing declared"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25: added 2 USETTL member agent-node desk declaration(s) with no prior DSM coverage: hsbc-agent-node, bank-of-ceylon-london-agent-node; Required=false pending live verification"
   }
  ]
 }
