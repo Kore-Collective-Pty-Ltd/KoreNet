@@ -1,3 +1,11 @@
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 import psycopg2
 
 conn = psycopg2.connect(
@@ -26,12 +34,12 @@ cur = conn.cursor()
 cur.execute("""
 CREATE TABLE IF NOT EXISTS uetr_sync_ledger (
     id SERIAL PRIMARY KEY, service_name TEXT NOT NULL,
-    uetr TEXT, sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    uetr TEXT, sync_status TEXT NOT NULL DEFAULT 'UNVERIFIED',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE TABLE IF NOT EXISTS uv_sync_ledger (
     id SERIAL PRIMARY KEY, service_name TEXT NOT NULL,
-    current_state TEXT NOT NULL DEFAULT 'SETTLED',
+    current_state TEXT NOT NULL DEFAULT 'PENDING',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE TABLE IF NOT EXISTS rail_sync_ledger (

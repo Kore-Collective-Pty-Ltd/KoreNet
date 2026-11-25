@@ -35,6 +35,16 @@ Configuration (out-of-band, never inline):
         decision bodies are rejected (fail closed).
 """
 
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+
+
 import hashlib
 import json
 import logging
@@ -544,7 +554,7 @@ def _gated_execute(
             ),
         },
         "outcomeFacts": pt_outcome_facts(
-            instruction="POSTED",
+            instruction="LEDGER_ACCEPTED",
             transport={"status": "DELIVERED"},
             posting={"status": "ACCEPTED_BY_LEDGER", "response": ledger_response},
             credit=credit_fact,
