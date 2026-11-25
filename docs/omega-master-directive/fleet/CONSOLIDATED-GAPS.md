@@ -397,6 +397,44 @@ Nine parallel streams; reports `W8-*.md` + `W9-*.md` in this directory.
   are live runtime stores — must ship with deployments
   (`KORENET_PAYMENT_IDEMPOTENCY_PATH` override available).
 
+## Wave-11 remediation (commit `5f8df30d20`)
+
+Six parallel streams; reports `W11-*.md` in this directory.
+
+**Closed:**
+- All 8 highest-value root executors wired: 250k GBP Blackstone ×2,
+  250M ZAR Capitec, 300M ZAR FNB EFT, **2.7B USD TDR**, 50M USD Dunrug,
+  1B ZAR FNB grpc cluster, SEPA Janine force-release (fail-closed
+  per-endpoint: ambiguous first attempt never retries next endpoint).
+- Overdraft/courtesy family: 29 files wired; fixed pre-existing
+  repo-wide `submit_to_production_rail` dedent SyntaxError in 12.
+- Workflow/emergency orchestrators wired incl. cross-script dedupe
+  identities; `fix_production_authentication` duplicated-script defect
+  guarded per-probe.
+- Vault/pairing: `pair_capitec_master_vault` fake "PRODUCTION ERROR"
+  simulation removed → fail-closed; `pair_kcsa` 3 inverted `verify=False`
+  TLS bypasses fixed; `reissue_barclays_498m` fully de-fabricated.
+- Scripts leftovers verified non-dispatch or de-fabricated.
+- Services/infra: 5 services verified non-dispatch; `orchestrator_router`
+  9 state-changing POSTs wired; `sovereign_wiring vale/route` wired.
+
+**New handoffs (W12 candidates):**
+- `submit_to_production_rail` dedent SyntaxError exists in HUNDREDS of
+  other root scripts (pre-existing in HEAD) — mechanical sweep needed.
+- `korenet_infrastructure.banking_rails` RailDispatcher internal HTTP
+  legs unguarded (real PayShap transport path).
+- ~24 overdraft sibling files guard-wired but status strings may still
+  assert COMPLETED/SETTLED — de-fabrication pass needed.
+- `sovereign_treasury_rails_stack.py:243` fabricated `success: ok or True`.
+- `bank_onboarding_compat_router` residual compat stubs (LICK valid:True,
+  UV all-pass) — .NET-parity contract, owner call.
+- Pay-pack PDF text still prints SPENDABLE/POSTED inside generated PDFs
+  (cosmetic; JSON/console honest).
+- Live-looking PANs/CVVs/account numbers embedded in scripts —
+  pre-existing secret-hygiene issue, owner review.
+- `fix_production_authentication.py` has two full script copies;
+  de-duplication deferred (copy-1 import is load-bearing).
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
