@@ -22,7 +22,7 @@ namespace KoreNet.API.Tests
     /// Unit tests for the Rail Termination Node evidence endpoint
     /// (POST api/settlement/callback/rtn). Hand-wired stubs per repo
     /// convention — the point under test is the correlation/mutation
-    /// contract: bank evidence finalises a matched transfer, but an
+    /// contract: unverified callbacks cannot mutate a matched transfer, and an
     /// unknown transfer is never marked delivered.
     /// </summary>
     public class SettlementCallbacksRtnTests
@@ -54,7 +54,7 @@ namespace KoreNet.API.Tests
             => new() { TransferId = id, Status = status, FromVaultId = "vault-a", ToRecipientCode = "fnb" };
 
         [Fact]
-        public async Task CreditEvidence_CompletesMatchedTransfer()
+        public async Task UnverifiedCreditEvidence_DoesNotCompleteMatchedTransfer()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-1"));
             var audit = new RecordingAudit();
@@ -70,15 +70,15 @@ namespace KoreNet.API.Tests
                 CorrelationId = "cid-1"
             });
 
-            var ok = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("INS-1", transfers.LastUpdatedId);
-            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
-            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence");
-            Assert.Single(proxy.Sent);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_Unverified");
+            Assert.Empty(proxy.Sent);
         }
 
         [Fact]
-        public async Task Rejection_FailsMatchedTransfer()
+        public async Task UnverifiedRejection_DoesNotFailMatchedTransfer()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-2"));
             var audit = new RecordingAudit();
@@ -91,9 +91,9 @@ namespace KoreNet.API.Tests
                 ErrorMessage = "pacs.002 RJCT"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            Assert.Equal(TransferStatus.Failed, transfers.LastStatus);
-            Assert.Equal("pacs.002 RJCT", transfers.LastError);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastStatus);
+            Assert.Null(transfers.LastUpdatedId);
         }
 
         [Fact]
@@ -149,7 +149,7 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
-        public async Task PostingAccepted_MatchedTransfer_RecordsAck_DoesNotMutateStatus()
+        public async Task UnverifiedPostingAccepted_DoesNotRecordAck()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-PA"));
             var audit = new RecordingAudit();
@@ -164,11 +164,10 @@ namespace KoreNet.API.Tests
                 Uetr = "UETR-PA"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            // Early authority evidence: anchored + audited, but never terminal.
-            Assert.Equal("INS-PA", transfers.PostingAcceptanceRecordedFor);
-            Assert.Null(transfers.LastStatus); // no status mutation
-            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence");
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
+            Assert.Null(transfers.LastStatus);
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_Unverified");
         }
 
         [Fact]
@@ -190,7 +189,7 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
-        public async Task EarlyAck_MatchedTransfer_RecordsAck_DoesNotMutateStatus_CarriesBankId()
+        public async Task UnverifiedEarlyAck_DoesNotRecordAcceptance()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-EA"));
             var audit = new RecordingAudit();
@@ -208,15 +207,14 @@ namespace KoreNet.API.Tests
                 CorrelationId = "cid-ea"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("INS-EA", transfers.PostingAcceptanceRecordedFor);
-            Assert.Equal("FNB", transfers.LastBankId);
-            Assert.Null(transfers.LastStatus); // never terminal — not finality
-            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence");
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
+            Assert.Null(transfers.LastStatus);
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_Unverified");
         }
 
         [Fact]
-        public async Task EarlyAck_TriggersAutoRelease_AgainstUetr()
+        public async Task UnverifiedEarlyAck_CannotTriggerAutoRelease()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-EA2"));
             var audit = new RecordingAudit();
@@ -233,17 +231,13 @@ namespace KoreNet.API.Tests
                 UpstreamDigest = "sha256:abc"
             });
 
-            var ok = Assert.IsType<OkObjectResult>(result);
-            Assert.Single(escrow.ReleaseAttempts);
-            Assert.Equal("UETR-EA2", escrow.ReleaseAttempts[0]);
-            // The response surfaces the release outcome — released, never
-            // silently assumed.
-            var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
-            Assert.Contains("\"released\":true", payload);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Empty(escrow.ReleaseAttempts);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
         }
 
         [Fact]
-        public async Task EarlyAck_ReleaseRefused_StillRecordsAck_AndReportsRefusal()
+        public async Task UnverifiedEarlyAck_HeldBeforeReleaseEvaluation()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-EA3"));
             var audit = new RecordingAudit();
@@ -257,11 +251,10 @@ namespace KoreNet.API.Tests
                 Uetr = "UETR-EA3"
             });
 
-            var ok = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("INS-EA3", transfers.PostingAcceptanceRecordedFor);
-            Assert.Single(escrow.ReleaseAttempts);
-            var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
-            Assert.Contains("\"released\":false", payload);
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
+            Assert.Empty(escrow.ReleaseAttempts);
+            Assert.Contains("AUTHENTICATED_INSTITUTIONAL_EVIDENCE_REQUIRED", System.Text.Json.JsonSerializer.Serialize(conflict.Value));
         }
 
         [Fact]
@@ -300,7 +293,7 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
-        public async Task CreditEvidence_AnchorsBeneficiaryCredit_SeparatelyFromAcceptance()
+        public async Task UnverifiedCreditEvidence_CannotAnchorBeneficiaryCredit()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-BC"));
             var audit = new RecordingAudit();
@@ -314,9 +307,9 @@ namespace KoreNet.API.Tests
                 Uetr = "UETR-BC"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
-            Assert.Equal("INS-BC", transfers.BeneficiaryCreditRecordedFor);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastStatus);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
         }
 
         [Fact]
@@ -356,7 +349,7 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
-        public async Task FallbackLookup_UsesKoreIdThenUetr()
+        public async Task UnverifiedCreditEvidence_HeldAfterKoreIdLookup()
         {
             var transfers = new StubTreasuryTransfers(Transfer("KORE-77"));
             var audit = new RecordingAudit();
@@ -368,14 +361,15 @@ namespace KoreNet.API.Tests
                 KoreId = "KORE-77"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("KORE-77", transfers.LastUpdatedId);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_Unverified");
         }
 
         // ---- DEFECT-20261027: settlement ledger posting lifecycle -------------------
 
         [Fact]
-        public async Task CreditEvidence_PostsSettlementLegs()
+        public async Task UnverifiedCreditEvidence_DoesNotPostSettlementLegs()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-L1"));
             var audit = new RecordingAudit();
@@ -392,13 +386,13 @@ namespace KoreNet.API.Tests
                 UpstreamDigest = "sha256:settle"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("INS-L1", postings.SettledFor);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(postings.SettledFor);
             Assert.Null(postings.ReversedFor);
         }
 
         [Fact]
-        public async Task Rejection_PostsReversalLegs()
+        public async Task UnverifiedRejection_DoesNotPostReversalLegs()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-L2"));
             var audit = new RecordingAudit();
@@ -412,14 +406,13 @@ namespace KoreNet.API.Tests
                 ErrorMessage = "pacs.002 RJCT"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("INS-L2", postings.ReversedFor);
-            Assert.True(postings.LastRejected);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(postings.ReversedFor);
             Assert.Null(postings.SettledFor);
         }
 
         [Fact]
-        public async Task PostingAccepted_TransitionsLedgerFinalityAcknowledged()
+        public async Task UnverifiedPostingAccepted_DoesNotTransitionLedgerFinality()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-L3"));
             var audit = new RecordingAudit();
@@ -435,12 +428,12 @@ namespace KoreNet.API.Tests
                 BankId = "FNB"
             });
 
-            Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("INS-L3", postings.AcceptedFor);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(postings.AcceptedFor);
         }
 
         [Fact]
-        public async Task CreditEvidence_PostingFailure_IsFailSoft_AndSurfaced()
+        public async Task UnverifiedCreditEvidence_HeldBeforeLedgerPosting()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-L4"));
             var audit = new RecordingAudit();
@@ -453,12 +446,9 @@ namespace KoreNet.API.Tests
                 InstructionId = "INS-L4"
             });
 
-            // Evidence is bank truth — the anchor + completion stand even when the
-            // ledger posting throws; the failure is surfaced, never swallowed.
-            var ok = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
-            var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
-            Assert.Contains("ledgerPostingError", payload);
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastStatus);
+            Assert.Null(postings.SettledFor);
         }
 
         // ---- stubs ---------------------------------------------------------------
