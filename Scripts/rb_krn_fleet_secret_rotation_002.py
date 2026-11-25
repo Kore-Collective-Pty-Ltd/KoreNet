@@ -632,16 +632,21 @@ def main() -> int:
         restart_all(consumers)
         failures = wait_rollouts(consumers)
 
-        # Negative verify: no targeted key still equals its snapshotted value
-        # (old literal retired). Skipped for keys that were '__ABSENT__'.
+        # Positive verify: every targeted key holds its expected post-rotation
+        # value. Per-namespace mirror-of values are compared against their own
+        # ns_values entry — a mirror whose source was not itself rotated in a
+        # namespace legitimately resolves to the pre-existing value, so a
+        # "differs from snapshot" check would false-positive and force rollback
+        # (observed 2026-11-25, corr d7372120).
         stale = []
         for op in ops:
             e = op["entry"]
+            ns_values = op.get("ns_values") or {}
             for ns in op["namespaces"]:
                 ident = f"{ns}|{e['secret']}|{e['key']}"
-                old = snap.get(ident)
+                expected = ns_values.get(ns) or op["value_b64"]
                 now = get_key_b64(ns, e["secret"], e["key"])
-                if old not in (None, "__ABSENT__") and now == old:
+                if now != expected:
                     stale.append(ident)
 
         if failures or stale:
