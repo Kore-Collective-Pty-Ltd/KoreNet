@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet ABSA Payment Settlement Document Archive Generator v7.7.7
 ==================================================================
@@ -454,7 +457,7 @@ def query_absa_payments_from_crm() -> List[PaymentRecord]:
             'start_date': START_DATE.isoformat(),
             'end_date': END_DATE.isoformat(),
             'beneficiary_bic': ABSA_BENEFICIARY['swift'],
-            'status': 'SETTLED,FINAL_IRREVOCABLE',
+            'status': 'UNCONFIRMED,FINAL_IRREVOCABLE',
             'limit': 500
         }
         
@@ -498,7 +501,7 @@ def query_absa_payments_from_ledger() -> List[PaymentRecord]:
             'start_date': START_DATE.isoformat(),
             'end_date': END_DATE.isoformat(),
             'beneficiary_bic': ABSA_BENEFICIARY['swift'],
-            'status_filter': ['SETTLED', 'FINAL_IRREVOCABLE'],
+            'status_filter': ['UNCONFIRMED', 'FINAL_IRREVOCABLE'],
             'return_count': 500
         }
         

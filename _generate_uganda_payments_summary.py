@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Nation — Uganda Payments & Instruments Summary PDF
 All payments and instruments to Uganda with subtotals and totals.
@@ -37,32 +40,32 @@ WHITE        = colors.white
 # Each: (ref, date, beneficiary, bank, instrument, amount, currency, status)
 PAYMENTS = [
     # ── Stanbic Uganda ────────────────────────────────────────────────────────
-    ("UG-STB-001","2025-08-15","Stanbic Uganda Treasury","Stanbic Bank Uganda","SWIFT MT103",255_000_000,"USD","SETTLED"),
-    ("UG-STB-002","2025-08-15","Stanbic Uganda Treasury","Stanbic Bank Uganda","SWIFT MT103",55_000_000,"USD","SETTLED"),
-    ("UG-STB-003","2025-10-02","Sunex Ltd","Stanbic Bank Uganda","SWIFT GPI",25_000_000,"USD","SETTLED"),
-    ("UG-STB-004","2025-10-02","Sunex Ltd","Stanbic Bank Uganda","SWIFT GPI",10_000_000,"USD","SETTLED"),
-    ("UG-STB-005","2025-10-02","Sunex Ltd","Stanbic Bank Uganda","SWIFT GPI",100_000_000,"USD","SETTLED"),
-    ("UG-STB-006","2025-10-08","Sunex Ltd (2nd tranche)","Stanbic Bank Uganda","SWIFT GPI",25_000_000,"USD","SETTLED"),
-    ("UG-STB-007","2025-10-08","Sunex Ltd (2nd tranche)","Stanbic Bank Uganda","SWIFT GPI",10_000_000,"USD","SETTLED"),
-    ("UG-STB-008","2025-10-08","Sunex Ltd (2nd tranche)","Stanbic Bank Uganda","SWIFT GPI",100_000_000,"USD","SETTLED"),
-    ("UG-STB-009","2026-01-31","Funamu / Citibank NY","Stanbic Bank Uganda","SWIFT MT103",1_000_000,"USD","SETTLED"),
+    ("UG-STB-001","2025-08-15","Stanbic Uganda Treasury","Stanbic Bank Uganda","SWIFT MT103",255_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-002","2025-08-15","Stanbic Uganda Treasury","Stanbic Bank Uganda","SWIFT MT103",55_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-003","2025-10-02","Sunex Ltd","Stanbic Bank Uganda","SWIFT GPI",25_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-004","2025-10-02","Sunex Ltd","Stanbic Bank Uganda","SWIFT GPI",10_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-005","2025-10-02","Sunex Ltd","Stanbic Bank Uganda","SWIFT GPI",100_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-006","2025-10-08","Sunex Ltd (2nd tranche)","Stanbic Bank Uganda","SWIFT GPI",25_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-007","2025-10-08","Sunex Ltd (2nd tranche)","Stanbic Bank Uganda","SWIFT GPI",10_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-008","2025-10-08","Sunex Ltd (2nd tranche)","Stanbic Bank Uganda","SWIFT GPI",100_000_000,"USD","UNCONFIRMED"),
+    ("UG-STB-009","2026-01-31","Funamu / Citibank NY","Stanbic Bank Uganda","SWIFT MT103",1_000_000,"USD","UNCONFIRMED"),
     ("UG-STB-010","2025-09-06","Real Sunnex Limited","Stanbic Bank Uganda","RTGS",0,"UGX","TRACE"),
     # ── ABSA Uganda ───────────────────────────────────────────────────────────
-    ("UG-ABS-001","2025-12-18","Joel Cox Advocates","ABSA Bank Uganda Limited","SWIFT MT103",100_000,"USD","SETTLED"),
-    ("UG-ABS-002","2025-12-19","Joel Cox Advocates","ABSA Bank Uganda Limited","SWIFT MT103",150_000,"USD","SETTLED"),
-    ("UG-ABS-003","2026-02-01","Joel Cox Advocates","ABSA Bank Uganda Limited","OmniFinal MX T+0",2_000_000,"USD","SETTLED"),
+    ("UG-ABS-001","2025-12-18","Joel Cox Advocates","ABSA Bank Uganda Limited","SWIFT MT103",100_000,"USD","UNCONFIRMED"),
+    ("UG-ABS-002","2025-12-19","Joel Cox Advocates","ABSA Bank Uganda Limited","SWIFT MT103",150_000,"USD","UNCONFIRMED"),
+    ("UG-ABS-003","2026-02-01","Joel Cox Advocates","ABSA Bank Uganda Limited","OmniFinal MX T+0",2_000_000,"USD","UNCONFIRMED"),
     ("UG-ABS-004","2025-12-28","ABSA Uganda NCD","ABSA Bank Uganda Limited","NCD Certificate",26_000_000_000,"EUR","INSTRUMENT"),
-    ("UG-ABS-005","2025-12-28","ABSA Uganda Treasury","ABSA Bank Uganda Limited","Treasury Confirmation",0,"USD","CONFIRMED"),
+    ("UG-ABS-005","2025-12-28","ABSA Uganda Treasury","ABSA Bank Uganda Limited","Treasury Confirmation",0,"USD","UNCONFIRMED"),
     # ── Citibank NY → Uganda ──────────────────────────────────────────────────
-    ("UG-CIT-001","2026-01-28","Joel Cox / ABSA Uganda","Citibank N.A. → ABSA Uganda","OmniFinal MX T+0",38_000_000,"USD","SETTLED"),
-    ("UG-CIT-002","2026-01-30","Joel Cox / ABSA Uganda","StdBank → ABSA Uganda","PACS.008 OmniFinal",50_000_000,"USD","SETTLED"),
+    ("UG-CIT-001","2026-01-28","Joel Cox / ABSA Uganda","Citibank N.A. → ABSA Uganda","OmniFinal MX T+0",38_000_000,"USD","UNCONFIRMED"),
+    ("UG-CIT-002","2026-01-30","Joel Cox / ABSA Uganda","StdBank → ABSA Uganda","PACS.008 OmniFinal",50_000_000,"USD","UNCONFIRMED"),
     # ── Equity Bank Uganda ────────────────────────────────────────────────────
     ("UG-EQT-001","2025-09-08","Equity Uganda","Equity Bank Uganda","Hummingbird Trace",109_000_000,"USD","TRACE"),
     ("UG-EQT-002","2025-09-08","Equity Uganda","Equity Bank Uganda","Hummingbird Trace",10_000_000,"USD","TRACE"),
     ("UG-EQT-003","2025-09-08","Equity Uganda Escrow","Equity Bank Uganda","Escrow Vault",10_000_000_000,"UGX","INSTRUMENT"),
     # ── EXIM Bank Uganda ──────────────────────────────────────────────────────
-    ("UG-EXI-001","2025-09-08","EXIM Uganda","EXIM Bank Uganda","Comprehensive Pack",20_000,"USD","SETTLED"),
-    ("UG-EXI-002","2025-09-09","EXIM Uganda","EXIM Bank Uganda","Comprehensive Pack",10_000_000,"USD","SETTLED"),
+    ("UG-EXI-001","2025-09-08","EXIM Uganda","EXIM Bank Uganda","Comprehensive Pack",20_000,"USD","UNCONFIRMED"),
+    ("UG-EXI-002","2025-09-09","EXIM Uganda","EXIM Bank Uganda","Comprehensive Pack",10_000_000,"USD","UNCONFIRMED"),
     # ── Diamond Trust Uganda ──────────────────────────────────────────────────
     ("UG-DTB-001","2025-12-28","Diamond Trust Uganda NCD","Diamond Trust Bank Uganda","NCD Certificate",26_000_000_000,"EUR","INSTRUMENT"),
     # ── Bank of Uganda ────────────────────────────────────────────────────────
@@ -70,8 +73,8 @@ PAYMENTS = [
     # ── 4one7 Movement Uganda Transfer ────────────────────────────────────────
     ("UG-4O7-001","2025-12-28","4one7 Movement → Uganda","ABSA Uganda / Stanbic Uganda","Vault Transfer",0,"ZAR","INSTRUMENT"),
     # ── Uganda RTGS R280 / R306 ───────────────────────────────────────────────
-    ("UG-RTG-001","2025-12-01","Uganda RTGS R280","Bank of Uganda RTGS","RTGS Payment",280_000_000,"UGX","SETTLED"),
-    ("UG-RTG-002","2025-12-01","Uganda Corridor R306","Bank of Uganda RTGS","RTGS + Compliance",306_000_000,"UGX","SETTLED"),
+    ("UG-RTG-001","2025-12-01","Uganda RTGS R280","Bank of Uganda RTGS","RTGS Payment",280_000_000,"UGX","UNCONFIRMED"),
+    ("UG-RTG-002","2025-12-01","Uganda Corridor R306","Bank of Uganda RTGS","RTGS + Compliance",306_000_000,"UGX","UNCONFIRMED"),
     # ── Stanbic NCD Uganda ────────────────────────────────────────────────────
     ("UG-NCD-001","2025-12-28","Stanbic Uganda NCD","Stanbic Bank Uganda","NCD Certificate",26_000_000_000,"EUR","INSTRUMENT"),
     # ── ABSA Kenya → Uganda (NCD) ─────────────────────────────────────────────

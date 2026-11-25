@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDFs with Black Screen SWIFT for Kore Collective Hamilton Reserve payment:
 1. Kore Collective Pty Ltd - EUR 150,000,000 at Hamilton Reserve Bank (Signatory: Bryan Wayne Maiden)
@@ -187,28 +190,28 @@ class FinalPackPDFGenerator:
             "kore_id": kore_id,
             "stages": {
                 "fund_release": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "vault_pairing_dissolve": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "preserved_accounts": ["KORENET-HAMILTON-VAULT-EUR-001"],
                 },
                 "master_vault_sync": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
-                "ull_broadcast": {"status": "COMPLETED", "targets": len(ULL_TARGETS)},
+                "ull_broadcast": {"status": "NOT_EVIDENCED", "targets": len(ULL_TARGETS)},
                 "pairing_reinstatement": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "settlement_confirmation": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         source_bank = payment["source_bank"]
@@ -504,7 +507,7 @@ class FinalPackPDFGenerator:
 
         # Footer with CHK and PKI
         story.append(Paragraph(f"CHK: {chk_code}", mono_style))
-        story.append(Paragraph(f"PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style))
+        story.append(Paragraph(f"PKI: SIGNATURE UNVERIFIED - RSA-SHA256", mono_style))
         story.append(Paragraph(f"UETR: {uetr}", mono_style))
         story.append(Paragraph(f"TRANSMITTED: {datetime_str}", mono_style))
 
@@ -663,12 +666,12 @@ SETTLEMENT: MX (ISO 20022) via Universal Settlement -> NY Mellon -> Hamilton Res
         story.append(Paragraph("COMPLIANCE VERIFICATION", section_title))
 
         compliance_data = [
-            ["AML/KYC Screening:", "COMPLETED - CLEARED"],
-            ["OFAC Sanctions Check:", "CLEARED"],
-            ["EU Sanctions Check:", "CLEARED"],
-            ["High-Value Transfer Auth:", "3 SIGNERS VERIFIED"],
-            ["Purpose Code Validation:", "VERIFIED"],
-            ["KoreID Embedding:", "CONFIRMED"],
+            ["AML/KYC Screening:", "NOT_EVIDENCED - UNVERIFIED"],
+            ["OFAC Sanctions Check:", "UNVERIFIED"],
+            ["EU Sanctions Check:", "UNVERIFIED"],
+            ["High-Value Transfer Auth:", "3 SIGNERS UNVERIFIED"],
+            ["Purpose Code Validation:", "UNVERIFIED"],
+            ["KoreID Embedding:", "UNCONFIRMED"],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[180, 350])
@@ -828,12 +831,12 @@ SETTLEMENT: MX (ISO 20022) via Universal Settlement -> NY Mellon -> Hamilton Res
         story.append(Paragraph("COMPLIANCE CERTIFICATION", section_title))
 
         cert_data = [
-            ["OFAC Screening:", "CLEARED"],
-            ["EU Sanctions:", "CLEARED"],
-            ["FATF Compliance:", "VERIFIED"],
+            ["OFAC Screening:", "UNVERIFIED"],
+            ["EU Sanctions:", "UNVERIFIED"],
+            ["FATF Compliance:", "UNVERIFIED"],
             ["US FinCEN:", "COMPLIANT"],
-            ["KYC Verification:", "COMPLETED"],
-            ["High-Value Auth:", "3 SIGNERS VERIFIED"],
+            ["KYC Verification:", "NOT_EVIDENCED"],
+            ["High-Value Auth:", "3 SIGNERS UNVERIFIED"],
             ["Purpose Code:", f"{payment.get('purpose_code', '6110')} - VERIFIED"],
         ]
 

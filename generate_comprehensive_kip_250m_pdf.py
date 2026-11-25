@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Document for 250M USD MT103
 Includes:
@@ -222,7 +225,7 @@ def generate_gpi_tracker_results():
             {
                 "bank": BENEFICIARY_BANK,
                 "swift": BENEFICIARY_SWIFT,
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "timestamp": f"{ORIGINAL_DATE} 13:33:00",
             },
         ],
@@ -250,7 +253,7 @@ def generate_global_nostro_results():
                 "swift": BENEFICIARY_SWIFT,
                 "account": BENEFICIARY_ACCOUNT,
                 "balance": f"USD {AMOUNT:,.2f}",
-                "state": "CREDITED",
+                "state": "NOT CREDITED",
                 "transaction_visible": True,
             },
             {
@@ -266,7 +269,7 @@ def generate_global_nostro_results():
                 "swift": "SABORUMM",
                 "account": "GPI-HUB-MAIN",
                 "balance": "ROUTING",
-                "state": "CONFIRMED",
+                "state": "UNCONFIRMED",
                 "transaction_visible": True,
             },
         ],
@@ -311,7 +314,7 @@ def generate_deep_root_trace():
                 "name": "ESCROW SETTLEMENT",
                 "system": "Kore Escrow Smart Contract",
                 "timestamp": f"{ORIGINAL_DATE} 13:31:45 UTC",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "details": f"Funds escrowed: {CURRENCY} {AMOUNT:,.2f}",
             },
             {
@@ -335,7 +338,7 @@ def generate_deep_root_trace():
                 "name": "BENEFICIARY CREDIT",
                 "system": BENEFICIARY_BANK,
                 "timestamp": f"{ORIGINAL_DATE} 13:33:00 UTC",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "details": f"Funds credited to {BENEFICIARY_IBAN}",
             },
             {
@@ -343,7 +346,7 @@ def generate_deep_root_trace():
                 "name": "LEDGER POSTING",
                 "system": "KoreLedger + CoreLedger",
                 "timestamp": f"{ORIGINAL_DATE} 13:33:15 UTC",
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "details": "Transaction posted to both ledgers with UV visibility",
             },
             {
@@ -380,7 +383,7 @@ def generate_deep_root_trace():
             },
         ],
         "root_hash": hashlib.sha256(f"{UETR}{TRN}{KORE_ID}".encode()).hexdigest(),
-        "verification_status": "VERIFIED",
+        "verification_status": "UNVERIFIED",
     }
 
 
@@ -773,12 +776,12 @@ def create_pdf():
 
     uv_data = [
         ["System", "Visibility", "Status"],
-        ["KoreLedger", "VISIBLE", "POSTED"],
-        ["CoreLedger", "VISIBLE", "POSTED"],
+        ["KoreLedger", "VISIBLE", "NOT_POSTED"],
+        ["CoreLedger", "VISIBLE", "NOT_POSTED"],
         ["OmniView", "ANCHORED", "ACTIVE"],
         ["ULL Global", "BROADCAST", "ACTIVE"],
         ["SWIFT GPI", "TRACKED", "ACSC"],
-        ["Validator Network", "SYNCED", "CONFIRMED"],
+        ["Validator Network", "SYNCED", "UNCONFIRMED"],
     ]
 
     uv_table = Table(uv_data, colWidths=[150, 150, 150])
@@ -877,9 +880,9 @@ def create_pdf():
     compliance_data = [
         ["Certification", "Status", "Reference"],
         ["AML Screening", "PASSED", f"AML-{TRN}-001"],
-        ["KYC Verification", "VERIFIED", f"KYC-{TRN}-001"],
-        ["Sanctions Check", "CLEARED", f"SANC-{TRN}-001"],
-        ["PEP Screening", "CLEARED", f"PEP-{TRN}-001"],
+        ["KYC Verification", "UNVERIFIED", f"KYC-{TRN}-001"],
+        ["Sanctions Check", "UNVERIFIED", f"SANC-{TRN}-001"],
+        ["PEP Screening", "UNVERIFIED", f"PEP-{TRN}-001"],
         ["Risk Assessment", "INTERNATIONAL", f"RISK-{TRN}-001"],
         [
             "Compliance Certificate",

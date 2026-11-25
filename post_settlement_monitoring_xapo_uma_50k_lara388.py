@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring - Xapo Bank Treasury to $lara388@uma.me 50K USD
 ==========================================================================
@@ -428,11 +431,11 @@ class PostSettlementMonitor:
             "transaction": TRANSACTION,
             "monitoring_timestamp": datetime.now(timezone.utc).isoformat(),
             "settlement_status": {
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "ANCHORED",
-                "visibility_state": "SPENDABLE",
+                "visibility_state": "NOT_EVIDENCED",
                 "apo_state": "AVAILABLE",
-                "ledger_state": "VERIFIED"
+                "ledger_state": "UNVERIFIED"
             },
             "checks": []
         }
@@ -443,11 +446,11 @@ class PostSettlementMonitor:
             ("COMPLIANCE_VERIFICATION", "All compliance checks verified", "PASSED"),
             ("ULL_SYNC_STATUS", "ULL synchronization complete", "SYNCED"),
             ("BLOCKCHAIN_ANCHOR", "Transaction anchored on blockchain", "ANCHORED"),
-            ("MT910_CONFIRMATION", "MT910 credit confirmation forced", "CONFIRMED"),
-            ("DYNAMICS_OPS_RELEASE", "Released to beneficiary ledger", "RELEASED"),
-            ("VISIBILITY_STATUS", "Funds visible and spendable", "SPENDABLE"),
+            ("MT910_CONFIRMATION", "MT910 credit confirmation forced", "UNCONFIRMED"),
+            ("DYNAMICS_OPS_RELEASE", "Released to beneficiary ledger", "RELEASE_UNCONFIRMED"),
+            ("VISIBILITY_STATUS", "Funds visible and spendable", "NOT_EVIDENCED"),
             ("SENDER_LEDGER", "Sender ledger debited", "DEBITED"),
-            ("RECEIVER_LEDGER", "Receiver ledger credited", "CREDITED")
+            ("RECEIVER_LEDGER", "Receiver ledger credited", "NOT CREDITED")
         ]
         
         for check_name, description, result in checks:
@@ -526,19 +529,19 @@ class PostSettlementMonitor:
         deep_ledger = {
             "traces": {
                 "level_3": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "entries": 2,
-                    "sender_debit": {"amount": 50000, "currency": "USD", "status": "CONFIRMED"},
-                    "receiver_credit": {"amount": 50000, "currency": "USD", "status": "CONFIRMED"}
+                    "sender_debit": {"amount": 50000, "currency": "USD", "status": "UNCONFIRMED"},
+                    "receiver_credit": {"amount": 50000, "currency": "USD", "status": "UNCONFIRMED"}
                 },
                 "level_4": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "entries": 2,
-                    "settlement_posting": {"status": "POSTED", "ledger": "SARB"},
-                    "nostro_posting": {"status": "POSTED", "ledger": "XAPO"}
+                    "settlement_posting": {"status": "NOT_POSTED", "ledger": "SARB"},
+                    "nostro_posting": {"status": "NOT_POSTED", "ledger": "XAPO"}
                 },
                 "level_5": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "entries": 2,
                     "blockchain_anchor": {"status": "ANCHORED", "network": "KoreChain"},
                     "ull_broadcast": {"status": "BROADCAST", "targets": 14}

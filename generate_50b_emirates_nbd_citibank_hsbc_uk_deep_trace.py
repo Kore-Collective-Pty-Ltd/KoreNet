@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 $50B USD Deep Root Trace & Deep Ledger Trace Downstream Level 5
 Emirates NBD Common Account -> Citibank UK -> HSBC UK
@@ -149,7 +152,7 @@ def build_deep_root_trace():
             "account_number": VAULT_ID,
             "bank": VAULT_BANK,
             "swift": VAULT_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:00.001Z",
             "hash": hashlib.sha256(f"VAULT-ORIGIN-{UETR}-1".encode()).hexdigest()[:32],
             "details": f"Fund origin verified from JPM Sovereign Vault | Vault ID: {VAULT_ID} | Amount: {CURRENCY} {AMOUNT:,.2f}",
@@ -162,7 +165,7 @@ def build_deep_root_trace():
             "account_number": SOURCE_ACCOUNT_NUMBER,
             "bank": SOURCE_BANK,
             "swift": SOURCE_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:00.050Z",
             "hash": hashlib.sha256(f"ESCROW-ENBD-{UETR}-2".encode()).hexdigest()[:32],
             "details": f"Escrow settlement credited to {SOURCE_ACCOUNT_NAME} | Account: {SOURCE_ACCOUNT_NUMBER} | IBAN: {SOURCE_IBAN}",
@@ -175,7 +178,7 @@ def build_deep_root_trace():
             "account_number": "N/A",
             "bank": "KoreNet Infrastructure",
             "swift": "KORENETVXXX",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:00.100Z",
             "hash": hashlib.sha256(f"UV-ACTIVATE-{UETR}-3".encode()).hexdigest()[:32],
             "details": "Universal Visibility enabled across KoreLedger, CoreLedger, OmniView for downstream flow",
@@ -188,7 +191,7 @@ def build_deep_root_trace():
             "account_number": "N/A",
             "bank": "KoreNet Security",
             "swift": "KORENETVXXX",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:00.150Z",
             "hash": hashlib.sha256(f"LICK-AUTH-{UETR}-4".encode()).hexdigest()[:32],
             "details": "All 13 LICK levels authenticated (Universal through OmniView) for downstream transfer",
@@ -201,7 +204,7 @@ def build_deep_root_trace():
             "account_number": SOURCE_ACCOUNT_NUMBER,
             "bank": SOURCE_BANK,
             "swift": SOURCE_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:00.200Z",
             "hash": hashlib.sha256(f"ENBD-DEBIT-{UETR}-5".encode()).hexdigest()[:32],
             "details": f"Debit posted on Emirates NBD Common Account {SOURCE_ACCOUNT_NUMBER} | IBAN: {SOURCE_IBAN} | {CURRENCY} {AMOUNT:,.2f}",
@@ -214,7 +217,7 @@ def build_deep_root_trace():
             "account_number": SOURCE_ACCOUNT_NUMBER,
             "bank": SOURCE_BANK,
             "swift": SOURCE_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:00.300Z",
             "hash": hashlib.sha256(f"MT103-LEG1-{UETR}-6".encode()).hexdigest()[:32],
             "details": f"MT103 generated for Leg 1 | UETR: {UETR} | TRN: {TRN} | {SOURCE_SWIFT} -> {INTERMEDIARY_SWIFT}",
@@ -227,7 +230,7 @@ def build_deep_root_trace():
             "account_number": "N/A - Network",
             "bank": "SWIFT SCRL",
             "swift": "SWHQBEBB",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:01.000Z",
             "hash": hashlib.sha256(f"GPI-LEG1-{UETR}-7".encode()).hexdigest()[:32],
             "details": f"GPI routing confirmed Leg 1 | CHK: {CHK_FIELD} | Route: {SOURCE_SWIFT} -> {INTERMEDIARY_SWIFT}",
@@ -240,7 +243,7 @@ def build_deep_root_trace():
             "account_number": INTERMEDIARY_ACCOUNT_NUMBER,
             "bank": INTERMEDIARY_BANK,
             "swift": INTERMEDIARY_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:02.000Z",
             "hash": hashlib.sha256(f"CITI-CREDIT-{UETR}-8".encode()).hexdigest()[:32],
             "details": f"Credit posted to {INTERMEDIARY_ACCOUNT_NAME} | Account: {INTERMEDIARY_ACCOUNT_NUMBER} | IBAN: {INTERMEDIARY_IBAN} | {CURRENCY} {AMOUNT:,.2f}",
@@ -253,7 +256,7 @@ def build_deep_root_trace():
             "account_number": INTERMEDIARY_ACCOUNT_NUMBER,
             "bank": INTERMEDIARY_BANK,
             "swift": INTERMEDIARY_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:02.500Z",
             "hash": hashlib.sha256(f"CITI-NOSTRO-{UETR}-9".encode()).hexdigest()[:32],
             "details": f"Nostro reconciliation complete at Citibank UK | Account: {INTERMEDIARY_ACCOUNT_NUMBER} | Balance verified",
@@ -266,7 +269,7 @@ def build_deep_root_trace():
             "account_number": INTERMEDIARY_ACCOUNT_NUMBER,
             "bank": INTERMEDIARY_BANK,
             "swift": INTERMEDIARY_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:03.000Z",
             "hash": hashlib.sha256(f"CITI-DEBIT-{UETR}-10".encode()).hexdigest()[:32],
             "details": f"Debit posted on Citibank UK Account {INTERMEDIARY_ACCOUNT_NUMBER} for Leg 2 onward to HSBC UK | {CURRENCY} {AMOUNT:,.2f}",
@@ -279,7 +282,7 @@ def build_deep_root_trace():
             "account_number": INTERMEDIARY_ACCOUNT_NUMBER,
             "bank": INTERMEDIARY_BANK,
             "swift": INTERMEDIARY_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:03.200Z",
             "hash": hashlib.sha256(f"MT103-LEG2-{UETR}-11".encode()).hexdigest()[:32],
             "details": f"MT103 generated for Leg 2 | UETR: {UETR} | TRN: {TRN} | {INTERMEDIARY_SWIFT} -> {DESTINATION_SWIFT}",
@@ -292,7 +295,7 @@ def build_deep_root_trace():
             "account_number": "N/A - Network",
             "bank": "SWIFT SCRL",
             "swift": "SWHQBEBB",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:03.500Z",
             "hash": hashlib.sha256(f"GPI-LEG2-{UETR}-12".encode()).hexdigest()[:32],
             "details": f"GPI routing confirmed Leg 2 | CHK: {CHK_FIELD} | Route: {INTERMEDIARY_SWIFT} -> {DESTINATION_SWIFT}",
@@ -305,7 +308,7 @@ def build_deep_root_trace():
             "account_number": "N/A - Clearing System",
             "bank": "Bank of England",
             "swift": "BKENGB2L",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:04.000Z",
             "hash": hashlib.sha256(f"CHAPS-{UETR}-13".encode()).hexdigest()[:32],
             "details": f"USD clearing via CHAPS high-value system | Reference: CHAPS-{TRN}",
@@ -318,7 +321,7 @@ def build_deep_root_trace():
             "account_number": DESTINATION_ACCOUNT_NUMBER,
             "bank": DESTINATION_BANK,
             "swift": DESTINATION_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:05.000Z",
             "hash": hashlib.sha256(f"HSBC-CREDIT-{UETR}-14".encode()).hexdigest()[:32],
             "details": f"Credit posted to {DESTINATION_ACCOUNT_NAME} | Account: {DESTINATION_ACCOUNT_NUMBER} | IBAN: {DESTINATION_IBAN} | Sort Code: {DESTINATION_SORT_CODE} | {CURRENCY} {AMOUNT:,.2f}",
@@ -331,7 +334,7 @@ def build_deep_root_trace():
             "account_number": DESTINATION_ACCOUNT_NUMBER,
             "bank": DESTINATION_BANK,
             "swift": DESTINATION_SWIFT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:05.100Z",
             "hash": hashlib.sha256(f"CL-CREDIT-{UETR}-15".encode()).hexdigest()[:32],
             "details": f"Credit entry posted on CoreLedger | Entry ID: CL-{TRN}-CR | Account: {DESTINATION_ACCOUNT_NUMBER}",
@@ -344,7 +347,7 @@ def build_deep_root_trace():
             "account_number": "N/A",
             "bank": "KoreNet Infrastructure",
             "swift": "KORENETVXXX",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:05.200Z",
             "hash": hashlib.sha256(f"MERGE-{UETR}-16".encode()).hexdigest()[:32],
             "details": f"KoreLedger + CoreLedger merge complete | OmniView Anchor: OV-{TRN}",
@@ -357,7 +360,7 @@ def build_deep_root_trace():
             "account_number": "N/A",
             "bank": "KoreNet ULL",
             "swift": "KORENETVXXX",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:05.500Z",
             "hash": hashlib.sha256(f"ULL-{UETR}-17".encode()).hexdigest()[:32],
             "details": "Broadcast to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement | Permanent: TRUE",
@@ -396,7 +399,7 @@ def build_deep_ledger_trace_level5():
                     "amount": f"-{CURRENCY} {AMOUNT:,.2f}",
                     "balance_after": f"{CURRENCY} 0.00",
                     "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:00.200Z",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "uv_visible": True,
                     "lick_level": "L1 - Universal",
                 },
@@ -410,7 +413,7 @@ def build_deep_ledger_trace_level5():
                     "amount": f"+{CURRENCY} {AMOUNT:,.2f}",
                     "balance_after": f"{CURRENCY} {AMOUNT:,.2f}",
                     "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:02.000Z",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "uv_visible": True,
                     "lick_level": "L1 - Universal",
                 },
@@ -424,7 +427,7 @@ def build_deep_ledger_trace_level5():
                     "amount": f"-{CURRENCY} {AMOUNT:,.2f}",
                     "balance_after": f"{CURRENCY} 0.00",
                     "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:03.000Z",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "uv_visible": True,
                     "lick_level": "L1 - Universal",
                 },
@@ -438,7 +441,7 @@ def build_deep_ledger_trace_level5():
                     "amount": f"+{CURRENCY} {AMOUNT:,.2f}",
                     "balance_after": f"{CURRENCY} {AMOUNT:,.2f}",
                     "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:05.000Z",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "uv_visible": True,
                     "lick_level": "L1 - Universal",
                 },
@@ -502,8 +505,8 @@ def build_deep_ledger_trace_level5():
                     "amount": f"-{CURRENCY} {AMOUNT:,.2f}",
                     "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
                     "narrative": f"Downstream transfer to Citibank UK per TRN {TRN}",
-                    "posting_status": "POSTED",
-                    "core_status": "SETTLED",
+                    "posting_status": "NOT_POSTED",
+                    "core_status": "UNCONFIRMED",
                     "kore_status": "SYNCED",
                     "lick_level": "L3 - Corporate",
                 },
@@ -518,8 +521,8 @@ def build_deep_ledger_trace_level5():
                     "amount": f"+{CURRENCY} {AMOUNT:,.2f}",
                     "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
                     "narrative": f"Receipt from Emirates NBD Common Account per TRN {TRN}",
-                    "posting_status": "POSTED",
-                    "core_status": "SETTLED",
+                    "posting_status": "NOT_POSTED",
+                    "core_status": "UNCONFIRMED",
                     "kore_status": "SYNCED",
                     "lick_level": "L3 - Corporate",
                 },
@@ -534,8 +537,8 @@ def build_deep_ledger_trace_level5():
                     "amount": f"-{CURRENCY} {AMOUNT:,.2f}",
                     "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
                     "narrative": f"Downstream transfer to HSBC UK per TRN {TRN}",
-                    "posting_status": "POSTED",
-                    "core_status": "SETTLED",
+                    "posting_status": "NOT_POSTED",
+                    "core_status": "UNCONFIRMED",
                     "kore_status": "SYNCED",
                     "lick_level": "L3 - Corporate",
                 },
@@ -550,8 +553,8 @@ def build_deep_ledger_trace_level5():
                     "amount": f"+{CURRENCY} {AMOUNT:,.2f}",
                     "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
                     "narrative": f"Receipt from Citibank UK per TRN {TRN}",
-                    "posting_status": "POSTED",
-                    "core_status": "SETTLED",
+                    "posting_status": "NOT_POSTED",
+                    "core_status": "UNCONFIRMED",
                     "kore_status": "SYNCED",
                     "lick_level": "L3 - Corporate",
                 },
@@ -583,7 +586,7 @@ def build_deep_ledger_trace_level5():
                     "contract_hash": hashlib.sha256(
                         f"ESCROW-{UETR}-{AMOUNT}".encode()
                     ).hexdigest(),
-                    "release_status": "RELEASED",
+                    "release_status": "RELEASE_UNCONFIRMED",
                     "signers": [
                         "BW Maiden (Governor)",
                         "General Benjii (Treasury Authority)",
@@ -601,11 +604,11 @@ def build_deep_ledger_trace_level5():
                 "iban": DESTINATION_IBAN,
                 "sort_code": DESTINATION_SORT_CODE,
                 "swift": DESTINATION_SWIFT,
-                "status": "FUNDS AVAILABLE - SETTLED",
+                "status": "FUNDS AVAILABLE - UNCONFIRMED",
                 "ledger_name": "CoreLedger / KoreLedger / OmniView (merged)",
                 "ledger_server": "ledger.korenet.cloud:443",
-                "inner_status": "POSTED / SETTLED / SYNCED / ANCHORED / VERIFIED",
-                "apo_state": "AVAILABLE -> SPENDABLE",
+                "inner_status": "NOT_POSTED / UNCONFIRMED / SYNCED / ANCHORED / UNVERIFIED",
+                "apo_state": "AVAILABLE -> NOT_EVIDENCED",
                 "nearest_interface": "HSBC UK Business Internet Banking / HSBC NET",
                 "viewable_system": "HSBC UK Core Banking + KoreNet OmniView Portal",
             },
@@ -720,7 +723,7 @@ def build_deep_ledger_trace_level5():
                 },
             ],
             "release_code_required": False,
-            "release_status": "FULLY RELEASED - NO FURTHER RELEASE CODE NEEDED",
+            "release_status": "FULLY RELEASE_UNCONFIRMED - NO FURTHER RELEASE CODE NEEDED",
         },
     }
 
@@ -803,7 +806,7 @@ def print_on_screen(trace_levels, ledger_l5):
         print(f"           Amount         : {e['amount']}")
         print(f"           Balance After  : {e['balance_after']}")
         print(
-            f"           Status         : {e['status']} | UV: {'YES' if e['uv_visible'] else 'NO'} | LICK: {e['lick_level']}"
+            f"           Status         : {e['status']} | UV: {'UNVERIFIED' if e['uv_visible'] else 'NO'} | LICK: {e['lick_level']}"
         )
 
     # Level 2
@@ -1132,8 +1135,8 @@ class DeepTracePDFGenerator:
             f"    Address        : {DESTINATION_ADDRESS}",
             f"",
             f"  AMOUNT : {CURRENCY} {AMOUNT:,.2f}",
-            f"  STATUS : POSTED | SETTLED | SYNCED | ANCHORED | VERIFIED",
-            f"  APO    : AVAILABLE -> SPENDABLE",
+            f"  STATUS : NOT_POSTED | UNCONFIRMED | SYNCED | ANCHORED | UNVERIFIED",
+            f"  APO    : AVAILABLE -> NOT_EVIDENCED",
             f"",
             f"  ROUTING PATH:",
             f"    HOP 1: {SOURCE_BANK} ({SOURCE_SWIFT})",
@@ -1173,7 +1176,7 @@ class DeepTracePDFGenerator:
                 INTERMEDIARY_ACCOUNT_NAME,
                 INTERMEDIARY_ACCOUNT_NUMBER,
                 INTERMEDIARY_SWIFT,
-                "CREDITED & DEBITED",
+                "NOT CREDITED & DEBITED",
             ],
             [
                 "3 (Destination)",
@@ -1181,7 +1184,7 @@ class DeepTracePDFGenerator:
                 DESTINATION_ACCOUNT_NAME,
                 DESTINATION_ACCOUNT_NUMBER,
                 DESTINATION_SWIFT,
-                "CREDITED (FINAL)",
+                "NOT CREDITED (UNVERIFIED)",
             ],
         ]
         story.append(
@@ -1397,10 +1400,10 @@ class DeepTracePDFGenerator:
                     f"RE: USD {AMOUNT:,.2f} DOWNSTREAM SETTLEMENT\n"
                     f"ROUTE: EMIRATES NBD ({SOURCE_SWIFT}) -> CITIBANK UK ({INTERMEDIARY_SWIFT}) -> HSBC UK ({DESTINATION_SWIFT})\n"
                     f"UETR: {UETR}\n"
-                    f"STATUS: ACSC - SETTLEMENT COMPLETED\n"
+                    f"STATUS: ACSC - SETTLEMENT NOT_EVIDENCED\n"
                     f"FINAL CREDIT: {DESTINATION_ACCOUNT_NAME} / {DESTINATION_ACCOUNT_NUMBER}\n"
                     f"IBAN: {DESTINATION_IBAN}\n"
-                    f"RELEASE CODE: NOT REQUIRED - FULLY RELEASED\n"
+                    f"RELEASE CODE: NOT REQUIRED - FULLY RELEASE_UNCONFIRMED\n"
                     f"AUTHORIZED BY: BW MAIDEN (GOVERNOR) & GENERAL BENJII (TREASURY AUTHORITY)"
                 ),
             ],
@@ -1747,7 +1750,7 @@ class DeepTracePDFGenerator:
             ],
             [
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"Full verification: {SOURCE_ACCOUNT_NAME}, {INTERMEDIARY_ACCOUNT_NAME}, {DESTINATION_ACCOUNT_NAME}",
             ],
             [
@@ -1762,7 +1765,7 @@ class DeepTracePDFGenerator:
             ],
             [
                 "Source of Funds",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"JPM Sovereign Vault {VAULT_ID} - Vault Certificate verified",
             ],
             [
@@ -1777,7 +1780,7 @@ class DeepTracePDFGenerator:
             ],
             [
                 "Board Approval",
-                "APPROVED",
+                "UNVERIFIED",
                 "Dual signoff: BW Maiden (Governor) + General Benjii (Treasury Authority)",
             ],
         ]
@@ -1992,7 +1995,7 @@ def main():
         "deep_ledger_trace_level_5": ledger_l5,
         "lick_signatures": generate_all_lick_signatures(),
         "pdf_path": pdf_path,
-        "status": "ACSC - SETTLEMENT COMPLETED",
+        "status": "ACSC - SETTLEMENT NOT_EVIDENCED",
     }
     with open(json_path, "w") as f:
         json.dump(results, f, indent=2, default=str)

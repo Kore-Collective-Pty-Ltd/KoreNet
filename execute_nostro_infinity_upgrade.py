@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Nostro Infinity Upgrade Orchestration
 Comprehensive workflow to:
@@ -716,7 +719,7 @@ class NostroInfinityUpgrade:
                 "source_balance": str(self.investec_eur_nostro["balance"]),
                 "transfer_amount": str(amount),
                 "sufficient": self.investec_eur_nostro["balance"] >= amount,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -964,7 +967,7 @@ class NostroInfinityUpgrade:
                 "amount": str(amount),
                 "currency": "USD",
                 "credited_to": self.marjorie_nostro["id"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -1148,7 +1151,7 @@ class NostroInfinityUpgrade:
                         {
                             "service": service,
                             "status": (
-                                "COMPLETED"
+                                "NOT_EVIDENCED"
                                 if response.status_code == 200
                                 else "API_ERROR"
                             ),
@@ -1170,7 +1173,7 @@ class NostroInfinityUpgrade:
                 integration_result["modules_integrated"].append(
                     {
                         "module": module,
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "enabled": True,
                     }
                 )
@@ -1248,7 +1251,7 @@ class NostroInfinityUpgrade:
                 {
                     "type": "api",
                     "name": api,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "endpoint_registered": True,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
@@ -1391,7 +1394,7 @@ class NostroInfinityUpgrade:
                 "TargetSystem": system,
                 "TransactionId": transaction_id,
                 "ExecutionId": self.execution_id,
-                "Status": "COMPLETED",
+                "Status": "NOT_EVIDENCED",
                 "AutoApproval": True,
                 "InternalOperation": True,
             }
@@ -1431,7 +1434,7 @@ class NostroInfinityUpgrade:
             "description": "Broadcast to ULL systems",
             "systems_broadcast": len(ull_systems),
             "results": broadcast_results,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

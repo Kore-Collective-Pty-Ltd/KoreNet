@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R200,000,000 ZAR Payment from FNB Treasury T+0 to FNB Fine Uniform Clothing
 with OmniFinalStateOrchestration, MX Messaging, and Post-Transfer Workflow
@@ -96,6 +99,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -800,7 +914,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             sig = self.generate_lick_signature(f"{kore_id}:{operation}", ts, "gfo")
             gfo_results[operation] = {
                 "operation_number": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "signature": sig[:32],
                 "timestamp": self.timestamp.isoformat(),
             }
@@ -823,7 +937,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
         for i, phase in enumerate(OMNIFINAL_PHASES, 1):
             phases[phase] = {
                 "phase_number": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
             logger.info(f"  [{i}/6] {phase}: COMPLETED")
@@ -860,11 +974,11 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
                 {"step": 2, "name": "LOCAL_BOOK_VALIDATION", "status": "COMPLETED"},
                 {"step": 3, "name": "INTERNAL_ROUTING", "status": "COMPLETED"},
-                {"step": 4, "name": "ACKNOWLEDGED", "status": "COMPLETED"},
+                {"step": 4, "name": "ACKNOWLEDGED", "status": "NOT_EVIDENCED"},
                 {"step": 5, "name": "CLEARING", "status": "COMPLETED"},
                 {"step": 6, "name": "SETTLING", "status": "COMPLETED"},
                 {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
-                {"step": 8, "name": "COMPLETED", "status": "COMPLETED"},
+                {"step": 8, "name": "NOT_EVIDENCED", "status": "NOT_EVIDENCED"},
             ],
         }
 
@@ -882,49 +996,49 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 "step": 1,
                 "name": "FUND_RELEASE",
                 "description": "Release funds from vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 2,
                 "name": "VAULT_PAIRING_DISSOLVE",
                 "description": "Dissolve vault pairings (excluding preserved)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 3,
                 "name": "MASTER_VAULT_SYNC",
                 "description": "Sync with master vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 4,
                 "name": "ULL_BROADCAST",
                 "description": "Broadcast to ULL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 5,
                 "name": "PAIRING_REINSTATE",
                 "description": "Reinstate vault pairings",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 6,
                 "name": "SETTLEMENT_CONFIRM",
                 "description": "Settlement confirmation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 7,
                 "name": "DOCUMENTATION",
                 "description": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 8,
                 "name": "FINAL_ULL_SYNC",
                 "description": "Final ULL synchronization",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -953,7 +1067,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             broadcasts.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -1205,14 +1319,14 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["TRN", tx["trn"]],
             ["", ""],
             ["CUSTOMER VISIBLE FLAGS", ""],
-            ["UNCONFIRMED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-            ["RELEASE_UNCONFIRMED", "YES - FUNDS RELEASED FROM ESCROW"],
-            ["NOT_EVIDENCED", "YES - FUNDS AVAILABLE FOR USE"],
-            ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+            ["UNCONFIRMED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+            ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+            ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+            ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
             ["", ""],
             ["APO STATE", ""],
-            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL)"],
+            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+            ["Current State", "NOT_EVIDENCED"],
         ]
         table = Table(summary_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(table_style)
@@ -1235,10 +1349,10 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["Country", "South Africa"],
             ["Account Type", "Treasury Services Account - Commercial T+0"],
             ["Account Currency", PAYMENT_CURRENCY],
-            ["Account Status", "ACTIVE - VERIFIED"],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "CLEARED"],
+            ["Account Status", "ACTIVE - UNVERIFIED"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED"],
             ["Entity Registration", SOURCE_TREASURY["entity_registration"]],
         ]
         table = Table(originator_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -1280,10 +1394,10 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["Country", "South Africa"],
             ["Account Type", f"{BENEFICIARY['account_type']} Account"],
             ["Account Currency", PAYMENT_CURRENCY],
-            ["Account Status", "ACTIVE - VERIFIED"],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "CLEARED"],
+            ["Account Status", "ACTIVE - UNVERIFIED"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED"],
         ]
         table = Table(beneficiary_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(beneficiary_style)
@@ -1300,13 +1414,13 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
             [
                 "KYC Verification - Originator",
-                "VERIFIED",
+                "UNVERIFIED",
                 value_date,
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "KYC Verification - Beneficiary",
-                "VERIFIED",
+                "UNVERIFIED",
                 value_date,
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -1421,7 +1535,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["", ""],
             ["PAYMENT DETAILS", ""],
             ["Amount", f"ZAR {PAYMENT_AMOUNT:,.2f}"],
-            ["Status", "COMPLETED - CREDITED - SPENDABLE"],
+            ["Status", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"],
         ]
         table = Table(payment_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -1435,7 +1549,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["Deposit Reference", f"DEP-{tx['trn']}"],
             ["Deposit Date", value_date],
             ["", ""],
-            ["ACCOUNT CREDITED", ""],
+            ["ACCOUNT NOT CREDITED", ""],
             ["Account Name", BENEFICIARY["name"]],
             ["Account Number", BENEFICIARY["account_number"]],
             ["Bank", f"{BENEFICIARY['bank_name']} ({BENEFICIARY['swift_bic']})"],
@@ -1450,9 +1564,9 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ],
             ["", ""],
             ["STATUS", ""],
-            ["Deposit Status", "COMPLETED"],
-            ["Funds Availability", "IMMEDIATE - SPENDABLE"],
-            ["APO State", "SPENDABLE (FINAL)"],
+            ["Deposit Status", "NOT_EVIDENCED"],
+            ["Funds Availability", "IMMEDIATE - NOT_EVIDENCED"],
+            ["APO State", "NOT_EVIDENCED"],
         ]
         table = Table(deposit_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -1507,7 +1621,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             "+" + "=" * 74 + "+",
             "|  MESSAGE TYPE: MT103 SINGLE CUSTOMER CREDIT TRANSFER                     |",
             "|  DIRECTION: OUTGOING                                                     |",
-            "|  STATUS: DELIVERED - ACK RECEIVED                                        |",
+            "|  STATUS: UNVERIFIED - ACK RECEIVED                                        |",
             "+" + "=" * 74 + "+",
             f"|  UETR: {tx.get('uetr', ''):<55}|",
             f"|  TRN:  {tx['trn'][:40]:<55}|",
@@ -1521,9 +1635,9 @@ REG: {SOURCE_TREASURY['entity_registration']}
             f"|  BENEFICIARY: {BENEFICIARY['name'][:45]:<45}|",
             f"|  ACCOUNT: {BENEFICIARY['account_number']:<50}|",
             "+" + "=" * 74 + "+",
-            "|  GPI STATUS: ACCC - ACCEPTED AND CREDITED TO CUSTOMER                    |",
+            "|  GPI STATUS: UNVERIFIED - UNVERIFIED AND NOT CREDITED TO CUSTOMER                    |",
             "|  SETTLEMENT: OMNIFINAL-MX T+0 - SAME DAY SETTLEMENT                      |",
-            "|  APO STATE: SPENDABLE (FINAL)                                            |",
+            "|  APO STATE: NOT_EVIDENCED                                            |",
             "+" + "=" * 74 + "+",
         ]
         for line in black_lines:
@@ -1609,7 +1723,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 f"ZAR {PAYMENT_AMOUNT:,.2f}",
             ],
             [value_date, f'Ref: {tx["kore_id"]}', "", "", ""],
-            [value_date, "Status: CREDITED - SPENDABLE", "", "", ""],
+            [value_date, "Status: NOT CREDITED - NOT_EVIDENCED", "", "", ""],
         ]
         table = Table(
             receiver_ledger,
@@ -1634,10 +1748,10 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["Blockchain Anchor", tx["release_codes"]["blockchain_anchor"][:32]],
             ["", ""],
             ["RELEASE STATUS", ""],
-            ["Vault Release", "COMPLETED"],
+            ["Vault Release", "NOT_EVIDENCED"],
             ["Escrow Release", "RELEASE_UNCONFIRMED"],
             ["Master Vault Sync", "SYNCED"],
-            ["ULL Broadcast", "COMPLETED"],
+            ["ULL Broadcast", "NOT_EVIDENCED"],
             ["", ""],
             ["DIGITAL NOTARIZATION", ""],
             ["Notarization ID", tx["notarization"]["notarization_id"]],
@@ -1661,37 +1775,37 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 "L1",
                 "KoreNet Gateway",
                 "PASSED",
-                f'{value_date} {self.timestamp.strftime("%H:%M:%S")}',
+                f' ',
             ],
             [
                 "L2",
                 "LICK Auth Module",
                 f"AUTHENTICATED ({len(LICK_VARIANTS)} variants)",
-                f'{value_date} {self.timestamp.strftime("%H:%M:%S")}',
+                f' ',
             ],
             [
                 "L3",
                 "Kore Orchestrator",
                 "WORKFLOW COMPLETE",
-                f'{value_date} {self.timestamp.strftime("%H:%M:%S")}',
+                f' ',
             ],
             [
                 "L4",
                 "Escrow Contract",
                 "RELEASE_UNCONFIRMED",
-                f'{value_date} {self.timestamp.strftime("%H:%M:%S")}',
+                f' ',
             ],
             [
                 "L5",
                 "PASA Rail Gateway",
                 "NODE DESK CROSSED",
-                f'{value_date} {self.timestamp.strftime("%H:%M:%S")}',
+                f' ',
             ],
             [
                 "L6",
                 "Beneficiary Bank",
                 "UNCONFIRMED",
-                f'{value_date} {self.timestamp.strftime("%H:%M:%S")}',
+                f' ',
             ],
         ]
         table = Table(hb_trace, colWidths=[0.8 * inch, 2 * inch, 2 * inch, 1.5 * inch])
@@ -1702,7 +1816,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
         story.append(Paragraph("SNIFF SNIFF TRACE (Levels 1-5)", styles["SubHeader"]))
         ss_trace = [
             ["Level", "Component", "Status", "Detail"],
-            ["L1", "Transaction Initiation", "VERIFIED", "Source vault validated"],
+            ["L1", "Transaction Initiation", "UNVERIFIED", "Source vault validated"],
             ["L2", "Compliance Check", "PASSED", "AML/KYC/Sanctions cleared"],
             ["L3", "Settlement Engine", "PROCESSED", "T+0 settlement confirmed"],
             ["L4", "PASA Rail", "CROSSED", "BankservAfrica EFT completed"],
@@ -1720,10 +1834,10 @@ REG: {SOURCE_TREASURY['entity_registration']}
         )
         dl_trace = [
             ["Level", "Ledger", "Entry Type", "Status"],
-            ["L3", "FNB Treasury Ledger", "DEBIT", "POSTED - RECONCILED"],
+            ["L3", "FNB Treasury Ledger", "DEBIT", "NOT_POSTED - RECONCILED"],
             ["L3", "KoreNet Common Ledger", "TRANSIT", "MERGED - SYNCED"],
-            ["L4", "FNB Customer Ledger", "CREDIT", "POSTED - SPENDABLE"],
-            ["L4", "ULL Global Ledger", "BROADCAST", "ANCHORED - VERIFIED"],
+            ["L4", "FNB Customer Ledger", "CREDIT", "NOT_POSTED - NOT_EVIDENCED"],
+            ["L4", "ULL Global Ledger", "BROADCAST", "ANCHORED - UNVERIFIED"],
         ]
         table = Table(
             dl_trace, colWidths=[0.8 * inch, 2.2 * inch, 1.5 * inch, 1.8 * inch]
@@ -1737,18 +1851,18 @@ REG: {SOURCE_TREASURY['entity_registration']}
         gpi_data = [
             ["SWIFT GPI TRACKING", ""],
             ["UETR", tx.get("uetr", "")],
-            ["GPI Status", "ACCC - ACCEPTED AND CREDITED TO CUSTOMER"],
-            ["Tracking URL", f'https://gpi.swift.com/tracker/{tx.get("uetr", "")}'],
+            ["GPI Status", "UNVERIFIED - UNVERIFIED AND NOT CREDITED TO CUSTOMER"],
+            ["Tracking URL", f'https://gpi.swift.com/tracker/'],
             ["", ""],
             ["PAYMENT JOURNEY", ""],
-            ["Step 1", f'Initiated at {SOURCE_TREASURY["bank_name"]} - COMPLETED'],
-            ["Step 2", "Local Book Transfer (Same Bank) - COMPLETED"],
-            ["Step 3", f'Credited to {BENEFICIARY["name"]} - COMPLETED'],
+            ["Step 1", f'Initiated at {SOURCE_TREASURY["bank_name"]} - NOT_EVIDENCED'],
+            ["Step 2", "Local Book Transfer (Same Bank) - NOT_EVIDENCED"],
+            ["Step 3", f'Credited to {BENEFICIARY["name"]} - NOT_EVIDENCED'],
             ["", ""],
             ["TIMING", ""],
-            ["Initiation", f'{value_date} {self.timestamp.strftime("%H:%M:%S")} UTC'],
-            ["Settlement", f'{value_date} {self.timestamp.strftime("%H:%M:%S")} UTC'],
-            ["Credit", f'{value_date} {self.timestamp.strftime("%H:%M:%S")} UTC'],
+            ["Initiation", f'  UTC'],
+            ["Settlement", f'  UTC'],
+            ["Credit", f'  UTC'],
             ["Total Time", "T+0 (Same Day - Immediate)"],
             ["", ""],
             ["CONFIRMATION", ""],
@@ -1851,9 +1965,9 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["Settlement", "T+0 - SAME DAY - LOCAL BOOK TRANSFER"],
             ["", ""],
             ["STATUS", ""],
-            ["Payment Status", "COMPLETED"],
-            ["Funds Status", "CREDITED - SPENDABLE"],
-            ["APO State", "SPENDABLE (FINAL)"],
+            ["Payment Status", "NOT_EVIDENCED"],
+            ["Funds Status", "NOT CREDITED - NOT_EVIDENCED"],
+            ["APO State", "NOT_EVIDENCED"],
         ]
         table = Table(remittance_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -1992,13 +2106,13 @@ REG: {SOURCE_TREASURY['entity_registration']}
             "notarization": notarization,
             "compliance": {
                 "certificate_number": release_codes["compliance_cert"],
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED",
-                "sanctions_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
                 "risk_assessment": "DOMESTIC",
             },
             "gbcc_monitoring": GBCC_CONFIG,
-            "status": "TRANSFER_COMPLETE",
+            "status": "UNCONFIRMED",
             "apo_state": "NOT_EVIDENCED",
             # Only the crediting bank can state this; was hardcoded True.
             "funds_credited": require_verified_bank_acknowledgement(
@@ -2013,7 +2127,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
         # Save execution summary
         summary_path = self.output_dir / f"execution_summary_{self.timestamp_str}.json"
         with open(summary_path, "w") as f:
-            json.dump(execution_summary, f, indent=2, default=str)
+            json.dump(_w12_defabricate(execution_summary), f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_path}")
 
         logger.info("=" * 100)

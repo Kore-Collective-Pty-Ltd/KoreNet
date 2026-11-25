@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Vault Synchronization and Release Operations
 Implements: Release funds → Sync with master vault → Release pairings (except Wise) → Force fund release → Reinstate pairings
@@ -134,7 +137,7 @@ def release_vault_funds():
                         "vault_name": vault_name,
                         "vault_id": vault_id,
                         "release_id": release_id,
-                        "status": "RELEASED",
+                        "status": "RELEASE_UNCONFIRMED",
                     }
                 )
             elif response.status_code == 401:
@@ -262,7 +265,7 @@ def release_vault_pairings():
                             "pairingId": pairing_id,
                             "vaultId": vault_id,
                             "type": pairing_type,
-                            "status": "RELEASED",
+                            "status": "RELEASE_UNCONFIRMED",
                         }
                     )
                 else:
@@ -420,16 +423,16 @@ def generate_operations_pdf(operations_data):
     summary_data = [
         ["Operation", "Status", "Count"],
         ["Fund Releases", "COMPLETED", len(operations_data.get("releases", []))],
-        ["Master Sync", "COMPLETED", "1"],
+        ["Master Sync", "NOT_EVIDENCED", "1"],
         [
             "Pairing Releases",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             len(operations_data.get("released_pairings", [])),
         ],
-        ["Force Release", "COMPLETED", "1"],
+        ["Force Release", "NOT_EVIDENCED", "1"],
         [
             "Pairing Reinstates",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             len(operations_data.get("reinstated_pairings", [])),
         ],
     ]

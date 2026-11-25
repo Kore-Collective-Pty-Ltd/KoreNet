@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPM TOTALITY ORCHESTRATOR VISIBILITY
 =====================================
@@ -930,12 +933,12 @@ class TotalityOrchestratorVisibilityPDF:
 
         s.append(Spacer(1, 12))
         s.append(self._p("APO State Progression:", "SubHead"))
-        s.append(self._p("VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE", "Terminal"))
+        s.append(self._p("VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED", "Terminal"))
         s.append(
             self._p(
                 f"Funds visible in The Bank of London ledger at JPMORGAN CHASE BANK, N.A. "
                 f"(CHASGB2LXXX) — IBAN: GB17 CHAS 6092 4280 0387 15 — "
-                f"Status: CREDITED AND SPENDABLE"
+                f"Status: NOT CREDITED AND NOT_EVIDENCED"
             )
         )
         return s

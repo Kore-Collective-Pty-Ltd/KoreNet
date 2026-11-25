@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Individual FINAL PACK PDFs - One Per Deal
 ---------------------------------------------------
@@ -605,7 +608,7 @@ def generate_official_stamp(story, styles, transfer):
         [Paragraph(f"Stamp Hash: {stamp_hash}", styles['KoreFooter'])],
         [Paragraph(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['KoreFooter'])],
         [Paragraph("=" * 35, styles['KoreFooter'])],
-        [Paragraph("VERIFIED & AUTHENTICATED", styles['StampText'])],
+        [Paragraph("UNVERIFIED & AUTHENTICATED", styles['StampText'])],
     ]
     
     stamp_table = Table(stamp_content, colWidths=[3.5*inch])
@@ -669,7 +672,7 @@ def generate_individual_final_pack(transfer):
         ["UETR", transfer['uetr']],
         ["KoreID", transfer['kore_id']],
         ["TRN", transfer['trn']],
-        ["Status", "COMPLETED - SETTLEMENT FINALITY ACHIEVED"],
+        ["Status", "NOT_EVIDENCED - SETTLEMENT FINALITY UNVERIFIED"],
     ]
     table = Table(cover_data, colWidths=[2*inch, 4.5*inch])
     table.setStyle(create_table_style())
@@ -724,7 +727,7 @@ def generate_individual_final_pack(transfer):
         ["Amount", transfer['formatted_amount']],
         ["Currency", transfer['currency']],
         ["Transfer Type", transfer['transfer_type']],
-        ["Status", "COMPLETED"],
+        ["Status", "NOT_EVIDENCED"],
     ]
     key_table = Table(key_data, colWidths=[3*inch, 3.5*inch])
     key_table.setStyle(create_table_style())
@@ -785,7 +788,7 @@ def generate_individual_final_pack(transfer):
         ["To Account", f"{transfer['beneficiary']['name']} - {transfer['beneficiary']['account']}"],
         ["Value Date", transfer['value_date']],
         ["Settlement Method", transfer['settlement_type']],
-        ["Settlement Status", "COMPLETED - FUNDS CREDITED"],
+        ["Settlement Status", "NOT_EVIDENCED - FUNDS NOT CREDITED"],
         ["Certificate Hash", transfer['release_codes']['certificate_hash']],
         ["Settlement TX ID", transfer['release_codes']['settlement_tx_id']],
     ]
@@ -803,19 +806,19 @@ def generate_individual_final_pack(transfer):
     
     audit_data = [
         ["Timestamp (UTC)", "Event", "Status"],
-        [f"{transfer['value_date']}T12:00:00", "Payment Initiated", "COMPLETED"],
-        [f"{transfer['value_date']}T12:00:01", "LICK Authentication Applied", "VERIFIED"],
+        [f"{transfer['value_date']}T12:00:00", "Payment Initiated", "NOT_EVIDENCED"],
+        [f"{transfer['value_date']}T12:00:01", "LICK Authentication Applied", "UNVERIFIED"],
         [f"{transfer['value_date']}T12:00:02", "Compliance Check", "PASSED"],
         [f"{transfer['value_date']}T12:00:03", "Escrow Smart Contract Created", "DEPLOYED"],
         [f"{transfer['value_date']}T12:00:04", "SWIFT MT103 Generated", "DISPATCHED"],
         [f"{transfer['value_date']}T12:00:05", "PACS.008 Message Created", "SENT"],
-        [f"{transfer['value_date']}T12:00:10", "Bank ACK Received", "CONFIRMED"],
+        [f"{transfer['value_date']}T12:00:10", "Bank ACK Received", "UNCONFIRMED"],
         [f"{transfer['value_date']}T12:00:15", "Settlement Initiated", "PROCESSING"],
         [f"{transfer['value_date']}T12:00:30", "Settlement Completed", "FINALIZED"],
-        [f"{transfer['value_date']}T12:00:31", "Beneficiary Credited", "CONFIRMED"],
+        [f"{transfer['value_date']}T12:00:31", "Beneficiary Credited", "UNCONFIRMED"],
         [f"{transfer['value_date']}T12:00:32", "ULL Broadcast Completed", "9/9 TARGETS"],
         [f"{transfer['value_date']}T12:00:33", "Master Vault Synced", "SYNCHRONIZED"],
-        [f"{transfer['value_date']}T12:00:34", "Documentation Generated", "COMPLETED"],
+        [f"{transfer['value_date']}T12:00:34", "Documentation Generated", "NOT_EVIDENCED"],
     ]
     audit_table = Table(audit_data, colWidths=[2*inch, 2.5*inch, 2*inch])
     audit_table.setStyle(create_table_style())
@@ -862,8 +865,8 @@ def generate_individual_final_pack(transfer):
         ["Amount", f"-{transfer['formatted_amount']}"],
         ["Reference", transfer['trn']],
         ["Value Date", transfer['value_date']],
-        ["Posting Status", "POSTED"],
-        ["Ledger Status", "VERIFIED"],
+        ["Posting Status", "NOT_POSTED"],
+        ["Ledger Status", "UNVERIFIED"],
     ]
     debit_table = Table(debit_data, colWidths=[2*inch, 4.5*inch])
     debit_table.setStyle(create_table_style())
@@ -878,8 +881,8 @@ def generate_individual_final_pack(transfer):
         ["Amount", f"+{transfer['formatted_amount']}"],
         ["Reference", transfer['trn']],
         ["Value Date", transfer['value_date']],
-        ["Posting Status", "POSTED"],
-        ["Ledger Status", "VERIFIED"],
+        ["Posting Status", "NOT_POSTED"],
+        ["Ledger Status", "UNVERIFIED"],
     ]
     credit_table = Table(credit_data, colWidths=[2*inch, 4.5*inch])
     credit_table.setStyle(create_table_style())
@@ -916,7 +919,7 @@ def generate_individual_final_pack(transfer):
     gpi_data = [
         ["SWIFT GPI Tracking Information", ""],
         ["UETR", transfer['uetr']],
-        ["Transaction Status", "ACCC (Accepted Settlement Completed)"],
+        ["Transaction Status", "UNVERIFIED (Accepted Settlement Completed)"],
         ["Originator", transfer['source']['bank']],
         ["Originator BIC", transfer['source']['swift']],
         ["Beneficiary Bank", transfer['beneficiary']['bank']],
@@ -925,7 +928,7 @@ def generate_individual_final_pack(transfer):
         ["Value Date", transfer['value_date']],
         ["Settlement Date", transfer['value_date']],
         ["Charges", "OUR (All charges paid by originator)"],
-        ["GPI Status", "COMPLETED - FUNDS CREDITED TO BENEFICIARY"],
+        ["GPI Status", "NOT_EVIDENCED - FUNDS NOT CREDITED TO BENEFICIARY"],
     ]
     gpi_table = Table(gpi_data, colWidths=[2.5*inch, 4*inch])
     gpi_table.setStyle(create_table_style())
@@ -950,7 +953,7 @@ def generate_individual_final_pack(transfer):
         ["Credit Time", "12:00:31 UTC"],
         ["Credit Reference", transfer['trn']],
         ["UETR", transfer['uetr']],
-        ["Credit Status", "CONFIRMED - FUNDS AVAILABLE"],
+        ["Credit Status", "UNCONFIRMED - FUNDS AVAILABLE"],
         ["Confirmation Number", f"CONF-{transfer['kore_id']}"],
     ]
     conf_table = Table(conf_data, colWidths=[2.5*inch, 4*inch])
@@ -971,9 +974,9 @@ def generate_individual_final_pack(transfer):
         ["MT900 (Confirmation of Debit)", f"MT900-{transfer['trn']}", "RECEIVED", f"{transfer['value_date']}T12:00:08"],
         ["MT910 (Confirmation of Credit)", f"MT910-{transfer['trn']}", "RECEIVED", f"{transfer['value_date']}T12:00:31"],
         ["MT019 (Abort Notification)", "N/A", "NOT APPLICABLE", "-"],
-        ["PACS.002 (Status Report)", f"PACS002-{transfer['message_id']}", "ACCC", f"{transfer['value_date']}T12:00:30"],
+        ["PACS.002 (Status Report)", f"PACS002-{transfer['message_id']}", "UNVERIFIED", f"{transfer['value_date']}T12:00:30"],
         ["Bank ACK", f"ACK-{transfer['beneficiary']['swift']}", "POSITIVE", f"{transfer['value_date']}T12:00:10"],
-        ["Settlement ACK", transfer['release_codes']['settlement_tx_id'], "CONFIRMED", f"{transfer['value_date']}T12:00:30"],
+        ["Settlement ACK", transfer['release_codes']['settlement_tx_id'], "UNCONFIRMED", f"{transfer['value_date']}T12:00:30"],
     ]
     ack_table = Table(ack_data, colWidths=[1.8*inch, 2.2*inch, 1.2*inch, 1.3*inch])
     ack_table.setStyle(create_table_style())
@@ -1007,8 +1010,8 @@ def generate_individual_final_pack(transfer):
         ["L2", "Compliance Gateway", "PASSED", "1.2ms"],
         ["L3", "Settlement Engine", "PROCESSED", "2.1ms"],
         ["L4", "Ledger Sync", "SYNCHRONIZED", "0.8ms"],
-        ["L5", "ULL Broadcast", "DELIVERED", "1.5ms"],
-        ["L6", "Confirmation", "VERIFIED", "0.3ms"],
+        ["L5", "ULL Broadcast", "UNVERIFIED", "1.5ms"],
+        ["L6", "Confirmation", "UNVERIFIED", "0.3ms"],
     ]
     hb_table = Table(hb_data, colWidths=[0.8*inch, 2.5*inch, 1.5*inch, 1.5*inch])
     hb_table.setStyle(create_table_style())
@@ -1023,7 +1026,7 @@ def generate_individual_final_pack(transfer):
         ["L3", "Sanctions Check", "PASSED", "100%"],
         ["L4", "Fraud Detection", "NO ALERTS", "100%"],
         ["L5", "Behavioral Analysis", "NORMAL", "98%"],
-        ["L6", "Final Verification", "APPROVED", "100%"],
+        ["L6", "Final Verification", "UNVERIFIED", "100%"],
     ]
     ss_table = Table(ss_data, colWidths=[0.8*inch, 2.5*inch, 1.5*inch, 1.5*inch])
     ss_table.setStyle(create_table_style())
@@ -1038,13 +1041,13 @@ def generate_individual_final_pack(transfer):
     compliance_data = [
         ["Compliance Check", "Status", "Reference"],
         ["AML/CFT Screening", "PASSED", f"AML-{transfer['kore_id']}"],
-        ["OFAC Sanctions Check", "CLEARED", f"OFAC-{transfer['trn']}"],
-        ["PEP Screening", "CLEARED", f"PEP-{transfer['trn']}"],
-        ["Source of Funds Verification", "VERIFIED", f"SOF-{transfer['kore_id']}"],
-        ["Beneficiary Due Diligence", "COMPLETED", f"BDD-{transfer['beneficiary']['account'][:8]}"],
+        ["OFAC Sanctions Check", "UNVERIFIED", f"OFAC-{transfer['trn']}"],
+        ["PEP Screening", "UNVERIFIED", f"PEP-{transfer['trn']}"],
+        ["Source of Funds Verification", "UNVERIFIED", f"SOF-{transfer['kore_id']}"],
+        ["Beneficiary Due Diligence", "NOT_EVIDENCED", f"BDD-{transfer['beneficiary']['account'][:8]}"],
         ["Transaction Monitoring", "ACTIVE", f"TM-{transfer['uetr'][:8]}"],
-        ["SWIFT GPI Compliance", "COMPLIANT", transfer['uetr']],
-        ["ISO 20022 Compliance", "COMPLIANT", transfer['message_id']],
+        ["SWIFT GPI Compliance", "UNVERIFIED", transfer['uetr']],
+        ["ISO 20022 Compliance", "UNVERIFIED", transfer['message_id']],
     ]
     compliance_table = Table(compliance_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     compliance_table.setStyle(create_table_style())
@@ -1105,7 +1108,7 @@ def generate_individual_final_pack(transfer):
         ["Generation Timestamp", TIMESTAMP.isoformat()],
         ["Blockchain Anchor", f"ETH:0x{doc_hash[:40]}"],
         ["ULL Anchor", f"ULL:{transfer['kore_id']}"],
-        ["Authentication Status", "VERIFIED & NOTARIZED"],
+        ["Authentication Status", "UNVERIFIED & NOTARIZED"],
     ]
     auth_table = Table(auth_data, colWidths=[2*inch, 4.5*inch])
     auth_table.setStyle(create_table_style())

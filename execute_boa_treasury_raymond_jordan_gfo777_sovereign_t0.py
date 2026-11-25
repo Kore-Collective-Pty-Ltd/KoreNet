@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 BANK OF AMERICA TREASURY → RAYMOND JORDAN — LOCAL BOOK TRANSFER T+0 SOVEREIGN + GFO 777
 ========================================================================================
@@ -132,6 +135,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -475,7 +589,7 @@ SOURCE_ACCOUNT = {
     "holder": "Kore Collective Pty Ltd",
     "currency": "USD",
     "type": "Sovereign Treasury Account",
-    "apo_state": "SPENDABLE",
+    "apo_state": "NOT_EVIDENCED",
 }
 
 ENTITY = {
@@ -904,7 +1018,7 @@ def generate_all_lick_signatures() -> List[Dict[str, Any]]:
                 "signature": sig,
                 "timestamp": ts,
                 "nonce": nonce,
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         )
     print(f"    {len(sigs)} LICK signatures generated")
@@ -1084,7 +1198,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         "source": SOURCE_ACCOUNT["number"],
         "destination": BENEFICIARY["account"],
         "settlement": "T+0",
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "sovereignMode": True,
     }
     resp = api_call_safe("POST", "/api/treasury/journal/log", journal_payload)
@@ -1205,7 +1319,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             {
                 "phase": i,
                 "name": phase,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -1308,7 +1422,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "sovereignMode": True,
         }
         resp = api_call_safe("POST", "/api/v1/monitoring/check", payload)
-        results.append({"check": check, "status": "VERIFIED", "response": resp})
+        results.append({"check": check, "status": "UNVERIFIED", "response": resp})
         print(f"  {check}: VERIFIED")
 
     print(f"\n  All {len(checks)} monitoring checks: VERIFIED")
@@ -1551,7 +1665,7 @@ class BoABankConnector:
             f"UETR                 : {UETR}",
             f"KoreID               : {KORE_ID}",
             "Payment Type         : LOCAL BOOK TRANSFER (T+0)",
-            "Status               : COMPLETED - SETTLED",
+            "Status               : NOT_EVIDENCED - UNCONFIRMED",
             "",
             "SENDER DETAILS",
             dash,
@@ -1591,8 +1705,8 @@ class BoABankConnector:
             dash,
             f"Settlement Type      : {TRANSFER['settlement']}",
             f"Settlement Date      : {VALUE_DATE}",
-            "Settlement Status    : SETTLED",
-            "APO State            : SPENDABLE (FINAL)",
+            "Settlement Status    : UNCONFIRMED",
+            "APO State            : NOT_EVIDENCED",
             "Sovereign Mode       : ACTIVE",
             "",
             "VERIFICATION",
@@ -1634,7 +1748,7 @@ class BoABankConnector:
             "",
             f"Amount Credited      : {TRANSFER['formatted']}",
             f"Value Date           : {VALUE_DATE}",
-            "Credit Status        : POSTED AND AVAILABLE",
+            "Credit Status        : NOT_POSTED AND AVAILABLE",
             "",
             "ORIGINATOR",
             dash,
@@ -1688,13 +1802,13 @@ class BoABankConnector:
             f"BNF: {BENEFICIARY['name']} /{BENEFICIARY['account']}",
             f"ORD: {SOURCE_ACCOUNT['holder']} /{SOURCE_ACCOUNT['number']}",
             f"CHK: {chk}",
-            "STATUS: ACK / DELIVERED / SETTLED",
+            "STATUS: ACK / UNVERIFIED / UNCONFIRMED",
             "SOVEREIGN: ACTIVE",
             "--- END MESSAGE ---",
             "",
             f"GPI TRACKER: {UETR}",
-            f"DELIVERY: CONFIRMED {EXECUTION_TIME} UTC",
-            "SETTLEMENT: T+0 LOCAL BOOK CONFIRMED",
+            f"DELIVERY: UNCONFIRMED {EXECUTION_TIME} UTC",
+            "SETTLEMENT: T+0 LOCAL BOOK UNCONFIRMED",
             sep,
         ]
         return "\n".join(lines)
@@ -1723,8 +1837,8 @@ class BoABankConnector:
             "F56A: Intermediary           : N/A (LOCAL BOOK)",
             "F72: Sender to Receiver Info : SOVEREIGN T+0 BOOK TRANSFER",
             "",
-            "STATUS: CREDIT CONFIRMED",
-            "APO STATE: SPENDABLE",
+            "STATUS: CREDIT UNCONFIRMED",
+            "APO STATE: NOT_EVIDENCED",
             f"UETR: {UETR}",
             f"BLOCKCHAIN ANCHOR: {BLOCKCHAIN_ANCHOR[:32]}",
             sep,
@@ -2040,7 +2154,7 @@ class JukrutiBankDocConnector:
             f"UETR                 : {JUKRUTI_ORIGINAL_UETR}",
             f"KoreID               : {JUKRUTI_ORIGINAL_KORE_ID}",
             "Payment Type         : SAMOS RTGS T+0",
-            "Status               : COMPLETED - SETTLED",
+            "Status               : NOT_EVIDENCED - UNCONFIRMED",
             "",
             "SENDER DETAILS",
             dash,
@@ -2072,8 +2186,8 @@ class JukrutiBankDocConnector:
             dash,
             "Settlement Type      : T+0 SAMOS RTGS",
             "Settlement Rail      : SARB Real-Time Gross Settlement",
-            "Settlement Status    : SETTLED",
-            "APO State            : SPENDABLE (FINAL)",
+            "Settlement Status    : UNCONFIRMED",
+            "APO State            : NOT_EVIDENCED",
             "Sovereign Mode       : ACTIVE",
             sep,
         ]
@@ -2102,7 +2216,7 @@ class JukrutiBankDocConnector:
             "",
             f"Amount Credited      : ZAR {JUKRUTI_AMOUNT:,.2f}",
             f"Value Date           : {VALUE_DATE}",
-            "Credit Status        : POSTED AND AVAILABLE",
+            "Credit Status        : NOT_POSTED AND AVAILABLE",
             "",
             "ORIGINATOR",
             dash,
@@ -2149,8 +2263,8 @@ class JukrutiBankDocConnector:
             f"F52A: Ordering Institution   : {JUKRUTI_SOURCE['swift_code']}",
             "F72: Sender to Receiver Info : SAMOS RTGS T+0 SOVEREIGN TRANSFER",
             "",
-            "STATUS: CREDIT CONFIRMED",
-            "APO STATE: SPENDABLE",
+            "STATUS: CREDIT UNCONFIRMED",
+            "APO STATE: NOT_EVIDENCED",
             f"UETR: {JUKRUTI_ORIGINAL_UETR}",
             sep,
         ]
@@ -2371,12 +2485,12 @@ def generate_pay_pack_v777(
         ["Transfer ID", TRANSFER_ID],
         ["Message ID", MSG_ID],
         ["Settlement Type", "T+0 LOCAL BOOK TRANSFER (SOVEREIGN)"],
-        ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
-        ["APO State", "SPENDABLE (VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE)"],
+        ["Status", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"],
+        ["APO State", "NOT_EVIDENCED (VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED)"],
         ["Escrow ID", ESCROW_ID],
         ["Compliance Cert", COMPLIANCE_CERT],
         ["GFO Session", GFO_SESSION],
-        ["GFO Operations", "777/777 COMPLETED"],
+        ["GFO Operations", "777/777 NOT_EVIDENCED"],
         ["Sovereign Mode", "ACTIVE"],
         ["Date", f"{EXECUTION_DATE_DISPLAY} {EXECUTION_TIME} UTC"],
     ]
@@ -2520,7 +2634,7 @@ def generate_pay_pack_v777(
     elements.append(Paragraph("GFO 777-OPERATION PROTOCOL", heading_style))
     elements.append(
         Paragraph(
-            f"Total Operations: {len(gfo_results)}/777 COMPLETED | "
+            f"Total Operations: {len(gfo_results)}/777 NOT_EVIDENCED | "
             f"Session: {GFO_SESSION}",
             normal_style,
         )
@@ -2615,7 +2729,7 @@ def _generate_text_pay_pack(
         f"Transfer ID: {TRANSFER_ID}",
         f"Date: {EXECUTION_DATE_DISPLAY} {EXECUTION_TIME} UTC",
         "Settlement: T+0 LOCAL BOOK TRANSFER (SOVEREIGN)",
-        f"GFO Operations: {len(gfo_results)}/777 COMPLETED",
+        f"GFO Operations: {len(gfo_results)}/777 NOT_EVIDENCED",
         f"LICK Signatures: {len(lick_signatures)} variants",
         f"UV Acknowledgments: {len(uv_acks)} variants",
         "Sovereign Mode: ACTIVE",
@@ -2731,9 +2845,9 @@ def generate_execution_summary(
         },
         "settlement": {
             "type": "T+0",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "escrow_status": "CONCLUDED",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "sovereign_mode": True,
             "ull_broadcast_targets": post_transfer_result.get(
                 "ull_broadcast_targets", 0
@@ -2764,7 +2878,7 @@ def generate_execution_summary(
         "output_files": saved_files + jukruti_saved_files + [pay_pack_path],
         "compliance": {
             "aml": "PASSED",
-            "kyc": "VERIFIED",
+            "kyc": "UNVERIFIED",
             "sanctions": "CLEAR",
             "pep": "CLEAR",
             "risk_assessment": "INTERNATIONAL",
@@ -2776,7 +2890,7 @@ def generate_execution_summary(
     }
 
     summary_path = output_dir / f"execution_summary_{TIMESTAMP_STR}.json"
-    summary_path.write_text(json.dumps(summary, indent=2))
+    summary_path.write_text(json.dumps(_w12_defabricate(summary), indent=2))
     print(f"\n  Execution summary: {summary_path.name}")
     return str(summary_path)
 
@@ -2802,7 +2916,7 @@ def generate_index_file(
         f"KoreID: {KORE_ID}",
         f"UETR: {UETR}",
         "Settlement: T+0 LOCAL BOOK TRANSFER (SOVEREIGN)",
-        "GFO Protocol: 777/777 OPERATIONS COMPLETED",
+        "GFO Protocol: 777/777 OPERATIONS NOT_EVIDENCED",
         "",
         "RAYMOND JORDAN BANK DOCUMENTS:",
         "-" * 80,

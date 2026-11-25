@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Vault Sync - All SWIFT-Connected Banks with DLT Implementation
 ======================================================================
@@ -1229,7 +1232,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "dlt_address": dlt_node.address,
                 "region": region,
                 "country": country,
-                "status": "CONFIRMED" if success else "PENDING",
+                "status": "UNCONFIRMED" if success else "PENDING",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1255,7 +1258,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "dlt_node_id": dlt_node.node_id,
                 "region": region,
                 "country": country,
-                "status": "CONFIRMED" if success else "PENDING",
+                "status": "UNCONFIRMED" if success else "PENDING",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1391,7 +1394,7 @@ class GlobalVaultSyncAllBanksDLT:
             "dlt_config": DLT_CONFIG,
             "ledger_types_synced": len(LEDGER_TYPES),
             "lick_variants_used": LICK_VARIANTS,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
         with open(report_path, "w") as f:
             json.dump(summary, f, indent=2)
@@ -1425,7 +1428,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "BIC Directory Load",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "total_banks": loader.total_banks,
             }
         )
@@ -1451,7 +1454,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "Bank Processing with DLT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "banks_processed": len(self.banks_processed),
                 "dlt_nodes_created": len(self.dlt_nodes),
                 "ncds_issued": len(self.ncd_certificates),
@@ -1462,7 +1465,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "Ledger Sync",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "ledgers_synced": len(LEDGER_TYPES),
             }
         )
@@ -1477,7 +1480,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "ULL Broadcasting",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "broadcast_hash": broadcast_result.get("broadcast_hash"),
             }
         )
@@ -1495,7 +1498,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "Documentation Generation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "summary_path": summary_path,
                 "zip_path": zip_path,
             }

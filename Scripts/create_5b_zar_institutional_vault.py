@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 5B ZAR Institutional Vault Creation and Workflow Automation
 Creates vault, pairs accounts, sets up joint escrow, executes 250M ZAR transfer and T+0 drawdown,
@@ -585,7 +588,7 @@ def generate_transfer_drawdown_docs(vault_data: Dict[str, Any], output_dir: str)
         ["Amount:", f"ZAR {ESCROW_AMOUNT:,.2f}"],
         ["Source:", f"Vault {vault_data.get('vaultId', 'N/A')}"],
         ["Destination:", f"Escrow {vault_data.get('escrowId', 'N/A')}"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
@@ -611,7 +614,7 @@ def generate_transfer_drawdown_docs(vault_data: Dict[str, Any], output_dir: str)
         ["Destination Account:", ACCOUNT_NUMBER],
         ["Account Holder:", ACCOUNT_HOLDER],
         ["Settlement Type:", "T+0 (Immediate)"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
@@ -938,55 +941,55 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
         [
             "1",
             "Vault Creation",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "2",
             "Account Pairing",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "3",
             "Escrow Setup",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "4",
             "Fund Transfer",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "5",
             "T+0 Drawdown",
-            "SETTLED",
+            "UNCONFIRMED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "6",
             "KIP Resync",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "7",
             "GL/Customer Post",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "8",
             "ULL Broadcast",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
         [
             "9",
             "Audit Pack",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%H:%M:%S"),
         ],
     ]
@@ -1045,7 +1048,7 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
     story.append(Spacer(1, 0.5 * inch))
     story.append(
         Paragraph(
-            "✓ OPERATION MARKED AS COMPLETED",
+            "✓ OPERATION MARKED AS NOT_EVIDENCED",
             ParagraphStyle(
                 "Completed",
                 parent=styles["Heading1"],

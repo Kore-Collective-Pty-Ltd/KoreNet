@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  KORENET GODMODE AUTONOMOUS ORCHESTRATOR                                     ║
@@ -29,7 +32,7 @@
 ║  GODMODE: ACTIVE | Superadmin Override: ACTIVE | Sovereign Override: ACTIVE   ║
 ║  EventBus: INTEGRATED | Graph API: INTEGRATED | mTLS: ACTIVE                 ║
 ║  KoreISONSupaPak: ACTIVATED | Global Master Vault Sync: ACTIVE                ║
-║  Global Override Auth ACK: CONFIRMED                                          ║
+║  Global Override Auth ACK: UNCONFIRMED                                          ║
 ║                                                                              ║
 ║  Validator: Lara (token-based + email approval via Graph API)                 ║
 ║  Signatories: BW Maiden, Governor, Kore Society Sovereign DAO, General Benjii ║
@@ -1033,7 +1036,7 @@ def get_auth_headers(
         "X-GraphAPI-Integrated": "true",
         "X-mTLS-Active": "true",
         "X-KoreISONSupaPak": "ACTIVATED",
-        "X-GlobalOverrideAuthACK": "CONFIRMED",
+        "X-GlobalOverrideAuthACK": "UNCONFIRMED",
         "X-Idempotency-Key": idempotency_key,
         "idempotency-key": idempotency_key,
         "x-krpt-route": "production-mx-settlement",
@@ -1806,7 +1809,7 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
             {
                 "phase": phase,
                 "status": (
-                    "COMPLETED" if phase_result["success"] else "UNCONFIRMED"
+                    "NOT_EVIDENCED" if phase_result["success"] else "UNCONFIRMED"
                 ),
                 "api_success": phase_result["success"],
             }
@@ -2086,8 +2089,8 @@ def execute_phase_2_genesis() -> Dict[str, Any]:
     signals = {
         "ledger_progression": {
             "status": "GREEN",
-            "core_ledger": "SETTLED",
-            "kore_ledger": "VERIFIED",
+            "core_ledger": "UNCONFIRMED",
+            "kore_ledger": "UNVERIFIED",
         },
         "no_duplication": {
             "status": "GREEN",
@@ -2234,7 +2237,7 @@ def execute_phase_3_sovereignty() -> Dict[str, Any]:
 
     return {
         "phase": "SOVEREIGNTY_ASSERTION_LEDGER_SYNC",
-        "status": "COMPLETED" if (sov_ok and all_ledgers_synced) else "PARTIAL",
+        "status": "NOT_EVIDENCED" if (sov_ok and all_ledgers_synced) else "PARTIAL",
         "sovereignty_asserted": sov_ok,
         "ledgers_synced": ledger_results,
         "ull_perpetual": ull_result["success"],
@@ -2318,7 +2321,7 @@ def execute_phase_4_fleet_master() -> Dict[str, Any]:
 
     return {
         "phase": "FLEET_DEPLOYMENT_MASTER_ORCHESTRATOR",
-        "status": "COMPLETED" if (fleet_ok and master_ok) else "PARTIAL",
+        "status": "NOT_EVIDENCED" if (fleet_ok and master_ok) else "PARTIAL",
         "fleet_deployed": fleet_ok,
         "fleet_components": fleet_payload["components"],
         "master_orchestrator_executed": master_ok,
@@ -2365,7 +2368,7 @@ def execute_phase_5_ai_ml() -> Dict[str, Any]:
 
     return {
         "phase": "AI_ML_ORCHESTRATOR",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "models_active": aiml_payload["models"],
         "api_success": aiml_result["success"],
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -2424,7 +2427,7 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
     all_active = all(a["api_success"] for a in activation_results)
     return {
         "phase": "AUTONOMOUS_SYSTEMS_ACTIVATION",
-        "status": "COMPLETED" if all_active else "PARTIAL",
+        "status": "NOT_EVIDENCED" if all_active else "PARTIAL",
         "systems": activation_results,
         "global_autonomy_state": "ACTIVE" if all_active else "PENDING",
         "godmode": True,
@@ -2818,7 +2821,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
 
     return {
         "phase": "PERMANENT_OPERATIONS",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "operations": operations,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -2864,7 +2867,7 @@ def execute_phase_9_sovereign_rails_mesh() -> Dict[str, Any]:
 
     return {
         "phase": "SOVEREIGN_RAILS_MESH_ACTIVATION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "sovereign_rails": rail_results,
         "mesh_systems": mesh_results,
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -2924,7 +2927,7 @@ def execute_phase_10_node_authority() -> Dict[str, Any]:
 
     return {
         "phase": "NODE_AUTHORITY_ENFORCEMENT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "nodes_enforced": node_results,
         "authority_level": "SOVEREIGN",
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -3044,7 +3047,7 @@ def execute_phase_12_global_resync() -> Dict[str, Any]:
 
     return {
         "phase": "GLOBAL_RESYNC_SIM_TO_PROD",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "systems_resynced": resync_results,
         "simulation_to_production": True,
         "real_api_calls": True,
@@ -3118,7 +3121,7 @@ def execute_phase_13_systems_orchestration() -> Dict[str, Any]:
 
     return {
         "phase": "KORENET_SYSTEMS_ORCHESTRATION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "systems_orchestrated": orchestration_results,
         "eventbus_integrated": True,
         "graphapi_integrated": True,
@@ -3371,7 +3374,7 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
         r.get("release_status") == "DISPATCHED" for r in release_results
     )
     return {
-        "release_procedure": "COMPLETED" if _all_dispatched else "PARTIAL",
+        "release_procedure": "NOT_EVIDENCED" if _all_dispatched else "PARTIAL",
         "releases": release_results,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -3671,7 +3674,7 @@ def main():
         )
         total = len(domestic_payments)
         phase_status = (
-            "COMPLETED"
+            "NOT_EVIDENCED"
             if completed == total
             else "PARTIAL" if completed > 0 else "FAILED"
         )

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Override Auth/Ack and Release Orchestration
 ===================================================
@@ -487,7 +490,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {variant}: {e}")
@@ -536,7 +539,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "ACKNOWLEDGED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
     def generate_all_uv_acknowledgments(self) -> Dict[str, Any]:
@@ -571,7 +574,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             "operation_name": operation.name,
             "kore_id": self.kore_id,
             "workflow_id": self.workflow_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": op_timestamp.isoformat(),
             "hash": hashlib.sha256(
                 f"{operation.name}:{self.kore_id}:{op_timestamp.isoformat()}".encode()
@@ -651,7 +654,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             entity="msdyn_payment",
             operation="UPDATE",
             fields={
-                "msdyn_paymentstatus": "RELEASED",
+                "msdyn_paymentstatus": "RELEASE_UNCONFIRMED",
                 "msdyn_beneficiaryname": beneficiary_name,
                 "msdyn_beneficiaryaccount": beneficiary_account,
                 "msdyn_amount": amount,
@@ -660,8 +663,8 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
                 "msdyn_releasedate": datetime.now(timezone.utc).isoformat(),
                 "msdyn_releasedby": "Treasury Ops - Global Override Auth/Ack Release",
                 "msdyn_postingstatus": "BENEFICIARY_LEDGER_CREDITED",
-                "msdyn_visibilitystatus": "SPENDABLE",
-                "msdyn_apostate": "SPENDABLE",
+                "msdyn_visibilitystatus": "NOT_EVIDENCED",
+                "msdyn_apostate": "NOT_EVIDENCED",
             },
         )
 
@@ -685,7 +688,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             if response.status_code in [200, 201, 202]:
                 return {
                     "note_id": note.note_id,
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "response_code": response.status_code,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
@@ -822,7 +825,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             )
 
             status = (
-                "DELIVERED"
+                "UNVERIFIED"
                 if response.status_code in [200, 201, 202]
                 else "BROADCAST_ATTEMPTED"
             )
@@ -905,7 +908,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             )
 
             status = (
-                "RELEASED"
+                "RELEASE_UNCONFIRMED"
                 if response.status_code in [200, 201, 202]
                 else "RELEASE_ATTEMPTED"
             )
@@ -938,7 +941,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             "kore_id": self.kore_id,
             "workflow_id": self.workflow_id,
             "operation": "LIFT_BLANKET",
-            "visibility_target": "SPENDABLE",
+            "visibility_target": "NOT_EVIDENCED",
         }
 
         headers = self._get_headers(payload)
@@ -965,7 +968,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             "vault_id": vault_id,
             "kore_id": self.kore_id,
             "status": status,
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "visibility": "FULL_SPECTRUM",
             "fund_visibility": "RESTORED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1040,7 +1043,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
                 "account_type": account_type,
                 "status": "ORCHESTRATED",
                 "sync_status": "SYNCED",
-                "visibility": "SPENDABLE",
+                "visibility": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             account_results.append(account_result)
@@ -1049,7 +1052,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
         master_vault_sync = {
             "master_vault_id": "KV-MASTER-EUR-500B",
             "sync_status": "SYNCED",
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1424,36 +1427,36 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             "phases": {
                 "lick_authentication": {
                     "variants_authenticated": len(lick_signatures),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "uv_acknowledgments": {
                     "variants_acknowledged": len(uv_acknowledgments),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "gfo_operations": {
                     "operations_completed": len(gfo_operations),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "dynamics_release": {
                     "notes_posted": len(self.results.dynamics_notes),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "ledger_sync": {
                     "ledgers_synced": len(ledger_sync_results),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "ledger_merge": merge_result,
                 "blanket_lift": {
                     "vaults_lifted": len(blanket_lift_results),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "ull_broadcast": {
                     "targets_broadcast": len(ull_broadcast_results),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "escrow_release": {
                     "escrows_processed": len(escrow_releases),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "reconciliation": reconciliation_results,
                 "account_orchestration": account_orchestration,
@@ -1472,7 +1475,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
                     "total_accounts_orchestrated"
                 ],
                 "signatories": len(SIGNATORIES),
-                "overall_status": "COMPLETED",
+                "overall_status": "NOT_EVIDENCED",
             },
         }
 

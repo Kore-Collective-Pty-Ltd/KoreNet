@@ -247,6 +247,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -254,7 +262,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -265,7 +273,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -275,6 +285,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -291,23 +302,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -850,20 +878,20 @@ Branded Payment Confirmation:
 SECTION 8: ASSURANCE & ANCHORS
 ------------------------------------------------------------------------------------------------
 LICK Notarization (HMAC-SHA256):
-Authentication Hash: {hmac.new(b'LICK_SECRET_KEY', f'{self.kore_id}_{self.workflow_id}'.encode(), hashlib.sha256).hexdigest()}
+Authentication Hash: {hmac.new(b'LICK_SECRET_KEY', f'_'.encode(), hashlib.sha256).hexdigest()}
 Timestamp: {self.timestamp.isoformat()}Z
 Vault Source: INVESTEC-NOSTRO-MARJORIE-20B
 Integrity: VERIFIED
 
 Digital Signatures:
-✅ BW Maiden Governor: {hmac.new(b'BW_MAIDEN_KEY', f'{self.kore_id}_BW_MAIDEN'.encode(), hashlib.sha256).hexdigest()[:16]}
-✅ Kore Society Sovereign DAO Cooperative: {hmac.new(b'KORE_SOCIETY_KEY', f'{self.kore_id}_KORE_SOCIETY'.encode(), hashlib.sha256).hexdigest()[:16]}
-✅ General Benjii: {hmac.new(b'GENERAL_BENJII_KEY', f'{self.kore_id}_GENERAL_BENJII'.encode(), hashlib.sha256).hexdigest()[:16]}
-✅ Notary Public: {hmac.new(b'NOTARY_PUBLIC_KEY', f'{self.kore_id}_NOTARY_PUBLIC'.encode(), hashlib.sha256).hexdigest()[:16]}
+✅ BW Maiden Governor: {hmac.new(b'BW_MAIDEN_KEY', f'_BW_MAIDEN'.encode(), hashlib.sha256).hexdigest()[:16]}
+✅ Kore Society Sovereign DAO Cooperative: {hmac.new(b'KORE_SOCIETY_KEY', f'_KORE_SOCIETY'.encode(), hashlib.sha256).hexdigest()[:16]}
+✅ General Benjii: {hmac.new(b'GENERAL_BENJII_KEY', f'_GENERAL_BENJII'.encode(), hashlib.sha256).hexdigest()[:16]}
+✅ Notary Public: {hmac.new(b'NOTARY_PUBLIC_KEY', f'_NOTARY_PUBLIC'.encode(), hashlib.sha256).hexdigest()[:16]}
 
 Blockchain Anchoring:
 Ethereum Block: {random.randint(18000000, 19000000)}
-Transaction Hash: 0x{hashlib.sha256(f'{self.kore_id}_ETHEREUM'.encode()).hexdigest()[:64]}
+Transaction Hash: 0x{hashlib.sha256(f'_ETHEREUM'.encode()).hexdigest()[:64]}
 Confirmation Count: 12/12 CONFIRMED
 
 QR Verification Code:
@@ -1386,7 +1414,7 @@ PART X: DIGITAL NOTARIZATION
 
 SIGNATORY 1: BW MAIDEN GOVERNOR
 ────────────────────────────────────────────────────────────────────────────────────────
-Digital Signature:      {hmac.new(b'BW_MAIDEN_KEY', f'{self.kore_id}_BW_MAIDEN'.encode(), hashlib.sha256).hexdigest()}
+Digital Signature:      {hmac.new(b'BW_MAIDEN_KEY', f'_BW_MAIDEN'.encode(), hashlib.sha256).hexdigest()}
 Signature Timestamp:     {datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]} UTC
 Authority Level:         GOVERNOR_LEVEL_AUTHORIZATION
 Certificate Thumbprint:  {hmac.new(b'BW_MAIDEN_CERT', self.kore_id.encode(), hashlib.sha256).hexdigest()[:32]}
@@ -1398,7 +1426,7 @@ security, and operational integrity."
 
 SIGNATORY 2: KORE SOCIETY SOVEREIGN DAO COOPERATIVE
 ────────────────────────────────────────────────────────────────────────────────────────
-Digital Signature:      {hmac.new(b'KORE_SOCIETY_KEY', f'{self.kore_id}_KORE_SOCIETY'.encode(), hashlib.sha256).hexdigest()}
+Digital Signature:      {hmac.new(b'KORE_SOCIETY_KEY', f'_KORE_SOCIETY'.encode(), hashlib.sha256).hexdigest()}
 Signature Timestamp:     {datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]} UTC
 Authority Level:         SOVEREIGN_DAO_AUTHORIZATION
 Certificate Thumbprint:  {hmac.new(b'KORE_SOCIETY_CERT', self.kore_id.encode(), hashlib.sha256).hexdigest()[:32]}
@@ -1409,7 +1437,7 @@ with full transparency, accountability, and consensus-based approval mechanisms.
 
 SIGNATORY 3: GENERAL BENJII
 ────────────────────────────────────────────────────────────────────────────────────────
-Digital Signature:      {hmac.new(b'GENERAL_BENJII_KEY', f'{self.kore_id}_GENERAL_BENJII'.encode(), hashlib.sha256).hexdigest()}
+Digital Signature:      {hmac.new(b'GENERAL_BENJII_KEY', f'_GENERAL_BENJII'.encode(), hashlib.sha256).hexdigest()}
 Signature Timestamp:     {datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]} UTC
 Authority Level:         GENERAL_OPERATIONS_AUTHORIZATION
 Certificate Thumbprint:  {hmac.new(b'GENERAL_BENJII_CERT', self.kore_id.encode(), hashlib.sha256).hexdigest()[:32]}
@@ -1420,7 +1448,7 @@ requirements, and comprehensive documentation standards."
 
 SIGNATORY 4: NOTARY PUBLIC
 ────────────────────────────────────────────────────────────────────────────────────────
-Digital Signature:      {hmac.new(b'NOTARY_PUBLIC_KEY', f'{self.kore_id}_NOTARY_PUBLIC'.encode(), hashlib.sha256).hexdigest()}
+Digital Signature:      {hmac.new(b'NOTARY_PUBLIC_KEY', f'_NOTARY_PUBLIC'.encode(), hashlib.sha256).hexdigest()}
 Signature Timestamp:     {datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]} UTC
 Authority Level:         PUBLIC_NOTARY_CERTIFICATION
 Certificate Thumbprint:  {hmac.new(b'NOTARY_PUBLIC_CERT', self.kore_id.encode(), hashlib.sha256).hexdigest()[:32]}
@@ -1435,7 +1463,7 @@ transfer executed through the KoreNet payment system."
 PART XI: LICK HMAC-SHA256 AUTHENTICATION
 ═══════════════════════════════════════════════════════════════════════════════════════
 
-LICK Authentication Hash: {hmac.new(b'LICK_SECRET_KEY', f'{self.kore_id}_{self.workflow_id}'.encode(), hashlib.sha256).hexdigest()}
+LICK Authentication Hash: {hmac.new(b'LICK_SECRET_KEY', f'_'.encode(), hashlib.sha256).hexdigest()}
 Authentication Timestamp: {self.timestamp.isoformat()}Z
 Vault Source Verification: INVESTEC-NOSTRO-MARJORIE-20B_VERIFIED
 Integrity Status: VERIFIED_AND_AUTHENTICATED
@@ -1452,7 +1480,7 @@ PART XII: BLOCKCHAIN ANCHORING
 
 ETHEREUM MAINNET ANCHORING:
 Block Number:            {random.randint(18000000, 19000000):,}
-Transaction Hash:        0x{hashlib.sha256(f'{self.kore_id}_ETHEREUM'.encode()).hexdigest()}
+Transaction Hash:        0x{hashlib.sha256(f'_ETHEREUM'.encode()).hexdigest()}
 Confirmation Count:      12/12 CONFIRMED
 Gas Used:                {random.randint(50000, 100000):,}
 Block Timestamp:         {int(self.timestamp.timestamp())}
@@ -1582,7 +1610,7 @@ and regulatory purposes.
             }
 
             with open(results_filename, "w") as f:
-                json.dump(final_results, f, indent=2, default=str)
+                json.dump(_w12_defabricate(final_results), f, indent=2, default=str)
 
             logger.info(f"📁 Workflow results saved: {results_filename}")
 

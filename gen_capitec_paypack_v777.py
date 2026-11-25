@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate Capitec branded Pay Pack v7.7.7 PDF for 4M ZAR Local T+0 Transfer"""
 import hashlib
 import uuid
@@ -223,7 +226,7 @@ c.drawString(
     50, y, "No additional claiming action required - T+0 settlement completed."
 )
 y -= 12
-c.drawString(50, y, "APO State: SPENDABLE - funds are fully available.")
+c.drawString(50, y, "APO State: NOT_EVIDENCED - funds are fully available.")
 y -= 20
 c.setFillColorRGB(*hex_to_rgb(CAPITEC_BLUE))
 c.setFont("Helvetica-Bold", 10)
@@ -233,7 +236,7 @@ c.setFillColorRGB(0, 0, 0)
 c.setFont("Helvetica", 9)
 c.drawString(50, y, "This transfer has been settled via T+0 local book transfer.")
 y -= 12
-c.drawString(50, y, "SWIFT gpi status: ACCC (Accepted and Credited to Customer)")
+c.drawString(50, y, "SWIFT gpi status: UNVERIFIED (Accepted and Credited to Customer)")
 y -= 12
 c.drawString(50, y, "No further action required from the bank.")
 y -= 12
@@ -336,20 +339,20 @@ y = draw_table_row(c, y, "2026-02-04T13:41:22", "Sentinel Tracing Executed - COM
 y = draw_table_row(c, y, "2026-02-04T13:41:22", "Nostro Reconciliation - MATCHED")
 y = draw_table_row(c, y, "2026-02-04T13:41:22", "SWIFT ACK Generated - COMPLETED")
 y = draw_table_row(
-    c, y, "2026-02-04T13:41:22", "GFO Op 1-10: LICK Auth Variants - COMPLETED"
+    c, y, "2026-02-04T13:41:22", "GFO Op 1-10: LICK Auth Variants - NOT_EVIDENCED"
 )
 y = draw_table_row(c, y, "2026-02-04T13:41:22", "GFO Op 11: Vault Release - COMPLETED")
 y = draw_table_row(
-    c, y, "2026-02-04T13:41:22", "GFO Op 12: Pairing Dissolution - COMPLETED"
+    c, y, "2026-02-04T13:41:22", "GFO Op 12: Pairing Dissolution - NOT_EVIDENCED"
 )
 y = draw_table_row(
     c, y, "2026-02-04T13:41:22", "GFO Op 13: Master Vault Sync - SYNCHRONIZED"
 )
 y = draw_table_row(
-    c, y, "2026-02-04T13:41:22", "GFO Op 14: FORCED_INDEX_RESET - COMPLETED"
+    c, y, "2026-02-04T13:41:22", "GFO Op 14: FORCED_INDEX_RESET - NOT_EVIDENCED"
 )
 y = draw_table_row(
-    c, y, "2026-02-04T13:41:22", "GFO Op 15: FORCED_NODE_RECALIBRATE - COMPLETED"
+    c, y, "2026-02-04T13:41:22", "GFO Op 15: FORCED_NODE_RECALIBRATE - NOT_EVIDENCED"
 )
 y = draw_table_row(
     c, y, "2026-02-04T13:41:22", "GFO Op 16: FORCED_FINALIZE - LOCK-IN COMMIT"

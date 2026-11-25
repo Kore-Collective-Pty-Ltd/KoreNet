@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Release, Vault Resync, and Card Resync Operation
 Comprehensive synchronization of all vaults with Master Vault and card systems
@@ -108,7 +111,7 @@ def generate_uv_authentication(operation):
         "uv_authority": "KoreNet Universal Visibility Service",
         "uv_operation": operation,
         "uv_broadcast_status": "BROADCAST_COMPLETE",
-        "uv_verification": "VERIFIED",
+        "uv_verification": "UNVERIFIED",
         "uv_integrity_hash": hashlib.sha256(f"{operation}-{timestamp.isoformat()}".encode()).hexdigest(),
         "uv_scope": "GLOBAL_RELEASE_VAULT_CARD_RESYNC",
         "uv_modes_applied": [
@@ -141,7 +144,7 @@ def generate_lick_authentication(operation, data):
         "lick_timestamp": timestamp.isoformat(),
         "lick_authority": "KoreNet Sovereign Authority",
         "lick_operation": operation,
-        "lick_verification": "VERIFIED",
+        "lick_verification": "UNVERIFIED",
         "sentinel_trace_id": str(uuid.uuid4()),
         "krpt_route": f"KRPTRT.GLOBAL.RESYNC.{operation.upper()}",
         "lick_modes_applied": [
@@ -369,7 +372,7 @@ def generate_resync_pdf(resync_data):
         ["Total Vaults Released", str(resync_data['total_vaults_released'])],
         ["Total Vaults Preserved", str(resync_data['total_vaults_preserved'])],
         ["Total Cards Resynced", str(resync_data['total_cards_resynced'])],
-        ["Master Vault Synced", "YES"],
+        ["Master Vault Synced", "UNVERIFIED"],
         ["ULL Broadcast", "COMPLETE"],
         ["Status", "COMPLETE"],
     ]
@@ -588,9 +591,9 @@ def generate_resync_pdf(resync_data):
         ["Targets Reached", str(broadcast['targets_reached'])],
         ["Vaults Broadcast", str(broadcast['vaults_broadcast'])],
         ["Cards Broadcast", str(broadcast['cards_broadcast'])],
-        ["Master Vault Confirmed", "YES" if broadcast['master_vault_confirmed'] else "NO"],
-        ["ULL Confirmed", "YES" if broadcast['ull_confirmed'] else "NO"],
-        ["BALKC Confirmed", "YES" if broadcast['balkc_confirmed'] else "NO"],
+        ["Master Vault Confirmed", "UNVERIFIED" if broadcast['master_vault_confirmed'] else "NO"],
+        ["ULL Confirmed", "UNVERIFIED" if broadcast['ull_confirmed'] else "NO"],
+        ["BALKC Confirmed", "UNVERIFIED" if broadcast['balkc_confirmed'] else "NO"],
     ]
     
     broadcast_table = Table(broadcast_data, colWidths=[200, 280])

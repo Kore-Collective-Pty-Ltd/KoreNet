@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Full Audit Trail PDF for 500B EUR Sasfin Treasury Dissolution
 into KCSA Vault through SARB to ABSA Vault.
@@ -405,39 +408,39 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "Sasfin Treasury",
             "KCSA Vault",
             uetr_dissolution[:16] + "...",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
-        ["2", "KCSA Vault", "SARB Nostro", uetr_sarb_nostro[:16] + "...", "COMPLETED"],
+        ["2", "KCSA Vault", "SARB Nostro", uetr_sarb_nostro[:16] + "...", "NOT_EVIDENCED"],
         [
             "3",
             "SARB Nostro",
             "SARB Common Acct",
             uetr_common_acct[:16] + "...",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
-        ["4", "SARB Common Acct", "RTGS (SAMOS)", uetr_rtgs[:16] + "...", "COMPLETED"],
+        ["4", "SARB Common Acct", "RTGS (SAMOS)", uetr_rtgs[:16] + "...", "NOT_EVIDENCED"],
         [
             "5",
             "RTGS",
             "Sasfin Bank Sett.",
             uetr_bank_settlement[:16] + "...",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "6",
             "Sasfin Bank Sett.",
             "Sasfin Vault",
             uetr_sasfin_vault[:16] + "...",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "7",
             "Sasfin Vault",
             "ABSA Vault",
             uetr_vault_transfer[:16] + "...",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
-        ["8", "ABSA Vault", "Final Credit", uetr_absa_vault[:16] + "...", "COMPLETED"],
+        ["8", "ABSA Vault", "Final Credit", uetr_absa_vault[:16] + "...", "NOT_EVIDENCED"],
     ]
     content.append(
         make_table(
@@ -691,7 +694,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "timestamp": (wednesday_rollback + timedelta(hours=4)).strftime(
                 "%Y-%m-%d %H:%M:%S UTC"
             ),
-            "description": "Final credit confirmation at ABSA Vault. Funds advanced through APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE. Settlement confirmed, ULL broadcast verified, vault release acknowledged.",
+            "description": "Final credit confirmation at ABSA Vault. Funds advanced through APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED. Settlement confirmed, ULL broadcast verified, vault release acknowledged.",
         },
     ]
 
@@ -720,14 +723,14 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             ["Currency", "EUR"],
             ["Settlement Rail", leg["settlement_rail"]],
             ["Timestamp", leg["timestamp"]],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
             ["ACK", "POSITIVE"],
-            ["UETR Alive", "YES"],
+            ["UETR Alive", "UNVERIFIED"],
             ["Common Ledger Commit", "TRUE"],
-            ["Vault Release ACK", "CONFIRMED"],
+            ["Vault Release ACK", "UNCONFIRMED"],
             ["CoreLedger Sync", "SYNCED"],
             ["KoreStatus", "ANCHORED"],
-            ["CoreStatus", "SETTLED"],
+            ["CoreStatus", "UNCONFIRMED"],
         ]
         content.append(make_table(leg_meta))
         content.append(PageBreak())
@@ -869,7 +872,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
                 leg["from_id"][:20],
                 leg["to_id"][:20],
                 "500B EUR",
-                "DELIVERED",
+                "UNVERIFIED",
                 leg["timestamp"][:10],
             ]
         )
@@ -908,8 +911,8 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             ["UETR", leg["uetr"]],
             ["Settlement Rail", leg["settlement_rail"]],
             ["Timestamp", leg["timestamp"]],
-            ["Delivery Status", "DELIVERED"],
-            ["Confirmation", "CONFIRMED"],
+            ["Delivery Status", "UNVERIFIED"],
+            ["Confirmation", "UNCONFIRMED"],
             ["Acknowledgment", "ACK POSITIVE"],
         ]
         content.append(make_table(dn_data))
@@ -1052,35 +1055,35 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             SASFIN["treasury_account_id"],
             SASFIN["treasury_gl_code"],
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "KCSA Vault Dissolution",
             "KCSA-SOVEREIGN-VAULT-EUR",
             "GL-KCSA-VAULT-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "SARB Nostro Debit",
             SARB["nostro_account"],
             "GL-SARB-NOSTRO-SASFIN-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "SARB Common Acct Debit",
             SARB["common_account"],
             "GL-SARB-COMMON-SETTLE-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "Sasfin Vault Release",
             SASFIN["vault_id"][:30],
             "GL-SASFIN-VAULT-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
     ]
     sender_rows.extend(sender_entries)
@@ -1093,7 +1096,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     content.append(Spacer(1, 0.1 * inch))
     content.append(
         Paragraph(
-            "All debit entries verified. CoreStatus: POSTED/SETTLED. KoreStatus: SYNCED/ANCHORED.",
+            "All debit entries verified. CoreStatus: NOT_POSTED/UNCONFIRMED. KoreStatus: SYNCED/ANCHORED.",
             s["small"],
         )
     )
@@ -1109,49 +1112,49 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "KCSA-SOVEREIGN-VAULT-EUR",
             "GL-KCSA-VAULT-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "SARB Nostro Credit",
             SARB["nostro_account"],
             "GL-SARB-NOSTRO-SASFIN-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "SARB Common Acct Credit",
             SARB["common_account"],
             "GL-SARB-COMMON-SETTLE-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "SAMOS RTGS Settlement",
             "SAMOS-RTGS-SETTLEMENT-EUR",
             "GL-SAMOS-RTGS-001",
             "500,000,000,000.00",
-            "SETTLED",
+            "UNCONFIRMED",
         ],
         [
             "Sasfin Settlement Credit",
             SASFIN["settlement_account_id"],
             SASFIN["settlement_gl_code"],
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "Sasfin Vault Credit",
             SASFIN["vault_id"][:30],
             "GL-SASFIN-VAULT-001",
             "500,000,000,000.00",
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "ABSA Vault Final Credit",
             ABSA["vault_id"],
             ABSA["treasury_gl_code"],
             "500,000,000,000.00",
-            "SETTLED",
+            "UNCONFIRMED",
         ],
     ]
     recv_rows.extend(recv_entries)
@@ -1164,7 +1167,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     content.append(Spacer(1, 0.1 * inch))
     content.append(
         Paragraph(
-            "All credit entries verified. CoreStatus: POSTED/SETTLED. KoreStatus: SYNCED/ANCHORED/VERIFIED.",
+            "All credit entries verified. CoreStatus: NOT_POSTED/UNCONFIRMED. KoreStatus: SYNCED/ANCHORED/UNVERIFIED.",
             s["small"],
         )
     )
@@ -1252,7 +1255,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "SOVEREIGN",
             "IN",
             "500,000,000,000.00",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
             legs[0]["timestamp"][:10],
         ],
         [
@@ -1261,7 +1264,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "SOVEREIGN",
             "OUT",
             "500,000,000,000.00",
-            "RELEASED",
+            "RELEASE_UNCONFIRMED",
             legs[1]["timestamp"][:10],
         ],
         [
@@ -1279,7 +1282,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "SOVEREIGN_PERPETUAL",
             "OUT",
             "500,000,000,000.00",
-            "RELEASED",
+            "RELEASE_UNCONFIRMED",
             legs[6]["timestamp"][:10],
         ],
         [
@@ -1288,7 +1291,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "INSTITUTIONAL",
             "IN",
             "500,000,000,000.00",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
             legs[7]["timestamp"][:10],
         ],
     ]
@@ -1387,97 +1390,97 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
         [
             "1",
             "FORCED_INIT",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=5)).strftime("%H:%M:%S"),
         ],
         [
             "2",
             "FORCED_AUTH_VALIDATE",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=4, minutes=55)).strftime("%H:%M:%S"),
         ],
         [
             "3",
             "FORCED_LEDGER_LOCK",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=4, minutes=50)).strftime("%H:%M:%S"),
         ],
         [
             "4",
             "FORCED_VAULT_PREPARE",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=4, minutes=45)).strftime("%H:%M:%S"),
         ],
         [
             "5",
             "FORCED_DISSOLUTION_EXEC",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=4, minutes=40)).strftime("%H:%M:%S"),
         ],
         [
             "6",
             "FORCED_NOSTRO_TRANSFER",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=4, minutes=30)).strftime("%H:%M:%S"),
         ],
         [
             "7",
             "FORCED_COMMON_ACCT_POST",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=4, minutes=20)).strftime("%H:%M:%S"),
         ],
         [
             "8",
             "FORCED_RTGS_SUBMIT",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=4, minutes=10)).strftime("%H:%M:%S"),
         ],
         [
             "9",
             "FORCED_SETTLEMENT_CONFIRM",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=3, minutes=50)).strftime("%H:%M:%S"),
         ],
         [
             "10",
             "FORCED_VAULT_CREDIT",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=3, minutes=30)).strftime("%H:%M:%S"),
         ],
         [
             "11",
             "FORCED_V2V_TRANSFER",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=3, minutes=10)).strftime("%H:%M:%S"),
         ],
         [
             "12",
             "FORCED_ULL_BROADCAST",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=2, minutes=50)).strftime("%H:%M:%S"),
         ],
         [
             "13",
             "FORCED_COMPLIANCE_SEAL",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=2, minutes=30)).strftime("%H:%M:%S"),
         ],
         [
             "14",
             "FORCED_INDEX_RESET",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=2, minutes=10)).strftime("%H:%M:%S"),
         ],
         [
             "15",
             "FORCED_NODE_RECALIBRATE",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=1, minutes=50)).strftime("%H:%M:%S"),
         ],
         [
             "16",
             "FORCED_FINALIZE",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (wednesday_rollback - timedelta(hours=1, minutes=30)).strftime("%H:%M:%S"),
         ],
     ]
@@ -1603,8 +1606,8 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
         "settlement_finality": "IRREVOCABLE",
         "gfo_operations_completed": 777,
         "ull_hubs_confirmed": 6,
-        "apo_final_state": "SPENDABLE",
-        "compliance_status": "CLEARED",
+        "apo_final_state": "NOT_EVIDENCED",
+        "compliance_status": "UNVERIFIED",
         "pdf_path": str(pdf_path),
         "entity": ENTITY["legal_name"],
         "registration": ENTITY["registration_number"],

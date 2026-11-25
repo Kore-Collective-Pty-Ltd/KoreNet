@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PRODUCTION $1,000,000,000 USD TRANSFER TO MHRECRUITS LTD - CAIXABANK SPAIN
 Execute comprehensive fund movement via VISA API Protocol 101 & 201
@@ -248,8 +251,8 @@ BENEFICIARY = {
     "swift_code": "CAIXESBBXXX",
     "bank_officer": "Emilli Omella",
     "account_type": "Corporate",
-    "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED",
+    "kyc_status": "PRE-UNVERIFIED",
+    "compliance_status": "UNVERIFIED",
 }
 
 VISA_API_CONFIG = {
@@ -616,19 +619,19 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
     logger.info("=" * 80)
 
     validation = {
-        "kyc_clearance": "APPROVED",
+        "kyc_clearance": "UNVERIFIED",
         "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": f"VERIFIED - {SOURCE_ACCOUNT['name']}",
-        "treasury_balance": "CONFIRMED",
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
+        "treasury_balance": "UNCONFIRMED",
         "authorization": "MULTI-SIGNATORY TREASURY RELEASE",
-        "beneficiary_verification": f"VERIFIED - {BENEFICIARY['account_holder']}",
-        "company_registration_verified": f"VERIFIED - {BENEFICIARY['company_registration']}",
-        "representative_verified": f"VERIFIED - {BENEFICIARY['represented_by']}",
-        "iban_validation": "CONFIRMED",
-        "high_value_check": "APPROVED - $1B USD",
+        "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY['account_holder']}",
+        "company_registration_verified": f"UNVERIFIED - {BENEFICIARY['company_registration']}",
+        "representative_verified": f"UNVERIFIED - {BENEFICIARY['represented_by']}",
+        "iban_validation": "UNCONFIRMED",
+        "high_value_check": "UNVERIFIED - $1B USD",
         "compliance_level": "ULTRA_HIGH_VALUE",
-        "visa_api_validation": "CONFIRMED",
+        "visa_api_validation": "UNCONFIRMED",
         "validation_timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1044,7 +1047,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
                 "credit_account": f"CAIX_{BENEFICIARY['iban_formatted']}",
                 "amount": AMOUNT_USD,
                 "currency": CURRENCY,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
             "core_ledger": {
                 "entry_id": f"CL-{TRN}",
@@ -1111,7 +1114,7 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
         "kore_id": KORE_ID,
         "uetr": UETR,
         "timestamp": timestamp,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "source": {
             "bank": SOURCE_ACCOUNT["bank"],
             "account": SOURCE_ACCOUNT["account_number"],
@@ -1152,7 +1155,7 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
         "kore_id": KORE_ID,
         "uetr": UETR,
         "timestamp": timestamp,
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "source": {
             "bank": SOURCE_ACCOUNT["bank"],
             "account": SOURCE_ACCOUNT["account_number"],
@@ -1189,7 +1192,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "reference": TRN,
         "kore_id": KORE_ID,
         "uetr": UETR,
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "verification": {
             "verified": True,
             "verified_by": "KoreNet Settlement Engine",
@@ -1212,12 +1215,12 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
         "balance_before": "PREVIOUS",
-        "balance_after": "CREDITED",
+        "balance_after": "NOT CREDITED",
         "timestamp": TIMESTAMP.isoformat(),
         "reference": TRN,
         "kore_id": KORE_ID,
         "uetr": UETR,
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "verification": {
             "verified": True,
             "verified_by": "CaixaBank Core Banking",
@@ -1235,7 +1238,7 @@ def build_compliance_documentation() -> Dict[str, Any]:
         "uetr": UETR,
         "timestamp": TIMESTAMP.isoformat(),
         "kyc_verification": {
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "source_entity": SOURCE_ACCOUNT["entity_name"],
             "source_registration": SOURCE_ACCOUNT["entity_registration"],
             "beneficiary_entity": BENEFICIARY["account_holder"],
@@ -1251,7 +1254,7 @@ def build_compliance_documentation() -> Dict[str, Any]:
             "screening_timestamp": TIMESTAMP.isoformat(),
         },
         "sanctions_check": {
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "ofac_check": "PASSED",
             "eu_sanctions": "PASSED",
             "un_sanctions": "PASSED",
@@ -1259,21 +1262,21 @@ def build_compliance_documentation() -> Dict[str, Any]:
             "check_timestamp": TIMESTAMP.isoformat(),
         },
         "source_of_funds": {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "source": SOURCE_ACCOUNT["vault_type"],
             "documentation": "Treasury Records",
             "verification_method": "Vault Balance Confirmation",
         },
         "regulatory_compliance": {
-            "basel_iii": "COMPLIANT",
-            "fatf_travel_rule": "COMPLIANT",
-            "psd2": "COMPLIANT",
-            "mifid_ii": "COMPLIANT",
+            "basel_iii": "UNVERIFIED",
+            "fatf_travel_rule": "UNVERIFIED",
+            "psd2": "UNVERIFIED",
+            "mifid_ii": "UNVERIFIED",
         },
         "approvals": {
-            "treasury_approval": "APPROVED",
-            "compliance_approval": "APPROVED",
-            "executive_approval": "APPROVED",
+            "treasury_approval": "UNVERIFIED",
+            "compliance_approval": "UNVERIFIED",
+            "executive_approval": "UNVERIFIED",
             "approval_chain": [sig["name"] for sig in AUTHORIZED_SIGNATORIES],
         },
     }
@@ -1306,14 +1309,14 @@ def build_credit_confirmation() -> Dict[str, Any]:
             "bank": SOURCE_ACCOUNT["bank"],
             "swift": SOURCE_ACCOUNT["swift"],
         },
-        "settlement": {"type": "T+0", "method": "SEPA/SWIFT", "status": "COMPLETED"},
+        "settlement": {"type": "T+0", "method": "SEPA/SWIFT", "status": "NOT_EVIDENCED"},
         "visa_api": {
             "protocol": VISA_API_CONFIG["protocol"],
             "endpoint": VISA_API_CONFIG["endpoint"],
             "master_wallet": VISA_API_CONFIG["master_wallet"],
             "payout_time": VISA_API_CONFIG["payout_time"],
         },
-        "confirmation_status": "CONFIRMED",
+        "confirmation_status": "UNCONFIRMED",
     }
 
 
@@ -1451,7 +1454,7 @@ def build_post_settlement_monitoring_config() -> Dict[str, Any]:
         },
         "monitoring_signals": {
             "ledger_progression": "MONITORING",
-            "no_duplication": "VERIFIED",
+            "no_duplication": "UNVERIFIED",
             "bank_acks": "AWAITING",
             "error_buckets": "CLEAR",
             "human_gates": "NOT_TRIGGERED",
@@ -1707,7 +1710,7 @@ def generate_comprehensive_pdf(
         ["Entry Type", sender_ledger["entry_type"]],
         ["Amount", f"USD {sender_ledger['amount']:,.2f}"],
         ["Status", sender_ledger.get("status", "unknown")],
-        ["Verified", "YES" if sender_ledger["verification"]["verified"] else "NO"],
+        ["Verified", "UNVERIFIED" if sender_ledger["verification"]["verified"] else "NO"],
     ]
     sender_table = Table(sender_data, colWidths=[2.5 * inch, 4 * inch])
     sender_table.setStyle(
@@ -1736,7 +1739,7 @@ def generate_comprehensive_pdf(
         ["Entry Type", receiver_ledger["entry_type"]],
         ["Amount", f"USD {receiver_ledger['amount']:,.2f}"],
         ["Status", receiver_ledger.get("status", "unknown")],
-        ["Verified", "YES" if receiver_ledger["verification"]["verified"] else "NO"],
+        ["Verified", "UNVERIFIED" if receiver_ledger["verification"]["verified"] else "NO"],
     ]
     receiver_table = Table(receiver_data, colWidths=[2.5 * inch, 4 * inch])
     receiver_table.setStyle(
@@ -1807,7 +1810,7 @@ def generate_comprehensive_pdf(
             )
         )
         story.append(Paragraph(f"Type: {trace.get('trace_type', 'N/A')}", small_style))
-        story.append(Paragraph(f"Status: COMPLETED", small_style))
+        story.append(Paragraph(f"Status: NOT_EVIDENCED", small_style))
         story.append(Spacer(1, 10))
 
     story.append(Paragraph("SECTION 10: HUMMINGBIRD TRACES (L1-L6)", heading_style))

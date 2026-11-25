@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Investec Treasury Transfers, Card Issuance & Core Banking System Statements
 =============================================================================
@@ -774,7 +777,7 @@ def build_treasury_operations_pdf(
                 "Transfer Type",
                 "VAULT_TO_BANK" if t["currency"] != "BTC" else "BLOCKCHAIN_TO_BANK",
             ],
-            ["Status", "EXECUTED — SETTLED"],
+            ["Status", "UNVERIFIED — UNCONFIRMED"],
             ["Value Date", TIMESTAMP.strftime("%Y-%m-%d")],
             ["Authorized By", DIGITAL_SIGNATORIES[0]["name"]],
         ]
@@ -804,7 +807,7 @@ def build_treasury_operations_pdf(
         ["Amount in Words", credit_line["words"]],
         ["Type", credit_line["type"]],
         ["Interest Rate", f"{credit_line['interest_rate']}%"],
-        ["Status", "APPROVED — ACTIVE"],
+        ["Status", "UNVERIFIED — ACTIVE"],
         ["Approved Date", TIMESTAMP.strftime("%Y-%m-%d")],
         [
             "Expiry Date",
@@ -813,10 +816,10 @@ def build_treasury_operations_pdf(
             ),
         ],
         ["Funding Source", "Kore Collective Sovereign Vault"],
-        ["Spendable", "YES"],
-        ["Callable", "YES"],
-        ["Monetisable", "YES"],
-        ["Tradeable", "YES"],
+        ["Spendable", "UNVERIFIED"],
+        ["Callable", "UNVERIFIED"],
+        ["Monetisable", "UNVERIFIED"],
+        ["Tradeable", "UNVERIFIED"],
     ]
     story.append(make_table(cl_rows))
     story.append(Spacer(1, 0.15 * inch))
@@ -879,8 +882,8 @@ def build_treasury_operations_pdf(
                 ["Cardholder Name", account_info["entity_name"]],
                 ["Spending Limit", f"ZAR {card['spending_limit']:,.2f}"],
                 ["Cash Advance Limit", f"ZAR {card['cash_advance_limit']:,.2f}"],
-                ["International Enabled", "YES — GLOBAL"],
-                ["Contactless", "YES"],
+                ["International Enabled", "UNVERIFIED — GLOBAL"],
+                ["Contactless", "UNVERIFIED"],
                 ["Virtual Card Status", "ACTIVE — READY"],
                 ["Physical Card Status", "ISSUED — DISPATCHED"],
             ]
@@ -999,7 +1002,7 @@ def build_treasury_operations_pdf(
         ["Lattice Dimension", str(quantum["lattice_dimension"])],
         ["Security Level", quantum["security_level"]],
         ["NIST Level", str(quantum["nist_level"])],
-        ["Post-Quantum", "YES"],
+        ["Post-Quantum", "UNVERIFIED"],
         ["Session ID", quantum["session_id"]],
         ["Entropy", quantum["entropy"][:48] + "..."],
         ["Status", quantum["status"]],
@@ -1031,7 +1034,7 @@ def build_treasury_operations_pdf(
         ["OCSP URL", mtls["ocsp_url"]],
         ["SHA-256 Fingerprint", mtls["fingerprint_sha256"][:48] + "..."],
         ["Status", mtls["status"]],
-        ["Universal", "YES"],
+        ["Universal", "UNVERIFIED"],
     ]
     story.append(make_table(mtls_rows, header_color="#744210"))
     story.append(PageBreak())
@@ -1209,7 +1212,7 @@ def build_cbs_statement_pdf(
                 ref,
                 f"Inbound Transfer ({t['currency']})",
                 format_amount(t["amount"], t["currency"]),
-                "SETTLED",
+                "UNCONFIRMED",
             ]
         )
     # Credit line activation
@@ -1252,8 +1255,8 @@ def build_cbs_statement_pdf(
         ["Utilized", format_amount(0, credit_line["currency"])],
         ["Available", format_amount(credit_line["amount"], credit_line["currency"])],
         ["Interest Rate", f"{credit_line['interest_rate']}% p.a."],
-        ["Status", "APPROVED — ACTIVE"],
-        ["Courtesy Deposit", "YES — DEPOSITED"],
+        ["Status", "UNVERIFIED — ACTIVE"],
+        ["Courtesy Deposit", "UNVERIFIED — DEPOSITED"],
     ]
     story.append(make_table(cl_rows))
     story.append(Spacer(1, 0.15 * inch))
@@ -1330,7 +1333,7 @@ def build_cbs_statement_pdf(
         ["Quantum Handshake", quantum["protocol"]],
         ["mTLS Certificate", mtls["certificate_id"]],
         ["Authentication Level", "OMEGA-ULTRA-SOVEREIGN-QUANTUM"],
-        ["Report Integrity", "SHA-512 VERIFIED"],
+        ["Report Integrity", "SHA-512 UNVERIFIED"],
     ]
     story.append(make_table(sec_rows, header_color="#276749"))
     story.append(Spacer(1, 0.15 * inch))

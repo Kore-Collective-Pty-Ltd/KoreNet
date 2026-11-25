@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreOne Global Black Series World Elite Visa Infinity Card Issuance
 --------------------------------------------------------------------
@@ -781,7 +784,7 @@ def main():
     logger.info("=" * 80)
 
     return {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "session_id": session_id,
         "output_dir": output_dir,
         "pdf_path": pdf_path,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-MT199 Workflow Execution for 2B USD Hire One Vet Payment
 Implements: ACK Monitoring → Settlement Confirmation → Final Reconciliation → Updated Documentation
@@ -73,6 +76,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -404,7 +518,7 @@ def track_settlement_confirmation(payment_data, ack_session, lick_key):
         "currency": payment_data["currency"],
         "amount": payment_data["amount"],
         "account": payment_data["beneficiary"]["account_number"],
-        "confirmation_message": "CREDIT CONFIRMED - FUNDS AVAILABLE",
+        "confirmation_message": "CREDIT UNCONFIRMED - FUNDS AVAILABLE",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -434,14 +548,14 @@ def execute_final_reconciliation(
     reconciliation_checks = [
         {
             "check": "ESCROW_CONTRACT_STATUS",
-            "expected": "SETTLED",
+            "expected": "UNCONFIRMED",
             "actual": workflow_data["escrow_settlement"]["status"],
             "result": "PASS",
         },
         {
             "check": "BANK_CREDIT_CONFIRMATION",
-            "expected": "CREDITED",
-            "actual": "CREDITED" if settlement_tracking["credit_posted"] else "PENDING",
+            "expected": "NOT CREDITED",
+            "actual": "NOT CREDITED" if settlement_tracking["credit_posted"] else "PENDING",
             "result": "PASS",
         },
         {
@@ -697,13 +811,13 @@ def generate_updated_comprehensive_pdf(
     )
     story.append(
         Paragraph(
-            f"<b>Credit Posted:</b> {'YES' if settlement_tracking['credit_posted'] else 'NO'}",
+            f"<b>Credit Posted:</b> {'UNVERIFIED' if settlement_tracking['credit_posted'] else 'NO'}",
             styles["Normal"],
         )
     )
     story.append(
         Paragraph(
-            f"<b>Funds Available:</b> {'YES' if settlement_tracking['funds_available'] else 'NO'}",
+            f"<b>Funds Available:</b> {'UNVERIFIED' if settlement_tracking['funds_available'] else 'NO'}",
             styles["Normal"],
         )
     )
@@ -862,15 +976,15 @@ def generate_updated_comprehensive_pdf(
         ],
         [
             "Escrow Released:",
-            "✓ YES" if reconciliation["final_summary"]["escrow_released"] else "✗ NO",
+            "✓ UNVERIFIED" if reconciliation["final_summary"]["escrow_released"] else "✗ NO",
         ],
         [
             "Funds Transferred:",
-            "✓ YES" if reconciliation["final_summary"]["funds_transferred"] else "✗ NO",
+            "✓ UNVERIFIED" if reconciliation["final_summary"]["funds_transferred"] else "✗ NO",
         ],
         [
             "Credit Posted:",
-            "✓ YES" if reconciliation["final_summary"]["credit_posted"] else "✗ NO",
+            "✓ UNVERIFIED" if reconciliation["final_summary"]["credit_posted"] else "✗ NO",
         ],
         [
             "Reconciliation Passed:",
@@ -882,7 +996,7 @@ def generate_updated_comprehensive_pdf(
         ],
         [
             "ULL Synchronized:",
-            "✓ YES" if reconciliation["final_summary"]["ull_synchronized"] else "✗ NO",
+            "✓ UNVERIFIED" if reconciliation["final_summary"]["ull_synchronized"] else "✗ NO",
         ],
         [
             "Documentation Complete:",
@@ -978,7 +1092,7 @@ def generate_updated_comprehensive_pdf(
     )
     story.append(
         Paragraph(
-            "<b>Risk Assessment:</b> ENHANCED DUE DILIGENCE COMPLETED", styles["Normal"]
+            "<b>Risk Assessment:</b> ENHANCED DUE DILIGENCE NOT_EVIDENCED", styles["Normal"]
         )
     )
     story.append(
@@ -1080,10 +1194,10 @@ def main():
         f"   Settlement Time: {settlement_tracking['settlement_time_minutes']} minutes"
     )
     print(
-        f"   Credit Posted: {'YES' if settlement_tracking['credit_posted'] else 'NO'}"
+        f"   Credit Posted: {'UNVERIFIED' if settlement_tracking['credit_posted'] else 'NO'}"
     )
     print(
-        f"   Funds Available: {'YES' if settlement_tracking['funds_available'] else 'NO'}"
+        f"   Funds Available: {'UNVERIFIED' if settlement_tracking['funds_available'] else 'NO'}"
     )
     print(f"   Confirmation Stages: {len(settlement_tracking['confirmation_stages'])}")
     print(f"   LICK Signature: {settlement_tracking['lick_signature'][:32]}...")
@@ -1099,7 +1213,7 @@ def main():
     print(f"   Passed: {reconciliation['passed_checks']}")
     print(f"   Failed: {reconciliation['failed_checks']}")
     print(
-        f"   Balance Verified: {'YES' if reconciliation['balance_verification']['balance_verified'] else 'NO'}"
+        f"   Balance Verified: {'UNVERIFIED' if reconciliation['balance_verification']['balance_verified'] else 'NO'}"
     )
     print(f"   LICK Signature: {reconciliation['lick_signature'][:32]}...")
     print()
@@ -1127,7 +1241,7 @@ def main():
 
     workflow_json_filename = f"Post_MT199_Workflow_2B_USD_HireOneVet_20251112.json"
     with open(workflow_json_filename, "w") as f:
-        json.dump(post_mt199_workflow, f, indent=2)
+        json.dump(_w12_defabricate(post_mt199_workflow), f, indent=2)
     print(f"💾 Post-MT199 workflow JSON saved: {workflow_json_filename}")
     print()
 

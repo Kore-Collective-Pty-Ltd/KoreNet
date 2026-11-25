@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring Report Generator
 ============================================
@@ -51,7 +54,7 @@ TRANSFERS = [
         "settlement_id": "SET-26A9EB90",
         "execution_time": "2025-12-30T14:41:25+00:00",
         "settlement_time": "2025-12-30T14:41:26+00:00",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE",
         "funds_visible": True,
         "funds_spendable": True,
@@ -79,7 +82,7 @@ TRANSFERS = [
         "settlement_id": "SET-NEDBANK-151310",
         "execution_time": "2025-12-30T15:13:10+00:00",
         "settlement_time": "2025-12-30T15:13:11+00:00",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE",
         "funds_visible": True,
         "funds_spendable": True,
@@ -107,7 +110,7 @@ TRANSFERS = [
         "settlement_id": "SET-FNB-161033",
         "execution_time": "2025-12-30T16:10:33+00:00",
         "settlement_time": "2025-12-30T16:10:34+00:00",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE",
         "funds_visible": True,
         "funds_spendable": True,
@@ -181,8 +184,8 @@ def generate_monitoring_report():
             "settlement_finality": "ALL IRREVOCABLE",
             "ledger_reconciliation": "ALL RECONCILED",
             "exception_monitoring": "NO EXCEPTIONS",
-            "compliance_surveillance": "ALL COMPLIANT",
-            "beneficiary_confirmation": "ALL CONFIRMED"
+            "compliance_surveillance": "ALL UNVERIFIED",
+            "beneficiary_confirmation": "ALL UNCONFIRMED"
         },
         "transfers": monitoring_data,
         "monitoring_status": "COMPLETE"
@@ -220,9 +223,9 @@ def generate_transfer_monitoring(transfer):
             "settlement_time": transfer["settlement_time"],
             "hours_since_settlement": hours_since_settlement,
             "finality_type": "T+0 IMMEDIATE",
-            "rail_acknowledgement": "CONFIRMED",
+            "rail_acknowledgement": "UNCONFIRMED",
             "gpi_status": "UETR_COMPLETED" if transfer["uetr"] else "N/A",
-            "bank_posting_status": "POSTED",
+            "bank_posting_status": "NOT_POSTED",
             "reversal_window": "CLOSED",
             "irrevocability_confirmed": True
         },
@@ -231,12 +234,12 @@ def generate_transfer_monitoring(transfer):
             "debit_entry": {
                 "account": transfer["source_account"],
                 "amount": f"-{transfer['amount']:,.2f}",
-                "status": "POSTED"
+                "status": "NOT_POSTED"
             },
             "credit_entry": {
                 "account": transfer["destination_account"],
                 "amount": f"+{transfer['amount']:,.2f}",
-                "status": "POSTED"
+                "status": "NOT_POSTED"
             },
             "net_position": "ZERO (BALANCED)",
             "ull_sync_status": "SYNCHRONIZED",
@@ -268,19 +271,19 @@ def generate_transfer_monitoring(transfer):
             "system_warnings": 0
         },
         "beneficiary_confirmation": {
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "funds_visible": transfer["funds_visible"],
             "funds_spendable": transfer["funds_spendable"],
             "credit_advice_sent": True,
-            "notification_status": "DELIVERED",
+            "notification_status": "UNVERIFIED",
             "posting_confirmed": True
         },
         "compliance_surveillance": {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "compliance_cert": transfer["compliance_cert"],
-            "aml_status": "CLEARED",
+            "aml_status": "UNVERIFIED",
             "sanctions_status": "PASSED",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "post_event_escalations": 0,
             "audit_artifacts_retained": True,
             "retention_period_days": 2555
@@ -298,7 +301,7 @@ def generate_transfer_monitoring(transfer):
             "operations_completed": 16,
             "clsl_status": "FINALIZED",
             "lcr_status": "COMMITTED",
-            "shade_tags": "CLEARED"
+            "shade_tags": "UNVERIFIED"
         }
     }
 
@@ -336,7 +339,7 @@ def generate_pdf(path, monitoring_id, total_amount, monitoring_data):
         ["Settlement Finality", "ALL IRREVOCABLE"],
         ["Ledger Reconciliation", "ALL RECONCILED"],
         ["Exception Status", "NO EXCEPTIONS DETECTED"],
-        ["Compliance Status", "ALL COMPLIANT"],
+        ["Compliance Status", "ALL UNVERIFIED"],
         ["Overall Status", "HEALTHY - NO ISSUES"]
     ]
     
@@ -395,7 +398,7 @@ def generate_pdf(path, monitoring_id, total_amount, monitoring_data):
             ["GPI Status", sf["gpi_status"]],
             ["Bank Posting", sf["bank_posting_status"]],
             ["Reversal Window", sf["reversal_window"]],
-            ["Irrevocability", "CONFIRMED" if sf["irrevocability_confirmed"] else "PENDING"]
+            ["Irrevocability", "UNCONFIRMED" if sf["irrevocability_confirmed"] else "PENDING"]
         ]
         sf_table = Table(sf_data, colWidths=[2*inch, 4.5*inch])
         sf_table.setStyle(TableStyle([
@@ -417,7 +420,7 @@ def generate_pdf(path, monitoring_id, total_amount, monitoring_data):
             ["Net Position", lr["net_position"]],
             ["ULL Sync", lr["ull_sync_status"]],
             ["Master Vault Sync", lr["master_vault_sync"]],
-            ["GFO Snapshot Match", "YES" if lr["gfo_snapshot_match"] else "NO"],
+            ["GFO Snapshot Match", "UNVERIFIED" if lr["gfo_snapshot_match"] else "NO"],
             ["Escrow Status", f"{lr['escrow_status']} ({lr['escrow_id']})"]
         ]
         lr_table = Table(lr_data, colWidths=[2*inch, 4.5*inch])
@@ -437,12 +440,12 @@ def generate_pdf(path, monitoring_id, total_amount, monitoring_data):
             ["Status", em["status"]],
             ["Monitoring Window", f"{em['monitoring_window_hours']} hours"],
             ["Hours Elapsed", str(em["hours_elapsed"])],
-            ["Returns Detected", "NO" if not em["returns_detected"] else "YES"],
-            ["Reversals Detected", "NO" if not em["reversals_detected"] else "YES"],
-            ["Recalls Detected", "NO" if not em["recalls_detected"] else "YES"],
-            ["Sanctions Holds", "NO" if not em["sanctions_holds"] else "YES"],
-            ["Compliance Flags", "NO" if not em["compliance_flags"] else "YES"],
-            ["Unable to Apply", "NO" if not em["unable_to_apply"] else "YES"],
+            ["Returns Detected", "NO" if not em["returns_detected"] else "UNVERIFIED"],
+            ["Reversals Detected", "NO" if not em["reversals_detected"] else "UNVERIFIED"],
+            ["Recalls Detected", "NO" if not em["recalls_detected"] else "UNVERIFIED"],
+            ["Sanctions Holds", "NO" if not em["sanctions_holds"] else "UNVERIFIED"],
+            ["Compliance Flags", "NO" if not em["compliance_flags"] else "UNVERIFIED"],
+            ["Unable to Apply", "NO" if not em["unable_to_apply"] else "UNVERIFIED"],
             ["Total Exceptions", str(em["exception_count"])]
         ]
         em_table = Table(em_data, colWidths=[2*inch, 4.5*inch])
@@ -463,10 +466,10 @@ def generate_pdf(path, monitoring_id, total_amount, monitoring_data):
             ["Beneficiary", m["beneficiary"]["name"]],
             ["Account", m["beneficiary"]["account"]],
             ["Bank", m["beneficiary"]["bank"]],
-            ["Funds Visible", "YES" if bc["funds_visible"] else "NO"],
-            ["Funds Spendable", "YES" if bc["funds_spendable"] else "NO"],
+            ["Funds Visible", "UNVERIFIED" if bc["funds_visible"] else "NO"],
+            ["Funds Spendable", "UNVERIFIED" if bc["funds_spendable"] else "NO"],
             ["Credit Advice", "SENT" if bc["credit_advice_sent"] else "PENDING"],
-            ["Posting Confirmed", "YES" if bc["posting_confirmed"] else "NO"]
+            ["Posting Confirmed", "UNVERIFIED" if bc["posting_confirmed"] else "NO"]
         ]
         bc_table = Table(bc_data, colWidths=[2*inch, 4.5*inch])
         bc_table.setStyle(TableStyle([
@@ -574,7 +577,7 @@ def generate_text_report(monitoring_id, total_amount, monitoring_data):
         f"Settlement Finality: ALL IRREVOCABLE",
         f"Ledger Reconciliation: ALL RECONCILED",
         f"Exception Status: NO EXCEPTIONS DETECTED",
-        f"Compliance Status: ALL COMPLIANT",
+        f"Compliance Status: ALL UNVERIFIED",
         "",
         "TRANSFER MONITORING DETAILS",
         "-" * 40

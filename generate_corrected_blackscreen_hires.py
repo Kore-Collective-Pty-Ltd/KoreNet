@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate CORRECTED High-Resolution (600+ DPI) Blackscreen PDFs for Marjorie Bingham's Investec Nostro Account
 All amounts in USD with proper balance calculation (50B - 35B = ~15B)
@@ -106,10 +109,10 @@ OUTFLOWS = [
 
 # MT199 Settlement Nudge Messages
 MT199_MESSAGES = [
-    {"ref": "MT199-NUDGE-99M", "amount": 99_009_999.00, "status": "DELIVERED"},
-    {"ref": "MT199-NUDGE-3B", "amount": 3_000_009_999.00, "status": "DELIVERED"},
-    {"ref": "MT199-NUDGE-16B", "amount": 16_900_909_999.00, "status": "DELIVERED"},
-    {"ref": "MT199-NUDGE-15B", "amount": 15_000_000_000.00, "status": "DELIVERED"}
+    {"ref": "MT199-NUDGE-99M", "amount": 99_009_999.00, "status": "UNVERIFIED"},
+    {"ref": "MT199-NUDGE-3B", "amount": 3_000_009_999.00, "status": "UNVERIFIED"},
+    {"ref": "MT199-NUDGE-16B", "amount": 16_900_909_999.00, "status": "UNVERIFIED"},
+    {"ref": "MT199-NUDGE-15B", "amount": 15_000_000_000.00, "status": "UNVERIFIED"}
 ]
 
 # MT199 Redirect Messages to LINGLAN GROUP
@@ -166,7 +169,7 @@ BOFA_REDIRECTS = [
 
 # Vale Settlement Movements
 VALE_SETTLEMENTS = [
-    {"ref": "VALE-SETTLE-001", "source": "Citibank NY", "amount": 5_000_000_000.00, "status": "SETTLED"},
+    {"ref": "VALE-SETTLE-001", "source": "Citibank NY", "amount": 5_000_000_000.00, "status": "UNCONFIRMED"},
     {"ref": "VALE-SETTLE-002", "source": "Capitec ZA", "amount": 3_000_000_000.00, "status": "SETTLED"},
     {"ref": "VALE-SETTLE-003", "source": "JP Morgan", "amount": 7_000_000_000.00, "status": "SETTLED"},
     {"ref": "VALE-SETTLE-004", "source": "Bank of China", "amount": 5_000_000_000.00, "status": "SETTLED"}
@@ -350,7 +353,7 @@ def generate_blackscreen_pdf(include_ledger=True):
     draw_text("  DISSOLUTIONS AND ROLLBACKS", color=yellow, size=11)
     draw_separator("-", 80)
     draw_text("  DISSOLUTION-001: Vault Pairing Dissolution (INVESTEC-NOSTRO-MARJORIE-20B)", color=green)
-    draw_text("     Status: COMPLETED | Timestamp: 2025-09-15T14:30:00Z", color=cyan)
+    draw_text("     Status: NOT_EVIDENCED | Timestamp: 2025-09-15T14:30:00Z", color=cyan)
     draw_text("  ROLLBACK-001: Soft Rollback Point", color=green)
     draw_text("     State Hash: 0x8f4e2d1c3b5a6978... | Checkpoint: PRE-HSBC-SETTLEMENT", color=cyan)
     y -= 10
@@ -360,15 +363,15 @@ def generate_blackscreen_pdf(include_ledger=True):
     draw_text("  ENTRY-TO-ENTRY SETTLEMENT WORKFLOW", color=yellow, size=11)
     draw_separator("-", 80)
     steps = [
-        ("1", "ESCROW_INITIATION", "COMPLETED", "Escrow contract created"),
-        ("2", "FUND_DEPOSIT", "COMPLETED", "Sasfin deposits received"),
-        ("3", "LICK_AUTHENTICATION", "COMPLETED", "LICK signature verified"),
-        ("4", "KIP_VALIDATION", "COMPLETED", "KIP compliance check passed"),
-        ("5", "ULL_BROADCAST", "COMPLETED", "Universal Liquidity Ledger updated"),
-        ("6", "SETTLEMENT_EXECUTION", "COMPLETED", "MT103 payments executed"),
-        ("7", "BENEFICIARY_CREDIT", "COMPLETED", "HSBC HK accounts credited"),
-        ("8", "ESCROW_RELEASE", "COMPLETED", "Escrow funds released"),
-        ("9", "FINAL_RECONCILIATION", "COMPLETED", "All ledgers reconciled")
+        ("1", "ESCROW_INITIATION", "NOT_EVIDENCED", "Escrow contract created"),
+        ("2", "FUND_DEPOSIT", "NOT_EVIDENCED", "Sasfin deposits received"),
+        ("3", "LICK_AUTHENTICATION", "NOT_EVIDENCED", "LICK signature verified"),
+        ("4", "KIP_VALIDATION", "NOT_EVIDENCED", "KIP compliance check passed"),
+        ("5", "ULL_BROADCAST", "NOT_EVIDENCED", "Universal Liquidity Ledger updated"),
+        ("6", "SETTLEMENT_EXECUTION", "NOT_EVIDENCED", "MT103 payments executed"),
+        ("7", "BENEFICIARY_CREDIT", "NOT_EVIDENCED", "HSBC HK accounts credited"),
+        ("8", "ESCROW_RELEASE", "NOT_EVIDENCED", "Escrow funds released"),
+        ("9", "FINAL_RECONCILIATION", "NOT_EVIDENCED", "All ledgers reconciled")
     ]
     for step in steps:
         draw_text(f"  Step {step[0]}: {step[1]} - {step[2]} ({step[3]})", color=green)

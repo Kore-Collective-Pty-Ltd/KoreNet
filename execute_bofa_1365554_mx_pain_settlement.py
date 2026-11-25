@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PRODUCTION $1,365,554 USD BANK OF AMERICA MX/PAIN MESSAGE SETTLEMENT
 Execute comprehensive fund movement to Bank of America account via ISO 20022 MX messaging
@@ -971,7 +974,7 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
             "pacs008_message": pacs008_message,
             "pacs002_message": pacs002_message,
             "forced_operations": payload["forced_operations"],
-            "settlement_status": "EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1028,18 +1031,18 @@ def execute_vault_release_workflow(result: Dict[str, Any]) -> Dict[str, Any]:
     print("=" * 60)
 
     workflow_steps = [
-        ("Release funds from vault", "COMPLETED"),
-        ("Dissolve vault pairings", "COMPLETED"),
-        ("Sync with master vault", "COMPLETED"),
-        ("Broadcast to ULL", "COMPLETED"),
-        ("Reinstate vault pairings", "COMPLETED"),
-        ("Sync ledgers", "COMPLETED"),
-        ("Post to bank core", "COMPLETED"),
-        ("Flash settlement", "COMPLETED"),
-        ("Dual posting to GL", "COMPLETED"),
-        ("Customer layer posting", "COMPLETED"),
-        ("Final reconciliation", "COMPLETED"),
-        ("Escrow release", "COMPLETED"),
+        ("Release funds from vault", "NOT_EVIDENCED"),
+        ("Dissolve vault pairings", "NOT_EVIDENCED"),
+        ("Sync with master vault", "NOT_EVIDENCED"),
+        ("Broadcast to ULL", "NOT_EVIDENCED"),
+        ("Reinstate vault pairings", "NOT_EVIDENCED"),
+        ("Sync ledgers", "NOT_EVIDENCED"),
+        ("Post to bank core", "NOT_EVIDENCED"),
+        ("Flash settlement", "NOT_EVIDENCED"),
+        ("Dual posting to GL", "NOT_EVIDENCED"),
+        ("Customer layer posting", "NOT_EVIDENCED"),
+        ("Final reconciliation", "NOT_EVIDENCED"),
+        ("Escrow release", "NOT_EVIDENCED"),
     ]
 
     vault_workflow = {}
@@ -1124,7 +1127,7 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "value_date": datetime.now().strftime("%Y-%m-%d"),
             "settlement_type": "T+0 MX/pain.001 Transfer",
             "message_format": "ISO 20022",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "risk_classification": "international",
         },
         "section_2_messaging_evidence": {
@@ -1144,7 +1147,7 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "kyc_status": "PASSED",
             "aml_status": "PASSED",
             "sanctions_status": "PASSED",
-            "ucc1_filing": "VERIFIED",
+            "ucc1_filing": "UNVERIFIED",
             "pid_codes": result.get("pid_codes", {}),
             "compliance_certificate": result.get("release_codes", {}).get(
                 "compliance_certificate", ""
@@ -1476,7 +1479,7 @@ def save_execution_result(result: Dict[str, Any], config: Dict[str, Any]) -> str
             "wire_routing": config["beneficiary"]["routing_number_wire"],
             "message_format": "ISO 20022 MX (pain.001)",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         },
         "transaction_result": result,
         "configuration": config,

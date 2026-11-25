@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SARB Clearance Certificate Generator for FNB BW Maiden 4B ZAR Transfer
 
@@ -413,7 +416,7 @@ class SARBClearanceCertificateGenerator:
         # Clearance Status
         story.append(
             Paragraph(
-                "<b>CLEARANCE STATUS: APPROVED</b>",
+                "<b>CLEARANCE STATUS: UNVERIFIED</b>",
                 ParagraphStyle(
                     name="ClearanceStatus",
                     fontSize=16,
@@ -435,11 +438,11 @@ class SARBClearanceCertificateGenerator:
         )
 
         compliance_items = [
-            ("Exchange Control Compliance", "APPROVED", self.excon_ref),
-            ("AML/CFT Screening", "CLEARED", self.compliance_ref),
-            ("FICA Verification", "VERIFIED", f"FICA-{uuid.uuid4().hex[:8].upper()}"),
-            ("Sanctions Screening", "CLEARED", f"SANC-{uuid.uuid4().hex[:8].upper()}"),
-            ("Source of Funds Verification", "VERIFIED", f"SOF-{uuid.uuid4().hex[:8].upper()}"),
+            ("Exchange Control Compliance", "UNVERIFIED", self.excon_ref),
+            ("AML/CFT Screening", "UNVERIFIED", self.compliance_ref),
+            ("FICA Verification", "UNVERIFIED", f"FICA-{uuid.uuid4().hex[:8].upper()}"),
+            ("Sanctions Screening", "UNVERIFIED", f"SANC-{uuid.uuid4().hex[:8].upper()}"),
+            ("Source of Funds Verification", "UNVERIFIED", f"SOF-{uuid.uuid4().hex[:8].upper()}"),
             ("Large Value Transaction Report", "FILED", f"LVTR-{uuid.uuid4().hex[:8].upper()}"),
         ]
 
@@ -661,7 +664,7 @@ class SARBClearanceCertificateGenerator:
         # Settlement Details
         settlement_data = [
             ["Settlement Type:", "RTGS - Real Time Gross Settlement"],
-            ["Settlement Status:", "SETTLED"],
+            ["Settlement Status:", "UNCONFIRMED"],
             ["Settlement Date:", TRANSFER_DETAILS["settlement_date"]],
             ["Settlement Time:", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Value Date:", TRANSFER_DETAILS["value_date"]],
@@ -795,13 +798,13 @@ class SARBClearanceCertificateGenerator:
             "excon_reference": self.excon_ref,
             "compliance_reference": self.compliance_ref,
             "transfer_details": TRANSFER_DETAILS,
-            "clearance_status": "APPROVED",
+            "clearance_status": "UNVERIFIED",
             "compliance_checks": {
-                "exchange_control": "APPROVED",
-                "aml_cft_screening": "CLEARED",
-                "fica_verification": "VERIFIED",
-                "sanctions_screening": "CLEARED",
-                "source_of_funds": "VERIFIED",
+                "exchange_control": "UNVERIFIED",
+                "aml_cft_screening": "UNVERIFIED",
+                "fica_verification": "UNVERIFIED",
+                "sanctions_screening": "UNVERIFIED",
+                "source_of_funds": "UNVERIFIED",
                 "large_value_report": "FILED",
             },
             "signatories": [
@@ -867,7 +870,7 @@ class SARBClearanceCertificateGenerator:
         print("=" * 80)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "execution_id": EXECUTION_ID,
             "certificate_id": self.certificate_id,
             "samos_reference": self.samos_ref,

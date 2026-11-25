@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R114,000 ZAR Payment from SARB Treasury T+0 to Castello Di Monte at FNB Nostro
 with OmniFinalStateOrchestration, MX Messaging, GFO, and Post-Transfer Workflow
@@ -679,7 +682,7 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
             "uetr": uetr,
             "resyncType": "OMNIFINAL_MX",
             "forceAdvance": True,
-            "targetState": "SPENDABLE",
+            "targetState": "NOT_EVIDENCED",
         }
         return self._api_call("POST", url, payload, label="KIP-RESYNC")
 
@@ -713,7 +716,7 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
             "paymentId": kore_id,
             "koreId": kore_id,
             "clearingSystem": "PASA_EFT",
-            "confirmationStatus": "SETTLED",
+            "confirmationStatus": "UNCONFIRMED",
             "rawPayload": json.dumps(
                 {
                     "uetr": uetr,
@@ -1542,7 +1545,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
             },
             "escrow": {
                 "escrow_id": escrow_id,
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "settlement_txn_id": release_codes["settlement_txn_id"],
             },
             "lick_authentication": {
@@ -1576,17 +1579,17 @@ PLEASE CONFIRM RECEIPT AND CREDIT
             "notarization": notarization,
             "compliance": {
                 "certificate_number": release_codes["compliance_cert"],
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED",
-                "sanctions_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
                 "risk_assessment": "DOMESTIC",
             },
             "gbcc_monitoring": {
                 "sender_bank": GBCC_CONFIG,
                 "beneficiary_bank": GBCC_CONFIG_FNB,
             },
-            "status": "TRANSFER_COMPLETE",
-            "apo_state": "SPENDABLE",
+            "status": "UNCONFIRMED",
+            "apo_state": "NOT_EVIDENCED",
             # Only the crediting bank can state this; was hardcoded True.
             "funds_credited": require_verified_bank_acknowledgement(
                 BENEFICIARY["bank_name"], uetr

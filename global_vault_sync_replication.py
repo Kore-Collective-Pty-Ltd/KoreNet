@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Vault Sync and Replication
 ---------------------------------
@@ -1515,7 +1518,7 @@ class GlobalVaultSyncOrchestrator:
                 "vault_id": bank.vault_id,
                 "region": region,
                 "country": country,
-                "status": "CONFIRMED" if success else "PENDING",
+                "status": "UNCONFIRMED" if success else "PENDING",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1545,7 +1548,7 @@ class GlobalVaultSyncOrchestrator:
                 "account_id": bank.nostro_account_id,
                 "region": region,
                 "country": country,
-                "status": "CONFIRMED" if success else "PENDING",
+                "status": "UNCONFIRMED" if success else "PENDING",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -2030,7 +2033,7 @@ class GlobalVaultSyncOrchestrator:
                         logger.error(f"Bank processing failed: {e}")
 
             workflow_result["phases"]["bank_processing"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "banks_processed": len(self.banks_processed),
             }
 
@@ -2038,7 +2041,7 @@ class GlobalVaultSyncOrchestrator:
             logger.info("\nPHASE 3: LEDGER SYNCHRONIZATION")
             self.sync_ledgers()
             workflow_result["phases"]["ledger_sync"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "ledgers_synced": len(LEDGER_TYPES),
             }
 
@@ -2052,7 +2055,7 @@ class GlobalVaultSyncOrchestrator:
                 }
             )
             workflow_result["phases"]["ull_broadcast"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "broadcast_hash": broadcast_result["broadcast_hash"],
             }
 
@@ -2060,7 +2063,7 @@ class GlobalVaultSyncOrchestrator:
             logger.info("\nPHASE 5: DOCUMENTATION GENERATION")
             zip_path = self.create_documentation_zip()
             workflow_result["phases"]["documentation"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "zip_path": zip_path,
             }
 

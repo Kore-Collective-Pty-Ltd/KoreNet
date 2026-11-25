@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Citibank 50B ZAR Treasury Courtesy Deposit with NCD Issuance
 =============================================================
@@ -427,7 +430,7 @@ UV_MODES = [
     "VISIBLE",
     "DEPENDABLE",
     "AVAILABLE",
-    "SPENDABLE",
+    "NOT_EVIDENCED",
     "OMNIVISION",
     "OMNIVIEW",
     "SOVEREIGN",

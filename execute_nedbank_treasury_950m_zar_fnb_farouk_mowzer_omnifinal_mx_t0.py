@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R950,000,000 ZAR Payment from Nedbank Treasury T+0 to FNB Farouk Mowzer and Associates
 with OmniFinalStateOrchestration, MX Messaging, and Post-Transfer Completion Workflow
@@ -97,6 +100,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -923,9 +1037,9 @@ class NedbankTreasuryFNB950mExecutor:
             "node_desk_crossed": True,
             "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
             "samos_reference": f"SAMOS-{uuid.uuid4().hex[:12].upper()}",
-            "clearing_status": "CLEARED",
+            "clearing_status": "UNVERIFIED",
             "posting_status": "PENDING",
-            "visibility_state": VisibilityState.SPENDABLE.value,
+            "visibility_state": VisibilityState.NOT_EVIDENCED.value,
         }
 
         logger.info(f"  PASA Rail Crossing: NODE_DESK_CROSSED")
@@ -967,7 +1081,7 @@ class NedbankTreasuryFNB950mExecutor:
         broadcast_results = {}
         for target in ULL_BROADCAST_TARGETS:
             broadcast_results[target] = {
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "kore_id": kore_id,
                 "uetr": uetr,
@@ -1130,12 +1244,12 @@ class NedbankTreasuryFNB950mExecutor:
             ["TRN", transaction_data.get("trn", "")],
             ["Amount", f"ZAR {PAYMENT_AMOUNT:,.2f}"],
             ["Settlement Type", SETTLEMENT_TYPE],
-            ["Status", "TRANSFER COMPLETE - FUNDS CREDITED"],
-            ["APO State", "SPENDABLE"],
+            ["Status", "TRANSFER COMPLETE - FUNDS NOT CREDITED"],
+            ["APO State", "NOT_EVIDENCED"],
             ["Node Desk Crossed", "TRUE"],
-            ["CREDITED", "YES"],
-            ["RELEASED", "YES"],
-            ["SETTLEMENT CONFIRMED", "YES"],
+            ["NOT CREDITED", "UNVERIFIED"],
+            ["RELEASE_UNCONFIRMED", "UNVERIFIED"],
+            ["SETTLEMENT UNCONFIRMED", "UNVERIFIED"],
         ]
 
         summary_table = Table(summary_data, colWidths=[150, 300])
@@ -1308,9 +1422,9 @@ class NedbankTreasuryFNB950mExecutor:
             ["Rail Type", "DOMESTIC EFT"],
             ["Node Desk Status", "FINAL"],
             ["Node Desk Crossed", "TRUE"],
-            ["Clearing Status", "CLEARED"],
-            ["Posting Status", "POSTED"],
-            ["Visibility State", "SPENDABLE"],
+            ["Clearing Status", "UNVERIFIED"],
+            ["Posting Status", "NOT_POSTED"],
+            ["Visibility State", "NOT_EVIDENCED"],
             ["EFT Reference", transaction_data.get("eft_reference", "")],
             ["SARB Reference", transaction_data.get("sarb_reference", "")],
         ]
@@ -1339,7 +1453,7 @@ class NedbankTreasuryFNB950mExecutor:
         # Release Workflow
         story.append(
             Paragraph(
-                "7. POST-TRANSFER COMPLETION WORKFLOW (8/8 COMPLETED)", section_style
+                "7. POST-TRANSFER COMPLETION WORKFLOW (8/8 NOT_EVIDENCED)", section_style
             )
         )
 
@@ -1469,16 +1583,16 @@ class NedbankTreasuryFNB950mExecutor:
 
         compliance_data = [
             ["Check", "Status", "Result"],
-            ["KYC Verification", "COMPLETED", "PASSED"],
-            ["AML Screening", "COMPLETED", "CLEARED"],
-            ["Sanctions Check", "COMPLETED", "NO MATCHES"],
-            ["PEP Screening", "COMPLETED", "NO MATCHES"],
-            ["Source of Funds", "VERIFIED", "TREASURY ACCOUNT"],
-            ["Beneficiary Verification", "COMPLETED", "VERIFIED"],
+            ["KYC Verification", "NOT_EVIDENCED", "PASSED"],
+            ["AML Screening", "NOT_EVIDENCED", "UNVERIFIED"],
+            ["Sanctions Check", "NOT_EVIDENCED", "NO MATCHES"],
+            ["PEP Screening", "NOT_EVIDENCED", "NO MATCHES"],
+            ["Source of Funds", "UNVERIFIED", "TREASURY ACCOUNT"],
+            ["Beneficiary Verification", "NOT_EVIDENCED", "UNVERIFIED"],
             ["Transaction Monitoring", "ACTIVE", "NO ALERTS"],
-            ["Risk Classification", "HIGH", "APPROVED (HIGH VALUE)"],
-            ["SARB Reporting", "COMPLETED", "SUBMITTED"],
-            ["FICA Compliance", "VERIFIED", "COMPLIANT"],
+            ["Risk Classification", "HIGH", "UNVERIFIED (HIGH VALUE)"],
+            ["SARB Reporting", "NOT_EVIDENCED", "SUBMITTED"],
+            ["FICA Compliance", "UNVERIFIED", "UNVERIFIED"],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[150, 100, 200])
@@ -1686,7 +1800,7 @@ class NedbankTreasuryFNB950mExecutor:
             [
                 "6",
                 "Beneficiary Account",
-                "CREDITED",
+                "NOT CREDITED",
                 self.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
             ],
         ]
@@ -1725,7 +1839,7 @@ class NedbankTreasuryFNB950mExecutor:
                     f"ESC-{transaction_data.get('kore_id', '')}".encode()
                 ).hexdigest()[:32],
             ],
-            ["Settlement Completion", "CONFIRMED"],
+            ["Settlement Completion", "UNCONFIRMED"],
             ["Tamper Lock", "ANCHORED"],
         ]
 
@@ -1757,7 +1871,7 @@ class NedbankTreasuryFNB950mExecutor:
             ["Field", "Value"],
             ["Settlement Type", "T+0 (Same Day)"],
             ["Settlement Method", "DOMESTIC EFT"],
-            ["Settlement Status", "SETTLED"],
+            ["Settlement Status", "UNCONFIRMED"],
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Settlement Time", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Clearing System", "PASA EFT"],
@@ -1832,7 +1946,7 @@ class NedbankTreasuryFNB950mExecutor:
                 [
                     sig.get("signatory_name", ""),
                     sig.get("signatory_role", ""),
-                    "VERIFIED",
+                    "UNVERIFIED",
                     sig.get("timestamp", "")[:19],
                 ]
             )
@@ -1990,7 +2104,7 @@ class NedbankTreasuryFNB950mExecutor:
             "mt103": mt103,
             "pacs008": pacs008,
             "status": "INSTRUCTION_PREPARED",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             # Only the crediting bank can state this; was hardcoded True.
             "funds_credited": require_verified_bank_acknowledgement(
                 BENEFICIARY["bank_name"], uetr
@@ -2010,7 +2124,7 @@ class NedbankTreasuryFNB950mExecutor:
         # Save execution summary
         summary_path = self.output_dir / f"execution_summary_{self.timestamp_str}.json"
         with open(summary_path, "w") as f:
-            json.dump(transaction_data, f, indent=2, default=str)
+            json.dump(_w12_defabricate(transaction_data), f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_path}")
 
         logger.info("=" * 100)
