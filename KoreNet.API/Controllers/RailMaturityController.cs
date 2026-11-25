@@ -15,6 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/rail-maturity")]
+    [Authorize]
     public class RailMaturityController : ControllerBase
     {
         private readonly IRailMaturityScoringService _scoringService;

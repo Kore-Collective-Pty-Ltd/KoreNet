@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/payment")]
+    [Authorize]
     public partial class MT199NudgeController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -29,7 +30,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("mt199-nudge")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(MT199NudgeResponse), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]

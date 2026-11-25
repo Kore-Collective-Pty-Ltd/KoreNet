@@ -14,6 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("qpm/v3")]
+    [Authorize]
     public partial class QuantumPostmanController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -41,7 +42,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

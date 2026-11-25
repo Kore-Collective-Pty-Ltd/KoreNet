@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/treasury-ops")]
+    [Authorize]
     public partial class TreasuryOpsContactController : ControllerBase
         {
             private readonly ILogger<TreasuryOpsContactController> _logger;

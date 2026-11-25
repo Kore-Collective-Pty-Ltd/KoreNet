@@ -38,6 +38,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/[controller]")]
 
+[Authorize]
+
 public class KoreBridgeRelayController : ControllerBase
 
 {

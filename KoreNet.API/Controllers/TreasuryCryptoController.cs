@@ -20,6 +20,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/treasury/crypto")]
+    [Authorize]
     public partial class TreasuryCryptoController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

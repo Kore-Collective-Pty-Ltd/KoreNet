@@ -41,6 +41,7 @@ namespace KoreNet.API.Controllers
     [Route("api/v1/restrictions")]
     [Route("api/orchestrator/restrictions")]
     [Route("api/fabric/restrictions")]
+    [Authorize]
     public partial class GlobalRestrictionImportController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -110,7 +111,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("global-import")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalRestrictionImportResult>> ImportRestrictionsGlobally(
             [FromBody] GlobalRestrictionImportRequest? request,
             CancellationToken ct)
@@ -206,7 +206,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("import/{source}")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<DataSourceImportResult>> ImportFromSource(
             string source,
             [FromBody] SourceImportRequest? request,

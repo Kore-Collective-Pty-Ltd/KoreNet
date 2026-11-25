@@ -21,6 +21,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/priority")]
+    [Authorize]
     public class PriorityServiceController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -126,7 +127,6 @@ namespace KoreNet.API.Controllers
         /// Called by: priority-service-integration CronJob (*/10 * * * *)
         /// </summary>
         [HttpPost("integrate")]
-        [AllowAnonymous]
         public async Task<IActionResult> IntegrateServices(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-INTEGRATE-{DateTime.UtcNow:yyyyMMddHHmmss}";
@@ -172,7 +172,6 @@ namespace KoreNet.API.Controllers
         /// Called by: priority-service-sync CronJob (*/15 * * * *)
         /// </summary>
         [HttpPost("sync")]
-        [AllowAnonymous]
         public async Task<IActionResult> SynchronizeServices(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}";
@@ -264,7 +263,6 @@ namespace KoreNet.API.Controllers
         /// 6-step workflow: Health -> Integration -> Sync -> Celestial State -> Portal Cross-Integration -> Validation
         /// </summary>
         [HttpPost("genesis/phase4/execute")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteGenesisPhase4(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"GENESIS-PHASE4-{DateTime.UtcNow:yyyyMMddHHmmss}";
@@ -403,6 +401,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
+    [AllowAnonymous]
     public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     /// <summary>
     /// Readiness.
@@ -413,6 +412,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
+    [AllowAnonymous]
     public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// Metrics.
@@ -423,6 +423,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
+    [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "PriorityService", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
     /// <summary>
     /// Lick Authenticate.
