@@ -715,7 +715,6 @@ type GodmodeExecutableRunbook = {
 };
 
 const TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID = 'RB-TYGANPAY-TENANT-ONBOARD-001';
-const LEDGERGRAPH_POSTGRES_RUNBOOK_ID = 'RB-LEDGERGRAPH-POSTGRES-001';
 const MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID =
   'RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001';
 const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
@@ -8821,26 +8820,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Provisions a dedicated AKS Workload Identity, assigns Viewer on the verified KoreNet Fabric workspace, rolls an immutable module image, verifies workspace/capacity/Lakehouse/SQL evidence, and rolls back Kubernetes plus the Fabric role on failure.',
   },
-    {
-        runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-        title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
-        registered: true,
-        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_POSTGRES', false),
-        eligibleOnlyAfterArming: true,
-        executionIntentRequired: true,
-        executable: true,
-        executionPath: 'python-script',
-        requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
-        optionalParams: ['execute'],
-        movesMoney: false,
-        setsCustomerVisible: false,
-        directExecutionSupported: true,
-        risk: 'HIGH',
-        specPath: 'config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml',
-        registrationStatus: 'ACTIVE',
-        implementationStatus: 'READY',
-        note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
-      },
   {
     runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
     title: 'Azure SQL LedgerGraph Read-Only View Deployment',
@@ -8942,26 +8921,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Exact-hash additive CRM migrations 002 and 004, with OAuth migration 005 only when includeOauthEphemera=true and migration005Sha256 matches. Uses Entra-token auth; preserves legacy crm_pnr_go_live_state and any OAuth records during rollback.',
-  },
-  {
-    runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
-    title: 'Azure SQL LedgerGraph Read-Only View Deployment',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_MSSQL', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
-    optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
   },
   {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
@@ -11964,24 +11923,6 @@ function createMcpServer(): McpServer {
               risk: 'HIGH',
               note: 'Create-only dedicated RTGS egress, exact Workload Identity federation, vault-scoped secret access, immutable mTLS image, server dry-run, health gate, and bounded rollback.',
             },
-              {
-                            runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-                            title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
-                            executable: true,
-                            executionPath: 'python-script',
-                            scriptPath: 'Scripts/rb_ledgergraph_postgres_001.py',
-                            confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001',
-                            requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
-                            optionalParams: ['execute'],
-                            movesMoney: false,
-                            setsCustomerVisible: false,
-                            idempotent: true,
-                            pnrPreflightRequired: true,
-                            approvalEnvelopeRequired: true,
-                            autoRollbackOnFailure: true,
-                            risk: 'HIGH',
-                            note: 'Exact-hash additive PostgreSQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
-                          },
             {
               runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
               title: 'Azure SQL LedgerGraph Read-Only View Deployment',
@@ -16426,16 +16367,6 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Microsoft Fabric identity, workspace authorization, rollout, and rollback diagnostics.`);
-      }
-    } else if (runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_ledgergraph_mssql_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review LedgerGraph source-contract, migration, verification, and rollback diagnostics.`);
       }
     } else if (runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
