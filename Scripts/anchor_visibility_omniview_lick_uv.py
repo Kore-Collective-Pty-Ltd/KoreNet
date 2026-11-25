@@ -4,6 +4,11 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 ANCHOR VISIBILITY WITH OMNIVIEW + ALL LICK TYPES + UV
 Comprehensive visibility anchoring that combines:
@@ -98,7 +103,7 @@ class UVEnforcement:
     """Universal Visibility enforcement status"""
     enabled: bool = True
     visibility_status: str = 'ENFORCED'
-    apo_state: str = 'SPENDABLE'
+    apo_state: str = 'NOT_EVIDENCED'
     omniview_status: str = 'ACTIVE'
     repair_plan_status: str = 'NONE_REQUIRED'
 

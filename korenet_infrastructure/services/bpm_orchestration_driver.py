@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Drive BPM workflow instances through real sovereign orchestration phases."""
 
 from __future__ import annotations
@@ -94,7 +99,7 @@ def _transition_instance(
     )
     if to_state in defn.get("terminal_states", []):
         _INSTANCES.emit(
-            "WORKFLOW_INSTANCE_COMPLETED",
+            "NOT_EVIDENCED",
             instance_id,
             {"final_state": to_state, "at": now},
             alert=True,
