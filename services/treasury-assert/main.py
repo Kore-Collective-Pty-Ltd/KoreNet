@@ -26,6 +26,16 @@ Configuration (out-of-band):
         caller-minted decision bodies are rejected (fail closed).
 """
 
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+
+
 import hashlib
 import json
 import logging
@@ -494,16 +504,16 @@ def _gated_post(
             },
         )
 
-    _CLAIMS.mark(key, "POSTED")
+    _CLAIMS.mark(key, "LEDGER_ACCEPTED")
     return JSONResponse(
         status_code=200,
         content={
             "id": key,
-            "status": "POSTED",
+            "status": "LEDGER_ACCEPTED",
             "durableDecision": dec,
             "ledgerResponse": ledger_response,
             "outcomeFacts": pt_outcome_facts(
-                assertion="POSTED",
+                assertion="LEDGER_ACCEPTED",
                 posting={"status": "ACCEPTED_BY_LEDGER", "response": ledger_response},
                 credit=ledger_response.get("credit")
                 if isinstance(ledger_response.get("credit"), dict)

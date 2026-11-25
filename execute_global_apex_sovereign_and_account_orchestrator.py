@@ -1737,7 +1737,7 @@ class GlobalApexSovereignAccountOrchestrator:
             notarization = self.generate_four_signatory_notarization()
 
             # Complete execution
-            self.result.status = "COMPLETED"
+            self.result.status = "COMPLETED_LOCAL"
             self.result.end_time = datetime.now(timezone.utc).isoformat()
             start_dt = datetime.fromisoformat(
                 self.result.start_time.replace("Z", "+00:00")
@@ -1995,7 +1995,7 @@ def main():
     result = orchestrator.execute_complete_workflow()
 
     # Return exit code based on status
-    return 0 if result.status == "COMPLETED" else 1
+    return 0 if result.status in ("COMPLETED", "COMPLETED_LOCAL") else 1
 
 
 if __name__ == "__main__":

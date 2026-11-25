@@ -872,7 +872,7 @@ def main():
     results["total_operations"] = (
         results["overdraft_extensions"] + results["drawdowns_executed"]
     )
-    results["overall_status"] = "COMPLETED"
+    results["overall_status"] = "COMPLETED_LOCAL"
 
     # Generate outputs
     print("\n" + "=" * 70)

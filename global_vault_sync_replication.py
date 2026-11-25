@@ -1638,7 +1638,7 @@ class GlobalVaultSyncOrchestrator:
         sync_results["sync_hash"] = hashlib.sha256(
             json.dumps(sync_results["ledgers_synced"]).encode()
         ).hexdigest()
-        sync_results["status"] = "COMPLETED"
+        sync_results["status"] = "COMPLETED_LOCAL"
 
         self.ledger_sync_results = sync_results
         return sync_results
