@@ -592,7 +592,7 @@ class KIPReportGenerator:
                 "new_account": NEW_BENEFICIARY["account_number"],
                 "bank": NEW_BENEFICIARY["bank"],
                 "swift_code": NEW_BENEFICIARY["swift_code"],
-                "status": "SETTLED_AND_RELEASED",
+                "status": "UNCONFIRMED",
             },
             "messaging_evidence": {
                 "mt103": escrow_contract["layers"]["payment_execution"]["result"],

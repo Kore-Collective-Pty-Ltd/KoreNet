@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 """
 KoreNet CRM Portal
 ------------------
@@ -15355,7 +15359,7 @@ def fund_card_via_pasa(card_id: str):
                     "pasa_rail_crossed": True,
                     "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
                     "node_desk_status": "FINAL",
-                    "apo_state": "SPENDABLE",
+                    "apo_state": "NOT_EVIDENCED",
                     "apo_transitions": {
                         "VISIBLE": apo_visible_at.isoformat(),
                         "DEPENDABLE": apo_dependable_at.isoformat(),

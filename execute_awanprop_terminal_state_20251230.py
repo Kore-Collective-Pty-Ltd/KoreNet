@@ -475,7 +475,7 @@ def execute_beneficiary_ledger_credit_posted(txn):
     """
     posting_id = f"LEDGER-POST-{secrets.token_hex(6).upper()}"
     event = {
-        "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+        "event_type": "BENEFICIARY_LEDGER_CREDIT_UNCONFIRMED",
         "event_id": generate_terminal_event_id(),
         "transfer_id": txn["transfer_id"],
         "uetr": txn["uetr"],

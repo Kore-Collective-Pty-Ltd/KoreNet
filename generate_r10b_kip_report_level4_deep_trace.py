@@ -264,7 +264,7 @@ class R10BKipReportGenerator:
                         "timestamp": "2025-09-26T13:28:13.143940Z",
                         "action": "VAULT_DEBIT_INITIATION",
                         "amount": f"ZAR {self.transfer_data['amount']}",
-                        "status": "FUNDS_RELEASED",
+                        "status": "FUNDS_RELEASE_UNCONFIRMED",
                         "verification_hash": f"0x{uuid.uuid4().hex[:64]}",
                         "operator": "FNB_CORE_BANKING_SYSTEM",
                         "fund_location": f"Released from FNB Vault {self.transfer_data['source_account']}",

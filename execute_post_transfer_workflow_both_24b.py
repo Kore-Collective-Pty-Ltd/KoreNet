@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -591,8 +592,8 @@ class PostTransferWorkflow:
         """Broadcast to all 15 ULL systems"""
         results = {}
         for target in ULL_TARGETS:
-            results[target] = "DELIVERED"
-            print(f"[ULL] Broadcast to {target}: DELIVERED")
+            results[target] = "UNVERIFIED"
+            print(f"[ULL] Broadcast to {target}: UNVERIFIED")
         return results
 
     # ==================== TRANSFER 1 WORKFLOW ====================
@@ -953,7 +954,7 @@ class PostTransferWorkflow:
         story.append(Paragraph("9. ULL BROADCAST (15 SYSTEMS)", header_style))
         ull_data = [["System", "Status"]]
         for target in ULL_TARGETS:
-            ull_data.append([target, "DELIVERED"])
+            ull_data.append([target, "UNVERIFIED"])
         ull_table = Table(ull_data, colWidths=[200, 300])
         ull_table.setStyle(
             TableStyle(
@@ -1476,7 +1477,7 @@ class PostTransferWorkflow:
         story.append(Paragraph("9. ULL BROADCAST (15 SYSTEMS)", header_style))
         ull_data = [["System", "Status"]]
         for target in ULL_TARGETS:
-            ull_data.append([target, "DELIVERED"])
+            ull_data.append([target, "UNVERIFIED"])
         ull_table = Table(ull_data, colWidths=[200, 300])
         ull_table.setStyle(
             TableStyle(

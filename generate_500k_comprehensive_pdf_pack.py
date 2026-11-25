@@ -493,7 +493,7 @@ def generate_comprehensive_pdf_pack():
             "vault_balance_after": "ZAR 19,999,500,000.00",
             "transfer_confirmed": True,
             "beneficiary_credit_confirmed": True,
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "ull_broadcast_status": "NOT_EVIDENCED",
             "all_systems_synced": True,
             "ledger_reconciliation": "BALANCED",

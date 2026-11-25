@@ -212,7 +212,7 @@ class BankOfChina100MResyncWithKIP:
                 "approvedBy": ["General Benjii", "BW Maiden"],
                 "complianceStatus": "FULLY_COMPLIANT",
                 "riskAssessment": "LOW_RISK",
-                "settlementFinality": "IRREVOCABLE",
+                "settlementFinality": "UNVERIFIED",
                 "amlStatus": "UNVERIFIED",
                 "sanctionsCheck": "PASSED",
             },

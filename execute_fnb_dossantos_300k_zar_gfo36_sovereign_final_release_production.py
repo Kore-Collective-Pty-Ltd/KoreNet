@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
 """
@@ -467,7 +471,7 @@ def main() -> int:
     bundle["ullLedger"] = phase_ull_ledger_manifest(ids)
     bundle["phases"]["ullLedger"] = "COMPLETE"
 
-    bundle["finalStatus"] = "RELEASED_SPENDABLE_SOVEREIGN_GFO36"
+    bundle["finalStatus"] = "UNCONFIRMED"
     bundle["apoState"] = "NOT_EVIDENCED"
     bundle["completedAt"] = datetime.now(timezone.utc).isoformat()
 

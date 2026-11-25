@@ -1012,7 +1012,7 @@ class BlackstoneDualSEPAWorkflow:
                     "type": "BENEFICIARY",
                     "account": payment["iban"],
                     "timestamp": timestamp.isoformat(),
-                    "action": "FUNDS_AVAILABLE",
+                    "action": "FUNDS_AVAILABLE_UNCONFIRMED",
                     "status": "NOT_EVIDENCED",
                 },
             ],
@@ -1128,7 +1128,7 @@ class BlackstoneDualSEPAWorkflow:
                     "actor": "Clearing System",
                 },
                 {
-                    "action": "BENEFICIARY_CREDITED",
+                    "action": "BENEFICIARY_CREDIT_UNCONFIRMED",
                     "timestamp": timestamp.isoformat(),
                     "actor": payment["bank_name"],
                 },

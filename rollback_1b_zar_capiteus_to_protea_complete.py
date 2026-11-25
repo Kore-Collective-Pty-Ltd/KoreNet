@@ -1232,7 +1232,7 @@ class Rollback1BCapiteusToProtea:
             "dynamicsNote": "ROLLBACK: RELEASE_UNCONFIRMED TO ORIGINAL SOURCE LEDGER (PROTEA)",
             "ackRequested": True,
             "rollbackMode": True,
-            "status": "FORCED_POSTED",
+            "status": "FORCED_POST_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.results["mt910"] = mt910

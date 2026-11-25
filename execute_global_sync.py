@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1435,7 +1436,7 @@ def phase_7_global_broadcast():
             "timestamp": datetime.now().isoformat(),
         }
         phase_results["broadcasts"].append(broadcast)
-        print(f"    Broadcast: {system} - DELIVERED")
+        print(f"    Broadcast: {system} - UNVERIFIED")
 
     # LICK Authentication
     print("\n  Executing LICK Authentication...")

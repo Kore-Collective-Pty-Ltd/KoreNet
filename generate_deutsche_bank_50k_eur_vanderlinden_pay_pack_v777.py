@@ -684,7 +684,7 @@ For any queries, please contact:
             ['Settlement Method', self.tx['settlement_type']],
             ['Settlement Date', self.tx['value_date']],
             ['Settlement Time', '05:57:13 UTC'],
-            ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
+            ['Settlement Status', 'UNVERIFIED'],
             ['', ''],
             ['CLEARING SYSTEM', ''],
             ['Clearing System', 'TARGET2 (Trans-European Automated Real-time Gross Settlement)'],
@@ -942,7 +942,7 @@ TRACKING CODE: {tracking_code}"""
         gpi_data = [
             ['Field', 'Value'],
             ['UETR', self.tx['uetr']],
-            ['GPI Status', 'ACSC (Accepted Settlement Completed)'],
+            ['GPI Status', 'UNVERIFIED'],
             ['Tracker Status', 'NOT_EVIDENCED'],
             ['Originator', f"{self.tx['originator_bank']} ({self.tx['originator_swift']})"],
             ['Beneficiary', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],

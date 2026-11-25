@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -717,7 +718,7 @@ class CitibankFedwireTransfer:
             "timestamp": self.timestamp.isoformat(),
         }
         for target in ull_targets:
-            logger.info(f"  Broadcasting to {target}... DELIVERED")
+            logger.info(f"  Broadcasting to {target}... UNVERIFIED")
         return broadcast_result
 
     def generate_mt103(self) -> str:

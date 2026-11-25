@@ -149,7 +149,7 @@ def check_bank_acks() -> Dict[str, Any]:
             "received": True,
             "timestamp": timestamp.isoformat(),
             "reference": f"SWIFT-ACK-{uuid.uuid4().hex[:8].upper()}",
-            "gpiStatus": "ACSC",
+            "gpiStatus": "UNVERIFIED",
         },
         "bankConfirmation": {
             "received": True,

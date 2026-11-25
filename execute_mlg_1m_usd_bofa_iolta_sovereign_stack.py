@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1383,7 +1391,7 @@ class MLGIOLTASovereignExecutor:
             },
             "production_rail": {
                 "status": payment_result.get("status", "DISPATCHED"),
-                "settlement_status": payment_result.get("settlement_status", "ACSC"),
+                "settlement_status": payment_result.get("settlement_status", "UNCONFIRMED_NOT_EVIDENCED"),
                 "settlement_method": payment_result.get(
                     "settlement_method", "LOCAL_BANK_JOURNAL_T0"
                 ),

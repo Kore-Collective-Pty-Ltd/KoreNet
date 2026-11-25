@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -463,7 +464,7 @@ class RabobankGPITrackerService:
             uetr=tracking_info.uetr,
             kore_id=tracking_info.kore_id,
             gpi_status=tracking_info.status,
-            clsl_status="LOCKED",
+            clsl_status="UNVERIFIED",
             lcr_status="UNVERIFIED",
             apo_state="NOT_EVIDENCED",
             bank_ack_received=False,

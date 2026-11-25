@@ -14,6 +14,14 @@ Workflow:
 3. Sync with Master Vault and all ledger systems
 4. Broadcast to ULL (Universal Liquidity Ledger) systems
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import glob
 import hashlib
@@ -495,7 +503,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                             ledger_name=api_ledger.get("name", "Unknown"),
                             ledger_type=api_ledger.get("type", "UNKNOWN"),
                             core_status=LedgerStatus(
-                                api_ledger.get("coreStatus", "POSTED")
+                                api_ledger.get("coreStatus", "NOT_POSTED")
                             ),
                             kore_status=LedgerStatus(
                                 api_ledger.get("koreStatus", "SYNCED")
