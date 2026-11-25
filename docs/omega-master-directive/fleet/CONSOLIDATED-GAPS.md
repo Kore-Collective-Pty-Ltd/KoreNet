@@ -595,6 +595,57 @@ Ten parallel streams; reports `W15-*.md`.
   apoState:"SPENDABLE" adjacent fields, UV authority flags).
 - Owner-gated items unchanged.
 
+## Wave-16 remediation (commit `ca47066eb1`, 234 files)
+
+Six streams delivered + retries; reports `W16-*.md`.
+
+**Closed:**
+- **PaymentGuard promoted to `services/shared/payment_idempotency.py`**
+  — canonical 615-line implementation now importable estate-wide;
+  `Scripts/` + `korenet_infrastructure` loaders resolve shared first.
+  Fabric client `create_settlement`/`update_settlement_status` wired
+  fail-closed (W16-FABRIC-SHARED).
+- **payment_processors stubs fail closed** — `success:true` fabrications
+  replaced with `NOT_IMPLEMENTED`/`no_backend_integration`;
+  `_IDEM_VOLATILE_KEY` regex defect fixed.
+- **Class-A dispatchers** — 36 external-provider/KoreNet-API files wired
+  (W16-RAILS; WF "direct rails" confirmed dead-config, real dispatch
+  via KoreNet API now guarded) + 7 service-layer wirings (card networks
+  Visa/MC/UnionPay, Investec, ABSA/Zig rails, payroll waypoints)
+  (W16-MIXED). All 93 triage flags resolved: wired or documented
+  non-dispatch/callee-guarded.
+- **Kubectl classifier fleet-wide fix** — 96 files: heredoc/echo payload
+  writes, `python3 -c` money scripts, psql DML on money tables, dotnet
+  state verbs now claimed; 3 fail-open sites closed; 12 fleet-gap files
+  wired (W16-KUBECTL-FIX).
+- **Payroll tests** — 2 stale assertions updated to fail-closed
+  semantics; suite 80/80 (W16-PAYROLL-TESTS).
+
+**Verified (W16-REGRESSION + W16-SWEEP-FINAL):**
+- Double-injection audit CLEAN across 12,617 files; AST coherence PASS.
+- Tests: services/shared 151, payroll 80, fabric idempotency 15 — all green.
+- Compile sweep: 12,615 files, 0 failures.
+- W12-list guard coverage: 1,002/1,046 (95.8%); residual 44 documented
+  non-dispatch. Class-A flag set fully resolved.
+
+**Remaining:**
+- ~200–260 genuine residual fabrication sites across ~200 files
+  (dataclass/param defaults like `apo_state: str = "SPENDABLE"`,
+  `.get()` defaults, unconditional dict claims) — W17 candidate,
+  precision pass recommended.
+- ~221 files / ~597 assignment-indirection sites triaged twice but
+  never completed (agent churn) — remainder is mostly internal
+  bookkeeping; document-reaching minority unquantified.
+- `kubectl cp` content unbound by design; psql DDL unclaimed;
+  `Untitled-1.py` tracked file contains hardcoded PASSED-KYC literals
+  + synthesized escrow data (owner decision — do not delete).
+- `emergency_payroll_employee_pack.py:584` dead `or "SETTLED"` PDF
+  fallbacks (unreachable but present).
+- ~615 class-(b) unlabelled report files + 584 unverified dispatch-ish
+  files from W15 triage (mostly provisioning/Graph/email).
+- Owner-gated items unchanged (deploy apply, desk decisions, grants,
+  DSN/secrets, nonexistent transports, authenticated evidence channel).
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
