@@ -97,8 +97,9 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         catch (Exception ex)
         {
             _log.LogError(ex, "SARB RTGS transport error for UETR {uetr}", req.Uetr);
-            await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
-            throw new InvalidOperationException($"SARB RTGS transport failure (fail-closed): {ex.Message}", ex);
+            // A transport failure may occur after remote acceptance. Never infer rejection.
+            await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
+            throw new InvalidOperationException("SARB RTGS transport outcome UNKNOWN; reconcile; do not redispatch.", ex);
         }
 
         var body = await resp.Content.ReadAsStringAsync(ct);
@@ -147,14 +148,14 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         // ACSP = accepted settlement in process; ACSC = accepted settlement completed
         var newState = statusCode?.ToUpperInvariant() switch
         {
-            "ACSC" => ApoState.AVAILABLE,   // settlement completed — still not SPENDABLE until PASA crossing
+            "ACSC" => ApoState.DEPENDABLE,  // rail completion does not establish beneficiary credit or availability
             "ACSP" => ApoState.DEPENDABLE,
             _      => throw new InvalidOperationException("Unsupported RTGS acknowledgement status.")
         };
         await _ledger.UpdateStateAsync(req.Uetr, newState, samosRef);
         await _events.PublishAsync("rtgs-events", "sarb.rtgs.settled", new
         {
-            uetr = req.Uetr, samosRef, statusCode, state = newState.ToString()
+            uetr = req.Uetr, samosRef, statusCode, state = newState.ToString(), beneficiaryCreditVerified = false, retryAllowed = false
         });
 
         return new SarbRtgsResponse(req.Uetr, samosRef, newState,
@@ -165,6 +166,8 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
     {
         if (!Guid.TryParse(r.Uetr, out _))
             throw new ArgumentException("UETR must be a valid UUID (fail-closed).");
+        if (string.IsNullOrWhiteSpace(r.CreditorAccount) || string.IsNullOrWhiteSpace(r.DebtorAccount))
+            throw new ArgumentException("Debtor and creditor accounts are required (fail-closed).");
         if (r.Amount <= 0)
             throw new ArgumentException("Amount must be > 0 (fail-closed).");
         if (!string.Equals(r.Currency, "ZAR", StringComparison.OrdinalIgnoreCase))
