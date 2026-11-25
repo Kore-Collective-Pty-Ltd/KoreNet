@@ -14,6 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class KipController : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;
@@ -39,7 +40,6 @@ namespace KoreNet.API.Controllers
         /// Execute KIP resync workflow for visibility synchronization
         /// </summary>
         [HttpPost("resync-workflow")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteKipResyncWorkflow([FromBody] KipResyncRequest request)
         {
             var resyncId = request.ResyncId ?? $"RESYNC-{DateTime.UtcNow:yyyyMMddHHmmss}";
@@ -132,7 +132,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("resync-legacy")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteKipResyncLegacy([FromBody] KipResyncRequest request)
         {
             var artifactId = $"ART-{DateTime.UtcNow:yyyyMMddHHmmssffff}";

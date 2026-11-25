@@ -26,6 +26,7 @@ namespace KoreNet.API.Controllers;
 [ApiController]
 [Route("api/settlement")]
 [Produces("application/json")]
+[Authorize]
 public partial class OmniversalSettlementController : ControllerBase
 {
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/visibility")]
-    [AllowAnonymous]
+    [Authorize]
     public class GlobalVisibilityBlanketController : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;

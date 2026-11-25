@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/risk-engine")]
+    [Authorize]
     public class RiskEngineController : ControllerBase
     {
         private readonly IRiskEngineService _service;

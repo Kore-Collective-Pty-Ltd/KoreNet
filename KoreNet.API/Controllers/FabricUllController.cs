@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/fabric/ull")]
     [Route("api/v1/ull")]
-    [AllowAnonymous]
+    [Authorize]
     public class FabricUllController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
