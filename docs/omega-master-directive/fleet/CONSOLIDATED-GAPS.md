@@ -646,6 +646,58 @@ Six streams delivered + retries; reports `W16-*.md`.
 - Owner-gated items unchanged (deploy apply, desk decisions, grants,
   DSN/secrets, nonexistent transports, authenticated evidence channel).
 
+## Wave-17 remediation (commit `0497a2be21`, 227 files; UNLABELLED-REPORTS in flight)
+
+Six streams; reports `W17-*.md`.
+
+**Closed:**
+- **Residual defaults** — 94/97 param/dataclass/`.get()` default sites
+  across 61 files relabelled to honest floors; downstream `==` 
+  comparisons now fail closed (W17-RESIDUAL-DEFAULTS).
+- **Residual dicts** — ~193 unconditional dict/assignment claim fixes
+  across 108 files: `final_status: FUNDS_AVAILABLE`,
+  `settlement_finality: IRREVOCABLE`, ACSC/GPI claims, BANK-ISSUED
+  stamps, checkpoint-block fabrications (W17-RESIDUAL-DICTS).
+- **Assign-indirection tail** — 55 document-reaching files fixed:
+  DELIVERED→UNVERIFIED broadcast family (42 files), certificate/POP
+  tier claims, orchestrator doc-reaching attestations; ~430
+  internal-bookkeeping sites verified defabricated at JSON sinks
+  (W17-ASSIGN-A).
+- **Dead fallbacks + hygiene** — dead `or "SETTLED"/"IRREVOCABLE"`
+  PDF fallbacks removed (12 files); `Untitled-1.py` assessed —
+  retains hardcoded PASSED-KYC literals, synthesized escrow block,
+  fake bank documents (owner decision, do not delete); definitive
+  cleanup-candidate inventory produced (W17-CLEANUP).
+- **Shared-module verification** — `services/shared` idempotency
+  promotion verified: shim resolves, ~1,900 consumers safe, 176 tests
+  green (W17-VERIFY).
+
+**Remaining:**
+- ~130 files / ~490 assignment-indirection sites not individually
+  proven non-document-reaching (per-file sink analysis — diminishing
+  returns, mostly internal bookkeeping).
+- ~20 `status:"COMPLETED"` step-records, boolean claim fields
+  (`recall_possible`, `sarb_compliant`, `node_desk_status:"FINAL"`),
+  SQL DDL defaults minting SETTLED/POSTED, `external_api_adapters`
+  accepted→POSTED upgrades — W18 candidates.
+- Upstream fabricators flagged: `payroll_finality_credit.py`
+  unconditional STAMPED_AND_SEALED/UNCONDITIONAL_IRREVOCABLE;
+  `emergency_payroll_paypack.py` `"NETWORK ACK" if bank_ack else
+  "NETWORK ACK"`; `generate_full_payroll_audit_pack.py` fabricated
+  ACK-GPI-*; ABSA archive synthesizes UETR-* values.
+- `test_payroll_m1_token_reconciliation.py` 2 pre-existing failures
+  (same stale-assertion class as W16 payroll fix).
+- `korenet_infrastructure/persistence/test_uv_state_defaults.py`
+  IndentationError — sibling session mid-edit (verify after).
+- Vocabulary drift note: W17 used UNCONFIRMED/PENDING; sibling used
+  UNCONFIRMED_NOT_EVIDENCED/NOT_EVIDENCED — both sanctioned floors.
+- `emergency_payroll_orchestrator.py:95-115` private loader bypasses
+  shared-first resolution (functional, fail-closed — cleanup
+  candidate).
+- W17-UNLABELLED-REPORTS (~500 files) in flight at commit time —
+  lands as follow-up.
+- Owner-gated items unchanged.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
