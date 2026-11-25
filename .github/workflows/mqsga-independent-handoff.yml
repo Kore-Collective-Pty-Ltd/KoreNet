@@ -12,6 +12,10 @@ on:
         type: choice
         options: [pre, post]
         required: true
+      release_commit:
+        description: Exact previously approved main release commit (40 lowercase hex)
+        type: string
+        required: true
       evidence_run_id:
         description: GitHub Actions run ID holding independently signed evidence
         type: string
@@ -60,18 +64,30 @@ jobs:
     steps:
       - name: Require protected release branch
         env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ inputs.release_commit }}
           RUN_ID: ${{ inputs.evidence_run_id }}
           ARTIFACT_NAME: ${{ inputs.artifact_name }}
         run: |
           set -euo pipefail
           [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_REF_PROTECTED" == true ]]
+          [[ "$RELEASE_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           [[ "$ARTIFACT_NAME" =~ ^[a-zA-Z0-9._-]+$ ]]
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$RELEASE_COMMIT...$GITHUB_SHA" --jq .status)"
+          [[ "$status" == ahead || "$status" == identical ]]
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: |
             Scripts/mqsga
+      - name: Checkout canonical release inventory only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_commit }}
+          path: release-inventory
+          persist-credentials: false
+          sparse-checkout: |
             config/supernodes
       - name: Download signed review package
         uses: actions/download-artifact@v4
@@ -87,6 +103,7 @@ jobs:
           RELEASE_PUBLIC_KEY: ${{ secrets.MQSGA_RELEASE_PUBLIC_KEY_PEM }}
           AUDITOR_PUBLIC_KEY: ${{ secrets.MQSGA_AUDITOR_PUBLIC_KEY_PEM }}
           AUDIT_PHASE: ${{ inputs.phase }}
+          RELEASE_COMMIT: ${{ inputs.release_commit }}
         run: |
           set -euo pipefail
           umask 077
@@ -95,14 +112,14 @@ jobs:
           printf '%s\n' "$AUDITOR_PUBLIC_KEY" > "$RUNNER_TEMP/auditor.pem"
           python3 Scripts/mqsga/verify_independent_handoff.py \
             --package "$RUNNER_TEMP/mqsga-package" \
-            --commit "$GITHUB_SHA" --phase "$AUDIT_PHASE" \
+            --repo release-inventory --commit "$RELEASE_COMMIT" --phase "$AUDIT_PHASE" \
             --release-key "$RUNNER_TEMP/release.pem" \
             --auditor-key "$RUNNER_TEMP/auditor.pem" \
             --output "$RUNNER_TEMP/mqsga-handoff.json"
       - name: Publish non-certifying handoff receipt
         uses: actions/upload-artifact@v4
         with:
-          name: mqsga-validated-handoff-${{ inputs.phase }}-${{ github.sha }}
+          name: mqsga-validated-handoff-${{ inputs.phase }}-${{ inputs.release_commit }}
           path: ${{ runner.temp }}/mqsga-handoff.json
           if-no-files-found: error
           retention-days: 30
