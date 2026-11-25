@@ -31,6 +31,115 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+# ---------------------------------------------------------------------------
+# W11-WORKFLOWS — durable payment/state-change idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every
+# state-changing POST leg below (forced-credit fix/push/release/authority/
+# visibility/LICK-apply + production-rail settle) claims a stable
+# payment_id = "forced-credit:{credit_id}:{action}" BEFORE dispatch.
+# Duplicate -> skip leg; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib  # noqa: F401  (stable digest helpers below)
+import json as _w11_json  # noqa: F401
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W11_INDETERMINATE = set()
+_W11_SKIPPED = set()
+
+
+def _w11_stable(obj):
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass
+
+
+def _fc_pid(credit_id, action):
+    return f"forced-credit:{credit_id}:{action}"
+
+
+def _fc_instruction(credit_id, action, extra=None):
+    inst = {"creditId": credit_id, "action": action}
+    if extra:
+        inst.update(extra)
+    return _w11_stable(inst)
+
+
+def _fc_claim(payment_id, instruction):
+    """Claim a state-change leg.
+
+    Returns (guard, None, None) on fresh claim;
+    (None, skip_dict, None) on duplicate;
+    (None, None, err_dict) on indeterminate.
+    """
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=_W11_SCRIPT)
+    if c.status == "duplicate":
+        _W11_SKIPPED.add(payment_id)
+        return None, {
+            "success": True,
+            "idempotentSkip": True,
+            "skipped": True,
+            "reason": c.detail or "already dispatched — refusing duplicate",
+            "paymentId": payment_id,
+        }, None
+    if c.status == "indeterminate":
+        _W11_INDETERMINATE.add(payment_id)
+        return None, None, {
+            "success": False,
+            "indeterminate": True,
+            "error": c.detail or "prior outcome indeterminate — reconcile",
+            "paymentId": payment_id,
+        }
+    return g, None, None
+
+
 results = {}
 
 # Configuration
@@ -472,56 +581,112 @@ class KoreNetAPIClient:
     def fix_forced_credit(self, credit_id: str) -> Optional[Dict[str, Any]]:
         """Auto-fix a forced credit based on its classification"""
         url = f"{API_BASE_URL}/api/v1/forced-credit/{credit_id}/fix"
+        _pid = _fc_pid(credit_id, "fix")
+        _inst = _fc_instruction(credit_id, "fix", {"endpoint": url})
 
         print(f"[API] POST {url}")
+
+        # W11: durable claim before dispatch
+        _g, _skip, _err = _fc_claim(_pid, _inst)
+        if _skip is not None:
+            print(f"[W11] {credit_id}: {_skip['reason']}")
+            return _skip
+        if _err is not None:
+            print(f"[W11] {credit_id}: {_err['error']}")
+            return _err
 
         try:
             response = self.session.post(url, timeout=60)
             print(f"[API] Response status: {response.status_code}")
 
             if response.status_code == 200:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                            detail="HTTP 200 — callee outcome unverified")
                 data = response.json()
                 if data.get("success"):
                     return data.get("result")
             elif response.status_code == 400:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                            detail="HTTP 400")
                 data = response.json()
                 return data.get("result")
+            else:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                            detail=f"HTTP {response.status_code} — money outcome unknowable")
             return None
         except requests.exceptions.RequestException as e:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"{type(e).__name__}: {e}")
             print(f"[ERROR] Request failed: {e}")
             return None
 
     def push_to_universal_settlement(self, credit_id: str) -> Optional[Dict[str, Any]]:
         """Push a forced credit to Universal Settlement"""
         url = f"{API_BASE_URL}/api/v1/forced-credit/{credit_id}/push-to-settlement"
+        _pid = _fc_pid(credit_id, "push-to-settlement")
+        _inst = _fc_instruction(credit_id, "push-to-settlement", {"endpoint": url})
 
         print(f"[API] POST {url}")
+
+        # W11: durable claim before dispatch
+        _g, _skip, _err = _fc_claim(_pid, _inst)
+        if _skip is not None:
+            print(f"[W11] {credit_id}: {_skip['reason']}")
+            return _skip
+        if _err is not None:
+            print(f"[W11] {credit_id}: {_err['error']}")
+            return _err
 
         try:
             response = self.session.post(url, timeout=60)
             if response.status_code == 200:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                            detail="HTTP 200 — callee outcome unverified")
                 data = response.json()
                 if data.get("success"):
                     return data.get("result")
+            else:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                            detail=f"HTTP {response.status_code} — money outcome unknowable")
             return None
         except requests.exceptions.RequestException as e:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"{type(e).__name__}: {e}")
             print(f"[ERROR] Request failed: {e}")
             return None
 
     def release_from_suspense(self, credit_id: str) -> Optional[Dict[str, Any]]:
         """Release a forced credit from bank suspense"""
         url = f"{API_BASE_URL}/api/v1/forced-credit/{credit_id}/release-from-suspense"
+        _pid = _fc_pid(credit_id, "release-from-suspense")
+        _inst = _fc_instruction(credit_id, "release-from-suspense", {"endpoint": url})
 
         print(f"[API] POST {url}")
+
+        # W11: durable claim before dispatch
+        _g, _skip, _err = _fc_claim(_pid, _inst)
+        if _skip is not None:
+            print(f"[W11] {credit_id}: {_skip['reason']}")
+            return _skip
+        if _err is not None:
+            print(f"[W11] {credit_id}: {_err['error']}")
+            return _err
 
         try:
             response = self.session.post(url, timeout=60)
             if response.status_code == 200:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                            detail="HTTP 200 — callee outcome unverified")
                 data = response.json()
                 if data.get("success"):
                     return data.get("result")
+            else:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                            detail=f"HTTP {response.status_code} — money outcome unknowable")
             return None
         except requests.exceptions.RequestException as e:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"{type(e).__name__}: {e}")
             print(f"[ERROR] Request failed: {e}")
             return None
 
@@ -530,34 +695,70 @@ class KoreNetAPIClient:
         url = (
             f"{API_BASE_URL}/api/v1/forced-credit/{credit_id}/trigger-posting-authority"
         )
+        _pid = _fc_pid(credit_id, "trigger-posting-authority")
+        _inst = _fc_instruction(credit_id, "trigger-posting-authority", {"endpoint": url})
 
         print(f"[API] POST {url}")
+
+        # W11: durable claim before dispatch
+        _g, _skip, _err = _fc_claim(_pid, _inst)
+        if _skip is not None:
+            print(f"[W11] {credit_id}: {_skip['reason']}")
+            return _skip
+        if _err is not None:
+            print(f"[W11] {credit_id}: {_err['error']}")
+            return _err
 
         try:
             response = self.session.post(url, timeout=60)
             if response.status_code == 200:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                            detail="HTTP 200 — callee outcome unverified")
                 data = response.json()
                 if data.get("success"):
                     return data.get("result")
+            else:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                            detail=f"HTTP {response.status_code} — money outcome unknowable")
             return None
         except requests.exceptions.RequestException as e:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"{type(e).__name__}: {e}")
             print(f"[ERROR] Request failed: {e}")
             return None
 
     def sync_visibility(self, credit_id: str) -> Optional[Dict[str, Any]]:
         """Sync visibility for a forced credit"""
         url = f"{API_BASE_URL}/api/v1/forced-credit/{credit_id}/sync-visibility"
+        _pid = _fc_pid(credit_id, "sync-visibility")
+        _inst = _fc_instruction(credit_id, "sync-visibility", {"endpoint": url})
 
         print(f"[API] POST {url}")
+
+        # W11: durable claim before dispatch
+        _g, _skip, _err = _fc_claim(_pid, _inst)
+        if _skip is not None:
+            print(f"[W11] {credit_id}: {_skip['reason']}")
+            return _skip
+        if _err is not None:
+            print(f"[W11] {credit_id}: {_err['error']}")
+            return _err
 
         try:
             response = self.session.post(url, timeout=60)
             if response.status_code == 200:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                            detail="HTTP 200 — callee outcome unverified")
                 data = response.json()
                 if data.get("success"):
                     return data.get("result")
+            else:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                            detail=f"HTTP {response.status_code} — money outcome unknowable")
             return None
         except requests.exceptions.RequestException as e:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"{type(e).__name__}: {e}")
             print(f"[ERROR] Request failed: {e}")
             return None
 
@@ -567,17 +768,36 @@ class KoreNetAPIClient:
         """Apply LICK signatures to a forced credit"""
         url = f"{API_BASE_URL}/api/v1/forced-credit/{credit_id}/apply-lick-signatures"
         params = {"vaultType": vault_type}
+        _pid = _fc_pid(credit_id, f"apply-lick-signatures:{vault_type}")
+        _inst = _fc_instruction(credit_id, "apply-lick-signatures",
+                                {"endpoint": url, "vaultType": vault_type})
 
         print(f"[API] POST {url} with params: {params}")
+
+        # W11: durable claim before dispatch
+        _g, _skip, _err = _fc_claim(_pid, _inst)
+        if _skip is not None:
+            print(f"[W11] {credit_id}: {_skip['reason']}")
+            return _skip
+        if _err is not None:
+            print(f"[W11] {credit_id}: {_err['error']}")
+            return _err
 
         try:
             response = self.session.post(url, params=params, timeout=60)
             if response.status_code == 200:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                            detail="HTTP 200 — callee outcome unverified")
                 data = response.json()
                 if data.get("success"):
                     return data.get("result")
+            else:
+                _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                            detail=f"HTTP {response.status_code} — money outcome unknowable")
             return None
         except requests.exceptions.RequestException as e:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"{type(e).__name__}: {e}")
             print(f"[ERROR] Request failed: {e}")
             return None
 
@@ -946,9 +1166,12 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -961,14 +1184,45 @@ if not lick_key:
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
-        f"{api_base_url}/v1/payments/settle",
-        json=payload,
-        headers=headers,
-        timeout=120,
-    )
+
+    # W11: durable claim before the settle POST. payment_id derives from the
+    # transferId when present, else a digest of the stable instruction.
+    _inst = _w11_stable(payload)
+    _tid = payload.get("transferId") or payload.get("paymentId") or ""
+    if _tid:
+        _pid = f"production-rail-settle:{_tid}"
+    else:
+        _pid = "production-rail-settle:" + _w11_hashlib.sha256(
+            _w11_json.dumps(_inst, sort_keys=True, default=str).encode("utf-8")
+        ).hexdigest()[:32]
+    _g, _skip, _err = _fc_claim(_pid, _inst)
+    if _skip is not None:
+        print(f"[W11] production rail settle skipped: {_skip['reason']}")
+        return {"skipped": True, "idempotentSkip": True,
+                "reason": _skip["reason"], "paymentId": _pid}
+    if _err is not None:
+        print(f"[W11] production rail settle indeterminate: {_err['error']}")
+        return {"indeterminate": True, "error": _err["error"],
+                "paymentId": _pid}
+
+    try:
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+    except Exception as exc:
+        _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(exc).__name__}: {exc}")
+        raise
     if response.status_code >= 400:
+        _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {response.status_code}")
         print(f"Production rail response: {response.status_code}")
+    else:
+        _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {response.status_code} — callee outcome unverified")
     try:
         return response.json()
     except Exception:
@@ -1338,9 +1592,39 @@ def main():
     print(f"  Failed Fixes: {final_report['fix_results_summary']['failed']}")
     print(f"  Letters Generated: {len(generated_letters)}")
 
+    # W11 honest aggregation — worst case. "Successful fixes" are API-reported
+    # outcomes only; they are NOT independent confirmation of settlement,
+    # credit posting, or spendability. Any indeterminate leg fails the run.
+    if _W11_INDETERMINATE:
+        print(f"\n[W11] INDETERMINATE legs ({len(_W11_INDETERMINATE)}) — reconcile before any retry:")
+        for _p in sorted(_W11_INDETERMINATE):
+            print(f"  {_p}")
+    if _W11_SKIPPED:
+        print(f"[W11] Idempotent skips ({len(_W11_SKIPPED)}) — already dispatched:")
+        for _p in sorted(_W11_SKIPPED):
+            print(f"  {_p}")
+    print("NOTE: fix 'success' = API accepted the operation — NOT independent "
+          "confirmation of settlement/credit/spendability.")
+
+    _run_ok = not _W11_INDETERMINATE
+    try:
+        _w11_idem.record_script_decision(
+            scope="global-forced-credit-trace-and-fix",
+            decision="accept_for_purpose" if _run_ok else "fail_closed",
+            rule_id="w11-forced-credit-aggregation",
+            evidence_ref=report_path.name,
+            next_authorised_action=(
+                "reconcile indeterminate legs before any re-run" if _W11_INDETERMINATE
+                else "verify credit states via rail/ledger before claiming fixes"
+            ),
+            service=_W11_SCRIPT,
+        )
+    except Exception:
+        pass
+
     print()
     print("=" * 80)
-    print("EXECUTION COMPLETE")
+    print("EXECUTION COMPLETE" + (" — WITH INDETERMINATE LEGS" if _W11_INDETERMINATE else ""))
     print("=" * 80)
 
 

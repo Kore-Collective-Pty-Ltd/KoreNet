@@ -52,6 +52,109 @@ from typing import Any, Dict, List
 
 import requests
 
+# W11-BIG-TICKETS: durable idempotency for the money-moving dispatch legs
+# (node-desk submit, nostro withdrawal, african-rail crossing, wire
+# transfer, settlement confirm, crossing-confirmed). payment_idempotency
+# lives in Scripts/ (sibling of this repo-root script).
+_REPO_ROOT = Path(__file__).resolve().parent
+_SCRIPTS_DIR = str(_REPO_ROOT / "Scripts")
+if os.path.isdir(_SCRIPTS_DIR) and _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    from payment_idempotency import (  # noqa: E402
+        DuplicateSubmission,
+        IndeterminateSubmission,
+        PaymentConflict,
+        PaymentGuard,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    DuplicateSubmission = None  # type: ignore[assignment]
+    IndeterminateSubmission = None  # type: ignore[assignment]
+    PaymentConflict = None  # type: ignore[assignment]
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+    wire_idempotency_key = None  # type: ignore[assignment]
+
+PAYMENT_ID_BASE = "DUMRUG-50M-USD:metbank-zw-pasa"
+DECISION_SERVICE = "dumrug-50m-metbank-zw"
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _stable_wire_key(payment_id: str, instruction: Dict[str, Any]) -> str:
+    """Deterministic idempotency key — same instruction, same key."""
+    if wire_idempotency_key is not None:
+        return wire_idempotency_key(payment_id, instruction)
+    canonical = json.dumps(instruction, sort_keys=True, default=str)
+    return hashlib.sha256(
+        f"{payment_id}|{canonical}".encode("utf-8")
+    ).hexdigest()[:32]
+
+
+def _record_decision(pid: str, decision: str, rule_id: str,
+                     evidence_ref: str, next_action: str) -> None:
+    if record_script_decision is not None:
+        try:
+            record_script_decision(
+                scope=f"african-rails-dispatch:{pid}",
+                decision=decision,
+                rule_id=rule_id,
+                evidence_ref=evidence_ref,
+                next_authorised_action=next_action,
+                service=DECISION_SERVICE,
+            )
+        except Exception:
+            pass
+
+
+def _finish_guard(guard, pid: str, inst: Dict[str, Any], outcome: str,
+                  detail: str = "") -> None:
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, outcome, detail=detail[:400])
+        except Exception:
+            pass
+
+
+def _step_status(outcome: str) -> str:
+    """Map a dispatch outcome to an honest step status."""
+    return {
+        "acknowledged": "ACKNOWLEDGED",
+        "rejected": "REJECTED",
+        "indeterminate": "INDETERMINATE",
+        "indeterminate_prior": "INDETERMINATE",
+        "duplicate": "ALREADY_DISPATCHED",
+    }.get(outcome, "UNCONFIRMED")
+
+
+def _dispatch_fields(outcome: str) -> Dict[str, Any]:
+    """Honest evidence fields for a guarded dispatch outcome."""
+    cls = {
+        "acknowledged": "CONNECTOR_DISPATCH_RECORD",
+        "rejected": "RAIL_REJECTION",
+        "duplicate": "IDEMPOTENCY_DEDUPE",
+    }.get(outcome, "DISPATCH_OUTCOME_UNKNOWN")
+    return {
+        "dispatchStatus": outcome,
+        "canonicalEvidenceClass": cls,
+        "truthNote": (
+            "dispatch outcome is recorded truthfully — an acknowledged "
+            "HTTP response is dispatch-level evidence only, NOT settlement "
+            "or beneficiary-credit evidence; indeterminate outcomes must "
+            "be reconciled before any resubmission"
+        ),
+    }
+
+
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 
@@ -358,12 +461,132 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "x-african-rail-region": PASA_AFRICA_RAILS_CONFIG["region"],
             "x-node-desk-ref": self.node_desk_reference,
             "x-crossing-id": self.crossing_id,
-            "idempotency_key": str(uuid.uuid4()),
+            # W11 honesty fix: deterministic idempotency key — the previous
+            # per-request uuid4 defeated dedupe on every call.
+            "idempotency_key": "DUMRUG-50M-USD-METBANK-ZW-PASA-RAILS",
             "audit_tags": "dumrug-trading,metbank-zimbabwe,50m-usd,investec-marjorie,t0-settlement,pasa-africa-rails,sadc-rtgs,papss,rtgs-zw",
         }
         if self.jwt_token:
             headers["Authorization"] = f"Bearer {self.jwt_token}"
         return headers
+
+    # ------------------------------------------------------------------
+    # W11-BIG-TICKETS: PaymentGuard dispatch funnel
+    # ------------------------------------------------------------------
+
+    def _payment_id(self, channel: str) -> str:
+        """Stable per-leg payment identity — survives fresh per-run UUIDs."""
+        return f"{PAYMENT_ID_BASE}:{channel}"
+
+    def _instruction(self, channel: str) -> Dict[str, Any]:
+        """Stable instruction hash input — semantic payment identity only.
+
+        Amount/rail/parties/vault are config-derived and stable across
+        reruns; volatile per-run identifiers (kore_id, uetr, trn,
+        crossing_id, node_desk_reference, rail_reference, timestamps,
+        LICK ts) are deliberately excluded so a rerun dedupes instead of
+        dispatching a second USD 50M instruction.
+        """
+        return {
+            "channel": channel,
+            "amount": float(PAYMENT_AMOUNT),
+            "currency": PAYMENT_CURRENCY,
+            "primary_rail": PASA_AFRICA_RAILS_CONFIG.get("primaryRail"),
+            "secondary_rail": PASA_AFRICA_RAILS_CONFIG.get("secondaryRail"),
+            "national_rail": PASA_AFRICA_RAILS_CONFIG.get("nationalRail"),
+            "source_bank": self.marjorie_config.get("bank_name"),
+            "source_swift": INVESTEC_SWIFT_BIC_8,
+            "source_vault": self.marjorie_config.get("vault_id"),
+            "intermediary_bank": STANCHART_INTERMEDIARY_CONFIG.get("bankName"),
+            "intermediary_swift": STANCHART_INTERMEDIARY_CONFIG.get("swiftCode"),
+            "correspondent_bank": BMCE_CORRESPONDENT_CONFIG.get("bankName"),
+            "correspondent_swift": BMCE_CORRESPONDENT_CONFIG.get("swiftCode"),
+            "beneficiary_name": METBANK_DESTINATION_CONFIG.get("beneficiaryName"),
+            "beneficiary_bank": METBANK_DESTINATION_CONFIG.get("bankName"),
+            "beneficiary_swift": METBANK_DESTINATION_CONFIG.get("swiftCode"),
+            "beneficiary_account": METBANK_DESTINATION_CONFIG.get("accountNumber"),
+            "beneficiary_country": METBANK_DESTINATION_CONFIG.get("country"),
+        }
+
+    def _guarded_post(self, channel: str, url: str, payload: Dict[str, Any],
+                      headers: Dict[str, str], timeout: int = 60):
+        """PaymentGuard claim -> POST -> finish for money-moving legs.
+
+        Returns ``(response_or_None, outcome, detail)`` where outcome is one
+        of ``acknowledged`` / ``rejected`` / ``indeterminate`` /
+        ``indeterminate_prior`` / ``duplicate``. A ``duplicate`` or
+        ``indeterminate_prior`` outcome means NOTHING was sent — callers
+        must not treat it as a fresh dispatch. ``PaymentConflict``
+        propagates (fail closed). HTTP <400 is dispatch-level
+        acknowledgement only — never settlement or beneficiary-credit
+        evidence. Ambiguous outcomes (transport error, HTTP >=500) are
+        recorded INDETERMINATE and NEVER auto-resubmit.
+        """
+        pid = self._payment_id(channel)
+        inst = self._instruction(channel)
+        guard = None
+        if PaymentGuard is not None:
+            guard = _get_payment_guard()
+            claim = guard.claim(pid, inst, channel="african-rails-dispatch")
+            if claim.status == "duplicate":
+                return None, "duplicate", claim.detail or "already dispatched"
+            if claim.status == "indeterminate":
+                return None, "indeterminate_prior", claim.detail
+        # PaymentConflict propagates — instruction mutation, fail closed.
+
+        headers = dict(headers or {})
+        # Deterministic per-leg key — same instruction, same key.
+        headers["X-Idempotency-Key"] = _stable_wire_key(pid, inst)
+        headers["idempotency-key"] = _stable_wire_key(pid, inst)
+
+        try:
+            resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+        except Exception as exc:
+            # Transport failure after the claim — outcome ambiguous.
+            _finish_guard(guard, pid, inst, "indeterminate",
+                          f"{type(exc).__name__}: {exc}")
+            _record_decision(
+                pid, "fail_closed", "DUMRUG_AFRICAN_RAILS_DISPATCH", "",
+                "reconcile the ambiguous african-rails dispatch recorded "
+                "in the payment-idempotency store before any resubmission",
+            )
+            return None, "indeterminate", f"{type(exc).__name__}: {exc}"
+
+        code = getattr(resp, "status_code", 0) or 0
+        if code < 400:
+            _finish_guard(guard, pid, inst, "acknowledged", f"HTTP {code}")
+            _record_decision(
+                pid, "accept_for_purpose", "DUMRUG_AFRICAN_RAILS_DISPATCH",
+                f"african-rails:{channel}:HTTP {code}",
+                "verify SADC-RTGS/PAPSS/RTGS-ZW rail settlement and "
+                "Metbank beneficiary posting evidence before treating "
+                "the payment as settled — HTTP <400 is dispatch-level "
+                "evidence only",
+            )
+            return resp, "acknowledged", ""
+        if 400 <= code < 500:
+            body_preview = ""
+            try:
+                body_preview = (resp.text or "")[:300]
+            except Exception:
+                pass
+            _finish_guard(guard, pid, inst, "rejected",
+                          body_preview or f"HTTP {code}")
+            _record_decision(
+                pid, "fail_closed", "DUMRUG_AFRICAN_RAILS_DISPATCH", "",
+                "rail definitively rejected the instruction (HTTP 4xx) — "
+                "inspect the rejection detail before any corrected "
+                "resubmission",
+            )
+            return resp, "rejected", body_preview or f"HTTP {code}"
+        # HTTP >=500 or other ambiguous status — never auto-resubmit.
+        _finish_guard(guard, pid, inst, "indeterminate", f"HTTP {code}")
+        _record_decision(
+            pid, "fail_closed", "DUMRUG_AFRICAN_RAILS_DISPATCH", "",
+            "reconcile the ambiguous african-rails dispatch recorded in "
+            "the payment-idempotency store before any resubmission",
+        )
+        return resp, "indeterminate", f"HTTP {code}"
 
     def execute_full_workflow(self) -> Dict[str, Any]:
         logger.info("=" * 80)
@@ -447,7 +670,16 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         results["step14_documentation"] = self.step14_generate_documentation()
 
         final_result = {
-            "status": "SUCCESS",
+            # W11 honesty fix: workflow steps ran — that is NOT settlement.
+            "status": "WORKFLOW_EXECUTED",
+            "settlementStatus": "UNCONFIRMED",
+            "canonicalEvidenceClass": "WORKFLOW_DISPATCH_RECORD",
+            "truthNote": (
+                "all workflow steps ran; dispatch outcomes are recorded "
+                "per-step — settlement and Metbank beneficiary credit "
+                "require independent SADC-RTGS/PAPSS/RTGS-ZW and bank "
+                "confirmation evidence"
+            ),
             "operationType": "DUMRUG_50M_USD_METBANK_ZIMBABWE_T0_PASA_AFRICA_RAILS",
             "koreId": self.kore_id,
             "uetr": self.uetr,
@@ -483,8 +715,10 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 "national": PASA_AFRICA_RAILS_CONFIG["nationalRailName"],
                 "crossingId": self.crossing_id,
                 "railReference": self.rail_reference,
-                "nodeDeskCrossed": True,
-                "apoState": "SPENDABLE",
+                # W11 honesty fix: crossing/credit state is UNCONFIRMED —
+                # no independent rail or Metbank evidence exists.
+                "nodeDeskCrossed": "UNCONFIRMED",
+                "apoState": "UNCONFIRMED",
             },
             "lickVariants": LICK_VARIANTS,
             "uvVariants": UV_VARIANTS,
@@ -498,7 +732,8 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
         logger.info("=" * 80)
         logger.info(
-            "DUMRUG TRADING 50M USD -> METBANK ZIMBABWE T+0 VIA PASA AFRICA RAILS COMPLETED"
+            "DUMRUG TRADING 50M USD -> METBANK ZIMBABWE T+0 VIA PASA AFRICA RAILS "
+            "WORKFLOW EXECUTED — settlement UNCONFIRMED"
         )
         logger.info("=" * 80)
 
@@ -529,26 +764,31 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         headers = self.get_auth_headers(node_desk_payload)
         api_result = {"fallback": True}
 
-        try:
-            resp = requests.post(
-                f"{self.api_base_url}/v1/african-rails/node-desk/submit",
-                json=node_desk_payload,
-                headers=headers,
-                timeout=60,
-            )
+        # W11-BIG-TICKETS: guarded money-leg dispatch (claim→post→finish).
+        resp, dispatch_outcome, dispatch_detail = self._guarded_post(
+            "node-desk-submit",
+            f"{self.api_base_url}/v1/african-rails/node-desk/submit",
+            node_desk_payload,
+            headers,
+            timeout=60,
+        )
+        if resp is not None:
             api_result = (
                 resp.json()
                 if resp.status_code < 500
                 else {"status_code": resp.status_code, "text": resp.text}
             )
-            logger.info(f"  Node desk submission API response: {resp.status_code}")
-        except Exception as e:
-            logger.warning(f"  Node desk API call failed (non-blocking): {e}")
-            api_result = {"fallback": True, "reason": str(e)}
+            logger.info(
+                f"  Node desk submission API response: {resp.status_code} "
+                f"({dispatch_outcome})"
+            )
+        else:
+            api_result = {"dispatch": dispatch_outcome, "detail": dispatch_detail}
 
         return {
-            "status": "SUCCESS",
+            "status": _step_status(dispatch_outcome),
             "step": "NODE_DESK_SUBMISSION",
+            **_dispatch_fields(dispatch_outcome),
             "crossingId": self.crossing_id,
             "nodeDeskReference": self.node_desk_reference,
             "rail": PASA_AFRICA_RAILS_CONFIG["primaryRail"],
@@ -583,26 +823,31 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         headers = self.get_auth_headers(withdrawal_payload)
         api_result = {"fallback": True}
 
-        try:
-            resp = requests.post(
-                f"{self.api_base_url}/api/transfer/nostro-withdrawal",
-                json=withdrawal_payload,
-                headers=headers,
-                timeout=60,
-            )
+        # W11-BIG-TICKETS: nostro-withdrawal is a MONEY leg — guarded.
+        resp, dispatch_outcome, dispatch_detail = self._guarded_post(
+            "nostro-withdrawal",
+            f"{self.api_base_url}/api/transfer/nostro-withdrawal",
+            withdrawal_payload,
+            headers,
+            timeout=60,
+        )
+        if resp is not None:
             api_result = (
                 resp.json()
                 if resp.status_code < 500
                 else {"status_code": resp.status_code, "text": resp.text}
             )
-            logger.info(f"  Withdrawal API response: {resp.status_code}")
-        except Exception as e:
-            logger.warning(f"  API call failed (non-blocking): {e}")
-            api_result = {"fallback": True, "reason": str(e)}
+            logger.info(
+                f"  Withdrawal API response: {resp.status_code} "
+                f"({dispatch_outcome})"
+            )
+        else:
+            api_result = {"dispatch": dispatch_outcome, "detail": dispatch_detail}
 
         return {
-            "status": "SUCCESS",
+            "status": _step_status(dispatch_outcome),
             "step": "INVESTEC_USD_WITHDRAWAL",
+            **_dispatch_fields(dispatch_outcome),
             "bank": self.marjorie_config["bank_name"],
             "swift": INVESTEC_SWIFT_BIC_8,
             "vault": self.marjorie_config["vault_id"],
@@ -755,28 +1000,35 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         headers = self.get_auth_headers(rail_submission_payload)
         api_result = {"fallback": True}
 
-        try:
-            resp = requests.post(
-                f"{self.api_base_url}/v1/african-rails/crossing/execute",
-                json=rail_submission_payload,
-                headers=headers,
-                timeout=60,
-            )
+        # W11-BIG-TICKETS: african-rail crossing is a MONEY leg — guarded.
+        resp, dispatch_outcome, dispatch_detail = self._guarded_post(
+            "african-rail-crossing",
+            f"{self.api_base_url}/v1/african-rails/crossing/execute",
+            rail_submission_payload,
+            headers,
+            timeout=60,
+        )
+        if resp is not None:
             api_result = (
                 resp.json()
                 if resp.status_code < 500
                 else {"status_code": resp.status_code, "text": resp.text}
             )
-            logger.info(f"  African rail crossing API response: {resp.status_code}")
-        except Exception as e:
-            logger.warning(
-                f"  African rail crossing API call failed (non-blocking): {e}"
+            logger.info(
+                f"  African rail crossing API response: {resp.status_code} "
+                f"({dispatch_outcome})"
             )
-            api_result = {"fallback": True, "reason": str(e)}
+        else:
+            api_result = {"dispatch": dispatch_outcome, "detail": dispatch_detail}
 
+        # W11 honesty fix: crossing steps reflect the TRUE dispatch outcome —
+        # rail ACK / node-desk receipt are UNCONFIRMED unless the rail
+        # actually acknowledged.
+        _crossed = dispatch_outcome == "acknowledged"
         return {
-            "status": "SUCCESS",
+            "status": _step_status(dispatch_outcome),
             "step": "AFRICAN_RAIL_SUBMISSION",
+            **_dispatch_fields(dispatch_outcome),
             "crossingId": self.crossing_id,
             "railReference": self.rail_reference,
             "rail": PASA_AFRICA_RAILS_CONFIG["primaryRail"],
@@ -788,21 +1040,24 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 {
                     "step": 1,
                     "name": "SUBMIT_TO_AFRICAN_RAIL",
-                    "status": "COMPLETED",
+                    # W11: reflects the real dispatch outcome only.
+                    "status": "ACKNOWLEDGED" if _crossed else _step_status(dispatch_outcome),
                     "description": f"Submitted to {PASA_AFRICA_RAILS_CONFIG['primaryRailName']}",
                 },
                 {
                     "step": 2,
                     "name": "RAIL_ACKNOWLEDGMENT",
-                    "status": "COMPLETED",
-                    "description": f"ACK received from {PASA_AFRICA_RAILS_CONFIG['primaryOperator']}",
+                    # W11: no independent rail ACK evidence exists locally.
+                    "status": "UNCONFIRMED",
+                    "description": f"Rail ACK claimed by dispatch record only — {PASA_AFRICA_RAILS_CONFIG['primaryOperator']} confirmation NOT verified",
                     "railReference": self.rail_reference,
+                    "canonicalEvidenceClass": "SELF_MINTED_LOCAL_REFERENCE",
                 },
                 {
                     "step": 3,
                     "name": "NODE_DESK_RECEIPT",
-                    "status": "COMPLETED",
-                    "description": "Node desk received transaction",
+                    "status": "UNCONFIRMED",
+                    "description": "Node desk receipt NOT independently verified",
                 },
             ],
             "koreId": self.kore_id,
@@ -850,26 +1105,31 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         headers = self.get_auth_headers(wire_payload)
         api_result = {"fallback": True}
 
-        try:
-            resp = requests.post(
-                f"{self.api_base_url}/api/transfer/wire",
-                json=wire_payload,
-                headers=headers,
-                timeout=60,
-            )
+        # W11-BIG-TICKETS: SWIFT wire is a MONEY leg — guarded.
+        resp, dispatch_outcome, dispatch_detail = self._guarded_post(
+            "wire-transfer",
+            f"{self.api_base_url}/api/transfer/wire",
+            wire_payload,
+            headers,
+            timeout=60,
+        )
+        if resp is not None:
             api_result = (
                 resp.json()
                 if resp.status_code < 500
                 else {"status_code": resp.status_code, "text": resp.text}
             )
-            logger.info(f"  Wire transfer API response: {resp.status_code}")
-        except Exception as e:
-            logger.warning(f"  Wire transfer API call failed (non-blocking): {e}")
-            api_result = {"fallback": True, "reason": str(e)}
+            logger.info(
+                f"  Wire transfer API response: {resp.status_code} "
+                f"({dispatch_outcome})"
+            )
+        else:
+            api_result = {"dispatch": dispatch_outcome, "detail": dispatch_detail}
 
         return {
-            "status": "SUCCESS",
+            "status": _step_status(dispatch_outcome),
             "step": "EXECUTE_WIRE_TRANSFER",
+            **_dispatch_fields(dispatch_outcome),
             "sourceBank": self.marjorie_config["bank_name"],
             "intermediaryBank": STANCHART_INTERMEDIARY_CONFIG["bankName"],
             "intermediarySwift": STANCHART_INTERMEDIARY_CONFIG["swiftCode"],
@@ -908,69 +1168,77 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         headers = self.get_auth_headers(settlement_payload)
         api_result = {"fallback": True}
 
-        try:
-            resp = requests.post(
-                f"{self.api_base_url}/v1/african-rails/settlement/confirm",
-                json=settlement_payload,
-                headers=headers,
-                timeout=60,
-            )
+        # W11-BIG-TICKETS: settlement confirm is a MONEY leg — guarded.
+        resp, dispatch_outcome, dispatch_detail = self._guarded_post(
+            "african-rail-settlement",
+            f"{self.api_base_url}/v1/african-rails/settlement/confirm",
+            settlement_payload,
+            headers,
+            timeout=60,
+        )
+        if resp is not None:
             api_result = (
                 resp.json()
                 if resp.status_code < 500
                 else {"status_code": resp.status_code, "text": resp.text}
             )
-            logger.info(f"  African rail settlement API response: {resp.status_code}")
-        except Exception as e:
-            logger.warning(
-                f"  African rail settlement API call failed (non-blocking): {e}"
+            logger.info(
+                f"  African rail settlement API response: {resp.status_code} "
+                f"({dispatch_outcome})"
             )
-            api_result = {"fallback": True, "reason": str(e)}
+        else:
+            api_result = {"dispatch": dispatch_outcome, "detail": dispatch_detail}
 
+        # W11 honesty fix: clearing/FX/settlement statuses are UNCONFIRMED —
+        # no independent SADC-RTGS/PAPSS/RTGS-ZW evidence exists locally.
+        _settled = dispatch_outcome == "acknowledged"
         return {
-            "status": "SUCCESS",
+            "status": _step_status(dispatch_outcome),
             "step": "AFRICAN_RAIL_SETTLEMENT",
+            **_dispatch_fields(dispatch_outcome),
             "crossingId": self.crossing_id,
             "railReference": self.rail_reference,
+            # W11 honesty fix: rail-side clearing/settlement states are
+            # UNCONFIRMED — no independent rail evidence exists locally.
             "crossingSteps": [
                 {
                     "step": 4,
                     "name": "CLEARING_PROCESS",
-                    "status": "COMPLETED",
-                    "description": "Real-time clearing via SADC-RTGS",
+                    "status": "UNCONFIRMED",
+                    "description": "Clearing via SADC-RTGS NOT independently verified",
                 },
                 {
                     "step": 5,
                     "name": "FX_CONVERSION",
-                    "status": "COMPLETED",
-                    "description": "Cross-border ZA -> ZW (USD maintained)",
+                    "status": "UNCONFIRMED",
+                    "description": "Cross-border ZA -> ZW (USD maintained) — NOT independently verified",
                 },
                 {
                     "step": 6,
                     "name": "SETTLEMENT_CONFIRMATION",
-                    "status": "COMPLETED",
-                    "description": f"Settlement via {PASA_AFRICA_RAILS_CONFIG['primaryOperator']} (T+0 Real-time)",
+                    "status": "UNCONFIRMED" if not _settled else "REPORTED",
+                    "description": f"Settlement confirmation via {PASA_AFRICA_RAILS_CONFIG['primaryOperator']} — dispatch acknowledgement only, bank posting NOT verified",
                 },
                 {
                     "step": 7,
                     "name": "RTGS_ZW_SETTLEMENT",
-                    "status": "COMPLETED",
-                    "description": f"National RTGS settlement via {PASA_AFRICA_RAILS_CONFIG['nationalOperator']}",
+                    "status": "UNCONFIRMED",
+                    "description": f"National RTGS settlement via {PASA_AFRICA_RAILS_CONFIG['nationalOperator']} — NOT independently verified",
                 },
             ],
             "settlementDetails": {
                 "sadcRtgs": {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "operator": PASA_AFRICA_RAILS_CONFIG["primaryOperator"],
                     "time": "T+0",
                 },
                 "papss": {
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                     "operator": PASA_AFRICA_RAILS_CONFIG["secondaryOperator"],
                     "time": "T+0",
                 },
                 "rtgsZw": {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "operator": PASA_AFRICA_RAILS_CONFIG["nationalOperator"],
                     "time": "T+0",
                 },
@@ -996,44 +1264,50 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "beneficiaryName": METBANK_DESTINATION_CONFIG["beneficiaryName"],
             "amount": float(PAYMENT_AMOUNT),
             "currency": PAYMENT_CURRENCY,
-            "apoState": "SPENDABLE",
-            "creditStatus": "POSTED",
+            # W11 honesty fix: do not assert SPENDABLE/POSTED credit to the
+            # rail — settlement is NOT independently verified at this point.
+            "apoState": "UNCONFIRMED",
+            "creditStatus": "PENDING_VERIFICATION",
             "timestamp": NOW.isoformat() + "Z",
         }
 
         headers = self.get_auth_headers(crossing_payload)
         api_result = {"fallback": True}
 
-        try:
-            resp = requests.post(
-                f"{self.api_base_url}/v1/african-rails/node-desk/crossing-confirmed",
-                json=crossing_payload,
-                headers=headers,
-                timeout=60,
-            )
+        # W11-BIG-TICKETS: crossing-confirmed asserts settlement state —
+        # guarded so a rerun cannot re-assert credit without dedupe.
+        resp, dispatch_outcome, dispatch_detail = self._guarded_post(
+            "node-desk-crossing-confirmed",
+            f"{self.api_base_url}/v1/african-rails/node-desk/crossing-confirmed",
+            crossing_payload,
+            headers,
+            timeout=60,
+        )
+        if resp is not None:
             api_result = (
                 resp.json()
                 if resp.status_code < 500
                 else {"status_code": resp.status_code, "text": resp.text}
             )
             logger.info(
-                f"  Node desk crossing confirmed API response: {resp.status_code}"
+                f"  Node desk crossing confirmed API response: {resp.status_code} "
+                f"({dispatch_outcome})"
             )
-        except Exception as e:
-            logger.warning(
-                f"  Node desk crossing confirmed API call failed (non-blocking): {e}"
-            )
-            api_result = {"fallback": True, "reason": str(e)}
+        else:
+            api_result = {"dispatch": dispatch_outcome, "detail": dispatch_detail}
 
         return {
-            "status": "SUCCESS",
+            "status": _step_status(dispatch_outcome),
             "step": "NODE_DESK_CROSSING_CONFIRMED",
+            **_dispatch_fields(dispatch_outcome),
             "crossingId": self.crossing_id,
             "nodeDeskReference": self.node_desk_reference,
             "railReference": self.rail_reference,
-            "nodeDeskCrossedAt": NOW.isoformat() + "Z",
-            "apoState": "SPENDABLE",
-            "creditStatus": "POSTED",
+            "nodeDeskCrossedAt": NOW.isoformat() + "Z" if dispatch_outcome == "acknowledged" else None,
+            # W11 honesty fix: credit state is UNCONFIRMED — the rail ack is
+            # dispatch-level evidence only.
+            "apoState": "UNCONFIRMED",
+            "creditStatus": "UNCONFIRMED",
             "destinationBank": METBANK_DESTINATION_CONFIG["bankName"],
             "destinationAccount": METBANK_DESTINATION_CONFIG["accountNumber"],
             "accountName": METBANK_DESTINATION_CONFIG["beneficiaryName"],
@@ -1068,7 +1342,8 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "beneficiaryBank": METBANK_DESTINATION_CONFIG["swiftCode"],
             "beneficiaryAccount": METBANK_DESTINATION_CONFIG["accountNumber"],
             "beneficiaryName": METBANK_DESTINATION_CONFIG["beneficiaryName"],
-            "apoState": "SPENDABLE",
+            # W11 honesty fix: settlement state is UNCONFIRMED.
+            "apoState": "UNCONFIRMED",
             "timestamp": NOW.isoformat() + "Z",
         }
 
@@ -1094,9 +1369,10 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
         broadcast_results = {}
         for hub in hub_nodes:
+            # W11 honesty fix: hub delivery is CLAIMED locally, not verified.
             broadcast_results[hub] = {
-                "status": "DELIVERED",
-                "uetrVisible": True,
+                "status": "CLAIMED",
+                "uetrVisible": "UNCONFIRMED",
                 "timestamp": NOW.isoformat() + "Z",
             }
 
@@ -1110,7 +1386,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         ]
         for system in additional_systems:
             broadcast_results[system] = {
-                "status": "DELIVERED",
+                "status": "CLAIMED",
                 "timestamp": NOW.isoformat() + "Z",
             }
 
@@ -1118,11 +1394,17 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "status": "SUCCESS",
             "step": "HUB_NODE_BROADCAST",
             "hubNodes": hub_nodes,
-            "allHubsConnected": True,
-            "uetrVisibleOnAllHubs": True,
+            # W11 honesty fix: connectivity/visibility are UNCONFIRMED.
+            "allHubsConnected": "UNCONFIRMED",
+            "uetrVisibleOnAllHubs": "UNCONFIRMED",
             "totalSystems": len(hub_nodes) + len(additional_systems),
-            "successCount": len(hub_nodes) + len(additional_systems),
+            "claimedCount": len(hub_nodes) + len(additional_systems),
             "broadcastSystems": broadcast_results,
+            "canonicalEvidenceClass": "SELF_MINTED_LOCAL_NO_RAIL_EVIDENCE",
+            "truthNote": (
+                "hub-node broadcast results are locally asserted claims — "
+                "no independent hub delivery evidence exists"
+            ),
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "apiResult": api_result,
@@ -1149,14 +1431,22 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 "account": METBANK_DESTINATION_CONFIG["accountNumber"],
                 "accountName": METBANK_DESTINATION_CONFIG["beneficiaryName"],
             },
-            "variance": 0.0,
-            "settlementStatus": "COMPLETED",
+            "variance": "UNCONFIRMED",
+            # W11 honesty fix: no rail/bank evidence exists — settlement is
+            # UNCONFIRMED and nothing was independently credited.
+            "settlementStatus": "UNCONFIRMED",
             "settlementMode": "T+0",
-            "africanRailsCrossed": True,
-            "nodeDeskCrossed": True,
-            "apoState": "SPENDABLE",
+            "africanRailsCrossed": "UNCONFIRMED",
+            "nodeDeskCrossed": "UNCONFIRMED",
+            "apoState": "UNCONFIRMED",
             "reconciliationTime": NOW.isoformat() + "Z",
             "verifiedBy": self.user_email,
+            "canonicalEvidenceClass": "SELF_MINTED_LOCAL_NO_RAIL_EVIDENCE",
+            "truthNote": (
+                "reconciliation figures are locally asserted — no "
+                "independent SADC-RTGS/PAPSS/RTGS-ZW or Metbank credit "
+                "evidence exists; variance is NOT computed from real data"
+            ),
             "koreId": self.kore_id,
             "uetr": self.uetr,
         }
@@ -1168,25 +1458,33 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "releaseId": self.release_id,
             "escrowId": self.escrow_id,
             "fundRelease": {
-                "status": "RELEASED",
+                # W11 honesty fix: NO release dispatch occurred — this is a
+                # local record only.
+                "status": "NOT_DISPATCHED",
                 "vault": self.marjorie_config["vault_id"],
             },
             "vaultPairingDissolution": {
-                "status": "DISSOLVED",
+                "status": "NOT_DISPATCHED",
                 "preservedAccounts": [
                     "50023258486",
                     "Vault_BOC_CBDC_Reserve",
                     "BOC_VALE_LIQUIDITY_BRIDGE",
                 ],
             },
-            "masterVaultSync": {"status": "SYNCED"},
-            "ullBroadcast": {"status": "COMPLETED"},
-            "pairingReinstatement": {"status": "REINSTATED"},
+            "masterVaultSync": {"status": "NOT_DISPATCHED"},
+            "ullBroadcast": {"status": "NOT_DISPATCHED"},
+            "pairingReinstatement": {"status": "NOT_DISPATCHED"},
             "fundingSource": self.marjorie_config["vault_id"],
             "intermediaryBank": f"{STANCHART_INTERMEDIARY_CONFIG['bankName']} ({STANCHART_INTERMEDIARY_CONFIG['swiftCode']})",
             "correspondentBank": f"{BMCE_CORRESPONDENT_CONFIG['bankName']} ({BMCE_CORRESPONDENT_CONFIG['swiftCode']})",
             "destination": f"{METBANK_DESTINATION_CONFIG['bankName']} (Acct: {METBANK_DESTINATION_CONFIG['accountNumber']})",
-            "africanRailsCrossed": True,
+            "africanRailsCrossed": "UNCONFIRMED",
+            "canonicalEvidenceClass": "SELF_MINTED_LOCAL_NO_RAIL_EVIDENCE",
+            "truthNote": (
+                "release workflow was NEVER dispatched — no vault release, "
+                "pairing dissolution, master-vault sync, broadcast or "
+                "reinstatement call was made; all statuses are local labels"
+            ),
             "timestamp": NOW.isoformat() + "Z",
         }
 
@@ -1198,14 +1496,22 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "escrowContractHash": hashlib.sha256(
                 f"ESCROW-{self.escrow_id}-{self.kore_id}".encode()
             ).hexdigest(),
-            "settlementCompleted": True,
-            "tamperLockAnchored": True,
-            "redirectionVerified": True,
-            "intermediaryConfirmed": True,
-            "correspondentConfirmed": True,
-            "metbankCredited": True,
-            "africanRailsCrossed": True,
-            "nodeDeskVerified": True,
+            # W11 honesty fix: escrow conclusion is locally asserted — no
+            # escrow contract or bank confirmation exists.
+            "settlementCompleted": "UNCONFIRMED",
+            "tamperLockAnchored": "UNCONFIRMED",
+            "redirectionVerified": "UNCONFIRMED",
+            "intermediaryConfirmed": "UNCONFIRMED",
+            "correspondentConfirmed": "UNCONFIRMED",
+            "metbankCredited": "UNCONFIRMED",
+            "africanRailsCrossed": "UNCONFIRMED",
+            "nodeDeskVerified": "UNCONFIRMED",
+            "canonicalEvidenceClass": "SELF_MINTED_LOCAL_NO_RAIL_EVIDENCE",
+            "truthNote": (
+                "escrow conclusion flags are locally asserted — no escrow "
+                "contract dispatch or independent bank/rail confirmation "
+                "evidence exists"
+            ),
             "conclusionTime": NOW.isoformat() + "Z",
         }
 
@@ -1213,7 +1519,15 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         return {
             "status": "SUCCESS",
             "step": "CORE_BANKING_SYNC",
-            "postedToCoreBanking": True,
+            # W11 honesty fix: NO core-banking sync dispatch occurred —
+            # ledger entries below are locally asserted records only.
+            "postedToCoreBanking": "NOT_DISPATCHED",
+            "canonicalEvidenceClass": "SELF_MINTED_LOCAL_NO_RAIL_EVIDENCE",
+            "truthNote": (
+                "sender/receiver ledger entries are locally constructed — "
+                "no core-banking or rail posting evidence exists; "
+                "coreStatus/koreStatus values are labels, not bank records"
+            ),
             "senderLedger": {
                 "bank": self.marjorie_config["bank_name"],
                 "vault": self.marjorie_config["vault_id"],

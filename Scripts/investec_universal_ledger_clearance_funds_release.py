@@ -334,13 +334,15 @@ class InvestecUniversalLedgerClearance:
                 "operation_id": f"OP-{uuid.uuid4().hex[:12].upper()}",
                 "operation_number": i,
                 "operation_type": operation,
-                "status": "COMPLETED",
-                "result": "SUCCESS",
+                "status": "NOT_PERFORMED",
+                "result": "NOT_DISPATCHED",
                 "timestamp": self.timestamp.isoformat(),
-                "accounts_affected": len(INVESTEC_ACCOUNTS),
+                "accounts_affected": 0,
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — no ledger operation dispatched",
             }
             self.clearance_operations.append(op_result)
-            print(f"  [{i:02d}/{len(CLEARANCE_OPERATIONS)}] {operation}: SUCCESS")
+            print(f"  [{i:02d}/{len(CLEARANCE_OPERATIONS)}] {operation}: NOT_PERFORMED")
 
         return self.clearance_operations
 
@@ -365,28 +367,30 @@ class InvestecUniversalLedgerClearance:
                     "internal_recognition": account["internal_recognition"],
                     "previous_restrictions": account["previous_restrictions"],
                     "restrictions_removed": len(account["previous_restrictions"]),
-                    "clearance_basis": "Internal Credit = Receipt (Rule 1)",
-                    "posting_status": "POSTED",
-                    "visibility_status": "CUSTOMER_VISIBLE",
-                    "spendability_status": "SPENDABLE",
-                    "conclusion": "CLEARABLE IMMEDIATELY",
+                    "clearance_basis": "Internal Credit = Receipt (Rule 1) — NOT ACTIONED",
+                    "posting_status": "NOT_POSTED",
+                    "visibility_status": "UNCHANGED",
+                    "spendability_status": "UNCHANGED",
+                    "conclusion": "NOT_DISPATCHED — requires bank-side action",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "locally generated artifact — no ledger posting or funds release performed",
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.funds_cleared.append(clearance_result)
 
-                print(f"\n  CLEARED: {account['account_number']}")
+                print(f"\n  RECORD (NOT CLEARED): {account['account_number']}")
                 print(f"    Name: {account['account_name']}")
-                print(f"    Balance: {account['currency']} {account['balance']:,.2f}")
+                print(f"    Declared Balance (NOT posted): {account['currency']} {account['balance']:,.2f}")
                 print(f"    Ledger: {account['ledger_location']}")
                 print(
                     f"    Previous Restrictions: {', '.join(account['previous_restrictions']) if account['previous_restrictions'] else 'None'}"
                 )
-                print(f"    Status: POSTED | CUSTOMER_VISIBLE | SPENDABLE")
-                print(f"    Conclusion: CLEARABLE IMMEDIATELY")
+                print(f"    Status: NOT_POSTED | UNCHANGED | UNCHANGED")
+                print(f"    Conclusion: NOT_DISPATCHED — requires bank-side action")
 
         total_cleared = sum(f["balance"] for f in self.funds_cleared)
-        print(f"\n  Total Funds Cleared: {len(self.funds_cleared)}")
-        print(f"  Total Amount Cleared: ZAR {total_cleared:,.2f}")
+        print(f"\n  Total Accounts Recorded (NOT cleared): {len(self.funds_cleared)}")
+        print(f"  Total Declared Amount (NOT cleared): ZAR {total_cleared:,.2f}")
 
         return self.funds_cleared
 
@@ -409,12 +413,14 @@ class InvestecUniversalLedgerClearance:
                 "statement_date": self.timestamp.strftime("%Y%m%d"),
                 "statement_number": f"001/{self.timestamp.strftime('%Y')}",
                 "swift_code": account["swift"],
-                "status": "GENERATED",
+                "status": "LOCALLY_GENERATED_NOT_BANK_ISSUED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — not a bank-issued MT940",
                 "timestamp": self.timestamp.isoformat(),
             }
             self.mt940_feeds.append(mt940_feed)
             print(
-                f"  MT940 Generated: {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
+                f"  MT940 Record Generated (LOCAL ONLY): {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
             )
 
         return self.mt940_feeds
@@ -437,12 +443,14 @@ class InvestecUniversalLedgerClearance:
                 "statement_date": self.timestamp.strftime("%Y%m%d"),
                 "statement_number": f"001/{self.timestamp.strftime('%Y')}",
                 "swift_code": account["swift"],
-                "status": "GENERATED",
+                "status": "LOCALLY_GENERATED_NOT_BANK_ISSUED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — not a bank-issued MT950",
                 "timestamp": self.timestamp.isoformat(),
             }
             self.mt950_feeds.append(mt950_feed)
             print(
-                f"  MT950 Generated: {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
+                f"  MT950 Record Generated (LOCAL ONLY): {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
             )
 
         return self.mt950_feeds
@@ -458,41 +466,40 @@ class InvestecUniversalLedgerClearance:
 
         exposure_summary = {
             "prudential_risk": {
-                "status": "MITIGATED",
-                "description": "All funds posted to customer-visible ledgers",
-                "total_cleared": total_cleared,
-                "total_cleared_formatted": f"ZAR {total_cleared:,.2f}",
-                "risk_level": "LOW",
+                "status": "NOT_ASSESSED",
+                "description": "No clearance dispatched — declared balances only",
+                "total_cleared": 0,
+                "total_declared_not_cleared": total_cleared,
+                "total_cleared_formatted": f"ZAR {total_cleared:,.2f} (declared, NOT cleared)",
+                "risk_level": "UNASSESSED",
             },
             "conduct_risk": {
-                "status": "MITIGATED",
-                "description": "All silent restrictions removed per clearance rules",
-                "restrictions_removed": sum(
-                    f["restrictions_removed"] for f in self.funds_cleared
-                ),
+                "status": "NOT_ASSESSED",
+                "description": "No restrictions were removed — no dispatch performed",
+                "restrictions_removed": 0,
                 "trust_account_impairments": 0,
-                "risk_level": "LOW",
+                "risk_level": "UNASSESSED",
             },
             "legal_liability": {
-                "status": "MITIGATED",
-                "description": "All funds cleared with documented basis",
+                "status": "NOT_ASSESSED",
+                "description": "No funds cleared with documented basis — no dispatch performed",
                 "funds_refused": len(self.funds_refused),
                 "regulatory_escalations": 0,
-                "risk_level": "LOW",
+                "risk_level": "UNASSESSED",
             },
         }
 
-        print(f"\n  PRUDENTIAL RISK: {exposure_summary['prudential_risk']['status']}")
-        print(f"    Total Cleared: ZAR {total_cleared:,.2f}")
+        print(f"\n  PRUDENTIAL RISK: {exposure_summary['prudential_risk']['status']} (no dispatch)")
+        print(f"    Declared Amount (NOT cleared): ZAR {total_cleared:,.2f}")
         print(f"    Risk Level: {exposure_summary['prudential_risk']['risk_level']}")
 
-        print(f"\n  CONDUCT RISK: {exposure_summary['conduct_risk']['status']}")
+        print(f"\n  CONDUCT RISK: {exposure_summary['conduct_risk']['status']} (no dispatch)")
         print(
             f"    Restrictions Removed: {exposure_summary['conduct_risk']['restrictions_removed']}"
         )
         print(f"    Risk Level: {exposure_summary['conduct_risk']['risk_level']}")
 
-        print(f"\n  LEGAL LIABILITY: {exposure_summary['legal_liability']['status']}")
+        print(f"\n  LEGAL LIABILITY: {exposure_summary['legal_liability']['status']} (no dispatch)")
         print(
             f"    Funds Refused: {exposure_summary['legal_liability']['funds_refused']}"
         )
@@ -518,11 +525,7 @@ class InvestecUniversalLedgerClearance:
             "all_funds_spendable": all_spendable,
             "no_refusals": no_refusals,
             "refusals_count": len(self.funds_refused),
-            "conclusion": (
-                "PROCESS COMPLETE - All funds fully posted and spendable"
-                if (all_posted and all_spendable)
-                else "REGULATORY ESCALATION REQUIRED"
-            ),
+            "conclusion": "NOT MET — no dispatch performed by this script",
         }
 
         print(f"\n  All Funds Posted: {'YES' if all_posted else 'NO'}")
@@ -581,12 +584,15 @@ class InvestecUniversalLedgerClearance:
                 "timestamp": self.timestamp.isoformat(),
             },
             "clearance_summary": {
-                "funds_cleared": total_funds_cleared,
+                "funds_cleared": 0,
+                "funds_recorded_not_cleared": total_funds_cleared,
                 "funds_refused": len(self.funds_refused),
-                "total_amount_cleared": total_amount_cleared,
-                "total_amount_cleared_formatted": f"ZAR {total_amount_cleared:,.2f}",
-                "restrictions_removed": total_restrictions_removed,
-                "clearance_operations_executed": len(self.clearance_operations),
+                "total_amount_cleared": 0,
+                "total_amount_recorded_not_cleared": total_amount_cleared,
+                "total_amount_cleared_formatted": f"ZAR {total_amount_cleared:,.2f} (declared, NOT cleared)",
+                "restrictions_removed": 0,
+                "clearance_operations_dispatched": 0,
+                "clearance_operations_recorded": len(self.clearance_operations),
                 "mt940_feeds_generated": len(self.mt940_feeds),
                 "mt950_feeds_generated": len(self.mt950_feeds),
             },
@@ -619,7 +625,17 @@ class InvestecUniversalLedgerClearance:
                 "algorithm": "SHA-256",
                 "timestamp": self.timestamp.isoformat(),
                 "immutable": True,
+                "note": "local SHA-256 commitment over generated report only",
             },
+            "status": "NOT_DISPATCHED",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated report — no clearance operation, ledger "
+                "posting, MT940/MT950 issuance, or funds release was "
+                "dispatched by this script; all asserted outcomes are "
+                "NOT_PERFORMED/NOT_POSTED/UNCHANGED"
+            ),
         }
 
         # Save report to file
@@ -636,13 +652,13 @@ class InvestecUniversalLedgerClearance:
             json.dump(report, f, indent=2, default=str)
 
         print(f"\n  Report saved to: {report_path}")
-        print(f"\n  CLEARANCE SUMMARY:")
+        print(f"\n  RECORD SUMMARY (NO DISPATCH PERFORMED):")
         print(f"    Target Bank: {CLEARANCE_CONFIG['target_bank']}")
-        print(f"    Funds Cleared: {total_funds_cleared}")
+        print(f"    Funds Cleared: 0 (recorded: {total_funds_cleared})")
         print(f"    Funds Refused: {len(self.funds_refused)}")
-        print(f"    Amount Cleared: ZAR {total_amount_cleared:,.2f}")
-        print(f"    Restrictions Removed: {total_restrictions_removed}")
-        print(f"    Blockchain Anchor: {report_hash[:32]}...")
+        print(f"    Amount Cleared: ZAR 0.00 (declared ZAR {total_amount_cleared:,.2f} NOT cleared)")
+        print(f"    Restrictions Removed: 0")
+        print(f"    Blockchain Anchor: {report_hash[:32]}... (local commitment)")
 
         return report
 
@@ -684,21 +700,19 @@ class InvestecUniversalLedgerClearance:
         report = self.generate_comprehensive_report()
 
         print("\n" + "=" * 80)
-        print("INVESTEC UNIVERSAL LEDGER CLEARANCE COMPLETED")
+        print("INVESTEC UNIVERSAL LEDGER CLEARANCE — INSTRUCTION RECORD ONLY (NO DISPATCH PERFORMED)")
         print("=" * 80)
         print(f"\nClearance ID: {self.clearance_id}")
-        print(f"\nFINAL OUTPUT:")
-        print(f"  Funds Successfully Cleared: {len(self.funds_cleared)}")
+        print(f"\nFINAL OUTPUT (all locally generated — nothing dispatched):")
+        print(f"  Funds Recorded (NOT cleared): {len(self.funds_cleared)}")
         print(f"  Funds Refused: {len(self.funds_refused)}")
-        print(
-            f"  Total Amount Cleared: ZAR {sum(f['balance'] for f in self.funds_cleared):,.2f}"
-        )
+        print(f"  Declared Amount (NOT cleared): ZAR {sum(f['balance'] for f in self.funds_cleared):,.2f}")
         print(f"\nEXPOSURE SUMMARY:")
-        print(f"  Prudential Risk: MITIGATED")
-        print(f"  Conduct Risk: MITIGATED")
-        print(f"  Legal Liability: MITIGATED")
+        print(f"  Prudential Risk: NOT_ASSESSED (no dispatch)")
+        print(f"  Conduct Risk: NOT_ASSESSED (no dispatch)")
+        print(f"  Legal Liability: NOT_ASSESSED (no dispatch)")
         print(f"\nTERMINATION CONDITION:")
-        print(f"  Funds are fully posted and spendable: YES")
+        print(f"  Funds fully posted and spendable: NO — nothing was dispatched")
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']['hash']}")
         print("=" * 80)
 

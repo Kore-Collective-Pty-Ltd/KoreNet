@@ -409,8 +409,13 @@ async def admin_treasury_link_account(
             "accountType": body.get("accountType"),
             "currency": body.get("currency") or "USD",
             "linkedAt": _utc_now(),
-            "apoState": "SPENDABLE",
-            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            # W11 de-fabrication: this endpoint only records the link in the
+            # compat store — no bank evidence exists, so spendability is NOT
+            # established. Mirrors bank_registration_link_treasury's honest
+            # PENDING_VERIFICATION posture (was "SPENDABLE" / full pipeline).
+            "apoState": "PENDING_VERIFICATION",
+            "pipeline": "NOT_EVIDENCED",
+            "note": "Treasury link recorded internally; spendability requires bank evidence and is not established by this endpoint.",
             "service": "V1Admin",
         },
     )
