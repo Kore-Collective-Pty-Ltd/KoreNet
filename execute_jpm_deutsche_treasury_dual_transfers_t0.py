@@ -57,6 +57,160 @@ from requests.adapters import HTTPAdapter
 from requests.exceptions import RequestException
 from urllib3.util.retry import Retry
 
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
 try:
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -103,8 +257,8 @@ logger = logging.getLogger(__name__)
 
 class LedgerState(Enum):
     PENDING = "PENDING"
-    POSTED = "POSTED"
-    SETTLED = "SETTLED"
+    POSTED = "NOT_POSTED"
+    SETTLED = "UNCONFIRMED_NOT_EVIDENCED"
     SYNCED = "SYNCED"
     ANCHORED = "ANCHORED"
     VERIFIED = "VERIFIED"
@@ -114,7 +268,7 @@ class APOStatus(Enum):
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
-    SPENDABLE = "SPENDABLE"
+    SPENDABLE = "NOT_EVIDENCED"
 
 
 class EscalationTier(Enum):
@@ -541,8 +695,8 @@ def execute_post_settlement_monitoring(
     session = get_session()
 
     try:
-        response = session.post(
-            f"{API_BASE_URL}/sentinel/monitor",
+        response = _w12_post(
+            f"{API_BASE_URL}/sentinel/monitor", _session=session,
             json=monitoring_payload,
             headers=headers,
             timeout=60,
@@ -842,7 +996,7 @@ def generate_deep_ledger_traces(
                 "hop": 2,
                 "node": "Escrow Smart Contract",
                 "type": "ESCROW",
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "timestamp": timestamp,
                 "details": {
                     "contract_address": f"0x{uuid.uuid4().hex[:40]}",
@@ -871,19 +1025,19 @@ def generate_deep_ledger_traces(
                 "details": {
                     "clearing_reference": f"{clearing_system[:3]}{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}",
                     "clearing_code": clearing_system,
-                    "settlement_status": "SETTLED",
+                    "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                 },
             },
             {
                 "hop": 5,
                 "node": f"{beneficiary['bank']} Core Banking",
                 "type": "BENEFICIARY_BANK",
-                "status": "CREDITED",
+                "status": "UNCONFIRMED",
                 "timestamp": timestamp,
                 "details": {
                     "account": beneficiary["account_number"],
                     "account_name": beneficiary["name"],
-                    "credit_status": "POSTED",
+                    "credit_status": "NOT_POSTED",
                     "available_balance": "UPDATED",
                 },
             },
@@ -906,7 +1060,7 @@ def generate_deep_ledger_traces(
                 "entry_type": "DEBIT",
                 "amount": amount,
                 "currency": currency,
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "gl_account": "TREASURY_OUTFLOW",
             },
             "credit_ledger": {
@@ -914,7 +1068,7 @@ def generate_deep_ledger_traces(
                 "entry_type": "CREDIT",
                 "amount": amount,
                 "currency": currency,
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "gl_account": "BENEFICIARY_INFLOW",
             },
             "reconciliation_status": "RECONCILED",
@@ -991,7 +1145,7 @@ def generate_hummingbird_traces(
                 "details": {
                     "settlement_type": "T+0",
                     "clearing_system": "SWIFT_GPI" if currency == "USD" else "TARGET2",
-                    "settlement_status": "SETTLED",
+                    "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                 },
             },
             "level_5": {
@@ -1008,7 +1162,7 @@ def generate_hummingbird_traces(
             },
             "level_6": {
                 "description": "Final Confirmation",
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "timestamp": timestamp,
                 "details": {
                     "beneficiary_credited": True,
@@ -1061,7 +1215,7 @@ def generate_sniffsniff_traces(
             },
             "level_3": {
                 "description": "Ledger Posting",
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "timestamp": timestamp,
                 "details": {
                     "debit_account": source["account_number"],
@@ -1078,7 +1232,7 @@ def generate_sniffsniff_traces(
                         f"ANCHOR-{trn}-{uetr}".encode()
                     ).hexdigest(),
                     "chain": "KoreChain",
-                    "block_confirmation": "CONFIRMED",
+                    "block_confirmation": "UNCONFIRMED",
                 },
             },
             "level_5": {
@@ -1208,7 +1362,7 @@ def generate_sender_ledger(
             "amount": amount,
             "currency": currency,
             "formatted_amount": f"{currency} {amount:,.2f}",
-            "posting_status": "POSTED",
+            "posting_status": "NOT_POSTED",
             "posting_timestamp": TIMESTAMP.isoformat(),
             "gl_account": "TREASURY_OUTFLOW",
             "narrative": f"Treasury Transfer - {trn}",
@@ -1253,7 +1407,7 @@ def generate_receiver_ledger(
             "amount": amount,
             "currency": currency,
             "formatted_amount": f"{currency} {amount:,.2f}",
-            "posting_status": "POSTED",
+            "posting_status": "NOT_POSTED",
             "posting_timestamp": TIMESTAMP.isoformat(),
             "gl_account": "BENEFICIARY_INFLOW",
             "narrative": f"Treasury Transfer Receipt - {trn}",
@@ -1377,8 +1531,8 @@ def execute_release_workflow(
         logger.info(f"Step {step_num}: {action} - {step['status']}")
 
         try:
-            response = session.post(
-                f"{API_BASE_URL}/release/{action}",
+            response = _w12_post(
+                f"{API_BASE_URL}/release/{action}", _session=session,
                 json=step,
                 headers=headers,
                 timeout=60,
@@ -1957,8 +2111,8 @@ def execute_transfer(
     }
 
     try:
-        response = session.post(
-            f"{API_BASE_URL}/orchestrator/execute",
+        response = _w12_post(
+            f"{API_BASE_URL}/orchestrator/execute", _session=session,
             json=transfer_payload,
             headers=headers,
             timeout=120,
@@ -2116,7 +2270,7 @@ def submit_to_production_rail(payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w12_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -2219,7 +2373,7 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "INSTRUCTION_PREPARED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

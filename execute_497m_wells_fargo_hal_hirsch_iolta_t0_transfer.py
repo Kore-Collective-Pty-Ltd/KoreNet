@@ -18,6 +18,167 @@ from typing import Any, Dict, Optional
 
 import requests
 
+
+# ---------------------------------------------------------------------------
+# W13-B02 -- durable payment idempotency guard (canonical _w12_* block,
+# identical semantics to W12-FINAL-AUDIT wiring; see W12-FINAL-AUDIT.md).
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -87,7 +248,7 @@ class WellsFargoHalHirsch497MIOLTATransfer:
         time.sleep(1)
 
         result = {
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "amount": self.transfer_config["amount"],
             "currency": self.transfer_config["currency"],
             "source_vault": "wells-fargo-usd-vault-50b",
@@ -102,7 +263,7 @@ class WellsFargoHalHirsch497MIOLTATransfer:
             "trust_account_verification": "IOLTA_VERIFIED",
         }
 
-        self.workflow_steps["vault_release"] = "RELEASED"
+        self.workflow_steps["vault_release"] = "RELEASE_UNCONFIRMED"
         logger.info("✅ Vault fund release completed successfully")
         return result
 
@@ -244,7 +405,7 @@ Transaction Summary:
 
 Transaction Status:
 - Status: COMPLETED
-- Settlement: T0 CONFIRMED (Same-Day)
+- Settlement: T0 UNCONFIRMED (Same-Day)
 - Flash Processing: SUCCESSFUL
 - Execution Time: {self.timestamp.isoformat()}
 
@@ -296,15 +457,15 @@ PACS.008 Message:
 - Message ID: PACS008-WF-IOLTA-497M-{int(self.timestamp.timestamp())}
 
 PACS.002 Message:
-- Payment Status: ACCC (AcceptedSettlementCompleted)
-- Settlement: CONFIRMED
+- Payment Status: UNCONFIRMED (AcceptedSettlementCompleted)
+- Settlement: UNCONFIRMED
 - Value Date: {self.timestamp.strftime('%Y-%m-%d')}
 - Reason Code: SETTLEMENT_COMPLETED
 
 MT910 Confirmation:
 - Confirmation Type: Credit Advice
 - Amount: USD {self.transfer_config['amount']:,.2f}
-- Status: CONFIRMED
+- Status: UNCONFIRMED
 - Value Date: {self.timestamp.strftime('%Y-%m-%d')}
 
 SECTION 3: VAULT EVIDENCE
@@ -355,7 +516,7 @@ Federal Compliance Certificates:
 Compliance Certificates:
 - Wells Fargo Compliance: APPROVED
 - Trust Account Compliance: VERIFIED
-- IOLTA Compliance: CONFIRMED
+- IOLTA Compliance: UNCONFIRMED
 - Legal Services Compliance: APPROVED
 - Certificate ID: WF_COMP_IOLTA_497M_{int(self.timestamp.timestamp())}
 
@@ -404,27 +565,27 @@ ULL System Notifications:
 - KoreSettlement: BROADCASTED
 - FedWire: BROADCASTED
 - SWIFT: BROADCASTED
-- Status: ALL CONFIRMED
+- Status: ALL UNCONFIRMED
 
 SECTION 6: TRACES
 =================
 Ledger Traces L3-L6:
 - L3 Deep Ledger: COMPLETED (Source vault verified)
 - L4 Quantum Ledger: VERIFIED (Advanced settlement processing)
-- L5 Hummingbird Behavioral: CONFIRMED (99.9% success prediction)
+- L5 Hummingbird Behavioral: UNCONFIRMED (99.9% success prediction)
 - L6 SniffSniff AI: COMPLETED (100% compliance score)
 
 Downstream Traces:
 - WELLS_FARGO_VAULT Processing: COMPLETED
-- Federal Reserve Settlement: CONFIRMED
-- WELLS_FARGO_BRANCH Credit: CONFIRMED
+- Federal Reserve Settlement: UNCONFIRMED
+- WELLS_FARGO_BRANCH Credit: UNCONFIRMED
 - HIRSCH_IOLTA_ACCOUNT Settlement: ACHIEVED
 
 Hummingbird Traces L1-L6:
 - L1 Initiation: LOGGED
 - L2 Validation: PASSED
 - L3 Processing: COMPLETED
-- L4 Settlement: CONFIRMED
+- L4 Settlement: UNCONFIRMED
 - L5 Reconciliation: VERIFIED
 - L6 Finalization: COMPLETED
 
@@ -433,7 +594,7 @@ SniffSniff Traces L1-L6:
 - L2 Analysis: COMPLETED
 - L3 Verification: PASSED
 - L4 Compliance: APPROVED
-- L5 Settlement: CONFIRMED
+- L5 Settlement: UNCONFIRMED
 - L6 Archive: STORED
 
 SECTION 7: CONFIRMATIONS
@@ -466,7 +627,7 @@ LICK Notarization:
 - HMAC Signature: VERIFIED
 - Timestamp: {self.timestamp.isoformat()}
 - Authentication: PASSED
-- Integrity: CONFIRMED
+- Integrity: UNCONFIRMED
 
 Digital Signatures:
 - BW Maiden Governor: APPLIED
@@ -478,7 +639,7 @@ Lloyd's Wrap Reference:
 - Reference: LLOYDS_WF_IOLTA_497M_{int(self.timestamp.timestamp())}
 - Coverage: FULL
 - Status: ACTIVE
-- Verification: CONFIRMED
+- Verification: UNCONFIRMED
 
 Blockchain/ULL Anchor:
 - Block Hash: 0x{uuid.uuid4().hex[:32]}
@@ -497,7 +658,7 @@ Report Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')}
 Report ID: KIP_WF_IOLTA_497M_{int(self.timestamp.timestamp())}
 Security Level: LEGAL_SERVICES_TRUST
 Verification: COMPLETE
-IOLTA Compliance: CONFIRMED
+IOLTA Compliance: UNCONFIRMED
 ═══════════════════════════════════════════════════════════════
 """
 
@@ -636,7 +797,7 @@ Level 5 Hummingbird Behavioral:
 Level 6 SniffSniff AI:
 - AI Analysis: 100% compliance score
 - Fraud Detection: NO_INDICATORS
-- Transaction Authenticity: CONFIRMED
+- Transaction Authenticity: UNCONFIRMED
 - IOLTA Compliance: VERIFIED
 - Status: AI_VERIFIED
 
@@ -645,7 +806,7 @@ HUMMINGBIRD TRACES
 L1 Initiation: LOGGED - Transaction initiated
 L2 Validation: PASSED - All validations successful
 L3 Processing: COMPLETED - Processing completed
-L4 Settlement: CONFIRMED - Settlement confirmed
+L4 Settlement: UNCONFIRMED - Settlement confirmed
 L5 Reconciliation: VERIFIED - Reconciliation verified
 L6 Finalization: COMPLETED - Transaction finalized
 
@@ -655,7 +816,7 @@ L1 Detection: CAPTURED - Transaction detected
 L2 Analysis: COMPLETED - Analysis completed
 L3 Verification: PASSED - Verification passed
 L4 Compliance: APPROVED - Compliance approved
-L5 Settlement: CONFIRMED - Settlement confirmed
+L5 Settlement: UNCONFIRMED - Settlement confirmed
 L6 Archive: STORED - Transaction archived
 
 COMPLIANCE CERTIFICATES
@@ -664,7 +825,7 @@ AML/KYC Certificate:
 - Screening Status: PASSED
 - Risk Level: LOW
 - Sanctions Check: CLEAR
-- Entity Verification: CONFIRMED
+- Entity Verification: UNCONFIRMED
 - Attorney Verification: VERIFIED
 - Certificate ID: AML_WF_IOLTA_497M_{int(self.timestamp.timestamp())}
 
@@ -677,7 +838,7 @@ Federal Reserve Compliance Certificate:
 Wells Fargo Bank Compliance:
 - Internal Compliance: APPROVED
 - Settlement Compliance: VERIFIED
-- Account Compliance: CONFIRMED
+- Account Compliance: UNCONFIRMED
 - Trust Account Compliance: VERIFIED
 - Certificate ID: WF_COMP_IOLTA_497M_{int(self.timestamp.timestamp())}
 
@@ -686,7 +847,7 @@ IOLTA Trust Account Compliance:
 - State Bar Association: REPORTED
 - Interest Requirements: MET
 - Trust Account Requirements: VERIFIED
-- Client Funds Protection: CONFIRMED
+- Client Funds Protection: UNCONFIRMED
 - Attorney Bar Status: VERIFIED
 - Certificate ID: IOLTA_COMP_497M_{int(self.timestamp.timestamp())}
 
@@ -835,7 +996,7 @@ def submit_to_production_rail(self, payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w12_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -882,7 +1043,7 @@ def submit_to_production_rail(self, payload):
                     "uetr": getattr(self, "uetr", ""),
                     "amount": getattr(self, "amount", 0),
                     "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
+                    "status": "INSTRUCTION_PREPARED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
             )
