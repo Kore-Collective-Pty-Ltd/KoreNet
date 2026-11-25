@@ -362,6 +362,20 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
     // --- §43 Suspense + §46 contradiction + §47 certificate -----------------------------
 
     [Fact]
+    public async Task Unverified_adapter_cannot_assert_institutional_credit()
+    {
+        var adapter = _f.Get<BeneficiaryCreditProofService>();
+        var graph = _f.Get<IFinalityEvidenceGraph>();
+        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var corr = KsscpFixture.Correlation();
+        Func<Task> act = async () => { await adapter.SubmitAsync(Obs(koreId, EvidenceClass.B), corr); };
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await graph.GetChainAsync(koreId)).Should().BeEmpty();
+        KsscpFixture.Evidence(koreId, TruthDimension.BeneficiaryCredit, (EvidenceClass)999)
+            .IsExternal.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Suspense_item_blocks_finality_and_emits_alert()
     {
         var graph = _f.Get<IFinalityEvidenceGraph>();
@@ -369,7 +383,7 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
         var corr = KsscpFixture.Correlation();
         var koreId = $"KORE-{Guid.NewGuid():N}";
 
-        await suspense.RecordSuspenseItemAsync(Obs(koreId, EvidenceClass.B), "sanctions-hold", corr);
+        await suspense.RecordSuspenseItemAsync(Obs(koreId, EvidenceClass.H), "sanctions-hold", corr);
 
         var verdict = await _f.Get<IFinalityConsensusEngine>().EvaluateAsync(koreId);
         verdict.EligibleState.Should().NotBe(OmegaFinalityState.IrrevocablyFinal);
