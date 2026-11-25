@@ -173,6 +173,16 @@ class SqlMcpError(RuntimeError):
     """Raised when a sql-mcp read cannot be completed."""
 
 
+# sql-mcp deployments expose the read-only query tool under different names;
+# query() walks these candidates when the requested name is unknown.
+_SQL_MCP_TOOL_CANDIDATES = ("postgres_query", "sql_query")
+
+
+def _is_unknown_tool(exc: "SqlMcpError") -> bool:
+    msg = str(exc).lower()
+    return "not found" in msg or "-32602" in msg
+
+
 class SqlMcpReader:
     """Minimal MCP Streamable-HTTP client for the read-only sql-mcp gate.
 
@@ -189,7 +199,12 @@ class SqlMcpReader:
         timeout: float = 15.0,
         source: str = "benjii-prime",
     ) -> None:
-        self.url = (url or os.getenv("SQL_MCP_URL") or "").strip()
+        self.url = (
+            url
+            or os.getenv("SQL_MCP_URL")
+            or os.getenv("POSTGRES_MCP_URL")
+            or ""
+        ).strip()
         self.timeout = timeout
         self.source = source
         self._session_id: Optional[str] = None
@@ -274,11 +289,39 @@ class SqlMcpReader:
         *,
         max_rows: int = 100,
         correlation_id: Optional[str] = None,
-        tool: str = "postgres_query",
+        tool: Optional[str] = None,
     ) -> Any:
-        """Run a read-only SELECT/WITH via sql-mcp and return the payload."""
+        """Run a read-only SELECT/WITH via sql-mcp and return the payload.
+
+        sql-mcp deployments name the query tool differently (``postgres_query``
+        vs ``sql_query``); when the requested tool is unknown the call is
+        retried once against each known alias before failing.
+        """
         if not self.configured:
             raise SqlMcpError("SQL_MCP_URL not configured")
+        base = tool or os.getenv("SQL_MCP_TOOL") or _SQL_MCP_TOOL_CANDIDATES[0]
+        candidates = [base] + [t for t in _SQL_MCP_TOOL_CANDIDATES if t != base]
+        last_exc: Optional[SqlMcpError] = None
+        for name in candidates:
+            try:
+                return self._query_with_tool(
+                    name, sql, params, max_rows=max_rows, correlation_id=correlation_id
+                )
+            except SqlMcpError as exc:
+                last_exc = exc
+                if not _is_unknown_tool(exc):
+                    raise
+        raise last_exc if last_exc else SqlMcpError("sql-mcp query failed")
+
+    def _query_with_tool(
+        self,
+        tool: str,
+        sql: str,
+        params: Optional[List[Any]],
+        *,
+        max_rows: int,
+        correlation_id: Optional[str],
+    ) -> Any:
         cid = correlation_id or str(uuid.uuid4())
         call = {
             "jsonrpc": "2.0",

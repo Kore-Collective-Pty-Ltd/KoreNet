@@ -77,6 +77,32 @@ def _hash(report) -> str:
     ).hexdigest()
 
 
+def _nostro_account(payment: dict) -> Optional[str]:
+    """Nostro-side account for krpt.nostro.* events — same resolution as
+    ``nostro.expectation``; None when the payment row carries neither."""
+    acct = (payment or {}).get("nostro_account_id") or (payment or {}).get(
+        "receiving_account"
+    )
+    return str(acct) if acct else None
+
+
+def _finality_vector(payment: dict, ev: dict, report, key: str):
+    """Evaluate the Payment Finality Vector for emission. Computed lazily —
+    only when a transition is actually emitted — and failures degrade to
+    'no vector fields', never a fabricated one."""
+    try:
+        from .convergence import evaluate_convergence
+        from .finality_vector import build_finality_vector
+        from .profiles import profile_for_payment
+
+        return build_finality_vector(
+            evaluate_convergence(payment, ev, profile_for_payment(payment), report)
+        )
+    except Exception as exc:  # pragma: no cover - defensive
+        logger.warning("finality vector unavailable for %s: %s", key, exc)
+        return None
+
+
 def sweep(pub: EventPublisher) -> int:
     src = source_factory.adapter()
     if not source_factory.has_dsn():
@@ -101,10 +127,15 @@ def sweep(pub: EventPublisher) -> int:
             h = _hash(rep)
             if _last.get(key) != h:
                 prev_nostro = _last_nostro.get(key)
-                if pub.emit_transition(payment, _last.get(key), rep):
+                fv = _finality_vector(payment, ev, rep, key)
+                if pub.emit_transition(
+                    payment, _last.get(key), rep, finality_vector=fv
+                ):
                     emitted += 1
                 if rep.nostro_state != "UNKNOWN" and rep.nostro_state != prev_nostro:
-                    pub.emit_nostro(rep, prev_nostro)
+                    pub.emit_nostro(
+                        rep, prev_nostro, account_id=_nostro_account(payment)
+                    )
                 _last[key] = h
                 _last_nostro[key] = rep.nostro_state
     finally:

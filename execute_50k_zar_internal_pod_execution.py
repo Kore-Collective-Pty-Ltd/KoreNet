@@ -390,14 +390,56 @@ def _w12_is_money_argv(argv):
         return False
     # --- kubectl / aks remote command ---
     if "kubectl" in low or "command invoke" in low:
-        # remote file writes / reads / chmod are not dispatch
-        if _w12_re.search(r"cat\s*>|cat\s*<<|cat\s+/|chmod\s|mkdir\s|tee\s", low):
+        # W16: inline remote payloads — ``python3 -c`` scripts, heredoc/echo
+        # file writes and ``psql -c`` statements — are present verbatim in
+        # argv, so classify on the embedded payload and let the instruction
+        # hash bind exactly what executes remotely.
+        _w12_kexec_transport = bool(
+            _w12_re.search(
+                r"requests\.(post|put|patch|delete)\b|urlopen|"
+                r"urllib\.request|method\s*=\s*[\"']?POST|"
+                r"-X\s*POST|-X\s*PUT|-X\s*PATCH|--data\b|--post|-T\s|"
+                r"/dev/tcp|sendtoaddress|sendmany|sendwithcomment|"
+                r"\b(?:insert\s+into|update\s+[\"']?[a-z_]+[\"']?\s+set|delete\s+from)\b",
+                low,
+            )
+        )
+        _w12_kexec_money = bool(
+            _w12_re.search(
+                r"transfer|payment|settle|vault|escrow|drawdown|nostro|"
+                r"remit|payout|wire|fund|credit|debit|ledger|balance|"
+                r"wallet|transaction|card|bridge|treasury|liquidity|"
+                r"swift|wise|pacs|mt\d{3}|samos|kip|fnb|bitcoin|"
+                r"orchestrator/execute|/api/[a-z0-9_./-]*(?:transfer|vault|"
+                r"payment|settle|bitcoin|bank|fnb|wise|nostro|card|bridge|"
+                r"treasury|liquidity|swift|pacs|mt\d{3}|samos|kip)",
+                low,
+            )
+        )
+        # remote payload writes (heredoc / ``echo >`` / ``printf >`` / ``tee``):
+        # the staged bytes are in argv — claim when money-bearing so the write
+        # binds the payload a later exec runs; pure jwt/token generators and
+        # non-money writes stay unclaimed.
+        if _w12_re.search(
+            r"cat\s*>|cat\s*<<|(?:echo|printf)\b[^|;]*>\s*[^&\s|]|tee\s",
+            low,
+        ):
+            if not _w12_kexec_money:
+                return False
+            if _w12_kexec_transport:
+                return True
+            return not _w12_re.search(
+                r"jwt\.encode|\bimport jwt\b|gen_jwt|jwt_script|jwt_payload",
+                low,
+            )
+        # remote file reads / chmod / mkdir are not dispatch
+        if _w12_re.search(r"cat\s+/|chmod\s|mkdir\s", low):
             return False
         strong = bool(
             _w12_re.search(
                 r"curl\b[^|;]*(--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s)|"
                 r"wget\b[^|;]*(--post|--method=POST|--body-data|--post-file)|"
-                r"dotnet\b[^|;]*(transfer|vault\s+(release|dissolve|release-funds)|release-funds|drawdown|execute-nostro|nostro|settle)|"
+                r"dotnet\b[^|;]*(transfer|vault\s+(release|dissolve|release-funds|sync|reinstate|initialize)|release-funds|drawdown|execute-nostro|nostro|settle)|"
                 r"dotnet\s+script\b|"
                 r"python3?\s+/tmp/[A-Za-z0-9_.-]*|"
                 r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b|"
@@ -406,6 +448,14 @@ def _w12_is_money_argv(argv):
             )
         )
         if _w12_re.search(r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s", low) and not strong:
+            # W16: narrow the psql pass-through — DML writes on money tables
+            # are money dispatches even though psql is nominally a client.
+            if (
+                _w12_re.search(r"\bpsql\b", low)
+                and _w12_kexec_transport
+                and _w12_kexec_money
+            ):
+                return True
             return False
         # positive dispatch signatures
         if _w12_re.search(r"curl\b", low) and _w12_re.search(r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data", low):
@@ -414,7 +464,7 @@ def _w12_is_money_argv(argv):
             return True
         if _w12_re.search(r"dotnet\s+script\b", low):
             return True
-        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(r"transfer|vault\s+(release|dissolve|release-funds)|release-funds|drawdown|execute-nostro|nostro|settle", low):
+        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(r"transfer|vault\s+(release|dissolve|release-funds|sync|reinstate|initialize)|release-funds|drawdown|execute-nostro|nostro|settle", low):
             return True
         if _w12_re.search(r"python3?\s+/tmp/[A-Za-z0-9_.-]*", low):
             return bool(_w12_re.search(r"transfer|payment|settle|release|dispatch|execute|remit|payout|wire|fund", low)) and not _w12_re.search(r"jwt|token|gen_|sign|cert|report|trace|doc|balance|query|status|health", low)
@@ -422,7 +472,11 @@ def _w12_is_money_argv(argv):
             return True
         if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment", low):
             return True
+        # W16: ``python3 -c`` inline remote scripts carrying a money dispatch
+        if _w12_re.search(r"python3?\s+-c\b", low) and _w12_kexec_transport and _w12_kexec_money:
+            return True
         return False
+
     # --- direct curl / wget ---
     if _w12_re.search(r"\bcurl\b", low):
         if _w12_re.search(r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low):
@@ -440,7 +494,7 @@ def _w12_is_money_argv(argv):
             return bool(_w12_re.search(r"payment|transfer|settle|execute|resync|release|dispatch|process|transmit|send_|remit|payout|wire|fund|credit|debit|escrow|vault|kip", name))
     # --- dotnet local tool ---
     if "dotnet" in low:
-        return bool(_w12_re.search(r"transfer|vault\s+(release|dissolve)|settle|payment|release-funds|drawdown|script\s+/tmp", low)) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
+        return bool(_w12_re.search(r"transfer|vault\s+(release|dissolve|sync|reinstate|initialize)|settle|payment|release-funds|drawdown|script\s+/tmp", low)) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
     return False
 
 

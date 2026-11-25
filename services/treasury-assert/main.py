@@ -20,6 +20,10 @@ configured the assertion is actually posted.
 
 Configuration (out-of-band):
     KORE_TREASURY_LEDGER_URL   treasury ledger posting endpoint.
+    TREASURY_ASSERT_DECISION_LOG_PATH  JSONL decision log backing
+        ``POST /api/v1/decisions``. Assert/override writes require a
+        ``decision_id`` that resolves against this server-recorded log —
+        caller-minted decision bodies are rejected (fail closed).
 """
 
 import hashlib
@@ -123,6 +127,118 @@ def pt_require_durable_decision(decision: Any, *, context: str) -> Dict[str, Any
     return out
 
 
+# ---------------------------------------------------------------------------
+# Server-recorded outcome-decision log
+#
+# Assert/override writes must present ``decision_id``/``decision_ref`` of a
+# decision this service RECORDED via ``POST /api/v1/decisions`` — a decision
+# dict minted in the request body is never trusted (fail closed). Records are
+# appended to a JSONL log (``TREASURY_ASSERT_DECISION_LOG_PATH``) so they
+# survive restarts; an unwritable log refuses the decision.
+# ---------------------------------------------------------------------------
+
+_DECISION_LOG_PATH = os.environ.get(
+    "TREASURY_ASSERT_DECISION_LOG_PATH", "data/treasury-assert-decisions.jsonl"
+).strip()
+_DECISIONS_LOCK = threading.Lock()
+_DECISION_INDEX: Dict[str, Dict[str, Any]] = {}
+_DECISIONS_LOADED = False
+
+
+def _load_decision_index() -> None:
+    """Hydrate the decision index from the JSONL log (once)."""
+    global _DECISIONS_LOADED
+    with _DECISIONS_LOCK:
+        if _DECISIONS_LOADED:
+            return
+        _DECISIONS_LOADED = True
+        if not _DECISION_LOG_PATH or not os.path.isfile(_DECISION_LOG_PATH):
+            return
+        try:
+            with open(_DECISION_LOG_PATH, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    did = str(rec.get("decision_id") or "").strip()
+                    if did:
+                        _DECISION_INDEX[did] = rec
+        except OSError:
+            _DECISION_INDEX.clear()  # fail closed: nothing resolves
+
+
+def _append_decision_record(rec: Mapping[str, Any]) -> None:
+    if not _DECISION_LOG_PATH:
+        return
+    parent = os.path.dirname(_DECISION_LOG_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(_DECISION_LOG_PATH, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, sort_keys=True, default=str) + "\n")
+
+
+def _resolve_recorded_decision(decision: Any, *, context: str) -> Dict[str, Any]:
+    """Resolve ``decision_id``/``decision_ref`` against the recorded log.
+
+    Only the server-recorded record is authoritative: echoed caller fields
+    that disagree with it are a tamper attempt and fail closed. Anything that
+    does not resolve raises PaymentTruthError.
+    """
+    _load_decision_index()
+    if not isinstance(decision, Mapping):
+        raise PaymentTruthError(
+            f"{context}: decision must be an object carrying the "
+            "decision_id of a server-recorded decision"
+        )
+    did = str(
+        decision.get("decision_id")
+        or decision.get("decisionId")
+        or decision.get("decision_ref")
+        or decision.get("decisionRef")
+        or ""
+    ).strip()
+    if not did:
+        raise PaymentTruthError(
+            f"{context}: decision_id of a recorded decision is required — "
+            "inline/caller-minted decisions are rejected (fail-closed)"
+        )
+    rec = _DECISION_INDEX.get(did)
+    if rec is None:
+        raise PaymentTruthError(
+            f"{context}: decision_id {did!r} does not resolve to a "
+            "server-recorded decision"
+        )
+    aliases = {
+        "verdict": ("verdict", "decision"),
+        "scope": ("scope",),
+        "rule": ("rule", "rule_id"),
+        "evidence": ("evidence", "evidence_ref"),
+        "decider": ("decider",),
+        "nextAction": ("nextAction", "next_action", "next_authorised_action"),
+    }
+    for canonical, names in aliases.items():
+        supplied = ""
+        for name in names:
+            value = str(decision.get(name) or "").strip()
+            if value:
+                supplied = value
+                break
+        recorded = str(rec.get(canonical) or "").strip()
+        if supplied and recorded and supplied != recorded:
+            raise PaymentTruthError(
+                f"{context}: decision field {canonical!r} does not match the "
+                "recorded decision — refusing caller-amended authority "
+                "(fail-closed)"
+            )
+    out = pt_require_durable_decision(rec, context=context)
+    out["decision_id"] = did
+    return out
+
+
 def pt_outcome_facts(
     *,
     assertion: str,
@@ -208,8 +324,10 @@ class TreasuryAssertRequest(BaseModel):
     decision: Optional[Dict[str, Any]] = Field(
         default=None,
         description=(
-            "Durable settlement decision: verdict=fail_closed|"
-            "accept_for_purpose with scope/rule/evidence/decider/nextAction"
+            "Durable settlement decision: must carry decision_id/decision_ref "
+            "of a decision recorded via POST /api/v1/decisions "
+            "(verdict=fail_closed|accept_for_purpose with "
+            "scope/rule/evidence/decider/nextAction)"
         ),
     )
     metadata: Dict[str, Any] = Field(default_factory=dict)
@@ -225,8 +343,34 @@ class TreasuryOverrideRequest(BaseModel):
     approver: str = Field(default="SOVEREIGN_AUTHORITY")
     decision: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Durable settlement decision (required to post)",
+        description=(
+            "Durable settlement decision (required to post): must carry "
+            "decision_id/decision_ref of a decision recorded via "
+            "POST /api/v1/decisions"
+        ),
     )
+
+
+class OutcomeDecisionRequest(BaseModel):
+    """Server-side outcome decision — POST first, then reference decision_id."""
+
+    verdict: Optional[str] = Field(
+        default=None, description="fail_closed | accept_for_purpose"
+    )
+    decision: Optional[str] = Field(default=None, description="alias for verdict")
+    scope: str = Field(default="", description="decision scope")
+    rule: Optional[str] = Field(default=None)
+    rule_id: Optional[str] = Field(default=None, description="alias for rule")
+    evidence: Optional[str] = Field(default=None)
+    evidence_ref: Optional[str] = Field(default=None, description="alias for evidence")
+    decider: str = Field(default="", description="deciding authority/agent")
+    nextAction: Optional[str] = Field(default=None)
+    next_action: Optional[str] = Field(default=None)
+    next_authorised_action: Optional[str] = Field(
+        default=None, description="alias for nextAction"
+    )
+    rule_version: str = Field(default="1")
+    metadata: Dict[str, Any] = Field(default_factory=dict)
 
 
 # ─── Health ───────────────────────────────────────────────────────
@@ -286,7 +430,7 @@ def _gated_post(
     *, capability: str, key: str, ihash: str, decision: Any, payload: Dict[str, Any]
 ) -> JSONResponse:
     try:
-        dec = pt_require_durable_decision(decision, context=capability)
+        dec = _resolve_recorded_decision(decision, context=capability)
     except PaymentTruthError as exc:
         return JSONResponse(
             status_code=409,
@@ -371,6 +515,57 @@ def _gated_post(
             "timestamp": _utcnow(),
         },
     )
+
+
+@app.post("/api/v1/decisions")
+async def record_outcome_decision(request: OutcomeDecisionRequest):
+    """Record a durable outcome decision server-side.
+
+    Assert/override writes require the returned ``decision_id`` (echoed as
+    ``decision.decision_id`` or ``decision_ref``); caller-minted decision
+    bodies are rejected. The record is appended to the JSONL decision log —
+    if the log is not durable the decision is refused (fail closed).
+    """
+    body = {
+        "verdict": request.verdict or request.decision,
+        "scope": request.scope,
+        "rule": request.rule or request.rule_id,
+        "evidence": request.evidence or request.evidence_ref,
+        "decider": request.decider,
+        "nextAction": (
+            request.nextAction
+            or request.next_action
+            or request.next_authorised_action
+        ),
+    }
+    try:
+        norm = pt_require_durable_decision(body, context="decisions.record")
+    except PaymentTruthError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    did = f"DEC-{uuid4().hex}"
+    rec: Dict[str, Any] = {
+        "decision_id": did,
+        "verdict": norm["verdict"],
+        "service": SERVICE,
+        "recordedAt": _utcnow(),
+    }
+    for key in ("scope", "rule", "evidence", "decider", "nextAction"):
+        if norm.get(key):
+            rec[key] = norm[key]
+    if request.rule_version:
+        rec["rule_version"] = str(request.rule_version)
+    if request.metadata:
+        rec["metadata"] = request.metadata
+    with _DECISIONS_LOCK:
+        _DECISION_INDEX[did] = rec
+        try:
+            _append_decision_record(rec)
+        except OSError as exc:
+            _DECISION_INDEX.pop(did, None)
+            raise HTTPException(
+                status_code=503, detail="decision log is not durable"
+            ) from exc
+    return {"decision_id": did, "decision": rec, "service": SERVICE}
 
 
 # ─── Treasury Operations ──────────────────────────────────────────

@@ -1637,7 +1637,7 @@ DETAILS_TEMPLATE = """
                 <button class="chat-toggle" onclick="toggleChat()">ðŸ’¬ AI Chat</button>
                 <h1>Deal Details</h1>
                 <p style="color: #8b949e; margin: 8px 0; font-size: 13px;">{{ deal.reference }}</p>
-                <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }}</span>
+                <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }} (reported)</span>
             </div>
 
             <div class="details-grid">
@@ -1733,7 +1733,7 @@ DETAILS_TEMPLATE = """
                 </div>
                 <div class="field-row">
                     <div class="field-label">Status:</div>
-                    <div class="field-value">{{ deal.status }}</div>
+                    <div class="field-value">{{ deal.status }} <span style="color:#8b949e;font-size:11px">(self-reported; bank credit unverified)</span></div>
                 </div>
                 <div class="field-row">
                     <div class="field-label">Settlement Time:</div>
