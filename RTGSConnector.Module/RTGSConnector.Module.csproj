@@ -22,9 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Alternate SQL ledger kept for reference; unregistered (Program.cs binds
-         PostgresRtgsLedger) and it re-declares IRtgsLedger, breaking the build. -->
-    <Compile Remove="Services/SqlRtgsLedger.cs" />
     <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
