@@ -15,6 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/gbcc/ops")]
+    [Authorize]
     public partial class GBCCOpsDashboardController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -44,6 +45,8 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        // TODO(owner): ops-dashboard tile/status GETs remain anonymous for status-page consumers;
+        // they expose GBCC handover/certificate posture — review if they should require auth.
         [HttpGet("tile")]
         [AllowAnonymous]
         public async Task<IActionResult> GetOpsDashboardTile(CancellationToken ct)

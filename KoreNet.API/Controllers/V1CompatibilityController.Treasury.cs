@@ -10,7 +10,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/beneficiaries/register
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("beneficiaries/register")]
-        [AllowAnonymous]
         public IActionResult RegisterBeneficiary([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-BENEFICIARY] Register beneficiary request received");
@@ -51,7 +50,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/coreledger/init
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("coreledger/init")]
-        [AllowAnonymous]
         public IActionResult InitCoreLedger([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-CORELEDGER] Init request received");
@@ -69,7 +67,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/escrow/create
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("escrow/create")]
-        [AllowAnonymous]
         public IActionResult CreateEscrowV1([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-ESCROW] Create escrow request received");
@@ -166,7 +163,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/verify
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/verify")]
-        [AllowAnonymous]
         public IActionResult VerifyBankAccount([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-BANK] Verify account request received");
@@ -192,7 +188,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/beneficiaries/verify
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("beneficiaries/verify")]
-        [AllowAnonymous]
         public IActionResult VerifyBeneficiary([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-BENEFICIARY] Verify beneficiary request received");
@@ -225,7 +220,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/coreledger/sync
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("coreledger/sync")]
-        [AllowAnonymous]
         public IActionResult SyncCoreLedger([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-CORELEDGER] Sync request received");
@@ -257,7 +251,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/balance
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/balance")]
-        [AllowAnonymous]
         public IActionResult GetBankBalance([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-BANK] Balance request received");
@@ -288,6 +281,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/webhook
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/webhook")]
+        // TODO(owner): unsigned bank webhook receiver — requires signature/HMAC verification decision before JWT auth can be applied
         [AllowAnonymous]
         public IActionResult BankWebhook([FromBody] JsonElement request)
         {
@@ -314,7 +308,6 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/open-banking/connect
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/open-banking/connect")]
-        [AllowAnonymous]
         public IActionResult ConnectOpenBanking([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-BANK] Open Banking connect request received");
