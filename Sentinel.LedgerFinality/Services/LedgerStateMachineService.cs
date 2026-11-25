@@ -314,15 +314,29 @@ public class LedgerStateMachineService : ILedgerStateMachineService
         string? triggerEvidence,
         string? previousHash)
     {
-        var transitionData = $"{transactionId}|{fromState}|{toState}|{DateTime.UtcNow:O}|{koreId}";
-        var transitionHash = ComputeHash(transitionData + (previousHash ?? ""));
+        var transitionedAt = DateTime.UtcNow;
+        // Bind the exact stored timestamp, evidence and previous chain link.
+        // Local LICK integrity does not establish institutional provenance.
+        var transitionData = JsonSerializer.Serialize(new
+        {
+            Schema = "sentinel-ledger-transition.v2",
+            TransactionId = transactionId,
+            FromState = fromState.ToString(),
+            ToState = toState.ToString(),
+            TransitionedAt = transitionedAt.ToString("O"),
+            KoreId = koreId,
+            EvidenceType = evidenceType,
+            TriggerEvidence = triggerEvidence,
+            PreviousTransitionHash = previousHash
+        });
+        var transitionHash = ComputeHash(transitionData);
 
         return new LedgerStateTransition
         {
             TransactionId = transactionId,
             FromState = fromState,
             ToState = toState,
-            TransitionedAt = DateTime.UtcNow,
+            TransitionedAt = transitionedAt,
             EvidenceType = evidenceType,
             TriggerEvidence = triggerEvidence,
             KoreId = koreId,
