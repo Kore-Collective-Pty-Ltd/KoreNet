@@ -878,7 +878,13 @@ def test_repair_visible_in_register_and_edit_dialog(ncd_app, locked):
         pytest.skip("node binary unavailable")
     script = _script_body(_rendered_html(ncd_app))
     functions = []
-    for name in ("escHtml", "_regOnclick", "detailButton", "renderRegistry", "_editIdRow"):
+    for name in (
+        "escHtml",
+        "_regOnclick",
+        "detailButton",
+        "renderRegistry",
+        "_editIdRow",
+    ):
         match = re.search(r"function " + name + r"\([^\n]*\) \{.*?\n\}", script, re.S)
         assert match, name
         functions.append(match.group(0))
