@@ -37,10 +37,10 @@ namespace Common.Fabric.Compliance
             "KP", // North Korea
             "SY", // Syria
             "RU", // Russia (partial)
-            
+
             // FATF Black List
             "MM", // Myanmar
-            
+
             // FATF Grey List (as of 2024)
             "BF", // Burkina Faso
             "CM", // Cameroon
@@ -406,14 +406,14 @@ namespace Common.Fabric.Compliance
             // Use Levenshtein distance for similarity calculation
             var distance = LevenshteinDistance(s1, s2);
             var maxLength = Math.Max(s1.Length, s2.Length);
-            
+
             if (maxLength == 0)
                 return 1.0;
 
             var similarity = 1.0 - ((double)distance / maxLength);
 
             // Boost score if one string contains the other
-            if (s1.Contains(s2, StringComparison.OrdinalIgnoreCase) || 
+            if (s1.Contains(s2, StringComparison.OrdinalIgnoreCase) ||
                 s2.Contains(s1, StringComparison.OrdinalIgnoreCase))
             {
                 similarity = Math.Max(similarity, 0.8);
