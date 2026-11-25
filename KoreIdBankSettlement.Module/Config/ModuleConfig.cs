@@ -171,16 +171,19 @@ public sealed class ModuleConfig
         const string coreApi = "https://api.korenet.cloud";
         const string pcr = "http://payment-confirmation-reconciler.default.svc.cluster.local";
 
+        // Forced-settlement attempt log targets Azure SQL
+        // (koreid_control.forced_settlement_attempts). FabricSqlDb carries the managed
+        // Azure SQL Fabric connection; KoreNetSqlDb/SqlServer are accepted fallbacks.
         var attemptLogConnection =
+            configuration.GetConnectionString("FabricSqlDb") ??
+            configuration.GetConnectionString("KoreNetSqlDb") ??
+            configuration.GetConnectionString("SqlServer") ??
             configuration.GetConnectionString("KoreNetDb") ??
-            configuration.GetConnectionString("FabricDb") ??
-            configuration["DB_CONNECTION_STRING"] ??
-            configuration["FABRIC_DB_CONNECTION_STRING"] ??
-            configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
-        var managedAttemptLogConnection = Common.Fabric.Configuration.PostgresManagedServicePolicy
+            configuration.GetConnectionString("FabricDb");
+        var managedAttemptLogConnection = Common.Fabric.Configuration.SqlManagedServicePolicy
             .ValidateOrNull(attemptLogConnection)
             ?? throw new KoreIdSettlementConfigurationException(
-                "A managed Azure PostgreSQL connection is required for forced settlement attempt logging.");
+                "A managed Azure SQL connection is required for forced settlement attempt logging.");
 
         return new ModuleConfig
         {
