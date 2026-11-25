@@ -462,23 +462,38 @@ def resolve_plan(
             continue
 
         strategy = entry["strategy"]
+        ns_values: Dict[str, str] = {}
         if strategy == "fresh-random":
             value_b64 = generate_key_b64()
         elif strategy == "mirror-of":
             src = entry["mirrorOf"]
-            # Prefer a value generated earlier in this same run so a rotated
-            # source and its mirror cannot diverge; fall back to live state.
-            value_b64 = new_values.get((src["secret"], src["key"]))
-            if not value_b64:
+            # Mirror per target namespace: prefer a value generated earlier in
+            # this same run (rotated source and mirror cannot diverge), then the
+            # source key in the SAME namespace, then any namespace as fallback.
+            # Resolving once globally would copy a stale value from an
+            # unrotated namespace into every target (observed 2026-11-25:
+            # korenet-secrets/jwt-secret picked up a pre-rotation
+            # jwt-secret-key from a non-consumer namespace).
+            global_fallback = new_values.get((src["secret"], src["key"]))
+            if not global_fallback:
                 for ns in namespaces:
-                    value_b64 = get_key_b64(ns, src["secret"], src["key"])
-                    if value_b64:
+                    global_fallback = get_key_b64(ns, src["secret"], src["key"])
+                    if global_fallback:
                         break
-            if not value_b64:
+            for ns in candidate_ns:
+                value_b64 = new_values.get((src["secret"], src["key"])) or get_key_b64(
+                    ns, src["secret"], src["key"]
+                )
+                if not value_b64:
+                    value_b64 = global_fallback
+                if value_b64:
+                    ns_values[ns] = value_b64
+            if not ns_values:
                 skipped.append(
                     f"{selector} skipped — mirror source {src['secret']}:{src['key']} empty everywhere"
                 )
                 continue
+            value_b64 = next(iter(ns_values.values()))
         elif strategy == "operator-provided":
             raw = str(params.get(entry["parameterName"]) or "").strip()
             if not raw:
@@ -492,7 +507,14 @@ def resolve_plan(
             skipped.append(f"{selector} skipped — unknown strategy {strategy}")
             continue
 
-        ops.append({"entry": entry, "namespaces": candidate_ns, "value_b64": value_b64})
+        ops.append(
+            {
+                "entry": entry,
+                "namespaces": candidate_ns,
+                "value_b64": value_b64,
+                "ns_values": ns_values,
+            }
+        )
         new_values[(entry["secret"], entry["key"])] = value_b64
 
     return ops, skipped
@@ -593,8 +615,11 @@ def main() -> int:
     try:
         for op in ops:
             e = op["entry"]
+            ns_values = op.get("ns_values") or {}
             for ns in op["namespaces"]:
-                patch_key_b64(ns, e["secret"], e["key"], op["value_b64"])
+                patch_key_b64(
+                    ns, e["secret"], e["key"], ns_values.get(ns) or op["value_b64"]
+                )
             log(
                 f"patched {e['secret']}/{e['key']} in {len(op['namespaces'])} namespace(s)",
                 namespaces=op["namespaces"],
