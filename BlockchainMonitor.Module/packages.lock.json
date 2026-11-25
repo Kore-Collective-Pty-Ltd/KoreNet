@@ -253,11 +253,6 @@
           "Azure.Core": "1.46.2"
         }
       },
-      "BouncyCastle.Cryptography": {
-        "type": "Transitive",
-        "resolved": "2.7.0",
-        "contentHash": "U+12df8UEWHgBi04YVf/Lgi2dy3SItlIYvHjjEVa/BngCQIzDCDRBk50DDByCfDvSbe5pRNFr3b7UrVK2kMcLw=="
-      },
       "Google.Protobuf": {
         "type": "Transitive",
         "resolved": "3.28.3",
@@ -1146,12 +1141,11 @@
       "common.fabric": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.2, )",
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.EventHubs": "[5.11.5, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
-          "BouncyCastle.Cryptography": "[2.7.0, )",
           "Fabric.Data": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
@@ -1187,7 +1181,7 @@
       "fabric.data": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.2, )",
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
@@ -1212,12 +1206,7 @@
         }
       },
       "korenet.common": {
-        "type": "Project",
-        "dependencies": {
-          "Microsoft.Data.SqlClient": "[6.1.3, )",
-          "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
-        }
+        "type": "Project"
       },
       "railsync.contracts": {
         "type": "Project",
