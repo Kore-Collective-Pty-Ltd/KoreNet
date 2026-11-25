@@ -10,13 +10,11 @@
     <RootNamespace>KoreNet.Data.Migrator</RootNamespace>
     <AssemblyName>KoreNet.Data.Migrator</AssemblyName>
     <Version>7.7.7</Version>
-    <Description>KoreNet PostgreSQL schema audit and drift-detection tool - schema snapshot, hash validation, idempotent</Description>
+    <Description>KoreNet SQL Server schema audit and drift-detection tool - schema snapshot, hash validation, idempotent</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Npgsql" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.3" />
