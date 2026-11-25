@@ -29,8 +29,8 @@ public sealed record TruthObservation
 
 /// <summary>
 /// Shared observation → evidence normaliser (spec §38–44). Each adapter fixes the
-/// truth dimension; the source sets the authority class. No adapter may claim a
-/// higher class than its source warrants.
+/// truth dimension; unverified adapter observations are internal corroboration only.
+/// External evidence requires a separately authenticated verification path.
 /// </summary>
 public abstract class TruthAdapterBase
 {
@@ -52,6 +52,11 @@ public abstract class TruthAdapterBase
     public virtual async Task<FinalityEvidence> SubmitAsync(
         TruthObservation obs, string correlationId, CancellationToken ct = default)
     {
+        // This normalization path cannot authenticate institutional authority.
+        // Retain only internal corroboration until a trusted verifier is bound.
+        if (obs.AuthorityClass != EvidenceClass.H)
+            throw new InvalidOperationException("Authenticated institutional evidence verification is required; unverified observations must be internal corroboration.");
+
         var evidence = new FinalityEvidence
         {
             KoreId = obs.KoreId,
@@ -117,7 +122,7 @@ public sealed class BeneficiaryCreditProofService : TruthAdapterBase
         : base(g, e, TruthDimension.BeneficiaryCredit) { }
 }
 
-/// <summary>§41 — settlement truth: RTGS, central-bank settlement, clearing, CSD, DLT. No KoreNet component may claim central-bank settlement without authorised evidence — class is caller-supplied and audited.</summary>
+/// <summary>§41 — settlement truth: RTGS, central-bank settlement, clearing, CSD, DLT. No KoreNet component may claim central-bank settlement without authorised evidence — external authority must be independently authenticated.</summary>
 public sealed class SettlementTruthService : TruthAdapterBase
 {
     public SettlementTruthService(IFinalityEvidenceGraph g, IKsscpEventSink e)
