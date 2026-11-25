@@ -15,6 +15,166 @@ from typing import Any, Dict, List
 
 import requests
 
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run koreid/requestId/uetr/transaction_ref/release/dissolution/sync/
+# broadcast/document ids) are stripped so a retry of the SAME economic
+# instruction dedupes while distinct payments get distinct ids. Auth/health
+# endpoints pass through unguarded. Duplicate -> fail closed; indeterminate ->
+# reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|reference$|message_?id|nudge_?id|"
+    r"dissolution_?id|sync_?id|broadcast_?id|document_?id)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -99,7 +259,7 @@ class BWMaidenFNBPaymentExecutor:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/forced-credit/apply-all",
                 headers=self.headers,
                 json=force_credit_payload,
@@ -112,25 +272,41 @@ class BWMaidenFNBPaymentExecutor:
 
             if response.status_code == 200:
                 result = response.json()
-                logger.info("Force credit transfer executed successfully")
+                logger.info("Force credit dispatch acknowledged by API")
                 return {
                     "success": True,
                     "transfer_id": result.get(
                         "executionReference", self.transaction_ref
                     ),
-                    "settlement_status": "T+0_FORCE_CREDIT_APPLIED",
+                    # W11-OVERDRAFT de-fabrication: HTTP 200 is a dispatch
+                    # acknowledgement only — NOT evidence the credit posted.
+                    "settlement_status": "FORCE_CREDIT_DISPATCH_ACKNOWLEDGED",
+                    "canonicalEvidenceClass": "transport_ack",
+                    "truthNote": (
+                        "API acknowledgement is dispatch-level evidence only; "
+                        "beneficiary credit and settlement are NOT evidenced"
+                    ),
                     "api_response": result,
                 }
             else:
                 logger.error(f"Force credit transfer failed: {response.text}")
                 return {
                     "success": False,
+                    "dispatch_status": (
+                        "INDETERMINATE" if response.status_code >= 500 else "REJECTED"
+                    ),
                     "error": f"API Error {response.status_code}: {response.text}",
                 }
 
         except Exception as e:
             logger.error(f"Force credit transfer exception: {str(e)}")
-            return {"success": False, "error": f"Transfer execution failed: {str(e)}"}
+            # W11-OVERDRAFT: transport failure after the guard claim is
+            # ambiguous — surface INDETERMINATE, never imply non-dispatch.
+            return {
+                "success": False,
+                "dispatch_status": "INDETERMINATE",
+                "error": f"Transfer execution failed: {str(e)}",
+            }
 
     def execute_mt199_nudge(self, transfer_id: str) -> Dict[str, Any]:
         """Execute MT199 nudge notification"""
@@ -154,7 +330,7 @@ class BWMaidenFNBPaymentExecutor:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/swift/mt199-nudge",
                 headers=self.headers,
                 json=mt199_payload,
@@ -169,7 +345,10 @@ class BWMaidenFNBPaymentExecutor:
                 return {
                     "success": True,
                     "nudge_id": result.get("messageId", f"MT199-{transfer_id}"),
-                    "status": "NUDGE_SENT",
+                    # W11-OVERDRAFT: acknowledgement only — not proof the
+                    # nudge reached the beneficiary bank.
+                    "status": "NUDGE_DISPATCH_ACKNOWLEDGED",
+                    "canonicalEvidenceClass": "transport_ack",
                     "api_response": result,
                 }
             else:
@@ -199,7 +378,7 @@ class BWMaidenFNBPaymentExecutor:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/vault/release-funds",
                 headers=self.headers,
                 json=release_payload,
@@ -239,7 +418,7 @@ class BWMaidenFNBPaymentExecutor:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/vault/manage-pairings",
                 headers=self.headers,
                 json=dissolve_payload,
@@ -277,7 +456,7 @@ class BWMaidenFNBPaymentExecutor:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/vault/sync-master",
                 headers=self.headers,
                 json=sync_payload,
@@ -323,7 +502,7 @@ class BWMaidenFNBPaymentExecutor:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/broadcast/all-systems",
                 headers=self.headers,
                 json=broadcast_payload,
@@ -362,7 +541,7 @@ class BWMaidenFNBPaymentExecutor:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/vault/manage-pairings",
                 headers=self.headers,
                 json=reinstate_payload,
@@ -427,15 +606,23 @@ class BWMaidenFNBPaymentExecutor:
                 "timestamp": datetime.datetime.now().isoformat(),
             },
             "releaseNotes": {
-                "operationStatus": "COMPLETED",
+                # W11-OVERDRAFT de-fabrication: these are dispatch-level
+                # outcomes only — no completed settlement is claimed.
+                "operationStatus": "DISPATCHES_RECORDED_UNCONFIRMED",
                 "releaseTimestamp": datetime.datetime.now().isoformat(),
-                "vaultOperations": "FULL_RELEASE_WORKFLOW_EXECUTED",
-                "settlementConfirmation": "T+0_FORCE_CREDIT_APPLIED",
+                "vaultOperations": "DISPATCH_ATTEMPTED_PER_GUARD",
+                "settlementConfirmation": "NONE_EVIDENCED",
+                "canonicalEvidenceClass": "transport_ack",
+                "truthNote": (
+                    "release/vault steps are API dispatches guarded by "
+                    "payment-idempotency; acknowledgements are not settlement "
+                    "or beneficiary-credit evidence"
+                ),
             },
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.base_url}/api/v1/documents/generate-comprehensive-pdf",
                 headers=self.headers,
                 json=pdf_payload,
@@ -526,7 +713,15 @@ class BWMaidenFNBPaymentExecutor:
             workflow_results["overall_status"] = "CRITICAL_FAILURE"
             workflow_results["failed_critical_steps"] = failed_critical
         else:
-            workflow_results["overall_status"] = "COMPLETED_WITH_RELEASE"
+            # W11-OVERDRAFT de-fabrication: step "success" means the API
+            # acknowledged the dispatch — NOT that funds moved or settled.
+            workflow_results["overall_status"] = "DISPATCHES_ACKNOWLEDGED_UNCONFIRMED"
+            workflow_results["canonicalEvidenceClass"] = "transport_ack"
+            workflow_results["truthNote"] = (
+                "all critical dispatches were acknowledged at transport level "
+                "only; rail settlement and beneficiary credit are NOT "
+                "evidenced by this workflow"
+            )
 
         logger.info(
             f"Workflow completed with status: {workflow_results['overall_status']}"

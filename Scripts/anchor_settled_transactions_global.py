@@ -254,10 +254,12 @@ def _dedupe_rows(rows: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+STATE_BACKFILL_ANCHORED = "BACKFILL_ANCHORED"
+
+
 def _anchor_row(row: Dict[str, Any], *, dry_run: bool) -> Dict[str, Any]:
     from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
-        STATE_DISPATCHED,
-        citibank_credentials_configured,
+        STATE_CREDENTIALS_PENDING,
         get_anchor,
         register_dispatch_anchor,
     )
@@ -267,6 +269,13 @@ def _anchor_row(row: Dict[str, Any], *, dry_run: bool) -> Dict[str, Any]:
     txn_id = str(row.get("transaction_id") or kore_id).strip()
     uetr_raw = str(row.get("uetr") or "").strip()
     canonical = canonical_uetr(uetr_raw)
+    # W11 de-fabrication: this script performs NO dispatch — it only backfills
+    # registry anchors for rows already marked settled in the DB. Registry
+    # state must not claim a dispatch this script did not perform.
+    truth_note = (
+        "backfill anchor record — no dispatch performed by this script; "
+        "settled status is asserted from DB row data, not verified evidence"
+    )
 
     existing = get_anchor(canonical)
     if existing:
@@ -276,10 +285,11 @@ def _anchor_row(row: Dict[str, Any], *, dry_run: bool) -> Dict[str, Any]:
             "koreId": kore_id,
             "transactionId": txn_id,
             "state": existing.get("state"),
+            "truthNote": truth_note,
         }
 
     creds_ok = citibank_credentials_configured()
-    state = STATE_DISPATCHED if creds_ok else "CREDENTIALS_PENDING"
+    state = STATE_BACKFILL_ANCHORED if creds_ok else STATE_CREDENTIALS_PENDING
 
     if dry_run:
         return {
@@ -289,6 +299,7 @@ def _anchor_row(row: Dict[str, Any], *, dry_run: bool) -> Dict[str, Any]:
             "transactionId": txn_id,
             "state": state,
             "credentialsReady": creds_ok,
+            "truthNote": truth_note,
         }
 
     record = register_dispatch_anchor(
@@ -307,6 +318,7 @@ def _anchor_row(row: Dict[str, Any], *, dry_run: bool) -> Dict[str, Any]:
         "state": record.get("state"),
         "credentialsReady": record.get("credentialsReady"),
         "uetrPortalVisible": record.get("uetrPortalVisible"),
+        "truthNote": truth_note,
     }
 
 

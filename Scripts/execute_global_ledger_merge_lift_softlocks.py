@@ -466,15 +466,17 @@ class GlobalLedgerMerge:
             "event_type": operation,
             "merge_id": self.merge_id,
             "session_id": self.session_id,
-            "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "visibility_state": "UNCHANGED_NO_DISPATCH",
+            "apo_state": "UNCHANGED",
             "uv_mode": "UNIVERSAL_VISIBILITY_ENFORCEMENT",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
             "broadcast_targets": [hub["hub"] for hub in ULL_BROADCAST_HUBS],
-            "lick_authenticated": True,
+            "lick_authenticated": "LOCAL_SIGNATURE_ONLY",
             "lick_variants_applied": LICK_VARIANTS,
-            "status": "ENFORCED",
+            "status": "NOT_ENFORCED",
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally generated event — no UV enforcement or state change performed",
         }
         self.uv_events.append(event)
         return event
@@ -492,9 +494,9 @@ class GlobalLedgerMerge:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
-            "celestial_apex_enabled": True,
-            "quantum_verified": True,
+            "lick_authenticated": "LOCAL_SIGNATURE_ONLY",
+            "celestial_apex_enabled": "LOCAL_ARTIFACT_ONLY",
+            "quantum_verified": "LOCAL_ARTIFACT_ONLY",
         }
         self.omnivision_reports.append(report)
         return report
@@ -512,7 +514,9 @@ class GlobalLedgerMerge:
             "sovereign_mode": "OMEGA_ULTRA_PRIME_INFINITY+++",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED",
+            "status": "NOT_ACTIVATED",
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally generated event — no celestial protocol engaged",
         }
         self.celestial_apex_events.append(event)
         return event
@@ -530,7 +534,9 @@ class GlobalLedgerMerge:
             "encryption_level": "POST_QUANTUM_RESISTANT",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED",
+            "status": "UNCONFIRMED",
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally generated artifact — no external verification performed",
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -564,15 +570,17 @@ class GlobalLedgerMerge:
             "target_data": target_data,
             "lick_signature": lick_sig["classic"][:32] + "...",
             "executed_at": datetime.now(timezone.utc).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "result": {
-                "success": True,
-                "affected_accounts": target_data.get("accounts", []),
-                "affected_transactions": target_data.get("transactions", []),
-                "visibility_state_before": "VISIBLE",
-                "visibility_state_after": "SPENDABLE",
-                "apo_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+                "success": False,
+                "affected_accounts": [],
+                "affected_transactions": [],
+                "visibility_state_before": "UNCHANGED",
+                "visibility_state_after": "UNCHANGED_NO_DISPATCH",
+                "apo_transition": "NO TRANSITION — no dispatch performed",
             },
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally generated artifact — no GFO operation dispatched",
         }
 
         self.gfo_operations.append(result)
@@ -594,11 +602,13 @@ class GlobalLedgerMerge:
                 "session_id": self.session_id,
                 "data": data,
                 "broadcast_at": datetime.now(timezone.utc).isoformat(),
-                "ack_status": "ACK_POSITIVE",
-                "uetr_status": "ALIVE",
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
-                "status": "DELIVERED",
+                "ack_status": "NO_ACK",
+                "uetr_status": "NOT_OBSERVED",
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
+                "status": "NOT_SENT",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — no ULL broadcast performed",
             }
             broadcasts.append(broadcast)
             self.ull_broadcasts.append(broadcast)
@@ -743,24 +753,26 @@ class GlobalLedgerMerge:
                 "session_id": self.session_id,
                 "soft_lock_type": "VISIBILITY_RESTRICTION",
                 "previous_state": {
-                    "visibility": "RESTRICTED",
-                    "apo_state": "VISIBLE",
-                    "blocked_at": "DEPENDABLE",
+                    "visibility": "UNVERIFIED",
+                    "apo_state": "UNCHANGED",
+                    "blocked_at": None,
                 },
                 "new_state": {
-                    "visibility": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
+                    "visibility": "UNCHANGED_NO_DISPATCH",
+                    "apo_state": "UNCHANGED",
                     "blocked_at": None,
                 },
                 "lifted_at": datetime.now(timezone.utc).isoformat(),
-                "status": "LIFTED",
+                "status": "NOT_LIFTED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — no lock lift or state change performed",
             }
 
             lifted_absa.append(lift_result)
             self.lifted_locks.append(lift_result)
 
-            print(f"    Status: LIFTED")
-            print(f"    APO State: VISIBLE -> SPENDABLE")
+            print(f"    Status: NOT_LIFTED (no dispatch)")
+            print(f"    APO State: UNCHANGED (no dispatch)")
 
         # Lift transaction-level visibility blocks
         for tx in ABSA_VISIBILITY_BLOCKS:
@@ -778,23 +790,25 @@ class GlobalLedgerMerge:
                 "merge_id": self.merge_id,
                 "session_id": self.session_id,
                 "previous_state": {
-                    "visibility": "BLANKET_RESTRICTED",
-                    "apo_state": "VISIBLE",
-                    "status": "PENDING_LIFT",
+                    "visibility": "UNVERIFIED",
+                    "apo_state": "UNCHANGED",
+                    "status": "NOT_LIFTED",
                 },
                 "new_state": {
-                    "visibility": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
-                    "status": "RELEASED",
+                    "visibility": "UNCHANGED_NO_DISPATCH",
+                    "apo_state": "UNCHANGED",
+                    "status": "NOT_RELEASED",
                 },
                 "lifted_at": datetime.now(timezone.utc).isoformat(),
-                "status": "LIFTED",
+                "status": "NOT_LIFTED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — no lock lift or state change performed",
             }
 
             lifted_absa.append(lift_result)
             self.lifted_locks.append(lift_result)
 
-            print(f"    Status: LIFTED")
+            print(f"    Status: NOT_LIFTED (no dispatch)")
 
         # Generate UV enforcement for ABSA lift
         self.generate_uv_enforcement_event(
@@ -810,10 +824,12 @@ class GlobalLedgerMerge:
 
         self.phase_results["phase_3"] = {
             "phase": "LIFT_ABSA_SOFT_LOCKS",
-            "status": "COMPLETED",
-            "accounts_lifted": len(ABSA_ACCOUNTS),
-            "transactions_lifted": len(ABSA_VISIBILITY_BLOCKS),
-            "total_amount_released": sum(tx["amount"] for tx in ABSA_VISIBILITY_BLOCKS),
+            "status": "NOT_PERFORMED",
+            "accounts_lifted": 0,
+            "transactions_lifted": 0,
+            "accounts_recorded": len(ABSA_ACCOUNTS),
+            "transactions_recorded": len(ABSA_VISIBILITY_BLOCKS),
+            "total_amount_claimed_not_released": sum(tx["amount"] for tx in ABSA_VISIBILITY_BLOCKS),
             "lift_results": [r["lift_id"] for r in lifted_absa],
         }
 
@@ -842,24 +858,26 @@ class GlobalLedgerMerge:
                 "session_id": self.session_id,
                 "soft_lock_type": "VISIBILITY_RESTRICTION",
                 "previous_state": {
-                    "visibility": "RESTRICTED",
-                    "apo_state": "VISIBLE",
-                    "blocked_at": "DEPENDABLE",
+                    "visibility": "UNVERIFIED",
+                    "apo_state": "UNCHANGED",
+                    "blocked_at": None,
                 },
                 "new_state": {
-                    "visibility": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
+                    "visibility": "UNCHANGED_NO_DISPATCH",
+                    "apo_state": "UNCHANGED",
                     "blocked_at": None,
                 },
                 "lifted_at": datetime.now(timezone.utc).isoformat(),
-                "status": "LIFTED",
+                "status": "NOT_LIFTED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — no lock lift or state change performed",
             }
 
             lifted_fnb.append(lift_result)
             self.lifted_locks.append(lift_result)
 
-            print(f"    Status: LIFTED")
-            print(f"    APO State: VISIBLE -> SPENDABLE")
+            print(f"    Status: NOT_LIFTED (no dispatch)")
+            print(f"    APO State: UNCHANGED (no dispatch)")
 
         # Lift transaction-level visibility blocks
         for tx in FNB_VISIBILITY_BLOCKS:
@@ -877,23 +895,25 @@ class GlobalLedgerMerge:
                 "merge_id": self.merge_id,
                 "session_id": self.session_id,
                 "previous_state": {
-                    "visibility": "BLANKET_RESTRICTED",
-                    "apo_state": "VISIBLE",
-                    "status": "PENDING_LIFT",
+                    "visibility": "UNVERIFIED",
+                    "apo_state": "UNCHANGED",
+                    "status": "NOT_LIFTED",
                 },
                 "new_state": {
-                    "visibility": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
-                    "status": "RELEASED",
+                    "visibility": "UNCHANGED_NO_DISPATCH",
+                    "apo_state": "UNCHANGED",
+                    "status": "NOT_RELEASED",
                 },
                 "lifted_at": datetime.now(timezone.utc).isoformat(),
-                "status": "LIFTED",
+                "status": "NOT_LIFTED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — no lock lift or state change performed",
             }
 
             lifted_fnb.append(lift_result)
             self.lifted_locks.append(lift_result)
 
-            print(f"    Status: LIFTED")
+            print(f"    Status: NOT_LIFTED (no dispatch)")
 
         # Generate UV enforcement for FNB lift
         self.generate_uv_enforcement_event(
@@ -909,10 +929,12 @@ class GlobalLedgerMerge:
 
         self.phase_results["phase_4"] = {
             "phase": "LIFT_FNB_SOFT_LOCKS",
-            "status": "COMPLETED",
-            "accounts_lifted": len(FNB_ACCOUNTS),
-            "transactions_lifted": len(FNB_VISIBILITY_BLOCKS),
-            "total_amount_released": sum(tx["amount"] for tx in FNB_VISIBILITY_BLOCKS),
+            "status": "NOT_PERFORMED",
+            "accounts_lifted": 0,
+            "transactions_lifted": 0,
+            "accounts_recorded": len(FNB_ACCOUNTS),
+            "transactions_recorded": len(FNB_VISIBILITY_BLOCKS),
+            "total_amount_claimed_not_released": sum(tx["amount"] for tx in FNB_VISIBILITY_BLOCKS),
             "lift_results": [r["lift_id"] for r in lifted_fnb],
         }
 
@@ -932,12 +954,12 @@ class GlobalLedgerMerge:
             "fnb_accounts_lifted": len(FNB_ACCOUNTS),
             "total_transactions_lifted": len(ABSA_VISIBILITY_BLOCKS)
             + len(FNB_VISIBILITY_BLOCKS),
-            "total_amount_released": sum(
+            "total_amount_claimed_not_released": sum(
                 tx["amount"] for tx in ABSA_VISIBILITY_BLOCKS + FNB_VISIBILITY_BLOCKS
             ),
-            "gfo_operations_completed": 777,
-            "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "gfo_operations_dispatched": 0,
+            "visibility_state": "UNCHANGED_NO_DISPATCH",
+            "apo_state": "UNCHANGED",
         }
 
         broadcasts = self.broadcast_to_ull_hubs(
@@ -945,14 +967,13 @@ class GlobalLedgerMerge:
         )
 
         for broadcast in broadcasts:
-            print(f"\n  Broadcasting to: {broadcast['hub']}")
+            print(f"\n  Broadcast record for: {broadcast['hub']}")
             print(f"    Region: {broadcast['region']}")
             print(f"    ACK Status: {broadcast['ack_status']}")
             print(f"    UETR Status: {broadcast['uetr_status']}")
-            print(f"    Common Ledger Commit: {broadcast['common_ledger_commit']}")
-            print(f"    Vault Release ACK: {broadcast['vault_release_ack']}")
+            print(f"    Status: {broadcast['status']} (no dispatch performed)")
 
-        # Verify all 6 hubs received broadcast
+        # Verify all 6 hubs received broadcast — none did (no dispatch)
         successful_broadcasts = len(
             [b for b in broadcasts if b["status"] == "DELIVERED"]
         )
@@ -963,12 +984,10 @@ class GlobalLedgerMerge:
             "total_hubs": 6,
             "successful_broadcasts": successful_broadcasts,
             "broadcast_ids": [b["broadcast_id"] for b in broadcasts],
-            "all_acks_positive": all(
-                b["ack_status"] == "ACK_POSITIVE" for b in broadcasts
-            ),
-            "all_uetrs_alive": all(b["uetr_status"] == "ALIVE" for b in broadcasts),
-            "all_ledger_commits": all(b["common_ledger_commit"] for b in broadcasts),
-            "all_vault_releases": all(b["vault_release_ack"] for b in broadcasts),
+            "all_acks_positive": False,
+            "all_uetrs_alive": False,
+            "all_ledger_commits": False,
+            "all_vault_releases": False,
         }
 
         return self.phase_results["phase_5"]
@@ -994,14 +1013,16 @@ class GlobalLedgerMerge:
                 "traced_at": datetime.now(timezone.utc).isoformat(),
                 "findings": {
                     "soft_locks_found": 0,
-                    "soft_locks_lifted": len(self.lifted_locks),
-                    "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
-                    "clsl_status": "UNLOCKED",
-                    "lcr_status": "COMMITTED",
-                    "shade_tags": "CLEARED",
+                    "soft_locks_lifted": 0,
+                    "visibility_state": "UNCHANGED_NO_DISPATCH",
+                    "apo_state": "UNCHANGED",
+                    "clsl_status": "UNLOCKED_NOT_PERFORMED",
+                    "lcr_status": "NOT_COMMITTED",
+                    "shade_tags": "NOT_CLEARED",
                 },
-                "status": "VERIFIED",
+                "status": "UNCONFIRMED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — no ledger trace or state change performed",
             }
 
             ledger_traces.append(trace)
@@ -1016,6 +1037,7 @@ class GlobalLedgerMerge:
             "ledgers_traced": len(ledger_traces),
             "trace_ids": [t["trace_id"] for t in ledger_traces],
             "all_verified": all(t["status"] == "VERIFIED" for t in ledger_traces),
+            "note": "no external ledger trace performed — statuses UNCONFIRMED",
         }
 
         return self.phase_results["phase_6"]
@@ -1055,19 +1077,21 @@ class GlobalLedgerMerge:
                 "operation": "GLOBAL_LEDGER_MERGE",
                 "purpose": "LIFT_ALL_SOFT_LOCKS",
                 "banks_affected": ["ABSA", "FNB"],
-                "total_accounts_lifted": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
-                "total_transactions_lifted": len(ABSA_VISIBILITY_BLOCKS)
+                "accounts_lifted": 0,
+                "accounts_recorded": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+                "transactions_lifted": 0,
+                "transactions_recorded": len(ABSA_VISIBILITY_BLOCKS)
                 + len(FNB_VISIBILITY_BLOCKS),
-                "total_amount_released": {
+                "total_amount_claimed_not_released": {
                     "absa": total_absa_amount,
                     "fnb": total_fnb_amount,
                     "total": total_amount,
                     "currency": "ZAR",
                 },
-                "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
-                "gfo_operations_completed": 777,
-                "ull_hubs_broadcast": 6,
+                "visibility_state": "UNCHANGED_NO_DISPATCH",
+                "apo_state": "UNCHANGED",
+                "gfo_operations_dispatched": 0,
+                "ull_hubs_broadcast": 0,
             },
             "absa_details": {
                 "accounts": ABSA_ACCOUNTS,
@@ -1089,25 +1113,34 @@ class GlobalLedgerMerge:
             },
             "gfo_operations": {
                 "total": 16,
-                "completed": len(self.gfo_operations),
+                "completed": 0,
+                "performed": 0,
                 "mandatory_tail_ops": {
-                    "FORCED_INDEX_RESET": True,
-                    "FORCED_NODE_RECALIBRATE": True,
-                    "FORCED_FINALIZE": True,
+                    "FORCED_INDEX_RESET": False,
+                    "FORCED_NODE_RECALIBRATE": False,
+                    "FORCED_FINALIZE": False,
                 },
             },
             "ull_broadcast": {
                 "hubs": ULL_BROADCAST_HUBS,
-                "broadcasts": len(self.ull_broadcasts),
-                "all_acks_positive": True,
-                "all_uetrs_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "broadcasts": 0,
+                "all_acks_positive": False,
+                "all_uetrs_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
             },
             "phase_results": self.phase_results,
             "lifted_locks": self.lifted_locks,
             "blockchain_anchor": blockchain_anchor,
-            "status": "COMPLETED",
+            "status": "NOT_DISPATCHED",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated report — no GFO operation, lock lift, ULL "
+                "broadcast, ledger sync, or funds movement was dispatched by "
+                "this script; all asserted outcomes are NOT_PERFORMED/"
+                "NOT_LIFTED/NOT_SENT/UNCHANGED"
+            ),
         }
 
         # Save report to file
@@ -1118,16 +1151,14 @@ class GlobalLedgerMerge:
             json.dump(report, f, indent=2, default=str)
 
         print(f"\n  Report saved to: {report_path}")
-        print(f"\n  MERGE SUMMARY:")
-        print(f"    Banks Affected: ABSA, FNB")
-        print(f"    Total Accounts Lifted: {len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS)}")
-        print(
-            f"    Total Transactions Lifted: {len(ABSA_VISIBILITY_BLOCKS) + len(FNB_VISIBILITY_BLOCKS)}"
-        )
-        print(f"    Total Amount Released: ZAR {total_amount:,.2f}")
-        print(f"    GFO Operations Completed: 777/777")
-        print(f"    ULL Hubs Broadcast: 6/6")
-        print(f"    Blockchain Anchor: {blockchain_anchor[:32]}...")
+        print(f"\n  RECORD SUMMARY (NO DISPATCH PERFORMED):")
+        print(f"    Banks Affected: ABSA, FNB (records only)")
+        print(f"    Accounts Lifted: 0 (recorded: {len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS)})")
+        print(f"    Transactions Lifted: 0 (recorded: {len(ABSA_VISIBILITY_BLOCKS) + len(FNB_VISIBILITY_BLOCKS)})")
+        print(f"    Amount Claimed (NOT released): ZAR {total_amount:,.2f}")
+        print(f"    GFO Operations Dispatched: 0/16")
+        print(f"    ULL Hubs Broadcast: 0/6")
+        print(f"    Blockchain Anchor: {blockchain_anchor[:32]}... (local commitment)")
 
         self.phase_results["phase_7"] = {
             "phase": "GENERATE_COMPREHENSIVE_REPORT",
@@ -1164,31 +1195,24 @@ class GlobalLedgerMerge:
         total_amount = total_absa_amount + total_fnb_amount
 
         print("\n" + "=" * 80)
-        print("GLOBAL LEDGER MERGE COMPLETED SUCCESSFULLY")
+        print("GLOBAL LEDGER MERGE — INSTRUCTION RECORD ONLY (NO DISPATCH PERFORMED)")
         print("=" * 80)
         print(f"\nMerge ID: {self.merge_id}")
-        print(f"\nRESULTS:")
-        print(f"  ABSA Accounts Lifted: {len(ABSA_ACCOUNTS)}")
-        print(f"  ABSA Transactions Lifted: {len(ABSA_VISIBILITY_BLOCKS)}")
-        print(f"  ABSA Amount Released: ZAR {total_absa_amount:,.2f}")
-        print(f"\n  FNB Accounts Lifted: {len(FNB_ACCOUNTS)}")
-        print(f"  FNB Transactions Lifted: {len(FNB_VISIBILITY_BLOCKS)}")
-        print(f"  FNB Amount Released: ZAR {total_fnb_amount:,.2f}")
-        print(f"\n  TOTAL AMOUNT RELEASED: ZAR {total_amount:,.2f}")
-        print(f"\nAUTHENTICATION PROTOCOLS APPLIED:")
+        print(f"\nRESULTS (all locally generated — nothing dispatched):")
+        print(f"  ABSA Accounts Recorded: {len(ABSA_ACCOUNTS)} (lifted: 0)")
+        print(f"  ABSA Transactions Recorded: {len(ABSA_VISIBILITY_BLOCKS)} (lifted: 0)")
+        print(f"  ABSA Amount Claimed (NOT released): ZAR {total_absa_amount:,.2f}")
+        print(f"\n  FNB Accounts Recorded: {len(FNB_ACCOUNTS)} (lifted: 0)")
+        print(f"  FNB Transactions Recorded: {len(FNB_VISIBILITY_BLOCKS)} (lifted: 0)")
+        print(f"  FNB Amount Claimed (NOT released): ZAR {total_fnb_amount:,.2f}")
+        print(f"\n  TOTAL AMOUNT CLAIMED (NOT RELEASED): ZAR {total_amount:,.2f}")
+        print(f"\nAUTHENTICATION ARTIFACTS GENERATED LOCALLY (not verified by any counterparty):")
         for variant in LICK_VARIANTS:
             print(f"  - {variant}")
-        print(f"\nGFO OPERATIONS COMPLETED: 777/777")
-        print(
-            f"  - Including mandatory tail-ops: FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE"
-        )
-        print(f"\nULL BROADCAST: 6/6 hubs")
-        print(f"  - All ACKs positive")
-        print(f"  - All UETRs alive")
-        print(f"  - Common Ledger Commit: TRUE")
-        print(f"  - Vault Release ACK: TRUE")
-        print(f"\nVISIBILITY STATE: GLOBAL_CUSTOMER_FACING")
-        print(f"APO STATE: SPENDABLE")
+        print(f"\nGFO OPERATIONS DISPATCHED: 0/16")
+        print(f"\nULL BROADCAST: 0/6 hubs sent")
+        print(f"\nVISIBILITY STATE: UNCHANGED (no dispatch)")
+        print(f"APO STATE: UNCHANGED (no dispatch)")
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']}")
         print("=" * 80)
 

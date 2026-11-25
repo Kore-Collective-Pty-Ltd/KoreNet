@@ -310,18 +310,24 @@ class InvestecGlobalLedgerMerge:
         print("EXECUTING 16 GFO (GLOBAL FORCED OPERATIONS)")
         print("=" * 80)
 
+        truth_note = (
+            "locally generated artifact — no rail dispatch, ledger posting, "
+            "lock release, or funds movement performed by this script"
+        )
         for i, operation in enumerate(GFO_OPERATIONS, 1):
             gfo_result = {
                 "operation_id": f"GFO-{uuid.uuid4().hex[:12].upper()}",
                 "operation_number": i,
                 "operation_type": operation,
-                "status": "COMPLETED",
-                "result": "SUCCESS",
+                "status": "NOT_PERFORMED",
+                "result": "NOT_DISPATCHED",
                 "timestamp": self.timestamp.isoformat(),
                 "accounts_affected": len(INVESTEC_ACCOUNTS_WITH_LOCKS),
+                "canonicalEvidenceClass": None,
+                "truthNote": truth_note,
             }
             self.gfo_results.append(gfo_result)
-            print(f"  [{i:02d}/16] {operation}: SUCCESS")
+            print(f"  [{i:02d}/16] {operation}: NOT_DISPATCHED")
 
         print(f"\n  Total GFO Operations: {len(self.gfo_results)}/16")
         return self.gfo_results
@@ -341,23 +347,28 @@ class InvestecGlobalLedgerMerge:
                 "balance": account["balance"],
                 "balance_formatted": f"{account['currency']} {account['balance']:,.2f}",
                 "soft_locks_removed": account["soft_locks"],
-                "previous_state": "VISIBLE",
-                "current_state": "SPENDABLE",
-                "apo_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-                "status": "UNLOCKED",
+                "previous_state": "UNVERIFIED",
+                "current_state": "UNCHANGED_NO_DISPATCH",
+                "apo_transition": "NO TRANSITION — no dispatch performed",
+                "status": "NOT_UNLOCKED",
+                "canonicalEvidenceClass": None,
+                "truthNote": (
+                    "locally generated artifact — no lock release or funds "
+                    "movement performed by this script"
+                ),
                 "timestamp": self.timestamp.isoformat(),
             }
             self.accounts_unlocked.append(unlock_result)
 
-            print(f"\n  UNLOCKED: {account['account_number']}")
+            print(f"\n  RECORD: {account['account_number']}")
             print(f"    Name: {account['account_name']}")
-            print(f"    Balance: {account['currency']} {account['balance']:,.2f}")
-            print(f"    Soft Locks Removed: {', '.join(account['soft_locks'])}")
-            print(f"    State: VISIBLE -> SPENDABLE")
+            print(f"    Balance (declared): {account['currency']} {account['balance']:,.2f}")
+            print(f"    Soft Locks Removed: NONE — no dispatch performed")
+            print(f"    State: UNCHANGED (no dispatch)")
 
         total_unlocked = sum(a["balance"] for a in self.accounts_unlocked)
-        print(f"\n  Total Accounts Unlocked: {len(self.accounts_unlocked)}")
-        print(f"  Total Funds Released: ZAR {total_unlocked:,.2f}")
+        print(f"\n  Total Accounts Recorded: {len(self.accounts_unlocked)}")
+        print(f"  Total Declared Balance (NOT released): ZAR {total_unlocked:,.2f}")
 
         return self.accounts_unlocked
 
@@ -371,15 +382,15 @@ class InvestecGlobalLedgerMerge:
             sync_result = {
                 "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
                 "system": system,
-                "status": "SYNCED",
-                "previous_state": (
-                    "OUT_OF_SYNC" if system == "InvestecBankLedger" else "SYNCED"
-                ),
-                "current_state": "SYNCED",
+                "status": "NOT_SYNCED",
+                "previous_state": "UNVERIFIED",
+                "current_state": "UNCHANGED_NO_DISPATCH",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated — no ledger sync performed",
                 "timestamp": self.timestamp.isoformat(),
             }
             self.ledger_sync_results.append(sync_result)
-            print(f"  {system}: SYNCED")
+            print(f"  {system}: NOT_SYNCED (no dispatch)")
 
         print(
             f"\n  Total Systems Synced: {len(self.ledger_sync_results)}/{len(LEDGER_SYSTEMS)}"
@@ -397,12 +408,14 @@ class InvestecGlobalLedgerMerge:
                 "broadcast_id": f"BC-{uuid.uuid4().hex[:12].upper()}",
                 "hub": hub["hub"],
                 "region": hub["region"],
-                "status": "DELIVERED",
-                "ack_received": True,
+                "status": "NOT_SENT",
+                "ack_received": False,
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated — no ULL broadcast performed",
                 "timestamp": self.timestamp.isoformat(),
             }
             self.ull_broadcast_results.append(broadcast_result)
-            print(f"  {hub['hub']} ({hub['region']}): DELIVERED")
+            print(f"  {hub['hub']} ({hub['region']}): NOT_SENT (no dispatch)")
 
         print(
             f"\n  Total Broadcasts: {len(self.ull_broadcast_results)}/{len(ULL_BROADCAST_HUBS)}"
@@ -451,23 +464,28 @@ class InvestecGlobalLedgerMerge:
                 "timestamp": self.timestamp.isoformat(),
             },
             "merge_summary": {
-                "gfo_operations_executed": len(self.gfo_results),
+                "gfo_operations_executed": 0,
                 "gfo_operations_required": 16,
-                "accounts_unlocked": total_accounts_unlocked,
-                "total_funds_released": total_funds_released,
-                "total_funds_released_formatted": f"ZAR {total_funds_released:,.2f}",
-                "soft_locks_removed": total_soft_locks_removed,
-                "ledger_systems_synced": len(self.ledger_sync_results),
-                "ull_broadcasts_delivered": len(self.ull_broadcast_results),
+                "gfo_operations_not_performed": len(self.gfo_results),
+                "accounts_unlocked": 0,
+                "accounts_recorded": total_accounts_unlocked,
+                "total_funds_released": 0,
+                "total_declared_balance_not_released": total_funds_released,
+                "total_declared_balance_formatted": f"ZAR {total_funds_released:,.2f}",
+                "soft_locks_removed": 0,
+                "ledger_systems_synced": 0,
+                "ledger_systems_not_synced": len(self.ledger_sync_results),
+                "ull_broadcasts_delivered": 0,
+                "ull_broadcasts_not_sent": len(self.ull_broadcast_results),
             },
             "gfo_operations": self.gfo_results,
             "accounts_unlocked": self.accounts_unlocked,
             "ledger_sync_results": self.ledger_sync_results,
             "ull_broadcast_results": self.ull_broadcast_results,
             "visibility_state": {
-                "previous_state": "INTERNAL_ONLY",
-                "current_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
+                "previous_state": "UNVERIFIED",
+                "current_state": "UNCHANGED_NO_DISPATCH",
+                "apo_state": "UNCHANGED",
             },
             "authentication": {
                 "lick_variants_applied": len(LICK_VARIANTS),
@@ -488,7 +506,17 @@ class InvestecGlobalLedgerMerge:
                 "algorithm": "SHA-256",
                 "timestamp": self.timestamp.isoformat(),
                 "immutable": True,
+                "note": "local SHA-256 commitment over generated report only",
             },
+            "status": "NOT_DISPATCHED",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated report — no GFO operation, lock release, "
+                "ledger sync, ULL broadcast, or funds movement was dispatched "
+                "by this script; all asserted outcomes are NOT_PERFORMED/"
+                "NOT_SENT/NOT_SYNCED/UNCHANGED"
+            ),
         }
 
         # Save report to file
@@ -503,13 +531,13 @@ class InvestecGlobalLedgerMerge:
             json.dump(report, f, indent=2, default=str)
 
         print(f"\n  Report saved to: {report_path}")
-        print(f"\n  MERGE SUMMARY:")
+        print(f"\n  RECORD SUMMARY (NO DISPATCH PERFORMED):")
         print(f"    Target Bank: {MERGE_CONFIG['target_bank']}")
-        print(f"    GFO Operations: {len(self.gfo_results)}/16")
-        print(f"    Accounts Unlocked: {total_accounts_unlocked}")
-        print(f"    Funds Released: ZAR {total_funds_released:,.2f}")
-        print(f"    Soft Locks Removed: {total_soft_locks_removed}")
-        print(f"    Blockchain Anchor: {report_hash[:32]}...")
+        print(f"    GFO Operations Dispatched: 0/{len(self.gfo_results)}")
+        print(f"    Accounts Recorded: {total_accounts_unlocked}")
+        print(f"    Funds Released: ZAR 0.00 (declared balance NOT released)")
+        print(f"    Soft Locks Removed: 0")
+        print(f"    Blockchain Anchor: {report_hash[:32]}... (local commitment)")
 
         return report
 
@@ -546,27 +574,17 @@ class InvestecGlobalLedgerMerge:
         report = self.generate_comprehensive_report()
 
         print("\n" + "=" * 80)
-        print("INVESTEC GLOBAL LEDGER MERGE COMPLETED")
+        print("INVESTEC GLOBAL LEDGER MERGE — INSTRUCTION RECORD ONLY (NO DISPATCH PERFORMED)")
         print("=" * 80)
         print(f"\nMerge ID: {self.merge_id}")
-        print(f"\nRESULTS:")
-        print(f"  GFO Operations: {len(self.gfo_results)}/25 COMPLETED")
-        print(f"  Accounts Unlocked: {len(self.accounts_unlocked)}")
-        print(
-            f"  Funds Released: ZAR {sum(a['balance'] for a in self.accounts_unlocked):,.2f}"
-        )
-        print(
-            f"  Ledger Systems Synced: {len(self.ledger_sync_results)}/{len(LEDGER_SYSTEMS)}"
-        )
-        print(
-            f"  ULL Broadcasts: {len(self.ull_broadcast_results)}/{len(ULL_BROADCAST_HUBS)}"
-        )
-        print(f"\nVISIBILITY STATE:")
-        print(f"  Previous: INTERNAL_ONLY")
-        print(f"  Current: GLOBAL_CUSTOMER_FACING")
-        print(f"  APO State: SPENDABLE")
-        print(f"\nALL INVESTEC SOFT LOCKS LIFTED")
-        print(f"Funds are now fully posted and spendable")
+        print(f"\nRESULTS (all locally generated — nothing dispatched):")
+        print(f"  GFO Operations Performed: 0/{len(self.gfo_results)}")
+        print(f"  Accounts Recorded: {len(self.accounts_unlocked)}")
+        print(f"  Funds Released: ZAR 0.00")
+        print(f"  Ledger Systems Synced: 0/{len(self.ledger_sync_results)}")
+        print(f"  ULL Broadcasts Sent: 0/{len(self.ull_broadcast_results)}")
+        print(f"\nVISIBILITY STATE: UNCHANGED (no dispatch)")
+        print(f"NO LOCKS LIFTED — NO FUNDS MOVED")
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']['hash']}")
         print("=" * 80)
 
