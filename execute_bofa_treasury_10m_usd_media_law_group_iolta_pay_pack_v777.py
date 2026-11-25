@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: honest enum members added for referenced UNVERIFIED/NOT_* labels; residual claim literals are internal phase bookkeeping (docs/omega-master-directive/fleet/W16-ASSIGN-TAIL.md).
 """
 Bank of America Treasury $10,000,000 USD Treasury Transfer to Media Law Group IOLTA
 ====================================================================================
@@ -400,6 +401,7 @@ class LedgerState(Enum):
     SETTLED = "SETTLED"
     VERIFIED = "VERIFIED"
     RECONCILED = "RECONCILED"
+    UNCONFIRMED = "UNCONFIRMED"  # W16: honest label — no settlement evidence
 
 
 class APOStatus(Enum):
@@ -407,6 +409,7 @@ class APOStatus(Enum):
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
+    NOT_EVIDENCED = "NOT_EVIDENCED"  # W16: honest label — no spendability evidence
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
