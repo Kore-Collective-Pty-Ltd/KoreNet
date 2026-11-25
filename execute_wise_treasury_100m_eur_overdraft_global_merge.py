@@ -416,27 +416,31 @@ class WiseTreasuryTransferExecution:
         print(f"Destination: {WISE_TREASURY['iban']}")
         print(f"LICK Signature: {lick_sig[:32]}...")
 
-        # Execute orchestrator processing
+        # Local instruction record only - no orchestrator was contacted
         orchestrator_result = {
-            "status": "PROCESSED",
-            "orchestratorId": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
-            "workflowStage": "TRANSFER_INITIATED",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "NOT_DISPATCHED",
+            "orchestratorId": f"LOCAL-ORCH-{uuid.uuid4().hex[:8].upper()}",
+            "workflowStage": "TRANSFER_INSTRUCTION_PREPARED",
             "timestamp": self.base_time.isoformat(),
         }
 
-        # Execute escrow custody
+        # Local escrow instruction record - no funds were secured
         escrow_result = {
-            "status": "FUNDS_SECURED",
-            "escrowId": f"ESC-{uuid.uuid4().hex[:8].upper()}",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "NOT_DISPATCHED",
+            "escrowId": f"LOCAL-ESC-{uuid.uuid4().hex[:8].upper()}",
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "custodyTimestamp": (self.base_time + timedelta(seconds=1)).isoformat(),
+            "note": "Local label only - no escrow contract exists",
         }
 
-        # Execute router processing
+        # Local routing instruction record - nothing was routed
         router_result = {
-            "status": "ROUTED",
-            "routerId": f"RTR-{uuid.uuid4().hex[:8].upper()}",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "NOT_DISPATCHED",
+            "routerId": f"LOCAL-RTR-{uuid.uuid4().hex[:8].upper()}",
             "routingPath": ["KC-VAULT", "KORE-ROUTER", "WISE-GATEWAY", "TRWIBEB1XXX"],
             "routingTimestamp": (self.base_time + timedelta(seconds=2)).isoformat(),
         }
@@ -445,9 +449,10 @@ class WiseTreasuryTransferExecution:
             "transferId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
-            "status": "SETTLED",
-            "ledgerStatus": "POSTED",
-            "verificationStatus": "VERIFIED",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "NOT_DISPATCHED",
+            "ledgerStatus": "NOT_POSTED",
+            "verificationStatus": "UNVERIFIED",
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "source": SOURCE_VAULT,
@@ -461,7 +466,7 @@ class WiseTreasuryTransferExecution:
         }
 
         self.results["transfer"] = transfer_result
-        print(f"Transfer Status: SETTLED")
+        print(f"Transfer Status: INSTRUCTION_PREPARED - NOT_DISPATCHED - UNVERIFIED")
         return transfer_result
 
     def apply_overdraft(self) -> dict:
@@ -499,25 +504,24 @@ class WiseTreasuryTransferExecution:
 
         overdraft_result = {
             "overdraftId": overdraft_payload["overdraftId"],
-            "status": "APPROVED",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "NOT_DISPATCHED",
             "overdraftAmount": OVERDRAFT_AMOUNT,
             "courtesyDeposit": COURTESY_DEPOSIT,
             "currency": CURRENCY,
             "effectiveDate": self.base_time.strftime("%Y-%m-%d"),
-            "availableCredit": OVERDRAFT_AMOUNT + COURTESY_DEPOSIT,
-            "accountBalance": TRANSFER_AMOUNT + COURTESY_DEPOSIT,
-            "overdraftUtilization": 0.00,
+            "availableCredit": "NOT_EVIDENCED",
+            "accountBalance": "NOT_EVIDENCED",
+            "overdraftUtilization": "NOT_EVIDENCED",
             "lickSignature": lick_sig,
             "lickTimestamp": lick_ts,
             "approvalTimestamp": (self.base_time + timedelta(seconds=5)).isoformat(),
         }
 
         self.results["overdraft"] = overdraft_result
-        print(f"Overdraft Status: APPROVED")
-        print(
-            f"Available Credit: {format_currency(overdraft_result['availableCredit'])}"
-        )
-        print(f"Account Balance: {format_currency(overdraft_result['accountBalance'])}")
+        print(f"Overdraft Status: INSTRUCTION_PREPARED (NOT_DISPATCHED)")
+        print(f"Available Credit: NOT_EVIDENCED")
+        print(f"Account Balance: NOT_EVIDENCED")
         return overdraft_result
 
     def execute_global_ledger_merge(self) -> dict:
@@ -573,7 +577,7 @@ class WiseTreasuryTransferExecution:
             "currency": CURRENCY,
             "account": SOURCE_VAULT["vaultId"],
             "reference": self.kore_id,
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "timestamp": (self.base_time + timedelta(seconds=6)).isoformat(),
         }
         ledger_entries.append(debit_entry)
@@ -587,7 +591,7 @@ class WiseTreasuryTransferExecution:
             "currency": CURRENCY,
             "account": WISE_TREASURY["iban"].replace(" ", ""),
             "reference": self.kore_id,
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "timestamp": (self.base_time + timedelta(seconds=6)).isoformat(),
         }
         ledger_entries.append(credit_entry)
@@ -601,37 +605,38 @@ class WiseTreasuryTransferExecution:
             "currency": CURRENCY,
             "account": WISE_TREASURY["iban"].replace(" ", ""),
             "reference": f"COURTESY-{self.kore_id}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "timestamp": (self.base_time + timedelta(seconds=7)).isoformat(),
         }
         ledger_entries.append(courtesy_entry)
 
-        # ULL sync results
+        # ULL sync instruction record - nothing was synced
         ull_sync = {
-            "syncId": f"ULL-SYNC-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCHRONIZED",
-            "entriesSynced": len(ledger_entries),
+            "syncId": f"LOCAL-ULL-SYNC-{uuid.uuid4().hex[:8].upper()}",
+            "status": "NOT_DISPATCHED",
+            "entriesSynced": 0,
             "targets": merge_payload["syncTargets"],
-            "broadcastStatus": "COMPLETE",
+            "broadcastStatus": "NOT_DISPATCHED",
             "timestamp": (self.base_time + timedelta(seconds=8)).isoformat(),
         }
 
         merge_result = {
             "mergeId": merge_payload["mergeId"],
-            "status": "MERGED",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "NOT_DISPATCHED",
             "ledgerEntries": ledger_entries,
             "ullSync": ull_sync,
-            "coreStatus": "POSTED",
-            "koreStatus": "VERIFIED",
+            "coreStatus": "NOT_POSTED",
+            "koreStatus": "UNVERIFIED",
             "lickSignature": lick_sig,
             "lickTimestamp": lick_ts,
             "completionTimestamp": (self.base_time + timedelta(seconds=10)).isoformat(),
         }
 
         self.results["ledgerMerge"] = merge_result
-        print(f"Ledger Merge Status: MERGED")
-        print(f"ULL Sync Status: SYNCHRONIZED")
-        print(f"Entries Synced: {len(ledger_entries)}")
+        print(f"Ledger Merge Status: INSTRUCTION_PREPARED (NOT_DISPATCHED)")
+        print(f"ULL Sync Status: NOT_DISPATCHED")
+        print(f"Entries Posted: 0 (local records only)")
         return merge_result
 
     def generate_messages(self) -> dict:
@@ -772,26 +777,27 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                         "institution": "Citibank N.A.",
                         "swift": "CITIUS33XXX",
                         "type": "ORIGINATOR",
-                        "status": "COMPLETED",
+                        "status": "NOT_DISPATCHED",
                     },
                     {
                         "hop": 2,
                         "institution": "TARGET2",
                         "swift": "TRGTXEPM",
                         "type": "CLEARING_SYSTEM",
-                        "status": "COMPLETED",
+                        "status": "NOT_DISPATCHED",
                     },
                     {
                         "hop": 3,
                         "institution": "Wise Payments Ltd",
                         "swift": "TRWIBEB1XXX",
                         "type": "BENEFICIARY_BANK",
-                        "status": "COMPLETED",
+                        "status": "NOT_DISPATCHED",
                     },
                 ],
-                "ledger_status": "SETTLED",
-                "verification_status": "VERIFIED",
-                "compliance_status": "PASSED",
+                "ledger_status": "NOT_POSTED",
+                "verification_status": "UNVERIFIED",
+                "compliance_status": "NOT_ASSESSED",
+                "note": "LOCAL TRACE RECORD ONLY - no hops occurred",
             }
 
         # Hummingbird Traces (Levels 1-5)
@@ -803,9 +809,9 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 "transfer_id": self.transfer_id,
                 "kore_id": self.kore_id,
                 "behavioral_analysis": {
-                    "pattern": "NORMAL",
-                    "risk_score": 0.02,
-                    "anomaly_detected": False,
+                    "pattern": "NOT_ANALYZED",
+                    "risk_score": "NOT_ASSESSED",
+                    "anomaly_detected": "NOT_ASSESSED",
                 },
                 "datalogic_trace": {
                     "entry_point": "KC-SOVEREIGN-VAULT",
@@ -819,11 +825,12 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                     "latency_ms": 1250,
                 },
                 "fund_location": {
-                    "current_ledger": "WISE-TREASURY-LEDGER",
-                    "current_status": "CREDITED",
-                    "viewable_interface": "Wise Business Dashboard",
-                    "system": "wise.com",
+                    "current_ledger": "NONE - no funds moved",
+                    "current_status": "UNVERIFIED",
+                    "viewable_interface": "NONE",
+                    "system": "none",
                 },
+                "note": "LOCAL TRACE RECORD ONLY",
             }
 
         # SniffSniff Traces (Levels 1-5)
@@ -835,14 +842,14 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 "transfer_id": self.transfer_id,
                 "kore_id": self.kore_id,
                 "downstream_monitoring": {
-                    "status": "CLEAR",
+                    "status": "NOT_MONITORED",
                     "alerts": [],
                     "compliance_flags": [],
                 },
                 "ledger_verification": {
-                    "source_debit_verified": True,
-                    "destination_credit_verified": True,
-                    "balance_reconciled": True,
+                    "source_debit_verified": False,
+                    "destination_credit_verified": False,
+                    "balance_reconciled": False,
                 },
                 "audit_trail": {
                     "viewers": ["BW Maiden", "General Benjii", "KoreNet System"],
@@ -857,9 +864,9 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         with open(OUTPUT_DIR / f"TRACES_{self.transfer_id}_{TIMESTAMP}.json", "w") as f:
             json.dump(traces, f, indent=2)
 
-        print(f"Deep Ledger Traces: Levels 3-5 generated")
-        print(f"Hummingbird Traces: Levels 1-5 generated")
-        print(f"SniffSniff Traces: Levels 1-5 generated")
+        print(f"Deep Ledger Trace records: Levels 3-5 generated (LOCAL ONLY)")
+        print(f"Hummingbird Trace records: Levels 1-5 generated (LOCAL ONLY)")
+        print(f"SniffSniff Trace records: Levels 1-5 generated (LOCAL ONLY)")
 
         return traces
 
@@ -875,26 +882,24 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
             "kore_id": self.kore_id,
             "compliance_checks": {
                 "aml_screening": {
-                    "status": "PASSED",
-                    "screening_date": self.base_time.strftime("%Y-%m-%d"),
-                    "sanctions_check": "CLEAR",
-                    "pep_check": "CLEAR",
-                    "adverse_media": "CLEAR",
+                    "status": "NOT_ASSESSED",
+                    "screening_date": "NOT_PERFORMED",
+                    "sanctions_check": "NOT_ASSESSED",
+                    "pep_check": "NOT_ASSESSED",
+                    "adverse_media": "NOT_ASSESSED",
                 },
                 "kyc_verification": {
-                    "status": "VERIFIED",
+                    "status": "NOT_ASSESSED",
                     "entity_name": ENTITY_NAME,
                     "registration_number": REGISTRATION_NUMBER,
-                    "verification_date": self.base_time.strftime("%Y-%m-%d"),
+                    "verification_date": "NOT_PERFORMED",
                 },
             },
             "certification": {
-                "certified_by": "KoreNet Compliance Authority",
-                "certification_date": self.base_time.strftime("%Y-%m-%d"),
-                "valid_until": (self.base_time + timedelta(days=365)).strftime(
-                    "%Y-%m-%d"
-                ),
-                "certificate_hash": generate_hash(
+                "certified": False,
+                "note": "No compliance review was performed - this is a local label only",
+                "certification_authority": "NONE",
+                "certification_hash": generate_hash(
                     f"{self.compliance_cert}-{self.kore_id}"
                 ),
             },
@@ -902,7 +907,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 {
                     "approver": s["name"],
                     "role": s["role"],
-                    "status": "APPROVED",
+                    "status": "LOCAL_LABEL_ONLY",
                     "timestamp": self.base_time.isoformat(),
                 }
                 for s in SIGNATORIES
@@ -917,9 +922,9 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         ) as f:
             json.dump(compliance, f, indent=2)
 
-        print(f"Compliance Certificate: {self.compliance_cert}")
-        print(f"AML Screening: PASSED")
-        print(f"KYC Verification: VERIFIED")
+        print(f"Compliance Certificate (LOCAL LABEL): {self.compliance_cert}")
+        print(f"AML Screening: NOT_ASSESSED")
+        print(f"KYC Verification: NOT_ASSESSED")
 
         return compliance
 
@@ -968,7 +973,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         notarization = {
             "notarization_id": f"NOT-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": self.base_time.isoformat(),
-            "document_type": "WISE_TREASURY_TRANSFER_CONFIRMATION",
+            "document_type": "WISE_TREASURY_TRANSFER_INSTRUCTION_RECORD",
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
             "signatories": [
@@ -980,19 +985,20 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                         :32
                     ],
                     "timestamp": self.base_time.isoformat(),
-                    "status": "SIGNED",
+                    "status": "LOCAL_LABEL_ONLY",
                 }
                 for s in SIGNATORIES
             ],
             "blockchain_anchor": {
-                "chain": "KoreChain",
-                "anchor_hash": f"0x{generate_hash(f'{self.transfer_id}-{self.kore_id}')}",
-                "block_number": TIMESTAMP,
+                "chain": "NONE - no anchor exists",
+                "anchor_hash": f"LOCAL-{generate_hash(f'{self.transfer_id}-{self.kore_id}')}",
+                "block_number": "NOT_EVIDENCED",
                 "timestamp": self.base_time.isoformat(),
             },
             "certification": {
-                "certified": True,
-                "certification_authority": "KoreNet Sovereign Authority",
+                "certified": False,
+                "note": "Locally generated labels only - no notarization occurred",
+                "certification_authority": "NONE",
                 "certification_hash": generate_hash(f"CERT-{self.transfer_id}"),
             },
         }
@@ -1005,10 +1011,10 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         ) as f:
             json.dump(notarization, f, indent=2)
 
-        print(f"Notarization ID: {notarization['notarization_id']}")
-        print(f"Signatories: {len(notarization['signatories'])}")
+        print(f"Notarization ID (LOCAL LABEL): {notarization['notarization_id']}")
+        print(f"Signatories: {len(notarization['signatories'])} (LOCAL LABELS ONLY)")
         print(
-            f"Blockchain Anchor: {notarization['blockchain_anchor']['anchor_hash'][:32]}..."
+            f"Local Hash: {notarization['blockchain_anchor']['anchor_hash'][:40]}..."
         )
 
         return notarization
@@ -1068,7 +1074,13 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         story.append(Paragraph("Registration: 2020/118214/07", styles["KoreBodyText"]))
         story.append(
             Paragraph(
-                "COMPREHENSIVE PROOF PACK - WISE TREASURY TRANSFER", styles["KoreTitle"]
+                "LOCAL INSTRUCTION RECORD - WISE TREASURY TRANSFER", styles["KoreTitle"]
+            )
+        )
+        story.append(
+            Paragraph(
+                "NOTHING DISPATCHED BY THIS RUN - ALL STATUSES UNVERIFIED/LOCAL LABELS",
+                ParagraphStyle("Warn", parent=styles["Normal"], textColor=colors.red, fontSize=10),
             )
         )
         story.append(Spacer(1, 5 * mm))
@@ -1082,9 +1094,9 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
             ["Amount:", format_currency(TRANSFER_AMOUNT)],
             ["Overdraft:", format_currency(OVERDRAFT_AMOUNT)],
             ["Courtesy Deposit:", format_currency(COURTESY_DEPOSIT)],
-            ["Total Available:", format_currency(TRANSFER_AMOUNT + COURTESY_DEPOSIT)],
-            ["Status:", "SETTLED / VERIFIED / SPENDABLE"],
-            ["Settlement:", "T+0 (Same Day)"],
+            ["Total Available:", "NOT_EVIDENCED"],
+            ["Status:", "INSTRUCTION_PREPARED / NOT_DISPATCHED / UNVERIFIED"],
+            ["Settlement:", "T+0 requested - NOT evidenced"],
         ]
         summary_table = Table(summary_data, colWidths=[50 * mm, 120 * mm])
         summary_table.setStyle(
@@ -1161,8 +1173,8 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
             ["Courtesy Deposit:", format_currency(COURTESY_DEPOSIT)],
             ["Interest Rate:", "0.00% (Interest-free)"],
             ["Term:", "PERPETUAL"],
-            ["Collateral:", SOURCE_VAULT["vaultId"]],
-            ["Status:", "APPROVED"],
+            ["Collateral:", SOURCE_VAULT["vaultId"] + " (asserted)"],
+            ["Status:", "INSTRUCTION_PREPARED - NOT_DISPATCHED"],
         ]
         od_table = Table(od_data, colWidths=[50 * mm, 120 * mm])
         od_table.setStyle(
@@ -1181,13 +1193,13 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         story.append(Spacer(1, 5 * mm))
 
         # Global Ledger Merge
-        story.append(Paragraph("GLOBAL LEDGER MERGE & SYNC", styles["SectionTitle"]))
+        story.append(Paragraph("GLOBAL LEDGER MERGE & SYNC (NOT PERFORMED)", styles["SectionTitle"]))
         merge_data = [
-            ["Merge Status:", "MERGED"],
-            ["ULL Sync:", "SYNCHRONIZED"],
-            ["Core Status:", "POSTED"],
-            ["Kore Status:", "VERIFIED"],
-            ["Entries Synced:", "3"],
+            ["Merge Status:", "INSTRUCTION_PREPARED - NOT_DISPATCHED"],
+            ["ULL Sync:", "NOT_DISPATCHED"],
+            ["Core Status:", "NOT_POSTED"],
+            ["Kore Status:", "UNVERIFIED"],
+            ["Entries Posted:", "0"],
         ]
         merge_table = Table(merge_data, colWidths=[50 * mm, 120 * mm])
         merge_table.setStyle(
@@ -1230,21 +1242,22 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         story.append(release_table)
         story.append(Spacer(1, 5 * mm))
 
-        # Digital Notarization
-        story.append(Paragraph("DIGITAL NOTARIZATION", styles["SectionTitle"]))
+        # Local signature labels (no notarization)
+        story.append(Paragraph("LOCAL SIGNATURE LABELS (NO NOTARIZATION)", styles["SectionTitle"]))
         for s in SIGNATORIES:
             story.append(
-                Paragraph(f"{s['name']} ({s['role']}) - SIGNED", styles["KoreBodyText"])
+                Paragraph(f"{s['name']} ({s['role']}) - LOCAL LABEL ONLY", styles["KoreBodyText"])
             )
         story.append(Spacer(1, 3 * mm))
         story.append(
             Paragraph(
-                f"Blockchain Anchor: KoreChain Block #{TIMESTAMP}", styles["SmallText"]
+                f"Local Hash (NOT a blockchain anchor): {generate_hash(f'{self.transfer_id}-{TIMESTAMP}')[:32]}",
+                styles["SmallText"],
             )
         )
         story.append(
             Paragraph(
-                f"Certification Authority: KoreNet Sovereign Authority",
+                "No signature was externally verified and no blockchain anchor exists.",
                 styles["SmallText"],
             )
         )
@@ -1294,10 +1307,11 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 "transfer_amount": TRANSFER_AMOUNT,
                 "overdraft_amount": OVERDRAFT_AMOUNT,
                 "courtesy_deposit": COURTESY_DEPOSIT,
-                "total_available": TRANSFER_AMOUNT + COURTESY_DEPOSIT,
+                "total_available": "NOT_EVIDENCED",
                 "currency": CURRENCY,
-                "status": "COMPLETED",
-                "settlement": "T+0",
+                "status": "LOCAL_RECORDS_ONLY",
+                "dispatch_status": "NOT_DISPATCHED",
+                "settlement": "T+0 requested - UNVERIFIED",
             },
         }
 
@@ -1311,7 +1325,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
     def execute_complete_workflow(self):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute_complete_workflow...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
+        return {"status": "LOCAL_RECORDS_ONLY", "class": self.__class__.__name__}
 
 
 def submit_to_production_rail(self, payload):
@@ -1377,14 +1391,14 @@ def submit_to_production_rail(self, payload):
         results_path = self.save_consolidated_results()
 
         print("\n" + "=" * 80)
-        print("EXECUTION COMPLETE")
+        print("LOCAL INSTRUCTION RECORDS RUN COMPLETE - NOTHING DISPATCHED")
         print("=" * 80)
-        print(f"Transfer: {format_currency(TRANSFER_AMOUNT)} - SETTLED")
-        print(f"Overdraft: {format_currency(OVERDRAFT_AMOUNT)} - APPROVED")
-        print(f"Courtesy Deposit: {format_currency(COURTESY_DEPOSIT)} - CREDITED")
-        print(f"Total Available: {format_currency(TRANSFER_AMOUNT + COURTESY_DEPOSIT)}")
-        print(f"Global Ledger Merge: SYNCHRONIZED")
-        print(f"ULL Sync: COMPLETE")
+        print(f"Transfer: {format_currency(TRANSFER_AMOUNT)} - INSTRUCTION_PREPARED")
+        print(f"Overdraft: {format_currency(OVERDRAFT_AMOUNT)} - INSTRUCTION_PREPARED")
+        print(f"Courtesy Deposit: {format_currency(COURTESY_DEPOSIT)} - INSTRUCTION_PREPARED")
+        print(f"Total Available: NOT_EVIDENCED")
+        print(f"Global Ledger Merge: NOT_DISPATCHED")
+        print(f"ULL Sync: NOT_DISPATCHED")
         print(f"PDF: {pdf_path}")
         print(f"Results: {results_path}")
         print("=" * 80)
@@ -1399,7 +1413,7 @@ def submit_to_production_rail(self, payload):
                     "uetr": getattr(self, "uetr", ""),
                     "amount": getattr(self, "amount", 0),
                     "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
+                    "status": "DISPATCHED_UNCONFIRMED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
             )
@@ -1409,7 +1423,8 @@ def submit_to_production_rail(self, payload):
             raise
 
         return {
-            "status": "COMPLETED",
+            "status": "LOCAL_RECORDS_ONLY",
+            "dispatch_status": "NOT_DISPATCHED",
             "workflow_id": self.workflow_id,
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,

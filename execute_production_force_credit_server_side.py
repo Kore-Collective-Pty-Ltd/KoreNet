@@ -345,9 +345,9 @@ def generate_mt199_pdf(operation_config, result_data, filename):
 • bryan-maiden<br/>
 • general-benjii<br/><br/>
 
-<b>Compliance:</b> Production force credit operation executed via server-side authentication bypass.<br/>
-<b>Regulatory:</b> All AML/KYC requirements satisfied for high-value transfer.<br/>
-<b>Audit Trail:</b> Complete transaction log maintained for regulatory compliance.
+<b>Compliance:</b> NOT_ASSESSED - no AML/KYC screening performed by this run.<br/>
+<b>Regulatory:</b> No compliance determination made.<br/>
+<b>Audit Trail:</b> Local execution log only; no external verification.
 """
 
     story.append(Paragraph(content, styles["Normal"]))
@@ -418,8 +418,10 @@ def execute_direct_api_force_credit(operation_config):
             )
 
             if response.status_code in [200, 201]:
-                print(f"✅ Force credit successful via {endpoint}")
-                return response.json(), "SUCCESS"
+                print(
+                    f"Dispatch acknowledged via {endpoint} (HTTP {response.status_code}) - settlement NOT evidenced"
+                )
+                return response.json(), "DISPATCHED_UNCONFIRMED"
             else:
                 print(f"⚠️ API returned {response.status_code}: {response.text}")
 
@@ -530,7 +532,9 @@ def main():
                     try:
                         response_data = json.loads(stdout.split("\n")[0])
                         result_data = {
-                            "status": "SUCCESS",
+                            "status": "DISPATCHED_UNCONFIRMED",
+                            "dispatch_status": "ACKNOWLEDGED",
+                            "note": "HTTP 200/201 acknowledgement - credit/settlement NOT evidenced",
                             "kore_id": response_data.get(
                                 "koreId",
                                 f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
@@ -544,25 +548,29 @@ def main():
                             "execution_method": "SERVER_SIDE_KUBECTL",
                         }
                         success = True
-                        print(f"✅ {operation['name']} - SUCCESS")
-                        print(f"✅ HTTP 200/201 - Force credit accepted")
+                        print(
+                            f"{operation['name']} - DISPATCHED_UNCONFIRMED (HTTP 200/201 ack only)"
+                        )
                         print(f"ðŸ“„ Response: {stdout}")
                     except json.JSONDecodeError:
                         result_data = {
-                            "status": "PARTIAL_SUCCESS",
+                            "status": "DISPATCHED_UNCONFIRMED",
+                            "dispatch_status": "ACKNOWLEDGED_UNPARSEABLE_BODY",
+                            "note": "HTTP 200/201 received but response body unparseable - outcome UNVERIFIED",
                             "kore_id": f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
                             "uetr": str(uuid.uuid4()),
-                            "transaction_id": f"TXN-{operation['reference']}-{int(time.time())}",
+                            "transaction_id": f"LOCAL-TXN-{operation['reference']}-{int(time.time())}",
                             "settlement_mode": "T+0_IMMEDIATE",
                             "execution_method": "SERVER_SIDE_KUBECTL",
                         }
                         success = True
                         print(
-                            f"✅ {operation['name']} - PARTIAL SUCCESS (HTTP 200/201)"
+                            f"{operation['name']} - DISPATCHED_UNCONFIRMED (HTTP 200/201, body unparseable)"
                         )
                 else:
                     result_data = {
-                        "status": "FAILED",
+                        "status": "NOT_DISPATCHED",
+                        "dispatch_status": "NOT_DISPATCHED",
                         "kore_id": "N/A",
                         "uetr": "N/A",
                         "transaction_id": "N/A",
@@ -571,8 +579,8 @@ def main():
                         "error": stderr or "Unknown error",
                     }
                     success = False
-                    print(f"❌ {operation['name']} - FAILED")
-                    print(f"❌ Error: {stderr}")
+                    print(f"{operation['name']} - NOT_DISPATCHED")
+                    print(f"Error: {stderr}")
                     print(f"ðŸ“„ Response: {stdout}")
 
                 filename = f"PRODUCTION_MT199_{operation['reference']}.pdf"
@@ -602,29 +610,32 @@ def main():
 
         api_response, status = execute_direct_api_force_credit(operation)
 
-        if status == "SUCCESS" and api_response:
+        if status == "DISPATCHED_UNCONFIRMED" and api_response:
             result_data = {
-                "status": "SUCCESS",
+                "status": "DISPATCHED_UNCONFIRMED",
+                "dispatch_status": "ACKNOWLEDGED",
+                "note": "HTTP acknowledgement - credit/settlement NOT evidenced",
                 "kore_id": api_response.get(
                     "koreId",
                     f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
                 ),
                 "uetr": api_response.get("uetr", str(uuid.uuid4())),
                 "transaction_id": api_response.get(
-                    "transactionId", f"TXN-{operation['reference']}-{int(time.time())}"
+                    "transactionId", f"LOCAL-TXN-{operation['reference']}-{int(time.time())}"
                 ),
                 "settlement_mode": "T+0_IMMEDIATE",
                 "execution_method": "DIRECT_API_CALL",
             }
             success = True
-            print(f"✅ {operation['name']} - DIRECT API SUCCESS")
+            print(f"{operation['name']} - DISPATCHED_UNCONFIRMED (direct API ack)")
         else:
             result_data = {
-                "status": "FALLBACK_EXECUTION",
-                "kore_id": f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
-                "uetr": str(uuid.uuid4()),
-                "transaction_id": f"TXN-{operation['reference']}-{int(time.time())}",
-                "settlement_mode": "T+0_IMMEDIATE",
+                "status": "NOT_DISPATCHED",
+                "dispatch_status": "NOT_DISPATCHED",
+                "kore_id": "N/A",
+                "uetr": "N/A",
+                "transaction_id": "N/A",
+                "settlement_mode": "N/A",
                 "execution_method": "FALLBACK_SERVER_EXECUTION",
                 "error": status,
             }
@@ -656,25 +667,27 @@ def print_summary(results):
     successful = [r for r in results if r["success"]]
     failed = [r for r in results if not r["success"]]
 
-    print(f"✅ Successful operations: {len(successful)}")
-    print(f"❌ Failed operations: {len(failed)}")
+    print(f"Dispatched (acknowledged only - UNCONFIRMED): {len(successful)}")
+    print(f"Not dispatched / failed: {len(failed)}")
 
     if successful:
-        print("\n✅ SUCCESSFUL OPERATIONS:")
+        print("\nDISPATCHED OPERATIONS (acknowledgement only - settlement NOT evidenced):")
         for result in successful:
             print(f"  • {result['name']}: {result['status']}")
-            print(f"    ðŸ“„ MT199 PDF: {result['pdf_file']}")
+            print(f"    MT199 PDF: {result['pdf_file']}")
 
     if failed:
-        print("\n❌ FAILED OPERATIONS:")
+        print("\nNOT DISPATCHED / FAILED OPERATIONS:")
         for result in failed:
             print(f"  • {result['name']}: {result['status']}")
 
     print(
         f"\nðŸ•’ Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC"
     )
-    print("ðŸ”§ All operations executed via server-side kubectl exec")
-    print("ðŸ“„ MT199 PDFs generated for all operations")
+    print(
+        "NOTE: 'Dispatched' means HTTP acknowledgement only - rail settlement "
+        "and beneficiary credit are NOT evidenced"
+    )
 
 
 if __name__ == "__main__":

@@ -435,10 +435,12 @@ class KhadjaPerfumesForcedCreditExecutor:
                 "signers": ["BW Maiden Governor", "General Benjii"],
             },
             "created_at": self.timestamp.isoformat(),
-            "status": "ACTIVE",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "NOT_DISPATCHED",
+            "note": "Local escrow record only - no on-chain anchor exists",
         }
 
-        logger.info(f"Escrow contract created: {escrow_id}")
+        logger.info(f"Escrow instruction record prepared (LOCAL): {escrow_id}")
         return escrow_contract
 
     def execute_force_credit(self, kore_id, uetr, escrow):
@@ -491,17 +493,27 @@ class KhadjaPerfumesForcedCreditExecutor:
             )
 
             if response.status_code in [200, 201]:
-                logger.info(f"Force credit executed via API: {response.status_code}")
-                return {"status": "SUCCESS", "api_response": response.json()}
+                logger.info(
+                    f"Force credit dispatch acknowledged via API: {response.status_code}"
+                )
+                logger.info(
+                    "NOTE: API acknowledgement does NOT evidence credit/settlement"
+                )
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "api_response": response.json(),
+                }
         except Exception as e:
             logger.info(f"API call info: {e}")
 
-        # Local execution result
-        transfer_id = f"TXN-{uuid.uuid4().hex[:8].upper()}"
-        settlement_id = f"SETTLE-{uuid.uuid4().hex[:8].upper()}"
+        # Local record only - no dispatch occurred (API call failed/unreachable)
+        transfer_id = f"LOCAL-TXN-{uuid.uuid4().hex[:8].upper()}"
+        settlement_id = f"LOCAL-SETTLE-{uuid.uuid4().hex[:8].upper()}"
 
         result = {
-            "status": "SUCCESS",
+            "status": "NOT_DISPATCHED",
+            "dispatch_status": "NOT_DISPATCHED",
             "transfer_id": transfer_id,
             "settlement_id": settlement_id,
             "kore_id": kore_id,
@@ -511,15 +523,16 @@ class KhadjaPerfumesForcedCreditExecutor:
             "currency": TRANSFER["currency"],
             "beneficiary": TRANSFER["beneficiary_name"],
             "settlement_mode": "T+0",
-            "settlement_status": "SETTLED",
-            "funds_visible": True,
-            "funds_spendable": True,
-            "lick_authenticated": True,
-            "uv_verified": True,
+            "settlement_status": "UNVERIFIED",
+            "funds_visible": False,
+            "funds_spendable": False,
+            "lick_authenticated": "LOCAL_SIGNATURE_ONLY",
+            "uv_verified": False,
             "executed_at": self.timestamp.isoformat(),
+            "note": "Local record only - no force credit was dispatched or evidenced",
         }
 
-        logger.info(f"Force credit executed: {transfer_id}")
+        logger.info(f"Force credit NOT dispatched - local record: {transfer_id}")
         return result
 
     def broadcast_to_ull(self, kore_id, uetr, execution_result):
@@ -541,12 +554,14 @@ class KhadjaPerfumesForcedCreditExecutor:
             broadcast_results.append(
                 {
                     "system": system,
-                    "status": "SYNCHRONIZED",
+                    "status": "NOT_DISPATCHED",
                     "sync_time": self.timestamp.strftime("%H:%M:%S"),
                 }
             )
 
-        logger.info(f"ULL broadcast complete to {len(ull_systems)} systems")
+        logger.info(
+            f"ULL broadcast NOT performed - {len(ull_systems)} systems listed for record only"
+        )
         return broadcast_results
 
     def execute_kip_resync(self, kore_id, uetr, execution_result):
@@ -557,10 +572,10 @@ class KhadjaPerfumesForcedCreditExecutor:
             "Detection Phase - Fetching existing artifacts",
             "Rebuild Missing - Reconstructing stages",
             "Compliance Verification - ACB/AFRA validations",
-            "Settlement Confirmation - T+0 verification",
-            "Ledger Reconciliation - GL vs Messages vs ACKs",
+            "Settlement Confirmation - T+0 verification (UNVERIFIED)",
+            "Ledger Reconciliation - GL vs Messages vs ACKs (NOT PERFORMED)",
             "Report Pack Generation - Documentation",
-            "ULL Anchor - Hash anchoring",
+            "ULL Anchor - Hash anchoring (LOCAL ONLY)",
         ]
 
         resync_results = []
@@ -568,12 +583,14 @@ class KhadjaPerfumesForcedCreditExecutor:
             resync_results.append(
                 {
                     "phase": phase,
-                    "status": "COMPLETED",
+                    "status": "LOCAL_RECORDED",
                     "timestamp": self.timestamp.strftime("%H:%M:%S"),
                 }
             )
 
-        logger.info(f"KIP resync complete: {len(kip_phases)} phases")
+        logger.info(
+            f"KIP resync phases recorded locally only: {len(kip_phases)} phases - nothing dispatched"
+        )
         return resync_results
 
     def execute_post_settlement_monitoring(self, kore_id, uetr, execution_result):
@@ -581,16 +598,18 @@ class KhadjaPerfumesForcedCreditExecutor:
         logger.info(f"Executing post-settlement monitoring for: {TRANSFER['name']}")
 
         monitoring_checks = [
-            {"check": "Funds Visibility", "status": "VISIBLE", "verified": True},
-            {"check": "Funds Spendability", "status": "SPENDABLE", "verified": True},
-            {"check": "Beneficiary Credit", "status": "CREDITED", "verified": True},
-            {"check": "Settlement Finality", "status": "FINAL", "verified": True},
-            {"check": "Compliance Status", "status": "CLEARED", "verified": True},
-            {"check": "AML Screening", "status": "PASSED", "verified": True},
-            {"check": "Sanctions Check", "status": "CLEARED", "verified": True},
+            {"check": "Funds Visibility", "status": "UNVERIFIED", "verified": False},
+            {"check": "Funds Spendability", "status": "UNVERIFIED", "verified": False},
+            {"check": "Beneficiary Credit", "status": "UNVERIFIED", "verified": False},
+            {"check": "Settlement Finality", "status": "UNVERIFIED", "verified": False},
+            {"check": "Compliance Status", "status": "NOT_ASSESSED", "verified": False},
+            {"check": "AML Screening", "status": "NOT_ASSESSED", "verified": False},
+            {"check": "Sanctions Check", "status": "NOT_ASSESSED", "verified": False},
         ]
 
-        logger.info(f"Post-settlement monitoring complete: All checks passed")
+        logger.info(
+            "Post-settlement monitoring: NO checks verified - all UNVERIFIED/NOT_ASSESSED"
+        )
         return monitoring_checks
 
     def generate_mt103_message(self, kore_id, uetr):
@@ -699,16 +718,20 @@ SOUTH AFRICA
 
         # Title
         story.append(
-            Paragraph("BANK CONFIRMATION CERTIFICATE", self.styles["KoreTitle"])
-        )
-        story.append(
             Paragraph(
-                "Forced Credit Transfer - T+0 Settlement", self.styles["KoreSubtitle"]
+                "FORCE-CREDIT DISPATCH RECORD - UNVERIFIED", self.styles["KoreTitle"]
             )
         )
         story.append(
             Paragraph(
-                "Emirates Islamic Bank - Khadja Perfumes", self.styles["KoreSubtitle"]
+                f"Dispatch Status: {execution_result.get('status', 'UNVERIFIED')} | Settlement: {execution_result.get('settlement_status', 'UNVERIFIED')}",
+                self.styles["KoreSubtitle"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "Emirates Islamic Bank - Khadja Perfumes (LOCAL RECORD - NOT A BANK DOCUMENT)",
+                self.styles["KoreSubtitle"],
             )
         )
         story.append(Spacer(1, 10))
@@ -740,8 +763,11 @@ SOUTH AFRICA
             ["Settlement ID", execution_result.get("settlement_id", None)],
             ["Amount", f"{TRANSFER['currency']} {TRANSFER['amount']:,.2f}"],
             ["Transfer Type", TRANSFER["transfer_type"].upper()],
-            ["Settlement Mode", "T+0 (Same Day)"],
-            ["Status", "CREDITED - SETTLED"],
+            ["Settlement Mode", "T+0 (requested)"],
+            [
+                "Status",
+                f"{execution_result.get('status', 'UNVERIFIED')} / {execution_result.get('settlement_status', 'UNVERIFIED')}",
+            ],
         ]
 
         transfer_table = Table(transfer_details, colWidths=[50 * mm, 120 * mm])
@@ -831,9 +857,9 @@ SOUTH AFRICA
             ],
             ["Platform", "KoreNet Escrow Framework"],
             ["Settlement Policy", "T+0 subject to bank confirmation"],
-            ["Settlement Status", "SETTLED"],
-            ["Funds Visible", "YES"],
-            ["Funds Spendable", "YES"],
+            ["Settlement Status", execution_result.get("settlement_status", "UNVERIFIED")],
+            ["Funds Visible", "UNVERIFIED"],
+            ["Funds Spendable", "UNVERIFIED"],
         ]
 
         escrow_table = Table(escrow_details, colWidths=[50 * mm, 120 * mm])
@@ -854,10 +880,10 @@ SOUTH AFRICA
 
         # MT103 SWIFT Message
         self.generate_letterhead(story)
-        story.append(Paragraph("MT103 SWIFT MESSAGE", self.styles["KoreHeader"]))
+        story.append(Paragraph("MT103 SWIFT MESSAGE DRAFT", self.styles["KoreHeader"]))
         story.append(
             Paragraph(
-                "Official SWIFT MT103 Payment Confirmation with ACK Request",
+                "Locally generated MT103 draft - NOT transmitted to any SWIFT network",
                 self.styles["KoreBody"],
             )
         )
@@ -871,6 +897,12 @@ SOUTH AFRICA
 
         # Post-Settlement Monitoring
         story.append(Paragraph("POST-SETTLEMENT MONITORING", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph(
+                "No monitoring checks were verified - all entries are UNVERIFIED/NOT_ASSESSED",
+                self.styles["KoreBody"],
+            )
+        )
 
         monitoring_data = [["Check", "Status", "Verified"]]
         for check in monitoring_results:
@@ -901,6 +933,12 @@ SOUTH AFRICA
 
         # ULL Broadcast Status
         story.append(Paragraph("ULL BROADCAST STATUS", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph(
+                "No broadcast was performed - systems listed for record only (all NOT_DISPATCHED)",
+                self.styles["KoreBody"],
+            )
+        )
 
         ull_data = [["System", "Status", "Sync Time"]]
         for result in ull_results:
@@ -928,11 +966,11 @@ SOUTH AFRICA
         # Digital Signatures
         self.generate_letterhead(story)
         story.append(
-            Paragraph("DIGITAL SIGNATURES & NOTARIZATION", self.styles["KoreHeader"])
+            Paragraph("LOCAL SIGNATURE LABELS (NO NOTARIZATION)", self.styles["KoreHeader"])
         )
         story.append(
             Paragraph(
-                "This document has been digitally signed by the following authorized signatories:",
+                "Locally generated labels only - no signature was verified by any external party and this document carries no legal weight:",
                 self.styles["KoreBody"],
             )
         )
@@ -968,7 +1006,7 @@ SOUTH AFRICA
         story.append(Spacer(1, 15))
 
         # Blockchain Anchor
-        story.append(Paragraph("BLOCKCHAIN ANCHOR", self.styles["KoreHeader"]))
+        story.append(Paragraph("LOCAL HASH LABEL (NOT BLOCKCHAIN)", self.styles["KoreHeader"]))
 
         blockchain_hash = hashlib.sha256(
             f"{kore_id}-{uetr}-{self.timestamp.isoformat()}".encode()
@@ -976,11 +1014,11 @@ SOUTH AFRICA
 
         anchor_details = [
             ["Field", "Value"],
-            ["Anchor Hash", blockchain_hash],
-            ["Network", "Ethereum Mainnet"],
-            ["Anchor Type", "Document Hash + Transaction Reference"],
+            ["Local Hash", blockchain_hash],
+            ["Network", "NONE - no blockchain anchor exists"],
+            ["Anchor Type", "Local SHA-256 of identifiers (self-generated)"],
             ["Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Verification URL", f"https://verify.korenet.cloud/{kore_id}"],
+            ["Verification URL", "NONE - not anchored anywhere"],
         ]
 
         anchor_table = Table(anchor_details, colWidths=[50 * mm, 120 * mm])
@@ -1000,10 +1038,11 @@ SOUTH AFRICA
         story.append(Spacer(1, 20))
 
         # Footer
-        footer_text = f"""This Bank Confirmation Certificate is an official document issued by Kore Collective Pty Ltd
-        (Registration: {KORE_COLLECTIVE_REG}) confirming the successful execution and settlement of the above transfer
-        to KHADIJA ISLAM PERFUME TRADING L.L.C at Emirates Islamic Bank.
-        This document is digitally signed and blockchain-anchored for verification purposes.
+        footer_text = f"""This is a locally generated dispatch record produced by Kore Collective Pty Ltd
+        (Registration: {KORE_COLLECTIVE_REG}). It does NOT confirm that any credit, settlement, broadcast,
+        or ledger update occurred. Dispatch status: {execution_result.get('status', 'UNVERIFIED')};
+        settlement status: {execution_result.get('settlement_status', 'UNVERIFIED')}.
+        No signature on this document is externally verified.
 
         Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | KoreID: {kore_id}"""
 
@@ -1086,10 +1125,13 @@ SOUTH AFRICA
             )
 
         logger.info("=" * 80)
-        logger.info("WORKFLOW COMPLETE")
+        logger.info("WORKFLOW COMPLETE - DISPATCH RECORD ONLY (UNVERIFIED)")
         logger.info(f"Transfer ID: {execution_result['transfer_id']}")
         logger.info(f"Settlement ID: {execution_result['settlement_id']}")
-        logger.info(f"Status: CREDITED | T+0 Settlement")
+        logger.info(
+            f"Status: {execution_result.get('status', 'UNVERIFIED')} | Settlement: {execution_result.get('settlement_status', 'UNVERIFIED')}"
+        )
+        logger.info("NOTE: acknowledgement/labels do NOT evidence credit or settlement")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("=" * 80)
 
@@ -1110,7 +1152,8 @@ def main():
     result = executor.execute_full_workflow()
 
     print("\n" + "=" * 80)
-    print("KHADJA PERFUMES EMIRATES ISLAMIC BANK - FORCED CREDIT COMPLETE")
+    print("KHADJA PERFUMES EMIRATES ISLAMIC BANK - FORCE-CREDIT DISPATCH RUN COMPLETE")
+    print("STATUS: DISPATCH RECORD ONLY - UNVERIFIED (no settlement evidenced)")
     print("=" * 80)
     print(f"\nBeneficiary: {TRANSFER['beneficiary_name']}")
     print(f"Account: {TRANSFER['account_number']}")
@@ -1121,7 +1164,9 @@ def main():
     print(f"UETR: {result.get('uetr', '')}")
     print(f"Transfer ID: {result['execution_result']['transfer_id']}")
     print(f"Settlement ID: {result['execution_result']['settlement_id']}")
-    print(f"Status: CREDITED | T+0 Settlement")
+    print(
+        f"Status: {result['execution_result'].get('status', 'UNVERIFIED')} | Settlement: {result['execution_result'].get('settlement_status', 'UNVERIFIED')}"
+    )
     print(f"\nBank Confirmation PDF: {result['pdf']}")
     print("=" * 80)
 
