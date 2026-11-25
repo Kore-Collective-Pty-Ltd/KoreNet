@@ -670,7 +670,8 @@ def generate_kore_collective_payslip_pdf(
                 # W17-CLEANUP: absent UV evidence fails closed to PENDING,
                 # never SETTLED/SPENDABLE.
                 ["UV pipeline", str(enriched.get("apo_state") or "PENDING")],
-                ["GPI / settlement", str(enriched.get("gpi_status") or "ACCC")],
+                # W18-UPSTREAM-FAB: absent GPI evidence must not read ACCC.
+                ["GPI / settlement", str(enriched.get("gpi_status") or "UNCONFIRMED")],
                 ["Bank ACK", str(enriched.get("bank_ack") or pay.get("bank_ack") or "N/A")],
             ],
             cell,
@@ -978,7 +979,9 @@ def _enrich_tx_with_settlement_evidence(
         confirmed.get("gpi_status")
         or tracker.get("gpiStatus")
         or _parse_gpi_from_ack(bank_ack)
-        or "ACCC"
+        # W18-UPSTREAM-FAB: absent tracker evidence must not mint ACCC
+        # (Accepted Settlement Completed).
+        or "UNCONFIRMED"
     )
     timeline = tracker.get("timeline") or []
     settlement_time = ""
@@ -999,14 +1002,18 @@ def _enrich_tx_with_settlement_evidence(
     tx.update(
         {
             "bank_ack": bank_ack,
-            "network_delivery_status": "NETWORK ACK" if bank_ack else "NETWORK ACK",
+            # W18-UPSTREAM-FAB: no bank ACK must not read as NETWORK ACK —
+            # UNVERIFIED matches the honest floor used by sibling rail scripts.
+            "network_delivery_status": "NETWORK ACK" if bank_ack else "UNVERIFIED",
             "gpi_status": gpi_status,
             "gpi_status_description": str(
-                tracker.get("gpiStatusDescription") or "Accepted Settlement Completed"
+                # W18-UPSTREAM-FAB: absent tracker evidence must not assert
+                # a completed settlement description.
+                tracker.get("gpiStatusDescription") or "UNCONFIRMED"
             ),
             "gpi_verdict": str(
                 confirmed.get("gpi_verdict")
-                or ("GPI_CONFIRMED" if gpi_status in {"ACCC", "ACSC"} else "")
+                or ("GPI_CONFIRMED" if gpi_status in {"ACCC", "ACSC"} else "UNCONFIRMED")
             ),
             # W17-CLEANUP: absent tracker evidence must not assert SPENDABLE
             # or SETTLED — fail closed.
@@ -1524,7 +1531,8 @@ def write_per_employee_evidence_pdfs(
         "Settlement_Confirmation",
         f"Settlement Confirmation - {name}",
         [
-            ["Status", "UNCONFIRMED" if settled else status or "SUBMITTED"],
+            # W18-UPSTREAM-FAB: absent status evidence must not assert SUBMITTED.
+            ["Status", "UNCONFIRMED" if settled else status or "UNCONFIRMED"],
             ["Amount", f"{ccy} {amount:,.2f}"],
             ["UETR", uetr],
             ["Runbook", runbook_id],
@@ -1556,7 +1564,8 @@ def write_per_employee_evidence_pdfs(
             ["Vault lock ID", lock_id or "PENDING"],
             ["Employee", name],
             ["Amount", f"{ccy} {amount:,.2f}"],
-            ["GPI status", str(enriched.get("gpi_status") or "ACCC")],
+            # W18-UPSTREAM-FAB: absent GPI evidence must not read ACCC.
+            ["GPI status", str(enriched.get("gpi_status") or "UNCONFIRMED")],
         ],
     )
     if lock_id:

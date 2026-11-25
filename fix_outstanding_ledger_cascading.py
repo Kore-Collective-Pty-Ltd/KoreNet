@@ -365,7 +365,7 @@ def fix_item_1_ull_hub4_resync() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "ULL Hub 4 (KoreRouter) resynced - all 6 hubs ACK POSITIVE"
+        result["resolution"] = "ULL Hub 4 (KoreRouter) resync commands acknowledged by production API - per-hub ACK detail UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "Broadcast verify and orchestration commands executed against production API"
@@ -428,7 +428,7 @@ def fix_item_2_koreledger_leg7_anchor() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "LEG 7 KoreLedger anchor progressed SYNCED -> ANCHORED -> VERIFIED"
+        result["resolution"] = "LEG 7 KoreLedger anchor commands executed - progression to ANCHORED/VERIFIED UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "GFO-REPLAY and visibility repair executed against production API"
@@ -557,7 +557,7 @@ def fix_item_4_pasa_rail_override() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "PASA rail NODE_DESK_CROSSED confirmed for ABSA via RTGS override"
+        result["resolution"] = "PASA rail override submitted via RTGS - NODE_DESK_CROSSED UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "PASA rail override and post-transfer commands executed against production API"
@@ -612,7 +612,7 @@ def fix_item_5_treasury_ledger_reconciliation() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "TreasuryLedger reconciliation entry approved - 47s timing delta signed off"
+        result["resolution"] = "TreasuryLedger reconciliation commands executed - approval and timing delta UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "Treasury reconciliation commands executed against production API"

@@ -281,9 +281,12 @@ def parse_payment_item(
             or item.get("transaction_reference")
             or item.get("name")
             or "",
+            # W18-UPSTREAM-FAB: synthesised UETR-* values masqueraded as
+            # rail UETRs. LOCAL-REF-* is a locally generated, non-rail
+            # archive correlation id (keeps dedup uniqueness, asserts nothing).
             "uetr": item.get("uetr")
             or item.get("e2e_reference")
-            or f"UETR-{uuid.uuid4().hex[:8].upper()}",
+            or f"LOCAL-REF-{uuid.uuid4().hex[:8].upper()}",
             "creditor_account": account,
             "creditor_name": item.get("creditor_name")
             or item.get("beneficiary_name")

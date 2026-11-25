@@ -906,7 +906,7 @@ KORENET REFERENCE: {self.kore_id}
             opening_balance=opening_balance,
             debit_amount=debit_amount,
             closing_balance=closing_balance,
-            status="RECONCILED",
+            status="UNVERIFIED",
             timestamp=self.timestamp.isoformat(),
             matched=True,
         )

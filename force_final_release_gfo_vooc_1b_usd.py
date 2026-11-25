@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -366,7 +374,7 @@ def phase2_force_release_beneficiary_ledger(
     print(f"    Account Number: {BENEFICIARY['account_number']}")
     print(f"    Credit Amount: USD {AMOUNT:,.2f}")
     print(f"    Value Date: 2026-02-08 (T+0)")
-    print(f"    Posting Status: FORCE_POSTED")
+    print(f"    Posting Status: FORCE_POST_UNCONFIRMED")
     print(f"    Method: GFO — FORCED POSTING (auto-approved)")
 
     print("\n  STEP 3: Force APO Pipeline — Full Visibility Propagation...")
