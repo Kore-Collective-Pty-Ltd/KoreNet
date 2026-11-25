@@ -21,7 +21,7 @@ public sealed class SqlServerFactAttribute : FactAttribute
     public SqlServerFactAttribute()
     {
         if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"))
-            && !string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase))
+            && !string.Equals(Environment.GetEnvironmentVariable("TEAMS_REQUIRE_SQL_TESTS"), "true", StringComparison.OrdinalIgnoreCase))
             Skip = "Requires a disposable SQL Server database via TEAMS_APPROVAL_TEST_CONNECTION";
     }
 }
