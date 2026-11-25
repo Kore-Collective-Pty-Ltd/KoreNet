@@ -65,11 +65,15 @@ def mint_jwt(secret: str, ttl: int) -> str:
         + "."
         + _b64url(json.dumps(payload, separators=(",", ":")).encode())
     )
-    signature = hmac.new(secret.encode(), signing_input.encode(), hashlib.sha256).digest()
+    signature = hmac.new(
+        secret.encode(), signing_input.encode(), hashlib.sha256
+    ).digest()
     return f"{signing_input}.{_b64url(signature)}"
 
 
-def _request(method: str, url: str, token: str, body: bytes | None) -> tuple[int, bytes]:
+def _request(
+    method: str, url: str, token: str, body: bytes | None
+) -> tuple[int, bytes]:
     req = urllib.request.Request(url, data=body, method=method)
     req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Accept", "application/json")
@@ -87,7 +91,10 @@ def publish_domain(domain: str, token: str, source: str, sink: str) -> bool:
     get_url = f"{source}/api/v1/{domain}/snapshot"
     status, raw = _request("GET", get_url, token, None)
     if status != 200:
-        print(f"[{domain}] source GET failed: HTTP {status} {raw[:200]!r}", file=sys.stderr)
+        print(
+            f"[{domain}] source GET failed: HTTP {status} {raw[:200]!r}",
+            file=sys.stderr,
+        )
         return False
     try:
         payload = json.loads(raw)
@@ -95,13 +102,17 @@ def publish_domain(domain: str, token: str, source: str, sink: str) -> bool:
         print(f"[{domain}] source GET returned invalid JSON: {exc}", file=sys.stderr)
         return False
     if not isinstance(payload, dict) or not payload:
-        print(f"[{domain}] source GET returned empty/non-object payload", file=sys.stderr)
+        print(
+            f"[{domain}] source GET returned empty/non-object payload", file=sys.stderr
+        )
         return False
 
     put_url = f"{sink}/api/v1/{domain}/snapshot"
     status, raw = _request("PUT", put_url, token, json.dumps(payload).encode())
     if status != 200:
-        print(f"[{domain}] sink PUT failed: HTTP {status} {raw[:200]!r}", file=sys.stderr)
+        print(
+            f"[{domain}] sink PUT failed: HTTP {status} {raw[:200]!r}", file=sys.stderr
+        )
         return False
     print(f"[{domain}] published ({len(raw)} bytes ack)")
     return True
