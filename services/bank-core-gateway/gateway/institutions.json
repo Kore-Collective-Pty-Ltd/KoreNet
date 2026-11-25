@@ -16,6 +16,11 @@
     "vaultId": "ABNANL2A-TENANT",
     "accountName": "ABN AMRO EUR Nostro (Omega777)",
     "accountType": "NOSTRO"
+   },
+   "KORE-FUNDING-EUR": {
+    "vaultId": "ABNANL2A-TENANT-ACC-KORE-FUNDING-EUR",
+    "accountName": "KoreNet Settlement Funding EUR",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -26,6 +31,16 @@
     "vaultId": "BARCGB22-TENANT-ACC-BARCLAYS-SETTLEMENT",
     "accountName": "settlement/nostro account",
     "accountType": "OPERATING"
+   },
+   "KORE-FUNDING-EUR": {
+    "vaultId": "BARCGB22-TENANT-ACC-KORE-FUNDING-EUR",
+    "accountName": "KoreNet Settlement Funding EUR",
+    "accountType": "TREASURY"
+   },
+   "KORE-FUNDING-USD": {
+    "vaultId": "BARCGB22-TENANT-ACC-KORE-FUNDING-USD",
+    "accountName": "KoreNet Settlement Funding USD",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -56,6 +71,16 @@
     "vaultId": "CHASUS33-TENANT-ACC-JPM-CAD-NOSTRO",
     "accountName": "JPMorgan CAD Nostro Account (KoreNet)",
     "accountType": "NOSTRO"
+   },
+   "KORE-FUNDING-USD": {
+    "vaultId": "CHASUS33-TENANT-ACC-KORE-FUNDING-USD",
+    "accountName": "KoreNet Settlement Funding USD",
+    "accountType": "TREASURY"
+   },
+   "KORE-FUNDING-CAD": {
+    "vaultId": "CHASUS33-TENANT-ACC-KORE-FUNDING-CAD",
+    "accountName": "KoreNet Settlement Funding CAD",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -85,6 +110,11 @@
     "vaultId": "ROYCCAT2-TENANT-ACC-RBC-NOSTRO-CAD",
     "accountName": "RBC CAD Nostro Account (KoreNet)",
     "accountType": "NOSTRO"
+   },
+   "KORE-FUNDING-CAD": {
+    "vaultId": "ROYCCAT2-TENANT-ACC-KORE-FUNDING-CAD",
+    "accountName": "KoreNet Settlement Funding CAD",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -113,6 +143,11 @@
     "vaultId": "SBZAZAJJ-TENANT-ACC-STANDARDBANK-SETTLEMENT",
     "accountName": "settlement/nostro account",
     "accountType": "OPERATING"
+   },
+   "KORE-FUNDING-ZAR": {
+    "vaultId": "SBZAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+    "accountName": "KoreNet Settlement Funding ZAR",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -177,6 +212,11 @@
     "vaultId": "CABLZAJJ-TENANT-ACC-CAPITEC-SETTLEMENT",
     "accountName": "settlement/nostro account",
     "accountType": "OPERATING"
+   },
+   "KORE-FUNDING-ZAR": {
+    "vaultId": "CABLZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+    "accountName": "KoreNet Settlement Funding ZAR",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -226,6 +266,21 @@
     "vaultId": "FIRNZAJJ-TENANT-ACC-62792142095",
     "accountName": "fnb settlement account",
     "accountType": "OPERATING"
+   },
+   "KORE-FUNDING-ZAR": {
+    "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+    "accountName": "KoreNet Settlement Funding ZAR",
+    "accountType": "TREASURY"
+   },
+   "KORE-FUNDING-USD": {
+    "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-USD",
+    "accountName": "KoreNet Settlement Funding USD",
+    "accountType": "TREASURY"
+   },
+   "KORE-FUNDING-EUR": {
+    "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
+    "accountName": "KoreNet Settlement Funding EUR",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -258,6 +313,21 @@
     "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-EUR",
     "accountName": "Mercantile Vostro EUR (KoreNet-held)",
     "accountType": "VOSTRO"
+   },
+   "KORE-FUNDING-USD": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-USD",
+    "accountName": "KoreNet Settlement Funding USD",
+    "accountType": "TREASURY"
+   },
+   "KORE-FUNDING-EUR": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
+    "accountName": "KoreNet Settlement Funding EUR",
+    "accountType": "TREASURY"
+   },
+   "KORE-FUNDING-ZAR": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+    "accountName": "KoreNet Settlement Funding ZAR",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -317,6 +387,11 @@
     "vaultId": "BOFAUS3N-TENANT-ACC-4881349780280985",
     "accountName": "Bank of America USD Settlement Account (KoreNet)",
     "accountType": "OPERATING"
+   },
+   "KORE-FUNDING-USD": {
+    "vaultId": "BOFAUS3N-TENANT-ACC-KORE-FUNDING-USD",
+    "accountName": "KoreNet Settlement Funding USD",
+    "accountType": "TREASURY"
    }
   }
  },
@@ -344,6 +419,11 @@
     "vaultId": "WFBIUS6S-TENANT-ACC-1301599765",
     "accountName": "Wells Fargo USD Settlement Account (KoreNet)",
     "accountType": "OPERATING"
+   },
+   "KORE-FUNDING-USD": {
+    "vaultId": "WFBIUS6S-TENANT-ACC-KORE-FUNDING-USD",
+    "accountName": "KoreNet Settlement Funding USD",
+    "accountType": "TREASURY"
    }
   }
  },
