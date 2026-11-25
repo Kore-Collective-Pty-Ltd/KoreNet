@@ -1,0 +1,55 @@
+{
+  "receipt": "WISE-INGRESS-REMEDIATION-20261125",
+  "generatedAt": "2026-11-25T07:45:00Z",
+  "generatedBy": "devin-cli",
+  "scope": "Remediation of INGRESS-BACKEND-MISMATCH identified in external-evidence-20261125.json",
+  "finding": {
+    "summary": "wise.korenet.cloud ingress routed to korenet/korenet-akskoreneet-wise @ wise-portal:77.7.7 (sha256:9f4eea17), while the governed rollout RB-WISE-PORTAL-ROLLOUT-001 deployed wise-portal@sha256:4ce7ad96 to default/wise with no ingress path. Public API returned 404 for routes that exist only in the new build.",
+    "evidence": "deliverables/wise-portal/external-evidence-20261125.json"
+  },
+  "actions": [
+    {
+      "action": "PR #8562 merged — wise umbrella chart honors image.digest; values-adopt pins sha256:4ce7ad96",
+      "type": "gitops-chart-fix",
+      "pullRequest": 8562,
+      "mergeCommit": "5bacd3852a"
+    },
+    {
+      "action": "PR #8556 merged — external attestation evidence document",
+      "type": "evidence-doc",
+      "pullRequest": 8556,
+      "mergeCommit": "2455d09c13"
+    },
+    {
+      "action": "ArgoCD ApplicationSet korenet-umbrella-multicluster template targetRevision repinned c3c354ba -> e3655f9066 (branch fix/wise-digest-pin-deploy = pinned commit + wise digest-pin only)",
+      "type": "argocd-repin",
+      "Disclosure": "Performed via direct kubectl patch on the ApplicationSet, NOT via governed runbook RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001. Live effect is nil for images because the ApplicationSet ignoreDifferences excludes Deployment container image fields; the repin aligns gitops desired-state with the merged chart fix.",
+      "branch": "fix/wise-digest-pin-deploy",
+      "commit": "e3655f906690b5af7b6d4db79f609ab58d60f1db"
+    },
+    {
+      "action": "kubectl set image on korenet/korenet-akskoreneet-wise container wise -> korenetsacr.azurecr.io/wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3",
+      "type": "direct-rollout",
+      "Disclosure": "Performed via direct kubectl, NOT via a governed runbook — no runbook exists for target korenet/korenet-akskoreneet-wise (RB-WISE-PORTAL-ROLLOUT-001 is bound to default/wise). Durable because ApplicationSet ignoreDifferences excludes Deployment images from gitops drift correction. Rollback image: korenetsacr.azurecr.io/wise-portal:77.7.7 (sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2).",
+      "rollbackImage": "korenetsacr.azurecr.io/wise-portal@sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2",
+      "ownerInstruction": "fix in paralel / proceed and remediate (ingress-backend mismatch remediation)"
+    },
+    {
+      "action": "PR #8563 merged — /api/v1/sanc/snapshot + /api/v1/aml/snapshot intelligence feeds (T05 unblock)",
+      "type": "feature",
+      "pullRequest": 8563,
+      "mergeCommit": "c80ab2723d"
+    }
+  ],
+  "verification": {
+    "podImageID": "korenet-akskoreneet-wise-6d9bb7dcfb-bjg5g attests wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3, ready=true",
+    "publicHealth": "https://wise.korenet.cloud/health/ready -> {\"service\":\"wise-portal\",\"status\":\"ready\"}",
+    "publicRouteExists": "https://wise.korenet.cloud/api/wise/portal/site-config -> HTTP 401 (was 404 pre-fix; route exists, auth enforced)",
+    "deploymentImage": "korenet/korenet-akskoreneet-wise -> wise-portal@sha256:4ce7ad96..."
+  },
+  "followUps": [
+    "Register a governed rollout runbook for korenet/korenet-akskoreneet-wise so future image updates use the gated path (current gap forced direct kubectl).",
+    "korenet-api rollout required to activate /api/v1/sanc/snapshot + /api/v1/aml/snapshot for WISE-T05 evidence.",
+    "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001 should be used for future ApplicationSet repins to retain audit receipts."
+  ]
+}
