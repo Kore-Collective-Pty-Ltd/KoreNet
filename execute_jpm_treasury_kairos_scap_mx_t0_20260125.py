@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -796,7 +804,7 @@ class JPMTreasuryMXSettlementWorkflow:
             ["KoreID", result.get("kore_id", "N/A")],
             ["UETR", result.get("uetr", "N/A")],
             ["TRN", result.get("trn", "N/A")],
-            ["Settlement Status", result.get("settlement", {}).get("status", "ACSC")],
+            ["Settlement Status", result.get("settlement", {}).get("status", "UNCONFIRMED_NOT_EVIDENCED")],
             ["Message Format", "ISO 20022 pacs.008.001.08 (MX)"],
             ["Settlement Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Workflow ID", self.workflow_id],

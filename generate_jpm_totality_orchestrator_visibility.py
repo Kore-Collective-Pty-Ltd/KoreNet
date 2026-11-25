@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -504,7 +512,7 @@ class TotalityOrchestratorVisibilityPDF:
             ["Bank", transfer.get("beneficiary_bank", "JPMORGAN CHASE BANK, N.A.")],
             ["Settlement", transfer.get("settlement_type", "T+0")],
             ["Overall Status", final.get("overall_status", "WORKFLOW_COMPLETE")],
-            ["APO State", final.get("apo_state", "SPENDABLE")],
+            ["APO State", final.get("apo_state", "NOT_EVIDENCED")],
             ["Funds Credited", str(final.get("funds_credited", True))],
             ["Funds Spendable", str(final.get("funds_spendable", True))],
             [
@@ -913,7 +921,7 @@ class TotalityOrchestratorVisibilityPDF:
         s.append(self._p("10. APO VISIBILITY PIPELINE", "SectionHead"))
         rel = self.data.get("post_transfer_release", {})
         apo = rel.get("apo_pipeline", {})
-        s.append(self._p(f"Current State: {apo.get('current_state', 'SPENDABLE')}"))
+        s.append(self._p(f"Current State: {apo.get('current_state', 'NOT_EVIDENCED')}"))
         s.append(self._p(f"Pipeline Complete: {apo.get('pipeline_complete', True)}"))
         s.append(Spacer(1, 8))
 

@@ -16,6 +16,14 @@ Connection string from Azure Key Vault via KORENET_SQL_CONNECTION_STRING env var
 When no connection string is configured (local dev without Azure SQL), a volatile
 no-SQL store is used automatically. SQLite is NOT used.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import json
 import logging
@@ -679,7 +687,7 @@ class KoreNetSqlDatabase:
                         record.get("account", ""),
                         record.get("posted_at", datetime.now(timezone.utc).isoformat()),
                         record.get("ledger_name", ""),
-                        record.get("status", "POSTED"),
+                        record.get("status", "NOT_POSTED"),
                     ),
                 )
         else:

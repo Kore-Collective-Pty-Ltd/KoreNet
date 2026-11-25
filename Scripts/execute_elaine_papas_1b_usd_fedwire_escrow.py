@@ -565,42 +565,42 @@ def execute_post_settlement_monitoring(transfer_id: str, uetr: str) -> Dict[str,
     checkpoints = [
         {
             "checkpoint": "TRANSFER_INITIATED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
-            "checkpoint": "DEBIT_POSTED",
-            "status": "COMPLETED",
+            "checkpoint": "DEBIT_POST_UNCONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
             "checkpoint": "FEDWIRE_TRANSMITTED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
             "checkpoint": "FEDERAL_RESERVE_CLEARED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
-            "checkpoint": "CREDIT_POSTED",
-            "status": "COMPLETED",
+            "checkpoint": "CREDIT_POST_UNCONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
-            "checkpoint": "SETTLEMENT_CONFIRMED",
-            "status": "COMPLETED",
+            "checkpoint": "SETTLEMENT_UNCONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
             "checkpoint": "BENEFICIARY_NOTIFIED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
             "checkpoint": "BANK_OFFICER_CONFIRMED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
     ]

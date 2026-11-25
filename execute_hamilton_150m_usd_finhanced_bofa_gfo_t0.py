@@ -1051,7 +1051,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             f"   Crediting {self.destination['name']} - {self.destination['account']}"
         )
         workflow_results["beneficiary_credit"] = {
-            "status": "BENEFICIARY_CREDITED",
+            "status": "BENEFICIARY_CREDIT_UNCONFIRMED",
             "creditId": f"CR-{uuid.uuid4().hex[:8].upper()}",
             "beneficiaryAccount": self.destination["account"],
             "beneficiaryName": self.destination["name"],

@@ -1750,7 +1750,7 @@ def execute_single_payment(
         "koreId": ids["kore_id"],
         "uetr": ids.get("uetr", ""),
         "rail": rail["code"],
-        "eventType": "SETTLEMENT_CONFIRMED",
+        "eventType": "SETTLEMENT_UNCONFIRMED",
         "settlementId": ids["settlement_id"],
         "amount": 1000.00,
         "currency": rail["currency"],

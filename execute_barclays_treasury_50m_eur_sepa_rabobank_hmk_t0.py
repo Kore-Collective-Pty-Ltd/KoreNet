@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -797,7 +798,7 @@ def generate_pacs002_status(
         },
         "supplementary_data": {
             "gpi_tracker_status": "UNVERIFIED",
-            "beneficiary_credited": True,
+            "beneficiary_credited": "UNVERIFIED",
             "credit_value_date": timestamp.strftime("%Y-%m-%d"),
             "settlement_method": "CLRG",
             "clearing_system": "TARGET2",
@@ -888,7 +889,7 @@ def generate_swift_acknowledgement(
     logger.info(f"  MT199 ACK Reference: ACK{trn[-8:]}")
     logger.info(f"  PACS.002 Status: ACCC - Settlement Completed")
     logger.info(f"  Bank Reference: {bank_reference}")
-    logger.info(f"  Network Delivery: DELIVERED")
+    logger.info(f"  Network Delivery: UNVERIFIED")
 
     return SWIFTAcknowledgement(
         ack_id=ack_id,
@@ -899,7 +900,7 @@ def generate_swift_acknowledgement(
         sender_bic=SOURCE_BANK["swift_code"],
         receiver_bic=BENEFICIARY["swift_bic"],
         ack_timestamp=timestamp.isoformat(),
-        network_delivery_status="DELIVERED",
+        network_delivery_status="UNVERIFIED",
         bank_reference=bank_reference,
         mt199_message=mt199_message,
         pacs002_status=pacs002_status,
@@ -979,7 +980,7 @@ def execute_post_settlement_monitoring(
         "visibility_level": "OMEGA_ULTRA_PRIME_INFINITY",
         "omnivision_tracking": True,
         "fund_location": {
-            "current_stage": "BENEFICIARY_CREDITED",
+            "current_stage": "BENEFICIARY_CREDIT_UNCONFIRMED",
             "bank": BENEFICIARY["bank_name"],
             "account": BENEFICIARY["iban"],
             "status": "NOT_EVIDENCED",
@@ -996,10 +997,10 @@ def execute_post_settlement_monitoring(
         uetr=uetr,
         kore_id=kore_id,
         gpi_status="UNCONFIRMED_NOT_EVIDENCED",
-        clsl_status="LOCKED",
-        lcr_status="COMMITTED",
+        clsl_status="UNVERIFIED",
+        lcr_status="UNVERIFIED",
         apo_state="NOT_EVIDENCED",
-        bank_ack_received=True,
+        bank_ack_received=False,
         gpi_tracker=gpi_tracker,
         timestamp=datetime.now(timezone.utc).isoformat(),
         sentinel_status=sentinel_status,

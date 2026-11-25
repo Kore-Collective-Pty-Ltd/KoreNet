@@ -244,7 +244,9 @@ def load_yaml(path: str, bank_code: str, country: str, banks_dir: str) -> dict:
                     or cl.get("bankOfficer")
                     or "N/A",
                     "bank_officer": cl.get("bankOfficer") or "N/A",
-                    "apo_state": a.get("visibilityState") or "SPENDABLE",
+                    # W17-CLEANUP: absent visibility evidence must not read
+                    # as SPENDABLE (top of the UV ladder).
+                    "apo_state": a.get("visibilityState") or "PENDING",
                 }
             )
         )

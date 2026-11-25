@@ -814,7 +814,7 @@ def submit_to_production_rail(self, payload):
         print("-" * 60)
         posting_id = f"POST-{payment['bank']}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         event2 = {
-            "event": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+            "event": "BENEFICIARY_LEDGER_CREDIT_UNCONFIRMED",
             "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "posting_id": posting_id,

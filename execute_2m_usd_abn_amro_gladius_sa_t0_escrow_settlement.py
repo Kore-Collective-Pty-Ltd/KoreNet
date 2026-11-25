@@ -1250,7 +1250,7 @@ NETHERLANDS
             "settlement_confirmation": {
                 "confirmed": True,
                 "confirmation_id": f"SCONF-{self.timestamp_str}",
-                "final_status": "SETTLED_AND_RELEASED",
+                "final_status": "UNCONFIRMED",
             },
         }
 
@@ -1705,7 +1705,7 @@ NETHERLANDS
             results["pdf_documentation"] = str(pdf_path)
 
             results["final_status"] = "COMPLETED"
-            results["settlement_status"] = "SETTLED_AND_RELEASED"
+            results["settlement_status"] = "UNCONFIRMED"
             # Whether funds are visible and spendable is a fact only the account-holding
             # bank can state. This was hardcoded; it now carries the counterparty's own
             # release reference, which the guard above refuses to invent.

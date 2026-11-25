@@ -1114,7 +1114,7 @@ class GlobalComprehensiveReleaseWorkflow:
             "currency": payment_data.get("currency", "USD"),
             "balanceUpdate": True,
             "spendableStatus": "AVAILABLE",
-            "settlementStatus": "FULLY_CONCLUDED",
+            "settlementStatus": "NOT_EVIDENCED",
             "notificationTypes": ["PUSH", "EMAIL", "SMS"],
         }
 

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -357,7 +365,7 @@ def main():
         print(f"From: {SOURCE_ADDRESS}")
         print(f"To: {RECIPIENT_ADDRESS}")
         print(f"Status: {result.get('status', 'COMPLETED')}")
-        print(f"APO State: {result.get('apoState', 'SPENDABLE')}")
+        print(f"APO State: {result.get('apoState', 'NOT_EVIDENCED')}")
         print(f"TxHash: {result.get('txHash', 'N/A')}")
         print("=" * 80 + "\n")
 

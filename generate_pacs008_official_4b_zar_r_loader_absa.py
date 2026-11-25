@@ -477,7 +477,7 @@ def build_story(styles, table_style):
         ['Clearing Type', TX['clearing_type']],
         ['Settlement Method', 'CLRG (Clearing System)'],
         ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
-        ['Settlement Finality', 'ACHIEVED - IRREVOCABLE'],
+        ['Settlement Finality', 'UNVERIFIED'],
         ['Settlement Time', TX['settlement_time']],
         ['SARB Reference', TX['sarb_reference']],
         ['Network Reference', TX['network_ref']],
@@ -571,7 +571,7 @@ def build_story(styles, table_style):
     black.append(Paragraph("  /ACK/REQUEST ACKNOWLEDGMENT", styles['BlackBG']))
     black.append(Paragraph(">>> SETTLEMENT STATUS <<<", styles['BlackYellow']))
     black.append(Paragraph("  STATUS     : ACSC - UNVERIFIED SETTLEMENT NOT_EVIDENCED", styles['BlackBG']))
-    black.append(Paragraph("  FINALITY   : ACHIEVED - IRREVOCABLE", styles['BlackBG']))
+    black.append(Paragraph("  FINALITY   : UNVERIFIED", styles['BlackBG']))
     black.append(Paragraph("  APO STATE  : NOT_EVIDENCED", styles['BlackBG']))
     black.append(Paragraph(">>> MESSAGE TRAILER <<<", styles['BlackYellow']))
     black.append(Paragraph(f"  CHK        : {TX['chk']}", styles['BlackBG']))

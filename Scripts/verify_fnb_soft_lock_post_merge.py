@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 FNB Soft Lock Post-Merge Verification Audit
@@ -745,7 +749,7 @@ class FNBPostMergeVerificationAudit:
                         "previous_soft_lock": acc["previous_soft_lock_type"],
                         "current_soft_lock": None,
                         "current_visibility": "GLOBAL_CUSTOMER_FACING",
-                        "current_apo_state": "SPENDABLE",
+                        "current_apo_state": "NOT_EVIDENCED",
                         "verification_status": "LIFTED",
                     }
                     for acc in FNB_ACCOUNTS
@@ -765,7 +769,7 @@ class FNBPostMergeVerificationAudit:
                         "previous_block": tx["previous_block_type"],
                         "current_block": None,
                         "current_visibility": "GLOBAL_CUSTOMER_FACING",
-                        "current_apo_state": "SPENDABLE",
+                        "current_apo_state": "NOT_EVIDENCED",
                         "verification_status": "LIFTED",
                     }
                     for tx in FNB_TRANSACTIONS
