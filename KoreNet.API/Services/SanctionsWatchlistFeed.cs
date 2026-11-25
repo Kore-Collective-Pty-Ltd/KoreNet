@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using global::Common.Fabric.Compliance;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -17,7 +18,7 @@ namespace KoreNet.API.Services
     /// falls back to the KoreNet seed list (source=other) when live sources are
     /// unreachable. Entries are published sanctions data, never fabricated.
     /// </summary>
-    public sealed class SanctionsWatchlistFeed
+    public sealed class SanctionsWatchlistFeed : IHostedService
     {
         public sealed record WatchlistEntryDto(
             string Id,
@@ -49,11 +50,47 @@ namespace KoreNet.API.Services
             _httpClientFactory = httpClientFactory;
         }
 
+        /// <summary>
+        /// Warms the watchlist cache at host startup so the first snapshot
+        /// request after a rollout does not block on remote list fetches.
+        /// </summary>
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await GetEntriesAsync(CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Sanctions watchlist startup warmup failed");
+                }
+            });
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
         public async Task<IReadOnlyList<WatchlistEntryDto>> GetEntriesAsync(CancellationToken ct = default)
         {
-            if (_cache is { } cached && DateTime.UtcNow - _cacheFetchedAt < CacheTtl)
-                return cached;
+            if (_cache is { } cached)
+            {
+                if (DateTime.UtcNow - _cacheFetchedAt < CacheTtl)
+                    return cached;
 
+                // Stale-while-revalidate: serve the stale list immediately and
+                // refresh in the background so callers never block on remote
+                // fetches (upstream consumers have a 10s timeout).
+                _ = Task.Run(() => RefreshAsync(CancellationToken.None));
+                return cached;
+            }
+
+            return await RefreshAsync(ct);
+        }
+
+        private async Task<IReadOnlyList<WatchlistEntryDto>> RefreshAsync(CancellationToken ct)
+        {
             if (!await _refreshLock.WaitAsync(TimeSpan.FromSeconds(30), ct))
                 return _cache ?? SeedEntries();
 
@@ -63,9 +100,23 @@ namespace KoreNet.API.Services
                     return fresh;
 
                 var entries = await FetchAllAsync(ct);
-                _cache = entries;
-                _cacheFetchedAt = DateTime.UtcNow;
-                return entries;
+                var hasLiveEntries = entries.Any(e => e.Source is "ofac" or "un" or "eu");
+
+                if (hasLiveEntries || _cache is null)
+                {
+                    _cache = entries;
+                    // Seed-only results are never marked fresh: the next call
+                    // serves them but keeps retrying live sources in the
+                    // background until a real list loads.
+                    _cacheFetchedAt = hasLiveEntries ? DateTime.UtcNow : DateTime.MinValue;
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Watchlist refresh produced no live entries; retaining previous cache");
+                }
+
+                return _cache!;
             }
             finally
             {
