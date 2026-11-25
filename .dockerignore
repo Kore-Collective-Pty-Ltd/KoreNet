@@ -372,3 +372,14 @@ KoreNet.Common/bin
 KoreNet.Common/obj
 services/sentinel-omniview/**/bin
 services/sentinel-omniview/**/obj
+
+# --- migration-runner image build context (last-match-wins) ---
+# Infrastructure/migration-runner bakes the repo into /app/korenet and runs
+# 'dotnet ef database update' for every registered DbContext plus the raw SQL
+# sources. It therefore needs (a) its own Dockerfile/entrypoint inside the
+# context and (b) Infrastructure/k8s/migrations, a declared SQL source that the
+# broad `Infrastructure/` + `Infrastructure/k8s/*` rules otherwise strip.
+!Infrastructure/migration-runner/
+!Infrastructure/migration-runner/**
+!Infrastructure/k8s/migrations/
+!Infrastructure/k8s/migrations/**
