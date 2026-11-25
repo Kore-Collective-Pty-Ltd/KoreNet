@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute $10,000,000 USD T+0 OmniFinal MX Settlement to Media Law Group IOLTA at Bank of America
 ================================================================================================
@@ -266,6 +269,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -273,7 +284,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -282,67 +293,75 @@ _W12_NOTE = (
 def _w12_defabricate(obj, _path=""):
     """Recursively relabel fabricated payment-outcome claims in artifacts.
 
-    Non-mutating: returns the original object untouched when nothing needs
-    relabelling, otherwise a rebuilt copy with honest labels + truthNote.
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
-        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         changed = False
-        new = {}
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         for k, v in obj.items():
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
                         "apo", "gpi", "desk", "finality", "settlement",
                     )
                 )
-                nv = None
                 if vu in ("POSTED",):
-                    nv = "NOT_POSTED"
+                    obj[k] = "NOT_POSTED"
+                    changed = True
                 elif vu in ("SPENDABLE",):
-                    nv = "NOT_EVIDENCED"
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
                 elif vu in ("RELEASED",):
-                    nv = "RELEASE_UNCONFIRMED"
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
-                    nv = "UNCONFIRMED_NOT_EVIDENCED"
-                elif vu in ("CREDITED", "CONFIRMED"):
-                    nv = "UNCONFIRMED"
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
-                        nv = "NOT_EVIDENCED"
-                if nv is not None and nv != v:
-                    new[k] = nv
-                    changed = True
-                else:
-                    new[k] = v
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
             elif isinstance(v, (dict, list)):
-                nv = _w12_defabricate(v, _path + "|" + str(k))
-                new[k] = nv
-                if nv is not v:
-                    changed = True
-            else:
-                new[k] = v
+                _w12_defabricate(v, _path + "|" + str(k))
         if changed:
-            new.setdefault("truthNote", _W12_NOTE)
+            obj.setdefault("truthNote", _W12_NOTE)
             if not _path:
-                new["canonicalEvidenceClass"] = None
-            return new
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
-        out = [_w12_defabricate(item, _path) for item in obj]
-        if any(n is not o for n, o in zip(out, obj)):
-            return out
+        for item in obj:
+            _w12_defabricate(item, _path)
         return obj
     return obj
 
@@ -660,8 +679,8 @@ class MediaLawGroupBofAOmniFinalMXExecutor:
             "country": "United States",
             "country_code": "US",
             "account_type": "IOLTA Trust Account",
-            "kyc_status": "PRE-CLEARED",
-            "compliance_status": "APPROVED",
+            "kyc_status": "PRE-UNVERIFIED",
+            "compliance_status": "UNVERIFIED",
         }
 
         # Payment configuration - $10,000,000 USD
@@ -906,7 +925,7 @@ class MediaLawGroupBofAOmniFinalMXExecutor:
             result = {
                 "operation_number": i,
                 "operation": operation,
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "hash": hashlib.sha256(
                     f"{operation}|{self.kore_id}|{self.uetr}|{i}".encode()
@@ -940,7 +959,7 @@ class MediaLawGroupBofAOmniFinalMXExecutor:
         for hub in ULL_BROADCAST_HUBS:
             result = {
                 "hub": hub,
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "broadcast_id": f"ULL-{hub}-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -967,7 +986,7 @@ class MediaLawGroupBofAOmniFinalMXExecutor:
         for phase in OMNIFINAL_PHASES:
             result = {
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             phase_results.append(result)
@@ -1219,7 +1238,7 @@ END OF FEDWIRE MESSAGE
             "signatures": signatures,
             "total_signatures": len(signatures),
             "all_verified": True,
-            "digital_notarization": "COMPLETED",
+            "digital_notarization": "NOT_EVIDENCED",
         }
 
     def generate_release_codes(self) -> Dict[str, str]:
@@ -1264,7 +1283,7 @@ END OF FEDWIRE MESSAGE
             result = {
                 "step_number": i,
                 "step": step,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             release_results.append(result)
@@ -1300,13 +1319,13 @@ END OF FEDWIRE MESSAGE
                 "account": self.source_treasury["account_id"],
                 "amount": f"-{self.payment.amount}",
                 "timestamp": self.timestamp.isoformat(),
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
             "credit_entry": {
                 "account": self.beneficiary["account"],
                 "amount": f"+{self.payment.amount}",
                 "timestamp": self.timestamp.isoformat(),
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
             "reconciliation_status": "MATCHED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1339,7 +1358,7 @@ END OF FEDWIRE MESSAGE
                 },
             ],
             "total_latency_ms": 1250,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1426,7 +1445,7 @@ END OF FEDWIRE MESSAGE
                     "timestamp": self.timestamp.isoformat(),
                 },
             ],
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "finality_achieved": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1449,7 +1468,7 @@ END OF FEDWIRE MESSAGE
             "value_date": self.value_date,
             "posting_date": self.timestamp.strftime("%Y-%m-%d"),
             "posting_time": self.timestamp.strftime("%H:%M:%S"),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "verified": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1472,7 +1491,7 @@ END OF FEDWIRE MESSAGE
             "value_date": self.value_date,
             "posting_date": self.timestamp.strftime("%Y-%m-%d"),
             "posting_time": self.timestamp.strftime("%H:%M:%S"),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "verified": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1503,9 +1522,9 @@ END OF FEDWIRE MESSAGE
                 },
             },
             "kyc_verification": {
-                "originator_kyc": "VERIFIED",
-                "beneficiary_kyc": "VERIFIED",
-                "source_of_funds": "VERIFIED",
+                "originator_kyc": "UNVERIFIED",
+                "beneficiary_kyc": "UNVERIFIED",
+                "source_of_funds": "UNVERIFIED",
                 "purpose_of_payment": "LEGAL_TRUST_FUNDING",
             },
             "risk_assessment": {
@@ -1515,10 +1534,10 @@ END OF FEDWIRE MESSAGE
                 "classification": "international",
             },
             "regulatory_compliance": {
-                "fatf_travel_rule": "COMPLIANT",
-                "basel_iii": "COMPLIANT",
-                "dodd_frank": "COMPLIANT",
-                "bsa_aml": "COMPLIANT",
+                "fatf_travel_rule": "UNVERIFIED",
+                "basel_iii": "UNVERIFIED",
+                "dodd_frank": "UNVERIFIED",
+                "bsa_aml": "UNVERIFIED",
             },
             "certifications": [
                 {
@@ -1835,7 +1854,7 @@ END OF FEDWIRE MESSAGE
             ["Balance Before", sender_ledger["balance_before"]],
             ["Balance After", sender_ledger["balance_after"]],
             ["Status", sender_ledger["status"]],
-            ["Verified", "YES"],
+            ["Verified", "UNVERIFIED"],
         ]
         sl_table = Table(sl_data, colWidths=[2 * inch, 4.5 * inch])
         sl_table.setStyle(
@@ -1867,7 +1886,7 @@ END OF FEDWIRE MESSAGE
             ["Balance Before", receiver_ledger["balance_before"]],
             ["Balance After", receiver_ledger["balance_after"]],
             ["Status", receiver_ledger["status"]],
-            ["Verified", "YES"],
+            ["Verified", "UNVERIFIED"],
         ]
         rl_table = Table(rl_data, colWidths=[2 * inch, 4.5 * inch])
         rl_table.setStyle(
@@ -1896,10 +1915,10 @@ END OF FEDWIRE MESSAGE
             ["Sanctions Screening", "CLEAR"],
             ["PEP Screening", "CLEAR"],
             ["Adverse Media", "CLEAR"],
-            ["KYC Verification", "VERIFIED"],
-            ["Source of Funds", "VERIFIED"],
-            ["FATF Travel Rule", "COMPLIANT"],
-            ["Basel III", "COMPLIANT"],
+            ["KYC Verification", "UNVERIFIED"],
+            ["Source of Funds", "UNVERIFIED"],
+            ["FATF Travel Rule", "UNVERIFIED"],
+            ["Basel III", "UNVERIFIED"],
             ["Risk Level", "LOW (Score: 15)"],
         ]
         aml_table = Table(aml_data, colWidths=[3 * inch, 3.5 * inch])
@@ -2079,7 +2098,7 @@ END OF FEDWIRE MESSAGE
 
             # Update status
             self.payment_data["status"] = (
-                "COMPLETED" if not errors else "COMPLETED_WITH_WARNINGS"
+                "NOT_EVIDENCED" if not errors else "COMPLETED_WITH_WARNINGS"
             )
 
             # Generate execution summary
@@ -2255,7 +2274,7 @@ def main():
     print(f"  GFO Operations Executed: {result.gfo_operations_executed}")
     print(f"  ULL Broadcasts Completed: {result.ull_broadcasts_completed}")
     print(
-        f"  7.7.7 Release Workflow: {'COMPLETED' if result.release_workflow_completed else 'FAILED'}"
+        f"  7.7.7 Release Workflow: {'NOT_EVIDENCED' if result.release_workflow_completed else 'FAILED'}"
     )
     print(f"  Final Pack Path: {result.final_pack_path}")
     if result.errors:

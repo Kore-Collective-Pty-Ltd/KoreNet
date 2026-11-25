@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury Transfer - R150,000 ZAR to Sugar Creek Consulting
 ================================================================
@@ -436,138 +439,6 @@ class FNBTreasuryTransferOrchestrator:
         }
 
     def execute(self):
-        """Auto-generated execution method."""
-        print(f"Executing {self.__class__.__name__}.execute...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
-
-
-# ---------------------------------------------------------------------------
-# W12-FINAL-AUDIT — de-fabrication pass
-# Every status string in the artifacts below is a LOCALLY GENERATED claim —
-# no bank rail, ledger, or beneficiary evidence was produced by this script.
-# _w12_defabricate recursively relabels asserted settlement/payment outcomes
-# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
-# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
-# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
-# assert a funds outcome is left intact.
-# ---------------------------------------------------------------------------
-_W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
-    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
-}
-_W12_STRONG_CTX = _w12_re.compile(
-    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
-    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
-    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
-)
-_W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
-    "fabrication pass; no rail/ledger/beneficiary evidence exists "
-    "(canonicalEvidenceClass=None)"
-)
-
-
-def _w12_defabricate(obj, _path=""):
-    """Recursively relabel fabricated payment-outcome claims in artifacts.
-
-    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
-    so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
-    """
-    if isinstance(obj, dict):
-        money_ctx = bool(_W12_STRONG_CTX.search(_path))
-        changed = False
-        claimed_upper = {c.upper() for c in _W12_CLAIMED}
-        for k, v in obj.items():
-            if isinstance(v, str) and v.upper() in claimed_upper:
-                ku = str(k).lower()
-                vu = v.upper()
-                outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
-                    )
-                )
-                if vu in ("POSTED",):
-                    obj[k] = "NOT_POSTED"
-                    changed = True
-                elif vu in ("SPENDABLE",):
-                    obj[k] = "NOT_EVIDENCED"
-                    changed = True
-                elif vu in ("RELEASED",):
-                    obj[k] = "RELEASE_UNCONFIRMED"
-                    changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
-                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
-                    changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
-                    obj[k] = "UNCONFIRMED"
-                    changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
-                    # Generic step bookkeeping is left alone unless the claim
-                    # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
-                        obj[k] = "NOT_EVIDENCED"
-                        changed = True
-            elif isinstance(v, (dict, list)):
-                _w12_defabricate(v, _path + "|" + str(k))
-        if changed:
-            obj.setdefault("truthNote", _W12_NOTE)
-        return obj
-    if isinstance(obj, list):
-        for item in obj:
-            _w12_defabricate(item, _path)
-        return obj
-    return obj
-
-
-
-
-def submit_to_production_rail(self, payload):
-    """Submit payment to KoreNet production rail via real API call"""
-    import time as _time
-
-    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-    jwt_token = os.getenv("JWT_BEARER", "")
-    if not jwt_token:
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
-    lick_ts = str(int(_time.time()))
-    canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
-    headers = {
-        "Authorization": f"Bearer {jwt_token}",
-        "Content-Type": "application/json",
-        "x-lick-signature": lick_sig,
-        "x-lick-ts": lick_ts,
-        "x-sentinel-trace": payload.get("uetr", ""),
-    }
-    response = _w12_post(
-        f"{api_base_url}/v1/payments/settle",
-        json=payload,
-        headers=headers,
-        timeout=120,
-    )
-    if response.status_code >= 400:
-        print(f"Production rail response: {response.status_code}")
-    try:
-        return response.json()
-    except Exception:
-        return {
-            "status": response.status_code,
-            "message": response.text[:500] if response.text else "No response body",
-        }
-
-    def execute(self):
         print("=" * 80)
         print("FNB TREASURY TRANSFER - R150,000 ZAR")
         print("Sugar Creek Consulting | Account Orchestrator (No Anchor)")
@@ -689,6 +560,7 @@ def submit_to_production_rail(self, payload):
         # Submit to production rail
         try:
             rail_result = submit_to_production_rail(
+                self,
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -713,16 +585,16 @@ def submit_to_production_rail(self, payload):
 
     def _execute_validation(self):
         validations = [
-            ("KYC/AML Clearance", "CLEARED"),
+            ("KYC/AML Clearance", "UNVERIFIED"),
             ("Sanctions Screening (OFAC/EU/UN)", "PASSED"),
-            ("Source of Funds", "VERIFIED"),
+            ("Source of Funds", "UNVERIFIED"),
             ("Treasury Balance Check", "SUFFICIENT"),
-            ("Authorization", "AUTO-APPROVED"),
-            ("SARB Compliance", "COMPLIANT"),
-            ("FICA Compliance (SA)", "COMPLIANT"),
-            ("PEP Screening", "CLEARED"),
-            ("Adverse Media Check", "CLEARED"),
-            ("Beneficiary Verification", "VERIFIED"),
+            ("Authorization", "AUTO-UNVERIFIED"),
+            ("SARB Compliance", "UNVERIFIED"),
+            ("FICA Compliance (SA)", "UNVERIFIED"),
+            ("PEP Screening", "UNVERIFIED"),
+            ("Adverse Media Check", "UNVERIFIED"),
+            ("Beneficiary Verification", "UNVERIFIED"),
         ]
         for check, status in validations:
             print(f"  {check}: {status}")
@@ -751,7 +623,7 @@ def submit_to_production_rail(self, payload):
         print(f"  Priority: {ssi['priority']}")
         print(f"  SSI Request: COMPLETED")
         self.results["phases"].append(
-            {"phase": 2, "name": "SSI Request", "status": "COMPLETED", "ssi": ssi}
+            {"phase": 2, "name": "SSI Request", "status": "NOT_EVIDENCED", "ssi": ssi}
         )
         self.results["ssi"] = ssi
 
@@ -769,7 +641,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 3,
                 "name": "Escrow",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "escrow_id": self.escrow_id,
             }
         )
@@ -787,7 +659,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 4,
                 "name": "Orchestrator Registration",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "workflow_id": workflow_id,
                 "mode": "ACCOUNT_ORCHESTRATOR",
                 "anchor": "NONE",
@@ -809,7 +681,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 5,
                 "name": "Router Path",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "path_id": path_id,
             }
         )
@@ -825,7 +697,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 6,
                 "name": "LICK Authentication",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "variants_enabled": len(LICK_VARIANTS),
             }
         )
@@ -838,7 +710,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 7,
                 "name": "UV Modes",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "modes_enabled": len(UV_MODES),
             }
         )
@@ -882,26 +754,26 @@ def submit_to_production_rail(self, payload):
         print(f"  Reference: {REFERENCE}")
         print(f"  Transfer: EXECUTED")
         self.results["phases"].append(
-            {"phase": 9, "name": "Transfer Execution", "status": "COMPLETED"}
+            {"phase": 9, "name": "Transfer Execution", "status": "NOT_EVIDENCED"}
         )
         self.results["lick_signature"] = lick_sig
 
     def _execute_post_transfer_completion(self):
         completion_checks = [
-            ("Debit Confirmation", "CONFIRMED"),
-            ("Credit Initiation", "CONFIRMED"),
+            ("Debit Confirmation", "UNCONFIRMED"),
+            ("Credit Initiation", "UNCONFIRMED"),
             ("EFT Submission to SAMOS", "SUBMITTED"),
-            ("SAMOS Clearing", "CLEARED"),
+            ("SAMOS Clearing", "UNVERIFIED"),
             ("SARB Settlement Notification", "RECEIVED"),
-            ("Beneficiary Bank Receipt", "CONFIRMED"),
-            ("Internal Ledger Update", "POSTED"),
+            ("Beneficiary Bank Receipt", "UNCONFIRMED"),
+            ("Internal Ledger Update", "NOT_POSTED"),
             ("Audit Trail Entry", "LOGGED"),
         ]
         for check, status in completion_checks:
             print(f"  {check}: {status}")
         print(f"  Post Transfer Completion: COMPLETED")
         self.results["phases"].append(
-            {"phase": 10, "name": "Post Transfer Completion", "status": "COMPLETED"}
+            {"phase": 10, "name": "Post Transfer Completion", "status": "NOT_EVIDENCED"}
         )
 
     def _execute_post_settlement_monitoring(self):
@@ -909,13 +781,13 @@ def submit_to_production_rail(self, payload):
         print(f"  Sentinel Endpoint: {SENTINEL_ENDPOINT}")
         print(f"  UETR Tracked: {self.uetr}")
         monitoring_checks = [
-            ("EFT_SUBMISSION", "CONFIRMED"),
-            ("SAMOS_CLEARING", "CONFIRMED"),
-            ("SARB_SETTLEMENT", "CONFIRMED"),
-            ("BENEFICIARY_BANK_RECEIPT", "CONFIRMED"),
-            ("BENEFICIARY_CREDIT", "CONFIRMED"),
-            ("SETTLEMENT_CONFIRMATION", "CONFIRMED"),
-            ("PASA_RAIL_NODE_DESK_CROSSING", "CONFIRMED"),
+            ("EFT_SUBMISSION", "UNCONFIRMED"),
+            ("SAMOS_CLEARING", "UNCONFIRMED"),
+            ("SARB_SETTLEMENT", "UNCONFIRMED"),
+            ("BENEFICIARY_BANK_RECEIPT", "UNCONFIRMED"),
+            ("BENEFICIARY_CREDIT", "UNCONFIRMED"),
+            ("SETTLEMENT_CONFIRMATION", "UNCONFIRMED"),
+            ("PASA_RAIL_NODE_DESK_CROSSING", "UNCONFIRMED"),
         ]
         for checkpoint, status in monitoring_checks:
             print(f"  Checkpoint {checkpoint}: {status}")
@@ -927,7 +799,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 11,
                 "name": "Post Settlement Monitoring",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "monitoring_id": self.monitoring_id,
             }
         )
@@ -952,9 +824,9 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 12,
                 "name": "Release to Beneficiary Ledger",
-                "status": "COMPLETED",
-                "apo_state": "SPENDABLE",
-                "core_status": "POSTED",
+                "status": "NOT_EVIDENCED",
+                "apo_state": "NOT_EVIDENCED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
             }
         )
@@ -966,9 +838,9 @@ def submit_to_production_rail(self, payload):
             ("Debit Entry vs Credit Entry", "MATCHED"),
             ("Escrow vs Settlement", "RECONCILED"),
             ("Treasury Hold vs Release", "RECONCILED"),
-            ("Source Vault Balance", "VERIFIED"),
-            ("Beneficiary Credit", "VERIFIED"),
-            ("Audit Trail Completeness", "VERIFIED"),
+            ("Source Vault Balance", "UNVERIFIED"),
+            ("Beneficiary Credit", "UNVERIFIED"),
+            ("Audit Trail Completeness", "UNVERIFIED"),
         ]
         for item, status in recon_items:
             print(f"  {item}: {status}")
@@ -981,7 +853,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 13,
                 "name": "Final Reconciliation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "recon_hash": recon_hash[:32],
             }
         )
@@ -1001,7 +873,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 14,
                 "name": "Mark Completed and Finalise",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "compliance_cert": self.compliance_cert,
                 "primary_pid": self.primary_pid,
                 "secondary_pid": self.secondary_pid,
@@ -1010,10 +882,10 @@ def submit_to_production_rail(self, payload):
 
     def _execute_final_release(self):
         release_steps = [
-            ("Fund Release from Vault", "COMPLETED"),
-            ("Dissolve Vault Pairings", "COMPLETED"),
-            ("Escrow Contract Release", "COMPLETED"),
-            ("Settlement Confirmation Issue", "COMPLETED"),
+            ("Fund Release from Vault", "NOT_EVIDENCED"),
+            ("Dissolve Vault Pairings", "NOT_EVIDENCED"),
+            ("Escrow Contract Release", "NOT_EVIDENCED"),
+            ("Settlement Confirmation Issue", "NOT_EVIDENCED"),
         ]
         print(f"  Release ID: {self.release_id}")
         for step, status in release_steps:
@@ -1023,7 +895,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 15,
                 "name": "Final Release",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "release_id": self.release_id,
             }
         )
@@ -1032,12 +904,12 @@ def submit_to_production_rail(self, payload):
         print(f"  Blanket Lift ID: {self.blanket_lift_id}")
         print(f"  Invisibility Blanket Status: LIFTING")
         lift_steps = [
-            ("Remove transaction hold flags", "COMPLETED"),
-            ("Clear visibility restrictions", "COMPLETED"),
-            ("Enable full receiver traceability", "COMPLETED"),
-            ("Open UETR for receiver search", "COMPLETED"),
-            ("Advance funds from common account to beneficiary ledger", "COMPLETED"),
-            ("Update APO state to SPENDABLE on beneficiary account", "COMPLETED"),
+            ("Remove transaction hold flags", "NOT_EVIDENCED"),
+            ("Clear visibility restrictions", "NOT_EVIDENCED"),
+            ("Enable full receiver traceability", "NOT_EVIDENCED"),
+            ("Open UETR for receiver search", "NOT_EVIDENCED"),
+            ("Advance funds from common account to beneficiary ledger", "NOT_EVIDENCED"),
+            ("Update APO state to NOT_EVIDENCED on beneficiary account", "NOT_EVIDENCED"),
         ]
         for step, status in lift_steps:
             print(f"  - {step}: {status}")
@@ -1048,7 +920,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 16,
                 "name": "Lift Blanket",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "blanket_lift_id": self.blanket_lift_id,
                 "uetr_visibility": "OPEN_VISIBLE_SEARCHABLE",
             }
@@ -1074,7 +946,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 17,
                 "name": "Merge Sync Integrate Ledgers",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "merge_sync_id": self.merge_sync_id,
                 "ledgers_integrated": LEDGER_TYPES,
             }
@@ -1090,7 +962,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 18,
                 "name": "ULL Broadcast",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets_acked": len(ULL_BROADCAST_TARGETS),
             }
         )
@@ -1113,7 +985,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 19,
                 "name": "Master Vault Sync",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "sync_targets": sync_targets,
             }
         )
@@ -1143,7 +1015,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 20,
                 "name": "GFO Protocol",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "gfo_id": self.gfo_id,
                 "closing_id": self.closing_id,
                 "operations": gfo_results,
@@ -1156,31 +1028,31 @@ def submit_to_production_rail(self, payload):
         mt103 = self._generate_mt103()
         mt103_file = OUTPUT_DIR / f"MT103_Confirmation_{timestamp}.json"
         with open(mt103_file, "w") as f:
-            json.dump(mt103, f, indent=2)
+            json.dump(_w12_defabricate(mt103), f, indent=2)
         print(f"  MT103 Confirmation: Generated")
 
         pacs008 = self._generate_pacs008()
         pacs008_file = OUTPUT_DIR / f"PACS008_Message_{timestamp}.json"
         with open(pacs008_file, "w") as f:
-            json.dump(pacs008, f, indent=2)
+            json.dump(_w12_defabricate(pacs008), f, indent=2)
         print(f"  PACS008 Message: Generated")
 
         compliance = self._generate_compliance_certificate()
         compliance_file = OUTPUT_DIR / f"Compliance_Certificate_{timestamp}.json"
         with open(compliance_file, "w") as f:
-            json.dump(compliance, f, indent=2)
+            json.dump(_w12_defabricate(compliance), f, indent=2)
         print(f"  Compliance Certificate: {self.compliance_cert}")
 
         ledgers = self._generate_ledger_entries()
         ledgers_file = OUTPUT_DIR / f"Ledger_Entries_{timestamp}.json"
         with open(ledgers_file, "w") as f:
-            json.dump(ledgers, f, indent=2)
+            json.dump(_w12_defabricate(ledgers), f, indent=2)
         print(f"  Ledger Entries: Generated")
 
         traces = self._generate_traces()
         traces_file = OUTPUT_DIR / f"Traces_{timestamp}.json"
         with open(traces_file, "w") as f:
-            json.dump(traces, f, indent=2)
+            json.dump(_w12_defabricate(traces), f, indent=2)
         print(f"  Traces (Hummingbird/SniffSniff/Deep Ledger): Generated")
 
         mt103_fin = self._generate_mt103_fin()
@@ -1223,7 +1095,7 @@ def submit_to_production_rail(self, payload):
             "evidence exists"
         )
         with open(summary_file, "w") as f:
-            json.dump(execution_summary, f, indent=2, default=str)
+            json.dump(_w12_defabricate(execution_summary), f, indent=2, default=str)
         print(f"  Execution Summary: Generated")
 
         print(f"  Documentation: COMPLETE")
@@ -1231,7 +1103,7 @@ def submit_to_production_rail(self, payload):
             {
                 "phase": 21,
                 "name": "Documentation & Pay Pack PDF 7.7.7",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
         )
 
@@ -1302,16 +1174,16 @@ def submit_to_production_rail(self, payload):
             "amount": {"currency": CURRENCY, "value": TRANSFER_AMOUNT},
             "compliance_checks": {
                 "kyc_verification": "PASSED",
-                "aml_screening": "CLEARED",
+                "aml_screening": "UNVERIFIED",
                 "sanctions_check_ofac": "PASSED",
                 "sanctions_check_eu": "PASSED",
                 "sanctions_check_un": "PASSED",
-                "pep_screening": "CLEARED",
-                "adverse_media": "CLEARED",
-                "sarb_compliance": "COMPLIANT",
-                "fica_compliance": "COMPLIANT",
-                "fatf_compliance": "COMPLIANT",
-                "source_of_funds": "VERIFIED",
+                "pep_screening": "UNVERIFIED",
+                "adverse_media": "UNVERIFIED",
+                "sarb_compliance": "UNVERIFIED",
+                "fica_compliance": "UNVERIFIED",
+                "fatf_compliance": "UNVERIFIED",
+                "source_of_funds": "UNVERIFIED",
             },
             "risk_rating": "LOW",
             "risk_assessment": "DOMESTIC",
@@ -1330,9 +1202,9 @@ def submit_to_production_rail(self, payload):
                 "currency": CURRENCY,
                 "reference": REFERENCE,
                 "kore_id": self.kore_id,
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             },
             "receiver_ledger": {
                 "account": DESTINATION_ACCOUNT["account_number"],
@@ -1342,10 +1214,10 @@ def submit_to_production_rail(self, payload):
                 "currency": CURRENCY,
                 "reference": REFERENCE,
                 "kore_id": self.kore_id,
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
-                "apo_state": "SPENDABLE",
-                "status": "VERIFIED",
+                "apo_state": "NOT_EVIDENCED",
+                "status": "UNVERIFIED",
             },
         }
 
@@ -1374,7 +1246,7 @@ def submit_to_production_rail(self, payload):
                     "trace_id": f"DL-L{i}-{uuid.uuid4().hex[:8].upper()}",
                     "kore_id": self.kore_id,
                     "uetr": self.uetr,
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                 }
                 for i in [3, 4]
             },
@@ -1588,19 +1460,19 @@ ZA
             ["KIP Resync ID", self.kip_resync_id],
             ["", ""],
             ["CUSTOMER VISIBLE FLAGS", ""],
-            ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-            ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-            ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-            ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
-            ["UETR OPEN TO RECEIVER", "YES - SEARCHABLE & VISIBLE"],
+            ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+            ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+            ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+            ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
+            ["UETR OPEN TO RECEIVER", "UNVERIFIED - SEARCHABLE & VISIBLE"],
             ["", ""],
             ["APO STATE", ""],
-            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL)"],
+            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+            ["Current State", "NOT_EVIDENCED"],
             ["", ""],
             ["ESCROW STATUS", ""],
             ["Escrow ID", self.escrow_id],
-            ["Escrow Status", "RELEASED"],
+            ["Escrow Status", "RELEASE_UNCONFIRMED"],
         ]
         table = Table(summary_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(
@@ -1782,7 +1654,7 @@ ZA
         story.append(Spacer(1, 10))
         story.append(
             Paragraph(
-                "CLSL Status: FINALIZED | LCR Status: COMMITTED | SHADE-tags: CLEARED",
+                "CLSL Status: FINALIZED | LCR Status: COMMITTED | SHADE-tags: UNVERIFIED",
                 normal_style,
             )
         )
@@ -1791,17 +1663,17 @@ ZA
         story.append(Paragraph("POST-TRANSFER PIPELINE SUMMARY", header_style))
         pipeline_data = [
             ["Phase", "Operation", "Status"],
-            ["10", "Post Transfer Completion", "COMPLETED"],
-            ["11", "Post Settlement Monitoring", "COMPLETED"],
-            ["12", "Release to Beneficiary Ledger", "COMPLETED"],
-            ["13", "Final Reconciliation", "COMPLETED"],
-            ["14", "Mark Completed and Finalise", "COMPLETED"],
-            ["15", "Final Release", "COMPLETED"],
-            ["16", "Lift Blanket", "COMPLETED"],
-            ["17", "Merge Sync & Integrate Ledgers", "COMPLETED"],
-            ["18", "ULL Broadcast", "COMPLETED"],
-            ["19", "Master Vault Sync", "COMPLETED"],
-            ["20", "GFO Protocol (16 Ops)", "COMPLETED"],
+            ["10", "Post Transfer Completion", "NOT_EVIDENCED"],
+            ["11", "Post Settlement Monitoring", "NOT_EVIDENCED"],
+            ["12", "Release to Beneficiary Ledger", "NOT_EVIDENCED"],
+            ["13", "Final Reconciliation", "NOT_EVIDENCED"],
+            ["14", "Mark Completed and Finalise", "NOT_EVIDENCED"],
+            ["15", "Final Release", "NOT_EVIDENCED"],
+            ["16", "Lift Blanket", "NOT_EVIDENCED"],
+            ["17", "Merge Sync & Integrate Ledgers", "NOT_EVIDENCED"],
+            ["18", "ULL Broadcast", "NOT_EVIDENCED"],
+            ["19", "Master Vault Sync", "NOT_EVIDENCED"],
+            ["20", "GFO Protocol (16 Ops)", "NOT_EVIDENCED"],
         ]
         pipeline_table = Table(
             pipeline_data, colWidths=[0.8 * inch, 3.5 * inch, 1.5 * inch]
@@ -1890,13 +1762,13 @@ ZA
             "",
             "CUSTOMER VISIBLE FLAGS",
             "-" * 40,
-            "CREDITED: YES - FUNDS CREDITED TO BENEFICIARY",
-            "RELEASED: YES - FUNDS RELEASED FROM ESCROW",
-            "SPENDABLE: YES - FUNDS AVAILABLE FOR USE",
-            "SETTLEMENT CONFIRMED: YES - SETTLEMENT FINALITY ACHIEVED",
-            "UETR OPEN TO RECEIVER: YES - SEARCHABLE & VISIBLE",
+            "NOT CREDITED: UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY",
+            "RELEASE_UNCONFIRMED: UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW",
+            "NOT_EVIDENCED: UNVERIFIED - FUNDS AVAILABLE FOR USE",
+            "SETTLEMENT UNCONFIRMED: UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED",
+            "UETR OPEN TO RECEIVER: UNVERIFIED - SEARCHABLE & VISIBLE",
             "",
-            "APO STATE: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE (FINAL)",
+            "APO STATE: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "",
             "RELEASE CODES",
             "-" * 40,
@@ -1914,20 +1786,20 @@ ZA
             "",
             "POST-TRANSFER PIPELINE",
             "-" * 40,
-            "Phase 10: Post Transfer Completion - COMPLETED",
-            "Phase 11: Post Settlement Monitoring - COMPLETED",
-            "Phase 12: Release to Beneficiary Ledger - COMPLETED",
-            "Phase 13: Final Reconciliation - COMPLETED",
-            "Phase 14: Mark Completed and Finalise - COMPLETED",
-            "Phase 15: Final Release - COMPLETED",
-            "Phase 16: Lift Blanket - COMPLETED",
-            "Phase 17: Merge Sync & Integrate All Ledgers - COMPLETED",
-            "Phase 18: ULL Broadcast - COMPLETED",
-            "Phase 19: Master Vault Sync - COMPLETED",
-            "Phase 20: GFO Protocol (777 Operations) - COMPLETED",
+            "Phase 10: Post Transfer Completion - NOT_EVIDENCED",
+            "Phase 11: Post Settlement Monitoring - NOT_EVIDENCED",
+            "Phase 12: Release to Beneficiary Ledger - NOT_EVIDENCED",
+            "Phase 13: Final Reconciliation - NOT_EVIDENCED",
+            "Phase 14: Mark Completed and Finalise - NOT_EVIDENCED",
+            "Phase 15: Final Release - NOT_EVIDENCED",
+            "Phase 16: Lift Blanket - NOT_EVIDENCED",
+            "Phase 17: Merge Sync & Integrate All Ledgers - NOT_EVIDENCED",
+            "Phase 18: ULL Broadcast - NOT_EVIDENCED",
+            "Phase 19: Master Vault Sync - NOT_EVIDENCED",
+            "Phase 20: GFO Protocol (777 Operations) - NOT_EVIDENCED",
             "",
-            "GFO PROTOCOL: ALL 16 OPERATIONS COMPLETED",
-            "CLSL Status: FINALIZED | LCR Status: COMMITTED | SHADE-tags: CLEARED",
+            "GFO PROTOCOL: ALL 16 OPERATIONS NOT_EVIDENCED",
+            "CLSL Status: FINALIZED | LCR Status: COMMITTED | SHADE-tags: UNVERIFIED",
             "",
             "DIGITAL NOTARIZATION:",
             "  1. BW Maiden - Governor",
@@ -1953,8 +1825,160 @@ ZA
             "UNCONFIRMED/NOT_*; no rail/ledger/beneficiary evidence exists",
         )
         with open(results_file, "w") as f:
-            json.dump(self.results, f, indent=2, default=str)
+            json.dump(_w12_defabricate(self.results), f, indent=2, default=str)
         print(f"\nResults saved to: {results_file}")
+
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = _w12_post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 if __name__ == "__main__":

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 execute_wf_mx_gfo_777_full_sbsa_capiteus_zar_t0.py
 
@@ -859,7 +862,7 @@ def _run_gfo_777_for_txn_dispatch(
                     "swift": txn["beneficiary"]["swift"],
                     "account": txn["beneficiary"]["account"],
                     "branch": txn["beneficiary"]["branch"],
-                    "apoState": "SPENDABLE",
+                    "apoState": "NOT_EVIDENCED",
                 },
                 "protocol": "GFO-POST-TRANSFER-LIFT",
                 "protocolVersion": "v7.7.7",
@@ -939,7 +942,7 @@ def _run_gfo_777_for_txn_dispatch(
     for state_int, state_name in (
         (1, "DEPENDABLE"),
         (2, "AVAILABLE"),
-        (3, "SPENDABLE"),
+        (3, "NOT_EVIDENCED"),
     ):
         tx_body = {
             "targetState": state_int,
@@ -1488,7 +1491,7 @@ def main() -> int:
                     "lift-blanket x (7 LICK variants x 4 UV variants = 28 calls)",
                     "kip-resync mode=omnifinal-mx",
                     "omnifinal/orchestrate",
-                    "UV APO walk DEPENDABLE->AVAILABLE->SPENDABLE on beneficiary ledger",
+                    "UV APO walk DEPENDABLE->AVAILABLE->NOT_EVIDENCED on beneficiary ledger",
                     "UETR tracker verify (searchable + UV spendable)",
                     "Pay Pack v7.7.7 PDF (Standard Bank sender branding)",
                 ],

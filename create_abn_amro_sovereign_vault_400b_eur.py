@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABN AMRO Sovereign Perpetual Vault Creation - 400B EUR
 Owner: ACE Global
@@ -889,7 +892,7 @@ def generate_bank_verifiable_ledger(vault_data, output_path):
     verification_data = [
         ["Ledger Hash:", verification_hash],
         ["Blockchain Anchor:", "KoreChain Mainnet"],
-        ["Verification Status:", "VERIFIED"],
+        ["Verification Status:", "UNVERIFIED"],
         ["Last Sync:", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Next Sync:", "Real-time (continuous)"],
     ]

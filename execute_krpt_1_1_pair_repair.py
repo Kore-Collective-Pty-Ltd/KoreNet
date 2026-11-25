@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KRPT.1.1 PAIR-REPAIR Execution Script
 --------------------------------------
@@ -967,7 +970,7 @@ class KRPT11PairRepairExecutor:
                     "visibility_state": "VISIBLE",
                     "dependable_state": "DEPENDABLE",
                     "available_state": "AVAILABLE",
-                    "spendable_state": "SPENDABLE",
+                    "spendable_state": "NOT_EVIDENCED",
                     "sync_timestamp": datetime.now(timezone.utc).isoformat(),
                     "sync_hash": self.generate_integrity_hash(
                         {

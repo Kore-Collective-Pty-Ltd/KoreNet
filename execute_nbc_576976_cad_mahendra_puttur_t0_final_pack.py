@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PRODUCTION CAD 576,976 NATIONAL BANK OF CANADA TREASURY TRANSFER
 Execute comprehensive treasury transfer to Mahendra Puttur at National Bank of Canada
@@ -118,8 +121,8 @@ NBC_BENEFICIARY = {
     "country": "CA",
     "city": "Montreal",
     "address": "National Bank Tower, 600 De La Gauchetiere Street West, Montreal, QC H3B 4L2, Canada",
-    "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED",
+    "kyc_status": "PRE-UNVERIFIED",
+    "compliance_status": "UNVERIFIED",
 }
 
 # ============================================================================
@@ -167,7 +170,7 @@ KORENET_SERVER = {
     "ledger_name": "CoreLedger-Prime",
     "ledger_server": "ledger.korenet.cloud",
     "fund_status": "AVAILABLE",
-    "fund_state": "SPENDABLE",
+    "fund_state": "NOT_EVIDENCED",
     "visibility_interface": "KoreNet Portal - Treasury Dashboard",
     "system_access": "https://portal.korenet.cloud/treasury/funds",
 }
@@ -607,7 +610,7 @@ def build_deep_ledger_trace(
                 "ledgerName": "CoreLedger-Prime",
                 "server": KORENET_SERVER["ledger_server"],
                 "entryType": "DEBIT",
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "timestamp": timestamp,
             },
             {
@@ -640,7 +643,7 @@ def build_deep_ledger_trace(
             "blockNumber": 12345678 + int(time.time()) % 1000,
             "txHash": f"0x{hashlib.sha256(trace_id.encode()).hexdigest()}",
             "confirmations": 6,
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
         }
 
     return base_trace
@@ -786,7 +789,7 @@ def build_sender_ledger(
                 "currency": currency,
                 "description": f"Treasury Transfer to {NBC_BENEFICIARY['account_holder']}",
                 "reference": transfer_id,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "timestamp": timestamp,
                 "balanceBefore": amount * 10,
                 "balanceAfter": amount * 10 - amount,
@@ -1151,7 +1154,7 @@ def build_all_acks(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
             {
                 "ackId": f"ACK-LEDGER-{uuid.uuid4().hex[:8].upper()}",
                 "type": "LEDGER_ACK",
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "source": "CoreLedger",
                 "timestamp": timestamp,
                 "message": "Debit entry posted to sender ledger",
@@ -1346,7 +1349,7 @@ PROCESSING STATUS
 [OK] PACS.008 Message:     GENERATED
 [OK] MT103 Message:        GENERATED
 [OK] SWIFT Transmission:   INITIATED
-[OK] Ledger Debit:         POSTED
+[OK] Ledger Debit:         NOT_POSTED
 [OK] GPI Tracking:         ENABLED
 
 ================================================================================

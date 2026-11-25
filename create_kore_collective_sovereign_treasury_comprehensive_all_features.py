@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Comprehensive Sovereign Treasury Creation
 --------------------------------------------------------------------
@@ -1997,7 +2000,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 if response.status_code in [200, 201]:
                     result = response.json()
                     self.results["vaultReleaseWorkflow"] = {
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "workflowId": result.get("workflowId"),
                         "response": result,
                     }
@@ -2010,14 +2013,14 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         release_id = f"RELEASE-{self.vault_kore_id[:8]}-{int(time.time())}"
 
         self.results["vaultReleaseWorkflow"] = {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "releaseId": release_id,
             "workflowSteps": [
-                {"step": "RELEASE_FUNDS", "status": "COMPLETED"},
+                {"step": "RELEASE_FUNDS", "status": "NOT_EVIDENCED"},
                 {"step": "DISSOLVE_PAIRINGS", "status": "COMPLETED"},
-                {"step": "SYNC_MASTER_VAULT", "status": "COMPLETED"},
-                {"step": "BROADCAST_ULL", "status": "COMPLETED"},
-                {"step": "REINSTATE_PAIRINGS", "status": "COMPLETED"},
+                {"step": "SYNC_MASTER_VAULT", "status": "NOT_EVIDENCED"},
+                {"step": "BROADCAST_ULL", "status": "NOT_EVIDENCED"},
+                {"step": "REINSTATE_PAIRINGS", "status": "NOT_EVIDENCED"},
                 {"step": "GENERATE_DOCUMENTATION", "status": "COMPLETED"},
             ],
             "completedAt": datetime.now(timezone.utc).isoformat() + "Z",
@@ -2102,7 +2105,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 if response.status_code in [200, 201]:
                     result = response.json()
                     self.results["globalLedgerSync"] = {
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "syncId": result.get("syncId"),
                         "response": result,
                     }
@@ -2115,21 +2118,21 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         sync_id = f"SYNC-GLOBAL-{int(time.time())}"
 
         self.results["globalLedgerSync"] = {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "syncId": sync_id,
             "ledgersSynced": ledger_sync_payload["ledgers"],
             "broadcastTargets": ledger_sync_payload["broadcastTargets"],
             "operations": [
                 {
                     "operation": "SYNC",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "ledgers": len(ledger_sync_payload["ledgers"]),
                 },
                 {"operation": "MERGE", "status": "COMPLETED"},
                 {"operation": "RECONCILE", "status": "COMPLETED"},
                 {
                     "operation": "BROADCAST",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "targets": len(ledger_sync_payload["broadcastTargets"]),
                 },
             ],

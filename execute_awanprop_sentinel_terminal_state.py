@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SENTINEL EXECUTE WITH HUMAN ACK - AwanProp Terminal State Execution
 ====================================================================
@@ -304,6 +307,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -311,7 +322,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -322,7 +333,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -332,6 +345,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -348,29 +362,47 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
             _w12_defabricate(item, _path)
         return obj
     return obj
+
 LICK_SECRET = _lick_shim()
 if not LICK_SECRET:
     raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
@@ -557,7 +589,7 @@ class AwanPropTerminalStateExecutor:
             "bank": account["bank_name"],
             "swift_code": account["swift_code"],
             "ops_confirmation": {
-                "status": "ACCEPTED",
+                "status": "UNVERIFIED",
                 "confirmation_type": "IMPLICIT_LEDGER_ACCEPTANCE",
                 "bank_reference": bank_ref,
                 "timestamp": now.isoformat(),
@@ -587,10 +619,10 @@ class AwanPropTerminalStateExecutor:
     def execute_event_2_beneficiary_ledger_credit_posted(
         self, account: Dict[str, Any], amount: float
     ) -> Dict[str, Any]:
-        """EVENT 2: BENEFICIARY LEDGER CREDIT POSTED"""
+        """EVENT 2: BENEFICIARY LEDGER CREDIT NOT_POSTED"""
         print(f"\n{'='*80}")
         print(
-            f"EVENT 2: BENEFICIARY LEDGER CREDIT POSTED - {account['account_number']}"
+            f"EVENT 2: BENEFICIARY LEDGER CREDIT NOT_POSTED - {account['account_number']}"
         )
         print(f"{'='*80}")
 
@@ -662,7 +694,7 @@ class AwanPropTerminalStateExecutor:
                 "force_id": force_id,
                 "timestamp": now.isoformat(),
                 "action": "REMOVE_SUSPENSE_FLAGS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "flags_removed": [
                 {
@@ -733,7 +765,7 @@ class AwanPropTerminalStateExecutor:
                 "lift_id": lift_id,
                 "timestamp": now.isoformat(),
                 "action": "LIFT_ALL_OPERATIONAL_HOLDS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "holds_lifted": [
                 {
@@ -779,7 +811,7 @@ class AwanPropTerminalStateExecutor:
                 "available": True,
                 "pending": False,
                 "outstanding": False,
-                "pipeline_status": "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE",
+                "pipeline_status": "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED",
             },
             "benchmark_match": {
                 "FNB_950M_MSHINDI_BINGWA": "CONTROLS_LIFTED_IDENTICAL",
@@ -874,7 +906,7 @@ class AwanPropTerminalStateExecutor:
                 "event_number": event["event_number"],
                 "event_type": event["event_type"],
                 "timestamp": now.isoformat(),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "audit_hash": generate_blockchain_hash(json.dumps(event, default=str)),
             }
             audit_trail.append(audit_entry)
@@ -887,7 +919,7 @@ class AwanPropTerminalStateExecutor:
                 "audit_id": audit_id,
                 "timestamp": now.isoformat(),
                 "action": "NORMALIZE_AUDIT_STRUCTURE",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "audit_trail": audit_trail,
             "benchmark_alignment": {
@@ -951,7 +983,7 @@ class AwanPropTerminalStateExecutor:
             op_result = {
                 "operation_number": i,
                 "operation_name": op,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "lick_signature": generate_lick_signature(f"{gfo_id}:{op}:{i}"),
             }
@@ -1163,12 +1195,12 @@ class AwanPropTerminalStateExecutor:
         )
 
         events_data = [
-            ["1", "BANK CREDIT ACCEPTANCE", "COMPLETED"],
-            ["2", "BENEFICIARY LEDGER CREDIT POSTED", "COMPLETED"],
-            ["3", "FORCED CREDIT APPLICATION", "COMPLETED"],
-            ["4", "CONTROLS LIFTED", "COMPLETED"],
-            ["5", "TERMINAL STATE MARK", "COMPLETED"],
-            ["6", "AUDIT NORMALIZATION", "COMPLETED"],
+            ["1", "BANK CREDIT ACCEPTANCE", "NOT_EVIDENCED"],
+            ["2", "BENEFICIARY LEDGER CREDIT NOT_POSTED", "NOT_EVIDENCED"],
+            ["3", "FORCED CREDIT APPLICATION", "NOT_EVIDENCED"],
+            ["4", "CONTROLS LIFTED", "NOT_EVIDENCED"],
+            ["5", "TERMINAL STATE MARK", "NOT_EVIDENCED"],
+            ["6", "AUDIT NORMALIZATION", "NOT_EVIDENCED"],
         ]
 
         events_table = Table(
@@ -1380,7 +1412,7 @@ def submit_to_production_rail(self, payload):
         # Save results to JSON
         results_path = OUTPUT_DIR / f"sentinel_execution_results_{TIMESTAMP}.json"
         with open(results_path, "w") as f:
-            json.dump(self.results, f, indent=2, default=str)
+            json.dump(_w12_defabricate(self.results), f, indent=2, default=str)
 
         print("\n" + "=" * 100)
         print("SENTINEL EXECUTE - COMPLETE")

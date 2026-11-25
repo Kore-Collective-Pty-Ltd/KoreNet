@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Investec Treasury T+0 Payments Execution
 -------------------------------------------------
@@ -625,7 +628,7 @@ def execute_api_request(
                     f"{operation_name} successful - Status: {response.status_code}"
                 )
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "response": response.json() if response.content else {},
                     "status_code": response.status_code,
                     "operation": operation_name,
@@ -1020,7 +1023,7 @@ def execute_single_payment(payment: Dict[str, Any]) -> Dict[str, Any]:
     release_result = execute_release_workflow(payment, kore_id, uetr)
 
     result = {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "payment_id": payment.get("payment_id", None),
         "kore_id": kore_id,
         "uetr": uetr,

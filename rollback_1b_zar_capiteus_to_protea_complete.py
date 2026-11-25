@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ROLLBACK: 1B ZAR CAPITEUS TO PROTEA (FNB TREASURY)
 ==================================================
@@ -763,12 +766,12 @@ class Rollback1BCapiteusToProtea:
                 "reconciled": True if phase_id == "RECONCILE_GL" else None,
                 "anchored": True if phase_id == "ANCHOR_ULL" else None,
                 "rollback_mode": True,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": timestamp,
             }
             kio_results.append(phase_result)
             print(
-                f"  [{phase_id}] {phase_desc} (ROLLBACK): COMPLETED [{phase_hash[:16]}]"
+                f"  [{phase_id}] {phase_desc} (ROLLBACK): NOT_EVIDENCED [{phase_hash[:16]}]"
             )
 
         self.results["kio_resync"] = {
@@ -1075,10 +1078,10 @@ class Rollback1BCapiteusToProtea:
             "creditTimestamp": datetime.now(timezone.utc).isoformat(),
             "samosReference": f"SAMOS-RB-1B-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "sarbStatus": "PROCESSED",
-            "samosStatus": "COMPLETED",
-            "rtgsStatus": "SETTLED",
+            "samosStatus": "NOT_EVIDENCED",
+            "rtgsStatus": "UNCONFIRMED",
             "rollbackMode": True,
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         }
         self.results["posting"] = posting
         print(f"  Posting ID: {posting['postingId']}")
@@ -1154,7 +1157,7 @@ class Rollback1BCapiteusToProtea:
             "rollbackId": self.rollback_id,
             "previousState": "INVISIBLE",
             "newState": "VISIBLE",
-            "apoProgression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apoProgression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "fundLocation": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
@@ -1226,7 +1229,7 @@ class Rollback1BCapiteusToProtea:
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
-            "dynamicsNote": "ROLLBACK: RELEASED TO ORIGINAL SOURCE LEDGER (PROTEA)",
+            "dynamicsNote": "ROLLBACK: RELEASE_UNCONFIRMED TO ORIGINAL SOURCE LEDGER (PROTEA)",
             "ackRequested": True,
             "rollbackMode": True,
             "status": "FORCED_POSTED",
@@ -1268,13 +1271,13 @@ class Rollback1BCapiteusToProtea:
                 "lick_signature": sig,
                 "mode": "FORCE_LOCAL_POST_ROLLBACK",
                 "rollbackMode": True,
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self.gfo_results.append(result)
             is_tail = "(TAIL MANDATORY)" if i >= 13 else ""
             print(
-                f"  [{i+1:02d}/16] {op_name} (ROLLBACK): EXECUTED {is_tail} [{sig[:16]}]"
+                f"  [{i+1:02d}/16] {op_name} (ROLLBACK): UNVERIFIED {is_tail} [{sig[:16]}]"
             )
 
         self.results["gfo_force_local_post"] = {
@@ -1311,7 +1314,7 @@ class Rollback1BCapiteusToProtea:
                     "target": target,
                     "hash": broadcast_hash,
                     "rollbackMode": True,
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )

@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import requests
 
 #!/usr/bin/env python3
@@ -154,7 +157,7 @@ class NordicTrustEscrowSettlement:
         checks = {
             "kyc_aml_clearance": {
                 "passed": True,
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8]}",
                 "entity": ESCROW_CONFIG["beneficiary"]["account_name"],
                 "verified_by": "compliance@korenet.cloud",
@@ -162,7 +165,7 @@ class NordicTrustEscrowSettlement:
             },
             "sanctions_screening": {
                 "passed": True,
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "FinCEN"],
                 "entity": ESCROW_CONFIG["beneficiary"]["account_name"],
                 "contact": ESCROW_CONFIG["beneficiary"]["contact"]["name"],
@@ -170,7 +173,7 @@ class NordicTrustEscrowSettlement:
             },
             "source_of_funds": {
                 "passed": True,
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "doc_id": f"SOF-{uuid.uuid4().hex[:8]}",
                 "source": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "funding_source": "Bank Cashbox - Investec Nostro Account",
@@ -187,7 +190,7 @@ class NordicTrustEscrowSettlement:
             },
             "board_approval": {
                 "passed": True,
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [
                     "BW Maiden Governor",
                     "General Benjii",
@@ -644,7 +647,7 @@ class NordicTrustEscrowSettlement:
             "signatures_obtained": 4,
             "signatures_required": 4,
             "lick_authenticated": True,
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -704,7 +707,7 @@ class NordicTrustEscrowSettlement:
                 "KoreSettlement",
                 "BALKC",
             ],
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -735,7 +738,7 @@ class NordicTrustEscrowSettlement:
         kyc_verification = {
             "kyc_id": f"KYC-{uuid.uuid4().hex[:12]}",
             "entity": ESCROW_CONFIG["beneficiary"]["account_name"],
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
             "verification_level": "ENHANCED_DUE_DILIGENCE",
             "documents_verified": [
                 "Corporate Registration",
@@ -794,7 +797,7 @@ class NordicTrustEscrowSettlement:
                 "KoreSettlement",
                 "BALKC",
             ],
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "monitoring_enabled": True,
             "monitoring_duration": "24 hours",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -816,7 +819,7 @@ class NordicTrustEscrowSettlement:
         release_funds = {
             "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
             "amount": ESCROW_CONFIG["amount"],
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
         }
         print("✅ Funds released")
 
@@ -833,15 +836,15 @@ class NordicTrustEscrowSettlement:
 
         print("🔄 Step 3: Sync with master vault...")
         sync_master = {
-            "sync_status": "COMPLETED",
+            "sync_status": "NOT_EVIDENCED",
             "master_vault": "KORE-MASTER-VAULT",
         }
         print("✅ Master vault sync completed")
 
         print("🔄 Step 4: Broadcast to ULL...")
         broadcast_ull = {
-            "broadcast_status": "COMPLETED",
-            "completion_status": "SETTLED",
+            "broadcast_status": "NOT_EVIDENCED",
+            "completion_status": "UNCONFIRMED",
         }
         print("✅ ULL broadcast completed")
 
@@ -854,7 +857,7 @@ class NordicTrustEscrowSettlement:
 
         print("🔄 Step 6: Final synchronization...")
         final_sync = {
-            "sync_status": "COMPLETED",
+            "sync_status": "NOT_EVIDENCED",
             "all_systems_synchronized": True,
         }
         print("✅ Final synchronization completed")
@@ -869,7 +872,7 @@ class NordicTrustEscrowSettlement:
                 "reinstate_pairings": reinstate_pairings,
                 "final_sync": final_sync,
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -915,7 +918,7 @@ class NordicTrustEscrowSettlement:
             ["Beneficiary:", ESCROW_CONFIG["beneficiary"]["account_name"]],
             ["Account:", ESCROW_CONFIG["beneficiary"]["account_number"]],
             ["Bank:", ESCROW_CONFIG["beneficiary"]["bank_name"]],
-            ["Status:", "COMPLETED"],
+            ["Status:", "NOT_EVIDENCED"],
         ]
 
         summary_table = Table(summary_data, colWidths=[60 * mm, 100 * mm])
@@ -1202,7 +1205,7 @@ class NordicTrustEscrowSettlement:
             print("=" * 100)
 
             return {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "results": self.results,
                 "kip_pdf_path": self.results["kip_pdf_path"],
                 "results_json_path": results_path,

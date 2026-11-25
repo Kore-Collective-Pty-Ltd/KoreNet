@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0.py
 
@@ -869,7 +872,7 @@ def _run_gfo_777_for_txn_dispatch(
     for state_int, state_name in (
         (1, "DEPENDABLE"),
         (2, "AVAILABLE"),
-        (3, "SPENDABLE"),
+        (3, "NOT_EVIDENCED"),
     ):
         tx_body = {
             "targetState": state_int,

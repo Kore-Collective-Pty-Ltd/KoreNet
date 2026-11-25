@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 RESEND EUR 50,000 Payment to Nicolaas Dirk van der Linden via Deutsche Bank
 OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v7.7.7
@@ -207,7 +210,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         logger.info(f"Executing OmniFinal-MX Phase: {phase}")
         phase_result = {
             "phase": phase,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": get_timestamp().isoformat() + "Z",
             "details": {},
         }
@@ -239,7 +242,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
             }
         elif phase == "CROSS_INTEGRATE":
             phase_result["details"] = {
-                "cross_system_sync": "COMPLETED",
+                "cross_system_sync": "NOT_EVIDENCED",
                 "master_vault_sync": "INITIATED",
                 "hub_nodes_notified": 15,
                 "apo_state": "VISIBLE",
@@ -247,10 +250,10 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         elif phase == "VALIDATE":
             phase_result["details"] = {
                 "aml_screening": "PASSED",
-                "kyc_verification": "APPROVED",
+                "kyc_verification": "UNVERIFIED",
                 "sanctions_check": "CLEAR",
                 "risk_classification": "INTERNATIONAL",
-                "fatf_travel_rule": "COMPLIANT",
+                "fatf_travel_rule": "UNVERIFIED",
                 "compliance_certificate": f"CC-{get_timestamp().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             }
         elif phase == "MONITOR":
@@ -269,7 +272,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         "success": True,
         "phases_completed": phases_completed,
         "phase_results": phase_results,
-        "omnifinal_state": "COMPLETED",
+        "omnifinal_state": "NOT_EVIDENCED",
         "timestamp": get_timestamp().isoformat() + "Z",
     }
 
@@ -282,7 +285,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "fund_release",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "release_id": f"REL-{get_timestamp().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
@@ -294,7 +297,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "preserved_accounts": [
                 "Vault_BOC_CBDC_Reserve",
                 "BOC_VALE_LIQUIDITY_BRIDGE",
@@ -309,7 +312,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "master_vault_sync",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
             "systems_synced": [
                 "KoreNetwork",
@@ -326,7 +329,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "ull_broadcast",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
             "targets": [
                 "KoreNetwork",
@@ -338,7 +341,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
                 "BALKC",
                 "ULL-GLOBAL-NETWORK",
             ],
-            "apo_state_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apo_state_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -347,7 +350,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "pairing_reinstatement",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "reinstated_pairings": 1,
             "timestamp": get_timestamp().isoformat() + "Z",
         }
@@ -357,7 +360,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:12].upper()}",
             "settlement_mode": "T+0",
             "beneficiary_credited": True,
@@ -372,8 +375,8 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "final_ull_sync",
-            "status": "COMPLETED",
-            "final_apo_state": "SPENDABLE",
+            "status": "NOT_EVIDENCED",
+            "final_apo_state": "NOT_EVIDENCED",
             "visibility": "FULL",
             "fund_location": BENEFICIARY["iban"],
             "fund_ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
@@ -402,7 +405,7 @@ def execute_account_orchestrator(transfer_data: Dict[str, Any]) -> Dict[str, Any
             "op_number": op["op"],
             "description": op["description"],
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         if op["name"] == "ACCOUNT_DISCOVERY":
@@ -443,7 +446,7 @@ def execute_account_orchestrator(transfer_data: Dict[str, Any]) -> Dict[str, Any
         "orchestrator": "GlobalAccountOrchestrator",
         "started_at": get_timestamp().isoformat(),
         "operations": operations,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "completed_at": get_timestamp().isoformat(),
     }
 
@@ -473,17 +476,17 @@ def broadcast_to_ull_and_all_systems(transfer_data: Dict[str, Any]) -> Dict[str,
     for system in systems:
         broadcast_results[system] = {
             "system": system,
-            "broadcastStatus": "DELIVERED",
+            "broadcastStatus": "UNVERIFIED",
             "acknowledgment": f"ACK-{system}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": get_timestamp().isoformat(),
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
         }
     return {
         "broadcasts": broadcast_results,
         "totalSystems": len(systems),
         "masterBroadcastId": f"BROADCAST-{uuid.uuid4().hex[:12].upper()}",
         "broadcastTimestamp": get_timestamp().isoformat(),
-        "apoTransition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "apoTransition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
     }
 
@@ -733,18 +736,18 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["TRN", tx["trn"]],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-        ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+        ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+        ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+        ["Current State", "NOT_EVIDENCED"],
         ["", ""],
         ["ESCROW STATUS", ""],
         ["Escrow ID", tx["escrow_id"]],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "RELEASE_UNCONFIRMED"],
         ["Escrow Amount", tx["formatted_amount"]],
         ["", ""],
         ["BLOCKCHAIN ANCHOR", ""],
@@ -774,10 +777,10 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["Country", "Germany"],
         ["Account Type", "Treasury Nostro Account"],
         ["Account Currency", "EUR"],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["PEP Screening", "NOT APPLICABLE"],
         ["Source of Funds", "Treasury Operations"],
     ]
@@ -827,11 +830,11 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["Country", tx["beneficiary_country"]],
         ["Account Type", "Personal Current Account"],
         ["Account Currency", "EUR"],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
-        ["PEP Screening", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["PEP Screening", "UNVERIFIED"],
         ["Relationship", "Commercial Trading Partner"],
     ]
     table = Table(beneficiary_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -874,13 +877,13 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
         [
             "KYC Verification - Originator",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "KYC Verification - Beneficiary",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -928,13 +931,13 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ],
         [
             "Source of Funds Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"SOF-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "Purpose of Payment Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"POP-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -946,7 +949,7 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ],
         [
             "ECB Compliance (EU)",
-            "APPROVED",
+            "UNVERIFIED",
             tx["value_date"],
             f"ECB-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -1022,7 +1025,7 @@ Verification Hash: {tx['verification_hash'][:32]}"""
     )
     for inst in [
         "The funds are already credited and available for immediate use.",
-        "No additional claim process is required - funds are SPENDABLE.",
+        "No additional claim process is required - funds are NOT_EVIDENCED.",
         "Present this Final Pack PDF as proof of payment if requested by your bank.",
         "The MT910 Confirmation of Credit (included) serves as official bank notification.",
         "For large withdrawals, contact your bank's treasury department in advance.",
@@ -1049,26 +1052,26 @@ Verification Hash: {tx['verification_hash'][:32]}"""
     story.append(Paragraph("COMPREHENSIVE AUDIT LOG", styles["SectionTitle"]))
     audit_data = [
         ["Timestamp", "Event", "Status"],
-        [f"{tx['value_date']}T05:57:00Z", "Transaction Initiated", "SUCCESS"],
-        [f"{tx['value_date']}T05:57:02Z", "SSI Requested Upfront", "SUCCESS"],
-        [f"{tx['value_date']}T05:57:03Z", "KYC/AML Screening", "CLEARED"],
-        [f"{tx['value_date']}T05:57:04Z", "Sanctions Check (OFAC/EU/UN)", "CLEARED"],
-        [f"{tx['value_date']}T05:57:05Z", "BaFin Compliance (DE)", "APPROVED"],
-        [f"{tx['value_date']}T05:57:06Z", "ECB Compliance (EU)", "VERIFIED"],
-        [f"{tx['value_date']}T05:57:07Z", "LICK Auth (12 variants)", "VERIFIED"],
+        [f"{tx['value_date']}T05:57:00Z", "Transaction Initiated", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T05:57:02Z", "SSI Requested Upfront", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T05:57:03Z", "KYC/AML Screening", "UNVERIFIED"],
+        [f"{tx['value_date']}T05:57:04Z", "Sanctions Check (OFAC/EU/UN)", "UNVERIFIED"],
+        [f"{tx['value_date']}T05:57:05Z", "BaFin Compliance (DE)", "UNVERIFIED"],
+        [f"{tx['value_date']}T05:57:06Z", "ECB Compliance (EU)", "UNVERIFIED"],
+        [f"{tx['value_date']}T05:57:07Z", "LICK Auth (12 variants)", "UNVERIFIED"],
         [f"{tx['value_date']}T05:57:08Z", "Digital Signatures (4)", "SIGNED"],
-        [f"{tx['value_date']}T05:57:09Z", "Escrow Contract Initialized", "SUCCESS"],
-        [f"{tx['value_date']}T05:57:10Z", "Kore Orchestrator Registered", "SUCCESS"],
-        [f"{tx['value_date']}T05:57:11Z", "Kore Router Path Selected", "SUCCESS"],
-        [f"{tx['value_date']}T05:57:12Z", "PACS.008 Generated (MX)", "SUCCESS"],
-        [f"{tx['value_date']}T05:57:12Z", "MT103 Generated", "SUCCESS"],
-        [f"{tx['value_date']}T05:57:13Z", "TARGET2 / SEPA Submitted", "ACCEPTED"],
-        [f"{tx['value_date']}T05:57:13Z", "Settlement Confirmed", "SETTLED"],
-        [f"{tx['value_date']}T05:57:13Z", "Escrow Released", "RELEASED"],
-        [f"{tx['value_date']}T05:57:13Z", "Beneficiary Credit", "POSTED"],
-        [f"{tx['value_date']}T05:57:13Z", "MT910 Sent", "DELIVERED"],
-        [f"{tx['value_date']}T05:57:13Z", "APO: SPENDABLE", "FINAL"],
-        [f"{tx['value_date']}T05:57:14Z", "ULL Broadcast", "COMPLETED"],
+        [f"{tx['value_date']}T05:57:09Z", "Escrow Contract Initialized", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T05:57:10Z", "Kore Orchestrator Registered", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T05:57:11Z", "Kore Router Path Selected", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T05:57:12Z", "PACS.008 Generated (MX)", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T05:57:12Z", "MT103 Generated", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T05:57:13Z", "TARGET2 / SEPA Submitted", "UNVERIFIED"],
+        [f"{tx['value_date']}T05:57:13Z", "Settlement Confirmed", "UNCONFIRMED"],
+        [f"{tx['value_date']}T05:57:13Z", "Escrow Released", "RELEASE_UNCONFIRMED"],
+        [f"{tx['value_date']}T05:57:13Z", "Beneficiary Credit", "NOT_POSTED"],
+        [f"{tx['value_date']}T05:57:13Z", "MT910 Sent", "UNVERIFIED"],
+        [f"{tx['value_date']}T05:57:13Z", "APO: NOT_EVIDENCED", "FINAL"],
+        [f"{tx['value_date']}T05:57:14Z", "ULL Broadcast", "NOT_EVIDENCED"],
         [f"{tx['value_date']}T05:57:14Z", "Master Vault Sync", "SYNCED"],
     ]
     table = Table(audit_data, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
@@ -1131,7 +1134,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Amount", tx["formatted_amount"]],
         ["Currency", tx["currency"]],
         ["Payment Method", tx["settlement_type"]],
-        ["Status", "COMPLETED - CREDITED - SPENDABLE"],
+        ["Status", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"],
     ]
     table = Table(payment_slip_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1148,7 +1151,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Deposit Date", tx["value_date"]],
         ["Deposit Time", "05:57:13 UTC"],
         ["", ""],
-        ["ACCOUNT CREDITED", ""],
+        ["ACCOUNT NOT CREDITED", ""],
         ["Account Name", tx["beneficiary_name"]],
         ["Account Number / IBAN", tx["beneficiary_iban"]],
         ["Bank", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
@@ -1161,9 +1164,9 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Source Bank", "Deutsche Bank AG (DEUTDEFFXXX)"],
         ["", ""],
         ["STATUS", ""],
-        ["Deposit Status", "COMPLETED"],
-        ["Funds Availability", "IMMEDIATE - SPENDABLE"],
-        ["APO State", "SPENDABLE (FINAL)"],
+        ["Deposit Status", "NOT_EVIDENCED"],
+        ["Funds Availability", "IMMEDIATE - NOT_EVIDENCED"],
+        ["APO State", "NOT_EVIDENCED"],
     ]
     table = Table(deposit_slip_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1260,15 +1263,15 @@ For any queries, please contact:
         ["Blockchain Anchor", "N/A (NO ANCHOR)"],
         ["", ""],
         ["RELEASE WORKFLOW", ""],
-        ["Fund Release", "COMPLETED"],
-        ["Vault Pairing Dissolve", "COMPLETED"],
-        ["Master Vault Sync", "COMPLETED"],
-        ["ULL Broadcast", "COMPLETED (18 targets)"],
-        ["Pairing Reinstatement", "COMPLETED"],
-        ["Settlement Confirmation", "COMPLETED"],
+        ["Fund Release", "NOT_EVIDENCED"],
+        ["Vault Pairing Dissolve", "NOT_EVIDENCED"],
+        ["Master Vault Sync", "NOT_EVIDENCED"],
+        ["ULL Broadcast", "NOT_EVIDENCED (18 targets)"],
+        ["Pairing Reinstatement", "NOT_EVIDENCED"],
+        ["Settlement Confirmation", "NOT_EVIDENCED"],
         ["", ""],
         ["RELEASE STATUS", ""],
-        ["Overall Status", "RELEASED"],
+        ["Overall Status", "RELEASE_UNCONFIRMED"],
         ["Release Timestamp", f"{tx['value_date']}T05:57:13Z"],
         ["Authorized By", "BW Maiden Governor, General Benjii"],
     ]
@@ -1314,10 +1317,10 @@ For any queries, please contact:
         ],
         ["", ""],
         ["CONFIRMATION", ""],
-        ["Originator Confirmed", "YES"],
-        ["Beneficiary Confirmed", "YES"],
+        ["Originator Confirmed", "UNVERIFIED"],
+        ["Beneficiary Confirmed", "UNVERIFIED"],
         ["Settlement Finality", "ACHIEVED"],
-        ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+        ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
     ]
     table = Table(settlement_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1347,7 +1350,7 @@ For any queries, please contact:
         ["Concluded", f"{tx['value_date']}T05:57:14Z"],
         ["", ""],
         ["ESCROW STATUS", ""],
-        ["Current Status", "RELEASED - CONCLUDED"],
+        ["Current Status", "RELEASE_UNCONFIRMED - CONCLUDED"],
         ["Release Condition", "Settlement Confirmation Received"],
         ["Tamper Lock", "N/A (NO ANCHOR)"],
         ["Blockchain Hash", "N/A (NO ANCHOR)"],
@@ -1476,25 +1479,25 @@ TRACKING CODE: {tracking_code}"""
     black_content.append(
         Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"])
     )
-    black_content.append(Paragraph("  CREDITED            : YES", styles["BlackBG"]))
-    black_content.append(Paragraph("  RELEASED            : YES", styles["BlackBG"]))
-    black_content.append(Paragraph("  SPENDABLE           : YES", styles["BlackBG"]))
-    black_content.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"]))
+    black_content.append(Paragraph("  NOT CREDITED            : UNVERIFIED", styles["BlackBG"]))
+    black_content.append(Paragraph("  RELEASE_UNCONFIRMED            : UNVERIFIED", styles["BlackBG"]))
+    black_content.append(Paragraph("  NOT_EVIDENCED           : UNVERIFIED", styles["BlackBG"]))
+    black_content.append(Paragraph("  SETTLEMENT UNCONFIRMED: UNVERIFIED", styles["BlackBG"]))
     black_content.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
     black_content.append(
         Paragraph(
-            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             styles["BlackBG"],
         )
     )
     black_content.append(
-        Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"])
+        Paragraph("  CURRENT    : NOT_EVIDENCED", styles["BlackBG"])
     )
     black_content.append(Paragraph(">>> ESCROW STATUS <<<", styles["BlackYellow"]))
     black_content.append(
         Paragraph(f"  ESCROW ID  : {tx['escrow_id']}", styles["BlackBG"])
     )
-    black_content.append(Paragraph("  STATUS     : RELEASED", styles["BlackBG"]))
+    black_content.append(Paragraph("  STATUS     : RELEASE_UNCONFIRMED", styles["BlackBG"]))
     black_content.append(Paragraph(">>> BLOCKCHAIN ANCHOR <<<", styles["BlackYellow"]))
     black_content.append(
         Paragraph("  STATUS     : SKIPPED (NO ANCHOR)", styles["BlackBG"])
@@ -1564,8 +1567,8 @@ TRACKING CODE: {tracking_code}"""
         ["Bank", "Deutsche Bank AG (DEUTDEFFXXX)"],
         ["Debit Amount", f"-{tx['formatted_amount']}"],
         ["Reference", tx["kore_id"]],
-        ["Status", "POSTED"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["Status", "NOT_POSTED"],
+        ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
     ]
     table = Table(debit_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1579,8 +1582,8 @@ TRACKING CODE: {tracking_code}"""
         ["Bank", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
         ["Credit Amount", f"+{tx['formatted_amount']}"],
         ["Reference", tx["kore_id"]],
-        ["Status", "POSTED - CREDITED - SPENDABLE"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["Status", "NOT_POSTED - NOT CREDITED - NOT_EVIDENCED"],
+        ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
     ]
     table = Table(credit_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1615,14 +1618,14 @@ TRACKING CODE: {tracking_code}"""
         ["Field", "Value"],
         ["UETR", tx["uetr"]],
         ["GPI Status", "ACSC (Accepted Settlement Completed)"],
-        ["Tracker Status", "COMPLETED"],
+        ["Tracker Status", "NOT_EVIDENCED"],
         ["Originator", "Deutsche Bank AG (DEUTDEFFXXX)"],
         ["Beneficiary", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
         ["Amount", tx["formatted_amount"]],
         ["Settlement Date", tx["value_date"]],
         ["Confirmation Time", f"{tx['value_date']}T05:57:13Z"],
-        ["GPI Member", "YES"],
-        ["Tracking Available", "YES"],
+        ["GPI Member", "UNVERIFIED"],
+        ["Tracking Available", "UNVERIFIED"],
     ]
     table = Table(gpi_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1638,37 +1641,37 @@ TRACKING CODE: {tracking_code}"""
         [
             "L1",
             "KoreRouter",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_iban']})",
         ],
         [
             "L2",
             "KoreOrchestrator",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_iban']})",
         ],
         [
             "L3",
             "TARGET2 Gateway",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_iban']})",
         ],
         [
             "L4",
             f"{tx['beneficiary_bank']} Core",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_iban']})",
         ],
         [
             "L5",
             "Beneficiary Account",
-            "CREDITED",
+            "NOT CREDITED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_iban']})",
         ],
         [
             "L6",
             "Funds Available",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_iban']})",
         ],
     ]
@@ -1740,7 +1743,7 @@ TRACKING CODE: {tracking_code}"""
         [
             "L6",
             "Funds Available",
-            "CONFIRMED",
+            "UNCONFIRMED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_iban']})",
         ],
     ]
@@ -1911,7 +1914,7 @@ def execute_payment() -> Dict[str, Any]:
             "riskAssessment": "INTERNATIONAL",
         },
         "fund_status": {
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "visibility": "FULL",
             "location": BENEFICIARY["iban"],
             "ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
@@ -1920,7 +1923,7 @@ def execute_payment() -> Dict[str, Any]:
         "documentation": {
             "pay_pack_pdf_v777": pdf_path,
         },
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "completion_timestamp": get_timestamp().isoformat() + "Z",
     }
 

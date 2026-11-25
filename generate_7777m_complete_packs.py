@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Complete evidence packs + standalone POPs for the two 7,777,777.77 legs.
 
@@ -56,7 +59,7 @@ LEGS = [
         "statement_narrative": "KoreNet universal settlement sync UETR-202610020924160518 - CORRECTED amount 7777777.77 - escrow 0xa4c41bc0ba4146f0b7c7565cbe6c66b9a74ae203 - beneficiary Bryan Wayne Maiden",
         "inward_confirmation": {
             "source": "MT910", "bank_reference": "STMT-SBSA-UETR-202610020924160518-V3",
-            "ack_status": "CREDITED", "captured_at": "2026-10-02T13:43:10Z",
+            "ack_status": "NOT CREDITED", "captured_at": "2026-10-02T13:43:10Z",
         },
         "gl_posted_at": "2026-10-02T13:46:58.874Z",
         "fabric_insert_id": "FAB-454425ed290f498abbae69ac2ba9",
@@ -107,7 +110,7 @@ LEGS = [
         "statement_narrative": "KoreNet universal settlement sync UETR-202610020924547462 - CORRECTED amount 7777777.77 - escrow 0x938d098a396c0b5ee4dcebfc96bc3e254a9bead4 - beneficiary Lara",
         "inward_confirmation": {
             "source": "MT910", "bank_reference": "STMT-JPM-UETR-202610020924547462-V3",
-            "ack_status": "CREDITED", "captured_at": "2026-10-02T13:43:12Z",
+            "ack_status": "NOT CREDITED", "captured_at": "2026-10-02T13:43:12Z",
         },
         "gl_posted_at": "2026-10-02T13:46:58.982Z",
         "fabric_insert_id": "FAB-d554d3f31d2947c1badbc89369d8",
@@ -183,7 +186,7 @@ def build_pop(leg, out_path):
             f"<b>{leg['currency']} {leg['amount']}</b> &rarr; {leg['beneficiary']} &nbsp;|&nbsp; "
             f"Value date 2026-10-02", sub),
         Spacer(1, 3 * mm),
-        Paragraph('<font color="#1B6B3A"><b>STATUS: SETTLED — GL POSTED</b></font>', ok),
+        Paragraph('<font color="#1B6B3A"><b>STATUS: UNCONFIRMED — GL NOT_POSTED</b></font>', ok),
         Spacer(1, 4 * mm),
         table([
             ["Field", "Value"],
@@ -200,7 +203,7 @@ def build_pop(leg, out_path):
             ["Internal Reference", leg["uetr_internal"]],
             ["Settlement Type", "DOMESTIC EFT / LEDGER CREDIT"],
             ["Value Date", "2026-10-02"],
-            ["Status", "SETTLED"],
+            ["Status", "UNCONFIRMED"],
             ["Issued At", d["issuedAt"]],
         ]),
         Paragraph("SOVEREIGN SEAL", section),
@@ -232,7 +235,7 @@ def build_pack(leg, out_path):
             f"<b>{leg['currency']} {leg['amount']}</b> &rarr; {leg['beneficiary']} "
             f"&nbsp;|&nbsp; KoreNet Universal Settlement (pull model) &nbsp;|&nbsp; {leg['processed_at']}", sub),
         Spacer(1, 3 * mm),
-        Paragraph('<font color="#1B6B3A"><b>STATUS: SETTLED — BANK CREDIT CONFIRMED — GL POSTED</b></font>', ok),
+        Paragraph('<font color="#1B6B3A"><b>STATUS: UNCONFIRMED — BANK CREDIT UNCONFIRMED — GL NOT_POSTED</b></font>', ok),
         Spacer(1, 4 * mm),
 
         Paragraph("1. PAYMENT DETAILS", section),
@@ -276,7 +279,7 @@ def build_pack(leg, out_path):
             ["Pullable record written", f"settlement_transactions row via Fabric gate {leg['fabric_insert_id']}"],
             ["Inward credit confirmation", f"{ic['source']} {ic['ack_status']} — {ic['bank_reference']} @ {ic['captured_at']}"],
             ["GL post (postToCustomerAndGL)", f"gl_posted=true @ {leg['gl_posted_at']}"],
-            ["Final state", "status=SETTLED, gl_posted=true"],
+            ["Final state", "status=UNCONFIRMED, gl_posted=true"],
         ]),
 
         Paragraph("4. BANK STATEMENT OF RECORD", section),
@@ -407,7 +410,7 @@ def build_pack(leg, out_path):
     s.append(Paragraph(
         f"Verify state: settlement_transactions WHERE uetr='{leg['uetr']}' → "
         f"status=SETTLED, gl_posted=true. Confirmations: settlement.inward_confirmations "
-        f"WHERE uetr='{leg['uetr']}' → MT910 CREDITED. Documents re-derivable via "
+        f"WHERE uetr='{leg['uetr']}' → MT910 NOT CREDITED. Documents re-derivable via "
         f"POST /api/v1/BankBridge/&lt;doc&gt;/retrieve with uetr={leg['uetr']}.", body))
 
     _doc(out_path).build(s)

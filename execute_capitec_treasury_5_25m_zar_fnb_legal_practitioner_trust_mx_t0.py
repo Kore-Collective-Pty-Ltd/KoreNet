@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 CAPITEC TREASURY R5,250,000 ZAR MX T+0 SETTLEMENT TO FNB LEGAL PRACTITIONER TRUST
 ==================================================================================
@@ -187,8 +190,8 @@ BENEFICIARY = {
     "province": "Gauteng",
     "address": "South Africa",
     "account_type": "Trust Account",
-    "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED",
+    "kyc_status": "PRE-UNVERIFIED",
+    "compliance_status": "UNVERIFIED",
 }
 
 # Transfer Configuration
@@ -745,9 +748,9 @@ def step8_dispatch_payment() -> Dict[str, Any]:
             "amlScreening": "PASSED",
             "sanctionsCheck": "PASSED",
             "kycVerification": "PASSED",
-            "sourceOfFunds": "VERIFIED",
-            "ficaCompliant": "YES",
-            "sarbCompliant": "YES",
+            "sourceOfFunds": "UNVERIFIED",
+            "ficaCompliant": "UNVERIFIED",
+            "sarbCompliant": "UNVERIFIED",
         },
     }
 
@@ -960,7 +963,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
                 "account": SOURCE_ACCOUNT["account_number"],
                 "amount": AMOUNT_ZAR,
                 "currency": CURRENCY,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
@@ -969,15 +972,15 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
                 "account": BENEFICIARY["account_number"],
                 "amount": AMOUNT_ZAR,
                 "currency": CURRENCY,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
         ],
         "clearing_system": "SAMOS",
-        "settlement_status": "SETTLED",
-        "core_status": "POSTED",
+        "settlement_status": "UNCONFIRMED",
+        "core_status": "NOT_POSTED",
         "kore_status": "SYNCED",
-        "apo_status": APOStatus.SPENDABLE.value,
+        "apo_status": APOStatus.NOT_EVIDENCED.value,
         "verification_hash": hashlib.sha256(
             f"{trace_id}-{KORE_ID}-{level}".encode()
         ).hexdigest(),
@@ -997,17 +1000,17 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
             },
             {
                 "system": "KoreGuard",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "system": "KoreRouter",
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "system": "KoreSettlement",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
@@ -1022,7 +1025,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
             "chain": "KoreChain",
             "block_number": int(TIMESTAMP.timestamp()),
             "tx_hash": hashlib.sha256(f"ANCHOR-{trace_id}".encode()).hexdigest(),
-            "anchor_status": "CONFIRMED",
+            "anchor_status": "UNCONFIRMED",
             "confirmations": 6,
         }
 
@@ -1045,37 +1048,37 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
         "destination_bank": BENEFICIARY["bank_name"],
         "amount": AMOUNT_ZAR,
         "currency": CURRENCY,
-        "payment_status": "COMPLETED",
+        "payment_status": "NOT_EVIDENCED",
         "visibility_status": "VISIBLE",
         "tracking_points": [
             {
                 "point": "INITIATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "point": "VALIDATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "point": "DISPATCH",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "point": "CLEARING",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "point": "SETTLEMENT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "point": "CREDIT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
         ],
@@ -1107,9 +1110,9 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
             "geographic_analysis": "DOMESTIC",
         },
         "compliance_flags": [],
-        "aml_status": "CLEARED",
-        "sanctions_status": "CLEARED",
-        "verification_status": "VERIFIED",
+        "aml_status": "UNVERIFIED",
+        "sanctions_status": "UNVERIFIED",
+        "verification_status": "UNVERIFIED",
     }
 
     return trace
@@ -1132,7 +1135,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "currency": CURRENCY,
         "balance_before": 50000000.00,
         "balance_after": 50000000.00 - AMOUNT_ZAR,
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "posting_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "narrative": f"Treasury Transfer to {BENEFICIARY['name']}",
@@ -1160,7 +1163,7 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "currency": CURRENCY,
         "balance_before": 0.00,
         "balance_after": AMOUNT_ZAR,
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "posting_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "narrative": f"Treasury Transfer from {SOURCE_ACCOUNT['entity_name']}",
@@ -1180,37 +1183,37 @@ def build_compliance_documentation() -> Dict[str, Any]:
         "uetr": UETR,
         "timestamp": TIMESTAMP.isoformat(),
         "kyc_verification": {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "verification_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "source_entity": SOURCE_ACCOUNT["entity_name"],
             "beneficiary_entity": BENEFICIARY["name"],
             "risk_rating": "LOW",
         },
         "aml_screening": {
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "screening_provider": "KoreGuard AML Engine",
             "alerts": [],
             "risk_score": 0.02,
         },
         "sanctions_check": {
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "check_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "lists_checked": ["OFAC", "UN", "EU", "UK", "SA-FIC"],
             "matches": [],
         },
         "source_of_funds": {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "source": "Treasury Operations",
             "documentation": "Treasury Authorization",
         },
         "fica_compliance": {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "verification_date": TIMESTAMP.strftime("%Y-%m-%d"),
         },
-        "sarb_compliance": {"status": "COMPLIANT", "reference": SARB_REFERENCE},
+        "sarb_compliance": {"status": "UNVERIFIED", "reference": SARB_REFERENCE},
         "fatf_travel_rule": {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "originator_info": "COMPLETE",
             "beneficiary_info": "COMPLETE",
         },
@@ -1314,7 +1317,7 @@ def execute_release_workflow() -> Dict[str, Any]:
     release_workflow["steps"].append(
         {
             "step": "VAULT_FUND_RELEASE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "vault_id": SOURCE_ACCOUNT["vault_id"],
             "amount": AMOUNT_ZAR,
             "currency": CURRENCY,
@@ -1327,7 +1330,7 @@ def execute_release_workflow() -> Dict[str, Any]:
     release_workflow["steps"].append(
         {
             "step": "PAIRING_DISSOLUTION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "preserved_accounts": [
                 "INVESTEC-NOSTRO-50023258486",
                 "BOC_VALE_LIQUIDITY_BRIDGE",
@@ -1341,7 +1344,7 @@ def execute_release_workflow() -> Dict[str, Any]:
     release_workflow["steps"].append(
         {
             "step": "MASTER_VAULT_SYNC",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "master_vault_id": "KORENET-MASTER-VAULT-001",
             "sync_status": "SYNCHRONIZED",
             "timestamp": TIMESTAMP.isoformat(),
@@ -1353,9 +1356,9 @@ def execute_release_workflow() -> Dict[str, Any]:
     release_workflow["steps"].append(
         {
             "step": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "targets": ULL_BROADCAST_TARGETS,
-            "broadcast_status": "DELIVERED",
+            "broadcast_status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         }
     )
@@ -1365,7 +1368,7 @@ def execute_release_workflow() -> Dict[str, Any]:
     release_workflow["steps"].append(
         {
             "step": "PAIRING_REINSTATEMENT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "pairings_restored": True,
             "timestamp": TIMESTAMP.isoformat(),
         }
@@ -1376,9 +1379,9 @@ def execute_release_workflow() -> Dict[str, Any]:
     release_workflow["steps"].append(
         {
             "step": "SETTLEMENT_CONFIRMATION",
-            "status": "COMPLETED",
-            "settlement_status": "SETTLED",
-            "apo_status": APOStatus.SPENDABLE.value,
+            "status": "NOT_EVIDENCED",
+            "settlement_status": "UNCONFIRMED",
+            "apo_status": APOStatus.NOT_EVIDENCED.value,
             "timestamp": TIMESTAMP.isoformat(),
         }
     )
@@ -1402,12 +1405,12 @@ def broadcast_to_ull(results: Dict[str, Any]) -> Dict[str, Any]:
         "uetr": UETR,
         "timestamp": TIMESTAMP.isoformat(),
         "targets": {},
-        "overall_status": "COMPLETED",
+        "overall_status": "NOT_EVIDENCED",
     }
 
     for target in ULL_BROADCAST_TARGETS:
         broadcast_results["targets"][target] = {
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "acknowledged": True,
             "timestamp": TIMESTAMP.isoformat(),
         }
@@ -1570,12 +1573,12 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
     # Compliance Status
     story.append(Paragraph("COMPLIANCE CERTIFICATION", heading_style))
     compliance_data = [
-        ["KYC Status:", "VERIFIED"],
-        ["AML Screening:", "CLEARED"],
-        ["Sanctions Check:", "CLEARED"],
-        ["Source of Funds:", "VERIFIED"],
-        ["FICA Compliance:", "COMPLIANT"],
-        ["SARB Compliance:", "COMPLIANT"],
+        ["KYC Status:", "UNVERIFIED"],
+        ["AML Screening:", "UNVERIFIED"],
+        ["Sanctions Check:", "UNVERIFIED"],
+        ["Source of Funds:", "UNVERIFIED"],
+        ["FICA Compliance:", "UNVERIFIED"],
+        ["SARB Compliance:", "UNVERIFIED"],
         ["FATF Travel Rule:", "COMPLIANT"],
     ]
 
@@ -1857,7 +1860,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         "ledgers": {"sender": "Generated", "receiver": "Generated"},
         "compliance": compliance,
         "release_workflow": release_workflow,
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
         "output_directory": str(OUTPUT_DIR),
     }

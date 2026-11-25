@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Enhanced Comprehensive Trace Generator for KoreNet Financial Operations
 Provides full trace details, bank-side internal references, and interaction logs
@@ -85,17 +88,17 @@ class EnhancedTraceGenerator:
                 "role": "Originating Institution",
                 "processing_time": "0.5 seconds",
                 "fees": f"{self.currency} 25.00",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "internal_reference": f"KORE-VAULT-{uuid.uuid4().hex[:8].upper()}",
                 "bank_internal_id": f"VLT-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
                 "processing_officer": "VAULT-AUTOMATION-SYSTEM",
                 "authorization_level": "LEVEL-5-SUPERADMIN",
                 "compliance_checks": [
                     "AML Screening: PASSED",
-                    "KYC Verification: CONFIRMED",
+                    "KYC Verification: UNCONFIRMED",
                     "Sanctions Check: CLEAR",
-                    "Vault Authorization: APPROVED",
-                    "Multi-Signature: 7/10 CONFIRMED",
+                    "Vault Authorization: UNVERIFIED",
+                    "Multi-Signature: 7/10 UNCONFIRMED",
                 ],
                 "interaction_log": [
                     {
@@ -132,7 +135,7 @@ class EnhancedTraceGenerator:
                 "role": "Correspondent Bank",
                 "processing_time": "2.3 minutes",
                 "fees": f"{self.currency} 150.00",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "internal_reference": f"FRB-CORR-{uuid.uuid4().hex[:8].upper()}",
                 "bank_internal_id": f"FRB-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 "processing_officer": "JANE-SMITH-OPERATIONS",
@@ -140,7 +143,7 @@ class EnhancedTraceGenerator:
                 "compliance_checks": [
                     "SWIFT Message Validation: PASSED",
                     "Correspondent Banking Limits: WITHIN LIMITS",
-                    "FIC Compliance: CONFIRMED",
+                    "FIC Compliance: UNCONFIRMED",
                     "SARB Reporting: FILED",
                     "Cross-Border Screening: CLEAR",
                 ],
@@ -182,17 +185,17 @@ class EnhancedTraceGenerator:
                 "role": "Beneficiary Bank",
                 "processing_time": "4.7 minutes",
                 "fees": f"{self.currency} 75.00",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "internal_reference": f"BARC-DEST-{uuid.uuid4().hex[:8].upper()}",
                 "bank_internal_id": f"BARC-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 "processing_officer": "MICHAEL-JONES-SETTLEMENTS",
                 "authorization_level": "LEVEL-4-SENIOR-MANAGER",
                 "compliance_checks": [
-                    "UK FCA Compliance: CONFIRMED",
+                    "UK FCA Compliance: UNCONFIRMED",
                     "PRA Regulatory Check: PASSED",
                     "OFAC Sanctions Screening: CLEAR",
-                    "Account Validation: CONFIRMED",
-                    "Large Value Payment Review: APPROVED",
+                    "Account Validation: UNCONFIRMED",
+                    "Large Value Payment Review: UNVERIFIED",
                 ],
                 "interaction_log": [
                     {
@@ -230,17 +233,17 @@ class EnhancedTraceGenerator:
                 "role": "Beneficiary Bank",
                 "processing_time": "3.2 minutes",
                 "fees": f"{self.currency} 45.00",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "internal_reference": f"EQTY-DEST-{uuid.uuid4().hex[:8].upper()}",
                 "bank_internal_id": f"EQTY-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 "processing_officer": "SARAH-NAKATO-OPERATIONS",
                 "authorization_level": "LEVEL-3-SENIOR-OFFICER",
                 "compliance_checks": [
-                    "Bank of Uganda Compliance: CONFIRMED",
+                    "Bank of Uganda Compliance: UNCONFIRMED",
                     "EAC Cross-Border Rules: COMPLIANT",
                     "AML/CFT Screening: PASSED",
-                    "Account Validation: CONFIRMED",
-                    "USD Settlement Authorization: APPROVED",
+                    "Account Validation: UNCONFIRMED",
+                    "USD Settlement Authorization: UNVERIFIED",
                 ],
                 "interaction_log": [
                     {
@@ -278,17 +281,17 @@ class EnhancedTraceGenerator:
                 "role": "Beneficiary Institution",
                 "processing_time": "1.8 minutes",
                 "fees": f"{self.currency} 35.00",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "internal_reference": f"WISE-DEST-{uuid.uuid4().hex[:8].upper()}",
                 "bank_internal_id": f"WISE-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 "processing_officer": "AUTOMATED-WISE-SYSTEM",
                 "authorization_level": "LEVEL-2-AUTOMATED",
                 "compliance_checks": [
-                    "EU PSD2 Compliance: CONFIRMED",
+                    "EU PSD2 Compliance: UNCONFIRMED",
                     "Belgian NBB Authorization: VALID",
                     "SEPA Instant Settlement: ENABLED",
-                    "Account Validation: CONFIRMED",
-                    "EUR Settlement: APPROVED",
+                    "Account Validation: UNCONFIRMED",
+                    "EUR Settlement: UNVERIFIED",
                 ],
                 "interaction_log": [
                     {
@@ -338,10 +341,10 @@ class EnhancedTraceGenerator:
                 "next_review_date": "2025-09-16T22:19:45Z",
             },
             "regulatory_compliance": {
-                "sarb_approval": f"SARB-APPROVED-{uuid.uuid4().hex[:8].upper()}",
-                "fic_compliance": f"FIC-COMPLIANT-{uuid.uuid4().hex[:8].upper()}",
+                "sarb_approval": f"SARB-UNVERIFIED-{uuid.uuid4().hex[:8].upper()}",
+                "fic_compliance": f"FIC-UNVERIFIED-{uuid.uuid4().hex[:8].upper()}",
                 "cross_border_authorization": f"CBR-AUTH-{uuid.uuid4().hex[:8].upper()}",
-                "large_value_approval": f"LVP-APPROVED-{uuid.uuid4().hex[:8].upper()}",
+                "large_value_approval": f"LVP-UNVERIFIED-{uuid.uuid4().hex[:8].upper()}",
                 "regulatory_reference": f"REG-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 "approval_authority": "South African Reserve Bank",
                 "approval_officer": "DR. LESETJA KGANYAGO - SARB Governor",
@@ -351,7 +354,7 @@ class EnhancedTraceGenerator:
             "transaction_monitoring": {
                 "velocity_check": "PASSED - Within normal parameters",
                 "pattern_analysis": "NORMAL - Consistent with historical patterns",
-                "threshold_monitoring": "APPROVED - Large value threshold cleared",
+                "threshold_monitoring": "UNVERIFIED - Large value threshold cleared",
                 "suspicious_activity": "NONE DETECTED",
                 "monitoring_reference": f"MON-{uuid.uuid4().hex[:10].upper()}",
                 "monitoring_system": "KoreNet Advanced Transaction Monitoring",
@@ -371,9 +374,9 @@ class EnhancedTraceGenerator:
                     f"OPERATIONS-HEAD-{uuid.uuid4().hex[:6].upper()}",
                 ],
                 "authorization_status": "FULLY AUTHORIZED",
-                "vault_approval": f"VAULT-APPROVED-{uuid.uuid4().hex[:8].upper()}",
+                "vault_approval": f"VAULT-UNVERIFIED-{uuid.uuid4().hex[:8].upper()}",
                 "signature_validation_reference": f"SIG-VAL-{uuid.uuid4().hex[:8].upper()}",
-                "cryptographic_verification": "RSA-4096-SHA256-VERIFIED",
+                "cryptographic_verification": "RSA-4096-SHA256-UNVERIFIED",
                 "timestamp_authority": "KoreNet Certified Timestamp Authority",
                 "signature_timestamp": "2025-09-09T22:19:00Z",
             },
@@ -493,7 +496,7 @@ class EnhancedTraceGenerator:
                     "approving_officer": "Bryan Maiden - CEO",
                     "approval_timestamp": "2025-09-09T22:18:00Z",
                     "approval_method": "BIOMETRIC_MULTI_FACTOR",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "approval_type": "Compliance Clearance",
@@ -501,7 +504,7 @@ class EnhancedTraceGenerator:
                     "approving_officer": "KoreNet Compliance AI",
                     "approval_timestamp": "2025-09-09T22:18:30Z",
                     "approval_method": "AUTOMATED_SCREENING",
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "approval_type": "Risk Management Approval",
@@ -509,7 +512,7 @@ class EnhancedTraceGenerator:
                     "approving_officer": "Risk Management System",
                     "approval_timestamp": "2025-09-09T22:19:00Z",
                     "approval_method": "ALGORITHMIC_ASSESSMENT",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "approval_type": "Vault Release Authorization",
@@ -672,10 +675,10 @@ class EnhancedTraceGenerator:
                     {
                         "ledger": "Destination Bank Ledger",
                         "entry_id": f"DBL-{uuid.uuid4().hex[:8]}",
-                        "status": "CREDITED",
+                        "status": "NOT CREDITED",
                     },
                 ],
-                "cross_validation": "CRYPTOGRAPHICALLY VERIFIED",
+                "cross_validation": "CRYPTOGRAPHICALLY UNVERIFIED",
                 "immutable_hash": f"0x{uuid.uuid4().hex}",
             },
         }
@@ -726,7 +729,7 @@ class EnhancedTraceGenerator:
             ["Trace ID", self.trace_id],
             ["KoreID", self.koreid],
             ["Generated", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Status", "COMPLETED WITH FULL DOCUMENTATION"],
+            ["Status", "NOT_EVIDENCED WITH FULL DOCUMENTATION"],
         ]
         elements.append(Paragraph("OPERATION OVERVIEW", self.styles["KoreHeader"]))
         elements.append(self.build_table(overview_data))

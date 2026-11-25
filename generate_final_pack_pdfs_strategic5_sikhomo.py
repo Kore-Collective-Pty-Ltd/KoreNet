@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDFs with Black Screen SWIFT for:
 1. Strategic Five Energy (Pty Ltd) at ABSA - R123,000,000 ZAR
@@ -208,28 +211,28 @@ class FinalPackPDFGenerator:
             "kore_id": kore_id,
             "stages": {
                 "fund_release": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "vault_pairing_dissolve": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "preserved_accounts": ["INVESTEC-NOSTRO-50023258486"],
                 },
                 "master_vault_sync": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
-                "ull_broadcast": {"status": "COMPLETED", "targets": len(ULL_TARGETS)},
+                "ull_broadcast": {"status": "NOT_EVIDENCED", "targets": len(ULL_TARGETS)},
                 "pairing_reinstatement": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "settlement_confirmation": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         source_bank = payment["source_bank"]
@@ -524,7 +527,7 @@ class FinalPackPDFGenerator:
         story.append(Spacer(1, 10))
         story.append(
             Paragraph(
-                "PKI SIGNATURE: VERIFIED | TRANSMISSION: COMPLETED | STATUS: DELIVERED",
+                "PKI SIGNATURE: UNVERIFIED | TRANSMISSION: NOT_EVIDENCED | STATUS: UNVERIFIED",
                 mono_bold,
             )
         )
@@ -705,7 +708,7 @@ class FinalPackPDFGenerator:
             ["Value Date:", timestamp.strftime("%Y-%m-%d")],
             ["Transmission Time:", datetime_str],
             ["Network Status:", "ACK RECEIVED"],
-            ["Delivery Status:", "DELIVERED"],
+            ["Delivery Status:", "UNVERIFIED"],
             ["CHK Code:", chk_code],
         ]
 
@@ -856,13 +859,13 @@ class FinalPackPDFGenerator:
 
         compliance_data = [
             ["AML Screening:", "PASSED"],
-            ["KYC Verification:", "VERIFIED"],
-            ["Sanctions Check:", "CLEARED"],
-            ["PEP Screening:", "CLEARED"],
-            ["Source of Funds:", "VERIFIED"],
-            ["Regulatory Compliance:", "SARB COMPLIANT"],
-            ["FIC Compliance:", "COMPLIANT"],
-            ["FSCA Compliance:", "COMPLIANT"],
+            ["KYC Verification:", "UNVERIFIED"],
+            ["Sanctions Check:", "UNVERIFIED"],
+            ["PEP Screening:", "UNVERIFIED"],
+            ["Source of Funds:", "UNVERIFIED"],
+            ["Regulatory Compliance:", "SARB UNVERIFIED"],
+            ["FIC Compliance:", "UNVERIFIED"],
+            ["FSCA Compliance:", "UNVERIFIED"],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[180, 350])

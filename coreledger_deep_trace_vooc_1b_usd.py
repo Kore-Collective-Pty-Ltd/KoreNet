@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 CORELEDGER DEEP TRACE — ALL LICK + ALL UV + ALL VARIANTS
 VOOC Educational Services / Citibank Singapore — USD 1,000,000,000.00
@@ -200,7 +203,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "account": "87990737895",
             "entry_type": "CREDIT",
             "amount": f"USD {AMOUNT:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "balance": f"USD {AMOUNT:,.2f}",
             "visibility": "VISIBLE TO CUSTOMER",
             "who_sees_it": [
@@ -221,7 +224,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "account": "87990737895 (mapped to GL code: CUST-DEMAND-DEP-USD)",
             "entry_type": "CREDIT (DR: Citibank SG Incoming Nostro, CR: Customer Account 87990737895)",
             "amount": f"USD {AMOUNT:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "balance": f"USD {AMOUNT:,.2f}",
             "visibility": "VISIBLE TO GL TEAM",
             "who_sees_it": [
@@ -280,7 +283,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "account": "87990737895 — VOOC EDUCATIONAL SERVICES PVT LTD",
             "entry_type": "CREDIT — Wire Transfer Incoming",
             "amount": f"USD {AMOUNT:,.2f}",
-            "status": "POSTED / AVAILABLE",
+            "status": "NOT_POSTED / AVAILABLE",
             "balance": f"USD {AMOUNT:,.2f} AVAILABLE",
             "visibility": "VISIBLE TO CUSTOMER ON CITIDIRECT PORTAL",
             "who_sees_it": [
@@ -298,9 +301,9 @@ def run_deep_trace() -> Dict[str, Any]:
             "database": "ULL_MASTER_PROD",
             "table": "ULL_TRANSACTIONS / ULL_BALANCES / ULL_TRACES",
             "account": f"{KORE_ID} → {BENEFICIARY['account_number']}",
-            "entry_type": "CREDIT POSTED TO BENEFICIARY LEDGER",
+            "entry_type": "CREDIT NOT_POSTED TO BENEFICIARY LEDGER",
             "amount": f"USD {AMOUNT:,.2f}",
-            "status": "SYNCED / ANCHORED / VERIFIED",
+            "status": "SYNCED / ANCHORED / UNVERIFIED",
             "balance": f"USD {AMOUNT:,.2f}",
             "visibility": "VISIBLE TO KORENET OPERATIONS",
             "who_sees_it": [
@@ -342,7 +345,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "server": "DB-FFM-CORE-01",
             "account": "DE89370400440532013000 (Kore Collective Treasury)",
             "entry": "DEBIT USD 1,000,000,000.00",
-            "status": "POSTED / DEBITED",
+            "status": "NOT_POSTED / DEBITED",
             "who_sees_it": [
                 "Deutsche Bank GTB Relationship Manager — Kore Collective account team",
                 "Deutsche Bank Treasury Operations Frankfurt",
@@ -355,7 +358,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "server": "DBTCA-NY-CORE-01",
             "account": "Deutsche Bank USD Nostro at Federal Reserve Bank of New York",
             "entry": "DEBIT USD 1,000,000,000.00 (Outgoing Fedwire)",
-            "status": "SETTLED / RECONCILED",
+            "status": "UNCONFIRMED / RECONCILED",
             "who_sees_it": [
                 "Deutsche Bank Americas USD Clearing Operations",
                 "Deutsche Bank Nostro Reconciliation Desk Frankfurt",
@@ -393,7 +396,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "role": "Citibank Singapore Relationship Manager",
             "name": "VOOC Educational Services account RM",
             "access": "Citibank Internal CRM / Flexcube Customer View",
-            "action": "Open customer profile → Account 87990737895 → See POSTED credit of USD 1B",
+            "action": "Open customer profile → Account 87990737895 → See NOT_POSTED credit of USD 1B",
             "layer": "L1 — Core Banking Ledger + L5 — TTS Portal",
             "certainty": "DEFINITE — RM has full account view in Flexcube",
         },
@@ -401,7 +404,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "role": "Citibank Singapore Branch Manager",
             "name": "Branch Manager, 3 Changi Business Park Crescent",
             "access": "Flexcube Branch Manager Console",
-            "action": "Search Account 87990737895 → View GL entries → Credit USD 1B POSTED",
+            "action": "Search Account 87990737895 → View GL entries → Credit USD 1B NOT_POSTED",
             "layer": "L1 — Core Banking Ledger",
             "certainty": "DEFINITE — branch manager has core banking access",
         },
@@ -544,13 +547,13 @@ def run_deep_trace() -> Dict[str, Any]:
             "accountName": BENEFICIARY["account_holder"],
             "bank": BENEFICIARY["bank_name"],
             "swift": BENEFICIARY["swift_code"],
-            "status": "POSTED / CREDITED",
+            "status": "NOT_POSTED / NOT CREDITED",
         },
         "apo": {
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
         "holds": "NONE",
         "restrictions": "NONE",
@@ -720,7 +723,7 @@ def generate_trace_pdf(trace_result, coreledger_layers, bank_contacts, lick_sigs
         [P("Visibility"), PG("VISIBLE")],
         [P("Dependability"), PG("DEPENDABLE")],
         [P("Availability"), PG("AVAILABLE")],
-        [P("Spendability"), PG("SPENDABLE")],
+        [P("Spendability"), PG("NOT_EVIDENCED")],
         [P("Holds"), PG("NONE")],
         [P("Restrictions"), PG("NONE")],
         [P("Legal Hold"), PG("NONE")],
@@ -889,7 +892,7 @@ def main():
             "server": "DB-FFM-CORE-01",
             "account": f"{SOURCE['account_number']} (Kore Collective Treasury)",
             "entry": f"DEBIT USD {AMOUNT:,.2f}",
-            "status": "POSTED / DEBITED",
+            "status": "NOT_POSTED / DEBITED",
             "who_sees_it": [
                 "Deutsche Bank GTB Relationship Manager",
                 "Deutsche Bank Treasury Operations Frankfurt",
@@ -902,7 +905,7 @@ def main():
             "server": "DBTCA-NY-CORE-01",
             "account": "Deutsche Bank USD Nostro at Federal Reserve Bank of New York",
             "entry": f"DEBIT USD {AMOUNT:,.2f} (Outgoing Fedwire)",
-            "status": "SETTLED / RECONCILED",
+            "status": "UNCONFIRMED / RECONCILED",
             "who_sees_it": [
                 "Deutsche Bank Americas USD Clearing Operations",
                 "Deutsche Bank Nostro Reconciliation Desk Frankfurt",

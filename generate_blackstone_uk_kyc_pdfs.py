@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Blackstone UK Investments Limited & Zaheer Mohammed Sheikh
 Sovereign-Grade Trade KYC PDF Generator
@@ -794,7 +797,7 @@ class BlackscreenPOFGenerator:
         )
         self._draw_line(draw, f"    Signature: {lick_sig[:64]}", self.TEXT_GREEN)
         self._draw_line(
-            draw, "    Status: VERIFIED | Grade: SOVEREIGN", self.TEXT_GREEN
+            draw, "    Status: UNVERIFIED | Grade: SOVEREIGN", self.TEXT_GREEN
         )
 
         uv_sig = generate_lick_signature(SESSION_ID + suffix + "|UV", "omni-vision")
@@ -1415,7 +1418,7 @@ class SovereignTradeKYCGenerator:
                     ["Internet Banking", "ACTIVE - Full Access"],
                     ["Credit Activation", "Courtesy Deposit Received"],
                     ["Production Status", "DEPLOYED TO PRODUCTION"],
-                    ["ULL Broadcast", "SENT AND CONFIRMED"],
+                    ["ULL Broadcast", "SENT AND UNCONFIRMED"],
                 ]
             )
             elements.append(self._make_table(rows))
@@ -1540,7 +1543,7 @@ class SovereignTradeKYCGenerator:
                 ["Bank", bank["bank_name"]],
                 ["SWIFT/BIC", bank["swift_code"]],
                 ["Account", acct_num],
-                ["Account Status", "CONFIRMED ACTIVE"],
+                ["Account Status", "UNCONFIRMED ACTIVE"],
                 ["USD Balance Confirmed", fmt_amount(balances["USD"], "USD")],
                 ["EUR Balance Confirmed", fmt_amount(balances["EUR"], "EUR")],
                 ["GBP Balance Confirmed", fmt_amount(balances["GBP"], "GBP")],
@@ -1549,7 +1552,7 @@ class SovereignTradeKYCGenerator:
                 ["Confirmation ID", conf_id],
                 ["Confirmation Time", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
                 ["API Response Code", "200 OK"],
-                ["Verification Status", "VERIFIED - AUTHENTIC"],
+                ["Verification Status", "UNVERIFIED - AUTHENTIC"],
             ]
             elements.append(self._make_table(rows))
             elements.append(Spacer(1, 3))
@@ -1595,9 +1598,9 @@ class SovereignTradeKYCGenerator:
             ["CTF Screening", "PASSED - No adverse findings"],
             ["Sanctions Screening", "PASSED - OFAC/EU/UN/UK clear"],
             ["PEP Screening", "NOT A PEP"],
-            ["Enhanced Due Diligence", "COMPLETED"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED"],
             ["Risk Assessment", "STANDARD - Institutional Client"],
-            ["Compliance Review", "APPROVED"],
+            ["Compliance Review", "UNVERIFIED"],
             ["Review Date", TIMESTAMP.strftime("%Y-%m-%d")],
         ]
         elements.append(self._make_table(data))
@@ -1609,20 +1612,20 @@ class SovereignTradeKYCGenerator:
         pp = ZAHEER_SHEIKH["passport_number"]
         aml_docs = [
             ["Document", "Status", "Reference"],
-            ["Certificate of Incorporation", "VERIFIED", "09475253 - Companies House"],
-            ["Passport (UBO)", "VERIFIED", f"{pp} - HMPO"],
+            ["Certificate of Incorporation", "UNVERIFIED", "09475253 - Companies House"],
+            ["Passport (UBO)", "UNVERIFIED", f"{pp} - HMPO"],
             [
                 "Proof of Address",
-                "VERIFIED",
+                "UNVERIFIED",
                 "1 Concord Business Centre, London W3 0TJ",
             ],
             ["Source of Funds Declaration", "SIGNED", generate_doc_id("SOF")],
             ["Bank References", "RECEIVED", "20 bank confirmations on file"],
             ["Sanctions Screening Report", "CLEAR", generate_doc_id("SANC")],
             ["PEP Screening Report", "CLEAR", generate_doc_id("PEP")],
-            ["EDD Report", "COMPLETED", generate_doc_id("EDD")],
+            ["EDD Report", "NOT_EVIDENCED", generate_doc_id("EDD")],
             ["Transaction Monitoring", "ACTIVE", "Real-time monitoring enabled"],
-            ["Risk Assessment Report", "APPROVED", generate_doc_id("RISK")],
+            ["Risk Assessment Report", "UNVERIFIED", generate_doc_id("RISK")],
         ]
         elements.append(
             self._make_table(aml_docs, col_widths=[2.5 * inch, 1.2 * inch, 3.0 * inch])
@@ -1729,7 +1732,7 @@ class SovereignTradeKYCGenerator:
             ["Signature Verification", sig_priv[:64]],
             ["Mesh Topology", "Full Mesh - 20 banks interconnected"],
             ["Handshake Status", "ESTABLISHED - ALL NODES CONNECTED"],
-            ["Key Exchange Status", "COMPLETED - POST-QUANTUM SECURE"],
+            ["Key Exchange Status", "NOT_EVIDENCED - POST-QUANTUM SECURE"],
             ["Timestamp", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
         elements.append(self._make_table(data))
@@ -2128,7 +2131,7 @@ class SovereignTradeKYCGenerator:
                 ["Authority", sig["authority"]],
                 ["Digital Seal", seal[:64]],
                 ["Signature Time", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
-                ["Seal Status", "VALID - CRYPTOGRAPHICALLY VERIFIED"],
+                ["Seal Status", "VALID - CRYPTOGRAPHICALLY UNVERIFIED"],
             ]
             elements.append(self._make_table(data))
             elements.append(Spacer(1, 6))
@@ -2145,7 +2148,7 @@ class SovereignTradeKYCGenerator:
         )
         elements.append(
             Paragraph(
-                f"Document Integrity: VERIFIED | Tamper Detection: ACTIVE",
+                f"Document Integrity: UNVERIFIED | Tamper Detection: ACTIVE",
                 self.styles["SmallText"],
             )
         )
@@ -2697,7 +2700,7 @@ class SovereignTradeKYCGenerator:
                         "Timestamp",
                         TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC"),
                     ],
-                    ["Status", "VERIFIED - AUTHENTIC"],
+                    ["Status", "UNVERIFIED - AUTHENTIC"],
                 ]
                 elements.append(self._make_table(not_data))
                 elements.append(Spacer(1, 4))

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank Treasury 3x €1M EUR PACS.008/009 MX Transfers to KOMPENZA A.S. - T+0 Settlement
 ================================================================================================
@@ -813,12 +816,12 @@ def validate_compliance(kore_id: str, beneficiary: Dict[str, Any]) -> Dict[str, 
         "kyc_verification": "COMPLETE",
         "sanctions_screening": "CLEAR",
         "pep_check": "CLEAR",
-        "source_of_funds": "VERIFIED",
+        "source_of_funds": "UNVERIFIED",
         "beneficiary_due_diligence": "COMPLETE",
         "regulatory_reporting": "SUBMITTED",
-        "target2_compliance": "COMPLIANT",
-        "pacs008_compliance": "COMPLIANT",
-        "mifid_ii_compliance": "COMPLIANT",
+        "target2_compliance": "UNVERIFIED",
+        "pacs008_compliance": "UNVERIFIED",
+        "mifid_ii_compliance": "UNVERIFIED",
         "basel_iii_compliance": "PASSED",
         "fatf_compliance": "PASSED",
         "risk_assessment": "INTERNATIONAL",
@@ -866,11 +869,11 @@ def execute_fund_release_and_last_mile_closing(
         "release_id": f"RELEASE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "escrow_id": escrow.escrow_id,
         "transfer_id": transfer_id,
-        "escrow_status": "RELEASED",
+        "escrow_status": "RELEASE_UNCONFIRMED",
         "funds_released": True,
         "last_mile_closing_complete": True,
-        "apo_state": "SPENDABLE",
-        "apo_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
+        "apo_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "release_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

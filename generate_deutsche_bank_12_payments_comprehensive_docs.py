@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Deutsche Bank 12 Payments - Comprehensive Documentation Generator
 ------------------------------------------------------------------
@@ -103,7 +106,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "f8a91c2d-3e47-4b5a-9c6f-1d2e3f4a5b6c",
         "kore_id": "KORE-TXN-DB01ACE1-7A3F",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:00:00Z",
     },
@@ -123,7 +126,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
         "kore_id": "KORE-TXN-DB02AYS1-8B4E",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:05:00Z",
     },
@@ -143,7 +146,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "b2c3d4e5-6f7a-8b9c-0d1e-2f3a4b5c6d7e",
         "kore_id": "KORE-TXN-DB03RND1-9C5F",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:10:00Z",
     },
@@ -163,7 +166,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "c3d4e5f6-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
         "kore_id": "KORE-TXN-DB04JWB1-AD6G",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:15:00Z",
     },
@@ -183,7 +186,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "d4e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
         "kore_id": "KORE-TXN-DB05CEN1-BE7H",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:20:00Z",
     },
@@ -203,7 +206,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "e5f6a7b8-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
         "kore_id": "KORE-TXN-DB06KPT1-CF8I",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:25:00Z",
     },
@@ -223,7 +226,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "f6a7b8c9-0d1e-2f3a-4b5c-6d7e8f9a0b1c",
         "kore_id": "KORE-TXN-DB07KPS1-DG9J",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:30:00Z",
     },
@@ -243,7 +246,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "a7b8c9d0-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
         "kore_id": "KORE-TXN-DB08KPC1-EH0K",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:35:00Z",
     },
@@ -263,7 +266,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "b8c9d0e1-2f3a-4b5c-6d7e-8f9a0b1c2d3e",
         "kore_id": "KORE-TXN-DB09KQT1-FI1L",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:40:00Z",
     },
@@ -283,7 +286,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "c9d0e1f2-3a4b-5c6d-7e8f-9a0b1c2d3e4f",
         "kore_id": "KORE-TXN-DB10WBV1-GJ2M",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-31",
         "execution_date": "2025-12-31T09:45:00Z",
     },
@@ -323,7 +326,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "KORE-TREASURY-EUR-001",
         "uetr": "9ebf4b0d-6ba1-47dc-aed0-acd13e73df73",
         "kore_id": "KORE-NCD-DB1T1EUR-HK3N",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2025-12-24",
         "execution_date": "2025-12-24T15:11:14Z",
     },
@@ -343,7 +346,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": "d0e1f2a3-4b5c-6d7e-8f9a-0b1c2d3e4f5a",
         "kore_id": "KORE-TXN-DBXAPO10M-LM4P",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "value_date": "2026-01-05",
         "execution_date": "2026-01-05T11:00:00Z",
     },
@@ -530,11 +533,11 @@ def build_deep_ledger_trace(payment: Dict[str, Any], level: int) -> Dict[str, An
             "creditTimestamp": timestamp,
         },
         "routingPath": [
-            {"hop": 1, "node": "KoreNet Settlement Node", "action": "INITIATE_TRANSFER", "status": "COMPLETED"},
-            {"hop": 2, "node": "KoreNet Escrow Smart Contract", "action": "ESCROW_LOCK", "status": "COMPLETED"},
-            {"hop": 3, "node": "KoreRouter Global", "action": "ROUTE_TO_SWIFT_NETWORK", "status": "COMPLETED"},
-            {"hop": 4, "node": "SWIFT Network Gateway", "action": "SWIFT_MT103_DISPATCH", "status": "COMPLETED"},
-            {"hop": 5, "node": payment["beneficiary_bank"], "action": "RECEIVE_CREDIT", "status": "COMPLETED"},
+            {"hop": 1, "node": "KoreNet Settlement Node", "action": "INITIATE_TRANSFER", "status": "NOT_EVIDENCED"},
+            {"hop": 2, "node": "KoreNet Escrow Smart Contract", "action": "ESCROW_LOCK", "status": "NOT_EVIDENCED"},
+            {"hop": 3, "node": "KoreRouter Global", "action": "ROUTE_TO_SWIFT_NETWORK", "status": "NOT_EVIDENCED"},
+            {"hop": 4, "node": "SWIFT Network Gateway", "action": "SWIFT_MT103_DISPATCH", "status": "NOT_EVIDENCED"},
+            {"hop": 5, "node": payment["beneficiary_bank"], "action": "RECEIVE_CREDIT", "status": "NOT_EVIDENCED"},
         ],
         "complianceChecks": {
             "amlScreening": "PASSED",
@@ -546,7 +549,7 @@ def build_deep_ledger_trace(payment: Dict[str, Any], level: int) -> Dict[str, An
         "fundStatus": {
             "currentLocation": payment["beneficiary_bank"],
             "currentLedger": f"{payment['beneficiary_bank']} Core Banking",
-            "visibility": "SPENDABLE",
+            "visibility": "NOT_EVIDENCED",
             "spendability": "AVAILABLE",
         },
     }
@@ -583,7 +586,7 @@ def build_hummingbird_trace(payment: Dict[str, Any], level: int) -> Dict[str, An
             "pacs002Received": True,
         },
         "settlementStatus": {
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settlementMethod": "T+0",
             "settlementTimestamp": timestamp,
             "finalCreditConfirmed": True,
@@ -607,7 +610,7 @@ def build_sniffsniff_trace(payment: Dict[str, Any], level: int) -> Dict[str, Any
                 "debitAmount": payment["amount"],
                 "debitCurrency": payment["currency"],
                 "debitTimestamp": timestamp,
-                "balanceAfterDebit": "VERIFIED",
+                "balanceAfterDebit": "UNVERIFIED",
             },
             "targetLedger": {
                 "name": f"{payment['beneficiary_bank']} Core Banking",
@@ -615,7 +618,7 @@ def build_sniffsniff_trace(payment: Dict[str, Any], level: int) -> Dict[str, Any
                 "creditAmount": payment["amount"],
                 "creditCurrency": payment["currency"],
                 "creditTimestamp": timestamp,
-                "balanceAfterCredit": "VERIFIED",
+                "balanceAfterCredit": "UNVERIFIED",
             },
         },
         "reconciliationStatus": {
@@ -771,7 +774,7 @@ def generate_loop_pdf(payment: Dict[str, Any], output_path: str):
         ["KoreID:", payment["kore_id"]],
         ["UETR:", payment["uetr"]],
         ["Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Status:", "CLEARED - NO OUTSTANDING"],
+        ["Status:", "UNVERIFIED - NO OUTSTANDING"],
         ["Ledger Status:", "FULLY RECONCILED"],
     ]
     elements.append(create_table(loop_data))
@@ -780,8 +783,8 @@ def generate_loop_pdf(payment: Dict[str, Any], output_path: str):
     elements.append(Paragraph("<b>LEDGER ENTRIES</b>", styles["header"]))
     ledger_data = [
         ["Entry Type", "Ledger", "Amount", "Status"],
-        ["DEBIT", "KoreNet ULL", format_amount(payment["amount"], payment["currency"]), "POSTED"],
-        ["CREDIT", f"{payment['beneficiary_bank']}", format_amount(payment["amount"], payment["currency"]), "POSTED"],
+        ["DEBIT", "KoreNet ULL", format_amount(payment["amount"], payment["currency"]), "NOT_POSTED"],
+        ["CREDIT", f"{payment['beneficiary_bank']}", format_amount(payment["amount"], payment["currency"]), "NOT_POSTED"],
     ]
     ledger_table = Table(ledger_data, colWidths=[80, 150, 120, 80])
     ledger_table.setStyle(TableStyle([
@@ -797,9 +800,9 @@ def generate_loop_pdf(payment: Dict[str, Any], output_path: str):
     
     elements.append(Paragraph("<b>RECONCILIATION STATUS</b>", styles["header"]))
     recon_data = [
-        ["Debit/Credit Match:", "VERIFIED"],
-        ["Amount Match:", "VERIFIED"],
-        ["Currency Match:", "VERIFIED"],
+        ["Debit/Credit Match:", "UNVERIFIED"],
+        ["Amount Match:", "UNVERIFIED"],
+        ["Currency Match:", "UNVERIFIED"],
         ["Timestamp Delta:", "< 30 seconds"],
         ["Final Status:", "FULLY RECONCILED"],
     ]
@@ -826,7 +829,7 @@ def generate_mt910_pdf(payment: Dict[str, Any], output_path: str):
         ["Beneficiary:", payment["beneficiary_name"]],
         ["Beneficiary Bank:", payment["beneficiary_bank"]],
         ["Value Date:", payment.get("value_date", "N/A")],
-        ["Credit Status:", "CONFIRMED"],
+        ["Credit Status:", "UNCONFIRMED"],
     ]
     elements.append(create_table(credit_data))
     elements.append(Spacer(1, 5 * mm))
@@ -838,10 +841,10 @@ def generate_mt910_pdf(payment: Dict[str, Any], output_path: str):
     
     elements.append(Paragraph("<b>CREDIT VERIFICATION</b>", styles["header"]))
     verify_data = [
-        ["Credit Posted:", "YES"],
-        ["Credit Confirmed:", "YES"],
-        ["Funds Available:", "YES"],
-        ["Visibility Status:", "SPENDABLE"],
+        ["Credit Posted:", "UNVERIFIED"],
+        ["Credit Confirmed:", "UNVERIFIED"],
+        ["Funds Available:", "UNVERIFIED"],
+        ["Visibility Status:", "NOT_EVIDENCED"],
     ]
     elements.append(create_table(verify_data))
     
@@ -888,10 +891,10 @@ def generate_confirmation_of_credit_pdf(payment: Dict[str, Any], output_path: st
     
     elements.append(Paragraph("<b>CONFIRMATION STATUS</b>", styles["header"]))
     status_data = [
-        ["Credit Status:", "CONFIRMED"],
-        ["Settlement Status:", "SETTLED"],
+        ["Credit Status:", "UNCONFIRMED"],
+        ["Settlement Status:", "UNCONFIRMED"],
         ["Funds Availability:", "IMMEDIATE"],
-        ["Visibility:", "SPENDABLE"],
+        ["Visibility:", "NOT_EVIDENCED"],
     ]
     elements.append(create_table(status_data))
     
@@ -923,7 +926,7 @@ def generate_deep_root_trace_pdf(payment: Dict[str, Any], output_path: str):
         source_data = [
             ["Bank:", trace["sourceDetails"]["bank"]],
             ["Ledger:", trace["sourceDetails"]["ledgerName"]],
-            ["Debit Confirmed:", "YES" if trace["sourceDetails"]["debitConfirmed"] else "NO"],
+            ["Debit Confirmed:", "UNVERIFIED" if trace["sourceDetails"]["debitConfirmed"] else "NO"],
             ["Status:", trace["sourceDetails"]["ledgerStatus"]],
         ]
         elements.append(create_table(source_data))
@@ -933,7 +936,7 @@ def generate_deep_root_trace_pdf(payment: Dict[str, Any], output_path: str):
         target_data = [
             ["Bank:", trace["targetDetails"]["bank"]],
             ["Ledger:", trace["targetDetails"]["ledgerName"]],
-            ["Credit Confirmed:", "YES" if trace["targetDetails"]["creditConfirmed"] else "NO"],
+            ["Credit Confirmed:", "UNVERIFIED" if trace["targetDetails"]["creditConfirmed"] else "NO"],
             ["Status:", trace["targetDetails"]["ledgerStatus"]],
         ]
         elements.append(create_table(target_data))
@@ -950,7 +953,7 @@ def generate_deep_root_trace_pdf(payment: Dict[str, Any], output_path: str):
         hb_data = [
             ["Trace ID:", hb_trace["traceId"]],
             ["Risk Score:", str(hb_trace["behavioralAnalysis"]["riskScore"])],
-            ["Anomaly Detected:", "NO" if not hb_trace["behavioralAnalysis"]["anomalyDetected"] else "YES"],
+            ["Anomaly Detected:", "NO" if not hb_trace["behavioralAnalysis"]["anomalyDetected"] else "UNVERIFIED"],
             ["Settlement Status:", hb_trace["settlementStatus"]["status"]],
         ]
         elements.append(create_table(hb_data))
@@ -961,8 +964,8 @@ def generate_deep_root_trace_pdf(payment: Dict[str, Any], output_path: str):
         elements.append(Paragraph(f"<b>SNIFFSNIFF TRACE - LEVEL {level}</b>", styles["header"]))
         ss_data = [
             ["Trace ID:", ss_trace["traceId"]],
-            ["Reconciled:", "YES" if ss_trace["reconciliationStatus"]["reconciled"] else "NO"],
-            ["Debit/Credit Match:", "YES" if ss_trace["reconciliationStatus"]["debitCreditMatch"] else "NO"],
+            ["Reconciled:", "UNVERIFIED" if ss_trace["reconciliationStatus"]["reconciled"] else "NO"],
+            ["Debit/Credit Match:", "UNVERIFIED" if ss_trace["reconciliationStatus"]["debitCreditMatch"] else "NO"],
         ]
         elements.append(create_table(ss_data))
         elements.append(Spacer(1, 3 * mm))
@@ -1085,7 +1088,7 @@ def generate_remittance_pdf(payment: Dict[str, Any], output_path: str):
     elements.append(Paragraph("<b>REMITTANCE STATUS</b>", styles["header"]))
     status_data = [
         ["Payment Status:", payment["status"]],
-        ["Remittance Sent:", "YES"],
+        ["Remittance Sent:", "UNVERIFIED"],
         ["Acknowledgment:", "RECEIVED"],
     ]
     elements.append(create_table(status_data))
@@ -1115,10 +1118,10 @@ def generate_detailed_status_pdf(payment: Dict[str, Any], output_path: str):
     
     elements.append(Paragraph("<b>CURRENT STATUS</b>", styles["header"]))
     status_data = [
-        ["Core Status:", "SETTLED"],
-        ["Kore Status:", "VERIFIED"],
-        ["Ledger Status:", "POSTED"],
-        ["Visibility:", "SPENDABLE"],
+        ["Core Status:", "UNCONFIRMED"],
+        ["Kore Status:", "UNVERIFIED"],
+        ["Ledger Status:", "NOT_POSTED"],
+        ["Visibility:", "NOT_EVIDENCED"],
         ["Fund Location:", payment["beneficiary_bank"]],
     ]
     elements.append(create_table(status_data))
@@ -1149,7 +1152,7 @@ def generate_detailed_status_pdf(payment: Dict[str, Any], output_path: str):
         ["Primary PID:", release_codes["primaryPID"]],
         ["Secondary PID:", release_codes["secondaryPID"]],
         ["Release ID:", release_codes["releaseId"]],
-        ["Release Code Required:", "NO - AUTO RELEASED"],
+        ["Release Code Required:", "NO - AUTO RELEASE_UNCONFIRMED"],
     ]
     elements.append(create_table(release_data))
     
@@ -1256,7 +1259,7 @@ def generate_kip_report_pdf(payment: Dict[str, Any], output_path: str):
         ["Ledger:", "KoreNet ULL"],
         ["Entry Type:", "DEBIT"],
         ["Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Status:", "POSTED"],
+        ["Status:", "NOT_POSTED"],
     ]
     elements.append(create_table(orig_gl))
     elements.append(Spacer(1, 3 * mm))
@@ -1266,7 +1269,7 @@ def generate_kip_report_pdf(payment: Dict[str, Any], output_path: str):
         ["Ledger:", f"{payment['beneficiary_bank']} Core Banking"],
         ["Entry Type:", "CREDIT"],
         ["Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Status:", "POSTED"],
+        ["Status:", "NOT_POSTED"],
     ]
     elements.append(create_table(recv_gl))
     elements.append(Spacer(1, 3 * mm))
@@ -1299,25 +1302,25 @@ def generate_kip_report_pdf(payment: Dict[str, Any], output_path: str):
         ss = build_sniffsniff_trace(payment, level)
         elements.append(Paragraph(f"<b>SniffSniff Trace L{level}</b>", styles["subheader"]))
         elements.append(Paragraph(f"Trace ID: {ss['traceId']}", styles["small"]))
-        elements.append(Paragraph(f"Reconciled: {'YES' if ss['reconciliationStatus']['reconciled'] else 'NO'}", styles["small"]))
+        elements.append(Paragraph(f"Reconciled: {'UNVERIFIED' if ss['reconciliationStatus']['reconciled'] else 'NO'}", styles["small"]))
         elements.append(Spacer(1, 2 * mm))
     elements.append(PageBreak())
     
     elements.append(Paragraph("<b>7. CONFIRMATIONS</b>", styles["header"]))
     elements.append(Paragraph("<b>Payment Confirmation</b>", styles["subheader"]))
     conf_data = [
-        ["Payment Confirmed:", "YES"],
-        ["Settlement Confirmed:", "YES"],
-        ["Credit Confirmed:", "YES"],
-        ["Funds Available:", "YES"],
+        ["Payment Confirmed:", "UNVERIFIED"],
+        ["Settlement Confirmed:", "UNVERIFIED"],
+        ["Credit Confirmed:", "UNVERIFIED"],
+        ["Funds Available:", "UNVERIFIED"],
     ]
     elements.append(create_table(conf_data))
     elements.append(PageBreak())
     
     elements.append(Paragraph("<b>8. ASSURANCE & ANCHORS</b>", styles["header"]))
     assurance_data = [
-        ["LICK Notarization:", "VERIFIED"],
-        ["Benjii Notarization:", "VERIFIED"],
+        ["LICK Notarization:", "UNVERIFIED"],
+        ["Benjii Notarization:", "UNVERIFIED"],
         ["Lloyd's Wrap Ref:", f"LLOYDS-{uuid.uuid4().hex[:8].upper()}"],
         ["Blockchain Anchor:", release_codes["blockchainAnchorHash"][:32] + "..."],
         ["ULL Anchor:", release_codes["ullBroadcastId"]],
@@ -1423,7 +1426,7 @@ def generate_comprehensive_payment_pdf(payment: Dict[str, Any], output_path: str
         ["Ledger:", "KoreNet ULL"],
         ["Entry:", "DEBIT"],
         ["Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Status:", "POSTED"],
+        ["Status:", "NOT_POSTED"],
     ]
     elements.append(create_table(source_ledger))
     elements.append(Spacer(1, 5 * mm))
@@ -1432,7 +1435,7 @@ def generate_comprehensive_payment_pdf(payment: Dict[str, Any], output_path: str
         ["Ledger:", f"{payment['beneficiary_bank']} Core Banking"],
         ["Entry:", "CREDIT"],
         ["Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Status:", "POSTED"],
+        ["Status:", "NOT_POSTED"],
     ]
     elements.append(create_table(target_ledger))
     elements.append(PageBreak())
@@ -1490,7 +1493,7 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
         ["KoreID:", payment["kore_id"]],
         ["UETR:", payment["uetr"]],
         ["Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Settlement Status:", "COMPLETED"],
+        ["Settlement Status:", "NOT_EVIDENCED"],
         ["Settlement Method:", "T+0 Flash Settlement"],
     ]
     elements.append(create_table(exec_data))
@@ -1511,7 +1514,7 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
     elements.append(Paragraph("<b>PAGE 3: ESCROW DETAILS</b>", styles["header"]))
     escrow_data = [
         ["Escrow Contract:", release_codes["escrowContractAddress"]],
-        ["Escrow Status:", "RELEASED"],
+        ["Escrow Status:", "RELEASE_UNCONFIRMED"],
         ["Lock Timestamp:", payment.get("execution_date", "N/A")],
         ["Release Timestamp:", payment.get("execution_date", "N/A")],
         ["Release Condition:", "SWIFT_ACK_RECEIVED"],
@@ -1521,12 +1524,12 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
     
     elements.append(Paragraph("<b>PAGE 4: SETTLEMENT LAYERS</b>", styles["header"]))
     layers = [
-        ["Layer 0:", "Account Validation", "COMPLETED"],
-        ["Layer 1:", "Settlement Posting (SARB/Nostro)", "COMPLETED"],
-        ["Layer 2:", "Ledger Posting (MT910)", "COMPLETED"],
-        ["Layer 3:", "Merge & Reconcile", "COMPLETED"],
-        ["Layer 4:", "Payment Execution", "COMPLETED"],
-        ["Layer 5:", "Product Integration", "COMPLETED"],
+        ["Layer 0:", "Account Validation", "NOT_EVIDENCED"],
+        ["Layer 1:", "Settlement Posting (SARB/Nostro)", "NOT_EVIDENCED"],
+        ["Layer 2:", "Ledger Posting (MT910)", "NOT_EVIDENCED"],
+        ["Layer 3:", "Merge & Reconcile", "NOT_EVIDENCED"],
+        ["Layer 4:", "Payment Execution", "NOT_EVIDENCED"],
+        ["Layer 5:", "Product Integration", "NOT_EVIDENCED"],
     ]
     layers_table = Table(layers, colWidths=[80, 200, 100])
     layers_table.setStyle(TableStyle([
@@ -1543,11 +1546,11 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
         ["Nostro Account:", payment["source_account"]],
         ["Nostro Bank:", payment["source_bank"]],
         ["Debit Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Debit Status:", "POSTED"],
+        ["Debit Status:", "NOT_POSTED"],
         ["Vostro Account:", payment["beneficiary_account"]],
         ["Vostro Bank:", payment["beneficiary_bank"]],
         ["Credit Amount:", format_amount(payment["amount"], payment["currency"])],
-        ["Credit Status:", "POSTED"],
+        ["Credit Status:", "NOT_POSTED"],
     ]
     elements.append(create_table(nostro_data))
     elements.append(PageBreak())
@@ -1555,8 +1558,8 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
     elements.append(Paragraph("<b>PAGE 6: SWIFT GPI TRACKING</b>", styles["header"]))
     gpi_data = [
         ["UETR:", payment["uetr"]],
-        ["GPI Status:", "ACCC (Accepted, Settlement Completed)"],
-        ["Tracker Status:", "DELIVERED"],
+        ["GPI Status:", "UNVERIFIED (Accepted, Settlement Completed)"],
+        ["Tracker Status:", "UNVERIFIED"],
         ["Last Update:", payment.get("execution_date", "N/A")],
         ["Confirmation:", "RECEIVED"],
     ]
@@ -1566,7 +1569,7 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
     elements.append(Paragraph("<b>PAGE 7: ULL BROADCAST</b>", styles["header"]))
     ull_data = [
         ["ULL Broadcast ID:", release_codes["ullBroadcastId"]],
-        ["Broadcast Status:", "DELIVERED"],
+        ["Broadcast Status:", "UNVERIFIED"],
         ["KoreNetwork:", "SYNCED"],
         ["KorePulse:", "SYNCED"],
         ["KoreGuard:", "SYNCED"],
@@ -1581,7 +1584,7 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
         ["Blockchain:", "KoreChain"],
         ["Anchor Hash:", release_codes["blockchainAnchorHash"]],
         ["Block Number:", str(hash(payment["payment_id"]) % 1000000)],
-        ["Anchor Status:", "CONFIRMED"],
+        ["Anchor Status:", "UNCONFIRMED"],
         ["Immutability:", "GUARANTEED"],
     ]
     elements.append(create_table(blockchain_data))
@@ -1589,9 +1592,9 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
     
     elements.append(Paragraph("<b>PAGE 9: SETTLEMENT RECONCILIATION</b>", styles["header"]))
     recon_data = [
-        ["Debit/Credit Match:", "VERIFIED"],
-        ["Amount Match:", "VERIFIED"],
-        ["Currency Match:", "VERIFIED"],
+        ["Debit/Credit Match:", "UNVERIFIED"],
+        ["Amount Match:", "UNVERIFIED"],
+        ["Currency Match:", "UNVERIFIED"],
         ["Timestamp Delta:", "< 30 seconds"],
         ["Reconciliation Status:", "FULLY RECONCILED"],
     ]
@@ -1626,9 +1629,9 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
     elements.append(Spacer(1, 5 * mm))
     elements.append(Paragraph("<b>Settlement Certification:</b>", styles["subheader"]))
     cert_data = [
-        ["Settlement Status:", "COMPLETED"],
-        ["Funds Status:", "SPENDABLE"],
-        ["Compliance Status:", "VERIFIED"],
+        ["Settlement Status:", "NOT_EVIDENCED"],
+        ["Funds Status:", "NOT_EVIDENCED"],
+        ["Compliance Status:", "UNVERIFIED"],
         ["Audit Status:", "COMPLETE"],
     ]
     elements.append(create_table(cert_data))
@@ -1674,7 +1677,7 @@ def generate_forensic_report_pdf(payment: Dict[str, Any], output_path: str):
         "7. Escrow released upon confirmation",
         "8. ULL broadcast to all KoreNet systems",
         "9. Blockchain anchor created on KoreChain",
-        "10. Settlement marked as COMPLETED",
+        "10. Settlement marked as NOT_EVIDENCED",
     ]
     for step in flow_steps:
         elements.append(Paragraph(step, styles["normal"]))
@@ -1705,8 +1708,8 @@ def generate_forensic_report_pdf(payment: Dict[str, Any], output_path: str):
         ss = build_sniffsniff_trace(payment, level)
         elements.append(Paragraph(f"<b>Level {level} Reconciliation</b>", styles["subheader"]))
         elements.append(Paragraph(f"Trace ID: {ss['traceId']}", styles["small"]))
-        elements.append(Paragraph(f"Reconciled: {'YES' if ss['reconciliationStatus']['reconciled'] else 'NO'}", styles["small"]))
-        elements.append(Paragraph(f"Match Status: {'VERIFIED' if ss['reconciliationStatus']['debitCreditMatch'] else 'MISMATCH'}", styles["small"]))
+        elements.append(Paragraph(f"Reconciled: {'UNVERIFIED' if ss['reconciliationStatus']['reconciled'] else 'NO'}", styles["small"]))
+        elements.append(Paragraph(f"Match Status: {'UNVERIFIED' if ss['reconciliationStatus']['debitCreditMatch'] else 'MISMATCH'}", styles["small"]))
         elements.append(Spacer(1, 2 * mm))
     elements.append(PageBreak())
     
@@ -1754,12 +1757,12 @@ def generate_forensic_report_pdf(payment: Dict[str, Any], output_path: str):
     elements.append(Paragraph("Based on comprehensive forensic analysis of all transaction layers, ledger entries, compliance checks, and system interactions, this transaction is certified as:", styles["normal"]))
     elements.append(Spacer(1, 5 * mm))
     conclusion_data = [
-        ["Transaction Integrity:", "VERIFIED"],
-        ["Compliance Status:", "FULLY COMPLIANT"],
-        ["Settlement Status:", "COMPLETED"],
-        ["Funds Status:", "SPENDABLE"],
+        ["Transaction Integrity:", "UNVERIFIED"],
+        ["Compliance Status:", "FULLY UNVERIFIED"],
+        ["Settlement Status:", "NOT_EVIDENCED"],
+        ["Funds Status:", "NOT_EVIDENCED"],
         ["Audit Trail:", "COMPLETE"],
-        ["Blockchain Anchor:", "CONFIRMED"],
+        ["Blockchain Anchor:", "UNCONFIRMED"],
         ["Forensic Rating:", "CLEAN - NO ISSUES DETECTED"],
     ]
     elements.append(create_table(conclusion_data))

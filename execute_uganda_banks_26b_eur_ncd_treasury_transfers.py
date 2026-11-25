@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import requests
 
 #!/usr/bin/env python3
@@ -563,8 +566,8 @@ def broadcast_to_ull_and_all_systems_with_apo(bank_key: str, transaction_data: d
         "targets": systems,
         "timestamp": broadcast_timestamp.isoformat(),
         "apoVisibility": {
-            "targetState": "SPENDABLE",
-            "states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+            "targetState": "NOT_EVIDENCED",
+            "states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
         },
     }
 
@@ -594,7 +597,7 @@ def broadcast_to_ull_and_all_systems_with_apo(bank_key: str, transaction_data: d
             "totalSystemsBroadcast": len(systems),
             "masterBroadcastId": broadcast_id,
             "apoVisibility": "GLOBALLY_VISIBLE",
-            "currentApoState": "SPENDABLE",
+            "currentApoState": "NOT_EVIDENCED",
             "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
             "api_response": result,
         }
@@ -679,12 +682,12 @@ def execute_escrow_settlement_smart_contract(
             "timestamp": get_timestamp().isoformat(),
         },
         "deed": {
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "deedId": f"DEED-{bank_key.upper()}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": get_timestamp().isoformat(),
         },
         "origin": {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "originId": f"ORIGIN-{bank_key.upper()}-{uuid.uuid4().hex[:8].upper()}",
             "sourceVerified": True,
         },
@@ -704,8 +707,8 @@ def run_release_workflow(bank_key: str, bank_config: dict):
     return {
         "releaseId": f"REL-{bank_key.upper()}-{uuid.uuid4().hex[:12].upper()}",
         "finalRecon": "RECONCILED",
-        "completionWorkflow": "COMPLETED",
-        "releaseStatus": "RELEASED",
+        "completionWorkflow": "NOT_EVIDENCED",
+        "releaseStatus": "RELEASE_UNCONFIRMED",
         "balanceSheet": True,
         "fullControl": True,
         "markedCompleted": True,
@@ -898,7 +901,7 @@ def generate_treasury_account_confirmation_pdf(
         ("Interest Rate:", f"{NCD_CONFIG['interest_rate']}%"),
         ("", ""),
         ("APO Visibility:", ""),
-        ("Status:", "SPENDABLE"),
+        ("Status:", "NOT_EVIDENCED"),
         ("Visibility:", "GLOBALLY VISIBLE"),
         ("KoreID:", ncd_data["kore_id"]),
         ("UETR:", ncd_data.get("uetr", "")),
@@ -954,7 +957,7 @@ def generate_deep_route_trace_pdf(
 
     # Trace Layers
     trace_layers = [
-        ("Layer 1 - Origin", "Kore Collective Treasury", "VERIFIED"),
+        ("Layer 1 - Origin", "Kore Collective Treasury", "UNVERIFIED"),
         (
             "Layer 2 - Routing",
             f"KoreRouter -> {bank_config['intermediary_bank']}",
@@ -963,13 +966,13 @@ def generate_deep_route_trace_pdf(
         (
             "Layer 3 - Settlement",
             f"{bank_config['intermediary_swift']} -> {bank_config['swift_code']}",
-            "SETTLED",
+            "UNCONFIRMED",
         ),
-        ("Layer 4 - Destination", bank_config["bank_name"], "DELIVERED"),
+        ("Layer 4 - Destination", bank_config["bank_name"], "UNVERIFIED"),
         (
             "Layer 5 - Balance Sheet",
             f"{bank_config['legal_name']} Balance Sheet",
-            "CREDITED",
+            "NOT CREDITED",
         ),
     ]
 
@@ -999,7 +1002,7 @@ def generate_deep_route_trace_pdf(
         f"4. UETR: {ncd_data.get('uetr', '')}",
         f"5. KoreID: {ncd_data['kore_id']}",
         f"6. Amount: EUR {bank_config['transfer_amount']:,.2f}",
-        f"7. Status: SPENDABLE on {bank_config['legal_name']} Balance Sheet",
+        f"7. Status: NOT_EVIDENCED on {bank_config['legal_name']} Balance Sheet",
         f"8. Contact: {bank_config['address']}",
     ]
 
@@ -1149,7 +1152,7 @@ def execute_bank_transfer(bank_key: str, bank_config: dict, output_dir: str):
             "deep_route_trace": trace_pdf,
         },
         "execution_timestamp": timestamp.isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
     print(f"\n{'='*100}")
@@ -1162,7 +1165,7 @@ def execute_bank_transfer(bank_key: str, bank_config: dict, output_dir: str):
     print(f"Total Interest (5 years): EUR {interest['total_interest']:,.2f}")
     print(f"APO Visibility: GLOBALLY VISIBLE & SPENDABLE")
     print(
-        f"Final Status: COMPLETED - FUNDS ON {bank_config['bank_name'].upper()} BALANCE SHEET"
+        f"Final Status: NOT_EVIDENCED - FUNDS ON {bank_config['bank_name'].upper()} BALANCE SHEET"
     )
     print(f"{'='*100}\n")
 

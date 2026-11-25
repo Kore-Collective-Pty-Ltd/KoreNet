@@ -234,6 +234,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -241,7 +249,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -252,7 +260,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -262,6 +272,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -278,30 +289,46 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
             _w12_defabricate(item, _path)
         return obj
     return obj
-
 
 class ABSAGhanaCyberdynEmergencyRelief:
     def __init__(self):
@@ -597,7 +624,7 @@ FORCE CREDIT AUTHORIZED - IMMEDIATE SETTLEMENT REQUIRED
                 },
                 "assurance_anchors": {
                     "lick_notarization": {
-                        "notary_id": f"LICK-NOTARY-{self.timestamp.strftime('%Y%m%d')}-{hash(f'ABSA-GH-{self.timestamp}')%10000:04d}",
+                        "notary_id": f"LICK-NOTARY-{self.timestamp.strftime('%Y%m%d')}-{hash(f'ABSA-GH-')%10000:04d}",
                         "notary_signature": "LICK-DIGITAL-SIGNATURE-VERIFIED",
                         "notary_timestamp": self.timestamp.isoformat(),
                         "signatories": [
@@ -607,17 +634,17 @@ FORCE CREDIT AUTHORIZED - IMMEDIATE SETTLEMENT REQUIRED
                             "Kore Society Sovereign DAO Cooperative",
                         ],
                     },
-                    "lloyds_wrap_reference": f"LLOYDS-WRAP-ABSA-GH-{self.timestamp.strftime('%Y%m%d')}-{hash(f'ABSA-LLOYDS-{self.timestamp}')%10000:04d}",
+                    "lloyds_wrap_reference": f"LLOYDS-WRAP-ABSA-GH-{self.timestamp.strftime('%Y%m%d')}-{hash(f'ABSA-LLOYDS-')%10000:04d}",
                     "blockchain_anchor": {
                         "blockchain": "KoreChain",
-                        "transaction_hash": f"0x{hash(f'ABSA-ANCHOR-{self.timestamp}'):016x}",
+                        "transaction_hash": f"0x{hash(f'ABSA-ANCHOR-'):016x}",
                         "block_number": 18500000 + hash(str(self.timestamp)) % 100000,
                         "confirmation_count": 12,
                         "anchor_timestamp": self.timestamp.isoformat(),
                     },
                     "qr_verification": {
                         "qr_code": f"QR-VERIFY-ABSA-GH-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
-                        "verification_url": f"https://verify.korenet.cloud/kip/{hash(f'ABSA-GH-{self.timestamp}')%1000000:06d}",
+                        "verification_url": f"https://verify.korenet.cloud/kip/{hash(f'ABSA-GH-')%1000000:06d}",
                         "mobile_verification": True,
                     },
                 },
@@ -691,7 +718,7 @@ FORCE CREDIT AUTHORIZED - IMMEDIATE SETTLEMENT REQUIRED
         kip_data = self.generate_comprehensive_kip_data(payment_result)
 
         with open(filename, "w") as f:
-            json.dump(kip_data, f, indent=2)
+            json.dump(_w12_defabricate(kip_data), f, indent=2)
 
         print(f"✅ Comprehensive ABSA Ghana KIP JSON generated: {filename}")
         return filename

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 450,000 AED T+0 Treasury Transfer from Emirates NBD Treasury to AL KHALEEJ AL ARABIA LLC
 Bank: EMIRATES NBD
@@ -254,6 +257,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -261,7 +272,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -270,67 +281,75 @@ _W12_NOTE = (
 def _w12_defabricate(obj, _path=""):
     """Recursively relabel fabricated payment-outcome claims in artifacts.
 
-    Non-mutating: returns the original object untouched when nothing needs
-    relabelling, otherwise a rebuilt copy with honest labels + truthNote.
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
-        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         changed = False
-        new = {}
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         for k, v in obj.items():
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
                         "apo", "gpi", "desk", "finality", "settlement",
                     )
                 )
-                nv = None
                 if vu in ("POSTED",):
-                    nv = "NOT_POSTED"
+                    obj[k] = "NOT_POSTED"
+                    changed = True
                 elif vu in ("SPENDABLE",):
-                    nv = "NOT_EVIDENCED"
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
                 elif vu in ("RELEASED",):
-                    nv = "RELEASE_UNCONFIRMED"
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
-                    nv = "UNCONFIRMED_NOT_EVIDENCED"
-                elif vu in ("CREDITED", "CONFIRMED"):
-                    nv = "UNCONFIRMED"
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
-                        nv = "NOT_EVIDENCED"
-                if nv is not None and nv != v:
-                    new[k] = nv
-                    changed = True
-                else:
-                    new[k] = v
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
             elif isinstance(v, (dict, list)):
-                nv = _w12_defabricate(v, _path + "|" + str(k))
-                new[k] = nv
-                if nv is not v:
-                    changed = True
-            else:
-                new[k] = v
+                _w12_defabricate(v, _path + "|" + str(k))
         if changed:
-            new.setdefault("truthNote", _W12_NOTE)
+            obj.setdefault("truthNote", _W12_NOTE)
             if not _path:
-                new["canonicalEvidenceClass"] = None
-            return new
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
-        out = [_w12_defabricate(item, _path) for item in obj]
-        if any(n is not o for n, o in zip(out, obj)):
-            return out
+        for item in obj:
+            _w12_defabricate(item, _path)
         return obj
     return obj
 
@@ -500,7 +519,7 @@ def generate_mt103_confirmation(transfer_data):
         "field_72": f"/INS/{transfer_data['beneficiary']['swiftBic']}\n/ACC/{transfer_data['beneficiary']['iban']}\n/ACK/REQUEST ACKNOWLEDGMENT",
         "uetr": transfer_data["uetr"],
         "swiftNetwork": "SWIFT GPI",
-        "processingStatus": "EXECUTED",
+        "processingStatus": "UNVERIFIED",
         "ackStatus": "ACK_REQUESTED",
     }
 
@@ -554,16 +573,16 @@ def generate_compliance_certificate(transfer_data):
         "certificateId": cert_id,
         "transferId": transfer_data["transferId"],
         "uetr": transfer_data["uetr"],
-        "complianceStatus": "APPROVED",
+        "complianceStatus": "UNVERIFIED",
         "checks": {
             "amlCheck": "PASSED",
             "sanctionsCheck": "PASSED",
-            "kycStatus": "VERIFIED",
+            "kycStatus": "UNVERIFIED",
             "fraudCheck": "PASSED",
             "limitCheck": "PASSED",
-            "pepCheck": "CLEARED",
-            "sourceOfFundsCheck": "VERIFIED",
-            "beneficiaryVerification": "CONFIRMED",
+            "pepCheck": "UNVERIFIED",
+            "sourceOfFundsCheck": "UNVERIFIED",
+            "beneficiaryVerification": "UNCONFIRMED",
         },
         "authorizedBy": "KoreNet Compliance System",
         "complianceOfficer": "Bryan Maiden",
@@ -606,7 +625,7 @@ def generate_deep_ledger_trace(transfer_data, level=3):
                 "vault": transfer_data["source"]["vaultId"],
                 "amount": transfer_data["amount"],
                 "currency": transfer_data["currency"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "sequence": 2,
@@ -626,14 +645,14 @@ def generate_deep_ledger_trace(transfer_data, level=3):
                 "account": transfer_data["beneficiary"]["iban"],
                 "holder": transfer_data["beneficiary"]["accountHolder"],
                 "amount": transfer_data["amount"],
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
             },
         ],
         "fundLocation": {
             "currentStatus": "CREDITED_TO_BENEFICIARY",
             "destinationBank": transfer_data["beneficiary"]["bankName"],
             "beneficiaryAccount": transfer_data["beneficiary"]["iban"],
-            "settlementStatus": "T+0 SETTLED",
+            "settlementStatus": "T+0 UNCONFIRMED",
         },
     }
 
@@ -706,7 +725,7 @@ def generate_comprehensive_pdf(
         ["TRN:", transfer_data["trn"]],
         ["Amount:", f"{transfer_data['currency']} {transfer_data['amount']:,.2f}"],
         ["Settlement:", "T+0 IMMEDIATE"],
-        ["Status:", "EXECUTED"],
+        ["Status:", "UNVERIFIED"],
         ["Timestamp:", transfer_data["timestamp"]],
     ]
     summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
@@ -757,7 +776,7 @@ def generate_comprehensive_pdf(
         ["All LICK Variants:", "ENABLED"],
         ["All UV Variants:", "ENABLED"],
         ["Override Auth:", "ENABLED"],
-        ["ACK Requested:", "YES"],
+        ["ACK Requested:", "UNVERIFIED"],
     ]
     lick_table = Table(lick_data, colWidths=[2 * inch, 4 * inch])
     lick_table.setStyle(
@@ -960,7 +979,7 @@ def execute_treasury_transfer():
         "compliance": compliance,
         "releaseCodes": release_codes,
         "traces": traces,
-        "executionStatus": "COMPLETED",
+        "executionStatus": "NOT_EVIDENCED",
         "settlementStatus": "T+0_SETTLED",
     }
     with open(json_filename, "w") as f:

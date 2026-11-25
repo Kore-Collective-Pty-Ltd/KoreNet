@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Forced Credit, Release, and Settlement Execution with Universal Bank Instruction ULL Broadcast
 ==============================================================================================
@@ -487,7 +490,7 @@ class ForcedCreditReleaseSettleOrchestrator:
                 )
                 if response.status_code in [200, 201, 202]:
                     logger.debug(
-                        f"   UBI Broadcast #{broadcast_count} to {target}: SUCCESS"
+                        f"   UBI Broadcast #{broadcast_count} to {target}: NOT_EVIDENCED"
                     )
                 else:
                     logger.debug(
@@ -788,7 +791,7 @@ class ForcedCreditReleaseSettleOrchestrator:
         return {
             "success": True,
             "forced_credit_id": forced_credit_id,
-            "status": "CREDITED",
+            "status": "NOT CREDITED",
             "timestamp": timestamp,
         }
 
@@ -890,7 +893,7 @@ class ForcedCreditReleaseSettleOrchestrator:
             "sync_id": sync_id,
             "ull_broadcast_id": ull_broadcast_id,
             "reinstate_id": reinstate_id,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": timestamp,
         }
 
@@ -956,11 +959,11 @@ class ForcedCreditReleaseSettleOrchestrator:
             "escrow": {
                 "escrow_address": escrow_address,
                 "escrow_hash": escrow_hash,
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             "treasury": {
                 "treasury_hold_id": treasury_hold_id,
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
             },
             "swift_messages": {
                 "mt103_reference": mt103_reference,
@@ -974,7 +977,7 @@ class ForcedCreditReleaseSettleOrchestrator:
             },
             "settlement": {
                 "settlement_type": "T+0",
-                "settlement_status": "COMPLETED",
+                "settlement_status": "NOT_EVIDENCED",
                 "bank_confirmation": "RECEIVED",
             },
             "authorization": {
@@ -1004,7 +1007,7 @@ class ForcedCreditReleaseSettleOrchestrator:
             {
                 "forced_settle_id": forced_settle_id,
                 "escrow_address": escrow_address,
-                "settlement_status": "COMPLETED",
+                "settlement_status": "NOT_EVIDENCED",
             },
         )
 
@@ -1017,7 +1020,7 @@ class ForcedCreditReleaseSettleOrchestrator:
             "mt103_reference": mt103_reference,
             "pacs008_reference": pacs008_reference,
             "compliance_certificate": compliance_certificate,
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp,
         }
 
@@ -1490,9 +1493,9 @@ KoreNet Primary Settlement Node
 
         ops_data = [
             ["Operation", "ID", "Status"],
-            ["Forced Credit", result.forced_credit_id, "CREDITED"],
-            ["Forced Release", result.forced_release_id, "RELEASED"],
-            ["Forced Settle", result.forced_settle_id, "SETTLED"],
+            ["Forced Credit", result.forced_credit_id, "NOT CREDITED"],
+            ["Forced Release", result.forced_release_id, "RELEASE_UNCONFIRMED"],
+            ["Forced Settle", result.forced_settle_id, "UNCONFIRMED"],
         ]
 
         ops_table = Table(ops_data, colWidths=[120, 200, 100])

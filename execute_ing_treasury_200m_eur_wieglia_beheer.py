@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ING BANK TREASURY TRANSFER - EUR 200,000,000 TO WIEGLIA BEHEER B.V.
 ================================================================================
@@ -304,7 +307,7 @@ LICK_CONFIG = {
 UV_CONFIG = {
     "enabled": True,
     "versions": ["v1", "v2", "v3", "v4", "v5"],
-    "visibilityLevels": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+    "visibilityLevels": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
     "broadcastTargets": [
         "KoreNetwork",
         "KorePulse",
@@ -602,12 +605,12 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
         "workflow_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
         "workflow_type": "TREASURY_TRANSFER_MT103_GPI",
         "initiated_at": now.isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "phases": [
             {
                 "phase": 1,
                 "name": "INITIATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "Validate transfer request",
@@ -619,24 +622,24 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 2,
                 "name": "COMPLIANCE_VALIDATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
-                    "AML screening - CLEARED",
-                    "KYC verification - VERIFIED",
-                    "Sanctions check - CLEARED",
-                    "PEP screening - CLEARED",
+                    "AML screening - UNVERIFIED",
+                    "KYC verification - UNVERIFIED",
+                    "Sanctions check - UNVERIFIED",
+                    "PEP screening - UNVERIFIED",
                     "FATF Travel Rule - COMPLIANT",
                 ],
             },
             {
                 "phase": 3,
                 "name": "LICK_AUTHENTICATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "LICK v1-v6 authentication - PASSED",
-                    "Blanket lift authorization - APPROVED",
+                    "Blanket lift authorization - UNVERIFIED",
                     "Multi-signature validation - 4/4 SIGNATURES",
                     "HMAC-SHA256 verification - VALID",
                 ],
@@ -644,7 +647,7 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 4,
                 "name": "ESCROW_FUNDING",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "Reserve funds in escrow",
@@ -656,7 +659,7 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 5,
                 "name": "KORE_ROUTER_DISPATCH",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "Route to ING Bank Treasury",
@@ -668,7 +671,7 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 6,
                 "name": "SETTLEMENT_EXECUTION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "T+0 settlement initiated",
@@ -680,7 +683,7 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 7,
                 "name": "FORCE_RELEASE",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "Force release to customer initiated",
@@ -692,7 +695,7 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 8,
                 "name": "ULL_BROADCAST",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "Broadcast to KoreNetwork",
@@ -707,7 +710,7 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 9,
                 "name": "LEDGER_SYNC_MERGE",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "Sync with CoreLedger",
@@ -721,7 +724,7 @@ def execute_kore_orchestrator_workflow(identifiers: Dict, config: Dict) -> Dict:
             {
                 "phase": 10,
                 "name": "KIP_RESYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "actions": [
                     "Generate KIP Report Pack",
@@ -816,7 +819,7 @@ def execute_escrow_settlement(identifiers: Dict, config: Dict) -> Dict:
         "escrow_id": identifiers["escrow_id"],
         "contract_type": "TREASURY_TRANSFER_ESCROW",
         "timestamp": now.isoformat(),
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "amount": {
             "value": config["amount"],
             "currency": config["currency"],
@@ -859,7 +862,7 @@ def execute_escrow_settlement(identifiers: Dict, config: Dict) -> Dict:
         "smart_contract": {
             "address": f"0x{uuid.uuid4().hex[:40]}",
             "network": "KoreChain",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "gas_used": 21000,
             "transaction_hash": f"0x{generate_blockchain_hash(identifiers['escrow_id'])}",
         },
@@ -915,7 +918,7 @@ def execute_lick_authentication(identifiers: Dict, config: Dict) -> Dict:
         lick_auth["versions"][version] = {
             "tier": tier,
             "signature": signature,
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "timestamp": now.isoformat(),
         }
 
@@ -950,10 +953,10 @@ def execute_uv_visibility(identifiers: Dict, config: Dict) -> Dict:
         "status": "FULLY_VISIBLE",
         "versions": {},
         "visibility_pipeline": {
-            "VISIBLE": {"status": "COMPLETED", "timestamp": now.isoformat()},
-            "DEPENDABLE": {"status": "COMPLETED", "timestamp": now.isoformat()},
-            "AVAILABLE": {"status": "COMPLETED", "timestamp": now.isoformat()},
-            "SPENDABLE": {"status": "COMPLETED", "timestamp": now.isoformat()},
+            "VISIBLE": {"status": "NOT_EVIDENCED", "timestamp": now.isoformat()},
+            "DEPENDABLE": {"status": "NOT_EVIDENCED", "timestamp": now.isoformat()},
+            "AVAILABLE": {"status": "NOT_EVIDENCED", "timestamp": now.isoformat()},
+            "NOT_EVIDENCED": {"status": "NOT_EVIDENCED", "timestamp": now.isoformat()},
         },
         "broadcast_status": {},
     }
@@ -962,7 +965,7 @@ def execute_uv_visibility(identifiers: Dict, config: Dict) -> Dict:
     for version in UV_CONFIG["versions"]:
         uv_result["versions"][version] = {
             "status": "ACTIVE",
-            "visibility_level": "SPENDABLE",
+            "visibility_level": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         }
 
@@ -989,62 +992,62 @@ def execute_release_workflow(identifiers: Dict, config: Dict) -> Dict:
     release_workflow = {
         "workflow_id": f"REL-WF-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": now.isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "release_id": identifiers["release_id"],
         "steps": [
             {
                 "step": 1,
                 "name": "FUND_RELEASE_FROM_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "Funds released from ING Treasury vault",
             },
             {
                 "step": 2,
                 "name": "DISSOLVE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "Vault pairings dissolved (preserved accounts excluded)",
             },
             {
                 "step": 3,
                 "name": "MASTER_VAULT_SYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "Master vault synchronized",
             },
             {
                 "step": 4,
                 "name": "ULL_BROADCAST",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "ULL broadcast to all systems completed",
             },
             {
                 "step": 5,
                 "name": "PAIRING_REINSTATEMENT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "Vault pairings reinstated",
             },
             {
                 "step": 6,
                 "name": "SETTLEMENT_CONFIRMATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "Settlement confirmed - T+0",
             },
             {
                 "step": 7,
                 "name": "DOCUMENTATION_GENERATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "Comprehensive documentation with release notes generated",
             },
             {
                 "step": 8,
                 "name": "FINAL_ULL_SYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now.isoformat(),
                 "details": "Final ULL synchronization completed",
             },
@@ -1080,10 +1083,10 @@ def execute_kip_resync(identifiers: Dict, config: Dict, all_results: Dict) -> Di
     kip_resync = {
         "resync_id": f"KIP-RESYNC-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": now.isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "phases": {
             "detection": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "artifacts_found": [
                     "MT103 GPI Message",
                     "PACS.008 Message",
@@ -1095,7 +1098,7 @@ def execute_kip_resync(identifiers: Dict, config: Dict, all_results: Dict) -> Di
                 "missing_stages": [],
             },
             "rebuild": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "stages_rebuilt": [
                     "Initiation",
                     "Compliance Checks",
@@ -1107,7 +1110,7 @@ def execute_kip_resync(identifiers: Dict, config: Dict, all_results: Dict) -> Di
                 ],
             },
             "reconcile": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "gl_reconciled": True,
                 "messages_reconciled": True,
                 "acks_reconciled": True,
@@ -1152,7 +1155,7 @@ def execute_ledger_broadcast_sync(identifiers: Dict, config: Dict) -> Dict:
     ledger_sync = {
         "sync_id": f"LEDGER-SYNC-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": now.isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "ledgers": {
             "CoreLedger": {
                 "status": "SYNCED",
@@ -1279,7 +1282,7 @@ def generate_hummingbird_trace(identifiers: Dict, config: Dict, level: int) -> D
             "reference_validated": True,
         },
         "monitoring": {
-            "real_time_status": "COMPLETED",
+            "real_time_status": "NOT_EVIDENCED",
             "alerts_triggered": 0,
             "compliance_flags": [],
         },
@@ -1737,7 +1740,7 @@ def generate_comprehensive_pdf(
     for target, data in uv.get("broadcast_status", {}).items():
         story.append(
             Paragraph(
-                f"{target}: {data['status']} - ACK: {'YES' if data['ack_received'] else 'NO'}",
+                f"{target}: {data['status']} - ACK: {'UNVERIFIED' if data['ack_received'] else 'NO'}",
                 small_style,
             )
         )
@@ -1790,7 +1793,7 @@ def generate_comprehensive_pdf(
     for target, data in ledger_sync.get("broadcast_targets", {}).items():
         story.append(
             Paragraph(
-                f"{target}: {data['status']} - ACK: {'YES' if data['ack'] else 'NO'}",
+                f"{target}: {data['status']} - ACK: {'UNVERIFIED' if data['ack'] else 'NO'}",
                 small_style,
             )
         )
@@ -1922,13 +1925,13 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("COMPLIANCE AND CERTIFICATIONS", header_style))
 
     compliance_data = [
-        ["AML Screening", "CLEARED"],
-        ["KYC Verification", "VERIFIED"],
-        ["Sanctions Check", "CLEARED"],
-        ["PEP Screening", "CLEARED"],
-        ["FATF Travel Rule", "COMPLIANT"],
-        ["Basel III", "COMPLIANT"],
-        ["OFAC", "CLEARED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["KYC Verification", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["PEP Screening", "UNVERIFIED"],
+        ["FATF Travel Rule", "UNVERIFIED"],
+        ["Basel III", "UNVERIFIED"],
+        ["OFAC", "UNVERIFIED"],
         ["Compliance Certificate", identifiers["compliance_certificate"]],
     ]
     compliance_table = Table(compliance_data, colWidths=[60 * mm, 100 * mm])
@@ -2005,6 +2008,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -2012,7 +2023,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -2023,7 +2034,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -2033,6 +2046,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -2049,32 +2063,46 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
             _w12_defabricate(item, _path)
         return obj
     return obj
-
-
-
 
 def submit_to_production_rail(payload):
     """Submit payment to KoreNet production rail via real API call"""
@@ -2336,7 +2364,7 @@ def main():
     execution_summary = {
         "execution_timestamp": now.isoformat(),
         "transfer_type": "TREASURY_TRANSFER",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "amount": TRANSFER_CONFIG["amount"],
         "currency": TRANSFER_CONFIG["currency"],
         "source": SOURCE_ACCOUNT,
@@ -2365,7 +2393,7 @@ def main():
     )
 
     with open(summary_path, "w") as f:
-        json.dump(execution_summary, f, indent=2, default=str)
+        json.dump(_w12_defabricate(execution_summary), f, indent=2, default=str)
     print(f"  Summary JSON: {summary_path}")
 
     # Save MT103 message

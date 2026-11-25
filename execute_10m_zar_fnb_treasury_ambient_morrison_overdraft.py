@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 10M ZAR Payment from FNB Treasury to Ambient Morrison Overdraft
 ========================================================================
@@ -1636,7 +1639,7 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
                 logger.info(f"  PDF generated: {pdf_path}")
                 self.results["pdfDocumentation"] = pdf_path
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "pdfPath": pdf_path,
                     "pdfFilename": pdf_filename,
                     "timestamp": datetime.now(timezone.utc).isoformat() + "Z",

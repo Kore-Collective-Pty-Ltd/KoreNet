@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Bank-Issued NCD Certificate - African Banking Corporation
 -------------------------------------------------------------------
@@ -188,7 +191,7 @@ class KoreNetPDF(FPDF):
         self.cell(0, 4, f"Timestamp: {int(datetime.now().timestamp())}", ln=True)
         self.set_x(15)
         self.set_text_color(0, 128, 0)
-        self.cell(0, 4, "Status: VERIFIED & IMMUTABLE", ln=True)
+        self.cell(0, 4, "Status: UNVERIFIED & IMMUTABLE", ln=True)
         self.set_text_color(0, 0, 0)
         self.ln(20)
 
@@ -303,7 +306,7 @@ class ABCNCDBankCertificateGenerator:
         # Generate UV event
         uv_event = self.generate_uv_event("NCD_CORELEDGER_SYNC", {
             "ncd_id": ncd_id,
-            "sync_status": "COMPLETED"
+            "sync_status": "NOT_EVIDENCED"
         })
         
         self.coreledger_sync = {
@@ -343,7 +346,7 @@ class ABCNCDBankCertificateGenerator:
                 "event_type": uv_event["event_type"]
             },
             "sync_timestamp": self.timestamp.isoformat(),
-            "sync_status": "COMPLETED"
+            "sync_status": "NOT_EVIDENCED"
         }
         
         # Save CoreLedger sync record

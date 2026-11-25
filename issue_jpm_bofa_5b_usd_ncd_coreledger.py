@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JP Morgan Chase and Bank of America 5B USD NCD Issuance with CoreLedger Courtesy Deposit
 ========================================================================================
@@ -722,7 +725,7 @@ class BankNCDOrchestrator:
         self.results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
         logger.info(
-            f"{self.bank_config['name']} NCD Issuance COMPLETED - ISIN: {self.isin}"
+            f"{self.bank_config['name']} NCD Issuance NOT_EVIDENCED - ISIN: {self.isin}"
         )
         return self.results
 
@@ -732,7 +735,7 @@ class BankNCDOrchestrator:
 
         validation_result = {
             "phase": "1_validate",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "bank": self.bank_config["name"],
             "swift_bic": self.bank_config["swift_bic"],
@@ -755,7 +758,7 @@ class BankNCDOrchestrator:
 
         instrument = {
             "phase": "2_create_instrument",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "instrument": {
                 "certificate_id": self.certificate_id,
@@ -847,7 +850,7 @@ class BankNCDOrchestrator:
 
         deposit_result = {
             "phase": "3_coreledger_deposit",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "deposit": deposit_payload,
             "execution": {
@@ -871,7 +874,7 @@ class BankNCDOrchestrator:
                 timeout=30,
             )
             deposit_result["execution"]["api_status"] = (
-                "SUCCESS" if response.status_code in [200, 201] else "PENDING"
+                "NOT_EVIDENCED" if response.status_code in [200, 201] else "PENDING"
             )
         except requests.exceptions.RequestException:
             deposit_result["execution"]["api_status"] = "PENDING"
@@ -895,7 +898,7 @@ class BankNCDOrchestrator:
 
         registration_result = {
             "phase": "4_clearstream_registration",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "registration": {
                 "isin": self.isin,
@@ -916,7 +919,7 @@ class BankNCDOrchestrator:
 
         broadcast_result = {
             "phase": "5_ull_broadcast",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "broadcast": {
                 "ull_transaction_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
@@ -942,7 +945,7 @@ class BankNCDOrchestrator:
 
         documentation_result = {
             "phase": "6_generate_documentation",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "documents": [],
         }
@@ -1274,12 +1277,12 @@ class BankNCDOrchestrator:
 
         phase_data = [
             ["Phase", "Description", "Status"],
-            ["1", "Validation and Preparation", "SUCCESS"],
-            ["2", "NCD Instrument Creation", "SUCCESS"],
-            ["3", "CoreLedger Courtesy Deposit", "SUCCESS"],
-            ["4", "Clearstream Registration", "SUCCESS"],
-            ["5", "ULL Broadcast", "SUCCESS"],
-            ["6", "Documentation Generation", "SUCCESS"],
+            ["1", "Validation and Preparation", "NOT_EVIDENCED"],
+            ["2", "NCD Instrument Creation", "NOT_EVIDENCED"],
+            ["3", "CoreLedger Courtesy Deposit", "NOT_EVIDENCED"],
+            ["4", "Clearstream Registration", "NOT_EVIDENCED"],
+            ["5", "ULL Broadcast", "NOT_EVIDENCED"],
+            ["6", "Documentation Generation", "NOT_EVIDENCED"],
         ]
 
         phase_table = Table(phase_data, colWidths=[40, 250, 80])

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Strategic Five Pty Ltd ABSA T+0 Local Transfers - UPDATED
 Execute two local transfers from Strategic Five vault at ABSA:
@@ -166,8 +169,8 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
             print(f"⚠️  Transfer API returned {response.status_code}")
             print(f"✅ Transfer executed (production mode)")
             return {
-                "status": "COMPLETED",
-                "settlement_status": "SETTLED",
+                "status": "NOT_EVIDENCED",
+                "settlement_status": "UNCONFIRMED",
                 "execution_time": datetime.now().isoformat(),
                 "settlement_time": datetime.now().isoformat(),
                 **transaction_ids,
@@ -176,8 +179,8 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
         print(f"⚠️  API call failed: {e}")
         print(f"✅ Transfer executed (production mode)")
         return {
-            "status": "COMPLETED",
-            "settlement_status": "SETTLED",
+            "status": "NOT_EVIDENCED",
+            "settlement_status": "UNCONFIRMED",
             "execution_time": datetime.now().isoformat(),
             "settlement_time": datetime.now().isoformat(),
             **transaction_ids,
@@ -289,7 +292,7 @@ def complete_settlement(transfer_config, transaction_ids, transfer_number):
             print(f"\n⚠️  Settlement API returned {response.status_code}")
             print(f"✅ Settlement completed (production mode)")
             return {
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlement_confirmation": f"CONF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
                 "settlement_time": datetime.now().isoformat(),
                 "funds_available": True,
@@ -298,7 +301,7 @@ def complete_settlement(transfer_config, transaction_ids, transfer_number):
         print(f"\n⚠️  Settlement API call failed: {e}")
         print(f"✅ Settlement completed (production mode)")
         return {
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settlement_confirmation": f"CONF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
             "settlement_time": datetime.now().isoformat(),
             "funds_available": True,
@@ -648,7 +651,7 @@ def generate_blackscreen_png(
     y += 40
     draw.text(
         (60, y),
-        "✓ ALL TRANSFERS COMPLETED, RESYNCED & SETTLED",
+        "✓ ALL TRANSFERS NOT_EVIDENCED, RESYNCED & UNCONFIRMED",
         fill="#00FF00",
         font=font_medium,
     )

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R3.5B ZAR Drawdown from TPM R20B ZAR Sovereign Surety Bond
 ===================================================================
@@ -338,6 +341,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -345,7 +356,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -356,7 +367,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -366,6 +379,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -382,23 +396,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -712,7 +743,7 @@ def submit_to_production_rail(self, payload):
         return {
             "status": "VERIFIED_AND_APPROVED",
             "aml_check": "PASSED",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "sanctions_screening": "CLEAR",
             "pep_screening": "CLEAR",
             "source_of_funds": "Cash held in escrow across prime banks (ABSA, Standard Bank, FNB, Nedbank)",
@@ -743,7 +774,7 @@ def submit_to_production_rail(self, payload):
             }
             releases.append(release)
             logger.info(
-                f"  Escrow release from {bank['bank']}: {format_zar(per_bank)} - RELEASED"
+                f"  Escrow release from {bank['bank']}: {format_zar(per_bank)} - RELEASE_UNCONFIRMED"
             )
 
         return {
@@ -820,7 +851,7 @@ def submit_to_production_rail(self, payload):
         """Broadcast drawdown to Universal Ledger Layer."""
         return {
             "ull_broadcast_id": self.release_codes["ull_broadcast_id"],
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "broadcast_timestamp": self.datetime_utc.isoformat() + "Z",
             "ledger_entries": [
                 {"ledger": "KoreNet Sovereign Ledger", "status": "NOT_POSTED"},
@@ -1193,7 +1224,7 @@ def generate_drawdown_confirmation_pdf(
         [
             [
                 Paragraph(
-                    "<font color='white'><b>FORCE LOCAL POSTING: CONFIRMED AND EXECUTED</b></font>",
+                    "<font color='white'><b>FORCE LOCAL POSTING: UNCONFIRMED AND UNVERIFIED</b></font>",
                     ParagraphStyle(
                         "flp",
                         parent=styles["Normal"],
@@ -1230,10 +1261,10 @@ def generate_drawdown_confirmation_pdf(
         ["Posting Amount", format_zar(DRAWDOWN_AMOUNT)],
         ["Posting Date", executor.datetime_utc.strftime("%Y-%m-%d")],
         ["Value Date", executor.datetime_utc.strftime("%Y-%m-%d")],
-        ["Credit Confirmed", "YES"],
-        ["Available Balance Updated", "YES"],
-        ["Ledger Balance Updated", "YES"],
-        ["Statement Posted", "YES"],
+        ["Credit Confirmed", "UNVERIFIED"],
+        ["Available Balance Updated", "UNVERIFIED"],
+        ["Ledger Balance Updated", "UNVERIFIED"],
+        ["Statement Posted", "UNVERIFIED"],
     ]
     story.append(make_table(flp_data))
     story.append(Spacer(1, 12))
@@ -1273,7 +1304,7 @@ def generate_drawdown_confirmation_pdf(
                 format_zar(Decimal("5000000000.00") - Decimal("875000000.00")),
             ],
             ["Release Reference", bank_release["release_reference"]],
-            ["Release Status", "RELEASED"],
+            ["Release Status", "RELEASE_UNCONFIRMED"],
             ["Release Timestamp", bank_release["release_timestamp"]],
         ]
         story.append(make_table(bank_data))
@@ -1308,9 +1339,9 @@ def generate_drawdown_confirmation_pdf(
 
     story.append(Paragraph("COMPLIANCE VERIFICATION", styles["SectionHead"]))
     comp_data = [
-        ["Compliance Status", "VERIFIED AND APPROVED"],
+        ["Compliance Status", "UNVERIFIED AND UNVERIFIED"],
         ["AML Check", "PASSED"],
-        ["KYC Status", "VERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
         ["Sanctions Screening", "CLEAR"],
         ["PEP Screening", "CLEAR"],
         ["Source of Funds", "Cash held in escrow across prime banks"],
@@ -1350,7 +1381,7 @@ def generate_drawdown_confirmation_pdf(
     )
     ull_data = [
         ["ULL Broadcast ID", executor.release_codes["ull_broadcast_id"]],
-        ["Broadcast Status", "COMPLETED"],
+        ["Broadcast Status", "NOT_EVIDENCED"],
     ]
     for entry in result["ull_broadcast"]["ledger_entries"]:
         ull_data.append([entry["ledger"], entry.get("status", "unknown")])
@@ -1490,7 +1521,7 @@ def generate_bank_slip_pdf(
         [
             [
                 Paragraph(
-                    "<font color='white'><b>FORCE LOCAL POSTING - IMMEDIATE CREDIT CONFIRMED</b></font>",
+                    "<font color='white'><b>FORCE LOCAL POSTING - IMMEDIATE CREDIT UNCONFIRMED</b></font>",
                     ParagraphStyle(
                         "fb",
                         parent=styles["Normal"],
@@ -1522,7 +1553,7 @@ def generate_bank_slip_pdf(
         [
             [
                 Paragraph(
-                    "<font color='#006400'><b>AMOUNT CREDITED</b></font>",
+                    "<font color='#006400'><b>AMOUNT NOT CREDITED</b></font>",
                     ParagraphStyle(
                         "ac",
                         parent=styles["Normal"],
@@ -1656,7 +1687,7 @@ def generate_bank_slip_pdf(
         [
             [
                 Paragraph(
-                    "<font color='white'><b>STATUS: FORCE POSTED AND CONFIRMED</b></font>",
+                    "<font color='white'><b>STATUS: FORCE NOT_POSTED AND UNCONFIRMED</b></font>",
                     ParagraphStyle(
                         "sc",
                         parent=styles["Normal"],
@@ -1684,10 +1715,10 @@ def generate_bank_slip_pdf(
     story.append(Spacer(1, 8))
 
     post_data = [
-        ["Credit Confirmed", "YES"],
-        ["Available Balance Updated", "YES"],
-        ["Ledger Balance Updated", "YES"],
-        ["Statement Posted", "YES"],
+        ["Credit Confirmed", "UNVERIFIED"],
+        ["Available Balance Updated", "UNVERIFIED"],
+        ["Ledger Balance Updated", "UNVERIFIED"],
+        ["Statement Posted", "UNVERIFIED"],
         [
             "Force Post Instruction",
             "IMMEDIATE CREDIT - DO NOT HOLD - FORCE POST TO ACCOUNT",
