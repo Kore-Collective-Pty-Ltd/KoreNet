@@ -10,7 +10,7 @@ namespace KoreCardOrchestrator.Module.Data;
 
 /// <summary>
 /// Database-backed implementation of ICardOrchestrationService
-/// Provides persistent storage for cards and transactions using Azure PostgreSQL
+/// Provides persistent storage for cards and transactions using Azure SQL
 /// Uses real card network integration for card issuance and transaction processing
 /// </summary>
 public class DbCardOrchestrationService : ICardOrchestrationService

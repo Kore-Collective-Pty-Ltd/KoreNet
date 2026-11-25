@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using KoreNet.Common.Persistence;
 
 namespace KoreSwiftNet.Module.Services;
 
@@ -57,17 +57,17 @@ public sealed class CanonicalUnconfirmedConfirmationSource : IUnconfirmedConfirm
 }
 
 /// <summary>
-/// Bounded, parameterized PostgreSQL reader for canonical SWIFT transactions whose
+/// Bounded, parameterized SQL Server reader for canonical SWIFT transactions whose
 /// confirmation state is not terminal. It performs no inserts, updates, or locks.
 /// </summary>
-public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
+public sealed class SqlCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
 {
     private readonly IConfiguration _configuration;
-    private readonly ILogger<PostgresCanonicalUnconfirmedPaymentReader> _logger;
+    private readonly ILogger<SqlCanonicalUnconfirmedPaymentReader> _logger;
 
-    public PostgresCanonicalUnconfirmedPaymentReader(
+    public SqlCanonicalUnconfirmedPaymentReader(
         IConfiguration configuration,
-        ILogger<PostgresCanonicalUnconfirmedPaymentReader> logger)
+        ILogger<SqlCanonicalUnconfirmedPaymentReader> logger)
     {
         _configuration = configuration;
         _logger = logger;
@@ -88,7 +88,7 @@ public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconf
                    sender_bic,
                    COALESCE(NULLIF(beneficiary_bic, ''), receiver_bic) AS receiver_bic,
                    created_at
-              FROM transactions
+              FROM persistence.transactions
              WHERE NULLIF(uetr, '') IS NOT NULL
                AND NULLIF(sender_bic, '') IS NOT NULL
                AND NULLIF(COALESCE(NULLIF(beneficiary_bic, ''), receiver_bic), '') IS NOT NULL
@@ -97,16 +97,17 @@ public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconf
                AND UPPER(COALESCE(NULLIF(kore_status, ''), NULLIF(core_status, ''), status, ''))
                    NOT IN ('ACCC', 'ACKP', 'COMPLETED', 'CONFIRMED', 'SETTLED', 'REJECTED', 'FAILED', 'CANCELLED')
              ORDER BY created_at
-             LIMIT @max;
+             OFFSET 0 ROWS FETCH NEXT @max ROWS ONLY;
             """;
 
         try
         {
             var results = new List<UnconfirmedPayment>();
-            await using var connection = new NpgsqlConnection(connectionString);
+            await using var connection = KoreDb.CreateResolved(connectionString);
             await connection.OpenAsync(ct);
-            await using var command = new NpgsqlCommand(sql, connection);
-            command.Parameters.AddWithValue("max", Math.Clamp(max, 1, 1000));
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.AddParam("max", Math.Clamp(max, 1, 1000));
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
             {
