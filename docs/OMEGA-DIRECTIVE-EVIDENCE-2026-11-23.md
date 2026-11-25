@@ -220,6 +220,31 @@ remediations:
 - ~175 controllers still lack `[Authorize]`; the 5 highest-risk money surfaces are closed; a systematic sweep + fallback-policy decision remains.
 - jest suite: 47 pre-existing failing suites (spec/registration drift, missing config files) unrelated to dual-approval change; dualApproval suites 22/22 pass.
 
+
+## Wave-4 remediation (2026-11-25) — controller auth sweep + §8 matrix
+
+### Closed
+
+| Item | Fix | Commit |
+|---|---|---|
+| ~175 controllers lacked class `[Authorize]`; no global fallback policy; ZeroTrustMiddleware excludes ~25 money path prefixes | Class-level `[Authorize]` sweep across ~100 controllers (6 parallel batches). `[AllowAnonymous]` removed from state-changing POSTs (treasury bypass activate/execute/deactivate/reconcile, ULL broadcast, ledger post/sync-all, global restriction import/removal/revocation, quantum swaps/grandmaster/genesis executes, migration deploy/rollback/pause/resume, rails provision/activate/sync, nostro transfer/reconcile, VisaDirect card funding, ProductionCrypto withdraw, MT199 nudge, Parallel10/30/40 batch ops, PostSettlement sentinel resolve/ack, PriorityService integrate/sync/genesis, Rails provision/activate, OmniView/LICK seal/dissolution/orchestrator writes, etc.). Health/readiness/metrics + GET reads keep anonymous. | `ebb91bb301` |
+| `GfoController` — 25 stub POSTs returning canned `COMPLETE` with zero auth | Class `[Authorize]` + stub-surface note (real path is `GfoForcedOperationsController`) | `ebb91bb301` |
+| `InvestecOnboardingController` — register/broadcast-kyc/issue-card/welcome-pack anonymous | Class `[Authorize]` | `ebb91bb301` |
+| §8 coverage matrix absent | `docs/OMEGA-CAPABILITY-SURFACE-MATRIX-2026-11-25.md` — all 77 capabilities mapped: 15 IMPLEMENTED (dedicated live endpoints), 62 PROBE-ONLY, 0 GAP. Every capability has probe service + certification seed + generic endpoint exposure. Honest gaps: no per-capability desk mapping; `/omega/endstate/refresh` referenced by tests but no such route. | `ebb91bb301` |
+
+### Intentionally left anonymous (documented)
+
+- Auth issuers: AuthController, SsoAuthController, LickAuthController, Identity*, TenantIdentity credential endpoints, MtlsUniversal (cert-auth surface).
+- Webhook/callback receivers: StripeWebhook, WiseWebhook, TreasuryWebhook, KoreBridgeRelayerEvents (bearer-validated), PostSettlement `ingest/*` bank callbacks — marked `TODO(owner): requires signature verification`.
+- Public/portal read surfaces, health/metrics, legacy V1 compat routes (V1Compatibility*, V1UniversalRoutes), FnbRailsPortal (own credential auth), InvestecOpenBanking (per-action auth).
+
+### Flags for owner
+
+- `GodmodeOrchestratorController`, `VisaDirectCardFundingController` doc comments claimed LICK-only auth; class `[Authorize]` now also requires JWT — LICK-only callers will 401. Verify callers present JWTs or add AgentApiKey scheme.
+- `KoreNationMasterPromptController` comment claimed "AllowAnonymous required for sovereign operations" — now contradicted.
+- Several formerly class-anonymous controllers' health/GET endpoints now require auth (no method-level AllowAnonymous existed) — unauthenticated probes may break; add `[AllowAnonymous]` to health endpoints if needed.
+- Commit `ebb91bb301` landed on `feat/kcm1-payroll-readiness-runbook` (concurrent branch switch); the branch contains all of `fix/omega-portal-img` as ancestor, so no work is lost.
+
 ## Bug fixed during verification
 
 `Scripts/verify_scale_targets.py` — `Instruction.covers` matched the bare
