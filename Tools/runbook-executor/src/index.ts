@@ -36,7 +36,9 @@ import {
   verifyApprovalEnvelope,
 } from './approvalEnvelope';
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
-import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
+import { loadApprovalReceiptSignerFromEnv, type ApprovalAcceptanceReceipt } from './approvalAcceptanceReceipt';
+import { verifyDualApproval, type DualApprovalResult } from './dualApproval';
+import { resolveDualApprovalRequirement } from './dualApprovalSpec';
 import { executeFabricAmountMigrationRunbook, fabricAmountOuterApprovalOptions,
   FABRIC_AMOUNT_MIGRATION_ID } from './fabricAmountMigrationRunbook';
 import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions,
@@ -2274,6 +2276,46 @@ function dispatchEmp001PayrollVerify(
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_DRY_RUN: '1',
+      KORENET_VERIFICATION_ONLY: '1',
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_RUNBOOK_CORRELATION_ID: correlationId,
+    },
+  });
+  const stdout = proc.stdout ?? '';
+  const stderr = proc.stderr ?? '';
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: stdout.slice(-8000),
+    stderrTail: stderr.slice(-3000),
+  };
+}
+
+/**
+ * Dispatch the KCM1 payroll READINESS-VERIFICATION runbook.
+ *
+ * This path is intentionally incapable of executing payroll or moving money.
+ * It ALWAYS forces KORENET_DRY_RUN=1 and KORENET_VERIFICATION_ONLY=1 (no caller
+ * parameter can disable this). The script performs read-only probes of the KCM1
+ * health endpoint and the CRM payroll API and emits a PASS/BLOCKED readiness
+ * verdict plus an audit receipt. There is deliberately no "live" counterpart
+ * wired here — actual payroll execution remains solely under the existing
+ * approved payroll workflow controls.
+ */
+function dispatchKcm1PayrollReadiness(
+  runbookId: string,
+  correlationId: string
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_kcm1_payroll_readiness_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -9444,6 +9486,30 @@ function createMcpServer(): McpServer {
                 + 'ASSUMED_FULL_BANK_CREDIT never satisfy this.',
             },
             {
+              runbookId: KCM1_PAYROLL_READINESS_RUNBOOK_ID,
+              title: 'KCM1 Payroll Readiness Control Block — readiness verification & stop-condition gate (kcm1.korenet.cloud)',
+              executable: true,
+              verificationOnly: true,
+              forcedDryRun: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_kcm1_payroll_readiness_001.py',
+              specPath: 'docs/runbooks/RB-KCM1-PAYROLL-READINESS-001.yaml',
+              registrationStatus: 'ACTIVE',
+              implementationStatus: 'READY',
+              risk: 'LOW',
+              note: 'READINESS VERIFICATION ONLY — emits a PASS/BLOCKED verdict and audit '
+                + 'receipt; performs NO payroll execution, NO money movement, NO tax '
+                + 'settlement, NO Kore ID issuance, NO transaction authorization. '
+                + 'Evaluates the runbook readinessDependencies (KCM1 health stop '
+                + 'condition, CRM payroll probes, employee records, benefits links, '
+                + 'insurance signal, mailer readiness, audit/receipt chain) with '
+                + 'fail-closed BLOCKED semantics; BLOCKED verdicts publish to '
+                + 'korenet-compliance-errors. Actual payroll remains solely under the '
+                + 'existing approved payroll workflow controls.',
+            },
+            {
               runbookId: KRN_CONT_MIGRATION_RUNBOOK_ID,
               title: 'Continuity-Governance Migration (DRAFT) — read-only inventory/extract/map; step-9 import Tier-2 human-gated',
               registered: true,
@@ -9681,7 +9747,7 @@ function createMcpServer(): McpServer {
     idempotentHint: false,
     openWorldHint: true,
   },
-  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
+  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope, checkerApprovalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope; checkerApprovalEnvelope?: ApprovalEnvelope }) => {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
     let executionStore: ExecutorStore | undefined;
     let executionTenant = '';
@@ -9771,18 +9837,72 @@ function createMcpServer(): McpServer {
       }
     }
 
-    let approvalDecision;
+    const outerApprovalOptions = fabricAmountOuterApprovalOptions(runbookId)
+      ?? fnbSyncOuterApprovalOptions(runbookId)
+      ?? ledgerFreezeOuterApprovalOptions(runbookId);
+    const dualApprovalRequirement = resolveDualApprovalRequirement(runbookId, REPO_ROOT);
+
+    let approvalDecision:
+      | {
+          allowed: true;
+          authorityId: string;
+          authorityRole: string;
+          nonceSha256: string;
+          acceptanceReceipt: ApprovalAcceptanceReceipt;
+        }
+      | { allowed: false; reason: string; detail: string };
+    let dualApprovalEvidence: Extract<DualApprovalResult, { allowed: true }> | undefined;
     try {
-      approvalDecision = await verifyApprovalEnvelope(
-        approvalEnvelope,
-        getTrustedAuthorities(),
-        getApprovalNonceStore(),
-        { runbookId, correlationId: corrId, parameters },
-        getApprovalReceiptSigner(),
-        fabricAmountOuterApprovalOptions(runbookId)
-          ?? fnbSyncOuterApprovalOptions(runbookId)
-          ?? ledgerFreezeOuterApprovalOptions(runbookId),
-      );
+      if (dualApprovalRequirement.status === 'REQUIRED') {
+        // Deferred-nonce runbooks spend the approval inside a locked inner
+        // transaction; the dual gate consumes both nonces up front, so the
+        // combination is unsupported and fails closed.
+        if (outerApprovalOptions?.consumeNonce === false) {
+          approvalDecision = {
+            allowed: false,
+            reason: 'DUAL_APPROVAL_DEFERRED_NONCE_UNSUPPORTED',
+            detail: 'Dual approval cannot be combined with deferred nonce consumption',
+          };
+        } else {
+          const dual = await verifyDualApproval(
+            approvalEnvelope,
+            checkerApprovalEnvelope,
+            getTrustedAuthorities(),
+            getApprovalNonceStore(),
+            { runbookId, correlationId: corrId, parameters },
+            getApprovalReceiptSigner(),
+          );
+          if (dual.allowed) {
+            dualApprovalEvidence = dual;
+            approvalDecision = {
+              allowed: true,
+              authorityId: dual.maker.authorityId,
+              authorityRole: dual.maker.authorityRole,
+              nonceSha256: dual.maker.nonceSha256,
+              acceptanceReceipt: dual.maker.acceptanceReceipt,
+            };
+          } else {
+            approvalDecision = dual;
+          }
+        }
+      } else if (dualApprovalRequirement.status === 'SPEC_UNREADABLE') {
+        // The spec that governs this runbook cannot be parsed, so its contract
+        // — including whether a second approval is required — is unknowable.
+        approvalDecision = {
+          allowed: false,
+          reason: 'DUAL_APPROVAL_SPEC_UNREADABLE',
+          detail: dualApprovalRequirement.detail,
+        };
+      } else {
+        approvalDecision = await verifyApprovalEnvelope(
+          approvalEnvelope,
+          getTrustedAuthorities(),
+          getApprovalNonceStore(),
+          { runbookId, correlationId: corrId, parameters },
+          getApprovalReceiptSigner(),
+          outerApprovalOptions,
+        );
+      }
     } catch (error: unknown) {
       approvalDecision = {
         allowed: false as const,
@@ -9809,15 +9929,20 @@ function createMcpServer(): McpServer {
       throw new Error(`[AUTHORITY-GATE] Runbook execution refused. Reason: ${approvalDecision.reason}`);
     }
 
-    log(corrId, 'HIGH', (fabricAmountOuterApprovalOptions(runbookId)
-      ?? fnbSyncOuterApprovalOptions(runbookId)
-      ?? ledgerFreezeOuterApprovalOptions(runbookId))
+    log(corrId, 'HIGH', outerApprovalOptions
       ? 'Migration approval signature validated; nonce acceptance deferred to locked migration'
-      : 'Signed approval envelope accepted', {
+      : dualApprovalEvidence
+        ? 'Dual maker/checker approval accepted'
+        : 'Signed approval envelope accepted', {
       runbookId,
       authorityId: approvalDecision.authorityId,
       authorityRole: approvalDecision.authorityRole,
       nonceSha256: approvalDecision.nonceSha256,
+      ...(dualApprovalEvidence ? {
+        checkerAuthorityId: dualApprovalEvidence.checker.authorityId,
+        checkerAuthorityRole: dualApprovalEvidence.checker.authorityRole,
+        checkerNonceSha256: dualApprovalEvidence.checker.nonceSha256,
+      } : {}),
     });
 
     const freezeDecision = evaluateChangeFreeze(runbookId);
@@ -10058,6 +10183,12 @@ function createMcpServer(): McpServer {
       approvalAuthorityRole: approvalDecision.authorityRole,
       approvalNonceSha256: approvalDecision.nonceSha256,
       approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
+      ...(dualApprovalEvidence ? {
+        checkerApprovalAuthorityId: dualApprovalEvidence.checker.authorityId,
+        checkerApprovalAuthorityRole: dualApprovalEvidence.checker.authorityRole,
+        checkerApprovalNonceSha256: dualApprovalEvidence.checker.nonceSha256,
+        checkerApprovalAcceptanceReceipt: dualApprovalEvidence.checker.acceptanceReceipt,
+      } : {}),
       severity,
       status: 'PENDING',
     });

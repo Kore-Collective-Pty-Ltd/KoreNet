@@ -2,8 +2,8 @@
  "ManifestId": "dsm-bank-australiasoutheast-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-australiasoutheast",
- "Version": 1,
- "IssuedAtUtc": "2026-11-24T19:55:00Z",
+ "Version": 2,
+ "IssuedAtUtc": "2026-11-25T00:00:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
@@ -74,6 +74,25 @@
     "baselineSource": "live-inventory-2026-11-24 (W6 desk-manifests re-verify); Westpac Banking Corporation (WPACAU2S; correspondent-index oceania); NO USETTL member — admitted as live desk, membership remains an owner decision (DESK-RECON W6)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
+  },
+  {
+   "Name": "macquarie-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-macqau2s",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "unverified — no live inventory for this desk",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member macquarie (MACQAU2S, ADMITTED, pairingId BAP-MACQAU2S-KORE-AU-001, jurisdiction AU); Macquarie Bank Ltd (Australia); correspondent oceania; pnr/4one7-infinity-foundation-accounts.yaml; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+   }
   }
  ],
  "Amendments": [
@@ -81,6 +100,11 @@
    "atUtc": "2026-11-24T19:55:00Z",
    "by": "Devin-W6-desk-manifests",
    "change": "manifest created: codifies 3 live-verified bank-agent-node desks on aks-korenet-banks-australiasoutheast that had no desired-state coverage (anz-agent-node @ bank-anzbau3m, commonwealth-bank-agent-node @ bank-ctbaau2s, westpac-agent-node @ bank-wpacau2s; pre-exist 1/1 bank-agent-node:1.1.7; no USETTL members — admitted as unregistered desks)"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25: added 1 USETTL member agent-node desk declaration(s) with no prior DSM coverage: macquarie-agent-node; Required=false pending live verification"
   }
  ]
 }

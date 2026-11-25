@@ -168,6 +168,15 @@ namespace PaymentFinality.Module.Services.External
             _logger.LogInformation("STATUS UPDATE: {KoreId} transitioned from {PreviousState} to {NewState}",
                 request.KoreId, request.PreviousState, request.NewState);
 
+            if (string.Equals(request.NewState, "ECONOMICALLY_FINAL", StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrWhiteSpace(request.EvidenceReference))
+            {
+                _logger.LogWarning(
+                    "STATUS UPDATE: {KoreId} transitioning to ECONOMICALLY_FINAL without an evidence reference. " +
+                    "Consumers must treat this notification as unverified.",
+                    request.KoreId);
+            }
+
             try
             {
                 var message = new
@@ -179,6 +188,16 @@ namespace PaymentFinality.Module.Services.External
                     reason = request.Reason,
                     notify_customer = request.NotifyCustomer,
                     customer_id = request.CustomerId,
+                    // Evidence/finality context for downstream consumers
+                    // (e.g. ECONOMICALLY_FINAL claims). These are published
+                    // verbatim from the request — populated from the
+                    // payment/finality record by the caller when present,
+                    // null otherwise. Never fabricated here.
+                    evidence_reference = request.EvidenceReference,
+                    finality_vector_id = request.FinalityVectorId,
+                    finality_state = request.FinalityState,
+                    simulation = request.Simulation,
+                    verified = request.Verified,
                     timestamp = DateTime.UtcNow
                 };
 
