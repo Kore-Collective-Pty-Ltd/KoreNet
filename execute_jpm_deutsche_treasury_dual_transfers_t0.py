@@ -1198,9 +1198,9 @@ def generate_deep_ledger_traces(
             "blockchain_anchor": hashlib.sha256(
                 f"ANCHOR-{trn}-{SESSION_ID}".encode()
             ).hexdigest(),
-            "compliance_verified": True,
-            "aml_cleared": True,
-            "sanctions_cleared": True,
+            "compliance_verified": False,
+            "aml_cleared": False,
+            "sanctions_cleared": False,
         },
     }
 

@@ -1308,8 +1308,8 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
         "level_2_compliance_check": {
             "status": "PASSED",
             "kyc_verified": True,
-            "aml_cleared": True,
-            "sanctions_cleared": True,
+            "aml_cleared": False,
+            "sanctions_cleared": False,
             "timestamp": TIMESTAMP.isoformat(),
         },
         "level_3_vault_authorization": {
@@ -1459,8 +1459,8 @@ def generate_compliance_documentation() -> Dict[str, Any]:
         "sanctions_check": {
             "status": "UNVERIFIED",
             "ofac_cleared": True,
-            "eu_sanctions_cleared": True,
-            "un_sanctions_cleared": True,
+            "eu_sanctions_cleared": False,
+            "un_sanctions_cleared": False,
             "check_timestamp": TIMESTAMP.isoformat(),
         },
         "source_of_funds": {
@@ -1470,9 +1470,9 @@ def generate_compliance_documentation() -> Dict[str, Any]:
             "verification_timestamp": TIMESTAMP.isoformat(),
         },
         "regulatory_compliance": {
-            "basel_iii_compliant": True,
-            "fatf_travel_rule_compliant": True,
-            "ucc1_filing_verified": True,
+            "basel_iii_compliant": False,
+            "fatf_travel_rule_compliant": False,
+            "ucc1_filing_verified": False,
             "compliance_timestamp": TIMESTAMP.isoformat(),
         },
         "risk_assessment": {

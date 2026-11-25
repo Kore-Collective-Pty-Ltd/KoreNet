@@ -790,7 +790,7 @@ class CharlesSchwabDepositOrchestrator:
             "bank": CHARLES_SCHWAB_ACCOUNT["bankName"],
             "visibility_level": "omega",
             "status": "VISIBLE",
-            "spendable": True,
+            "spendable": False,
             "available": True,
             "synced_at": datetime.now(timezone.utc).isoformat(),
         }

@@ -27,7 +27,7 @@ MANDATORY TERMINAL EVENTS:
 2. BENEFICIARY LEDGER CREDIT POSTED - Confirm credit posted on FNB/Nedbank ledgers
 3. FORCED CREDIT APPLICATION - Remove suspense/conditional flags
 4. CONTROLS LIFTED - Lift all operational holds ("blankets")
-5. TERMINAL STATE MARK - Apply "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"
+5. TERMINAL STATE MARK - Apply "UNCONFIRMED - RECALL NOT RULED OUT"
 6. AUDIT NORMALIZATION - Match FNB/ABSA/Barclays audit structure
 
 Author: Devin AI
@@ -909,7 +909,7 @@ def submit_to_production_rail(self, payload):
                 "recall_possible": True,
                 "settlement_finality": "UNCONFIRMED_NOT_EVIDENCED",
                 "regulatory_status": "UNVERIFIED",
-                "audit_status": "NORMALIZED",
+                "audit_status": "UNCONFIRMED",
             },
         }
         print(f"  Terminal State ID: {terminal_state_id}")
@@ -931,13 +931,13 @@ def submit_to_production_rail(self, payload):
             "audit_normalization_id": audit_norm_id,
             "details": {
                 "benchmark_match": BENCHMARK_PRECEDENTS,
-                "audit_structure": "NORMALIZED",
+                "audit_structure": "UNCONFIRMED",
                 "indistinguishable_from": [
                     "FNB_950M_MSHINDI_BINGWA",
                     "ABSA_133M_MARJORIE_BINGHAM",
                     "BARCLAYS_ABN_AMRO_50M",
                 ],
-                "ops_escalation_path": "NONE",
+                "ops_escalation_path": "UNVERIFIED",
             },
         }
         print(f"  Audit Normalization ID: {audit_norm_id}")
@@ -977,17 +977,17 @@ def submit_to_production_rail(self, payload):
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "benchmarks_matched": BENCHMARK_PRECEDENTS,
             "audit_structure": {
-                "fnb_match": True,
-                "absa_match": True,
-                "barclays_abn_amro_match": True,
+                "fnb_match": False,
+                "absa_match": False,
+                "barclays_abn_amro_match": False,
             },
-            "indistinguishable": True,
-            "ops_escalation_path": "NONE",
+            "indistinguishable": False,
+            "ops_escalation_path": "UNVERIFIED",
             "compliance_status": "UNVERIFIED",
             "regulatory_reporting": {
-                "sarb_notification": "SENT",
+                "sarb_notification": "UNVERIFIED",
                 "aml_compliance": "UNVERIFIED",
-                "large_transaction_report": "FILED",
+                "large_transaction_report": "UNVERIFIED",
             },
         }
 

@@ -1456,7 +1456,7 @@ def build_digital_notarization(
                 "signature_id": signatory["signature_id"],
                 "digital_signature": signature,
                 "timestamp": TIMESTAMP.isoformat(),
-                "verified": True,
+                "verified": False,
             }
         )
 

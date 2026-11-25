@@ -528,7 +528,7 @@ def execute_transfer(transfer, index):
                     "visible": True,
                     "dependable": True,
                     "available": True,
-                    "spendable": True,
+                    "spendable": False,
                 },
                 "transactionState": "NOT_EVIDENCED",
                 "settlementConfirmation": {

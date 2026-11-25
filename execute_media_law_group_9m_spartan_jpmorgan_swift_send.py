@@ -696,7 +696,7 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
                 "status": "released",
                 "blockchain_anchor_hash": blockchain_anchor,
                 "visibility": "visible",
-                "spendable": True,
+                "spendable": False,
                 "lick_type": "SOVEREIGN",
             }
 

@@ -1120,7 +1120,7 @@ class ABCGlobalForceOmegaUltraOrchestrator:
                 "ull_broadcast": True,
             },
             "compliance_officer_approval": {
-                "approved": True,
+                "approved": False,
                 "approval_date": datetime.now(timezone.utc).isoformat(),
             },
             "signatories": SIGNATORIES,

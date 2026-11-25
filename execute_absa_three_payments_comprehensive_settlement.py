@@ -610,7 +610,7 @@ class ABSAThreePaymentsSettlement:
                 "hash": hashlib.sha256(
                     f"payment_{payment_data['transaction_id']}".encode()
                 ).hexdigest(),
-                "verified": True,
+                "verified": False,
             },
             "audit_trail_id": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",
             "validation_cleared": True,
@@ -665,25 +665,25 @@ class ABSAThreePaymentsSettlement:
                 "zk_proof": {
                     "proof_id": f"ZK-{uuid.uuid4().hex[:8].upper()}",
                     "algorithm": "CRYSTALS-Kyber-1024",
-                    "verified": True,
+                    "verified": False,
                     "proof_type": "ZERO_KNOWLEDGE",
                 },
                 "quantum_resistant_proof": {
                     "proof_id": f"QR-{uuid.uuid4().hex[:8].upper()}",
                     "algorithm": "DILITHIUM",
-                    "verified": True,
+                    "verified": False,
                     "proof_type": "QUANTUM_RESISTANT",
                 },
                 "aml_screening": {
                     "screening_id": f"AML-{uuid.uuid4().hex[:8].upper()}",
                     "sanctions_check": "CLEAR",
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "AML_SCREENING",
                 },
                 "ofac_screening": {
                     "screening_id": f"OFAC-{uuid.uuid4().hex[:8].upper()}",
                     "sanctions_check": "CLEAR",
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "OFAC_SCREENING",
                 },
             },

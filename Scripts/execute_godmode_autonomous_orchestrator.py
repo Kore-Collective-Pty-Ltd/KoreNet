@@ -2619,7 +2619,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
     auth_ack_payload = {
         "action": "GLOBAL_OVERRIDE_AUTH_ACK",
         "godmode": True,
-        "confirmed": True,
+        "confirmed": False,
     }
     auth_ack_result = api_call(
         "POST",

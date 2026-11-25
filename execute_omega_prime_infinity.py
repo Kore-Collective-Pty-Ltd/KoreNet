@@ -810,7 +810,7 @@ BENEFICIARY NAME
             signed_at=now.isoformat(),
             signer_id="omega-prime-infinity",
             signature_algorithm="HMAC-SHA256",
-            is_verified=True,
+            is_verified=False,
         )
 
     def _generate_esc_anchor(self, txn: IngestedTransaction) -> EscAnchor:
@@ -967,9 +967,9 @@ BENEFICIARY NAME
             },
             compliance={
                 "compliance_certificate_number": f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-                "aml_cleared": True,
+                "aml_cleared": False,
                 "kyc_verified": True,
-                "sanctions_cleared": True,
+                "sanctions_cleared": False,
                 "basel_compliance_level": "TIER_1",
                 "fatf_compliance_status": "UNVERIFIED",
                 "pid_codes": [

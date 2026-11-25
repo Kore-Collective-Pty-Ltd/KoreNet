@@ -652,7 +652,7 @@ class PiraeusTransferOrchestrator:
             "confirmation": {
                 "debit_confirmed": True,
                 "credit_confirmed": True,
-                "reconciled": True,
+                "reconciled": False,
             },
         }
 
