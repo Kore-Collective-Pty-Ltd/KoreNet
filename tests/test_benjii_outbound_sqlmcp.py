@@ -94,3 +94,28 @@ def test_sql_mcp_url_preferred(monkeypatch):
     monkeypatch.setenv("POSTGRES_MCP_URL", "http://legacy.test/mcp")
     reader = bo.SqlMcpReader()
     assert reader.url == "http://new.test/mcp"
+
+
+def test_404_retries_same_session_then_succeeds(monkeypatch):
+    """mcp-sql 404s the first tools/call on a fresh session, then accepts it."""
+    import urllib.error
+
+    reader = bo.SqlMcpReader(url="http://mcp-sql.test/mcp")
+    state = {"tool_calls": 0}
+
+    def fake_post(message, correlation_id):
+        if message.get("method") == "initialize":
+            return _Resp(_sse({"result": {"protocolVersion": "2025-03-26"}}))
+        if message.get("method") == "tools/call":
+            state["tool_calls"] += 1
+            if state["tool_calls"] == 1:
+                raise urllib.error.HTTPError(
+                    "http://x", 404, "Not Found", {}, io.BytesIO(b'{"error":{"code":-32001,"message":"Session not found"}}')
+                )
+            return _Resp(_sse(_ok_result()))
+        return _Resp(b"")
+
+    monkeypatch.setattr(reader, "_raw_post", fake_post)
+    out = reader.query("SELECT 1 AS ok", max_rows=1, tool="sql_query")
+    assert out == {"rows": [{"ok": 1}]}
+    assert state["tool_calls"] == 2
