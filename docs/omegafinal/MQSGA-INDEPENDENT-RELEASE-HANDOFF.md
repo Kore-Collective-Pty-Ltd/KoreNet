@@ -4,7 +4,7 @@
 
 This workflow is an evidence intake and release-readiness gate, not an audit
 engine or production acceptance service. It uses the canonical 77-capability
-catalogue and 33-SuperNode matrix at the exact protected main commit. It does
+catalogue and 33-SuperNode matrix at the exact release commit proven to be an ancestor of protected main. It does
 not write SQL, open or conclude engagements, mark evidence verified, deploy
 workloads, or execute transactions. The existing MQSGA audit service remains
 the authoritative durable record; its authenticated auditor, subject ownership,
@@ -90,7 +90,7 @@ key from HSM custody to run it.
    through the approved authenticated MQSGA service. Produce the signed pre
    review and original source receipts. No actual deployment gate is passed.
 3. Authorized operator dispatches MQSGA independent release handoff on main,
-   phase pre, supplying the evidence run ID and artifact name. Protected
+   phase pre, supplying the exact release commit, evidence run ID and artifact name. Protected
    environment review is separate from signature checks.
 4. A valid handoff artifact reports SIGNED_HANDOFF_VALIDATED_NOT_CERTIFIED.
    Release governance separately decides PNR/KORS, security, rollback and
@@ -98,7 +98,7 @@ key from HSM custody to run it.
 5. Authorized deployment pipeline records actual runtime digests and receipts.
    Independent auditor verifies all 16 gates, durable seal and post audit,
    then signs post.json binding pre.json. Dispatch phase post with the complete
-   signed package for the same commit.
+   signed package for the same release commit, even if protected main has advanced. Only inventory data is read from the historical release commit; verifier code comes from current protected main.
 6. Production acceptance remains a distinct signed decision by the authorized
    release authority. Do not use this workflow artifact alone to mark the
    registry CERTIFIED or to open financial operations.
