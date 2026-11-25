@@ -373,7 +373,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
     {
         // Get rail-specific SLA or default
         var railOverride = HardSlaConfiguration.RailOverrides.GetValueOrDefault(transaction.RailType);
-        
+
         var baseHours = currentState switch
         {
             LedgerState.SETTLED => railOverride?.TXHours ?? HardSlaConfiguration.SlaTiers["T+X"].HoursFromSettlement,
