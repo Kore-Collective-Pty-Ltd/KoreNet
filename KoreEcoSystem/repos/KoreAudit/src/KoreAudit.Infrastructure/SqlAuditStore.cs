@@ -1,16 +1,15 @@
-using System.Data.Common;
 using System.Text.Json;
 using KoreAudit.Core.Interfaces;
 using KoreAudit.Core.Models;
 using KoreAudit.Core.Services;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
 
 namespace KoreAudit.Infrastructure;
 
 /// <summary>
-/// PRODUCTION: database-backed audit store (SqlServer default; PostgreSQL arm
-/// retained until WO-2026-1005 WS-07).
-/// Append-only hash-chained log stored in the korenet_fabric database.
+/// PRODUCTION: SQL Server-backed audit store.
+/// Append-only hash-chained log stored in the KoreNet database.
 /// No in-memory fallback. Fails fast if the database is unreachable.
 /// </summary>
 public sealed class SqlAuditStore : IAuditStore
@@ -18,24 +17,24 @@ public sealed class SqlAuditStore : IAuditStore
     private readonly string _connectionString;
     private readonly HashChainService _hashChain;
     private readonly ILogger<SqlAuditStore> _logger;
-    private const string CreateTableSqlServer = @"
-        IF OBJECT_ID(N'dbo.audit_entries', N'U') IS NULL
+
+    private const string CreateTableSql = @"
+        IF OBJECT_ID(N'dbo.audit_entries', 'U') IS NULL
         CREATE TABLE dbo.audit_entries (
-            event_id        NVARCHAR(64)    NOT NULL,
-            stream_id       NVARCHAR(256)   NOT NULL,
-            event_type      NVARCHAR(128)   NOT NULL,
-            payload         NVARCHAR(MAX)   NOT NULL,
-            payload_hash    NVARCHAR(128)   NOT NULL,
-            lick_signature  NVARCHAR(MAX)   NOT NULL,
-            lick_key_id     NVARCHAR(256)   NOT NULL,
-            sequence_number BIGINT          NOT NULL,
-            previous_hash   NVARCHAR(128)   NOT NULL,
-            entry_hash      NVARCHAR(128)   NOT NULL,
-            [timestamp]     DATETIMEOFFSET  NOT NULL DEFAULT SYSUTCDATETIME(),
-            correlation_id  NVARCHAR(256)   NULL,
-            CONSTRAINT PK_audit_entries PRIMARY KEY (event_id)
+            event_id        nvarchar(64)   NOT NULL CONSTRAINT PK_audit_entries PRIMARY KEY,
+            stream_id       nvarchar(128)  NOT NULL,
+            event_type      nvarchar(128)  NOT NULL,
+            payload         nvarchar(max)  NOT NULL,
+            payload_hash    nvarchar(128)  NOT NULL,
+            lick_signature  nvarchar(max)  NOT NULL,
+            lick_key_id     nvarchar(64)   NOT NULL,
+            sequence_number bigint         NOT NULL,
+            previous_hash   nvarchar(128)  NOT NULL,
+            entry_hash      nvarchar(128)  NOT NULL,
+            timestamp       datetimeoffset NOT NULL CONSTRAINT DF_audit_entries_timestamp DEFAULT SYSDATETIMEOFFSET(),
+            correlation_id  nvarchar(64)   NULL
         );
-        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_audit_entries_stream' AND object_id = OBJECT_ID(N'dbo.audit_entries'))
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_audit_entries_stream' AND object_id = OBJECT_ID(N'dbo.audit_entries'))
         CREATE INDEX idx_audit_entries_stream ON dbo.audit_entries (stream_id, sequence_number);
     ";
 
@@ -49,10 +48,10 @@ public sealed class SqlAuditStore : IAuditStore
 
     private async Task EnsureSchemaAsync()
     {
-        await using var conn = EcoDb.Create(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync();
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = CreateTableSqlServer;
+        cmd.CommandText = CreateTableSql;
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -60,7 +59,7 @@ public sealed class SqlAuditStore : IAuditStore
         string payloadHash, string lickSignature, string lickKeyId, string? correlationId,
         CancellationToken ct = default)
     {
-        await using var conn = EcoDb.Create(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
 
         await using var tx = await conn.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
@@ -109,7 +108,7 @@ public sealed class SqlAuditStore : IAuditStore
             insertCmd.AddParam("seq", seq);
             insertCmd.AddParam("prevHash", prevHash);
             insertCmd.AddParam("entryHash", entryHash);
-            insertCmd.AddParam("correlationId", (object?)correlationId ?? DBNull.Value);
+            insertCmd.AddParam("correlationId", correlationId);
             await insertCmd.ExecuteNonQueryAsync(ct);
 
             await tx.CommitAsync(ct);
@@ -138,7 +137,7 @@ public sealed class SqlAuditStore : IAuditStore
 
     public async Task<AuditEntry?> GetEntryAsync(string eventId, CancellationToken ct = default)
     {
-        await using var conn = EcoDb.Create(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
@@ -155,7 +154,7 @@ public sealed class SqlAuditStore : IAuditStore
 
     public async Task<IReadOnlyList<AuditEntry>> GetStreamAsync(string streamId, CancellationToken ct = default)
     {
-        await using var conn = EcoDb.Create(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
@@ -173,7 +172,7 @@ public sealed class SqlAuditStore : IAuditStore
         return result;
     }
 
-    private static AuditEntry MapRow(DbDataReader r) => new()
+    private static AuditEntry MapRow(System.Data.Common.DbDataReader r) => new()
     {
         EventId = r.GetString(0),
         StreamId = r.GetString(1),
