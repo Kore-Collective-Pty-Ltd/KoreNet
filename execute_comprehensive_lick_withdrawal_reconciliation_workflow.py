@@ -30,6 +30,168 @@ import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
+# ---------------------------------------------------------------------------
+# W11-WORKFLOWS — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, signatures, ids) are stripped so a retry of the SAME
+# economic instruction dedupes while distinct payments get distinct ids.
+# Duplicate -> fail closed; indeterminate -> reconcile, never auto-resubmit.
+# NOTE: the trailing shadow-method block in this file (bottom of class)
+# neuters every workflow method — the guard below is dormant until an owner
+# decision re-arms the real implementations. It is wired regardless so any
+# re-arm inherits fencing.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True,
+        default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, _session=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _session.post if _session is not None else requests.post
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+        )
+    elif 400 <= _code < 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
+    else:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+        )
+    return _resp
+
+
 API_BASE_URL = "https://api.korenet.cloud"
 FABRIC_BASE_URL = "https://fabric.korenet.cloud"
 
@@ -293,7 +455,7 @@ class ComprehensiveLICKWorkflow:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/transfer/vault-to-account-lick",
                 json=payload,
                 headers=headers,
@@ -307,7 +469,7 @@ class ComprehensiveLICKWorkflow:
                 "release_code": release_code,
                 "amount": transfer_config["amount"],
                 "currency": transfer_config["currency"],
-                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
@@ -319,7 +481,13 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "withdraw_to_company_account",
                 "transfer_name": transfer_config["name"],
-                "status": "failed",
+                "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -353,7 +521,7 @@ class ComprehensiveLICKWorkflow:
                 "X-Reconciliation-Required": "true",
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/settlement/credit-named-account",
                 json=credit_payload,
                 headers=headers,
@@ -367,7 +535,7 @@ class ComprehensiveLICKWorkflow:
                 "account_name": CHASE_COMPANY_CONFIG["account_name"],
                 "credit_amount": transfer_config["amount"],
                 "currency": transfer_config["currency"],
-                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
@@ -379,7 +547,13 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "credit_named_company_account",
                 "transfer_name": transfer_config["name"],
-                "status": "failed",
+                "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -416,7 +590,7 @@ class ComprehensiveLICKWorkflow:
                 "X-Reconciliation-Mode": "SETTLEMENT_MATCH",
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/ledger/credit-and-reconcile",
                 json=ledger_credit_payload,
                 headers=headers,
@@ -430,7 +604,7 @@ class ComprehensiveLICKWorkflow:
                 "credit_amount": transfer_config["amount"],
                 "currency": transfer_config["currency"],
                 "reconciliation": ledger_credit_payload["reconciliation"],
-                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
@@ -442,7 +616,13 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "credit_named_ledger_account",
                 "transfer_name": transfer_config["name"],
-                "status": "failed",
+                "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -487,7 +667,7 @@ class ComprehensiveLICKWorkflow:
                 "X-Multi-System-Update": "true",
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/reconciliation/record-multi-system",
                 json=reconciliation_record,
                 headers=headers,
@@ -500,7 +680,7 @@ class ComprehensiveLICKWorkflow:
                 "reconciliation_id": reconciliation_record["reconciliationId"],
                 "reconciliation_data": reconciliation_record["reconciliationData"],
                 "system_records": reconciliation_record["systemRecords"],
-                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
@@ -512,7 +692,13 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "record_reconciliation",
                 "transfer_name": transfer_config["name"],
-                "status": "failed",
+                "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -542,7 +728,7 @@ class ComprehensiveLICKWorkflow:
                 "X-Real-Time-Check": "true",
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/account/verify-balance",
                 json=balance_check_payload,
                 headers=headers,
@@ -560,7 +746,7 @@ class ComprehensiveLICKWorkflow:
                 "available_balance": f"{available_balance:,.2f} {transfer_config['currency']}",
                 "balance_verified": balance_verified,
                 "verification_status": "CONFIRMED" if balance_verified else "MISMATCH",
-                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
@@ -572,7 +758,13 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "verify_available_balance",
                 "transfer_name": transfer_config["name"],
-                "status": "failed",
+                "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -617,7 +809,7 @@ class ComprehensiveLICKWorkflow:
                     "X-Workflow-ID": self.workflow_id,
                 }
 
-                response = requests.post(
+                response = _w11_post(
                     f"{API_BASE_URL}/api/workflow/release-step",
                     json=step_payload,
                     headers=headers,
@@ -626,7 +818,7 @@ class ComprehensiveLICKWorkflow:
 
                 step_result = {
                     "workflow_step": step,
-                    "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                    "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                     "response": (
                         response.json()
                         if response.status_code == 200
@@ -641,18 +833,40 @@ class ComprehensiveLICKWorkflow:
             except Exception as e:
                 step_result = {
                     "workflow_step": step,
-                    "status": "failed",
+                    "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                     "error": str(e),
                     "timestamp": datetime.now().isoformat(),
                 }
                 workflow_results.append(step_result)
                 print(f"  ⚠️ {step}: FAILED ({str(e)[:50]}...)")
 
+        # W11 honest aggregation — worst case across release-workflow steps.
+        _step_statuses = [s.get("status") for s in workflow_results]
+        if any(
+            s in ("BLOCKED_BY_IDEMPOTENCY_GUARD",)
+            for s in _step_statuses
+        ):
+            _wf_status = "BLOCKED_BY_IDEMPOTENCY_GUARD"
+        elif any(s not in ("ACKNOWLEDGED", "SUCCESS") for s in _step_statuses):
+            _wf_status = "PARTIAL_FAILURES"
+        else:
+            _wf_status = "ACKNOWLEDGED"
+
         return {
             "step": "execute_release_workflow",
             "transfer_name": transfer_config["name"],
             "workflow_steps": workflow_results,
-            "overall_status": "COMPLETED",
+            "overall_status": _wf_status,
+            "truthNote": (
+                "ACKNOWLEDGED means every step POST returned HTTP <500 — NOT "
+                "independent confirmation of release, settlement, or sync."
+            ),
             "timestamp": datetime.now().isoformat(),
         }
 
@@ -695,7 +909,7 @@ class ComprehensiveLICKWorkflow:
                 "X-Contract-Type": "ESCROW_SETTLEMENT",
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/escrow/close-settlement-contract",
                 json=esc_closure_payload,
                 headers=headers,
@@ -709,7 +923,7 @@ class ComprehensiveLICKWorkflow:
                 "closure_reason": esc_closure_payload["closureReason"],
                 "closure_data": esc_closure_payload["closureData"],
                 "signatories": esc_closure_payload["signatories"],
-                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
@@ -721,7 +935,13 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "close_escrow_settlement_contract",
                 "transfer_name": transfer_config["name"],
-                "status": "failed",
+                "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -770,10 +990,25 @@ class ComprehensiveLICKWorkflow:
         esc_result = self.close_escrow_settlement_contract(transfer_config)
         transfer_results["workflow_steps"].append(esc_result)
 
-        transfer_results["overall_status"] = "COMPLETED"
+        # W11 honest aggregation — worst case across all workflow steps.
+        _statuses = []
+        for _step in transfer_results["workflow_steps"]:
+            if isinstance(_step, dict):
+                _statuses.append(str(_step.get("status", "")).upper())
+                for _sub in _step.get("workflow_steps", []) or []:
+                    if isinstance(_sub, dict):
+                        _statuses.append(str(_sub.get("status", "")).upper())
+            else:
+                _statuses.append("NOT_A_RESULT")
+        if any("BLOCKED_BY_IDEMPOTENCY_GUARD" in s for s in _statuses):
+            transfer_results["overall_status"] = "BLOCKED_BY_IDEMPOTENCY_GUARD"
+        elif any(s not in ("ACKNOWLEDGED", "SUCCESS", "COMPLETED") for s in _statuses):
+            transfer_results["overall_status"] = "PARTIAL_FAILURES"
+        else:
+            transfer_results["overall_status"] = "ACKNOWLEDGED"
         transfer_results["completion_timestamp"] = datetime.now().isoformat()
 
-        print(f"✅ Workflow completed for {transfer_config['name']}")
+        print(f"Workflow {transfer_results['overall_status']} for {transfer_config['name']}")
         return transfer_results
 
     def execute_comprehensive_workflow(self):
@@ -807,12 +1042,55 @@ class ComprehensiveLICKWorkflow:
         final_ull_sync = self.sync_all_transfers_with_ull()
         self.results["steps"].append(final_ull_sync)
 
-        self.results["overall_status"] = "COMPLETED"
+        # W11 honest aggregation — worst case across all transfers. The
+        # shadow-method block below may return non-dict results; those count
+        # as NOT_EXECUTED, never as success.
+        _transfer_statuses = []
+        for _t in self.results["transfers"]:
+            if isinstance(_t, dict):
+                _transfer_statuses.append(str(_t.get("overall_status", "")).upper())
+            else:
+                _transfer_statuses.append("NOT_EXECUTED")
+        if not _transfer_statuses:
+            self.results["overall_status"] = "NOT_EXECUTED"
+        elif any("BLOCKED_BY_IDEMPOTENCY_GUARD" in s for s in _transfer_statuses):
+            self.results["overall_status"] = "BLOCKED_BY_IDEMPOTENCY_GUARD"
+        elif any(s not in ("ACKNOWLEDGED", "COMPLETED") for s in _transfer_statuses):
+            self.results["overall_status"] = "PARTIAL_FAILURES"
+        else:
+            self.results["overall_status"] = "ACKNOWLEDGED"
+        self.results["truthNote"] = (
+            "ACKNOWLEDGED means every step POST returned HTTP <500 — NOT "
+            "independent confirmation of withdrawal, credit, reconciliation, "
+            "or settlement."
+        )
         self.results["completion_timestamp"] = datetime.now().isoformat()
 
         output_file = f"comprehensive_lick_withdrawal_reconciliation_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, "w") as f:
             json.dump(self.results, f, indent=2)
+
+        # W11 run-level decision — worst case: any non-acknowledged transfer
+        # or idempotency-blocked leg fails the run closed.
+        try:
+            _w11_idem.record_script_decision(
+                scope="comprehensive-lick-withdrawal-reconciliation",
+                decision=(
+                    "accept_for_purpose"
+                    if self.results["overall_status"] == "ACKNOWLEDGED"
+                    else "fail_closed"
+                ),
+                rule_id="w11-lick-workflow-aggregation",
+                evidence_ref=output_file,
+                next_authorised_action=(
+                    "verify withdrawals/credits via rail tracker before claiming completion"
+                    if self.results["overall_status"] == "ACKNOWLEDGED"
+                    else "review failed/blocked legs; do NOT auto-resubmit"
+                ),
+                service=_W11_SCRIPT,
+            )
+        except Exception:
+            pass
 
         self.print_final_summary(output_file)
         return self.results
@@ -862,7 +1140,7 @@ class ComprehensiveLICKWorkflow:
                 "X-Workflow-Completion": "true",
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/ull/sync-comprehensive-workflow",
                 json=ull_sync_payload,
                 headers=headers,
@@ -875,7 +1153,7 @@ class ComprehensiveLICKWorkflow:
                 "total_transfers": len(TRANSFERS_CONFIG),
                 "total_amount": f"{total_amount:,.2f} USD",
                 "sync_targets": ull_sync_payload["syncTargets"],
-                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
+                "status": "ACKNOWLEDGED" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
@@ -886,7 +1164,13 @@ class ComprehensiveLICKWorkflow:
         except Exception as e:
             return {
                 "step": "final_ull_sync_all_transfers",
-                "status": "failed",
+                "status": (
+                    "BLOCKED_BY_IDEMPOTENCY_GUARD"
+                    if isinstance(
+                        e, (_w11_idem.DuplicateSubmission, _w11_idem.IndeterminateSubmission)
+                    )
+                    else "failed"
+                ),
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -894,13 +1178,19 @@ class ComprehensiveLICKWorkflow:
     def print_final_summary(self, output_file: str):
         """Print final workflow summary"""
         total_amount = sum(transfer["amount"] for transfer in TRANSFERS_CONFIG)
+        # W11: non-dict entries mean the workflow methods were stubbed/shadowed
+        # — they are NOT successes.
+        _transfer_entries = [
+            t for t in self.results["transfers"] if isinstance(t, dict)
+        ]
         successful_transfers = len(
             [
                 t
-                for t in self.results["transfers"]
-                if t.get("overall_status") == "COMPLETED"
+                for t in _transfer_entries
+                if str(t.get("overall_status", "")).upper() == "ACKNOWLEDGED"
             ]
         )
+        stubbed = len(self.results["transfers"]) - len(_transfer_entries)
 
         print("\n" + "=" * 120)
         print("📊 COMPREHENSIVE LICK WITHDRAWAL AND RECONCILIATION WORKFLOW SUMMARY")
@@ -908,34 +1198,35 @@ class ComprehensiveLICKWorkflow:
         print(f"✅ Workflow ID: {self.workflow_id}")
         print(f"✅ KoreID: {self.kore_id}")
         print(f"✅ Total Transfers: {len(TRANSFERS_CONFIG)}")
-        print(f"✅ Successful Transfers: {successful_transfers}")
+        print(f"✅ API-Acknowledged Transfers: {successful_transfers}")
+        if stubbed:
+            print(f"⚠️ Stubbed/Non-executed transfer slots: {stubbed}")
         print(f"✅ Total Amount: ${total_amount:,.2f} USD")
-        print(f"✅ LICK Authentication: SUCCESS")
-        print(f"✅ Company Account Credits: COMPLETED")
-        print(f"✅ Ledger Reconciliation: COMPLETED")
-        print(f"✅ Balance Verification: COMPLETED")
-        print(f"✅ Release Workflows: COMPLETED")
-        print(f"✅ ULL Synchronization: COMPLETED")
-        print(f"✅ E.S.C. Closures: COMPLETED")
+        print(f"✅ LICK Authentication: ATTEMPTED (see steps)")
+        print(f"ℹ️ Company Account Credits: see per-step ACKNOWLEDGED/FAILED status")
+        print(f"ℹ️ Ledger Reconciliation: see per-step ACKNOWLEDGED/FAILED status")
+        print(f"ℹ️ Balance Verification: see per-step ACKNOWLEDGED/FAILED status")
+        print(f"ℹ️ Release Workflows: see per-step ACKNOWLEDGED/FAILED status")
+        print(f"ℹ️ ULL Synchronization: see per-step ACKNOWLEDGED/FAILED status")
+        print(f"ℹ️ E.S.C. Closures: see per-step ACKNOWLEDGED/FAILED status")
         print(f"✅ Results File: {output_file}")
         print(f"📅 Completion Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
 
         print(f"\n📋 TRANSFER DETAILS:")
         for i, transfer in enumerate(self.results["transfers"], 1):
-            print(
-                f"  {i}. {transfer['transfer_name']}: ${transfer['amount']:,.2f} {transfer['currency']} - {transfer.get('overall_status', 'N/A')}"
-            )
+            if isinstance(transfer, dict):
+                print(
+                    f"  {i}. {transfer.get('transfer_name', 'N/A')}: ${transfer.get('amount', 0):,.2f} {transfer.get('currency', '')} - {transfer.get('overall_status', 'N/A')}"
+                )
+            else:
+                print(f"  {i}. NOT_EXECUTED (workflow method returned {type(transfer).__name__})")
 
-        if successful_transfers == len(TRANSFERS_CONFIG):
-            print("\n🎉 ALL TRANSFERS COMPLETED SUCCESSFULLY!")
-            print("🔐 LICK authentication and release code sign-offs successful")
-            print("💰 Company account credits and reconciliation completed")
-            print("📊 Balance verification confirmed for all transfers")
-            print("🚀 Release workflows executed with ULL synchronization")
-            print("🔒 Escrow Settlement Contracts closed successfully")
+        if successful_transfers == len(TRANSFERS_CONFIG) and not stubbed:
+            print("\n🎉 ALL TRANSFERS API-ACKNOWLEDGED!")
+            print("NOTE: acknowledgement ≠ confirmed settlement/credit/spendability")
         else:
             print(
-                f"\n⚠️ PARTIAL SUCCESS - {successful_transfers}/{len(TRANSFERS_CONFIG)} transfers completed"
+                f"\n⚠️ INCOMPLETE - {successful_transfers}/{len(TRANSFERS_CONFIG)} transfers API-acknowledged, {stubbed} not executed"
             )
 
         print("=" * 120)
@@ -970,8 +1261,14 @@ def main():
     workflow = ComprehensiveLICKWorkflow()
     results = workflow.execute_comprehensive_workflow()
 
-    if results["overall_status"] == "COMPLETED":
-        print("✅ Comprehensive LICK workflow completed successfully!")
+    if not isinstance(results, dict):
+        print("❌ Comprehensive LICK workflow did not produce results "
+              "(auth init failed or workflow aborted)")
+        return results
+
+    if results.get("overall_status") == "ACKNOWLEDGED":
+        print("✅ Comprehensive LICK workflow API-acknowledged on all transfers!")
+        print("NOTE: acknowledgement ≠ confirmed settlement/credit/spendability")
     else:
         print("❌ Comprehensive LICK workflow encountered issues!")
         print(f"Status: {results.get('overall_status', 'Unknown')}")

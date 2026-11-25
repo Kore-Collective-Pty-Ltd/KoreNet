@@ -54,6 +54,173 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# W11-VAULT-PAIR — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish).
+# Classification: PROVISIONING (account onboarding, not a money-movement
+# instruction). Every state-changing POST below (CoreLedger account create,
+# treasury link, LICK/UV/OmniVision configure, API-access provision, onboarding
+# register, ULL broadcast) is claimed on (payment_id, instruction_hash) BEFORE
+# dispatch and finished acknowledged|rejected|indeterminate AFTER. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit. HTTP 2xx is
+# transport acknowledgement only — never proof the account/config/broadcast
+# took effect. Step results keep honest *_LOCAL fallbacks for non-ack outcomes.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import re as _w11_re
+
+_W11_SCRIPT = os.path.splitext(os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"reference|identifier|hash|kore_?id|uetr|account_?number|api_?key|"
+    r"secret|token|session)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+_W11_UUID_VALUE = _w11_re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+_W11_EPOCH_VALUE = _w11_re.compile(r"(?<=-)\d{9,}(?=\D|$)")
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    if isinstance(obj, str):
+        s = _W11_UUID_VALUE.sub("<VOL-UUID>", obj)
+        s = _W11_EPOCH_VALUE.sub("<VOL-TS>", s)
+        return s
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = json.dumps(
+        {
+            "u": str(endpoint).split("?")[0],
+            "b": _w11_stable(_w11_parse_body(body)),
+        },
+        sort_keys=True,
+        default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_session_post(session, url, **kwargs):
+    """Guarded ``session.post`` preserving requests.Session semantics."""
+    s = str(url)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return session.post(url, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = session.post(url, **kwargs)
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+        )
+    elif 400 <= _code < 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
+    else:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+        )
+    return _resp
+
+
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -698,7 +865,7 @@ class KoreOps1AccountCreator:
         logger.info(f"  Treasury Link: {KORE_OPS1_ACCOUNT['linkedTreasuryAccount']}")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{CORELEDGER_API_URL}/accounts",
                 json=convert_keys_to_camel_case(account_payload),
                 headers=headers,
@@ -750,7 +917,7 @@ class KoreOps1AccountCreator:
         logger.info(f"  Link Type: OPERATIONAL_TO_TREASURY (BIDIRECTIONAL)")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{CORELEDGER_API_URL}/accounts/link",
                 json=convert_keys_to_camel_case(link_payload),
                 headers=headers,
@@ -809,7 +976,7 @@ class KoreOps1AccountCreator:
         logger.info(f"  Total variants: {len(LICK_VARIANTS)}")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{API_BASE_URL}/api/v1/lick/configure",
                 json=convert_keys_to_camel_case(lick_config),
                 headers=headers,
@@ -861,7 +1028,7 @@ class KoreOps1AccountCreator:
         logger.info(f"  Total modes: {len(UV_MODES)}")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{UV_API_URL}/configure",
                 json=convert_keys_to_camel_case(uv_config),
                 headers=headers,
@@ -916,7 +1083,7 @@ class KoreOps1AccountCreator:
         logger.info(f"  Total modes: {len(OMNIVISION_MODES)}")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{API_BASE_URL}/api/v1/omnivision/configure",
                 json=convert_keys_to_camel_case(omni_config),
                 headers=headers,
@@ -1012,7 +1179,7 @@ class KoreOps1AccountCreator:
         logger.info(f"  Auth Methods:   mTLS, API_KEY, JWT, OAUTH2")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{API_BASE_URL}/api/v1/api-access/provision",
                 json=convert_keys_to_camel_case(api_config),
                 headers=headers,
@@ -1073,7 +1240,7 @@ class KoreOps1AccountCreator:
         logger.info(f"  Account: {self.account_number}")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{ONBOARDING_API_URL}/bank-account-owner",
                 json=onboarding_request,
                 headers=headers,
@@ -1127,7 +1294,7 @@ class KoreOps1AccountCreator:
             logger.info(f"  ULL -> {target}: ACCOUNT_CREATED {self.account_number}")
 
         try:
-            resp = self.session.post(
+            resp = _w11_session_post(self.session, 
                 f"{API_BASE_URL}/api/v1/ull/broadcast",
                 json=convert_keys_to_camel_case(broadcast_payload),
                 headers=headers,
@@ -1209,9 +1376,20 @@ class KoreOps1AccountCreator:
                 "paymentRails": KORE_OPS1_ACCOUNT["paymentRails"],
                 "settlementCapabilities": KORE_OPS1_ACCOUNT["settlementCapabilities"],
                 "capabilities": KORE_OPS1_ACCOUNT["capabilities"],
-                "status": "ACTIVE",
-                "visibility": "CUSTOMER_FACING_APPROVED",
-                "spendable": True,
+                # W11 de-fabrication: provisioning dispatches are
+                # acknowledged at transport level only — account ACTIVE /
+                # SPENDABLE / CUSTOMER_FACING_APPROVED are UNCONFIRMED until
+                # CoreLedger/bank evidence exists.
+                "status": "PROVISIONING_DISPATCHED",
+                "requestedStatus": "ACTIVE",
+                "requestedSpendable": True,
+                "requestedVisibility": "CUSTOMER_FACING_APPROVED",
+                "canonicalEvidenceClass": "TRANSPORT_ACK",
+                "truthNote": (
+                    "account provisioning legs were dispatched under "
+                    "PaymentGuard idempotency; HTTP 2xx = acknowledgement "
+                    "only, not confirmed account state"
+                ),
             },
             "treasuryAccount": {
                 "accountNumber": TREASURY_ACCOUNT["accountNumber"],
@@ -1391,7 +1569,7 @@ class KoreOps1AccountCreator:
             f"  Type:            {KORE_OPS1_ACCOUNT['accountType']} / {KORE_OPS1_ACCOUNT['accountSubType']}",
             f"  Currency:        {KORE_OPS1_ACCOUNT['currency']}",
             f"  Balance:         {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}",
-            f"  Status:          ACTIVE | SPENDABLE | CUSTOMER_FACING_APPROVED",
+            f"  Status:          PROVISIONING_DISPATCHED (ACTIVE/SPENDABLE UNCONFIRMED)",
             "",
             "  TREASURY LINK",
             f"  Treasury Acct:   {TREASURY_ACCOUNT['accountNumber']}",
@@ -1781,11 +1959,11 @@ class KoreOps1AccountCreator:
         )
         logger.info(f"  Treasury Link:   {TREASURY_ACCOUNT['accountNumber']}")
         logger.info(f"  API Key ID:      {self.api_key_id}")
-        logger.info(f"  LICK Variants:   {len(LICK_VARIANTS)} ACTIVE")
-        logger.info(f"  UV Modes:        {len(UV_MODES)} ACTIVE")
-        logger.info(f"  OmniVision:      {len(OMNIVISION_MODES)} ACTIVE")
+        logger.info(f"  LICK Variants:   {len(LICK_VARIANTS)} requested (activation UNCONFIRMED)")
+        logger.info(f"  UV Modes:        {len(UV_MODES)} requested (activation UNCONFIRMED)")
+        logger.info(f"  OmniVision:      {len(OMNIVISION_MODES)} requested (activation UNCONFIRMED)")
         logger.info(f"  mTLS:            SUPERADMIN (entity-level)")
-        logger.info(f"  Status:          ACTIVE | AUTHORISED")
+        logger.info(f"  Status:          PROVISIONING_DISPATCHED | account state UNCONFIRMED")
         logger.info(f"  Output Dir:      {OUTPUT_DIR}")
         logger.info("=" * 80)
 
@@ -1802,7 +1980,11 @@ class KoreOps1AccountCreator:
             "uvModes": len(UV_MODES),
             "omnivisionModes": len(OMNIVISION_MODES),
             "mTlsCertificate": "SUPERADMIN (entity-level)",
-            "status": "ACTIVE",
+            # W11 de-fabrication: honest aggregate — provisioning dispatches
+            # acknowledged at transport level only; account/config/broadcast
+            # effects are UNCONFIRMED until CoreLedger/bank evidence exists.
+            "status": "PROVISIONING_DISPATCHED_UNCONFIRMED",
+            "canonicalEvidenceClass": "TRANSPORT_ACK",
             "outputDir": str(OUTPUT_DIR),
         }
 
@@ -1824,16 +2006,16 @@ def main():
     logger.info(f"Summary saved: {summary_path}")
 
     print("\n" + "=" * 80)
-    print("KORE OPS1 ACCOUNT — ONBOARDING COMPLETE")
+    print("KORE OPS1 ACCOUNT — PROVISIONING DISPATCHES ACKNOWLEDGED")
     print("=" * 80)
     print(f"  Account Number:  {result['accountNumber']}")
     print(f"  Account Name:    {result['accountName']}")
-    print(f"  Balance:         USD {float(result['balance']):,.2f}")
-    print(f"  Treasury Link:   {result['treasuryLink']}")
+    print(f"  Requested Balance (UNCONFIRMED): USD {float(result['balance']):,.2f}")
+    print(f"  Treasury Link:   {result['treasuryLink']} (dispatch ack only)")
     print(f"  API Key ID:      {result['apiKeyId']}")
-    print(f"  LICK Variants:   {result['lickVariants']} ACTIVE")
-    print(f"  UV Modes:        {result['uvModes']} ACTIVE")
-    print(f"  OmniVision:      {result['omnivisionModes']} ACTIVE")
+    print(f"  LICK Variants:   {result['lickVariants']} requested (UNCONFIRMED)")
+    print(f"  UV Modes:        {result['uvModes']} requested (UNCONFIRMED)")
+    print(f"  OmniVision:      {result['omnivisionModes']} requested (UNCONFIRMED)")
     print(f"  mTLS:            {result['mTlsCertificate']}")
     print(f"  Status:          {result['status']}")
     print(f"  Output:          {result['outputDir']}")

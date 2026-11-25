@@ -54,6 +54,38 @@ from reportlab.platypus import (
 )
 from requests.exceptions import RequestException
 
+# W11-BIG-TICKETS: durable idempotency for the money-moving dispatch legs
+# (FNB Open Banking domestic-payments, orchestrator settlement/execute,
+# escrow fund lock, release workflow). payment_idempotency lives in
+# Scripts/ (sibling of this repo-root script).
+from pathlib import Path as _Path
+
+_REPO_ROOT = _Path(__file__).resolve().parent
+_SCRIPTS_DIR = str(_REPO_ROOT / "Scripts")
+if os.path.isdir(_SCRIPTS_DIR) and _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    from payment_idempotency import (  # noqa: E402
+        DuplicateSubmission,
+        IndeterminateSubmission,
+        PaymentConflict,
+        PaymentGuard,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    DuplicateSubmission = None  # type: ignore[assignment]
+    IndeterminateSubmission = None  # type: ignore[assignment]
+    PaymentConflict = None  # type: ignore[assignment]
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+    wire_idempotency_key = None  # type: ignore[assignment]
+
+_IDEM_SKIP_EXC = tuple(e for e in (DuplicateSubmission,) if e is not None)
+_IDEM_BLOCK_EXC = tuple(
+    e for e in (IndeterminateSubmission, PaymentConflict) if e is not None
+)
+
 # =============================================================================
 # CONFIGURATION - PRODUCTION ONLY
 # =============================================================================
@@ -201,6 +233,183 @@ OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "docs", "transfers", "fnb_treasury_banyan_ib"
 )
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+
+# ---------------------------------------------------------------------------
+# W11-BIG-TICKETS: PaymentGuard funnel helpers (mirrors W10 root-exec pattern)
+# ---------------------------------------------------------------------------
+
+PAYMENT_ID_BASE = "FNB-TREASURY-300M-ZAR:banyan-ib"
+DECISION_SERVICE = "fnb-treasury-300m-banyan-ib"
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _payment_id(channel: str) -> str:
+    """Stable per-leg payment identity — survives fresh per-run UUIDs."""
+    return f"{PAYMENT_ID_BASE}:{channel}"
+
+
+def _instruction(channel: str) -> Dict[str, Any]:
+    """Stable instruction hash input — semantic payment identity only.
+
+    Amount/rail/parties are config-derived and stable across reruns;
+    volatile per-run identifiers (kore_id, uetr, trn, timestamps,
+    escrow/release ids) are deliberately excluded so a rerun dedupes
+    instead of dispatching a second R300M instruction.
+    """
+    return {
+        "channel": channel,
+        "amount": float(TRANSFER_AMOUNT),
+        "currency": TRANSFER_CURRENCY,
+        "reference": TRANSFER_REFERENCE,
+        "purpose": TRANSFER_PURPOSE,
+        "settlement_type": SETTLEMENT_TYPE,
+        "source_account": SOURCE_ACCOUNT.get("accountNumber"),
+        "source_bank": SOURCE_ACCOUNT.get("bankName"),
+        "source_swift": SOURCE_ACCOUNT.get("swiftCode"),
+        "source_branch": SOURCE_ACCOUNT.get("branchCode"),
+        "beneficiary_name": BENEFICIARY_ACCOUNT.get("accountName"),
+        "beneficiary_account": BENEFICIARY_ACCOUNT.get("accountNumber"),
+        "beneficiary_bank": BENEFICIARY_ACCOUNT.get("bankName"),
+        "beneficiary_swift": BENEFICIARY_ACCOUNT.get("swiftCode"),
+        "beneficiary_branch": BENEFICIARY_ACCOUNT.get("branchCode"),
+    }
+
+
+def _stable_wire_key(channel: str) -> str:
+    """Deterministic X-Idempotency-Key — same instruction, same key."""
+    pid = _payment_id(channel)
+    inst = _instruction(channel)
+    if wire_idempotency_key is not None:
+        return wire_idempotency_key(pid, inst)
+    canonical = json.dumps(inst, sort_keys=True, default=str)
+    return hashlib.sha256(
+        f"{pid}|{canonical}".encode("utf-8")
+    ).hexdigest()[:32]
+
+
+def _fnb_begin(channel: str):
+    """Claim the stable (payment_id, instruction) BEFORE dispatch.
+
+    Returns ``(guard, payment_id, instruction)``; ``guard`` is None when the
+    shared idempotency module is unavailable (degraded mode). Raises
+    ``DuplicateSubmission`` / ``IndeterminateSubmission`` per claim status —
+    callers must NOT dispatch in either case. ``PaymentConflict`` propagates.
+    """
+    pid = _payment_id(channel)
+    inst = _instruction(channel)
+    if PaymentGuard is None:
+        return None, pid, inst
+    guard = _get_payment_guard()
+    claim = guard.claim(pid, inst, channel="payments-dispatch")
+    if claim.status == "duplicate":
+        raise DuplicateSubmission(
+            f"{pid}: {claim.detail or 'already dispatched — do not resubmit'}"
+        )
+    if claim.status == "indeterminate":
+        raise IndeterminateSubmission(f"{pid}: {claim.detail}")
+    return guard, pid, inst
+
+
+def _fnb_end(guard, pid: str, inst: Dict[str, Any], channel: str,
+             evidence_ref: str) -> None:
+    """Record acknowledged outcome + decision after a real ack.
+
+    Transport/dispatch acknowledgement only — never settlement or
+    beneficiary-credit evidence.
+    """
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, "acknowledged", detail=evidence_ref)
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-dispatch:{pid}",
+            decision="accept_for_purpose",
+            rule_id="FNB_BANYAN_PAYMENTS_DISPATCH",
+            evidence_ref=evidence_ref,
+            next_authorised_action=(
+                "verify FNB Open Banking / orchestrator rail settlement "
+                "and beneficiary posting evidence before treating the "
+                "payment as settled — the dispatch acknowledgement is "
+                "dispatch-level evidence only"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _fnb_reject(guard, pid: str, inst: Dict[str, Any], channel: str,
+                detail: str) -> None:
+    """Record a definitive refusal — safe to retry."""
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, "rejected", detail=detail[:400])
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-dispatch:{pid}",
+            decision="fail_closed",
+            rule_id="FNB_BANYAN_PAYMENTS_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "rail definitively rejected the instruction — inspect the "
+                "rejection detail before any corrected resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _fnb_indeterminate(guard, pid: str, inst: Dict[str, Any], channel: str,
+                       exc: BaseException) -> None:
+    """Record indeterminate outcome on ambiguous failure — NEVER resubmit."""
+    if guard is not None:
+        try:
+            guard.finish(
+                pid, inst, "indeterminate",
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-dispatch:{pid}",
+            decision="fail_closed",
+            rule_id="FNB_BANYAN_PAYMENTS_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "reconcile the ambiguous payment dispatch recorded in the "
+                "payment-idempotency store before any resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+class FailClosedFNB(RuntimeError):
+    """Raised when a dispatch cannot be truthfully resolved."""
+
+
+def _dedupe_result(exc: BaseException) -> Dict[str, Any]:
+    """Honest result payload for an idempotency dedupe skip."""
+    return {
+        "status": "ALREADY_DISPATCHED",
+        "detail": str(exc),
+        "canonicalEvidenceClass": "IDEMPOTENCY_DEDUPE",
+        "truthNote": (
+            "deduped by durable payment-idempotency guard — the prior "
+            "acknowledged dispatch stands; this run dispatched nothing"
+        ),
+    }
+
 
 # =============================================================================
 # ESCROW STATUS ENUM
@@ -711,6 +920,21 @@ def lock_escrow_funds(
     # Use orchestrator escrow endpoint for fund locking
     endpoint = f"{ORCHESTRATOR_API_URL}/escrow/smart-contract"
 
+    # W11-BIG-TICKETS: TREASURY_HOLD fund lock is a money-state-changing leg
+    # — claim the stable (payment_id, instruction) BEFORE dispatch.
+    channel = "escrow-fund-lock"
+    try:
+        guard, pid, inst = _fnb_begin(channel)
+    except _IDEM_SKIP_EXC as exc:
+        print(f"\nSKIP: fund lock already dispatched — {exc}")
+        return True, _dedupe_result(exc)
+    except _IDEM_BLOCK_EXC as exc:
+        raise RuntimeError(
+            f"fund-lock dispatch fail-closed (idempotency): {exc}"
+        ) from exc
+
+    headers["X-Idempotency-Key"] = _stable_wire_key(channel)
+
     try:
         print(f"\nLocking funds via: {endpoint}")
         response = requests.post(
@@ -720,21 +944,44 @@ def lock_escrow_funds(
             timeout=60,
             verify=True,
         )
-
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            print(f"Funds locked successfully!")
-            print(f"  Treasury Hold ID: {result.get('treasuryHoldId', 'N/A')}")
-            return True, result
-        else:
-            error_msg = f"Escrow lock API returned {response.status_code}: {response.text[:500]}"
-            print(f"ERROR: {error_msg}")
-            raise RuntimeError(error_msg)
-
-    except RequestException as e:
-        error_msg = f"Escrow lock API connection failed: {str(e)}"
+    except RequestException as exc:
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg = (
+            f"Escrow lock API connection failed (AMBIGUOUS — reconcile "
+            f"before resubmission): {str(exc)}"
+        )
         print(f"ERROR: {error_msg}")
-        raise RuntimeError(error_msg)
+        raise RuntimeError(error_msg) from exc
+
+    http_status = getattr(response, "status_code", 0) or 0
+    if http_status in [200, 201, 202]:
+        _fnb_end(guard, pid, inst, channel, f"escrow-fund-lock:{http_status}")
+        result = response.json()
+        print("Fund-lock dispatch acknowledged!")
+        print(f"  Treasury Hold ID: {result.get('treasuryHoldId', 'NOT_RETURNED')}")
+        return True, {
+            **result,
+            "dispatch_status": "ACKNOWLEDGED",
+            "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+            "truthNote": (
+                "HTTP 2xx is dispatch-level evidence only — the treasury "
+                "hold is NOT proven by this record"
+            ),
+        }
+
+    body_preview = (response.text or "")[:500]
+    error_msg = f"Escrow lock API returned {http_status}: {body_preview}"
+    print(f"ERROR: {error_msg}")
+    if 400 <= http_status < 500:
+        _fnb_reject(guard, pid, inst, channel, body_preview or f"HTTP {http_status}")
+    else:
+        exc = FailClosedFNB(
+            f"{pid}: /escrow/smart-contract lock returned HTTP {http_status} "
+            "— server outcome ambiguous; reconcile before resubmitting"
+        )
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg += " (AMBIGUOUS — reconcile before resubmission)"
+    raise RuntimeError(error_msg)
 
 
 # =============================================================================
@@ -964,6 +1211,22 @@ def initiate_openbanking_payment(
 
     endpoint = f"{OPENBANKING_API_URL}/domestic-payments"
 
+    # W11-BIG-TICKETS: claim the stable (payment_id, instruction) BEFORE the
+    # money-moving bank-payment POST. Duplicate/indeterminate prior claims
+    # raise here — nothing is sent.
+    channel = "openbanking-domestic-payments"
+    try:
+        guard, pid, inst = _fnb_begin(channel)
+    except _IDEM_SKIP_EXC as exc:
+        print(f"\nSKIP: payment already dispatched — {exc}")
+        return True, _dedupe_result(exc)
+    except _IDEM_BLOCK_EXC as exc:
+        raise RuntimeError(
+            f"payment dispatch fail-closed (idempotency): {exc}"
+        ) from exc
+
+    headers["X-Idempotency-Key"] = _stable_wire_key(channel)
+
     try:
         print(f"\nInitiating payment via: {endpoint}")
         response = requests.post(
@@ -973,32 +1236,63 @@ def initiate_openbanking_payment(
             timeout=120,
             verify=True,
         )
-
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            print(f"Payment initiated successfully!")
-            payment_id = result.get("Data", {}).get("DomesticPaymentId", kore_id)
-            status = result.get("Data", {}).get("Status", "AcceptedSettlementInProcess")
-            print(f"  Payment ID: {payment_id}")
-            print(f"  Status: {status}")
-            return True, {
-                **result,
-                "mt103Message": mt103_message,
-                "koreId": kore_id,
-                "uetr": uetr,
-                "trn": trn,
-                "paymentId": payment_id,
-                "status": status,
-            }
-        else:
-            error_msg = f"OpenBanking API returned {response.status_code}: {response.text[:500]}"
-            print(f"ERROR: {error_msg}")
-            raise RuntimeError(error_msg)
-
-    except RequestException as e:
-        error_msg = f"OpenBanking API connection failed: {str(e)}"
+    except RequestException as exc:
+        # W11: transport failure after the claim — outcome ambiguous.
+        # Record indeterminate and FAIL CLOSED; never auto-resubmit.
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg = (
+            f"OpenBanking API connection failed (AMBIGUOUS — reconcile "
+            f"before resubmission): {str(exc)}"
+        )
         print(f"ERROR: {error_msg}")
-        raise RuntimeError(error_msg)
+        raise RuntimeError(error_msg) from exc
+
+    http_status = getattr(response, "status_code", 0) or 0
+    if http_status in [200, 201, 202]:
+        # Dispatch-level acknowledgement ONLY — not settlement or
+        # beneficiary-credit evidence.
+        _fnb_end(guard, pid, inst, channel, f"openbanking-domestic-payments:{http_status}")
+        result = response.json()
+        print("Payment initiation acknowledged by Open Banking API!")
+        payment_id = result.get("Data", {}).get("DomesticPaymentId")
+        # W11 honesty fix: no fabricated default bank status — report what
+        # the rail actually returned, else UNCONFIRMED.
+        status = result.get("Data", {}).get("Status", "UNCONFIRMED")
+        print(f"  Payment ID: {payment_id or 'NOT_RETURNED'}")
+        print(f"  Status: {status}")
+        return True, {
+            **result,
+            "mt103Message": mt103_message,
+            "koreId": kore_id,
+            "uetr": uetr,
+            "trn": trn,
+            "paymentId": payment_id,
+            "status": status,
+            "dispatch_status": "ACKNOWLEDGED",
+            "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+            "truthNote": (
+                "HTTP 2xx from /domestic-payments is dispatch-level "
+                "evidence only — bank execution and beneficiary credit "
+                "are NOT proven by this record"
+            ),
+        }
+
+    body_preview = (response.text or "")[:500]
+    error_msg = f"OpenBanking API returned {http_status}: {body_preview}"
+    print(f"ERROR: {error_msg}")
+    if 400 <= http_status < 500:
+        # Definitive rail refusal — recorded "rejected" so a corrected
+        # identical retry may proceed.
+        _fnb_reject(guard, pid, inst, channel, body_preview or f"HTTP {http_status}")
+    else:
+        # HTTP >=500 / other ambiguous status — never auto-resubmit.
+        exc = FailClosedFNB(
+            f"{pid}: /domestic-payments returned HTTP {http_status} — "
+            "server outcome ambiguous; reconcile before resubmitting"
+        )
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg += " (AMBIGUOUS — reconcile before resubmission)"
+    raise RuntimeError(error_msg)
 
 
 # =============================================================================
@@ -1042,6 +1336,21 @@ def execute_settlement_via_universal_api(
     # Use orchestrator settlement endpoint
     endpoint = f"{ORCHESTRATOR_API_URL}/settlement/execute"
 
+    # W11-BIG-TICKETS: settlement/execute is a MONEY-MOVING leg — claim the
+    # stable (payment_id, instruction) BEFORE dispatch.
+    channel = "orchestrator-settlement-execute"
+    try:
+        guard, pid, inst = _fnb_begin(channel)
+    except _IDEM_SKIP_EXC as exc:
+        print(f"\nSKIP: settlement already dispatched — {exc}")
+        return True, _dedupe_result(exc)
+    except _IDEM_BLOCK_EXC as exc:
+        raise RuntimeError(
+            f"settlement dispatch fail-closed (idempotency): {exc}"
+        ) from exc
+
+    headers["X-Idempotency-Key"] = _stable_wire_key(channel)
+
     try:
         print(f"\nExecuting settlement via: {endpoint}")
         response = requests.post(
@@ -1051,24 +1360,51 @@ def execute_settlement_via_universal_api(
             timeout=120,
             verify=True,
         )
-
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            print(f"Settlement executed successfully!")
-            print(f"  Settlement ID: {result.get('settlementId', trn)}")
-            print(f"  Status: {result.get('status', 'SETTLED')}")
-            return True, result
-        else:
-            error_msg = (
-                f"Settlement API returned {response.status_code}: {response.text[:500]}"
-            )
-            print(f"ERROR: {error_msg}")
-            raise RuntimeError(error_msg)
-
-    except RequestException as e:
-        error_msg = f"Settlement API connection failed: {str(e)}"
+    except RequestException as exc:
+        # W11: transport failure after the claim — outcome ambiguous.
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg = (
+            f"Settlement API connection failed (AMBIGUOUS — reconcile "
+            f"before resubmission): {str(exc)}"
+        )
         print(f"ERROR: {error_msg}")
-        raise RuntimeError(error_msg)
+        raise RuntimeError(error_msg) from exc
+
+    http_status = getattr(response, "status_code", 0) or 0
+    if http_status in [200, 201, 202]:
+        _fnb_end(guard, pid, inst, channel, f"settlement-execute:{http_status}")
+        result = response.json()
+        print("Settlement dispatch acknowledged by orchestrator!")
+        print(f"  Settlement ID: {result.get('settlementId', 'NOT_RETURNED')}")
+        # W11 honesty fix: never default-print SETTLED — report the rail's
+        # actual status or UNCONFIRMED.
+        print(f"  Status: {result.get('status', 'UNCONFIRMED')}")
+        return True, {
+            **result,
+            "dispatch_status": "ACKNOWLEDGED",
+            "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+            "truthNote": (
+                "HTTP 2xx from /settlement/execute is dispatch-level "
+                "evidence only — settlement and beneficiary credit are "
+                "NOT proven by this record"
+            ),
+        }
+
+    body_preview = (response.text or "")[:500]
+    error_msg = (
+        f"Settlement API returned {http_status}: {body_preview}"
+    )
+    print(f"ERROR: {error_msg}")
+    if 400 <= http_status < 500:
+        _fnb_reject(guard, pid, inst, channel, body_preview or f"HTTP {http_status}")
+    else:
+        exc = FailClosedFNB(
+            f"{pid}: /settlement/execute returned HTTP {http_status} — "
+            "server outcome ambiguous; reconcile before resubmitting"
+        )
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg += " (AMBIGUOUS — reconcile before resubmission)"
+    raise RuntimeError(error_msg)
 
 
 # =============================================================================
@@ -1274,12 +1610,14 @@ def execute_release_workflow(
         "amount": TRANSFER_AMOUNT,
         "currency": TRANSFER_CURRENCY,
         "releaseCodes": release_codes,
+        # W11 honesty fix: steps are REQUESTED, not COMPLETED — the release
+        # workflow has not run yet at payload-build time.
         "releaseSteps": [
-            {"step": 1, "action": "release_single_vault_funds", "status": "COMPLETED"},
-            {"step": 2, "action": "dissolve_vault_pairings", "status": "COMPLETED"},
-            {"step": 3, "action": "sync_with_master_vault", "status": "COMPLETED"},
-            {"step": 4, "action": "broadcast_to_ull", "status": "COMPLETED"},
-            {"step": 5, "action": "reinstate_vault_pairings", "status": "COMPLETED"},
+            {"step": 1, "action": "release_single_vault_funds", "status": "REQUESTED"},
+            {"step": 2, "action": "dissolve_vault_pairings", "status": "REQUESTED"},
+            {"step": 3, "action": "sync_with_master_vault", "status": "REQUESTED"},
+            {"step": 4, "action": "broadcast_to_ull", "status": "REQUESTED"},
+            {"step": 5, "action": "reinstate_vault_pairings", "status": "REQUESTED"},
             {
                 "step": 6,
                 "action": "generate_release_documentation",
@@ -1300,6 +1638,23 @@ def execute_release_workflow(
     # Use orchestrator release workflow endpoint
     endpoint = f"{ORCHESTRATOR_API_URL}/release/execute"
 
+    # W11-BIG-TICKETS: /release/execute moves money state (fund release) —
+    # claim the stable (payment_id, instruction) BEFORE dispatch.
+    channel = "release-workflow"
+    try:
+        guard, pid, inst = _fnb_begin(channel)
+    except _IDEM_SKIP_EXC as exc:
+        print(f"\nSKIP: release workflow already dispatched — {exc}")
+        return _dedupe_result(exc)
+    except _IDEM_BLOCK_EXC as exc:
+        return {
+            "status": "INDETERMINATE",
+            "error": f"release dispatch fail-closed (idempotency): {exc}",
+            "canonicalEvidenceClass": "IDEMPOTENCY_BLOCK",
+        }
+
+    headers["X-Idempotency-Key"] = _stable_wire_key(channel)
+
     try:
         print(f"\nExecuting release workflow via: {endpoint}")
         response = requests.post(
@@ -1309,22 +1664,46 @@ def execute_release_workflow(
             timeout=120,
             verify=True,
         )
-
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            print(f"Release workflow executed successfully!")
-            return {**result, "releaseCodes": release_codes}
-        else:
-            error_msg = (
-                f"Release API returned {response.status_code}: {response.text[:500]}"
-            )
-            print(f"ERROR: {error_msg}")
-            raise RuntimeError(error_msg)
-
-    except RequestException as e:
-        error_msg = f"Release API connection failed: {str(e)}"
+    except RequestException as exc:
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg = (
+            f"Release API connection failed (AMBIGUOUS — reconcile "
+            f"before resubmission): {str(exc)}"
+        )
         print(f"ERROR: {error_msg}")
-        raise RuntimeError(error_msg)
+        raise RuntimeError(error_msg) from exc
+
+    http_status = getattr(response, "status_code", 0) or 0
+    if http_status in [200, 201, 202]:
+        _fnb_end(guard, pid, inst, channel, f"release-execute:{http_status}")
+        result = response.json()
+        print("Release workflow dispatch acknowledged!")
+        return {
+            **result,
+            "releaseCodes": release_codes,
+            "dispatch_status": "ACKNOWLEDGED",
+            "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+            "truthNote": (
+                "HTTP 2xx from /release/execute is dispatch-level evidence "
+                "only — actual fund release is NOT proven by this record"
+            ),
+        }
+
+    body_preview = (response.text or "")[:500]
+    error_msg = (
+        f"Release API returned {http_status}: {body_preview}"
+    )
+    print(f"ERROR: {error_msg}")
+    if 400 <= http_status < 500:
+        _fnb_reject(guard, pid, inst, channel, body_preview or f"HTTP {http_status}")
+    else:
+        exc = FailClosedFNB(
+            f"{pid}: /release/execute returned HTTP {http_status} — "
+            "server outcome ambiguous; reconcile before resubmitting"
+        )
+        _fnb_indeterminate(guard, pid, inst, channel, exc)
+        error_msg += " (AMBIGUOUS — reconcile before resubmission)"
+    raise RuntimeError(error_msg)
 
 
 # =============================================================================
