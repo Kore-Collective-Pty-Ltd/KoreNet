@@ -118,6 +118,26 @@ namespace RailSync.Module.Services
             }
         }
 
+        // Preserve the stored historical observation. Return a detached, conservative
+        // projection until independent account availability evidence is integrated.
+        private UvStatusRecord UnverifiedProjection(UvStatusRecord record)
+        {
+            lock (GetRecordLock(record.TransactionId))
+            {
+                var json = JsonSerializer.Serialize(record, _persistentStore.JsonOptions);
+                var copy = JsonSerializer.Deserialize<UvStatusRecord>(json, _persistentStore.JsonOptions)
+                    ?? throw new InvalidOperationException("Visibility record cannot be projected.");
+                if (copy.CurrentState is ApoState.AVAILABLE or ApoState.SPENDABLE)
+                {
+                    copy.RecordedState = copy.CurrentState;
+                    copy.CurrentState = ApoState.DEPENDABLE;
+                    copy.AvailableAt = null;
+                    copy.SpendableAt = null;
+                }
+                return copy;
+            }
+        }
+
         private async Task EnsureRecordLoadedAsync(string transactionId, CancellationToken ct)
         {
             if (_visibilityRecords.ContainsKey(transactionId)) return;
@@ -243,10 +263,12 @@ namespace RailSync.Module.Services
                 if (_visibilityRecords.TryGetValue(transactionId, out var record))
                 {
                     result.Success = true;
-                    result.StatusRecord = record;
-                    result.CurrentState = record.CurrentState;
-                    result.IsSpendable = record.CurrentState == ApoState.SPENDABLE && !record.HasActiveHolds;
-                    result.ActiveHolds = record.ActiveHolds?.ToList();
+                    var snapshot = UnverifiedProjection(record);
+                    result.StatusRecord = snapshot;
+                    result.CurrentState = snapshot.CurrentState;
+                    result.IsSpendable = false;
+                    result.ActiveHolds = snapshot.ActiveHolds;
+                    result.ErrorCode = snapshot.RecordedState.HasValue ? "AUTHENTICATED_ACCOUNT_AVAILABILITY_REQUIRED" : null;
                 }
                 else
                 {
@@ -292,6 +314,13 @@ namespace RailSync.Module.Services
                 TransitionedAt = DateTime.UtcNow,
                 Success = false
             };
+
+            if (targetState is ApoState.AVAILABLE or ApoState.SPENDABLE)
+            {
+                result.ErrorCode = "AUTHENTICATED_ACCOUNT_AVAILABILITY_REQUIRED";
+                result.ErrorMessage = "Internal visibility state cannot establish bank-account availability.";
+                return result;
+            }
 
             try
             {
@@ -374,7 +403,7 @@ namespace RailSync.Module.Services
 
                 result.Success = true;
                 result.PreviousState = previousState;
-                result.StatusRecord = record;
+                result.StatusRecord = UnverifiedProjection(record);
 
                 _logger.LogInformation(
                     "UV: Successfully transitioned {TransactionId} from {PreviousState} to {TargetState}",
@@ -462,7 +491,7 @@ namespace RailSync.Module.Services
 
                 result.Success = true;
                 result.Hold = hold;
-                result.StatusRecord = record;
+                result.StatusRecord = UnverifiedProjection(record);
 
                 _logger.LogInformation(
                     "UV: Successfully applied hold {HoldType} to {TransactionId}",
@@ -528,7 +557,7 @@ namespace RailSync.Module.Services
 
                 result.Success = true;
                 result.Hold = hold;
-                result.StatusRecord = record;
+                result.StatusRecord = UnverifiedProjection(record);
 
                 _logger.LogInformation(
                     "UV: Successfully released hold {HoldType} from {TransactionId}",
@@ -548,6 +577,7 @@ namespace RailSync.Module.Services
         public Task<List<UvStatusRecord>> GetTransactionsByStateAsync(ApoState state, int limit = 100, CancellationToken ct = default)
         {
             var records = _visibilityRecords.Values
+                .Select(UnverifiedProjection)
                 .Where(r => r.CurrentState == state)
                 .OrderByDescending(r => r.StateChangedAt)
                 .Take(limit)
@@ -558,7 +588,7 @@ namespace RailSync.Module.Services
 
         public Task<List<UvStatusRecord>> GetTransactionsWithHoldsAsync(HoldType? holdType = null, int limit = 100, CancellationToken ct = default)
         {
-            var query = _visibilityRecords.Values.Where(r => r.HasActiveHolds);
+            var query = _visibilityRecords.Values.Select(UnverifiedProjection).Where(r => r.HasActiveHolds);
 
             if (holdType.HasValue)
             {
@@ -607,7 +637,7 @@ namespace RailSync.Module.Services
                 }
 
                 result.Success = true;
-                result.CorrelatedRecords = correlatedRecords.Distinct().ToList();
+                result.CorrelatedRecords = correlatedRecords.Distinct().Select(UnverifiedProjection).ToList();
                 result.CorrelationCount = result.CorrelatedRecords.Count;
 
                 var institutions = result.CorrelatedRecords
@@ -679,7 +709,7 @@ namespace RailSync.Module.Services
                 }
 
                 var predictions = new List<UvStatePrediction>();
-                var currentState = record.CurrentState;
+                var currentState = UnverifiedProjection(record).CurrentState;
 
                 if (currentState < ApoState.DEPENDABLE)
                 {
@@ -689,28 +719,6 @@ namespace RailSync.Module.Services
                         PredictedTime = DateTime.UtcNow.AddMinutes(15),
                         Confidence = 0.85,
                         Factors = new[] { "Normal processing time", "No holds detected" }
-                    });
-                }
-
-                if (currentState < ApoState.AVAILABLE)
-                {
-                    predictions.Add(new UvStatePrediction
-                    {
-                        TargetState = ApoState.AVAILABLE,
-                        PredictedTime = DateTime.UtcNow.AddMinutes(30),
-                        Confidence = 0.75,
-                        Factors = new[] { "Settlement confirmation pending", "Bank SLA within range" }
-                    });
-                }
-
-                if (currentState < ApoState.SPENDABLE && !record.HasActiveHolds)
-                {
-                    predictions.Add(new UvStatePrediction
-                    {
-                        TargetState = ApoState.SPENDABLE,
-                        PredictedTime = DateTime.UtcNow.AddMinutes(45),
-                        Confidence = 0.70,
-                        Factors = new[] { "No holds active", "Compliance checks passed" }
                     });
                 }
 
@@ -743,42 +751,10 @@ namespace RailSync.Module.Services
 
             try
             {
-                var checks = new List<ComplianceCheck>
-                {
-                    new ComplianceCheck
-                    {
-                        CheckType = "SANCTIONS_SCREENING",
-                        Status = "PASSED",
-                        CheckedAt = DateTime.UtcNow,
-                        Details = "No sanctions matches found"
-                    },
-                    new ComplianceCheck
-                    {
-                        CheckType = "AML_SCREENING",
-                        Status = "PASSED",
-                        CheckedAt = DateTime.UtcNow,
-                        Details = "AML checks completed"
-                    },
-                    new ComplianceCheck
-                    {
-                        CheckType = "CORRIDOR_RESTRICTIONS",
-                        Status = "PASSED",
-                        CheckedAt = DateTime.UtcNow,
-                        Details = $"Corridor {sourceCorridor} → {targetCorridor} is permitted"
-                    },
-                    new ComplianceCheck
-                    {
-                        CheckType = "REGULATORY_REPORTING",
-                        Status = "REQUIRED",
-                        CheckedAt = DateTime.UtcNow,
-                        Details = "Cross-border reporting required for this corridor"
-                    }
-                };
-
-                result.Success = true;
-                result.IsCompliant = checks.All(c => c.Status != "FAILED");
-                result.Checks = checks;
-                result.RequiresReporting = checks.Any(c => c.Status == "REQUIRED");
+                result.Success = false;
+                result.IsCompliant = false;
+                result.ErrorCode = "COMPLIANCE_EVIDENCE_REQUIRED";
+                result.ErrorMessage = "No authenticated screening or corridor decision is bound to this visibility service.";
 
                 return Task.FromResult(result); // Production: sync result wrapped
             }
@@ -921,6 +897,7 @@ namespace RailSync.Module.Services
         public string? UllRid { get; set; }
         public string? Institution { get; set; }
         public ApoState CurrentState { get; set; }
+        public ApoState? RecordedState { get; set; }
         public ApoState? PreviousState { get; set; }
         public DateTime? StateChangedAt { get; set; }
         public DateTime? VisibleAt { get; set; }
