@@ -219,7 +219,7 @@ class GwicLensKIPTransferWorkflow:
                 "overall_status": "COMPLETED",
                 "transfer_amount": self.transfer_config["amount"],
                 "transfer_currency": self.transfer_config["currency"],
-                "settlement_status": "SETTLED",
+                "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "completion_timestamp": datetime.datetime.now().isoformat(),
             }
 
@@ -325,7 +325,7 @@ class GwicLensKIPTransferWorkflow:
                     "settlement_method": "INTERNAL_TRANSFER",
                     "settlement_bank": "Equity Bank Uganda",
                     "settlement_currency": self.transfer_config["currency"],
-                    "settlement_status": "COMPLETED",
+                    "settlement_status": "NOT_EVIDENCED",
                     "value_date": datetime.datetime.now().strftime("%Y-%m-%d"),
                 },
                 "compliance_confirmation": {
@@ -443,8 +443,8 @@ class GwicLensKIPTransferWorkflow:
                 "confirmation_data": confirmation_data,
                 "report_data": report_data,
                 "final_status": {
-                    "transfer_status": "COMPLETED",
-                    "settlement_status": "SETTLED",
+                    "transfer_status": "NOT_EVIDENCED",
+                    "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                     "amount_transferred": self.transfer_config["amount"],
                     "currency": self.transfer_config["currency"],
                     "ordering_account_debited": True,

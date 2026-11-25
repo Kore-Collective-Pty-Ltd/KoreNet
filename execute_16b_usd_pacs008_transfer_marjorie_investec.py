@@ -535,7 +535,7 @@ def execute_pacs008_transfer():
                 "from": f"{MARJORIE_INVESTEC_NOSTRO['account_name']} - {MARJORIE_INVESTEC_NOSTRO['swift_code']}",
                 "to": f"{HSBC_HK_DESTINATION['account_name']} - {HSBC_HK_DESTINATION['swift_code']}",
                 "account": HSBC_HK_DESTINATION["account_number"],
-                "settlementStatus": "FLASH_SETTLED",
+                "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
                 "forceCreditApplied": True,
                 "executionMethod": "SERVER_SIDE_FALLBACK",
                 "timestamp": datetime.now().isoformat(),

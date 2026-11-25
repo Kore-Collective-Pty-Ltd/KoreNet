@@ -914,7 +914,7 @@ class CapitecValeBridgeComprehensive:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "completionStatus": "RELEASED",
+            "completionStatus": "RELEASE_UNCONFIRMED",
         }
 
         try:

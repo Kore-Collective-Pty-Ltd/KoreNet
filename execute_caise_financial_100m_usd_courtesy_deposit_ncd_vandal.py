@@ -1061,7 +1061,7 @@ def create_coreledger_deposit(
             logger.info(
                 f"CoreLedger deposit acknowledged: {result.get('deposit_id', 'N/A')}"
             )
-            result["dispatch_status"] = "ACKNOWLEDGED"
+            result["dispatch_status"] = "NOT_EVIDENCED"
             return result
         else:
             logger.warning(f"CoreLedger API returned {response.status_code}")
@@ -1125,7 +1125,7 @@ def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str,
             logger.info(
                 f"Clearstream registration acknowledged: {result.get('registration_id', 'N/A')}"
             )
-            result["dispatch_status"] = "ACKNOWLEDGED"
+            result["dispatch_status"] = "NOT_EVIDENCED"
             return result
         else:
             logger.warning(f"Clearstream API returned {response.status_code}")
@@ -1193,7 +1193,7 @@ def create_escrow_settlement_contract(
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"Escrow contract created: {result.get('escrow_id', 'N/A')}")
-            result["dispatch_status"] = "ACKNOWLEDGED"
+            result["dispatch_status"] = "NOT_EVIDENCED"
             return result
         else:
             logger.warning(f"Escrow API returned {response.status_code}")

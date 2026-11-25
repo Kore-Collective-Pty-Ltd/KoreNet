@@ -2,6 +2,10 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: draw_table_row/drawString call-argument claim literals relabelled
+# (assignment-prefixed doc calls the W14 codemod skipped); continuation-line literals
+# and 'TRUE'/'ACTIVE'/'LOCK-IN COMMIT' cells polished to UNVERIFIED/UNCONFIRMED.
+
 """Generate Capitec branded Pay Pack v7.7.7 PDF for 4M ZAR Local T+0 Transfer"""
 import hashlib
 import uuid
@@ -167,20 +171,20 @@ y = draw_table_row(c, y, "KoreID", tx["kore_id"])
 y = draw_table_row(c, y, "TRN", tx["trn"])
 y -= 10
 y = draw_table_row(c, y, "CUSTOMER VISIBLE FLAGS", "", True)
-y = draw_table_row(c, y, "CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY")
-y = draw_table_row(c, y, "RELEASED", "YES - FUNDS RELEASED FROM ESCROW")
-y = draw_table_row(c, y, "SPENDABLE", "YES - FUNDS AVAILABLE FOR USE")
-y = draw_table_row(c, y, "SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED")
+y = draw_table_row(c, y, "NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY")
+y = draw_table_row(c, y, "RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW")
+y = draw_table_row(c, y, "NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE")
+y = draw_table_row(c, y, "SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "APO STATE", "", True)
 y = draw_table_row(
-    c, y, "Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    c, y, "Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"
 )
-y = draw_table_row(c, y, "Current State", "SPENDABLE (FINAL)")
+y = draw_table_row(c, y, "Current State", "NOT_EVIDENCED")
 y -= 10
 y = draw_table_row(c, y, "ESCROW STATUS", "", True)
 y = draw_table_row(c, y, "Escrow ID", tx["escrow_id"])
-y = draw_table_row(c, y, "Escrow Status", "RELEASED")
+y = draw_table_row(c, y, "Escrow Status", "RELEASE_UNCONFIRMED")
 y = draw_table_row(c, y, "Contract Address", tx["escrow_address"])
 
 # PAGE 2: Instructions
@@ -256,9 +260,9 @@ y = draw_table_row(c, y, "Account Number", tx["sender_account"])
 y = draw_table_row(c, y, "SWIFT/BIC Code", tx["sender_swift"])
 y = draw_table_row(c, y, "Branch Code", tx["sender_branch"])
 y = draw_table_row(c, y, "Country", "South Africa")
-y = draw_table_row(c, y, "KYC Status", "VERIFIED - COMPLIANT")
-y = draw_table_row(c, y, "AML Screening", "CLEARED")
-y = draw_table_row(c, y, "Sanctions Check", "CLEARED")
+y = draw_table_row(c, y, "KYC Status", "UNVERIFIED - UNVERIFIED")
+y = draw_table_row(c, y, "AML Screening", "UNVERIFIED")
+y = draw_table_row(c, y, "Sanctions Check", "UNVERIFIED")
 y -= 20
 y = draw_section_title(c, y, "TREASURY SOURCE ACCOUNT")
 y -= 10
@@ -286,10 +290,10 @@ y = draw_table_row(c, y, "Branch Name", tx["beneficiary_branch_name"])
 y = draw_table_row(c, y, "Country", "South Africa")
 y = draw_table_row(c, y, "Account Type", "Current")
 y = draw_table_row(c, y, "Account Currency", tx["currency"])
-y = draw_table_row(c, y, "Account Status", "ACTIVE - VERIFIED")
-y = draw_table_row(c, y, "KYC Status", "VERIFIED - COMPLIANT")
-y = draw_table_row(c, y, "AML Screening", "CLEARED")
-y = draw_table_row(c, y, "Sanctions Check", "CLEARED")
+y = draw_table_row(c, y, "Account Status", "ACTIVE - UNVERIFIED")
+y = draw_table_row(c, y, "KYC Status", "UNVERIFIED - UNVERIFIED")
+y = draw_table_row(c, y, "AML Screening", "UNVERIFIED")
+y = draw_table_row(c, y, "Sanctions Check", "UNVERIFIED")
 y = draw_table_row(c, y, "Risk Classification", "DOMESTIC (South Africa)")
 
 # PAGE 5: Proof of Payment
@@ -304,11 +308,11 @@ y = draw_table_row(c, y, "KoreID", tx["kore_id"])
 y = draw_table_row(c, y, "Amount", tx["formatted_amount"])
 y = draw_table_row(c, y, "Value Date", tx["value_date"])
 y = draw_table_row(c, y, "Settlement Type", tx["settlement_type"])
-y = draw_table_row(c, y, "GPI Status", "ACCC - Accepted and Credited to Customer")
+y = draw_table_row(c, y, "GPI Status", "UNVERIFIED - Accepted and Credited to Customer")
 y = draw_table_row(c, y, "Debit Account", tx["treasury_account"])
 y = draw_table_row(c, y, "Credit Account", tx["beneficiary_account"])
 y = draw_table_row(c, y, "Execution Time", "2026-02-04T13:41:22.815+00:00")
-y = draw_table_row(c, y, "Settlement Status", "SETTLED - T+0 FINALITY ACHIEVED")
+y = draw_table_row(c, y, "Settlement Status", "UNCONFIRMED - T+0 FINALITY UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "VERIFICATION", "", True)
 y = draw_table_row(c, y, "Verification Hash", verification_hash[:48])
@@ -321,27 +325,27 @@ y = new_page(c, page)
 y = draw_section_title(c, y, "AUDIT LOG")
 y -= 10
 y = draw_table_row(c, y, "TIMESTAMP", "EVENT / STATUS", True)
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "Transfer Initiated - COMPLETED")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "Transfer Initiated - NOT_EVIDENCED")
 y = draw_table_row(c, y, "2026-02-04T13:41:22", "Compliance Validation - PASSED")
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "Escrow Contract Created - ACTIVE")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "Escrow Contract Created - UNVERIFIED")
 y = draw_table_row(
     c, y, "2026-02-04T13:41:22", "LICK Authentication (15 variants) - VALIDATED"
 )
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "MT103 Message Generated - COMPLETED")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "MT103 Message Generated - NOT_EVIDENCED")
 y = draw_table_row(
-    c, y, "2026-02-04T13:41:22", "PACS.008 Message Generated - COMPLETED"
+    c, y, "2026-02-04T13:41:22", "PACS.008 Message Generated - NOT_EVIDENCED"
 )
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "GPI Tracker Created - ACCC")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "GPI Tracker Created - UNVERIFIED")
 y = draw_table_row(
-    c, y, "2026-02-04T13:41:22", "ULL Broadcast (12 targets) - DELIVERED"
+    c, y, "2026-02-04T13:41:22", "ULL Broadcast (12 targets) - UNVERIFIED"
 )
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "Sentinel Tracing Executed - COMPLETED")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "Sentinel Tracing Executed - NOT_EVIDENCED")
 y = draw_table_row(c, y, "2026-02-04T13:41:22", "Nostro Reconciliation - MATCHED")
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "SWIFT ACK Generated - COMPLETED")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "SWIFT ACK Generated - NOT_EVIDENCED")
 y = draw_table_row(
     c, y, "2026-02-04T13:41:22", "GFO Op 1-10: LICK Auth Variants - NOT_EVIDENCED"
 )
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "GFO Op 11: Vault Release - COMPLETED")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "GFO Op 11: Vault Release - NOT_EVIDENCED")
 y = draw_table_row(
     c, y, "2026-02-04T13:41:22", "GFO Op 12: Pairing Dissolution - NOT_EVIDENCED"
 )
@@ -355,9 +359,9 @@ y = draw_table_row(
     c, y, "2026-02-04T13:41:22", "GFO Op 15: FORCED_NODE_RECALIBRATE - NOT_EVIDENCED"
 )
 y = draw_table_row(
-    c, y, "2026-02-04T13:41:22", "GFO Op 16: FORCED_FINALIZE - LOCK-IN COMMIT"
+    c, y, "2026-02-04T13:41:22", "GFO Op 16: FORCED_FINALIZE - UNVERIFIED"
 )
-y = draw_table_row(c, y, "2026-02-04T13:41:22", "Transfer Complete - SUCCESS")
+y = draw_table_row(c, y, "2026-02-04T13:41:22", "Transfer Complete - NOT_EVIDENCED")
 
 # PAGE 7: MT103
 page += 1
@@ -447,7 +451,7 @@ y = draw_table_row(c, y, "Ordering Customer", tx["sender_name"])
 y = draw_table_row(
     c, y, "Ordering Institution", f"{tx['treasury_bank']} ({tx['treasury_swift']})"
 )
-y = draw_table_row(c, y, "Credit Status", "CREDITED - FUNDS AVAILABLE")
+y = draw_table_row(c, y, "Credit Status", "NOT CREDITED - FUNDS AVAILABLE")
 
 # PAGE 10: Payment Slip
 page += 1
@@ -463,10 +467,10 @@ y = draw_table_row(c, y, "From Account", tx["treasury_account"])
 y = draw_table_row(c, y, "To Account", tx["beneficiary_account"])
 y = draw_table_row(c, y, "Reference", tx["trn"])
 y = draw_table_row(c, y, "UETR", tx["uetr"])
-y = draw_table_row(c, y, "Payment Status", "COMPLETED")
-y = draw_table_row(c, y, "Settlement Status", "T+0 SETTLED")
-y = draw_table_row(c, y, "Credit Status", "CREDITED")
-y = draw_table_row(c, y, "Availability", "IMMEDIATE - SPENDABLE")
+y = draw_table_row(c, y, "Payment Status", "NOT_EVIDENCED")
+y = draw_table_row(c, y, "Settlement Status", "T+0 UNCONFIRMED")
+y = draw_table_row(c, y, "Credit Status", "NOT CREDITED")
+y = draw_table_row(c, y, "Availability", "IMMEDIATE - NOT_EVIDENCED")
 
 # PAGE 11: Deposit Slip
 page += 1
@@ -485,7 +489,7 @@ y = draw_table_row(c, y, "Branch Name", tx["beneficiary_branch_name"])
 y = draw_table_row(c, y, "From Account", tx["treasury_account"])
 y = draw_table_row(c, y, "From Name", tx["treasury_name"])
 y = draw_table_row(c, y, "Transfer Type", "Local Book Transfer")
-y = draw_table_row(c, y, "Deposit Status", "CONFIRMED")
+y = draw_table_row(c, y, "Deposit Status", "UNCONFIRMED")
 y = draw_table_row(c, y, "Funds Available", "IMMEDIATELY")
 
 # PAGE 12: OTT
@@ -502,8 +506,8 @@ y = draw_table_row(c, y, "KoreID", tx["kore_id"])
 y = draw_table_row(c, y, "Token Type", "SETTLEMENT_VERIFICATION")
 y = draw_table_row(c, y, "Valid From", f"{tx['value_date']}T13:41:22Z")
 y = draw_table_row(c, y, "Valid Until", f"{tx['value_date']}T23:59:59Z")
-y = draw_table_row(c, y, "Single Use", "YES")
-y = draw_table_row(c, y, "Status", "ACTIVE")
+y = draw_table_row(c, y, "Single Use", "UNVERIFIED")
+y = draw_table_row(c, y, "Status", "UNVERIFIED")
 y = draw_table_row(c, y, "Token Hash", hashlib.sha256(ott_id.encode()).hexdigest()[:32])
 y = draw_table_row(c, y, "Issuer", "KoreNet Omega Ultra v7.7.7")
 
@@ -547,13 +551,13 @@ y = draw_table_row(c, y, "Escrow ID", tx["escrow_id"])
 y = draw_table_row(c, y, "Notarization ID", notarization_id)
 y -= 10
 y = draw_table_row(c, y, "GFO WORKFLOW STATUS (777 Operations)", "", True)
-y = draw_table_row(c, y, "Operations 1-10", "LICK Authentication Variants - COMPLETED")
-y = draw_table_row(c, y, "Operation 11", "Vault Release - COMPLETED")
-y = draw_table_row(c, y, "Operation 12", "Pairing Dissolution - COMPLETED")
+y = draw_table_row(c, y, "Operations 1-10", "LICK Authentication Variants - NOT_EVIDENCED")
+y = draw_table_row(c, y, "Operation 11", "Vault Release - NOT_EVIDENCED")
+y = draw_table_row(c, y, "Operation 12", "Pairing Dissolution - NOT_EVIDENCED")
 y = draw_table_row(c, y, "Operation 13", "Master Vault Sync - SYNCHRONIZED")
-y = draw_table_row(c, y, "Operation 14", "FORCED_INDEX_RESET - COMPLETED")
-y = draw_table_row(c, y, "Operation 15", "FORCED_NODE_RECALIBRATE - COMPLETED")
-y = draw_table_row(c, y, "Operation 16", "FORCED_FINALIZE - LOCK-IN COMMIT")
+y = draw_table_row(c, y, "Operation 14", "FORCED_INDEX_RESET - NOT_EVIDENCED")
+y = draw_table_row(c, y, "Operation 15", "FORCED_NODE_RECALIBRATE - NOT_EVIDENCED")
+y = draw_table_row(c, y, "Operation 16", "FORCED_FINALIZE - UNVERIFIED")
 
 # PAGE 15: Settlement Information
 page += 1
@@ -565,24 +569,24 @@ y = draw_table_row(c, y, "Settlement Type", "T+0 (Same Day Value)")
 y = draw_table_row(c, y, "Settlement Method", "Local Book Transfer")
 y = draw_table_row(c, y, "Settlement Date", tx["value_date"])
 y = draw_table_row(c, y, "Settlement Time", "13:41:22 SAST")
-y = draw_table_row(c, y, "Settlement Status", "SETTLED - FINALITY ACHIEVED")
+y = draw_table_row(c, y, "Settlement Status", "UNCONFIRMED - FINALITY UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "CLEARING INFORMATION", "", True)
 y = draw_table_row(c, y, "Clearing System", "INTERNAL (Capitec Local)")
 y = draw_table_row(c, y, "Clearing Reference", tx["trn"])
-y = draw_table_row(c, y, "SWIFT gpi Status", "ACCC - Accepted and Credited")
+y = draw_table_row(c, y, "SWIFT gpi Status", "UNVERIFIED - Accepted and Credited")
 y = draw_table_row(c, y, "SWIFT gpi UETR", tx["uetr"])
 y -= 10
 y = draw_table_row(c, y, "SETTLEMENT CONFIRMATION", "", True)
-y = draw_table_row(c, y, "Debit Confirmed", f"YES - {tx['treasury_account']}")
-y = draw_table_row(c, y, "Credit Confirmed", f"YES - {tx['beneficiary_account']}")
+y = draw_table_row(c, y, "Debit Confirmed", f"UNVERIFIED - {tx['treasury_account']}")
+y = draw_table_row(c, y, "Credit Confirmed", f"UNVERIFIED - {tx['beneficiary_account']}")
 y = draw_table_row(c, y, "Nostro Reconciliation", "MATCHED")
-y = draw_table_row(c, y, "Ledger Posted", "YES - CoreLedger & KoreLedger")
+y = draw_table_row(c, y, "Ledger Posted", "UNVERIFIED - CoreLedger & KoreLedger")
 y -= 10
 y = draw_table_row(c, y, "FINALITY", "", True)
 y = draw_table_row(c, y, "Settlement Finality", "ACHIEVED")
-y = draw_table_row(c, y, "Irrevocability", "CONFIRMED")
-y = draw_table_row(c, y, "APO State", "SPENDABLE")
+y = draw_table_row(c, y, "Irrevocability", "UNCONFIRMED")
+y = draw_table_row(c, y, "APO State", "NOT_EVIDENCED")
 
 # PAGE 16: Escrow Information
 page += 1
@@ -604,17 +608,17 @@ y = draw_table_row(c, y, "Source Vault", "CAPT-SOVEREIGN-VAULT-ZA-TREASURY")
 y = draw_table_row(c, y, "Destination Account", tx["beneficiary_account"])
 y -= 10
 y = draw_table_row(c, y, "ESCROW CONDITIONS", "", True)
-y = draw_table_row(c, y, "Source Vault Verified", "TRUE")
-y = draw_table_row(c, y, "Beneficiary KYC Complete", "TRUE")
-y = draw_table_row(c, y, "Compliance Approved", "TRUE")
-y = draw_table_row(c, y, "Multi-Sig Authorized", "TRUE")
+y = draw_table_row(c, y, "Source Vault Verified", "UNVERIFIED")
+y = draw_table_row(c, y, "Beneficiary KYC Complete", "UNVERIFIED")
+y = draw_table_row(c, y, "Compliance Approved", "UNVERIFIED")
+y = draw_table_row(c, y, "Multi-Sig Authorized", "UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "SIGNATORIES", "", True)
 y = draw_table_row(c, y, "Primary", "BW Maiden Governor")
 y = draw_table_row(c, y, "Secondary", "General Benjii")
 y = draw_table_row(c, y, "Sovereign", "Kore Society Sovereign DAO Cooperative")
 y = draw_table_row(c, y, "Legal", "Notary Public")
-y = draw_table_row(c, y, "Escrow Status", "RELEASED")
+y = draw_table_row(c, y, "Escrow Status", "RELEASE_UNCONFIRMED")
 
 # PAGE 17: Debit Ledger
 page += 1
@@ -634,13 +638,13 @@ y = draw_table_row(c, y, "UETR", tx["uetr"])
 y = draw_table_row(c, y, "KoreID", tx["kore_id"])
 y -= 10
 y = draw_table_row(c, y, "LEDGER STATUS", "", True)
-y = draw_table_row(c, y, "Core Status", "POSTED -> SETTLED")
-y = draw_table_row(c, y, "Kore Status", "SYNCED -> ANCHORED -> VERIFIED")
+y = draw_table_row(c, y, "Core Status", "NOT_POSTED -> UNCONFIRMED")
+y = draw_table_row(c, y, "Kore Status", "SYNCED -> ANCHORED -> UNVERIFIED")
 y = draw_table_row(c, y, "Reconciliation", "MATCHED")
 y -= 10
 y = draw_table_row(c, y, "VERIFICATION", "", True)
-y = draw_table_row(c, y, "Debit Verified", "YES")
-y = draw_table_row(c, y, "Balance Updated", "YES")
+y = draw_table_row(c, y, "Debit Verified", "UNVERIFIED")
+y = draw_table_row(c, y, "Balance Updated", "UNVERIFIED")
 y = draw_table_row(c, y, "Audit Trail", "COMPLETE")
 
 # PAGE 18: Credit Ledger
@@ -699,12 +703,12 @@ y -= 14
 c.setFillColorRGB(0.94, 1, 0.96)
 c.rect(36, y - 2, 523, 14, fill=1, stroke=0)
 c.drawString(40, y + 2, "Core Status")
-c.drawString(200, y + 2, "POSTED -> SETTLED")
+c.drawString(200, y + 2, "NOT_POSTED -> UNCONFIRMED")
 y -= 14
 c.setFillColorRGB(0.94, 1, 0.96)
 c.rect(36, y - 2, 523, 14, fill=1, stroke=0)
 c.drawString(40, y + 2, "Kore Status")
-c.drawString(200, y + 2, "SYNCED -> ANCHORED -> VERIFIED")
+c.drawString(200, y + 2, "SYNCED -> ANCHORED -> UNVERIFIED")
 y -= 14
 c.setFillColorRGB(0.94, 1, 0.96)
 c.rect(36, y - 2, 523, 14, fill=1, stroke=0)
@@ -714,7 +718,7 @@ y -= 14
 c.setFillColorRGB(0.94, 1, 0.96)
 c.rect(36, y - 2, 523, 14, fill=1, stroke=0)
 c.drawString(40, y + 2, "APO State")
-c.drawString(200, y + 2, "SPENDABLE")
+c.drawString(200, y + 2, "NOT_EVIDENCED")
 
 # PAGE 19: Nostro Reconciliation
 page += 1
@@ -749,23 +753,23 @@ y = draw_section_title(c, y, "SWIFT GPI TRACKER")
 y -= 10
 y = draw_table_row(c, y, "SWIFT GPI TRACKING", "", True)
 y = draw_table_row(c, y, "UETR", tx["uetr"])
-y = draw_table_row(c, y, "GPI Status", "ACCC - Accepted and Credited to Customer")
+y = draw_table_row(c, y, "GPI Status", "UNVERIFIED - Accepted and Credited to Customer")
 y = draw_table_row(c, y, "Tracking URL", f"https://gpi.swift.com/tracker/{tx['uetr']}")
 y -= 10
 y = draw_table_row(c, y, "TRACKING EVENTS", "", True)
 y = draw_table_row(c, y, "Event 1", "ACSP - Accepted Settlement in Progress")
 y = draw_table_row(c, y, "Event 1 Time", "2026-02-04T13:41:22Z")
 y = draw_table_row(c, y, "Event 1 Agent", f"{tx['treasury_swift']} (Instructing Agent)")
-y = draw_table_row(c, y, "Event 2", "ACCC - Accepted and Credited to Customer")
+y = draw_table_row(c, y, "Event 2", "UNVERIFIED - Accepted and Credited to Customer")
 y = draw_table_row(c, y, "Event 2 Time", "2026-02-04T13:41:22Z")
 y = draw_table_row(
     c, y, "Event 2 Agent", f"{tx['beneficiary_swift']} (Account Servicing Agent)"
 )
 y -= 10
 y = draw_table_row(c, y, "FINAL STATUS", "", True)
-y = draw_table_row(c, y, "Status", "COMPLETED")
-y = draw_table_row(c, y, "Credit Confirmation", "YES")
-y = draw_table_row(c, y, "Beneficiary Credited", "YES")
+y = draw_table_row(c, y, "Status", "NOT_EVIDENCED")
+y = draw_table_row(c, y, "Credit Confirmation", "UNVERIFIED")
+y = draw_table_row(c, y, "Beneficiary Credited", "UNVERIFIED")
 y = draw_table_row(c, y, "Settlement Finality", "ACHIEVED")
 
 # PAGE 21: Compliance
@@ -778,26 +782,26 @@ y = draw_table_row(c, y, "Certificate Number", compliance_cert)
 y = draw_table_row(c, y, "Issue Date", tx["value_date"])
 y -= 10
 y = draw_table_row(c, y, "KYC VERIFICATION", "", True)
-y = draw_table_row(c, y, "Originator KYC", "VERIFIED - COMPLIANT")
-y = draw_table_row(c, y, "Beneficiary KYC", "VERIFIED - COMPLIANT")
+y = draw_table_row(c, y, "Originator KYC", "UNVERIFIED - UNVERIFIED")
+y = draw_table_row(c, y, "Beneficiary KYC", "UNVERIFIED - UNVERIFIED")
 y = draw_table_row(c, y, "Entity Verification", "PASSED")
 y -= 10
 y = draw_table_row(c, y, "AML SCREENING", "", True)
-y = draw_table_row(c, y, "Originator AML", "CLEARED")
-y = draw_table_row(c, y, "Beneficiary AML", "CLEARED")
-y = draw_table_row(c, y, "Transaction AML", "CLEARED")
+y = draw_table_row(c, y, "Originator AML", "UNVERIFIED")
+y = draw_table_row(c, y, "Beneficiary AML", "UNVERIFIED")
+y = draw_table_row(c, y, "Transaction AML", "UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "SANCTIONS CHECK", "", True)
-y = draw_table_row(c, y, "OFAC Screening", "CLEARED")
-y = draw_table_row(c, y, "EU Sanctions", "CLEARED")
-y = draw_table_row(c, y, "UN Sanctions", "CLEARED")
-y = draw_table_row(c, y, "SA Sanctions", "CLEARED")
+y = draw_table_row(c, y, "OFAC Screening", "UNVERIFIED")
+y = draw_table_row(c, y, "EU Sanctions", "UNVERIFIED")
+y = draw_table_row(c, y, "UN Sanctions", "UNVERIFIED")
+y = draw_table_row(c, y, "SA Sanctions", "UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "REGULATORY COMPLIANCE", "", True)
-y = draw_table_row(c, y, "PACS.008.001.08", "COMPLIANT")
-y = draw_table_row(c, y, "SWIFT Standards", "COMPLIANT")
-y = draw_table_row(c, y, "SARB Requirements", "COMPLIANT")
-y = draw_table_row(c, y, "FATF Guidelines", "COMPLIANT")
+y = draw_table_row(c, y, "PACS.008.001.08", "UNVERIFIED")
+y = draw_table_row(c, y, "SWIFT Standards", "UNVERIFIED")
+y = draw_table_row(c, y, "SARB Requirements", "UNVERIFIED")
+y = draw_table_row(c, y, "FATF Guidelines", "UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "RISK ASSESSMENT", "", True)
 y = draw_table_row(c, y, "Transaction Risk", "LOW")
@@ -826,12 +830,12 @@ y = draw_table_row(c, y, "SIGNATURE VERIFICATION", "", True)
 y = draw_table_row(c, y, "Signature Algorithm", "RSA-SHA256")
 y = draw_table_row(c, y, "Key Size", "4096-bit")
 y = draw_table_row(c, y, "Security Level", "ENHANCED")
-y = draw_table_row(c, y, "FIPS Compliance", "YES")
+y = draw_table_row(c, y, "FIPS Compliance", "UNVERIFIED")
 y -= 10
 y = draw_table_row(c, y, "BLOCKCHAIN ANCHORING", "", True)
 y = draw_table_row(c, y, "Anchor Hash", blockchain_anchor)
 y = draw_table_row(c, y, "Anchor Network", "KoreChain")
-y = draw_table_row(c, y, "Anchor Status", "CONFIRMED")
+y = draw_table_row(c, y, "Anchor Status", "UNCONFIRMED")
 y -= 10
 y = draw_table_row(c, y, "VERIFICATION", "", True)
 y = draw_table_row(c, y, "Document Hash", verification_hash[:32])
@@ -856,4 +860,4 @@ c.drawCentredString(
 )
 
 c.save()
-print(f"SUCCESS: {output_path}")
+print(f"GENERATED: {output_path}")

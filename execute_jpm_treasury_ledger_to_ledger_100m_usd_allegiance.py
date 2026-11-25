@@ -1178,7 +1178,7 @@ def execute_treasury_ledger_transfer(
         escrow=escrow,
         journal_reference=journal_reference,
         settlement_status="UNCONFIRMED_NOT_EVIDENCED",
-        apo_state="AVAILABLE_SPENDABLE",
+        apo_state="NOT_EVIDENCED",
         timestamp=datetime.now(timezone.utc).isoformat(),
         debit_confirmation=debit_confirmation,
         credit_confirmation=credit_confirmation,

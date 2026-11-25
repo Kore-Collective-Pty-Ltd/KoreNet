@@ -1105,7 +1105,7 @@ def execute_ull_broadcast() -> Dict[str, Any]:
         "currency": CURRENCY,
         "beneficiary": BENEFICIARY["name"],
         "beneficiaryAccount": BENEFICIARY["account_number"],
-        "apoState": "SPENDABLE",
+        "apoState": "NOT_EVIDENCED",
         "gfoStages": GFO_TOTAL_STAGES,
         "kipResyncId": KIP_RESYNC_ID,
     }
@@ -1360,7 +1360,7 @@ def write_execution_summary(output_dir: str, results: Dict[str, Any]) -> str:
             "quantum_handshake": qh_ok,
             "korechain_anchored": gfo_ok,
         },
-        "apo_state": "SPENDABLE" if release_ok else "PENDING",
+        "apo_state": "NOT_EVIDENCED" if release_ok else "PENDING",
         "fund_location": {
             "account_name": BENEFICIARY["name"],
             "account_number": BENEFICIARY["account_number"],

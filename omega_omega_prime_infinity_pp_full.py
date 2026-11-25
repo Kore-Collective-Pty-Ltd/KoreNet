@@ -115,8 +115,8 @@ def generate_hb777_forensic_packet(payment: dict, timestamp: int) -> dict:
         {"hop": 2, "node": "KoreNet Fabric", "timestamp": timestamp - 240, "status": "VALIDATED"},
         {"hop": 3, "node": intermediary_banks[0], "timestamp": timestamp - 180, "status": "ROUTED"},
         {"hop": 4, "node": intermediary_banks[1] if len(intermediary_banks) > 1 else "Settlement", "timestamp": timestamp - 120, "status": "CLEARING"},
-        {"hop": 5, "node": beneficiary_bank, "timestamp": timestamp - 60, "status": "CREDITED"},
-        {"hop": 6, "node": "Beneficiary Account", "timestamp": timestamp, "status": "SETTLED"}
+        {"hop": 5, "node": beneficiary_bank, "timestamp": timestamp - 60, "status": "UNCONFIRMED"},
+        {"hop": 6, "node": "Beneficiary Account", "timestamp": timestamp, "status": "UNCONFIRMED_NOT_EVIDENCED"}
     ]
     
     return {

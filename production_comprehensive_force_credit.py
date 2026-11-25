@@ -394,7 +394,7 @@ class ProductionComprehensiveForceCredit:
                 api_data = response.json() if response.content else {}
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "message": "Force credit dispatch acknowledged - credit/settlement NOT evidenced",
                     "settlement": "UNVERIFIED",
                     "api_response": api_data,
@@ -444,7 +444,7 @@ class ProductionComprehensiveForceCredit:
                     api_data = response.json() if response.content else {}
                     return {
                         "status": "DISPATCHED_UNCONFIRMED_NO_SSL",
-                        "dispatch_status": "ACKNOWLEDGED",
+                        "dispatch_status": "NOT_EVIDENCED",
                         "message": "Force credit dispatch acknowledged (SSL verification disabled) - credit/settlement NOT evidenced",
                         "settlement": "UNVERIFIED",
                         "api_response": api_data,

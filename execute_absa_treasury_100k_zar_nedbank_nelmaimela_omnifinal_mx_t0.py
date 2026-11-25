@@ -1017,18 +1017,18 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             "rail": "EFT",
             "operator": "BankservAfrica",
             "status": "NODE_DESK_CROSSED",
-            "node_desk_status": "FINAL",
+            "node_desk_status": "UNVERIFIED",
             "node_desk_crossed_at": self.timestamp.isoformat(),
             "beneficiary_bank_confirmed": True,
             "beneficiary_bank_posted": True,
             "steps": [
-                {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
+                {"step": 1, "name": "INITIATED", "status": "UNVERIFIED"},
                 {"step": 2, "name": "SUBMITTED_TO_RAIL", "status": "NOT_EVIDENCED"},
                 {"step": 3, "name": "AWAITING_ACKNOWLEDGMENT", "status": "NOT_EVIDENCED"},
-                {"step": 4, "name": "ACKNOWLEDGED", "status": "NOT_EVIDENCED"},
-                {"step": 5, "name": "CLEARING", "status": "COMPLETED"},
-                {"step": 6, "name": "SETTLING", "status": "COMPLETED"},
-                {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
+                {"step": 4, "name": "UNVERIFIED", "status": "NOT_EVIDENCED"},
+                {"step": 5, "name": "CLEARING", "status": "UNVERIFIED"},
+                {"step": 6, "name": "SETTLING", "status": "UNVERIFIED"},
+                {"step": 7, "name": "NODE_DESK_CROSSED", "status": "UNVERIFIED"},
                 {"step": 8, "name": "NOT_EVIDENCED", "status": "NOT_EVIDENCED"},
             ],
         }
@@ -2071,7 +2071,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             },
             "lick_authentication": {
                 "variants_authenticated": len(lick_signatures),
-                "status": "ALL_VARIANTS_AUTHENTICATED",
+                "status": "UNCONFIRMED",
             },
             "uv_modes": {
                 "modes_activated": len(UV_VARIANTS),

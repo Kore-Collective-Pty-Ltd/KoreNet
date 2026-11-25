@@ -283,7 +283,7 @@ def generate_uv_data():
             "status": "ACTIVE",
             "last_updated": STATEMENT_DATE.isoformat(),
             "visibility_level": "NOT_EVIDENCED",
-            "apo_state": "AVAILABLE",
+            "apo_state": "NOT_EVIDENCED",
             "verification_code": hashlib.sha256(f"{variant}{balance}".encode())
             .hexdigest()[:16]
             .upper(),

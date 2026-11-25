@@ -713,7 +713,7 @@ def generate_deep_ledger_trace(transfer_data, level=3):
             },
         ],
         "fundLocation": {
-            "currentStatus": "CREDITED_TO_BENEFICIARY",
+            "currentStatus": "NOT_EVIDENCED",
             "sourceBank": transfer_data["source"]["bankName"],
             "destinationBank": transfer_data["beneficiary"]["bankName"],
             "beneficiaryAccount": transfer_data["beneficiary"]["accountNumber"],
@@ -754,7 +754,7 @@ def generate_hummingbird_trace(transfer_data, level=3):
             {
                 "node": "TREASURY_VAULT",
                 "timestamp": transfer_data["timestamp"],
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             {
                 "node": "SWIFT_GATEWAY",
@@ -1434,7 +1434,7 @@ def execute_treasury_transfer():
         "releaseCodes": release_codes,
         "remittanceAdvice": remittance,
         "executionStatus": "PENDING",
-        "settlementStatus": "T+0_SETTLED",
+        "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
     }
 
     with open(json_filename, "w") as f:

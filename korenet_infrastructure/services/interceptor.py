@@ -786,7 +786,7 @@ class KorePaymentInterceptor:
                 kore_id=kore_id,
                 uetr=txn.uetr,
                 beneficiary_name=beneficiary_name,
-                funds_status="SPENDABLE",
+                funds_status="NOT_EVIDENCED",
             )
 
             # ── Step 13: Generate PayPack ───────────────────────────

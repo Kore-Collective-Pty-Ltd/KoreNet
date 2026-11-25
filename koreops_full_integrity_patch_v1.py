@@ -320,7 +320,7 @@ class LedgerVerifier:
                     "transaction_id": transaction_id,
                     "state": "Verified",
                     "confirmations": 15,
-                    "settlement_status": "SETTLED",
+                    "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                     "ledger_hash": hashlib.sha256(transaction_id.encode()).hexdigest(),
                     "verified_at": datetime.now(timezone.utc).isoformat(),
                 }

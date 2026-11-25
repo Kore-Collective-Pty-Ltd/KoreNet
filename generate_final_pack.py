@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """Generate Final Bank Confirmation and Consolidated Pack for Leah Silofsky payment"""
 
 import datetime
@@ -286,7 +288,7 @@ story.append(Spacer(1, 0.15 * inch))
 
 # Section 6: Final Status & Certification
 story.append(Paragraph("FINAL STATUS & CERTIFICATION", section_style))
-status_data = [["STATUS: COMPLETED - FUNDS CREDITED - AVAILABLE - SPENDABLE"]]
+status_data = [["STATUS: NOT_EVIDENCED - FUNDS NOT CREDITED - AVAILABLE - NOT_EVIDENCED"]]
 status_table = Table(status_data, colWidths=[6.5 * inch])
 status_table.setStyle(
     TableStyle(

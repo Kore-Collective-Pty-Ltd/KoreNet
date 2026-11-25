@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute Canada USD Payments via Universal Settlement API with Universal LICK Authentication
 
@@ -328,7 +330,7 @@ def execute_payment_with_universal_lick(
                 try:
                     result = response.json()
                 except json.JSONDecodeError:
-                    result = {"status": "ACCEPTED", "message": response.text}
+                    result = {"status": "UNVERIFIED", "message": response.text}
 
                 logger.info("\nPayment Executed Successfully!")
                 logger.info(f"   Transfer ID: {result.get('transferId', 'N/A')}")

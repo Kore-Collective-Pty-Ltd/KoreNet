@@ -670,9 +670,9 @@ class ComprehensiveTransactionSettlementDemo:
         bank_final_request = {
             "transactionId": transaction_data.get("transaction_id"),
             "workflowId": self.workflow_id,
-            "finalStatus": "CONFIRMED",
-            "settlementConfirmation": "IMMEDIATE",
-            "availableBalance": "VERIFIED",
+            "finalStatus": "UNCONFIRMED",
+            "settlementConfirmation": "UNCONFIRMED",
+            "availableBalance": "UNVERIFIED",
             "reconciliationStatus": "SUCCESSFUL",
         }
 
@@ -686,9 +686,9 @@ class ComprehensiveTransactionSettlementDemo:
             "phase": 5,
             "name": "bank_final_status_marking",
             "status": "completed" if success else "failed",
-            "final_status": "CONFIRMED",
-            "settlement_status": "COMPLETED",
-            "credit_confirmation": "IMMEDIATE",
+            "final_status": "UNCONFIRMED",
+            "settlement_status": "NOT_EVIDENCED",
+            "credit_confirmation": "UNCONFIRMED",
             "available_balance": "VERIFIED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
@@ -757,8 +757,8 @@ class ComprehensiveTransactionSettlementDemo:
             "availableBalance": transaction_data.get("amount", 1000000),
             "currency": transaction_data.get("currency", "USD"),
             "balanceUpdate": True,
-            "spendableStatus": "AVAILABLE",
-            "settlementStatus": "FULLY_CONCLUDED",
+            "spendableStatus": "NOT_EVIDENCED",
+            "settlementStatus": "NOT_EVIDENCED",
             "notificationTypes": ["PUSH", "EMAIL", "SMS"],
         }
 
@@ -776,7 +776,7 @@ class ComprehensiveTransactionSettlementDemo:
             "balance_updates": {
                 "available_balance_updated": True,
                 "spendable_status": "AVAILABLE",
-                "funds_status": "FULLY_CONCLUDED",
+                "funds_status": "NOT_EVIDENCED",
                 "balance_verification": "CONFIRMED",
             },
             "notification_delivery": {

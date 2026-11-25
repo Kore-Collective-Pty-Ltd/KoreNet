@@ -564,9 +564,9 @@ class PaymentProcessingResult:
     stage_results: List[StageResult] = field(default_factory=list)
 
     # Final states
-    apo_state: str = "SPENDABLE"
-    settlement_state: str = "IRREVOCABLY_SETTLED"
-    posting_state: str = "POSTED"
+    apo_state: str = "NOT_EVIDENCED"
+    settlement_state: str = "UNCONFIRMED_NOT_EVIDENCED"
+    posting_state: str = "NOT_POSTED"
 
     # Authentication
     lick_signatures_applied: int = 0
@@ -1781,7 +1781,7 @@ class ForceGlobalProcessor:
                         "trn": f"TRN-{now.strftime('%Y%m%d%H%M%S')}",
                         "ledgerName": "KoreLedger-PRIMARY",
                         "ledgerServer": "korenet-ledger-primary.database.windows.net",
-                        "fundState": "SPENDABLE",
+                        "fundState": "NOT_EVIDENCED",
                         "viewableInterface": "OmniView Dashboard",
                         "viewableSystem": "KoreNet OmniView",
                     },
@@ -1930,7 +1930,7 @@ class ForceGlobalProcessor:
                 "currency": info["currency"],
                 "operation": "FINAL_RELEASE",
                 "releaseId": release_id,
-                "releaseType": "IRREVOCABLE",
+                "releaseType": "NOT_EVIDENCED",
                 "force": True,
             }
 
@@ -2049,8 +2049,8 @@ class ForceGlobalProcessor:
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
                 "koreId": info["kore_id"],
-                "operation": "IRREVOCABLY_SETTLED",
-                "settlementFinality": "IRREVOCABLE",
+                "operation": "UNCONFIRMED_NOT_EVIDENCED",
+                "settlementFinality": "NOT_EVIDENCED",
                 "force": True,
             }
 

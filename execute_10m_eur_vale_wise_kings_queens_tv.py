@@ -945,7 +945,7 @@ class ValeWise10MEURPaymentWorkflow:
         release_id = f"REL-{self.execution_timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         release_results["fund_release"] = {
             "release_id": release_id,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "amount": PAYMENT_CONFIG["amount"],
             "currency": PAYMENT_CONFIG["currency"],
         }

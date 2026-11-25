@@ -467,7 +467,7 @@ def update_fund_status() -> Dict[str, Any]:
             "commonAccountMerge": "NOT_EVIDENCED",
         },
         "swiftGpiStatus": {
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "description": "AcceptedSettlementCompleted",
             "uetr": UETR,
         },

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Kore Collective Treasury Payment to Abu Dhabi Commercial Bank (ADCB)
 ====================================================================
@@ -601,7 +603,7 @@ def execute_transfer() -> Dict[str, Any]:
             print(f"[TRANSFER] Response: {response.status_code}")
             if response.status_code in (200, 201, 202):
                 result = response.json()
-                transfer_result["status"] = result.get("status", "ACCEPTED")
+                transfer_result["status"] = result.get("status", "UNVERIFIED")
                 transfer_result["api_response"] = result
         except Exception as e:
             print(f"[TRANSFER] API call error: {e}")

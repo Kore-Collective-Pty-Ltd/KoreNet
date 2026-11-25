@@ -1309,9 +1309,9 @@ class SCBBotswanaTreasuryPaymentExecutor:
 
         settlement_result["api_response"] = api_result
         settlement_result["completed_at"] = datetime.now(timezone.utc).isoformat()
-        settlement_result["status"] = "SETTLED"
-        settlement_result["visibility_state"] = "SPENDABLE"
-        settlement_result["node_desk_status"] = "FINAL"
+        settlement_result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
+        settlement_result["visibility_state"] = "NOT_EVIDENCED"
+        settlement_result["node_desk_status"] = "UNCONFIRMED"
 
         logger.info("Settlement workflow completed - Status: SETTLED")
 

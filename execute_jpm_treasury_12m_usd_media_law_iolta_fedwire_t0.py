@@ -1544,7 +1544,7 @@ def build_all_acks() -> Dict[str, Any]:
         "bank_ack": {
             "ack_id": f"BANK-ACK-{uuid.uuid4().hex[:8].upper()}",
             "bank": BENEFICIARY["bank"],
-            "status": "CREDIT_POSTED",
+            "status": "NOT_POSTED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         "mt199_ack": {
@@ -1615,7 +1615,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
     tracking_events = [
         {
             "sequence": 1,
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "status_description": "AcceptedSettlementCompleted",
             "timestamp": (TIMESTAMP - timedelta(seconds=15)).isoformat(),
             "bank": SOURCE_ACCOUNT["bank"],

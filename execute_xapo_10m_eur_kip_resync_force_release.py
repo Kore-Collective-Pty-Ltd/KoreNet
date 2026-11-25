@@ -921,8 +921,8 @@ class XapoKIPResyncForceReleaseExecutor:
         )
         release_result["counterparty_ack"] = {
             "ack_id": f"ACK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-            "ack_type": "COUNTERPARTY_CONFIRMED",
-            "ack_status": "ACKNOWLEDGED",
+            "ack_type": "UNCONFIRMED_NOT_EVIDENCED",
+            "ack_status": "NOT_EVIDENCED",
             "ack_timestamp": datetime.now(timezone.utc).isoformat(),
             "ack_reference": release_ack["reference"],
             "ack_source": release_ack["source"],

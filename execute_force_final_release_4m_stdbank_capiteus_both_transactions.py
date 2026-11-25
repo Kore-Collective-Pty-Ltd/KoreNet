@@ -1047,7 +1047,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         api_resp = _api_post("/api/v1/vault/force-release", fund_release)
-        fund_release["status"] = api_resp.get("status", "FORCE_RELEASED")
+        fund_release["status"] = api_resp.get("status", "RELEASE_UNCONFIRMED")
         fund_release["api_response"] = api_resp
         vault_release_steps.append(fund_release)
         print(f"       Vault ID: {SOURCE_ACCOUNT['vaultId']}")
@@ -1164,7 +1164,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             "vault_id": SOURCE_ACCOUNT["vaultId"],
             "amount": txn.amount,
             "currency": TRANSFER_CURRENCY,
-            "status": "FORCE_VAULT_RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
         }
         print(
             f"  VAULT RELEASE: {len(vault_release_steps)}/{len(vault_release_steps)} STEPS FORCE COMPLETE"
@@ -1639,7 +1639,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         settlement_conf = {
             "settlement_id": txn.settlement_id,
             "settlement_type": "T+0 SAMOS RTGS",
-            "status": "FORCE_SETTLED_IRREVOCABLE",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "finality": "ACHIEVED",
             "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "fund_location": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
@@ -1670,7 +1670,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             "settlement": settlement_conf,
             "auto_approval": True,
             "force_mode": True,
-            "status": "FORCE_RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
         }
         print(f"\n  FINAL RELEASE: 12/12 STEPS FORCE COMPLETE")
         print(f"  STATUS: FORCE_RELEASED — SETTLED — CREDITED — SPENDABLE")
@@ -2484,7 +2484,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
                     "amount": txn.amount,
                     "forceReleaseId": txn.force_release_id,
                     "apoState": "NOT_EVIDENCED",
-                    "status": "FORCE_RELEASED",
+                    "status": "RELEASE_UNCONFIRMED",
                 }
                 for txn in self.transactions
             ],

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 FNB Internal Book Transfer — Final Pack PDF v7.7.7
 ===================================================
@@ -641,7 +643,7 @@ class FNBFinalPackPDF:
         e.append(Spacer(1, 6 * mm))
 
         # Customer-visible flags
-        flags = ["CREDITED", "RELEASED", "SPENDABLE", "SETTLEMENT CONFIRMED"]
+        flags = ["NOT CREDITED", "RELEASE_UNCONFIRMED", "NOT_EVIDENCED", "SETTLEMENT UNCONFIRMED"]
         for flag in flags:
             e.append(Paragraph(f"[  {flag}  ]", self.s["flag"]))
         e.append(Spacer(1, 4 * mm))

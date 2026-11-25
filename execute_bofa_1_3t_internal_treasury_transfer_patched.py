@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Bank of America $1.3 Trillion Internal Treasury Transfer - PATCHED ROUTING
 ==========================================================================
@@ -594,7 +596,7 @@ ULL_TARGETS = [
 ]
 
 # APO Visibility States
-APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 
 # Multi-Signature Signers (Auto-approved for internal treasury operations)
 AUTHORIZED_SIGNERS = [
@@ -1016,7 +1018,7 @@ def merge_all_ledgers_internal(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         "ledgersMerged": merge_results,
         "totalLedgers": len(LEDGER_SYSTEMS),
         "mergeTimestamp": merge_timestamp.isoformat(),
-        "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED",
+        "status": "UNCONFIRMED",
     }
 
 
@@ -1055,9 +1057,9 @@ def broadcast_to_ull_internal(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         "broadcasts": broadcast_results,
         "totalSystems": len(ULL_TARGETS),
         "broadcastTimestamp": broadcast_timestamp.isoformat(),
-        "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
         "apoVisibility": {
-            "status": "GLOBALLY_VISIBLE",
+            "status": "UNCONFIRMED",
             "states": APO_VISIBILITY_STATES,
             "currentState": "NOT_EVIDENCED",
         },
@@ -1527,7 +1529,7 @@ def execute_internal_treasury_journal_transfer() -> TreasuryTransferResult:
     logger.info("STEP 5: ESCROW RELEASE")
     logger.info("=" * 80)
     release_result = release_internal_escrow(escrow_contract)
-    escrow_contract.status = "RELEASED"
+    escrow_contract.status = "RELEASE_UNCONFIRMED"
 
     # Step 6: Merge All Ledgers
     logger.info("\n" + "=" * 80)

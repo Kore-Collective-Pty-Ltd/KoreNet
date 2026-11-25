@@ -1080,7 +1080,7 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
         },
         "pacs002Status": {
             "messageType": "pacs.002.001.10",
-            "settlementStatus": "ACSC",
+            "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
             "statusDescription": "AcceptedSettlementCompleted",
             "originalUetr": uetr,
             "originalTrn": trn,
@@ -1090,7 +1090,7 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             + "Z",
         },
         "gpiTracker": {
-            "transactionStatus": "ACSC",
+            "transactionStatus": "UNCONFIRMED_NOT_EVIDENCED",
             "statusDescription": "AcceptedSettlementCompleted",
             "trackerUpdateTime": (base_time + timedelta(seconds=12)).strftime(
                 "%Y-%m-%dT%H:%M:%S.%f"

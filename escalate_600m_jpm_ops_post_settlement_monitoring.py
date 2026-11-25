@@ -543,7 +543,7 @@ class JPMOpsEscalation:
                     "swift": "CITIUS33XXX",
                     "aba": "021000089",
                     "role": "ORIGINATOR",
-                    "status": "DEBITED"
+                    "status": "UNCONFIRMED_NOT_EVIDENCED"
                 },
                 {
                     "position": 2,

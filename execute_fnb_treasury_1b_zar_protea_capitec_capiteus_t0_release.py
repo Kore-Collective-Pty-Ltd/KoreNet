@@ -1435,7 +1435,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
             "dynamicsNote": "RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER",
             "ackRequested": True,
-            "status": "FORCED_POSTED",
+            "status": "NOT_POSTED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.results["mt910"] = mt910
@@ -1616,7 +1616,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
                 "operation": "settlement_confirmation",
                 "settlement_id": self.settlement_id,
                 "settlement_type": "T+0",
-                "status": "SETTLED_IRREVOCABLE",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "finality": "ACHIEVED",
                 "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
                 "fund_location": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
@@ -1755,7 +1755,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             ],
             "ullBroadcast": "COMPLETE",
             "releasedAt": datetime.now(timezone.utc).isoformat(),
-            "status": "SETTLED_AND_RELEASED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
         }
         self.results["escrow_settlement"] = escrow_settlement
         print(f"  Settlement ID: {escrow_settlement['settlementId']}")
@@ -1831,7 +1831,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             },
             "paymentStatus": {
                 "uetr": self.uetr,
-                "status": "SETTLED_IRREVOCABLE",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "apo_state": "NOT_EVIDENCED",
                 "beneficiary_visibility": "FULL",
             },
@@ -1888,7 +1888,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
                 "uetr": self.uetr,
                 "amount": TRANSFER_AMOUNT,
                 "currency": TRANSFER_CURRENCY,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             print(f"  {target}: BROADCAST_COMPLETE")

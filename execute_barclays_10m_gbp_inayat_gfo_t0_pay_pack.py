@@ -633,7 +633,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
 
     if booking_resp.get("success") and transfer_result["status"] == "ACCEPTED":
         data = booking_resp.get("data", {})
-        transfer_result["status"] = "POSTED"
+        transfer_result["status"] = "NOT_POSTED"
         transfer_result["booking_id"] = data.get("postId", "")
         transfer_result["dynamics_status"] = data.get("status", "")
         print(f"[TRANSFER] Treasury booking POSTED: {data.get('postId', 'N/A')}")

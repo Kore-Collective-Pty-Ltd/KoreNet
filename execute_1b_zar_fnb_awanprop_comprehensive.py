@@ -236,7 +236,7 @@ class FNBAwanprop1BSettlement:
             "swiftReference": f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4]}",
             "routedVia": "Direct Execution",
             "settlementRail": self.fnb_config["settlement_rail"],
-            "settlementStatus": "COMPLETED",
+            "settlementStatus": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -538,7 +538,7 @@ class FNBAwanprop1BSettlement:
                 timezone.utc
             ).isoformat()
             self.transaction_results["summary"] = {
-                "payment_status": "EXECUTED",
+                "payment_status": "NOT_EVIDENCED",
                 "release_workflow_status": "COMPLETED",
                 "kip_resync_status": "COMPLETED",
                 "pdf_generation_status": "COMPLETED",

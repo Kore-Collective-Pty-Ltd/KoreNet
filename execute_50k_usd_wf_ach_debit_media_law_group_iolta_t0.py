@@ -1400,7 +1400,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "currency": PAYMENT_CURRENCY,
         "beneficiary_name": RECIPIENT["name"],
         "beneficiary_account": RECIPIENT["account_number"],
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     }
     esc_anchor = esc_service.create_payment_anchor(
         transaction_data,

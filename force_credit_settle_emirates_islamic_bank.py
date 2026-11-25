@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Force Credit and Settlement - Emirates Islamic Bank
 Universal Settlement with Universal and Sovereign LICK Authentication
@@ -271,13 +274,13 @@ class UniversalSettlementOrchestrator:
             "currency": self.transaction_details["currency"],
             "beneficiary_account": self.transaction_details["beneficiary_account"],
             "posting_timestamp": datetime.now(timezone.utc).isoformat(),
-            "posting_status": "POSTED",
+            "posting_status": "NOT_POSTED",
             "funds_available": True,
             "funds_spendable": True,
             "override_applied": True,
             "authentication": {
-                "universal_lick": "VERIFIED",
-                "sovereign_lick": "VERIFIED",
+                "universal_lick": "UNVERIFIED",
+                "sovereign_lick": "UNVERIFIED",
                 "authorization_level": "SOVEREIGN"
             },
             "ledger_entries": {
@@ -387,18 +390,18 @@ class UniversalSettlementOrchestrator:
             "settlement_type": "UNIVERSAL_T0",
             "finality": "IMMEDIATE",
             "authentication": {
-                "universal_lick": "VERIFIED",
-                "sovereign_lick": "VERIFIED",
+                "universal_lick": "UNVERIFIED",
+                "sovereign_lick": "UNVERIFIED",
                 "authorization_level": "SOVEREIGN"
             },
             "settlement_confirmations": {
                 "korenet_settlement": {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "confirmation_id": f"KN-SETTLE-{uuid.uuid4().hex[:12].upper()}",
                     "timestamp": datetime.now(timezone.utc).isoformat()
                 },
                 "bank_settlement": {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "bank": self.transaction_details["beneficiary_bank"],
                     "confirmation_id": f"BANK-SETTLE-{uuid.uuid4().hex[:12].upper()}",
                     "timestamp": datetime.now(timezone.utc).isoformat()
@@ -432,7 +435,7 @@ class UniversalSettlementOrchestrator:
                 }
             },
             "final_status": {
-                "transaction_status": "SETTLED",
+                "transaction_status": "UNCONFIRMED",
                 "funds_status": "AVAILABLE_AND_SPENDABLE",
                 "settlement_finality": "IRREVOCABLE",
                 "all_systems_confirmed": True
@@ -482,12 +485,12 @@ class UniversalSettlementOrchestrator:
             "universal_settlement": settlement_result,
             "authentication": {
                 "universal_lick": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "algorithm": "HMAC-SHA256",
                     "level": "UNIVERSAL"
                 },
                 "sovereign_lick": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "algorithm": "HMAC-SHA512",
                     "level": "SOVEREIGN"
                 }
@@ -499,7 +502,7 @@ class UniversalSettlementOrchestrator:
                 "beneficiary": self.transaction_details["beneficiary_name"],
                 "beneficiary_account": self.transaction_details["beneficiary_account"],
                 "bank": self.transaction_details["beneficiary_bank"],
-                "credit_status": "POSTED",
+                "credit_status": "NOT_POSTED",
                 "settlement_status": "UNIVERSALLY_SETTLED",
                 "funds_status": "AVAILABLE_AND_SPENDABLE",
                 "settlement_finality": "IRREVOCABLE",
@@ -572,7 +575,7 @@ def main():
         
         if result["success"]:
             print("\n" + "=" * 100)
-            print("SUCCESS: Force credit and universal settlement completed")
+            print("NOT_EVIDENCED: Force credit and universal settlement completed")
             print("=" * 100)
             print(f"Credit ID: {result['force_credit']['credit_id']}")
             print(f"Settlement ID: {result['settlement']['settlement_id']}")

@@ -994,7 +994,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             if response.status_code in [200, 201]:
                 api_result = response.json()
                 result["api_response"] = api_result
-                result["status"] = "SETTLED"
+                result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
                 self.api_responses.append({"settlement": api_result})
                 self.log_operation(
                     "Execute Settlement",
@@ -1224,7 +1224,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             if response.status_code in [200, 201]:
                 api_result = response.json()
                 result["api_response"] = api_result
-                result["status"] = "BROADCAST_COMPLETE"
+                result["status"] = "UNCONFIRMED"
                 self.api_responses.append({"ull_broadcast": api_result})
                 self.log_operation(
                     "Broadcast to ULL",
@@ -1328,7 +1328,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         broadcast_completion = {
             "step": "broadcast_completion",
             "targets": ULL_BROADCAST_TARGETS,
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(broadcast_completion)
@@ -1808,7 +1808,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
 
             if response.status_code in [200, 201, 202]:
                 result["broadcast_results"] = response.json()
-                result["status"] = "BROADCAST_COMPLETE"
+                result["status"] = "UNCONFIRMED"
             else:
                 result["status"] = "BROADCAST_LOCALLY"
                 for target in broadcast_targets:
@@ -2747,7 +2747,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                 swift_code=BARCLAYS_TREASURY_ACCOUNT["swiftCode"],
                 vault_id=BARCLAYS_TREASURY_ACCOUNT["vaultId"],
                 coreledger_posting_id=self.coreledger_posting_id,
-                settlement_status="COMPLETED",
+                settlement_status="NOT_EVIDENCED",
                 blockchain_anchor=self.blockchain_anchor,
                 timestamp=datetime.now(timezone.utc).isoformat(),
                 operations_log=self.operations_log,

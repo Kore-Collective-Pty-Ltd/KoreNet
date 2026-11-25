@@ -614,7 +614,7 @@ class DevinCreditsEnforcementExecutor:
             "amount": str(credit["amount"]),
             "currency": credit["currency"],
             "status": "ENFORCED",
-            "settlement_status": "ACSC",
+            "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "enforcement_method": "SOVEREIGN_FORCED_CREDIT",
             "apo_state": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -872,7 +872,7 @@ class DevinCreditsEnforcementExecutor:
                 "original_script": credit["original_script"],
                 "original_status": credit["original_status"],
                 "enforcement_status": "ENFORCED",
-                "settlement_status": "ACSC",
+                "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "apo_state": "NOT_EVIDENCED",
                 "production_rail": credit_result.get("status", "ENFORCED"),
                 "sovereign_stack": {

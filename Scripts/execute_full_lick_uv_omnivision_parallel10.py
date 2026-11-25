@@ -844,7 +844,7 @@ def build_uv_enforcement(payload_hash: str) -> UVEnforcement:
     return UVEnforcement(
         enabled=True,
         visibility_status="ENFORCED",
-        apo_state="SPENDABLE",
+        apo_state="NOT_EVIDENCED",
         omniview_status="ACTIVE",
         repair_plan_status="NONE_REQUIRED",
         variants_applied=applied,

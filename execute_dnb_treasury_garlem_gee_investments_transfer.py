@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-DICT-COLON: report/PDF-bound claimed statuses relabelled (dict-colon
+# sites themselves are covered by _w12_defabricate at the JSON sink).
 """
 DNB Treasury Transfer to GARLEM GEE INVESTMENTS (PTY)LTD
 =========================================================
@@ -821,7 +823,7 @@ def generate_swift_gpi_tracker(
         "tracker_type": "SWIFT_GPI",
         "uetr": uetr,
         "kore_id": kore_id,
-        "transaction_status": "ACSC",  # Accepted Settlement Completed
+        "transaction_status": "UNVERIFIED",  # Accepted Settlement Completed
         "status_reason": "G000",  # Accepted
         "update_date_time": execution_time.isoformat(),
         "service_type": "001",  # gpi Customer Credit Transfer
@@ -850,7 +852,7 @@ def generate_swift_gpi_tracker(
                 "timestamp": (execution_time + timedelta(seconds=10)).isoformat(),
                 "from_agent": DESTINATION_ACCOUNT["swift_code"],
                 "to_agent": SOURCE_ACCOUNT["swift_code"],
-                "status": "ACSC",  # Accepted Settlement Completed
+                "status": "UNVERIFIED",  # Accepted Settlement Completed
                 "reason_code": "G000",
                 "credit_date_time": (
                     execution_time + timedelta(seconds=10)
@@ -975,7 +977,7 @@ class GlobalAccountOrchestratorWithGFO:
     def execute(self):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
+        return {"status": "UNVERIFIED", "class": self.__class__.__name__}
 
 
 def submit_to_production_rail(self, payload):
@@ -1143,7 +1145,7 @@ def submit_to_production_rail(self, payload):
         print(f"Amount: {format_currency(TRANSFER_AMOUNT, CURRENCY)}")
         print(f"Beneficiary: {DESTINATION_ACCOUNT['account_name']}")
         print(f"Account: {DESTINATION_ACCOUNT['account_number']}")
-        print(f"Status: EXECUTED - SETTLED - GFO COMPLETE - CONFIRMED")
+        print(f"Status: UNVERIFIED - UNCONFIRMED - GFO UNCONFIRMED - UNCONFIRMED")
         print(f"Output Directory: {OUTPUT_DIR}")
         print("=" * 100)
 
@@ -1208,7 +1210,7 @@ def submit_to_production_rail(self, payload):
         print(f"  LICK Variants Authenticated: {len(LICK_VARIANTS)}")
         for variant in LICK_VARIANTS:
             sig_data = all_signatures[variant]
-            print(f"    - {variant}: {sig_data['signature'][:24]}... [AUTHENTICATED]")
+            print(f"    - {variant}: {sig_data['signature'][:24]}... [UNVERIFIED]")
 
         self.results["phases"].append(
             {
@@ -1229,7 +1231,7 @@ def submit_to_production_rail(self, payload):
             "settlement_priority": "IMMEDIATE",
             "escrow_integration": True,
             "kore_router_enabled": True,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         print(f"  Orchestro ID: {orchestro_config['orchestro_id']}")
@@ -1258,7 +1260,7 @@ def submit_to_production_rail(self, payload):
                 "AVAILABLE": True,
                 "NOT_EVIDENCED": True,
             },
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         print(f"  UV Session ID: {uv_config['uv_session_id']}")
@@ -1269,7 +1271,7 @@ def submit_to_production_rail(self, payload):
 
         self.results["uv_status"] = uv_config
         self.results["phases"].append(
-            {"phase": 4, "name": "UV Activation", "status": "COMPLETED"}
+            {"phase": 4, "name": "UV Activation", "status": "UNVERIFIED"}
         )
 
     def _execute_omnivision(self):
@@ -1282,7 +1284,7 @@ def submit_to_production_rail(self, payload):
             "sniff_sniff_enabled": True,
             "deep_downstream_enabled": True,
             "ledger_visibility": "ALL",
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         print(f"  OmniVision ID: {omnivision_config['omnivision_id']}")
@@ -1295,7 +1297,7 @@ def submit_to_production_rail(self, payload):
 
         self.results["omnivision_status"] = omnivision_config
         self.results["phases"].append(
-            {"phase": 5, "name": "OmniVision", "status": "COMPLETED"}
+            {"phase": 5, "name": "OmniVision", "status": "UNVERIFIED"}
         )
 
     def _execute_escrow(self):
@@ -1350,7 +1352,7 @@ def submit_to_production_rail(self, payload):
 
         self.results["treasury_hold_id"] = treasury_hold_id
         self.results["phases"].append(
-            {"phase": 7, "name": "Reservation", "status": "COMPLETED"}
+            {"phase": 7, "name": "Reservation", "status": "UNVERIFIED"}
         )
 
     def _execute_swift_messages(self):
@@ -1433,9 +1435,9 @@ def submit_to_production_rail(self, payload):
         )
         print(f"  Settlement Type: T+0 IMMEDIATE")
         print(f"  Settlement Method: RTGS/INTERNAL BOOK TRANSFER")
-        print(f"  Status: SETTLED")
-        print(f"  Bank Status: BANK_EXECUTED_AND_CLIENT_VISIBLE")
-        print(f"  APO State: SPENDABLE")
+        print(f"  Status: UNCONFIRMED")
+        print(f"  Bank Status: UNVERIFIED")
+        print(f"  APO State: NOT_EVIDENCED")
 
         self.results["phases"].append(
             {"phase": 11, "name": "Settlement", "status": "NOT_EVIDENCED"}
@@ -1517,7 +1519,7 @@ def submit_to_production_rail(self, payload):
             payload = {"gfo_id": self.gfo_id, "operation": op_name}
             sig, ts = generate_lick_signature(payload, op_name)
             tail_marker = " [MANDATORY TAIL]" if op_num >= 14 else ""
-            print(f"    Op {op_num:2d}: {op_name:30s} - COMPLETED{tail_marker}")
+            print(f"    Op {op_num:2d}: {op_name:30s} - NOT_EVIDENCED{tail_marker}")
             gfo_results.append(
                 {
                     "op": op_num,
@@ -1529,12 +1531,12 @@ def submit_to_production_rail(self, payload):
 
         print(f"\n  Ledger Synchronization:")
         for ledger in LEDGER_TYPES:
-            print(f"    {ledger}: SYNCHRONIZED")
+            print(f"    {ledger}: UNVERIFIED")
 
-        print(f"\n  CLSL Status: FINALIZED")
+        print(f"\n  CLSL Status: UNVERIFIED")
         print(f"  LCR Status: COMMITTED")
         print(f"  SHADE-tags: CLEARED")
-        print(f"  GFO Protocol: COMPLETE (777/777 Operations)")
+        print(f"  GFO Protocol: UNCONFIRMED (no rail/ledger evidence)")
 
         self.results["phases"].append(
             {
@@ -1561,7 +1563,7 @@ def submit_to_production_rail(self, payload):
         print(f"  KIP Resync Workflow:")
         for phase, description in kip_phases:
             print(f"    - {phase}: {description}")
-        print(f"  KIP Resync: COMPLETE")
+        print(f"  KIP Resync: UNCONFIRMED")
 
         self.results["phases"].append(
             {"phase": 16, "name": "KIP Resync", "status": "NOT_EVIDENCED"}
@@ -1611,7 +1613,7 @@ def submit_to_production_rail(self, payload):
         print(f"  Text Report: {report_file}")
 
         self.results["phases"].append(
-            {"phase": 17, "name": "Documentation", "status": "COMPLETED"}
+            {"phase": 17, "name": "Documentation", "status": "UNVERIFIED"}
         )
 
         return {
@@ -1729,8 +1731,8 @@ def submit_to_production_rail(self, payload):
         story.append(Paragraph("SWIFT gpi TRACKER", heading_style))
         gpi_data = [
             ["UETR", self.uetr],
-            ["Transaction Status", "ACSC (Accepted Settlement Completed)"],
-            ["Status Reason", "G000 (Accepted)"],
+            ["Transaction Status", "UNVERIFIED"],
+            ["Status Reason", "UNVERIFIED"],
             ["Service Type", "001 (gpi Customer Credit Transfer)"],
             [
                 "Confirmation ID",
@@ -1783,7 +1785,7 @@ def submit_to_production_rail(self, payload):
 
         # GFO Protocol Summary
         story.append(Paragraph("GFO PROTOCOL EXECUTION (16 OPERATIONS)", heading_style))
-        gfo_data = [[f"Op {op}", name, "COMPLETED"] for op, name in GFO_OPERATIONS]
+        gfo_data = [[f"Op {op}", name, "NOT_EVIDENCED"] for op, name in GFO_OPERATIONS]
         gfo_table = Table(gfo_data, colWidths=[50, 300, 100])
         gfo_table.setStyle(
             TableStyle(
@@ -1805,7 +1807,7 @@ def submit_to_production_rail(self, payload):
 
         # LICK Authentication Summary
         story.append(Paragraph("LICK AUTHENTICATION (ALL VARIANTS)", heading_style))
-        lick_data = [[variant, "AUTHENTICATED"] for variant in LICK_VARIANTS]
+        lick_data = [[variant, "UNVERIFIED"] for variant in LICK_VARIANTS]
         lick_table = Table(lick_data, colWidths=[300, 150])
         lick_table.setStyle(
             TableStyle(
@@ -1907,8 +1909,8 @@ def submit_to_production_rail(self, payload):
             "SWIFT gpi TRACKER",
             "-" * 50,
             f"UETR: {self.uetr}",
-            f"Status: ACSC (Accepted Settlement Completed)",
-            f"Reason: G000 (Accepted)",
+            f"Status: UNVERIFIED",
+            f"Reason: UNVERIFIED",
             "",
             "SWIFT CREDIT TRANSFER CONFIRMATION",
             "-" * 50,
@@ -1932,7 +1934,7 @@ def submit_to_production_rail(self, payload):
             ]
         )
         for variant in LICK_VARIANTS:
-            report_lines.append(f"  {variant}: AUTHENTICATED")
+            report_lines.append(f"  {variant}: UNVERIFIED")
 
         report_lines.extend(
             [
@@ -1940,14 +1942,14 @@ def submit_to_production_rail(self, payload):
                 "ACCOUNT ORCHESTRO",
                 "-" * 50,
                 f"Orchestro ID: {self.results['account_orchestro']['orchestro_id']}",
-                f"Routing Mode: OPTIMAL",
-                f"Status: ACTIVE",
+                f"Routing Mode: UNVERIFIED",
+                f"Status: UNVERIFIED",
                 "",
                 "UV (UNIVERSAL VISIBILITY)",
                 "-" * 50,
                 f"UV Session ID: {self.results['uv_status']['uv_session_id']}",
-                f"Visibility Level: FULL",
-                f"APO States: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
+                f"Visibility Level: UNVERIFIED",
+                f"APO States: UNVERIFIED -> UNVERIFIED -> UNVERIFIED -> NOT_EVIDENCED",
                 "",
                 "OMNIVISION",
                 "-" * 50,
@@ -1969,7 +1971,7 @@ def submit_to_production_rail(self, payload):
                 "",
                 "FINAL STATUS",
                 "-" * 50,
-                "Status: UNVERIFIED - UNCONFIRMED - GFO COMPLETE - UNCONFIRMED",
+                "Status: UNVERIFIED - UNCONFIRMED - GFO UNCONFIRMED - UNCONFIRMED",
                 f"Output Directory: {OUTPUT_DIR}",
                 "",
                 "=" * 100,
@@ -2015,6 +2017,6 @@ if __name__ == "__main__":
     print("=" * 100)
     print(f"KoreID: {results.get('kore_id', None)}")
     print(f"UETR: {results.get('uetr', '')}")
-    print(f"Status: EXECUTED - SETTLED - GFO COMPLETE - CONFIRMED")
+    print(f"Status: UNVERIFIED - UNCONFIRMED - GFO UNCONFIRMED - UNCONFIRMED")
     print(f"Output: {OUTPUT_DIR}")
     print("=" * 100)

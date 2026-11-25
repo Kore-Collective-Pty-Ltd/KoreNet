@@ -885,7 +885,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "hop": 1,
                 "institution": "KoreNet Treasury",
                 "bic": "KORENETVXXX",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "timestamp": "2026-01-12T06:31:21.000Z",
                 "reference": TRANSACTION["settlement_ref"],
             },

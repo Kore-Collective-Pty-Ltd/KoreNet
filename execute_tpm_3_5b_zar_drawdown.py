@@ -702,11 +702,11 @@ def submit_to_production_rail(self, payload):
         logger.info("PHASE 6: Final Confirmation & Release Codes...")
         result["release_codes"] = self.release_codes
         result["status"] = "COMPLETED_SUCCESSFULLY"
-        result["settlement_status"] = "SETTLED_T0"
-        result["force_post_status"] = "FORCE_POSTED_AND_CONFIRMED"
+        result["settlement_status"] = "UNCONFIRMED_NOT_EVIDENCED"
+        result["force_post_status"] = "NOT_POSTED"
 
         self.settlement_status="UNCONFIRMED_NOT_EVIDENCED"
-        self.force_post_status = "FORCE_POSTED_AND_CONFIRMED"
+        self.force_post_status = "NOT_POSTED"
 
         logger.info("=" * 80)
         logger.info("DRAWDOWN EXECUTED SUCCESSFULLY")
@@ -817,7 +817,7 @@ def submit_to_production_rail(self, payload):
             "force_post_id": self.force_post_id,
             "force_post_type": "IMMEDIATE_LOCAL_CREDIT",
             "instruction": "FORCE_LOCAL_POSTING",
-            "posting_status": "FORCE_POSTED_AND_CONFIRMED",
+            "posting_status": "NOT_POSTED",
             "posting_bank": TPM_BANK["bank_name"],
             "posting_swift": TPM_BANK["swift_code"],
             "posting_account": TPM_BANK["account_number_display"],
@@ -844,7 +844,7 @@ def submit_to_production_rail(self, payload):
                 "ledger_balance_updated": True,
                 "statement_posted": True,
             },
-            "status": "FORCE_POSTED_AND_CONFIRMED",
+            "status": "NOT_POSTED",
         }
 
     def _broadcast_ull(self) -> Dict[str, Any]:

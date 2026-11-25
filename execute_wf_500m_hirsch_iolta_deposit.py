@@ -747,7 +747,7 @@ def execute_deposit() -> Dict[str, Any]:
         "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED",
         "dynamics_note": "RELEASE_TO_BENEFICIARY_LEDGER",
         "msdyn_payment_status": "RELEASE_UNCONFIRMED",
-        "status": "FORCED_POSTED",
+        "status": "NOT_POSTED",
         "posted_at": now_iso,
     }
     logger.info("  Force Local Posting: FORCED_POSTED — APO state: SPENDABLE")
@@ -863,7 +863,7 @@ def execute_deposit() -> Dict[str, Any]:
         "value_date": date_str,
         "dynamics_note": "RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER",
         "ack_requested": "UNVERIFIED",
-        "status": "FORCED_POSTED",
+        "status": "NOT_POSTED",
     }
 
     # 5. Settlement Details
@@ -894,7 +894,7 @@ def execute_deposit() -> Dict[str, Any]:
             "hop": 1,
             "entity": f"{SENDER_BANK} (ORIGINATOR_BANK)",
             "action": "DEBIT",
-            "status": "DEBITED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "account": SENDER_ACCOUNT,
         },
         {

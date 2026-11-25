@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Comprehensive SWIFT pain.001 USD Transfers to Wise Accounts
 ------------------------------------------------------------
@@ -993,7 +995,7 @@ def execute_transfer(
 
             if response.status_code in [200, 201, 202]:
                 result = response.json()
-                settlement_status = result.get("status", "EXECUTED")
+                settlement_status = result.get("status", "UNVERIFIED")
                 logger.info(f"Transfer executed successfully via API")
                 api_success = True
                 break
@@ -1014,7 +1016,7 @@ def execute_transfer(
     logger.info("\nStep 6: Releasing escrow contract...")
     escrow_released = release_escrow_contract(escrow, hmac_key_bytes)
     if escrow_released:
-        escrow.status = "RELEASED"
+        escrow.status = "RELEASE_UNCONFIRMED"
 
     # Step 7: Broadcast to ULL
     logger.info("\nStep 7: Broadcasting to ULL...")

@@ -534,7 +534,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
         modes = {}
         for mode in UV_MODES:
             modes[mode] = {
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
                 "activated_at": dt.now(timezone.utc).isoformat(),
             }
 
@@ -915,13 +915,13 @@ class FNBTreasury950MFaroukMowzerTransfer:
         crossing_id = f"PASA-{uuid.uuid4().hex[:12].upper()}"
 
         steps = [
-            {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
+            {"step": 1, "name": "INITIATED", "status": "UNVERIFIED"},
             {"step": 2, "name": "SUBMITTED_TO_RAIL", "status": "NOT_EVIDENCED"},
             {"step": 3, "name": "AWAITING_ACKNOWLEDGMENT", "status": "NOT_EVIDENCED"},
-            {"step": 4, "name": "ACKNOWLEDGED", "status": "NOT_EVIDENCED"},
-            {"step": 5, "name": "CLEARING", "status": "COMPLETED"},
-            {"step": 6, "name": "SETTLING", "status": "COMPLETED"},
-            {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
+            {"step": 4, "name": "UNVERIFIED", "status": "NOT_EVIDENCED"},
+            {"step": 5, "name": "CLEARING", "status": "UNVERIFIED"},
+            {"step": 6, "name": "SETTLING", "status": "UNVERIFIED"},
+            {"step": 7, "name": "NODE_DESK_CROSSED", "status": "UNVERIFIED"},
             {"step": 8, "name": "NOT_EVIDENCED", "status": "NOT_EVIDENCED"},
         ]
 
@@ -936,7 +936,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             "rail": "EFT",
             "operator": "BankservAfrica",
             "status": "NODE_DESK_CROSSED",
-            "node_desk_status": "FINAL",
+            "node_desk_status": "UNVERIFIED",
             "node_desk_crossed_at": dt.now(timezone.utc).isoformat(),
             "beneficiary_bank_confirmed": True,
             "beneficiary_bank_posted": True,
@@ -1142,16 +1142,16 @@ class FNBTreasury950MFaroukMowzerTransfer:
                 "signatory": signatory,
                 "signature": lick_signature,
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(f"   {signatory}: {lick_signature[:16]}...")
 
         return {
-            "status": "completed",
+            "status": "UNVERIFIED",
             "signatures": signatures,
             "total_signatures": len(signatures),
             "verification_status": "all_verified",
-            "digital_notarization": "completed",
+            "digital_notarization": "UNVERIFIED",
         }
 
     def generate_mt103_message(self) -> str:

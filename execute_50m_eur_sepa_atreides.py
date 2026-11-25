@@ -667,10 +667,10 @@ def execute_sepa_transfer():
     sentinel_state = {
         "kore_id": TRANSACTION["kore_id"],
         "uetr": TRANSACTION["uetr"],
-        "settlement_status": "CREDIT_CONFIRMED",
+        "settlement_status": "UNCONFIRMED",
         "visibility_status": "UNCONFIRMED",
         "settlement_rail": "SEPA",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "updated_at": timestamp.isoformat(),
     }
 
@@ -784,7 +784,7 @@ def execute_sepa_transfer():
         "settlement_rail": "SEPA",
         "sepa_scheme": "SCT",
         "clearing_system": "STEP2",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "all_phases_completed": True,
         "gbcc_targets": f"{len(GBCC_SEPA_TARGETS)}/{len(GBCC_SEPA_TARGETS)}",
         "ull_targets": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)}",

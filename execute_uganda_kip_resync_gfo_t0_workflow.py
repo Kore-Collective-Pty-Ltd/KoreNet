@@ -697,7 +697,7 @@ class UgandaKIPResyncGFOWorkflow:
         for mode in UV_VARIANTS:
             signature = generate_uv_signature(f"{self.kore_id}:{self.uetr}", mode)
             uv_auth["modes"][mode] = {
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
                 "visibility": "FULL",
                 "timestamp": self.timestamp.isoformat(),
                 "signature": signature,
@@ -811,8 +811,8 @@ class UgandaKIPResyncGFOWorkflow:
                 "status": "CROSSED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "stages": [
-                    {"stage": 1, "name": "GATEWAY_CONNECTION", "status": "COMPLETED"},
-                    {"stage": 2, "name": "CLEARING", "status": "COMPLETED"},
+                    {"stage": 1, "name": "GATEWAY_CONNECTION", "status": "UNVERIFIED"},
+                    {"stage": 2, "name": "CLEARING", "status": "UNVERIFIED"},
                     {"stage": 3, "name": "SETTLEMENT", "status": "NOT_EVIDENCED"},
                     {"stage": 4, "name": "CONFIRMATION", "status": "NOT_EVIDENCED"},
                 ],
@@ -996,7 +996,7 @@ class UgandaKIPResyncGFOWorkflow:
         t0_result["apo_pipeline"] = {
             "states": [
                 {
-                    "state": "VISIBLE",
+                    "state": "UNVERIFIED",
                     "status": "NOT_EVIDENCED",
                     "description": "Funds visible in system",
                 },
@@ -1006,7 +1006,7 @@ class UgandaKIPResyncGFOWorkflow:
                     "description": "Funds confirmed by correspondent",
                 },
                 {
-                    "state": "AVAILABLE",
+                    "state": "NOT_EVIDENCED",
                     "status": "NOT_EVIDENCED",
                     "description": "Funds posted to beneficiary account",
                 },
@@ -1021,7 +1021,7 @@ class UgandaKIPResyncGFOWorkflow:
         }
 
         print(f"\n    APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
-        print(f"    Current State: SPENDABLE")
+        print(f"    Current State: NOT_EVIDENCED")
 
         # Digital Notarization
         t0_result["digital_notarization"] = {
@@ -1055,7 +1055,7 @@ class UgandaKIPResyncGFOWorkflow:
         t0_result["status"] = "T0_COMPLETION_WORKFLOW_COMPLETE"
         t0_result["funds_credited"] = True
         t0_result["node_desk_crossed"] = True
-        t0_result["apo_state"] = "SPENDABLE"
+        t0_result["apo_state"] = "NOT_EVIDENCED"
 
         self.results["post_transfer_completion_t0"] = t0_result
         return t0_result
@@ -1158,7 +1158,7 @@ class UgandaKIPResyncGFOWorkflow:
     def execute_full_workflow(self):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute_full_workflow...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
+        return {"status": "UNVERIFIED", "class": self.__class__.__name__}
 
 
 def submit_to_production_rail(self, payload):
@@ -1626,7 +1626,7 @@ def main():
     print(f"  GFO Protocol: All 16 operations completed")
     print(f"  PASA African Rail Crossing: All rails crossed")
     print(f"  Settlement Type: T+0 (Same-Day)")
-    print(f"  APO State: SPENDABLE")
+    print(f"  APO State: NOT_EVIDENCED")
     print(f"  Output Directory: {OUTPUT_DIR}")
     print(f"  PDF Report: {pdf_path}")
     print("=" * 80)

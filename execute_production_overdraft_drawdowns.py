@@ -350,7 +350,7 @@ def execute_vault_to_account_transfer(operation: Dict[str, Any]) -> Dict[str, An
 
         if response.status_code == 200 or response.status_code == 201:
             result["status"] = "DISPATCHED_UNCONFIRMED"
-            result["dispatch_status"] = "ACKNOWLEDGED"
+            result["dispatch_status"] = "NOT_EVIDENCED"
             result["transfer_id"] = (
                 api_response.get("transferId") or api_response.get("koreId") or kore_id
             )

@@ -1047,7 +1047,7 @@ def build_sniffsniff_trace(
         "levelDetails": levels,
         "networkStatus": {
             "swiftGpi": {
-                "status": "ACSC",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "statusDescription": "AcceptedSettlementCompleted",
                 "trackerUpdateTime": timestamp.isoformat(),
             },

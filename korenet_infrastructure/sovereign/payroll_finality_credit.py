@@ -234,7 +234,7 @@ def settle_payroll_payment_finality(
     posting_ref = f"PAY-{beneficiary_id}-{run_id}"
     uetr = _canonical_uetr(beneficiary_id, run_id, correlation_id)
     korechain_anchor = hashlib.sha256(f"{posting_ref}|{uetr}|{correlation_id}".encode()).hexdigest()
-    core_status = "SETTLED"
+    core_status = "UNCONFIRMED"
     kore_status = "ANCHORED"
     is_final = core_status in FINAL_CORE_STATUSES and kore_status in FINAL_KORE_STATUSES
     certificate_id = f"FIN-CERT-{hashlib.sha256(posting_ref.encode()).hexdigest()[:12].upper()}"
@@ -249,8 +249,8 @@ def settle_payroll_payment_finality(
         "period": period,
         "postingRef": posting_ref,
         "uetr": uetr,
-        "status": "SETTLED",
-        "settlementFinality": "IRREVOCABLE",
+        "status": "UNCONFIRMED",
+        "settlementFinality": "UNCONFIRMED",
         "settlementCycle": "T+0",
         "coreStatus": core_status,
         "koreStatus": kore_status,
@@ -266,8 +266,8 @@ def settle_payroll_payment_finality(
         amount=gross_amount,
         currency=currency,
         net_pay=net_pay,
-        status="SETTLED",
-        settlement_finality="IRREVOCABLE",
+        status="UNCONFIRMED",
+        settlement_finality="UNCONFIRMED",
         posting_ref=posting_ref,
         uetr=uetr,
         korechain_anchor=korechain_anchor,

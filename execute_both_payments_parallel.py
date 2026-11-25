@@ -577,7 +577,7 @@ def execute_ull_broadcast(payment: Dict[str, Any]) -> Dict[str, Any]:
             "MasterVault",
             "ULL",
         ],
-        "settlementStatus": "COMPLETED",
+        "settlementStatus": "NOT_EVIDENCED",
     }
 
     print(f"Broadcasting to all systems...")

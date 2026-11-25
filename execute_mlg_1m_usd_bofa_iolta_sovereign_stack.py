@@ -781,7 +781,7 @@ class MLGIOLTASovereignExecutor:
             "kore_id": kore_id,
             "uetr": uetr,
             "status": "DISPATCHED",
-            "settlement_status": "ACSC",
+            "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "settlement_method": "LOCAL_BANK_JOURNAL_T0",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

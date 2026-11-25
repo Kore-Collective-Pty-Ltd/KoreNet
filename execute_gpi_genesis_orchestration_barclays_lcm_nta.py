@@ -703,7 +703,7 @@ class GPIGenesisOrchestrator:
                     "network": "SWIFT GPI",
                     "uetr": self.uetr,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "ACSC",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                 },
             ],
             "timestamp": datetime.now(timezone.utc).isoformat(),

@@ -509,7 +509,7 @@ def load_awanprop_transactions() -> List[Dict[str, Any]]:
                     "compliance_cert": data.get("compliance_certificate"),
                     "settlement_status": data.get("phases", {})
                     .get("phase6_settlement", {})
-                    .get("settlement_status", "SETTLED"),
+                    .get("settlement_status", "UNCONFIRMED_NOT_EVIDENCED"),
                     "raw_data": data,
                 }
             )
@@ -665,8 +665,8 @@ class SentinelTerminalStateProtocol:
             "evidence": {
                 "bank_reference": bank_reference,
                 "ops_channel": ops_channel,
-                "acceptance_type": "IMPLICIT_LEDGER_ACCEPTANCE",
-                "ledger_status": "CREDIT_POSTED",
+                "acceptance_type": "UNCONFIRMED",
+                "ledger_status": "NOT_POSTED",
                 "confirmation_timestamp": now.isoformat(),
             },
             "result": {
@@ -851,16 +851,16 @@ class SentinelTerminalStateProtocol:
             "uetr": txn.get("uetr", ""),
             "evidence": {
                 "terminal_state_id": terminal_state_id,
-                "final_status": "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE",
+                "final_status": "NOT_EVIDENCED",
                 "recall_window": "EXPIRED",
                 "finality_type": "ABSOLUTE",
                 "mark_timestamp": now.isoformat(),
             },
             "result": {
                 "terminal_state_id": terminal_state_id,
-                "final_status": "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE",
+                "final_status": "NOT_EVIDENCED",
                 "recall_possible": False,
-                "settlement_finality": "IRREVOCABLE",
+                "settlement_finality": "NOT_EVIDENCED",
                 "ops_escalation_path": "NONE",
             },
             "lick_signature": generate_lick_signature(
@@ -1045,9 +1045,9 @@ class SentinelTerminalStateProtocol:
             "Bank_ACK": "RECEIVED",
             "gpi_status": "PENDING",
             # Terminal status
-            "final_status": "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE",
+            "final_status": "NOT_EVIDENCED",
             "recall_possible": False,
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "NOT_EVIDENCED",
             "ops_escalation_path": "NONE",
             "funds_usable": True,
             # Event summary

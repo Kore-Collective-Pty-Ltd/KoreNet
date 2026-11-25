@@ -368,7 +368,7 @@ def build_credit_confirmation(
         },
         "settlementDetails": {
             "settlementType": "TREASURY_TRANSFER",
-            "settlementStatus": "COMPLETED",
+            "settlementStatus": "NOT_EVIDENCED",
             "settlementMethod": "ABSA_TREASURY_INTERNAL",
             "settlementTimestamp": timestamp.isoformat(),
         },
@@ -426,14 +426,14 @@ def build_deep_ledger_trace(
             "accountName": SOURCE_VAULT["vault_name"],
             "entryType": "DEBIT",
             "amount": f"-{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
         "receiverLedger": {
             "accountId": BENEFICIARY["account_number"],
             "accountName": BENEFICIARY["account_holder"],
             "entryType": "CREDIT",
             "amount": f"+{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
     }
 

@@ -514,7 +514,7 @@ def generate_lick_authentication(transfer_id: str) -> dict:
         "master_signature": hashlib.sha256(
             json.dumps(variants, sort_keys=True, default=str).encode()
         ).hexdigest(),
-        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "status": "UNCONFIRMED",
     }
 
 
@@ -528,7 +528,7 @@ def generate_uv_authentication(transfer_id: str) -> dict:
         payload = f"{mode}:{transfer_id}:{timestamp}"
         signature = hashlib.sha256(payload.encode()).hexdigest()
         modes[mode] = {
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "visibility": "FULL",
             "timestamp": timestamp,
             "signature": signature[:32],
@@ -551,13 +551,13 @@ def execute_kore_orchestrator(transfer: dict) -> dict:
     timestamp = datetime.now(timezone.utc)
 
     stages = [
-        {"stage": "INITIATION", "status": "COMPLETED"},
-        {"stage": "VALIDATION", "status": "COMPLETED"},
+        {"stage": "INITIATION", "status": "UNVERIFIED"},
+        {"stage": "VALIDATION", "status": "UNVERIFIED"},
         {"stage": "COMPLIANCE_CHECK", "status": "PASSED"},
         {"stage": "LICK_AUTHENTICATION", "status": "AUTHENTICATED"},
         {"stage": "ESCROW_LOCK", "status": "LOCKED"},
         {"stage": "ROUTING", "status": "ROUTED"},
-        {"stage": "EXECUTION", "status": "EXECUTED"},
+        {"stage": "EXECUTION", "status": "UNVERIFIED"},
         {"stage": "SETTLEMENT", "status": "UNCONFIRMED_NOT_EVIDENCED"},
         {"stage": "RELEASE", "status": "RELEASE_UNCONFIRMED"},
         {"stage": "CONFIRMATION", "status": "UNCONFIRMED"},

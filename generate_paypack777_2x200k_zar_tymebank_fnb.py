@@ -116,7 +116,7 @@ def build_payments(parsed):
             ["Anchor 1:", "PAYMENT — backfilled 2026-10-09"],
             ["Anchor 2:", "ACK_POSTING_ACCEPTED — 2026-10-09"],
         ],
-        "gpi_status": "in_progress — settlement POSTED; awaiting beneficiary-bank credit",
+        "gpi_status": "in_progress — settlement NOT_POSTED; awaiting beneficiary-bank credit",
         **SOURCE,
     }
 

@@ -1143,7 +1143,7 @@ def submit_to_production_rail(self, payload):
                     "hop": 1,
                     "node": "Nedbank Treasury",
                     "account": SOURCE_ACCOUNT["account_number"],
-                    "status": "DEBITED",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "timestamp": self.execution_time.isoformat(),
                 },
                 {

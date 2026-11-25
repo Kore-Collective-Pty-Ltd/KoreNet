@@ -1182,14 +1182,14 @@ class NostroValeBridgeGlobalResync:
 
             return {
                 "target": target,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
         except Exception as e:
             return {
                 "target": target,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "fallback": "LOCAL_BROADCAST",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }

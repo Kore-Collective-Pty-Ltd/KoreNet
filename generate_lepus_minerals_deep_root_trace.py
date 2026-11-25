@@ -546,14 +546,14 @@ class LepusMineralsDeepRootTraceGenerator:
                 },
                 {
                     'stage': 'ESCROW_RELEASED',
-                    'apo_state': 'AVAILABLE',
+                    'apo_state': 'NOT_EVIDENCED',
                     'visibility': 'SYSTEM_VISIBLE',
                     'timestamp': self.data['phases']['phase3']['timestamp'],
                     'holds': []
                 },
                 {
                     'stage': 'LEDGER_ANCHORED',
-                    'apo_state': 'AVAILABLE',
+                    'apo_state': 'NOT_EVIDENCED',
                     'visibility': 'FULL_VISIBLE',
                     'timestamp': self.data['phases']['phase5']['koreLedger']['timestamp'],
                     'holds': []

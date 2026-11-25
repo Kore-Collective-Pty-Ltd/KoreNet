@@ -681,7 +681,7 @@ class ComprehensiveMultiTransferReleaseWorkflow:
             "release_amount": transfer_details["amount"],
             "escrow_preservation": "ENABLED",
             "authorization": "MULTI_SIGNATURE_VERIFIED",
-            "release_status": "FUNDS_RELEASED",
+            "release_status": "NOT_EVIDENCED",
         }
 
         transfer_details["vault_operations"] = vault_operations

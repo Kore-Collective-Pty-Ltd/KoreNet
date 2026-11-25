@@ -1773,7 +1773,7 @@ NETHERLANDS
             "settlement_confirmation": {
                 "confirmed": True,
                 "confirmation_id": f"SCONF-{self.timestamp_str}",
-                "final_status": "SETTLED_AND_RELEASED",
+                "final_status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             "final_ull_sync": {
                 "synced": True,
@@ -2298,7 +2298,7 @@ NETHERLANDS
             results["json_results"] = str(json_path)
 
             results["status"] = "SUCCESS"
-            results["final_status"] = "SETTLED_AND_RELEASED"
+            results["final_status"] = "UNCONFIRMED_NOT_EVIDENCED"
 
             logger.info("=" * 80)
             logger.info(

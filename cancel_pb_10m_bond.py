@@ -60,7 +60,7 @@ def cancel_bond():
         "cancellation_effects": {
             "bond_status": "CANCELLED",
             "callable_status": "DISABLED",
-            "escrow_status": "RELEASED",
+            "escrow_status": "RELEASE_UNCONFIRMED",
             "lloyds_insurance": "TERMINATED",
             "binance_registry": "DEACTIVATED",
             "treasury_hold": "RELEASED"

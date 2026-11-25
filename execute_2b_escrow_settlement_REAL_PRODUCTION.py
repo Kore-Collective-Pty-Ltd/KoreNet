@@ -413,7 +413,7 @@ class RealProductionEscrowSettlement:
                     confirmation = {
                         "credit_confirmed": True,
                         "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
-                        "posting_status": "POSTED",
+                        "posting_status": "NOT_POSTED",
                         "beneficiary_account": ESCROW_CONFIG["beneficiary"][
                             "account_number"
                         ],

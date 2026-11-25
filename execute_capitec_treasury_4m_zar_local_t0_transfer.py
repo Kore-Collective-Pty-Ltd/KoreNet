@@ -487,13 +487,13 @@ def execute_transfer():
     log_step("GPI Tracker Creation")
     transfer_result["gpi_tracker"] = {
         "uetr": UETR,
-        "status": "ACCC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "status_description": "Accepted and Credited to Customer",
         "events": [
             {"time": TIMESTAMP.isoformat(), "status": "ACSP", "agent": "CABLZAJJ"},
             {
                 "time": datetime.now(timezone.utc).isoformat(),
-                "status": "ACCC",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "agent": "CABLZAJJ",
             },
         ],
@@ -542,8 +542,8 @@ def execute_transfer():
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-    transfer_result["status"] = "SETTLED"
-    transfer_result["gpi_status"] = "ACCC"
+    transfer_result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
+    transfer_result["gpi_status"] = "UNCONFIRMED_NOT_EVIDENCED"
     transfer_result["timestamps"]["settled"] = datetime.now(timezone.utc).isoformat()
 
     log_step("Transfer Execution", "SUCCESS")
@@ -666,7 +666,7 @@ def execute_gfo_workflow(transfer: dict) -> dict:
             "ULL-GLOBAL-NETWORK",
         ],
         "status": "ALL_DELIVERED",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     }
 
     log_step("Settlement Confirmation")
@@ -674,7 +674,7 @@ def execute_gfo_workflow(transfer: dict) -> dict:
         "status": "CONFIRMED",
         "finality": "ACHIEVED",
         "irrevocability": "CONFIRMED",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     }
 
     gfo_result["status"] = "COMPLETED"

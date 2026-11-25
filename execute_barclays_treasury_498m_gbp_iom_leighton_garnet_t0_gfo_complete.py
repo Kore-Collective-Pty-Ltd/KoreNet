@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Barclays Treasury T+0 Transfer to IoM Accounts - Leighton & Garnet Asset Management Inc
 ========================================================================================
@@ -740,7 +742,7 @@ def execute_dual_leg_transfer() -> Dict[str, Any]:
 
         if response.status_code in (200, 201, 202):
             result = response.json()
-            transfer_result["status"] = result.get("status", "ACCEPTED")
+            transfer_result["status"] = result.get("status", "UNVERIFIED")
             transfer_result["api_response"] = result
             print(f"[TRANSFER] Transfer accepted: {result.get('transferId', 'N/A')}")
         else:
@@ -1055,7 +1057,7 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 

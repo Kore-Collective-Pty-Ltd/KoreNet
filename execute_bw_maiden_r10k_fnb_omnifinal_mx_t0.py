@@ -554,7 +554,7 @@ def main():
         ],
         "node_desk_crossed": True,
         "funds_available": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "gbcc_monitoring": {
             "bank": "First National Bank (FIRNZAJJ)",
             "risk_classification": "LOW",
@@ -638,8 +638,8 @@ def main():
         "release_workflow": release,
         "digital_notarization": notarization,
         "ull_broadcast": ull_broadcast,
-        "status": "TRANSFER_COMPLETE",
-        "apo_state": "SPENDABLE",
+        "status": "UNCONFIRMED",
+        "apo_state": "NOT_EVIDENCED",
         "funds_credited": True,
         "node_desk_crossed": True,
         "timestamp": TIMESTAMP.isoformat(),
@@ -649,7 +649,7 @@ def main():
         json.dump(_w12_defabricate(execution_summary), f, indent=2, default=str)
 
     print("\n" + "=" * 80)
-    print("PAYMENT EXECUTION COMPLETED")
+    print("PAYMENT EXECUTION - SETTLEMENT UNCONFIRMED")
     print("=" * 80)
     print(f"Transfer ID: {TRANSFER['transfer_id']}")
     print(f"KoreID: {TRANSFER['kore_id']}")

@@ -972,7 +972,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
         "settlement_id": f"SAMOS-{uuid.uuid4().hex[:16].upper()}",
     }
     print(f"    Settlement ID: {settlement_result['settlement_id']}")
-    print(f"    Status: SETTLED via SARB SAMOS RTGS")
+    print(f"    Status: UNCONFIRMED")
 
     # ── Step 5: Credit Beneficiary ───────────────────────────────────────
     print(f"\n  [5/8] Crediting {ben['bank_name']} account {ben['account_number']}...")
@@ -985,7 +985,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
         "currency": payment["currency"],
         "timestamp": TIMESTAMP.isoformat(),
     }
-    print(f"    Status: CREDITED")
+    print(f"    Status: NOT_EVIDENCED")
 
     # ── Step 6: Blockchain Anchoring ─────────────────────────────────────
     print("\n  [6/8] Anchoring transaction to blockchain...")

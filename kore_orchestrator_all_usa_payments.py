@@ -752,7 +752,7 @@ def build_deep_ledger_traces(payment: Dict, source: Dict, transfer_id: str, kore
                 "routing": payment['beneficiary']['routing']
             },
             "routing_path": [
-                {"hop": 1, "institution": source['bank'], "swift": source['swift'], "status": "DEBITED", "timestamp": TIMESTAMP.isoformat()},
+                {"hop": 1, "institution": source['bank'], "swift": source['swift'], "status": "UNCONFIRMED_NOT_EVIDENCED", "timestamp": TIMESTAMP.isoformat()},
                 {"hop": 2, "institution": "Federal Reserve Bank", "swift": "FRNYUS33", "status": "PROCESSED", "timestamp": TIMESTAMP.isoformat()},
                 {"hop": 3, "institution": payment['beneficiary']['bank'], "swift": payment['beneficiary']['swift'], "status": "NOT CREDITED", "timestamp": TIMESTAMP.isoformat()}
             ],

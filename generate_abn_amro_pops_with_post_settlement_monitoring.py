@@ -218,7 +218,7 @@ ABN_AMRO_DEALS = [
             "pid_code": "PID-P-09F8BF54244C"
         },
         "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "NOT_EVIDENCED"},
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "bank_ack_received": True,
         "blockchain_anchor": "a0b1a25d129486baa038458a1c511061706e4e154739a9164f820d5f1bc8c31f",
         "timestamp": "2025-12-19T12:25:34.928744+00:00"

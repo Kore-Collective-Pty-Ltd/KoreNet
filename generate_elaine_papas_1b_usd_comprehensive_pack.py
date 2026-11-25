@@ -244,7 +244,7 @@ def generate_deep_root_trace() -> Dict[str, Any]:
             "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "GPI tracking confirmed - ACSC status",
-            "gpi_status": "ACSC",
+            "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
             "gpi_tracker": f"https://gpi.swift.com/tracker/{TRANSFER['uetr']}",
             "hash": hashlib.sha256(f"L9-{TRANSFER['uetr']}-GPI".encode()).hexdigest()[
                 :32
@@ -329,7 +329,7 @@ def generate_deep_root_trace() -> Dict[str, Any]:
             "level": 15,
             "name": "GPI CONFIRMATION",
             "component": "SWIFT GPI Tracker",
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Final GPI confirmation received - Settlement Complete",
             "gpi_final_status": "ACSC",
@@ -372,7 +372,7 @@ def generate_deep_root_trace() -> Dict[str, Any]:
         "KoreLedger": {"status": "SYNCED", "timestamp": timestamp.isoformat()},
         "OmniView": {"status": "ANCHORED", "timestamp": timestamp.isoformat()},
         "ULL": {"status": "BROADCAST", "timestamp": timestamp.isoformat()},
-        "SWIFT_GPI": {"status": "ACSC", "timestamp": timestamp.isoformat()},
+        "SWIFT_GPI": {"status": "UNCONFIRMED_NOT_EVIDENCED", "timestamp": timestamp.isoformat()},
         "Federal_Reserve": {"status": "UNCONFIRMED", "timestamp": timestamp.isoformat()},
         "ValidatorNetwork": {"status": "UNVERIFIED", "timestamp": timestamp.isoformat()},
     }
@@ -737,7 +737,7 @@ def generate_comprehensive_document_pack(deep_trace: Dict[str, Any]) -> Dict[str
             "event": "SETTLEMENT_CONFIRMED",
             "timestamp": timestamp.isoformat(),
             "actor": "GPI_TRACKER",
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
         },
     ]
 

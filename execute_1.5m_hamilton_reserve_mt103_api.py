@@ -451,7 +451,7 @@ class HamiltonReserve1Point5MTransfer:
         # Simulated transfer execution
         execution_response = {
             "status": "COMPLETED",
-            "settlement_status": "FINAL",
+            "settlement_status": "NOT_EVIDENCED",
             "execution_time": self.timestamp.isoformat(),
             "mt103_reference": f"MT103-{self.payment_id}",
             "swift_confirmation": f"SWIFT-CONF-{int(self.timestamp.timestamp())}",
@@ -687,7 +687,7 @@ END OF MT103 SWIFT MESSAGE
             "beneficiary": self.beneficiary,
             "transfer_type": "SWIFT_WIRE_MT103",
             "status": "SUCCESS",
-            "settlement": "FINAL_AND_IRREVOCABLE",
+            "settlement": "UNCONFIRMED_NOT_EVIDENCED",
             "documents_generated": [
                 f"1.5m_hamilton_reserve_mt103_swift_blackscreen_{timestamp_str}.txt"
             ],

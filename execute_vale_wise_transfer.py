@@ -219,13 +219,13 @@ class EscrowSmartContract:
         release = {
             "escrow_id": self.escrow_id,
             "release_id": f"REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "released_at": datetime.now(timezone.utc).isoformat(),
             "bank_confirmation": "RECEIVED",
             "multisig_approval": "COMPLETED",
         }
 
-        self.status = "RELEASED"
+        self.status = "RELEASE_UNCONFIRMED"
         self.orchestrator.register_stage("ESCROW_RELEASED", "SUCCESS", release)
 
         logger.info(f"Escrow Released: {self.escrow_id}")

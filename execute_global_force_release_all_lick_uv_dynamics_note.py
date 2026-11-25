@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Global Force Release with ALL LICK Variants, UV, Gemini, OmniVision, Quantum, Audit
 Omega Ultra Infinity Prime, Infinite, Passport, Symbolic, KoreHQ, KESF
@@ -437,7 +440,7 @@ class GlobalForceReleaseOrchestrator:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {variant.value}: {e}")
@@ -490,7 +493,7 @@ class GlobalForceReleaseOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "ACKNOWLEDGED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
     def generate_all_uv_acknowledgments(
@@ -534,7 +537,7 @@ class GlobalForceReleaseOrchestrator:
             "operation_name": operation.name,
             "kore_id": kore_id,
             "release_id": release_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": op_timestamp.isoformat(),
             "hash": hashlib.sha256(
                 f"{operation.name}:{kore_id}:{op_timestamp.isoformat()}".encode()
@@ -616,7 +619,7 @@ class GlobalForceReleaseOrchestrator:
             entity="msdyn_payment",
             operation="UPDATE",
             fields={
-                "msdyn_paymentstatus": "RELEASED",
+                "msdyn_paymentstatus": "RELEASE_UNCONFIRMED",
                 "msdyn_beneficiaryname": beneficiary_name,
                 "msdyn_beneficiaryaccount": beneficiary_account,
                 "msdyn_amount": amount,
@@ -625,8 +628,8 @@ class GlobalForceReleaseOrchestrator:
                 "msdyn_releasedate": datetime.now(timezone.utc).isoformat(),
                 "msdyn_releasedby": "Treasury Ops - Global Force Release",
                 "msdyn_postingstatus": "BENEFICIARY_LEDGER_CREDITED",
-                "msdyn_visibilitystatus": "SPENDABLE",
-                "msdyn_apostate": "SPENDABLE",
+                "msdyn_visibilitystatus": "NOT_EVIDENCED",
+                "msdyn_apostate": "NOT_EVIDENCED",
             },
         )
 
@@ -729,7 +732,7 @@ class GlobalForceReleaseOrchestrator:
             "target": target,
             "kore_id": kore_id,
             "release_id": release_id,
-            "broadcast_status": "DELIVERED",
+            "broadcast_status": "UNVERIFIED",
             "ack_positive": True,
             "uetr_alive": True,
             "common_ledger_commit": True,
@@ -770,7 +773,7 @@ class GlobalForceReleaseOrchestrator:
             "release_id": release_id,
             "escrow_id": escrow_id,
             "kore_id": kore_id,
-            "release_status": "RELEASED",
+            "release_status": "RELEASE_UNCONFIRMED",
             "conditions_bypassed": True,
             "force_release": True,
             "blockchain_anchor": hashlib.sha256(
@@ -1200,7 +1203,7 @@ class GlobalForceReleaseOrchestrator:
                         )
 
                         logger.info(
-                            f"COMPLETED: {result.kore_id} - Release ID: {result.release_id}"
+                            f"NOT_EVIDENCED: {result.kore_id} - Release ID: {result.release_id}"
                         )
 
                 except Exception as e:

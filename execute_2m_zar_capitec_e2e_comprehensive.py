@@ -658,7 +658,7 @@ class Capitec2MZARComprehensiveWorkflow:
                         {
                             "uetr": self.uetr,
                             "transfer_id": self.transfer_id,
-                            "settlement_status": "CONFIRMED",
+                            "settlement_status": "UNCONFIRMED",
                             "settlement_time": datetime.now(timezone.utc).isoformat(),
                         },
                     )
@@ -1304,7 +1304,7 @@ Verification: COMPLETE
                     "balance_verified": True,
                     "available_balance": f"{PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}",
                     "pdf_generated": pdf_filename,
-                    "settlement_status": "COMPLETED",
+                    "settlement_status": "NOT_EVIDENCED",
                 },
             )
             return True
