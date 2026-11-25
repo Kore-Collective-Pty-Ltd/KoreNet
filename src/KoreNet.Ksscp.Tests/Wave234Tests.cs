@@ -384,6 +384,28 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
         await act.Should().ThrowAsync<InvalidOperationException>();
     }
 
+    [Fact]
+    public async Task Ledger_observation_and_late_reconciliation_do_not_prove_account_delivery()
+    {
+        var graph = _f.Get<IFinalityEvidenceGraph>();
+        var corr = KsscpFixture.Correlation();
+        var koreId = $"KORE-{Guid.NewGuid():N}";
+        foreach (var (dim, cls) in new[]
+        {
+            (TruthDimension.RailTransport, EvidenceClass.E),
+            (TruthDimension.DestinationLedger, EvidenceClass.B),
+            (TruthDimension.SettlementAssetMovement, EvidenceClass.A),
+            (TruthDimension.Reconciliation, EvidenceClass.C)
+        })
+            await graph.AppendAsync(KsscpFixture.Evidence(koreId, dim, cls), corr);
+
+        var verdict = await _f.Get<IFinalityConsensusEngine>().EvaluateAsync(koreId);
+        verdict.DeliveryWithoutPosting.Should().BeTrue();
+        verdict.EligibleState.Should().Be(OmegaFinalityState.DestinationLedgerObserved);
+        verdict.MissingDimensions.Should().Contain(TruthDimension.CorePosting);
+        verdict.MissingDimensions.Should().Contain(TruthDimension.BeneficiaryCredit);
+    }
+
     // --- §44 Multi-path reconciliation ------------------------------------------------
 
     [Fact]
