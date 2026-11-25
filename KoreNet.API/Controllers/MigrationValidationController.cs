@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/migration/validation")]
+    [Authorize]
     public class MigrationValidationController : ControllerBase
     {
         private readonly IMigrationValidationService _validationService;

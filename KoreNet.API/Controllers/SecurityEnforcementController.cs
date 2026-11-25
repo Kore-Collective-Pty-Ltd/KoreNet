@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/security-enforcement")]
+    [Authorize]
     public class SecurityEnforcementController : ControllerBase
     {
         private readonly ISecurityEnforcementService _service;

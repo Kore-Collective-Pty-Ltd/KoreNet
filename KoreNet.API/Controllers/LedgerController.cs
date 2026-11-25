@@ -20,6 +20,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
+    [Authorize]
     public partial class LedgerController : ControllerBase
     {
     private readonly ILogger<LedgerController> _logger;
@@ -487,7 +488,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
         [HttpPost("post")]
-        [AllowAnonymous]
         public IActionResult PostToLedger([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
             var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
@@ -510,7 +510,6 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("sync-all")]
-        [AllowAnonymous]
         public async Task<IActionResult> SyncAllLedgers([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
             _logger.LogInformation("[LEDGER] Sync-all request received");

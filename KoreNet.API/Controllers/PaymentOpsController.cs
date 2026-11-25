@@ -16,6 +16,7 @@ using global::Common.Fabric.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
+    [Authorize]
     public class PaymentOpsController : ControllerBase
     {
         private IUniversalLickService _lickService => HttpContext.RequestServices.GetRequiredService<IUniversalLickService>();

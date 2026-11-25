@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/financial-truth")]
+    [Authorize]
     public class FinancialTruthController : ControllerBase
     {
         private readonly IAPOStateService _apoStateService;
