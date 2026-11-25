@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/validation-gate")]
+    [Authorize]
     public class ValidationGateController : ControllerBase
     {
         private readonly IValidationGateService _service;

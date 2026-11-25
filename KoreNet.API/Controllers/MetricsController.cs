@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class MetricsController : ControllerBase
     {
         private readonly ILogger<MetricsController> _logger;

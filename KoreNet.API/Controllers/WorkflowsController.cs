@@ -29,6 +29,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/workflows")]
+    [Authorize]
     public class WorkflowsController : ControllerBase
     {
         private readonly IReleaseGuardService _guard;
