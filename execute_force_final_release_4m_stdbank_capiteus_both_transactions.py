@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1604,7 +1612,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             f"    Beneficiary: {mt910['beneficiary']} ({mt910['beneficiaryAccount']})"
         )
         print(f"    Amount: {format_currency(mt910['amount'], mt910['currency'])}")
-        print(f"    Status: FORCE_POSTED")
+        print(f"    Status: FORCE_POST_UNCONFIRMED")
 
         # APO Pipeline Force
         print(f"\n  FORCE APO PIPELINE:")

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """
 External API Adapters for Historical Deal Data Extraction
 
@@ -191,7 +199,7 @@ class WiseAdapter(BaseAPIAdapter):
         mapping = {
             "incoming_payment_waiting": "RAW",
             "processing": "RAW",
-            "funds_converted": "POSTED",
+            "funds_converted": "PROCESSING",
             "outgoing_payment_sent": "AVAILABLE",
             "cancelled": "FAILED",
             "funds_refunded": "FAILED",
@@ -306,7 +314,7 @@ class StripeAdapter(BaseAPIAdapter):
             "requires_payment_method": "RAW",
             "requires_confirmation": "RAW",
             "requires_action": "RAW",
-            "processing": "POSTED",
+            "processing": "PROCESSING",
             "succeeded": "AVAILABLE",
             "canceled": "FAILED",
         }
@@ -747,8 +755,8 @@ class OvexAdapter(BaseAPIAdapter):
         """Map Ovex status to KoreNet status"""
         mapping = {
             "submitted": "RAW",
-            "accepted": "POSTED",
-            "processing": "POSTED",
+            "accepted": "PROCESSING",
+            "processing": "PROCESSING",
             "succeed": "AVAILABLE",
             "rejected": "FAILED",
             "canceled": "FAILED",

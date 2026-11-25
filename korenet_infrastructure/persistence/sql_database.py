@@ -16,6 +16,16 @@ Connection string from Azure Key Vault via KORENET_SQL_CONNECTION_STRING env var
 When no connection string is configured (local dev without Azure SQL), a volatile
 no-SQL store is used automatically. SQLite is NOT used.
 """
+
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+
 # ---------------------------------------------------------------------------
 # W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
 # relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
@@ -2159,7 +2169,7 @@ IF OBJECT_ID(N'{s}.ledger_records', N'U') IS NULL CREATE TABLE {s}.ledger_record
     account NVARCHAR(255),
     posted_at NVARCHAR(255),
     ledger_name NVARCHAR(255),
-    status NVARCHAR(255) DEFAULT 'POSTED'
+    status NVARCHAR(255) DEFAULT 'NOT_POSTED'
 );
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_ledger_kore_id' AND object_id = OBJECT_ID(N'{s}.ledger_records')) CREATE INDEX idx_ledger_kore_id ON {s}.ledger_records (kore_id);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_audit_entity' AND object_id = OBJECT_ID(N'{s}.audit_trail')) CREATE INDEX idx_audit_entity ON {s}.audit_trail (entity_id);

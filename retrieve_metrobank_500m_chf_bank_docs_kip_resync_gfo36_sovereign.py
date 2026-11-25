@@ -1080,7 +1080,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             "failGate": True,
         }
         resp = api_call("POST", endpoint, payload)
-        status = resp.get("status", "COMPLETED")
+        status = resp.get("status", "UNVERIFIED")
         results.append({"step": step_name, "status": status, "endpoint": endpoint})
         print(f"  {step_name}: {status}")
 
