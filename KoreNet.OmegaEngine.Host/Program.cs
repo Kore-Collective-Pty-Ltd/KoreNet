@@ -4,6 +4,7 @@ using KoreNet.OmegaEngine.Cascades;
 using KoreNet.OmegaEngine.DesiredState;
 using KoreNet.OmegaEngine.Extensions;
 using KoreNet.OmegaEngine.Harmonic;
+using KoreNet.OmegaEngine.Host;
 using KoreNet.OmegaEngine.Mqsga;
 using Microsoft.AspNetCore.Mvc;
 
@@ -172,6 +173,13 @@ if (builder.Configuration.GetValue("Omega:DesiredState:LiveFeedEnabled", false))
     builder.Services.AddHostedService(sp =>
         sp.GetRequiredService<DesiredStateEvaluationWorker>());
 }
+
+// Capability certification probe loop: runs every registered capability's
+// self-verification probe on a cadence and submits evidence to the
+// OmegaCertificationService boundary (directive section 7 intake). Without a
+// configured endpoint the worker still executes probes and reports them as
+// unsubmitted — it never fabricates certification evidence.
+builder.Services.AddHostedService<CapabilityProbeWorker>();
 
 // Closed loop (cascade -> seal -> anchor). The anchor submitter is wired
 // only when an anchor gateway endpoint is configured — without one the loop
