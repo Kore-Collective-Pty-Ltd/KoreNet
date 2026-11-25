@@ -1,35 +1,26 @@
 using Common.Fabric.Configuration;
-using Npgsql;
 
 namespace KoreOps.Module.Services;
 
 public static class KoreOpsPostgres
 {
+    /// <summary>
+    /// Resolves the managed Azure SQL connection string for KoreOps read-only
+    /// lookup-schema probes (was: managed Azure PostgreSQL on korenetprog).
+    /// Targets the consolidated fabric.* schema on Azure SQL Database.
+    /// </summary>
     public static string Resolve(IConfiguration configuration)
     {
-        var raw = configuration["KORENET_PG_CONNECTION_STRING"];
-        if (string.IsNullOrWhiteSpace(raw)) raw = configuration["POSTGRES_CONNECTION_STRING"];
+        var raw =
+            configuration.GetConnectionString("FabricSqlDb") ??
+            configuration.GetConnectionString("KoreNetSqlDb") ??
+            configuration.GetConnectionString("SqlServer") ??
+            configuration["KORENET_SQL_CONNECTION_STRING"] ??
+            configuration["FABRIC_SQL_CONNECTION_STRING"];
         if (string.IsNullOrWhiteSpace(raw))
-            throw new InvalidOperationException("KoreOps requires an Azure PostgreSQL connection string.");
+            throw new InvalidOperationException("KoreOps requires a managed Azure SQL connection string.");
 
-        NpgsqlConnectionStringBuilder connection;
-        try { connection = new NpgsqlConnectionStringBuilder(raw); }
-        catch (ArgumentException)
-        {
-            throw new InvalidOperationException("KoreOps requires Npgsql connection-string syntax; MSSQL is not supported.");
-        }
-
-        if (string.IsNullOrWhiteSpace(connection.Host)
-            || connection.Host.Contains(',')
-            || !connection.Host.EndsWith(PostgresManagedServicePolicy.ManagedHostSuffix, StringComparison.OrdinalIgnoreCase)
-            || string.IsNullOrWhiteSpace(connection.Database))
-            throw new InvalidOperationException("KoreOps requires a named database on Azure Database for PostgreSQL.");
-
-        connection.SslMode = SslMode.VerifyFull;
-        connection.Timeout = 5;
-        connection.CommandTimeout = 5;
-        connection.Options = "-c default_transaction_read_only=on";
-        connection.IncludeErrorDetail = false;
-        return connection.ConnectionString;
+        return SqlManagedServicePolicy.ValidateOrNull(raw)
+            ?? throw new InvalidOperationException("KoreOps requires a named database on Azure SQL Database (*.database.windows.net).");
     }
 }
