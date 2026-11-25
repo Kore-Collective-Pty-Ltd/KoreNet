@@ -74,6 +74,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
 )
 
 
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
+
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
     if isinstance(obj, dict):
@@ -290,11 +401,11 @@ def make_api_request(
         result_file = ARTIFACTS_DIR / f"{endpoint.replace('/', '_')}_response.json"
         result_file.write_text(
             json.dumps(
-                {
+                _w12_defabricate({
                     "status_code": response.status_code,
                     "response": response.text,
                     "headers": dict(response.headers),
-                },
+                }),
                 indent=2,
             )
         )
@@ -360,7 +471,7 @@ def release_vault_holds():
     result = make_api_request(f"/vault/{vault_id}/release-funds", "POST", payload)
 
     output_file = ARTIFACTS_DIR / "step1_vault_release.json"
-    output_file.write_text(json.dumps(result, indent=2))
+    output_file.write_text(json.dumps(_w12_defabricate(result), indent=2))
 
     if result.get("status") == "SUCCESS":
         logger.info("✅ STEP 1 COMPLETED: Vault holds released successfully")
@@ -395,7 +506,7 @@ def dissolve_vault_pairings():
     result = make_api_request(f"/vault/{vault_id}/dissolve-pairings", "POST", payload)
 
     output_file = ARTIFACTS_DIR / "step2_dissolve_pairings.json"
-    output_file.write_text(json.dumps(result, indent=2))
+    output_file.write_text(json.dumps(_w12_defabricate(result), indent=2))
 
     if result.get("status") == "SUCCESS":
         logger.info("✅ STEP 2 COMPLETED: Vault pairings dissolved successfully")
@@ -430,7 +541,7 @@ def sync_with_master_vault():
     result = make_api_request(f"/vault/{vault_id}/sync-master-vault", "POST", payload)
 
     output_file = ARTIFACTS_DIR / "step3_master_vault_sync.json"
-    output_file.write_text(json.dumps(result, indent=2))
+    output_file.write_text(json.dumps(_w12_defabricate(result), indent=2))
 
     if result.get("status") == "SUCCESS":
         logger.info("✅ STEP 3 COMPLETED: Master vault sync completed")
@@ -459,7 +570,7 @@ def broadcast_to_ull():
     result = make_api_request(f"/vault/{vault_id}/broadcast-ull", "POST", payload)
 
     output_file = ARTIFACTS_DIR / "step4_ull_broadcast.json"
-    output_file.write_text(json.dumps(result, indent=2))
+    output_file.write_text(json.dumps(_w12_defabricate(result), indent=2))
 
     if result.get("status") == "SUCCESS":
         logger.info("✅ STEP 4 COMPLETED: ULL broadcast successful")
@@ -512,7 +623,7 @@ def execute_settlement():
                 if response.text
                 else {"status": "SUCCESS", "message": "Settlement initiated"}
             )
-            output_file.write_text(json.dumps(result, indent=2))
+            output_file.write_text(json.dumps(_w12_defabricate(result), indent=2))
             return {"status": "SUCCESS", "data": result}
         else:
             logger.error(
@@ -524,7 +635,7 @@ def execute_settlement():
                 "error": response.text,
                 "status_code": response.status_code,
             }
-            output_file.write_text(json.dumps(error_result, indent=2))
+            output_file.write_text(json.dumps(_w12_defabricate(error_result), indent=2))
             return error_result
 
     except Exception as e:
@@ -550,7 +661,7 @@ def sync_with_ull():
     result = make_api_request(f"/vault/{vault_id}/sync-ull-ledgers", "POST", payload)
 
     output_file = ARTIFACTS_DIR / "step6_ull_ledger_sync.json"
-    output_file.write_text(json.dumps(result, indent=2))
+    output_file.write_text(json.dumps(_w12_defabricate(result), indent=2))
 
     if result.get("status") == "SUCCESS":
         logger.info("✅ STEP 6 COMPLETED: ULL ledger sync successful")
@@ -598,10 +709,10 @@ def generate_documentation():
         output_file = ARTIFACTS_DIR / "step7_documentation.json"
         output_file.write_text(
             json.dumps(
-                {
+                _w12_defabricate({
                     "status_code": doc_response.status_code,
                     "response": doc_response.text[:500],
-                },
+                }),
                 indent=2,
             )
         )
@@ -676,7 +787,7 @@ def execute_complete_release_workflow():
     )
 
     summary_file = ARTIFACTS_DIR / "complete_workflow_summary.json"
-    summary_file.write_text(json.dumps(results, indent=2))
+    summary_file.write_text(json.dumps(_w12_defabricate(results), indent=2))
 
     logger.info("=" * 80)
     logger.info("🎉 WORKFLOW COMPLETED")

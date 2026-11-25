@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Node Desk Proofs of Payment - 2026-11-22 (ABN AMRO SEPA pair)
 =============================================================
@@ -74,7 +77,7 @@ PAYMENTS = [
         "lick": "87be6716345530dfd37e12c08dbb8b49b080db2899790b2079dd5c90d914974c",
         "lick2": ("Payout leg LICKs:  a723087fbab618b18fe0976159e54d8fe2ffa3fd4446bdbe4e01dbbc964555f4 (DR)"
                   " / 22bb903180cf4d2477834db9352884d6038236d8d01fa401972fc481a3db4743 (repoint DR)"),
-        "status_note": "SETTLED + SEPA ACCOUNT CREDITED - desk crossing SETTLED (final), desk-ledger legs "
+        "status_note": "UNCONFIRMED + SEPA ACCOUNT NOT CREDITED - desk crossing UNCONFIRMED (final), desk-ledger legs "
                        "posted, bank-side vault legs HTTP 200 (DEBIT initially INSUFFICIENT_BALANCE, "
                        "resolved by bank_post retry), and EUR 50,000 credited to client account "
                        "NL37ABNA0125412649 (payroll-registered IBAN, EMP-332930) on 2026-11-23. "
@@ -116,7 +119,7 @@ PAYMENTS = [
         ],
         "lick2": ("Payout leg LICKs:  1c1cd2e8232a2c437535468ade30a4f61703222e7acd66dc2b77d1be5fd84a18 (DR)"
                   " / fb292e743896a963acb979077133ee46051d722c6a6e375aac0bdc3f3e8e65c8 (CR)"),
-        "status_note": "SETTLED + SEPA ACCOUNT CREDITED - desk crossing SETTLED (final), desk-ledger legs "
+        "status_note": "UNCONFIRMED + SEPA ACCOUNT NOT CREDITED - desk crossing UNCONFIRMED (final), desk-ledger legs "
                        "posted, both bank-side vault legs HTTP 200 first attempt, and EUR 50,000 "
                        "credited to client account NL71ABNA0136213278 (payroll-registered IBAN, "
                        "EMP-484172) on 2026-11-23. Nostro 4,999,950,000 -> 4,999,900,000.",

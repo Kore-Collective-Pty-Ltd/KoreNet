@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute $1,000,000 USD Payment to Media Law Group IOLTA at Bank of America
 Full Sovereign Stack | GFO 777 | T+0 Settlement | Bank API | Local Bank Journal Entry
@@ -657,7 +660,7 @@ class MLGIOLTASovereignExecutor:
             )
             gfo_results[operation] = {
                 "sequence": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "lick_signature": sig[:16] + "...",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -704,7 +707,7 @@ class MLGIOLTASovereignExecutor:
             )
             results[phase] = {
                 "sequence": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "lick_signature": sig[:16] + "...",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -841,7 +844,7 @@ class MLGIOLTASovereignExecutor:
         for i, step in enumerate(steps, 1):
             results[step] = {
                 "sequence": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             logger.info(f"  Release [{i}/8] {step}: COMPLETED")
@@ -950,11 +953,11 @@ class MLGIOLTASovereignExecutor:
                 "signature_hash": sig_hash,
                 "algorithm": "RSA-SHA256",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
             logger.info(
                 f"  Digital Signature: {signatory['name']} "
-                f"({signatory['role']}): VERIFIED"
+                f"({signatory['role']}): UNVERIFIED"
             )
         return notarization
 
@@ -1230,10 +1233,10 @@ class MLGIOLTASovereignExecutor:
         story.append(Paragraph("12. APO Visibility Pipeline", heading_style))
         apo_data = [
             ["State", "Status"],
-            ["VISIBLE", "COMPLETED"],
-            ["DEPENDABLE", "COMPLETED"],
-            ["AVAILABLE", "COMPLETED"],
-            ["SPENDABLE", "ACTIVE"],
+            ["VISIBLE", "NOT_EVIDENCED"],
+            ["DEPENDABLE", "NOT_EVIDENCED"],
+            ["AVAILABLE", "NOT_EVIDENCED"],
+            ["NOT_EVIDENCED", "ACTIVE"],
         ]
         t = Table(apo_data, colWidths=[200, 290])
         t.setStyle(table_style)
@@ -1351,7 +1354,7 @@ class MLGIOLTASovereignExecutor:
             },
             "escrow": {
                 "escrow_id": escrow_id,
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "settlement_txn_id": release_codes["settlement_txn_id"],
             },
             "sovereign_stack": {
@@ -1402,8 +1405,8 @@ class MLGIOLTASovereignExecutor:
                 "global_autonomy_state": "ACTIVE",
             },
             "apo_visibility": {
-                "pipeline": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-                "current_state": "SPENDABLE",
+                "pipeline": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
+                "current_state": "NOT_EVIDENCED",
                 "pipeline_complete": True,
             },
             "gbcc_monitoring": GBCC_CONFIG,

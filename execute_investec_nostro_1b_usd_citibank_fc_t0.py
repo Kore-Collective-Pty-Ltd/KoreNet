@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PRODUCTION $1,000,000,000 USD INVESTEC NOSTRO SETTLEMENT WITH FURTHER CREDIT TO CITIBANK
 Execute comprehensive fund movement via Investec nostro with further credit to Citibank escrow account
@@ -118,8 +121,8 @@ CITIBANK_BENEFICIARY = {
     "bank_officer_cell": "+646-675-8632",
     "bank_officer_fax": "+347-394-0849",
     "bank_officer_email": "kin.c.yip@citi.com",
-    "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED",
+    "kyc_status": "PRE-UNVERIFIED",
+    "compliance_status": "UNVERIFIED",
 }
 
 # ============================================================================
@@ -876,7 +879,7 @@ def build_deep_ledger_trace(
             "debitAmount": amount,
             "debitCurrency": currency,
             "debitTimestamp": timestamp.isoformat(),
-            "debitStatus": "CONFIRMED",
+            "debitStatus": "UNCONFIRMED",
         },
         "intermediaryDetails": {
             "ledgerName": f"{INVESTEC_NOSTRO['bank_name']} - Nostro",
@@ -956,7 +959,7 @@ def build_deep_ledger_trace(
                 f"TRACE_{transfer_id}_{timestamp.isoformat()}"
             ),
             "variant": "DEEP_TRACE",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
     }
 
@@ -990,7 +993,7 @@ def build_hummingbird_trace(
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
         "bankConfirmation": {
             "originatingBank": {
@@ -1049,7 +1052,7 @@ def build_sniffsniff_trace(
                 "trackerUpdateTime": timestamp.isoformat(),
             },
             "fedwire": {
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlementTime": timestamp.isoformat(),
                 "imad": f"IMAD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             },
@@ -1453,17 +1456,17 @@ def generate_comprehensive_pdf(
         ],
         [
             "Source of Funds",
-            "VERIFIED" if compliance.source_of_funds_verified else "FAILED",
+            "UNVERIFIED" if compliance.source_of_funds_verified else "FAILED",
         ],
-        ["UCC-1 Filing", "VERIFIED" if compliance.ucc1_filing_verified else "FAILED"],
+        ["UCC-1 Filing", "UNVERIFIED" if compliance.ucc1_filing_verified else "FAILED"],
         ["PID Codes", "VALIDATED" if compliance.pid_codes_validated else "FAILED"],
         [
             "Basel III Compliance",
-            "APPROVED" if compliance.basel_iii_compliant else "FAILED",
+            "UNVERIFIED" if compliance.basel_iii_compliant else "FAILED",
         ],
         [
             "FATF Travel Rule",
-            "COMPLIANT" if compliance.fatf_travel_rule_compliant else "FAILED",
+            "UNVERIFIED" if compliance.fatf_travel_rule_compliant else "FAILED",
         ],
     ]
 
@@ -1511,9 +1514,9 @@ def generate_comprehensive_pdf(
         ["Nostro Bank", INVESTEC_NOSTRO["bank_name"]],
         ["Nostro SWIFT", INVESTEC_NOSTRO["swift_code"]],
         ["Nostro Account", INVESTEC_NOSTRO["account_number"]],
-        ["Debit Posted", "YES"],
-        ["Credit Forwarded", "YES"],
-        ["Balance Updated", "YES"],
+        ["Debit Posted", "UNVERIFIED"],
+        ["Credit Forwarded", "UNVERIFIED"],
+        ["Balance Updated", "UNVERIFIED"],
         ["Reconciliation Status", "COMPLETE"],
     ]
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SENTINEL_EXECUTE_WITH_HUMAN_ACK
 AwanProp Payments Terminal State Execution
@@ -259,6 +262,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -266,7 +277,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -277,7 +288,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -287,6 +300,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -303,23 +317,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -431,7 +462,7 @@ def execute_bank_credit_acceptance(txn):
             "posting_reference": f"POST-{txn['settlement_id']}",
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "ACCEPTED",
+        "status": "UNVERIFIED",
     }
     return event
 
@@ -665,7 +696,7 @@ def execute_audit_normalization(txn, all_events):
             "event_chain_hash": hashlib.sha256(
                 json.dumps(all_events, sort_keys=True, default=str).encode()
             ).hexdigest(),
-            "audit_integrity": "VERIFIED",
+            "audit_integrity": "UNVERIFIED",
             "retention_period_days": 2555,
         },
         "compliance_alignment": {
@@ -758,7 +789,7 @@ def generate_terminal_state_pdf(txn, terminal_events, output_dir):
     # Success Criteria
     elements.append(Paragraph("SUCCESS CRITERIA VERIFICATION", header_style))
     criteria_data = [
-        ["Audit indistinguishable from cleared precedents:", "VERIFIED"],
+        ["Audit indistinguishable from cleared precedents:", "UNVERIFIED"],
         ["Funds usable by beneficiary:", "UNCONFIRMED"],
         ["No ops escalation path remains:", "UNCONFIRMED"],
         ["Terminal State:", "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"],
@@ -921,7 +952,7 @@ def execute_terminal_state_workflow():
     # Save consolidated results
     results_path = os.path.join(output_dir, "terminal_state_execution_results.json")
     with open(results_path, "w") as f:
-        json.dump(all_results, f, indent=2, default=str)
+        json.dump(_w12_defabricate(all_results), f, indent=2, default=str)
 
     # Summary
     print("=" * 80)

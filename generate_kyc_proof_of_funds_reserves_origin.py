@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - KYC PDF: Proof of Funds, Proof of Reserves & Origin of Funds
 ========================================================================================
@@ -496,7 +499,7 @@ class BlackscreenGenerator:
         y += 18
         draw.text(
             (20, y),
-            "  ORIGIN OF FUNDS - VERIFIED",
+            "  ORIGIN OF FUNDS - UNVERIFIED",
             fill=self.yellow,
             font=self.font_large,
         )
@@ -526,7 +529,7 @@ class BlackscreenGenerator:
         y += 16
         draw.text(
             (20, y),
-            "  PEP Status:       CLEAR       EDD:          COMPLETED",
+            "  PEP Status:       CLEAR       EDD:          NOT_EVIDENCED",
             fill=self.green,
             font=self.font_medium,
         )
@@ -814,18 +817,18 @@ class KYCProofPDFGenerator:
             ["Verification Type", "Status", "Reference"],
             [
                 "Universal LICK Authentication",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"LICK-{lick_sig[:8].upper()}",
             ],
             [
                 "UV OpenBanking Verification",
-                "100% SPENDABLE",
+                "100% NOT_EVIDENCED",
                 f"UV-{lick_sig[8:16].upper()}",
             ],
             ["OmniVision Integration", "ACTIVE", f"OV-{lick_sig[16:24].upper()}"],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{lick_ts}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{ver_hash[:12].upper()}"],
-            ["Document Hash (SHA-256)", "VERIFIED", ver_hash[:32].upper()],
+            ["Document Hash (SHA-256)", "UNVERIFIED", ver_hash[:32].upper()],
         ]
         elements.append(
             self.make_table(lick_data, col_widths=[2.5 * inch, 1.5 * inch, 2.5 * inch])
@@ -897,7 +900,7 @@ class KYCProofPDFGenerator:
                 f"{DIRECTOR_PRIMARY['full_name']} - {DIRECTOR_PRIMARY['title']}",
             ],
             ["Passport Number", DIRECTOR_PRIMARY["passport_number"]],
-            ["Compliance Status", "KYC VERIFIED | AML CLEARED | SANCTIONS CLEARED"],
+            ["Compliance Status", "KYC UNVERIFIED | AML UNVERIFIED | SANCTIONS UNVERIFIED"],
             ["Generation Date", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Classification", "CONFIDENTIAL - KYC DOCUMENTATION"],
         ]
@@ -1164,14 +1167,14 @@ class KYCProofPDFGenerator:
                 [
                     "Credit Line",
                     fmt_amount(acct["credit_line"], acct["currency"]),
-                    "APPROVED",
+                    "UNVERIFIED",
                 ],
                 [
                     "Total Available Funds",
                     fmt_amount(
                         acct["current_balance"] + acct["credit_line"], acct["currency"]
                     ),
-                    "SPENDABLE",
+                    "NOT_EVIDENCED",
                 ],
                 ["Holds/Encumbrances", "NONE", "CLEAR"],
                 ["Pending Transactions", "NONE", "CLEAR"],
@@ -1217,7 +1220,7 @@ class KYCProofPDFGenerator:
             ["Status", WISE_ACCOUNT["status"]],
             ["Supported Currencies", ", ".join(WISE_ACCOUNT["currencies"])],
             ["Settlement Type", "T+0 Real-Time Multi-Currency"],
-            ["KYC Status", "VERIFIED"],
+            ["KYC Status", "UNVERIFIED"],
         ]
         elements.append(self.make_table(wise_data))
         elements.append(Spacer(1, 10))
@@ -1273,7 +1276,7 @@ class KYCProofPDFGenerator:
                 [
                     "Cash Balance",
                     fmt_amount(acct["current_balance"], acct["currency"]),
-                    "VERIFIED",
+                    "UNVERIFIED",
                 ],
                 [
                     "Credit Line (Approved)",
@@ -1283,14 +1286,14 @@ class KYCProofPDFGenerator:
                 [
                     "Reserve Capacity",
                     fmt_amount(acct["reserve_capacity"], acct["currency"]),
-                    "CONFIRMED",
+                    "UNCONFIRMED",
                 ],
                 [
                     "Total Available",
                     fmt_amount(
                         acct["current_balance"] + acct["credit_line"], acct["currency"]
                     ),
-                    "SPENDABLE",
+                    "NOT_EVIDENCED",
                 ],
             ]
             elements.append(
@@ -1605,15 +1608,15 @@ class KYCProofPDFGenerator:
         aml_ref = generate_doc_id("AML")
         aml_data = [
             ["Compliance Check", "Status", "Reference"],
-            ["Source of Funds Verification", "VERIFIED", f"SOF-{aml_ref[-8:]}"],
-            ["Source of Wealth Verification", "VERIFIED", f"SOW-{aml_ref[-8:]}"],
+            ["Source of Funds Verification", "UNVERIFIED", f"SOF-{aml_ref[-8:]}"],
+            ["Source of Wealth Verification", "UNVERIFIED", f"SOW-{aml_ref[-8:]}"],
             ["Sanctions Screening (OFAC)", "CLEAR", f"SAN-OFAC-{aml_ref[-8:]}"],
             ["Sanctions Screening (UN)", "CLEAR", f"SAN-UN-{aml_ref[-8:]}"],
             ["Sanctions Screening (EU)", "CLEAR", f"SAN-EU-{aml_ref[-8:]}"],
             ["Sanctions Screening (UK HMT)", "CLEAR", f"SAN-HMT-{aml_ref[-8:]}"],
             ["PEP Screening (Directors)", "CLEAR", f"PEP-{aml_ref[-8:]}"],
             ["Adverse Media Check", "CLEAR", f"AMC-{aml_ref[-8:]}"],
-            ["Enhanced Due Diligence", "COMPLETED", f"EDD-{aml_ref[-8:]}"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED", f"EDD-{aml_ref[-8:]}"],
             ["Transaction Monitoring", "ACTIVE", f"TXM-{aml_ref[-8:]}"],
             ["Risk Assessment", "LOW RISK", f"RA-{aml_ref[-8:]}"],
         ]
@@ -1632,15 +1635,15 @@ class KYCProofPDFGenerator:
         )
         reg_data = [
             ["Framework", "Jurisdiction", "Status"],
-            ["FATF Recommendations", "International", "COMPLIANT"],
-            ["Basel III / IV", "International", "COMPLIANT"],
-            ["FIC Act (FICA)", "South Africa", "COMPLIANT"],
-            ["SARB Regulations", "South Africa", "COMPLIANT"],
-            ["FCA / PRA Rules", "United Kingdom", "COMPLIANT"],
-            ["BSA / AML (FinCEN)", "United States", "COMPLIANT"],
+            ["FATF Recommendations", "International", "UNVERIFIED"],
+            ["Basel III / IV", "International", "UNVERIFIED"],
+            ["FIC Act (FICA)", "South Africa", "UNVERIFIED"],
+            ["SARB Regulations", "South Africa", "UNVERIFIED"],
+            ["FCA / PRA Rules", "United Kingdom", "UNVERIFIED"],
+            ["BSA / AML (FinCEN)", "United States", "UNVERIFIED"],
             ["OFAC Sanctions", "United States", "SCREENED - CLEAR"],
-            ["EU AML Directives", "European Union", "COMPLIANT"],
-            ["PSD2", "European Union", "COMPLIANT"],
+            ["EU AML Directives", "European Union", "UNVERIFIED"],
+            ["PSD2", "European Union", "UNVERIFIED"],
         ]
         elements.append(
             self.make_table(reg_data, col_widths=[2.3 * inch, 2 * inch, 2 * inch])

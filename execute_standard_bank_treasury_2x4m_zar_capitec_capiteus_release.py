@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 STANDARD BANK TREASURY TO CAPITEC CAPITEUS PTY LTD - 2 x ZAR 4,000,000 SAMOS T+0
 ===================================================================================
@@ -484,6 +487,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -491,7 +502,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -502,7 +513,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -512,6 +525,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -528,23 +542,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -1291,7 +1322,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "uetr": t.uetr,
             "previousState": "INVISIBLE",
             "newState": "VISIBLE",
-            "apoProgression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apoProgression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "fundLocation": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
@@ -1341,7 +1372,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "amount": t.amount,
             "currency": TRANSFER_CURRENCY,
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
-            "dynamicsNote": "RELEASED TO BENEFICIARY LEDGER",
+            "dynamicsNote": "RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER",
             "ackRequested": True,
             "status": "FORCED_POSTED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1376,7 +1407,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                 "description": op_desc,
                 "lick_signature": sig,
                 "mode": "FORCE_LOCAL_POST",
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             t.gfo_results.append(result)
@@ -1482,7 +1513,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             ull_results.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "ack_id": f"ACK-{uuid.uuid4().hex[:8].upper()}",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
@@ -1492,7 +1523,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             {
                 "operation": "ull_broadcast",
                 "targets": ull_results,
-                "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED",
+                "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} UNVERIFIED",
             }
         )
 
@@ -1516,7 +1547,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "settlement_type": "T+0",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
             "finality": "ACHIEVED",
-            "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "fund_location": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1572,18 +1603,18 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "uetr": t.uetr,
             "releaseCodes": t.release_codes,
             "releaseSteps": [
-                {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
-                {"step": 2, "action": "DISSOLVE_VAULT_PAIRINGS", "status": "COMPLETED"},
-                {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
-                {"step": 4, "action": "ULL_BROADCAST", "status": "COMPLETED"},
-                {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
-                {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED"},
+                {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "NOT_EVIDENCED"},
+                {"step": 2, "action": "DISSOLVE_VAULT_PAIRINGS", "status": "NOT_EVIDENCED"},
+                {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "NOT_EVIDENCED"},
+                {"step": 4, "action": "ULL_BROADCAST", "status": "NOT_EVIDENCED"},
+                {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "NOT_EVIDENCED"},
+                {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "NOT_EVIDENCED"},
                 {
                     "step": 7,
                     "action": "DOCUMENTATION_GENERATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
-                {"step": 8, "action": "FINAL_ULL_SYNC", "status": "COMPLETED"},
+                {"step": 8, "action": "FINAL_ULL_SYNC", "status": "NOT_EVIDENCED"},
             ],
             "digitalNotarization": {
                 "notarizedBy": [s["name"] for s in AUTHORIZED_SIGNERS],
@@ -1703,7 +1734,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "gbccMonitoring": {
                 "bank": GBCC_CONFIG["bank"],
                 "risk_class": GBCC_CONFIG["risk_class"],
-                "sla_status": "COMPLIANT",
+                "sla_status": "UNVERIFIED",
                 "posting_time": "< 2h",
                 "escalation_status": "NONE",
             },
@@ -1884,8 +1915,8 @@ class StandardBank2x4MCapitecCapiteusRelease:
             ["UETR", t.uetr],
             ["Transfer Date", datetime.now().strftime("%Y-%m-%d")],
             ["Settlement Type", "T+0 SAMOS RTGS (ISO 20022 pacs.008)"],
-            ["Status", "SETTLED - CREDITED - SPENDABLE"],
-            ["APO State", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"],
+            ["Status", "UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED"],
+            ["APO State", "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"],
             ["Master Session", self.master_session_id],
             ["Tranche", f"{t.tranche_number} of {TRANSFER_TRANCHES}"],
         ]
@@ -1955,7 +1986,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                 mt910.get("beneficiaryAccount", BENEFICIARY_ACCOUNT["accountNumber"]),
             ],
             ["Amount", f"{TRANSFER_CURRENCY} {t.amount:,.2f}"],
-            ["Dynamics Note", "RELEASED TO BENEFICIARY LEDGER"],
+            ["Dynamics Note", "RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER"],
             ["Status", "FORCED_POSTED"],
         ]
         elements.append(make_table(mt910_data, "#fce4ec"))
@@ -1967,8 +1998,8 @@ class StandardBank2x4MCapitecCapiteusRelease:
             ["Settlement Type", "T+0 SAMOS RTGS (ISO 20022)"],
             ["Clearing Rail", "SAMOS RTGS"],
             ["SARB Status", "PROCESSED"],
-            ["SAMOS Status", "COMPLETED"],
-            ["RTGS Status", "SETTLED"],
+            ["SAMOS Status", "NOT_EVIDENCED"],
+            ["RTGS Status", "UNCONFIRMED"],
             ["Risk Classification", "DOMESTIC"],
         ]
         elements.append(make_table(settlement_data, "#e0f7fa"))
@@ -2072,12 +2103,12 @@ class StandardBank2x4MCapitecCapiteusRelease:
             make_table(
                 [
                     ["Certificate ID", t.release_codes["complianceCertNo"]],
-                    ["AML Status", "CLEARED"],
-                    ["KYC Status", "VERIFIED"],
-                    ["Sanctions Status", "CLEARED"],
-                    ["SARB Compliance", "COMPLIANT"],
-                    ["FSCA Compliance", "COMPLIANT"],
-                    ["FIC Compliance", "COMPLIANT"],
+                    ["AML Status", "UNVERIFIED"],
+                    ["KYC Status", "UNVERIFIED"],
+                    ["Sanctions Status", "UNVERIFIED"],
+                    ["SARB Compliance", "UNVERIFIED"],
+                    ["FSCA Compliance", "UNVERIFIED"],
+                    ["FIC Compliance", "UNVERIFIED"],
                     ["Risk Score", "15 (LOW)"],
                 ],
                 "#e8eaf6",
@@ -2117,7 +2148,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                     ["SHADE-tags", gfo.get("shade_tags_status", "LOCKED")],
                     [
                         "APO Progression",
-                        "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+                        "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
                     ],
                 ],
                 "#e0f2f1",
@@ -2135,7 +2166,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                     ["Escrow Address", t.escrow_address[:32] + "..."],
                     ["Settlement Type", "FULL_RELEASE"],
                     ["Layers Settled", "6/6"],
-                    ["Contract Status", "COMPLETED"],
+                    ["Contract Status", "NOT_EVIDENCED"],
                     ["Status", esc.get("status", "SETTLED_AND_RELEASED")],
                 ],
                 "#fce4ec",
@@ -2152,7 +2183,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                     ["Anchor ID", anchor.get("anchorId", "")],
                     ["Blockchain Hash", anchor.get("blockchainHash", "")[:32] + "..."],
                     ["KoreChain Block", anchor.get("koreChainBlock", "")],
-                    ["ULL Anchored", "YES"],
+                    ["ULL Anchored", "UNVERIFIED"],
                     ["Status", "ANCHORED"],
                 ],
                 "#e0f7fa",
@@ -2171,7 +2202,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                     ["Risk Class", GBCC_CONFIG["risk_class"]],
                     ["SLA Max", GBCC_CONFIG["sla_posting_max"]],
                     ["Early Escalation", GBCC_CONFIG["early_escalation"]],
-                    ["SLA Status", "COMPLIANT"],
+                    ["SLA Status", "UNVERIFIED"],
                     ["Default Action", GBCC_CONFIG["default_action"]],
                 ],
                 "#ffebee",
@@ -2258,7 +2289,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                 "allVariantsValidated": True,
             },
             "gbccMonitoring": GBCC_CONFIG,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
         for t in self.tranches:
             summary["trancheResults"].append(
@@ -2308,7 +2339,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
         print(f"Total Amount: {format_currency(TRANSFER_TOTAL, TRANSFER_CURRENCY)}")
         for t in self.tranches:
             print(
-                f"  Tranche {t.tranche_number}: KoreID={t.kore_id} | UETR={t.uetr} | Status=COMPLETED"
+                f"  Tranche {t.tranche_number}: KoreID={t.kore_id} | UETR={t.uetr} | Status=NOT_EVIDENCED"
             )
         print(
             f"Beneficiary: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['accountNumber']})"
@@ -2338,7 +2369,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                     "trn": t.trn,
                     "amount": t.amount,
                     "apoState": "NOT_EVIDENCED",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 }
                 for t in self.tranches
             ],
@@ -2347,7 +2378,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "pdfPaths": pdf_paths,
             "summaryPath": summary_path,
             "outputDir": str(get_output_dir()),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def build_trace(self, *args, **kwargs):

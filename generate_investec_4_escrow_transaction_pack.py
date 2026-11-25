@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF Transaction Pack for 4 Escrow Releases on Investec Letterhead
 
@@ -277,9 +280,9 @@ def generate_trace_data(txn: dict, trace_type: str, level: int) -> dict:
         "currency": txn["currency"],
         "status": "TRACED",
         "ledger_entries": [
-            {"ledger": "CoreLedger", "entry_id": f"CL-{base_hash[:8]}", "status": "VERIFIED"},
-            {"ledger": "ULL", "entry_id": f"ULL-{base_hash[8:16]}", "status": "VERIFIED"},
-            {"ledger": "KoreLedger", "entry_id": f"KL-{base_hash[16:24]}", "status": "VERIFIED"}
+            {"ledger": "CoreLedger", "entry_id": f"CL-{base_hash[:8]}", "status": "UNVERIFIED"},
+            {"ledger": "ULL", "entry_id": f"ULL-{base_hash[8:16]}", "status": "UNVERIFIED"},
+            {"ledger": "KoreLedger", "entry_id": f"KL-{base_hash[16:24]}", "status": "UNVERIFIED"}
         ],
         "verification_hash": base_hash
     }
@@ -381,7 +384,7 @@ class InvestecTransactionPackPDF:
             ["Total Transactions:", "4"],
             ["Total Value:", "USD 80,000,000,000.00"],
             ["Settlement Type:", "T+0 End-to-End"],
-            ["Status:", "COMPLETED - FUNDS SPENDABLE"]
+            ["Status:", "NOT_EVIDENCED - FUNDS NOT_EVIDENCED"]
         ]
         
         table = Table(session_data, colWidths=[2.5*inch, 4*inch])
@@ -415,7 +418,7 @@ class InvestecTransactionPackPDF:
             ["Destination:", txn['destination']],
             ["Settlement TX:", txn['settlement_tx']],
             ["Release ID:", txn['release_id']],
-            ["Status:", "RELEASED - SPENDABLE"]
+            ["Status:", "RELEASE_UNCONFIRMED - NOT_EVIDENCED"]
         ]
         
         table = Table(txn_data, colWidths=[2*inch, 4.5*inch])
@@ -510,12 +513,12 @@ class InvestecTransactionPackPDF:
             ["Compliance Certificate:", txn['compliance_cert']],
             ["PID Primary:", txn['pid_primary']],
             ["PID Secondary:", txn['pid_secondary']],
-            ["AML Screening:", "COMPLETED - CLEARED"],
-            ["Sanctions Check:", "COMPLETED - CLEARED"],
-            ["KYC Verification:", "VERIFIED"],
+            ["AML Screening:", "NOT_EVIDENCED - UNVERIFIED"],
+            ["Sanctions Check:", "NOT_EVIDENCED - UNVERIFIED"],
+            ["KYC Verification:", "UNVERIFIED"],
             ["Risk Assessment:", "LOW RISK - INTERNAL TRANSFER"],
             ["Regulatory Framework:", "SARB, FSCA, SWIFT gpi Compliant"],
-            ["Internal Audit:", "APPROVED"]
+            ["Internal Audit:", "UNVERIFIED"]
         ]
         
         table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
@@ -542,7 +545,7 @@ class InvestecTransactionPackPDF:
             ["Amount:", f"-{txn['currency']} {txn['balance']:,.2f}"],
             ["Balance After:", f"{txn['currency']} 0.00"],
             ["Reference:", txn['kore_id']],
-            ["Status:", "VERIFIED - SYNCHRONIZED"]
+            ["Status:", "UNVERIFIED - SYNCHRONIZED"]
         ]
         table = Table(sender_data, colWidths=[2*inch, 4.5*inch])
         table.setStyle(TableStyle([
@@ -561,7 +564,7 @@ class InvestecTransactionPackPDF:
             ["Entry Type:", "CREDIT"],
             ["Amount:", f"+{txn['currency']} {txn['balance']:,.2f}"],
             ["Reference:", txn['kore_id']],
-            ["Status:", "VERIFIED - SYNCHRONIZED"]
+            ["Status:", "UNVERIFIED - SYNCHRONIZED"]
         ]
         table = Table(receiver_data, colWidths=[2*inch, 4.5*inch])
         table.setStyle(TableStyle([
@@ -613,7 +616,7 @@ class InvestecTransactionPackPDF:
                 ["Signature ID:", sig['signature_id']],
                 ["Digital Signature:", f"RSA-SHA256: {generate_verification_hash(sig['signature_id'])[:32]}..."],
                 ["Timestamp:", datetime.now(timezone.utc).isoformat()],
-                ["Status:", "VERIFIED"]
+                ["Status:", "UNVERIFIED"]
             ]
             table = Table(sig_data, colWidths=[2*inch, 4.5*inch])
             table.setStyle(TableStyle([
@@ -743,7 +746,7 @@ def main():
             "currency": "USD",
             "formatted": f"USD {sum(t['balance'] for t in TRANSACTIONS):,.2f}"
         },
-        "status": "COMPLETED"
+        "status": "NOT_EVIDENCED"
     }
     
     json_path = OUTPUT_DIR / f"transaction_pack_results_{SESSION_ID}.json"

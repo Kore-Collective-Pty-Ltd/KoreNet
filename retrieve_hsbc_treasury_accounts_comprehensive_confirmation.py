@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 HSBC Treasury Accounts Comprehensive Confirmation
 ==================================================
@@ -677,7 +680,7 @@ def generate_uv_event(transaction_id: str, account_code: str, vault_id: str,
         "account_code": account_code,
         "vault_id": vault_id,
         "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",
@@ -702,7 +705,7 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
                 timeout=10
             )
             broadcast_results[target] = {
-                "status": "DELIVERED" if response.status_code in [200, 201, 202] else "PENDING",
+                "status": "UNVERIFIED" if response.status_code in [200, 201, 202] else "PENDING",
                 "status_code": response.status_code,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }

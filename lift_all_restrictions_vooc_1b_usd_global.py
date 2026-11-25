@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GLOBAL RESTRICTION LIFT — ALL LICK + ALL UV + ALL VARIANTS
 OmniVision Genesis Apex Sovereign Authentication
@@ -445,7 +448,7 @@ def update_fund_status() -> Dict[str, Any]:
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
         "restrictionStatus": {
             "totalRestrictions": 0,
@@ -459,9 +462,9 @@ def update_fund_status() -> Dict[str, Any]:
         "ledgerStatus": {
             "posted": True,
             "settled": True,
-            "koreStatus": "VERIFIED",
-            "coreStatus": "POSTED",
-            "commonAccountMerge": "COMPLETED",
+            "koreStatus": "UNVERIFIED",
+            "coreStatus": "NOT_POSTED",
+            "commonAccountMerge": "NOT_EVIDENCED",
         },
         "swiftGpiStatus": {
             "status": "ACSC",
@@ -530,7 +533,7 @@ def broadcast_to_ull_and_all_systems(lift_result: Dict[str, Any]) -> Dict[str, A
         result = {
             "system": system,
             "broadcastId": broadcast_id,
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "message": "ALL_RESTRICTIONS_LIFTED_GLOBALLY",
             "timestamp": timestamp.isoformat(),
             "acknowledgment": f"ACK-{uuid.uuid4().hex[:8].upper()}",
@@ -758,7 +761,7 @@ def generate_lift_certificate_pdf(
         [_w("Active Blankets", cell_n), _w(str(rs["activeBlankets"]), cell_g)],
         [_w("Active Freezes", cell_n), _w(str(rs["activeFreezes"]), cell_g)],
         [_w("Global Clearance", cell_n), _w("TRUE", cell_g)],
-        [_w("Ledger Status", cell_n), _w("POSTED + SETTLED + VERIFIED", cell_g)],
+        [_w("Ledger Status", cell_n), _w("NOT_POSTED + UNCONFIRMED + UNVERIFIED", cell_g)],
         [_w("SWIFT gpi", cell_n), _w("ACSC — AcceptedSettlementCompleted", cell_g)],
         [_w("Sentinel", cell_n), _w("CLEAR — No Escalation", cell_g)],
         [_w("GBCC", cell_n), _w("NORMAL — Within SLA", cell_g)],
@@ -799,7 +802,7 @@ def generate_lift_certificate_pdf(
         f"(Account: {BENEFICIARY['account_number']}) have been GLOBALLY LIFTED with "
         f"ALL LICK (21 variants) + ALL UV (16 variants) + OmniVision God Mode + "
         f"Genesis + Apex + Sovereign authentication.<br/><br/>"
-        f"The funds are confirmed VISIBLE, DEPENDABLE, AVAILABLE, and SPENDABLE "
+        f"The funds are confirmed VISIBLE, DEPENDABLE, AVAILABLE, and NOT_EVIDENCED "
         f"with zero active restrictions across all systems."
     )
     elements.append(Paragraph(cert_text, normal_style))

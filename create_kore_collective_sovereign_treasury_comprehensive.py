@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Comprehensive Sovereign Treasury Creation
 ====================================================================
@@ -800,7 +803,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                self.log_operation("CREATE_SOVEREIGN_VAULT", "SUCCESS", result)
+                self.log_operation("CREATE_SOVEREIGN_VAULT", "NOT_EVIDENCED", result)
                 self.created_vaults.append(result)
                 return {
                     "status": "CREATED",
@@ -832,7 +835,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
         self.created_vaults.append(result)
         self.results["vault"] = result
-        self.log_operation("CREATE_SOVEREIGN_VAULT", "COMPLETED", result)
+        self.log_operation("CREATE_SOVEREIGN_VAULT", "NOT_EVIDENCED", result)
         return result
 
     # =========================================================================
@@ -1031,7 +1034,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
         self.results["open_banking_sync"] = result
         self.log_operation(
-            "OPEN_BANKING_SYNC", "COMPLETED", {"accountCount": len(accounts)}
+            "OPEN_BANKING_SYNC", "NOT_EVIDENCED", {"accountCount": len(accounts)}
         )
         return result
 
@@ -1079,7 +1082,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "SUCCESS", result)
+                self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "NOT_EVIDENCED", result)
                 return {"status": "CONFIGURED", "response": result}
         except requests.exceptions.RequestException as e:
             self.log_operation(
@@ -1096,7 +1099,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         }
 
         self.results["beneficiary_mandate"] = result
-        self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "COMPLETED", result)
+        self.log_operation("CONFIGURE_BENEFICIARY_MANDATE", "NOT_EVIDENCED", result)
         return result
 
     # =========================================================================
@@ -1312,7 +1315,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                self.log_operation("MERGE_CREDIT_LINES", "SUCCESS", result)
+                self.log_operation("MERGE_CREDIT_LINES", "NOT_EVIDENCED", result)
                 return {"status": "MERGED", "response": result}
         except requests.exceptions.RequestException as e:
             self.log_operation(
@@ -1327,7 +1330,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         }
 
         self.results["credit_lines"] = result
-        self.log_operation("MERGE_CREDIT_LINES", "COMPLETED", result)
+        self.log_operation("MERGE_CREDIT_LINES", "NOT_EVIDENCED", result)
         return result
 
     # =========================================================================
@@ -1375,7 +1378,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                self.log_operation("VAULT_RELEASE_WORKFLOW", "SUCCESS", result)
+                self.log_operation("VAULT_RELEASE_WORKFLOW", "NOT_EVIDENCED", result)
                 return {"status": "COMPLETED", "response": result}
         except requests.exceptions.RequestException as e:
             self.log_operation(
@@ -1388,23 +1391,23 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             step_result = {
                 "step": step["step"],
                 "action": step["action"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "executedAt": datetime.now(timezone.utc).isoformat() + "Z",
             }
             workflow_results.append(step_result)
             self.log_operation(
-                f"WORKFLOW_STEP_{step['step']}", "COMPLETED", step_result
+                f"WORKFLOW_STEP_{step['step']}", "NOT_EVIDENCED", step_result
             )
 
         result = {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "workflowId": f"WF-RELEASE-{int(time.time())}",
             "steps": workflow_results,
             "completedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         self.results["vault_release_workflow"] = result
-        self.log_operation("VAULT_RELEASE_WORKFLOW", "COMPLETED", result)
+        self.log_operation("VAULT_RELEASE_WORKFLOW", "NOT_EVIDENCED", result)
         return result
 
     # =========================================================================
@@ -1443,7 +1446,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "SUCCESS", result)
+                self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "NOT_EVIDENCED", result)
                 return {"status": "SYNCED_AND_BROADCAST", "response": result}
         except requests.exceptions.RequestException as e:
             self.log_operation(
@@ -1471,7 +1474,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         }
 
         self.results["globalledger_sync"] = result
-        self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "COMPLETED", result)
+        self.log_operation("GLOBALLEDGER_SYNC_BROADCAST", "NOT_EVIDENCED", result)
         return result
 
     # =========================================================================
@@ -1855,7 +1858,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
 
         return {
             "workflowId": self.workflow_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "treasuryKoreId": self.treasury_kore_id,
             "vaultKoreId": self.vault_kore_id,
             "entityName": ENTITY_CONFIG["legal_name"],

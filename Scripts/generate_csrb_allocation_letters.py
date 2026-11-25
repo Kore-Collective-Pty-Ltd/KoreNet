@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """CSRB allocation letters + master allocation schedule.
 
 Renders one branded letter PDF per CSRB allocation and a master summary
@@ -457,7 +460,7 @@ def main() -> int:
         c.save()
         digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
         manifest["generated"][a["id"]] = {
-            "status": ("POSTED" if a["id"] in posted else
+            "status": ("NOT_POSTED" if a["id"] in posted else
                        "SKIPPED" if a["id"] in skipped else "DECLARED"),
             "receivingVault": posted.get(a["id"], {}).get("receivingVault"),
             "pairedWallet": posted.get(a["id"], {}).get("pairedWallet"),

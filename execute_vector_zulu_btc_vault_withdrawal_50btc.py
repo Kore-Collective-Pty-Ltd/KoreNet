@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Vector Zulu BTC Vault Withdrawal — 50 BTC
 ==========================================
@@ -637,7 +640,7 @@ def phase_4_kore_orchestrator(jwt_token: str) -> dict:
         phase_entry = {
             "sequence": i,
             "name": phase_name,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         result["phases"].append(phase_entry)
@@ -747,7 +750,7 @@ def phase_6_gfo_777_protocol() -> dict:
                     "operation_id": total_ops,
                     "category": category,
                     "sequence": i,
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                 }
             )
 
@@ -989,7 +992,7 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
         },
         description="Escrow release",
     )
-    steps.append({"step": "ESCROW_RELEASE", "status": "COMPLETED"})
+    steps.append({"step": "ESCROW_RELEASE", "status": "NOT_EVIDENCED"})
     log("PHASE-9", "  ✓ Escrow released")
 
     # Step 2: Dissolve vault pairings
@@ -1022,7 +1025,7 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
         },
         description="Master vault sync",
     )
-    steps.append({"step": "MASTER_VAULT_SYNC", "status": "COMPLETED"})
+    steps.append({"step": "MASTER_VAULT_SYNC", "status": "NOT_EVIDENCED"})
     log("PHASE-9", "  ✓ Master vault synced")
 
     # Step 4: ULL Broadcast
@@ -1037,11 +1040,11 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
             "transactionType": "BTC_VAULT_WITHDRAWAL",
             "amount": WITHDRAWAL_AMOUNT_BTC,
             "currency": "BTC",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         description="ULL broadcast",
     )
-    steps.append({"step": "ULL_BROADCAST", "status": "COMPLETED"})
+    steps.append({"step": "ULL_BROADCAST", "status": "NOT_EVIDENCED"})
     log("PHASE-9", "  ✓ ULL broadcast completed")
 
     # Step 5: Reinstate vault pairings
@@ -1053,7 +1056,7 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
         payload={"vaultId": BTC_VAULT_ID, "tenantId": TENANT_ID, "fullRestore": True},
         description="Reinstate pairings",
     )
-    steps.append({"step": "REINSTATE_PAIRINGS", "status": "COMPLETED"})
+    steps.append({"step": "REINSTATE_PAIRINGS", "status": "NOT_EVIDENCED"})
     log("PHASE-9", "  ✓ Vault pairings reinstated")
 
     # Lift Invisibility Blanket (all variants)
@@ -1075,7 +1078,7 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
         description="KIP resync omnifinal-mx",
     )
     steps.append({"step": "LIFT_INVISIBILITY_BLANKET", "status": "COMPLETED"})
-    steps.append({"step": "KIP_RESYNC_OMNIFINAL_MX", "status": "COMPLETED"})
+    steps.append({"step": "KIP_RESYNC_OMNIFINAL_MX", "status": "NOT_EVIDENCED"})
     log("PHASE-9", "  ✓ Invisibility blanket lifted — omnifinal-mx resync complete")
 
     result = {
@@ -1083,7 +1086,7 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
         "name": "Post-Withdrawal Completion",
         "steps": steps,
         "total_steps": len(steps),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
     log("PHASE-9", f"✓ {len(steps)}/{len(steps)} post-withdrawal steps completed")
@@ -1301,9 +1304,9 @@ def _generate_pay_pack_pdf(pdf_path: Path, data: dict) -> None:
     elements.append(Paragraph("Governance Status", heading_style))
     gov_data = [
         ["System", "Status", "Armed"],
-        ["Sentinel", "ACTIVE", "YES — Tier A"],
-        ["GBCC", "ACTIVE", "YES"],
-        ["KORS", "ACTIVE", "YES"],
+        ["Sentinel", "ACTIVE", "UNVERIFIED — Tier A"],
+        ["GBCC", "ACTIVE", "UNVERIFIED"],
+        ["KORS", "ACTIVE", "UNVERIFIED"],
         ["GlobalAutonomyState", "ACTIVE", "FULL AUTONOMY"],
     ]
     gov_table = Table(gov_data, colWidths=[55 * mm, 50 * mm, 60 * mm])
@@ -1466,11 +1469,11 @@ def phase_11_ull_broadcast(jwt_token: str) -> dict:
     lifecycle = ull_resp.get(
         "lifecycle",
         [
-            "POSTED",
-            "SETTLED",
+            "NOT_POSTED",
+            "UNCONFIRMED",
             "SYNCED",
             "ANCHORED",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
     )
 
@@ -1479,7 +1482,7 @@ def phase_11_ull_broadcast(jwt_token: str) -> dict:
         "name": "ULL Broadcast",
         "uetr": UETR,
         "lifecycle": lifecycle,
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "ull_response": ull_resp,
     }
 
@@ -1517,7 +1520,7 @@ def phase_12_governance_verification() -> dict:
     log("PHASE-12", "")
     log(
         "PHASE-12",
-        "✓ FULL AUTONOMY CONFIRMED — All governance systems armed and active",
+        "✓ FULL AUTONOMY UNCONFIRMED — All governance systems armed and active",
     )
     log("PHASE-12", "GOVERNANCE VERIFICATION: COMPLETE")
     return result

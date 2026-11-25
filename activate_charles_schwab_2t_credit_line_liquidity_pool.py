@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Charles Schwab Treasury Account - 2T USD Credit Line & Liquidity Pool Activation
 ==================================================================================
@@ -695,24 +698,24 @@ class CharlesSchwabFacilityOrchestrator:
 
         validations = {
             "account_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "account": CHARLES_SCHWAB_ACCOUNT["accountName"],
                 "bank": CHARLES_SCHWAB_ACCOUNT["bankName"],
                 "swift": CHARLES_SCHWAB_ACCOUNT["swiftCode"],
             },
             "signatory_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "primary_signatory": PRIMARY_SIGNATORY["name"],
                 "title": PRIMARY_SIGNATORY["title"],
                 "is_primary_contact": PRIMARY_SIGNATORY["isPrimaryContact"],
             },
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
             },
             "credit_assessment": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "credit_line_amount": str(CREDIT_LINE_AMOUNT),
                 "overdraft_limit": str(OVERDRAFT_LIMIT),
                 "liquidity_pool": str(LIQUIDITY_POOL_AMOUNT),
@@ -817,7 +820,7 @@ class CharlesSchwabFacilityOrchestrator:
             if response.status_code == 200:
                 result = response.json()
                 print(f"  API Response: SUCCESS")
-                self.log_operation("Credit Line Activation", "SUCCESS", result)
+                self.log_operation("Credit Line Activation", "NOT_EVIDENCED", result)
             else:
                 raise RuntimeError(
                     "KoreNet production enforcement (fail-closed): "
@@ -1210,7 +1213,7 @@ class CharlesSchwabFacilityOrchestrator:
                 "totalFeaturesEnabled", 0
             ),
             "ullBroadcastTargets": len(ULL_BROADCAST_TARGETS),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "createdAt": self.timestamp.isoformat(),
             "digitalSignatures": {
                 "primary": "Bryan Wayne Maiden - Governor",
@@ -1291,7 +1294,7 @@ class CharlesSchwabFacilityOrchestrator:
             ["KoreID:", self.kore_id],
             ["UETR:", self.uetr],
             ["Session ID:", self.session_id],
-            ["Status:", "COMPLETED"],
+            ["Status:", "NOT_EVIDENCED"],
         ]
         facility_table = Table(facility_data, colWidths=[2 * inch, 4.5 * inch])
         facility_table.setStyle(

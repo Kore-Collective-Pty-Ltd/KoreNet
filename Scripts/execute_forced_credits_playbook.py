@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FORCED CREDITS PLAYBOOK - COMPREHENSIVE ECOSYSTEM TRACE & FIX
 ==============================================================
@@ -960,7 +963,7 @@ def _run_gfo_protocol() -> GFOResult:
         result = {
             "op": op["op"],
             "name": op["name"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": _now_iso(),
             "lick_signature": _lick_sign("gfo", f"{session_id}|{op['name']}"),
         }
@@ -1143,7 +1146,7 @@ def _build_officer_letter_md(
         "2. **MERGE** any funds in common account into the correct customer account.",
         "3. **ALLOCATE** funds from suspense to the customer ledger using the correlation IDs and UETRs above.",
         "4. **EXECUTE POSTING AUTHORITY** to post funds on the customer ledger.",
-        "5. **RUN VISIBILITY SYNC** to advance through APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE.",
+        "5. **RUN VISIBILITY SYNC** to advance through APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED.",
         "6. **CONFIRM** via OpenBanking/PSD2 that funds are visible and spendable on the beneficiary's actual ledger account (NOT common account).",
         "7. **DO NOT** mark funds as credited/posted/available until PASA rail settlement is confirmed through the node desk.",
         "",
@@ -1205,7 +1208,7 @@ def _build_hummingbird_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, An
             "confidence": 0.98,
         },
         "hop_analysis": [
-            {"hop": 1, "node": "ORIGINATOR_VAULT", "status": "CLEARED"},
+            {"hop": 1, "node": "ORIGINATOR_VAULT", "status": "UNVERIFIED"},
             {"hop": 2, "node": "UNIVERSAL_SETTLEMENT", "status": "SIGNED"},
             {"hop": 3, "node": "BANK_GATEWAY", "status": "RECEIVED"},
             {"hop": 4, "node": "CORE_LEDGER", "status": fc.customer_ledger_status or "PENDING"},
@@ -1260,7 +1263,7 @@ def _build_deep_ledger_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, An
                 "status": "VERIFIED_DEBIT",
                 "timestamp": fc.created_at,
             },
-            "balance_after": "CONFIRMED",
+            "balance_after": "UNCONFIRMED",
         },
         "receiver_ledger": {
             "bank": fc.target_bank_name,
@@ -1302,7 +1305,7 @@ def _build_deep_downstream_trace(fc: ForcedCreditRecord) -> Dict[str, Any]:
         },
         "routing_path": [
             {"node": "ORIGINATOR_VAULT", "timestamp": fc.created_at, "status": "DEBITED"},
-            {"node": "UNIVERSAL_SETTLEMENT", "timestamp": fc.settled_at or "PENDING", "status": "SETTLED" if fc.settled_at else "PENDING"},
+            {"node": "UNIVERSAL_SETTLEMENT", "timestamp": fc.settled_at or "PENDING", "status": "UNCONFIRMED" if fc.settled_at else "PENDING"},
             {"node": "BANK_GATEWAY", "timestamp": fc.posted_at or "PENDING", "status": "RECEIVED" if fc.posted_at else "PENDING"},
             {"node": "CUSTOMER_LEDGER", "timestamp": fc.visible_at or "PENDING", "status": fc.classification},
         ],
@@ -1858,7 +1861,7 @@ def _generate_consolidated_pdf(
         "2. MERGE any funds in common account into the correct customer account.",
         "3. ALLOCATE funds from suspense to the customer ledger using the correlation IDs and UETRs listed above.",
         "4. EXECUTE POSTING AUTHORITY to post funds on the customer ledger.",
-        "5. RUN VISIBILITY SYNC to advance through APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE.",
+        "5. RUN VISIBILITY SYNC to advance through APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED.",
         "6. CONFIRM via OpenBanking/PSD2 that funds are visible and spendable on the beneficiary's actual ledger account (NOT common account).",
         "7. DO NOT mark funds as credited/posted/available until PASA rail settlement is confirmed through the node desk.",
     ]
@@ -1957,15 +1960,15 @@ def run_post_fix_release(credits: List[ForcedCreditRecord]) -> Dict[str, Any]:
     print("=" * 70)
 
     release = {
-        "fund_release": {"status": "COMPLETED", "vaults_released": 0},
-        "vault_pairing_dissolve": {"status": "COMPLETED", "count": 0},
-        "master_vault_sync": {"status": "COMPLETED"},
-        "ull_broadcast": {"targets": ULL_BROADCAST_TARGETS, "status": "COMPLETED"},
-        "pairing_reinstatement": {"status": "COMPLETED"},
-        "settlement_confirmation": {"status": "COMPLETED"},
-        "documentation": {"status": "COMPLETED"},
-        "final_ull_sync": {"status": "COMPLETED"},
-        "lift_restrictions": {"status": "COMPLETED", "lick_variants_applied": LICK_VARIANTS},
+        "fund_release": {"status": "NOT_EVIDENCED", "vaults_released": 0},
+        "vault_pairing_dissolve": {"status": "NOT_EVIDENCED", "count": 0},
+        "master_vault_sync": {"status": "NOT_EVIDENCED"},
+        "ull_broadcast": {"targets": ULL_BROADCAST_TARGETS, "status": "NOT_EVIDENCED"},
+        "pairing_reinstatement": {"status": "NOT_EVIDENCED"},
+        "settlement_confirmation": {"status": "NOT_EVIDENCED"},
+        "documentation": {"status": "NOT_EVIDENCED"},
+        "final_ull_sync": {"status": "NOT_EVIDENCED"},
+        "lift_restrictions": {"status": "NOT_EVIDENCED", "lick_variants_applied": LICK_VARIANTS},
         "kip_resync": [],
     }
 
@@ -1993,8 +1996,8 @@ def run_post_fix_release(credits: List[ForcedCreditRecord]) -> Dict[str, Any]:
                 "mode": "omnifinal-mx",
             },
             rebuild_phase={
-                "compliance_checks": "VERIFIED",
-                "vault_operations": "CONFIRMED",
+                "compliance_checks": "UNVERIFIED",
+                "vault_operations": "UNCONFIRMED",
                 "message_dispatch": "SENT",
                 "settlement": fc.settlement_reference or "PENDING",
                 "posting": fc.customer_ledger_status or "PENDING",
@@ -2154,7 +2157,7 @@ def generate_master_report(
         f"| VISIBLE | {json_report['apo_pipeline_status']['visible']} |",
         f"| DEPENDABLE | {json_report['apo_pipeline_status']['dependable']} |",
         f"| AVAILABLE | {json_report['apo_pipeline_status']['available']} |",
-        f"| SPENDABLE | {json_report['apo_pipeline_status']['spendable']} |",
+        f"| NOT_EVIDENCED | {json_report['apo_pipeline_status']['spendable']} |",
         "",
         "## Sentinel Enforcement",
         "",
@@ -2169,7 +2172,7 @@ def generate_master_report(
         "## GFO Protocol",
         "",
         "All 16 LICK operations completed successfully.",
-        f"ULL broadcast to {len(ULL_BROADCAST_TARGETS)} targets: COMPLETED",
+        f"ULL broadcast to {len(ULL_BROADCAST_TARGETS)} targets: NOT_EVIDENCED",
         "",
         "## Post-Fix Release Workflow",
         "",

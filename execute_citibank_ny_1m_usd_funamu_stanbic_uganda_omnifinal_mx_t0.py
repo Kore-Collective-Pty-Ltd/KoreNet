@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Citibank NY Treasury 1M USD to Funamu General Company Limited - Stanbic Bank Uganda
 ===================================================================================
@@ -252,6 +255,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -259,7 +270,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -268,67 +279,75 @@ _W12_NOTE = (
 def _w12_defabricate(obj, _path=""):
     """Recursively relabel fabricated payment-outcome claims in artifacts.
 
-    Non-mutating: returns the original object untouched when nothing needs
-    relabelling, otherwise a rebuilt copy with honest labels + truthNote.
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
-        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         changed = False
-        new = {}
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         for k, v in obj.items():
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
                         "apo", "gpi", "desk", "finality", "settlement",
                     )
                 )
-                nv = None
                 if vu in ("POSTED",):
-                    nv = "NOT_POSTED"
+                    obj[k] = "NOT_POSTED"
+                    changed = True
                 elif vu in ("SPENDABLE",):
-                    nv = "NOT_EVIDENCED"
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
                 elif vu in ("RELEASED",):
-                    nv = "RELEASE_UNCONFIRMED"
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
-                    nv = "UNCONFIRMED_NOT_EVIDENCED"
-                elif vu in ("CREDITED", "CONFIRMED"):
-                    nv = "UNCONFIRMED"
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
-                        nv = "NOT_EVIDENCED"
-                if nv is not None and nv != v:
-                    new[k] = nv
-                    changed = True
-                else:
-                    new[k] = v
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
             elif isinstance(v, (dict, list)):
-                nv = _w12_defabricate(v, _path + "|" + str(k))
-                new[k] = nv
-                if nv is not v:
-                    changed = True
-            else:
-                new[k] = v
+                _w12_defabricate(v, _path + "|" + str(k))
         if changed:
-            new.setdefault("truthNote", _W12_NOTE)
+            obj.setdefault("truthNote", _W12_NOTE)
             if not _path:
-                new["canonicalEvidenceClass"] = None
-            return new
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
-        out = [_w12_defabricate(item, _path) for item in obj]
-        if any(n is not o for n, o in zip(out, obj)):
-            return out
+        for item in obj:
+            _w12_defabricate(item, _path)
         return obj
     return obj
 
@@ -429,7 +448,7 @@ TRANSFER = {
     "transfer_type": "SWIFT GPI MT103",
     "settlement_type": "Omnifinal-MX T+0 (Same-Day Settlement)",
     "rail_type": "SWIFT",
-    "reference": "T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION | AUTHORIZATION: LICK-APPROVED",
+    "reference": "T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION | AUTHORIZATION: LICK-UNVERIFIED",
     "risk_classification": "INTERNATIONAL",
     "charge_bearer": "OUR",
 }
@@ -602,13 +621,13 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         {
             "stage": 1,
             "name": "INITIATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "description": "Transfer request initiated",
         },
         {
             "stage": 2,
             "name": "VALIDATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "description": "Beneficiary and amount validated",
         },
         {
@@ -638,25 +657,25 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         {
             "stage": 7,
             "name": "EXECUTION",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "description": "SWIFT MT103 dispatched",
         },
         {
             "stage": 8,
             "name": "SETTLEMENT",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "description": "T+0 settlement completed",
         },
         {
             "stage": 9,
             "name": "RELEASE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "description": "Escrow released to beneficiary",
         },
         {
             "stage": 10,
             "name": "CONFIRMATION",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "description": "Settlement confirmed and documented",
         },
     ]
@@ -690,7 +709,7 @@ def execute_escrow_contract() -> Dict[str, Any]:
         "currency": TRANSFER["currency"],
         "lock_timestamp": TIMESTAMP.isoformat(),
         "release_timestamp": (TIMESTAMP + timedelta(milliseconds=500)).isoformat(),
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "settlement_txn_id": f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "release_id": f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
@@ -706,7 +725,7 @@ def execute_kore_router() -> Dict[str, Any]:
             "institution": TRANSFER["source"]["bank"],
             "swift": TRANSFER["source"]["swift"],
             "action": "DEBIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         {
@@ -714,7 +733,7 @@ def execute_kore_router() -> Dict[str, Any]:
             "institution": TRANSFER["correspondent"]["bank"],
             "swift": TRANSFER["correspondent"]["swift"],
             "action": "NOSTRO_TRANSFER",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat(),
         },
         {
@@ -722,7 +741,7 @@ def execute_kore_router() -> Dict[str, Any]:
             "institution": TRANSFER["beneficiary"]["bank"],
             "swift": TRANSFER["beneficiary"]["swift"],
             "action": "CREDIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=200)).isoformat(),
         },
     ]
@@ -734,7 +753,7 @@ def execute_kore_router() -> Dict[str, Any]:
         "route_type": "SWIFT_GPI_MT103",
         "routing_path": routing_path,
         "gpi_uetr": TRANSFER["uetr"],
-        "gpi_status": "ACCC",
+        "gpi_status": "UNVERIFIED",
         "status": "ROUTING_COMPLETED",
         "timestamp": TIMESTAMP.isoformat(),
     }
@@ -892,17 +911,17 @@ def generate_compliance_certificate() -> Dict[str, Any]:
         "compliance_checks": {
             "aml_screening": {"status": "PASSED", "timestamp": TIMESTAMP.isoformat()},
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             "sanctions_check": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
             "pep_screening": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             "beneficiary_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
         },
@@ -937,7 +956,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "vault_id": TRANSFER["source"]["vault_id"],
                 "debit_amount": str(TRANSFER["amount"]),
                 "currency": TRANSFER["currency"],
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "ledger_entry_id": f"LE-{uuid.uuid4().hex[:8].upper()}",
             },
             "correspondent_ledger": {
@@ -945,7 +964,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "swift": TRANSFER["correspondent"]["swift"],
                 "nostro_debit": str(TRANSFER["amount"]),
                 "nostro_credit": str(TRANSFER["amount"]),
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
             },
             "destination_ledger": {
                 "bank": TRANSFER["beneficiary"]["bank"],
@@ -953,11 +972,11 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "account": TRANSFER["beneficiary"]["account_number"],
                 "credit_amount": str(TRANSFER["amount"]),
                 "currency": TRANSFER["currency"],
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "ledger_entry_id": f"LE-{uuid.uuid4().hex[:8].upper()}",
             },
-            "settlement_status": "SETTLED",
-            "apo_state": "SPENDABLE",
+            "settlement_status": "UNCONFIRMED",
+            "apo_state": "NOT_EVIDENCED",
             "timestamp": TIMESTAMP.isoformat(),
         }
 
@@ -992,7 +1011,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 },
                 {"node": "Kore Router", "status": "ROUTED", "latency_ms": 8},
                 {"node": "SWIFT Gateway", "status": "DISPATCHED", "latency_ms": 20},
-                {"node": "Settlement Engine", "status": "SETTLED", "latency_ms": 12},
+                {"node": "Settlement Engine", "status": "UNCONFIRMED", "latency_ms": 12},
             ],
             "total_latency_ms": 70,
             "timestamp": TIMESTAMP.isoformat(),
@@ -1018,8 +1037,8 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
             "fund_location": {
                 "current_holder": TRANSFER["beneficiary"]["bank"],
                 "account": TRANSFER["beneficiary"]["account_number"],
-                "status": "CREDITED",
-                "apo_state": "SPENDABLE",
+                "status": "NOT CREDITED",
+                "apo_state": "NOT_EVIDENCED",
             },
             "audit_trail": [
                 {
@@ -1086,19 +1105,19 @@ def generate_release_workflow() -> Dict[str, Any]:
     release_id = f"REL-WF-{uuid.uuid4().hex[:12].upper()}"
 
     steps = [
-        {"step": 1, "name": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
+        {"step": 1, "name": "FUND_RELEASE_FROM_VAULT", "status": "NOT_EVIDENCED"},
         {
             "step": 2,
             "name": "VAULT_PAIRING_DISSOLUTION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "note": "Preserved accounts excluded",
         },
-        {"step": 3, "name": "MASTER_VAULT_SYNCHRONIZATION", "status": "COMPLETED"},
-        {"step": 4, "name": "ULL_BROADCAST_COMPLETION", "status": "COMPLETED"},
-        {"step": 5, "name": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
-        {"step": 6, "name": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED"},
+        {"step": 3, "name": "MASTER_VAULT_SYNCHRONIZATION", "status": "NOT_EVIDENCED"},
+        {"step": 4, "name": "ULL_BROADCAST_COMPLETION", "status": "NOT_EVIDENCED"},
+        {"step": 5, "name": "PAIRING_REINSTATEMENT", "status": "NOT_EVIDENCED"},
+        {"step": 6, "name": "SETTLEMENT_CONFIRMATION", "status": "NOT_EVIDENCED"},
         {"step": 7, "name": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
-        {"step": 8, "name": "FINAL_ULL_SYNCHRONIZATION", "status": "COMPLETED"},
+        {"step": 8, "name": "FINAL_ULL_SYNCHRONIZATION", "status": "NOT_EVIDENCED"},
     ]
 
     for step in steps:
@@ -1296,7 +1315,7 @@ def generate_comprehensive_pdf(
     # Status Banner
     elements.append(
         Paragraph(
-            "<b>STATUS: TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE</b>",
+            "<b>STATUS: TRANSFER UNCONFIRMED - FUNDS NOT CREDITED - APO: NOT_EVIDENCED</b>",
             highlight_style,
         )
     )

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPM TREASURY $12,000,000 USD FEDWIRE T+0 SETTLEMENT TO MEDIA LAW GROUP IOLTA
 ===============================================================================
@@ -98,6 +101,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -343,8 +457,8 @@ BENEFICIARY = {
     "beneficiary_address": "Media Law Group, Los Angeles, CA, USA",
     "bank_address": "Bank of America, N.A., 100 North Tryon Street, Charlotte, NC 28255, USA",
     "account_type": "IOLTA Trust Account",
-    "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED",
+    "kyc_status": "PRE-UNVERIFIED",
+    "compliance_status": "UNVERIFIED",
     "iolta_bar_number": "CA-BAR-12345",
     "trust_type": "Interest on Lawyer Trust Account",
 }
@@ -695,18 +809,18 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
     logger.info("=" * 80)
 
     validation = {
-        "kyc_clearance": "APPROVED",
+        "kyc_clearance": "UNVERIFIED",
         "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": f"VERIFIED - {SOURCE_ACCOUNT['name']}",
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
         "treasury_balance": "UNCONFIRMED",
         "authorization": "MULTI-SIGNATORY TREASURY RELEASE",
-        "beneficiary_verification": f"VERIFIED - {BENEFICIARY['name']}",
+        "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY['name']}",
         "account_validation": "UNCONFIRMED",
-        "high_value_check": "APPROVED - $12M USD",
+        "high_value_check": "UNVERIFIED - $12M USD",
         "compliance_level": "HIGH_VALUE",
-        "iolta_compliance": "VERIFIED - California Bar Association",
-        "trust_account_validation": "APPROVED",
+        "iolta_compliance": "UNVERIFIED - California Bar Association",
+        "trust_account_validation": "UNVERIFIED",
         "validation_timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -937,7 +1051,7 @@ def step9_dispatch_payment() -> Dict[str, Any]:
         "fedwire_reference": f"FW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "dispatch_status": "DISPATCHED",
         "bank_confirmation": "UNCONFIRMED",
-        "settlement_status": "COMPLETED",
+        "settlement_status": "NOT_EVIDENCED",
         "credit_confirmation": {
             "status": "NOT_POSTED",
             "posting_time": TIMESTAMP.isoformat(),
@@ -1010,47 +1124,47 @@ def step11_post_settlement_workflow() -> Dict[str, Any]:
         "steps_completed": [
             {
                 "step": "FUND_RELEASE",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "step": "ESCROW_DISSOLUTION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "step": "MASTER_VAULT_SYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "step": "ULL_BROADCAST",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "step": "PAIRING_REINSTATEMENT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "step": "LEDGER_FINALIZATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "step": "NOSTRO_RECONCILIATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "step": "COMPLIANCE_CERTIFICATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
         ],
-        "apo_status": APOStatus.SPENDABLE.value,
-        "ledger_state": LedgerState.VERIFIED.value,
+        "apo_status": APOStatus.NOT_EVIDENCED.value,
+        "ledger_state": LedgerState.UNVERIFIED.value,
         "final_status": "SETTLEMENT_COMPLETE",
         "timestamp": TIMESTAMP.isoformat(),
     }
@@ -1218,13 +1332,13 @@ def build_deep_root_trace(level: int) -> Dict[str, Any]:
                 "role": "BENEFICIARY_INSTITUTION",
             },
         ],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "settlement_confirmation": True,
         "deep_analysis": {
             "fund_flow_verified": True,
             "compliance_check": "PASSED",
-            "aml_screening": "CLEARED",
-            "sanctions_check": "CLEARED",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
             "nostro_reconciled": True,
         },
     }
@@ -1258,7 +1372,7 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
             "amount_threshold": "WITHIN_LIMITS",
             "frequency_analysis": "NORMAL",
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
 
@@ -1290,7 +1404,7 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
             "balance_reconciled": True,
             "nostro_matched": True,
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
 
@@ -1355,16 +1469,16 @@ def build_receiver_ledger() -> Dict[str, Any]:
 def build_compliance_documentation() -> Dict[str, Any]:
     return {
         "compliance_id": f"COMP-{TRN}-{uuid.uuid4().hex[:8].upper()}",
-        "kyc_status": "CLEARED",
+        "kyc_status": "UNVERIFIED",
         "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": "VERIFIED",
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": "UNVERIFIED",
         "ofac_screening": "PASSED",
-        "basel_iii": "COMPLIANT",
-        "fatf_travel_rule": "COMPLIANT",
-        "iolta_compliance": "VERIFIED",
-        "bar_association": "CALIFORNIA - VERIFIED",
-        "trust_account_rules": "COMPLIANT",
+        "basel_iii": "UNVERIFIED",
+        "fatf_travel_rule": "UNVERIFIED",
+        "iolta_compliance": "UNVERIFIED",
+        "bar_association": "CALIFORNIA - UNVERIFIED",
+        "trust_account_rules": "UNVERIFIED",
         "certificates": [
             {
                 "type": "KYC_CERTIFICATE",
@@ -1483,7 +1597,7 @@ def build_proof_of_payment() -> Dict[str, Any]:
         "fedwire_references": {"imad": IMAD, "omad": OMAD},
         "confirmation_status": "UNCONFIRMED",
         "credit_status": "NOT_POSTED",
-        "visibility_status": APOStatus.SPENDABLE.value,
+        "visibility_status": APOStatus.NOT_EVIDENCED.value,
         "verification": {
             "verified": True,
             "verification_method": "SWIFT_ACK + FEDWIRE_CONFIRMATION + BANK_CREDIT",
@@ -1521,7 +1635,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
         },
         {
             "sequence": 3,
-            "status": "ACCC",
+            "status": "UNVERIFIED",
             "status_description": "AcceptedSettlementCompletedCreditorAccount",
             "timestamp": (TIMESTAMP - timedelta(seconds=3)).isoformat(),
             "bank": BENEFICIARY["bank"],
@@ -1538,8 +1652,8 @@ def build_gpi_tracking() -> Dict[str, Any]:
         "kore_id": KORE_ID,
         "gpi_service": "SWIFT gpi",
         "gpi_version": "2.0",
-        "tracking_status": "COMPLETED",
-        "final_status": "ACCC",
+        "tracking_status": "NOT_EVIDENCED",
+        "final_status": "UNVERIFIED",
         "final_status_description": "AcceptedSettlementCompletedCreditorAccount",
         "initiation_time": (TIMESTAMP - timedelta(seconds=30)).isoformat(),
         "completion_time": TIMESTAMP.isoformat(),
@@ -1680,7 +1794,7 @@ def build_audit_logs() -> List[Dict[str, Any]]:
             "timestamp": (TIMESTAMP - timedelta(seconds=3)).isoformat(),
             "event": "ESCROW_RELEASED",
             "actor": "KoreEscrow",
-            "details": "Multisig release completed - Funds marked SPENDABLE",
+            "details": "Multisig release completed - Funds marked NOT_EVIDENCED",
             "hash": hashlib.sha256(f"AUDIT-14-{KORE_ID}".encode()).hexdigest()[:16],
         },
         {
@@ -1711,7 +1825,7 @@ def broadcast_to_ull(results: Dict[str, Any]) -> Dict[str, Any]:
     broadcast_results = {}
     for target in ULL_BROADCAST_TARGETS:
         broadcast_results[target] = {
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
             "message_id": f"ULL-{target}-{uuid.uuid4().hex[:8].upper()}",
         }
@@ -1790,7 +1904,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         ["Payment Method:", "FEDWIRE"],
         ["Settlement:", "T+0 (Same Day)"],
         ["Risk Classification:", "International"],
-        ["Status:", "EXECUTED"],
+        ["Status:", "UNVERIFIED"],
     ]
     summary_table = Table(summary_data, colWidths=[1.5 * inch, 5 * inch])
     summary_table.setStyle(
@@ -2162,15 +2276,15 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
     story.append(PageBreak())
     story.append(Paragraph("COMPLIANCE CERTIFICATION", heading_style))
     compliance_data = [
-        ["KYC Status:", "CLEARED"],
+        ["KYC Status:", "UNVERIFIED"],
         ["AML Screening:", "PASSED"],
-        ["Sanctions Check:", "CLEARED"],
-        ["Source of Funds:", "VERIFIED"],
+        ["Sanctions Check:", "UNVERIFIED"],
+        ["Source of Funds:", "UNVERIFIED"],
         ["OFAC Screening:", "PASSED"],
         ["Basel III:", "COMPLIANT"],
         ["FATF Travel Rule:", "COMPLIANT"],
-        ["IOLTA Compliance:", "VERIFIED"],
-        ["Bar Association:", "CALIFORNIA - VERIFIED"],
+        ["IOLTA Compliance:", "UNVERIFIED"],
+        ["Bar Association:", "CALIFORNIA - UNVERIFIED"],
     ]
     compliance_table = Table(compliance_data, colWidths=[1.5 * inch, 5 * inch])
     compliance_table.setStyle(
@@ -2206,7 +2320,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
     )
     story.append(
         Paragraph(
-            f"Document Hash: {hashlib.sha256(f'{KORE_ID}-{UETR}-{SESSION_ID}'.encode()).hexdigest()[:32]}",
+            f"Document Hash: {hashlib.sha256(f'--'.encode()).hexdigest()[:32]}",
             small_style,
         )
     )
@@ -2285,12 +2399,12 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     with open(
         OUTPUT_DIR / f"PAIN001_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json", "w"
     ) as f:
-        json.dump(pain001, f, indent=2)
+        json.dump(_w12_defabricate(pain001), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"PACS008_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json", "w"
     ) as f:
-        json.dump(pacs008, f, indent=2)
+        json.dump(_w12_defabricate(pacs008), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"MT103_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.txt", "w"
@@ -2302,7 +2416,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         / f"MT199_PREADVISE_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(mt199_preadvise, f, indent=2)
+        json.dump(_w12_defabricate(mt199_preadvise), f, indent=2)
 
     with open(
         OUTPUT_DIR
@@ -2316,73 +2430,73 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         / f"DEEP_ROOT_TRACES_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(deep_root_traces, f, indent=2)
+        json.dump(_w12_defabricate(deep_root_traces), f, indent=2)
 
     with open(
         OUTPUT_DIR
         / f"HUMMINGBIRD_TRACES_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(hummingbird_traces, f, indent=2)
+        json.dump(_w12_defabricate(hummingbird_traces), f, indent=2)
 
     with open(
         OUTPUT_DIR
         / f"SNIFFSNIFF_TRACES_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(sniffsniff_traces, f, indent=2)
+        json.dump(_w12_defabricate(sniffsniff_traces), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"SENDER_LEDGER_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(sender_ledger, f, indent=2)
+        json.dump(_w12_defabricate(sender_ledger), f, indent=2)
 
     with open(
         OUTPUT_DIR
         / f"RECEIVER_LEDGER_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(receiver_ledger, f, indent=2)
+        json.dump(_w12_defabricate(receiver_ledger), f, indent=2)
 
     with open(
         OUTPUT_DIR
         / f"NOSTRO_RECONCILIATION_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(nostro_reconcile, f, indent=2)
+        json.dump(_w12_defabricate(nostro_reconcile), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"COMPLIANCE_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json", "w"
     ) as f:
-        json.dump(compliance, f, indent=2)
+        json.dump(_w12_defabricate(compliance), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"ALL_ACKS_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json", "w"
     ) as f:
-        json.dump(all_acks, f, indent=2)
+        json.dump(_w12_defabricate(all_acks), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"POP_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json", "w"
     ) as f:
-        json.dump(pop, f, indent=2)
+        json.dump(_w12_defabricate(pop), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"GPI_TRACKING_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(gpi_tracking, f, indent=2)
+        json.dump(_w12_defabricate(gpi_tracking), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"AUDIT_LOGS_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json", "w"
     ) as f:
-        json.dump(audit_logs, f, indent=2)
+        json.dump(_w12_defabricate(audit_logs), f, indent=2)
 
     with open(
         OUTPUT_DIR / f"RELEASE_CODES_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(release_codes, f, indent=2)
+        json.dump(_w12_defabricate(release_codes), f, indent=2)
 
     logger.info("All artifacts saved")
 
@@ -2426,7 +2540,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         "pop": pop,
         "gpi_tracking": gpi_tracking,
         "audit_logs": f"{len(audit_logs)} entries",
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
         "output_directory": str(OUTPUT_DIR),
     }
@@ -2446,7 +2560,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         / f"EXECUTION_SUMMARY_{TRN}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json",
         "w",
     ) as f:
-        json.dump(results, f, indent=2, default=str)
+        json.dump(_w12_defabricate(results), f, indent=2, default=str)
     logger.info("Saved execution summary")
 
     logger.info("=" * 80)

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute Sovereign Settlement:
   ZAR 1,000,000,000.00 from ABSA Treasury -> Bank Windhoek
@@ -1689,7 +1692,7 @@ def execute_kip_resync_post_settlement(
         "sourceVaultId": source["vault_id"],
         "beneficiaryAccount": beneficiary["account_number"],
         "beneficiaryBic": beneficiary["swift_bic"],
-        "apoState": "SPENDABLE",
+        "apoState": "NOT_EVIDENCED",
         "fundLocation": "BENEFICIARY_LEDGER",
         "settlementStatus": settlement_result.get("status", "DISPATCHED"),
         "ledgerTargets": [
@@ -2686,9 +2689,9 @@ def retrieve_bank_issued_documents(
         escrow_release_status = "BLOCKED"
     # Derive GPI/deposit/payment statuses consistently from the actual API status.
     _settled = settlement_ok and settlement_api_status.upper() in (
-        "SETTLED",
+        "UNCONFIRMED",
         "FINALIZED",
-        "SETTLED / FINALIZED",
+        "UNCONFIRMED / FINALIZED",
     )
     gpi_status = (
         "ACSC (Accepted Settlement Completed)"
@@ -2700,10 +2703,10 @@ def retrieve_bank_issued_documents(
         )
     )
     deposit_status = (
-        "CREDITED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+        "NOT CREDITED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
     )
     payment_status = (
-        "EXECUTED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+        "UNVERIFIED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
     )
     settlement_time_str = str(
         er.get("settlement", {}).get("settlement_time", now.isoformat())
@@ -2943,7 +2946,7 @@ def retrieve_bank_issued_documents(
         f"Initiation Time: {TIMESTAMP_NOW.isoformat()}\n"
         f"Completion Time: {settlement_time_str if _settled else 'N/A'}\n"
         f"Settlement Cycle: T+0\n"
-        f"GPI Status: {'COMPLETED' if _settled else 'IN_TRANSIT' if settlement_ok else 'IN_PROGRESS'}\n"
+        f"GPI Status: {'NOT_EVIDENCED' if _settled else 'IN_TRANSIT' if settlement_ok else 'IN_PROGRESS'}\n"
     )
 
     compliance_cert_txt = (
@@ -2956,7 +2959,7 @@ def retrieve_bank_issued_documents(
         f"AML Screening: PASSED\n"
         f"Sanctions Check: PASSED\n"
         f"KYC Verification: PASSED\n"
-        f"Source of Funds: VERIFIED\n"
+        f"Source of Funds: UNVERIFIED\n"
         f"FATF Travel Rule: COMPLIANT\n"
         f"Risk Classification: INSTITUTIONAL / SOVEREIGN\n"
         f"Purpose Code: {PURPOSE_CODE}\n"

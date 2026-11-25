@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GPI GENESIS ORCHESTRATION - Barclays UK Treasury -> LCM-NTA TRUIST
 -------------------------------------------------------------------
@@ -90,6 +93,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -485,7 +599,7 @@ class GPIGenesisOrchestrator:
         }
 
         self.log_operation(
-            "GENESIS_LICK_AUTH", "SUCCESS", {"variant_count": len(lick_variants)}
+            "GENESIS_LICK_AUTH", "NOT_EVIDENCED", {"variant_count": len(lick_variants)}
         )
 
         # Submit to production rail
@@ -531,7 +645,7 @@ class GPIGenesisOrchestrator:
                 "completed": True,
             },
             "kore_ledger": {
-                "current_state": "VERIFIED",
+                "current_state": "UNVERIFIED",
                 "progression": kore_states,
                 "completed": True,
             },
@@ -767,51 +881,51 @@ class GPIGenesisOrchestrator:
         result = {
             "orchestration_id": self.orchestration_id,
             "workflow_type": "GENESIS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "stages": [
                 {
                     "stage": "INITIATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "VALIDATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "ESCROW_CREATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "FUND_RESERVATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "MESSAGE_DISPATCH",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "SETTLEMENT",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "CONFIRMATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "RELEASE",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 {
                     "stage": "GENESIS_FINALIZATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             ],
@@ -843,7 +957,7 @@ class GPIGenesisOrchestrator:
         contract = {
             "escrow_id": escrow_id,
             "contract_type": "GENESIS_SOVEREIGN_ESCROW",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "parties": {
                 "depositor": "Kore Collective Pty Ltd",
                 "beneficiary": PAYMENT["beneficiary"],
@@ -874,7 +988,7 @@ class GPIGenesisOrchestrator:
             },
         }
 
-        self.log_operation("ESCROW_CONTRACT", "EXECUTED", contract)
+        self.log_operation("ESCROW_CONTRACT", "UNVERIFIED", contract)
         return contract
 
     # =========================================================================
@@ -1018,7 +1132,7 @@ class GPIGenesisOrchestrator:
             ["Signal", "Description", "Status"],
             [
                 "1. Ledger Progression",
-                "CoreLedger: SETTLED, KoreLedger: VERIFIED",
+                "CoreLedger: UNCONFIRMED, KoreLedger: UNVERIFIED",
                 "GREEN",
             ],
             ["2. No Duplication", "KoreID unique, UETR unique", "GREEN"],
@@ -1100,8 +1214,8 @@ class GPIGenesisOrchestrator:
 
         components_data = [
             ["Component", "Status", "Integration"],
-            ["Kore Orchestrator", "COMPLETED", "Genesis Workflow"],
-            ["Escrow Smart Contract", "EXECUTED", "Genesis Sovereign Escrow"],
+            ["Kore Orchestrator", "NOT_EVIDENCED", "Genesis Workflow"],
+            ["Escrow Smart Contract", "UNVERIFIED", "Genesis Sovereign Escrow"],
             ["Kore Router", "OPTIMAL", "Genesis Priority Routing"],
             ["LICK Authentication", "ALL VARIANTS", "12 Variants Authenticated"],
             ["Signal Monitoring", "ALL GREEN", "6/6 Signals Green"],
@@ -1239,14 +1353,14 @@ class GPIGenesisOrchestrator:
                 self.output_dir / f"genesis_operations_log_{self.timestamp_str}.json"
             )
             with open(log_path, "w") as f:
-                json.dump(self.operations_log, f, indent=2)
+                json.dump(_w12_defabricate(self.operations_log), f, indent=2)
 
             # Save results
             results_path = (
                 self.output_dir / f"genesis_results_{self.timestamp_str}.json"
             )
             with open(results_path, "w") as f:
-                json.dump(results, f, indent=2, default=str)
+                json.dump(_w12_defabricate(results), f, indent=2, default=str)
 
             logger.info("=" * 80)
             logger.info("GPI GENESIS ORCHESTRATION - COMPLETED SUCCESSFULLY")

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Account Update, Bank Integration, and Welcome Email Generator
 Applies all LICK variants, all UV variants, and Omega Celestial Sovereign Quantum authentication
@@ -249,6 +252,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -256,7 +267,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -267,7 +278,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -277,6 +290,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -293,23 +307,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -510,7 +541,7 @@ def generate_bank_integration_record(config, session_id):
         "sync_status": {
             "coreledger": "SYNCHRONIZED",
             "koreledger": "SYNCHRONIZED",
-            "ull_broadcast": "COMPLETED",
+            "ull_broadcast": "NOT_EVIDENCED",
             "bank_systems": "INTEGRATED",
         },
     }
@@ -520,7 +551,7 @@ def generate_bank_integration_record(config, session_id):
             "bank": account["bank"],
             "swift": account.get("swift", "N/A"),
             "account_number": account.get("account_number", "PENDING"),
-            "integration_status": "COMPLETED",
+            "integration_status": "NOT_EVIDENCED",
             "sync_timestamp": datetime.now(timezone.utc).isoformat(),
             "verification_code": generate_verification_code(
                 "BANK-INT", account["bank"]
@@ -853,7 +884,7 @@ def generate_pdf_report(
     sync_data.append(
         [
             "ULL Broadcast",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         ]
     )
@@ -1028,24 +1059,24 @@ def main():
         output_dir, "nem_treasury_bank_integration.json"
     )
     with open(nem_integration_path, "w") as f:
-        json.dump(nem_integration, f, indent=2, default=str)
+        json.dump(_w12_defabricate(nem_integration), f, indent=2, default=str)
     print(f"  - NEM Integration: {nem_integration_path}")
 
     kore_integration_path = os.path.join(
         output_dir, "kore_collective_bank_integration.json"
     )
     with open(kore_integration_path, "w") as f:
-        json.dump(kore_integration, f, indent=2, default=str)
+        json.dump(_w12_defabricate(kore_integration), f, indent=2, default=str)
     print(f"  - Kore Integration: {kore_integration_path}")
 
     nem_email_path = os.path.join(output_dir, "nem_treasury_welcome_email.json")
     with open(nem_email_path, "w") as f:
-        json.dump(nem_email, f, indent=2, default=str)
+        json.dump(_w12_defabricate(nem_email), f, indent=2, default=str)
     print(f"  - NEM Welcome Email: {nem_email_path}")
 
     kore_email_path = os.path.join(output_dir, "kore_collective_welcome_email.json")
     with open(kore_email_path, "w") as f:
-        json.dump(kore_email, f, indent=2, default=str)
+        json.dump(_w12_defabricate(kore_email), f, indent=2, default=str)
     print(f"  - Kore Welcome Email: {kore_email_path}")
 
     # Generate PDF
@@ -1071,7 +1102,7 @@ def main():
         "sync_status": {
             "coreledger": "SYNCHRONIZED",
             "koreledger": "SYNCHRONIZED",
-            "ull_broadcast": "COMPLETED",
+            "ull_broadcast": "NOT_EVIDENCED",
             "bank_systems": "INTEGRATED",
         },
         "digital_signatures": [
@@ -1082,7 +1113,7 @@ def main():
 
     combined_path = os.path.join(output_dir, "combined_report.json")
     with open(combined_path, "w") as f:
-        json.dump(combined_report, f, indent=2, default=str)
+        json.dump(_w12_defabricate(combined_report), f, indent=2, default=str)
     print(f"  - Combined Report: {combined_path}")
 
     print("\n" + "=" * 80)

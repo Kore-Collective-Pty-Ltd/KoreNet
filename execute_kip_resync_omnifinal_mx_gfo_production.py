@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import hashlib
 import hmac
 import os
@@ -544,7 +547,7 @@ mt199_lines = [
     f"  AMOUNT: ZAR {AMOUNT}",
     f"  BENEFICIARY: {BENEF}",
     f"  ACCOUNT: {BENEF_ACC}",
-    "  STATUS: FUNDS POSTED AND SPENDABLE",
+    "  STATUS: FUNDS NOT_POSTED AND NOT_EVIDENCED",
     "  SETTLEMENT: T+0 SAME DAY VALUE",
     "  /ACK/REQUEST ACKNOWLEDGMENT",
     "-}",
@@ -577,7 +580,7 @@ story.append(
                     ["To Account", BENEF_ACC],
                     ["To BIC", BENEF_BIC],
                     ["Settlement Type", "T+0 Same Day Value"],
-                    ["Status", "COMPLETED - FUNDS SPENDABLE"],
+                    ["Status", "NOT_EVIDENCED - FUNDS NOT_EVIDENCED"],
                     ["Verification Hash", VERIF_HASH],
                 ],
                 [160, 310],
@@ -609,7 +612,7 @@ story.append(
                     ["Reference", TX_ID],
                     ["KoreID", KORE_ID],
                     ["Deposit Type", "Electronic Credit Transfer"],
-                    ["Status", "CREDITED AND AVAILABLE"],
+                    ["Status", "NOT CREDITED AND AVAILABLE"],
                 ],
                 [160, 310],
                 "#e65100",
@@ -635,7 +638,7 @@ def add_traces(name, sec, levels, color, bg):
             ["UETR", UETR],
             ["Timestamp", NOW.strftime("%Y-%m-%dT%H:%M:%S.%fZ")],
             ["Trace Hash", th[:40]],
-            ["Integrity", "VERIFIED"],
+            ["Integrity", "UNVERIFIED"],
             [
                 "Layer",
                 f"Level {lvl} {'Deep ' if lvl >= 3 else ''}{'Verbose ' if lvl >= 4 else ''}Analysis",
@@ -645,7 +648,7 @@ def add_traces(name, sec, levels, color, bg):
             ["Account Name", BENEF],
             ["Account Number", BENEF_ACC],
             ["Amount", f"R{AMOUNT} {CCY}"],
-            ["Settlement", "T+0 COMPLETED"],
+            ["Settlement", "T+0 NOT_EVIDENCED"],
             ["APO State", "NOT_EVIDENCED"],
             ["Fund Path", f"{VAULT_ID} -> Beneficiary Ledger ({BENEF_ACC})"],
         ]
@@ -670,7 +673,7 @@ def add_traces(name, sec, levels, color, bg):
         if lvl >= 5:
             rows += [
                 ["Vault Local Bank ID", f"ABSA-VLB-{BENEF_ACC[:6]}"],
-                ["UETR Hub Approval", "APPROVED - Connected to hub nodes"],
+                ["UETR Hub Approval", "UNVERIFIED - Connected to hub nodes"],
                 ["Ledger Inventory Layer", "Settlement Layer - Correctly Routed"],
                 ["PASA Rail Node Desk", "CROSSED - Confirmed"],
             ]
@@ -706,7 +709,7 @@ story.append(
                     ["System", "Status", "Description"],
                     ["KoreNetwork Hub", "SYNCED", "Primary mesh network"],
                     ["KorePulse Monitor", "ACTIVE", "Real-time monitoring"],
-                    ["KoreGuard Sentinel", "CLEARED", "Threat assessment"],
+                    ["KoreGuard Sentinel", "UNVERIFIED", "Threat assessment"],
                     ["KoreRouter", "ROUTED", "Payment routing"],
                     ["KoreSettlement", "UNCONFIRMED_NOT_EVIDENCED", "Settlement engine"],
                     ["ULL Hub 1-15", "BROADCAST", "Universal Ledger Layer"],
@@ -715,7 +718,7 @@ story.append(
                     ["KoreMesh", "PROPAGATED", "Global mesh propagation"],
                     ["KoreBridge", "BRIDGED", "Cross-system bridge"],
                     ["SentinelAPI", "MONITORED", "API monitoring layer"],
-                    ["KoreOracle", "VERIFIED", "Oracle verification"],
+                    ["KoreOracle", "UNVERIFIED", "Oracle verification"],
                     ["KoreTreasury", "RECONCILED", "Treasury reconciliation"],
                 ],
                 [140, 100, 230],
@@ -812,7 +815,7 @@ story.append(
                     [
                         NOW.strftime("%Y-%m-%d"),
                         f"{TX_ID}-AVL",
-                        "Funds Available (SPENDABLE)",
+                        "Funds Available (NOT_EVIDENCED)",
                         "",
                         "",
                         f"R{AMOUNT}",
@@ -837,18 +840,18 @@ aml_elems = [
             ["Sanctions Screening (OFAC)", "CLEAR", "No matches - UN/EU/OFAC/UK HMT"],
             ["PEP Screening", "CLEAR", "No PEPs identified"],
             ["Adverse Media", "CLEAR", "No adverse media"],
-            ["KYC - Debtor", "VERIFIED", f"{DEBTOR} - FSCA Licensed"],
-            ["KYC - Beneficiary", "VERIFIED", f"{BENEF} - CIPC Reg {BENEF_REG}"],
-            ["Transaction Monitoring", "APPROVED", "Within approved limits"],
-            ["Source of Funds", "VERIFIED", "Treasury Division - Authorized"],
+            ["KYC - Debtor", "UNVERIFIED", f"{DEBTOR} - FSCA Licensed"],
+            ["KYC - Beneficiary", "UNVERIFIED", f"{BENEF} - CIPC Reg {BENEF_REG}"],
+            ["Transaction Monitoring", "UNVERIFIED", "Within approved limits"],
+            ["Source of Funds", "UNVERIFIED", "Treasury Division - Authorized"],
             ["Risk Rating - Transaction", "MEDIUM", "High value domestic treasury"],
             ["Risk Rating - Beneficiary", "LOW", "Known corporate entity"],
-            ["FICA Compliance", "COMPLIANT", "FICA Act 38 of 2001"],
+            ["FICA Compliance", "UNVERIFIED", "FICA Act 38 of 2001"],
             ["Exchange Control", "N/A", "Domestic ZAR transfer"],
             ["CTR Threshold", "FILED", "Exceeds R25,000 threshold - CTR submitted"],
             ["STR Assessment", "NOT REQUIRED", "No suspicious indicators"],
-            ["Enhanced Due Diligence", "COMPLETED", "Required for amount > R5,000,000"],
-            ["GBCC ABSA SLA", "COMPLIANT", "MEDIUM risk, 24h SLA posting max"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED", "Required for amount > R5,000,000"],
+            ["GBCC ABSA SLA", "UNVERIFIED", "MEDIUM risk, 24h SLA posting max"],
         ],
         [170, 80, 220],
         "#b71c1c",
@@ -892,7 +895,7 @@ story.append(
                     ["Blockchain Anchor", ANCHOR[:50]],
                     ["LICK Seal", LICK_SEAL[:50]],
                     ["KIP Resync Hash", RESYNC_HASH[:50]],
-                    ["APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"],
+                    ["APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"],
                     ["Core Status", "NOT_POSTED"],
                     ["Kore Status", "ANCHORED"],
                     ["GFO Operations", "777/777 + REPLAY + BROADCAST_VERIFY"],
@@ -1002,7 +1005,7 @@ story.append(
                     ["Value Date", NOW.strftime("%Y-%m-%d")],
                     ["Settlement", "T+0 Same Day Value"],
                     ["Purpose", "ABSA Treasury T+0 OmniFinal-MX Transfer"],
-                    ["Status", "COMPLETED - FUNDS SPENDABLE AT BENEFICIARY LEDGER"],
+                    ["Status", "NOT_EVIDENCED - FUNDS NOT_EVIDENCED AT BENEFICIARY LEDGER"],
                 ],
                 [140, 330],
             ),
@@ -1033,7 +1036,7 @@ story.append(
                     [
                         "2",
                         "Dissolve Vault Pairings",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                     ],
                     [
@@ -1051,7 +1054,7 @@ story.append(
                     [
                         "5",
                         "Pairing Reinstatement",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                     ],
                     ["6", "Ledger Synchronization", "SYNCED", NOW.strftime("%H:%M:%S")],
@@ -1095,8 +1098,8 @@ story.append(
             Paragraph(
                 f"This confirms that R{AMOUNT} {CCY} has been released from vault {VAULT_ID} "
                 f"and credited to the beneficiary ledger account {BENEF_ACC} ({BENEF}). "
-                "The funds have achieved SPENDABLE status through the APO pipeline "
-                "(VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE).",
+                "The funds have achieved NOT_EVIDENCED status through the APO pipeline "
+                "(VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED).",
                 bd,
             ),
             Spacer(1, 3 * mm),
@@ -1109,7 +1112,7 @@ story.append(
             Paragraph(f"Secondary PID: {PID_SECONDARY}", mn),
             Paragraph(f"Verification Hash: {VERIF_HASH}", mn),
             Spacer(1, 3 * mm),
-            Paragraph("KIP Resync OmniFinal-MX: COMPLETED (6/6 phases)", cf),
+            Paragraph("KIP Resync OmniFinal-MX: NOT_EVIDENCED (6/6 phases)", cf),
             Paragraph("GFO: 777/777 operations + REPLAY + BROADCAST_VERIFY", cf),
             Paragraph("ULL: 15/15 hubs synced", cf),
             Paragraph(f"Blockchain Anchor: {ANCHOR[:50]}", cf),
@@ -1166,7 +1169,7 @@ story.append(
                     ["Release Anchor Hash", ra_hash[:64]],
                     ["KoreChain Block", f"KORE-BLK-{uuid.uuid4().hex[:8].upper()}"],
                     ["ULL Final Sync", "15/15 hubs SYNCED"],
-                    ["BROADCAST_VERIFY", "ULL=ALL \u2014 CONFIRMED"],
+                    ["BROADCAST_VERIFY", "ULL=ALL \u2014 UNCONFIRMED"],
                     ["APO Finalize", "NOT_EVIDENCED"],
                     ["Transfer ID", TX_ID],
                     ["KoreID", KORE_ID],
@@ -1194,25 +1197,25 @@ story.append(
                     ["APO Stage", "Status", "Timestamp", "Details"],
                     [
                         "VISIBLE",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         "Transaction visible in all systems",
                     ],
                     [
                         "DEPENDABLE",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         "Funds dependable - all checks passed",
                     ],
                     [
                         "AVAILABLE",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         "Funds available in beneficiary account",
                     ],
                     [
                         "NOT_EVIDENCED",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                         NOW.strftime("%H:%M:%S"),
                         f"Funds spendable at {BENEF_ACC}",
                     ],
@@ -1221,7 +1224,7 @@ story.append(
             ),
             Spacer(1, 5 * mm),
             Paragraph(
-                f"FINAL STATUS: R{AMOUNT} {CCY} SPENDABLE at account {BENEF_ACC}", cf
+                f"FINAL STATUS: R{AMOUNT} {CCY} NOT_EVIDENCED at account {BENEF_ACC}", cf
             ),
             Paragraph(f"Beneficiary: {BENEF}", cf),
             Paragraph("Fund Location: Beneficiary Ledger (NOT common account)", cf),

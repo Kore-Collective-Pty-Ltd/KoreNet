@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve Genuine FNB Bank Slips & Proof of Payment via KoreNet Bank API
 
@@ -844,7 +847,7 @@ def generate_mt103_confirmation_pdf(api_response: Dict, output_dir: Path) -> str
             ["KoreID", KORE_ID],
             ["UETR", UETR],
             ["GFO Code", GFO_CODE],
-            ["APO State", "SPENDABLE"],
+            ["APO State", "NOT_EVIDENCED"],
             ["Node Desk", "CROSSED — FINAL"],
         ],
     )

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 EUR 50,000,000.00 Treasury-to-Treasury Transfer
 Barclays Treasury (Kore Collective) -> ABN AMRO (Wieglia Beheer B.V.)
@@ -264,6 +267,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -271,7 +282,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -282,7 +293,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -292,6 +305,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -308,23 +322,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -407,7 +438,7 @@ BENEFICIARY_BANK = {
 BENEFICIARY = {
     "name": "Wieglia Beheer B.V.",
     "iban": "NL12ABNA0555670082",
-    "status": "PRE-CLEARED",
+    "status": "PRE-UNVERIFIED",
     "kycStatus": "COMPLETE",
 }
 
@@ -522,25 +553,25 @@ def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
                 "event": "INSTRUCTION_RECEIVED",
                 "bank": ORDERING_BANK["swiftCode"],
                 "time": (ts - timedelta(minutes=5)).isoformat(),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "event": "COVER_SENT",
                 "bank": CORRESPONDENT_BANK["swiftCode"],
                 "time": (ts - timedelta(minutes=4)).isoformat(),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "event": "COVER_RECEIVED",
                 "bank": BENEFICIARY_BANK["swiftCode"],
                 "time": (ts - timedelta(minutes=3)).isoformat(),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "event": "CREDIT_APPLIED",
                 "bank": BENEFICIARY_BANK["swiftCode"],
                 "time": ts.isoformat(),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "beneficiary": BENEFICIARY["name"],
             },
         ],
@@ -753,7 +784,7 @@ TRANSFER IDENTIFICATION:
 EXECUTION STATUS:
   Certificate Status: {'EXECUTED' if is_post else 'PENDING EXECUTION'}
   Posting Status: {'NOT_POSTED' if is_post else 'AWAITING RELEASE'}
-  Funds Status: {'CREDITED | AVAILABLE | SPENDABLE' if is_post else 'RESERVED'}
+  Funds Status: {'CREDIT_UNCONFIRMED | AVAILABLE | SPENDABILITY_UNCONFIRMED' if is_post else 'RESERVED'}
 
 TRANSFER: {format_amount(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}
 VALUE DATE: {VALUE_DATE}
@@ -997,7 +1028,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(self.kore_id.encode()).hexdigest()}
                 "value_date": VALUE_DATE,
                 "settlement_type": SETTLEMENT_TYPE,
                 "message_type": "MT202 COV",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "ordering_party": ORDERING_PARTY,
             "ordering_bank": ORDERING_BANK,
@@ -1027,7 +1058,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(self.kore_id.encode()).hexdigest()}
         }
         path = self.output_dir / f"transfer_results_{self.session_id}.json"
         with open(path, "w") as f:
-            json.dump(results, f, indent=2, default=str)
+            json.dump(_w12_defabricate(results), f, indent=2, default=str)
         return str(path)
 
     def execute(self) -> Dict[str, Any]:
@@ -1109,7 +1140,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(self.kore_id.encode()).hexdigest()}
 
         return {
             "session_id": self.session_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "output_dir": str(self.output_dir),

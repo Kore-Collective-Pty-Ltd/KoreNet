@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Stanbic Bank Uganda - Official Customer Copy Documents
 =======================================================
@@ -556,11 +559,11 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
     # Status
     story.append(Paragraph("TRANSACTION STATUS", section_style))
     status_data = [
-        ["Status", "ACCEPTED SETTLEMENT COMPLETED (ACSC)"],
+        ["Status", "UNVERIFIED SETTLEMENT NOT_EVIDENCED (ACSC)"],
         ["Settlement", "T+0 - SAME DAY VALUE"],
-        ["Credit Confirmation", "FUNDS CREDITED"],
-        ["Availability", "IMMEDIATELY AVAILABLE - SPENDABLE"],
-        ["Compliance", "AML/KYC/PEP - CLEARED"],
+        ["Credit Confirmation", "FUNDS NOT CREDITED"],
+        ["Availability", "IMMEDIATELY AVAILABLE - NOT_EVIDENCED"],
+        ["Compliance", "AML/KYC/PEP - UNVERIFIED"],
     ]
     status_table = Table(status_data, colWidths=[2.2 * inch, 4.2 * inch])
     status_table.setStyle(
@@ -794,8 +797,8 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
         ["Credit Date", "19 March 2026"],
         ["Credit Time", "22:53:21 UTC"],
         ["Value Date", "19 March 2026"],
-        ["Availability", "IMMEDIATE - SPENDABLE"],
-        ["APO Fund Status", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"],
+        ["Availability", "IMMEDIATE - NOT_EVIDENCED"],
+        ["APO Fund Status", "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"],
     ]
     amt_table = Table(amt_data, colWidths=[2.2 * inch, 4.2 * inch])
     amt_table.setStyle(
@@ -877,11 +880,11 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     # Settlement Status
     story.append(Paragraph("SETTLEMENT STATUS", section_style))
     settlement_data = [
-        ["Settlement Status", "ACCEPTED SETTLEMENT COMPLETED (ACSC)"],
+        ["Settlement Status", "UNVERIFIED SETTLEMENT NOT_EVIDENCED (ACSC)"],
         ["Settlement Type", "T+0 (Same Day Value)"],
-        ["GFO Protocol", "777 Operations - ALL COMPLETED"],
-        ["Compliance Status", "AML/KYC/PEP - CLEARED"],
-        ["Customer Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
+        ["GFO Protocol", "777 Operations - ALL NOT_EVIDENCED"],
+        ["Compliance Status", "AML/KYC/PEP - UNVERIFIED"],
+        ["Customer Status", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"],
     ]
     settlement_table = Table(settlement_data, colWidths=[2.2 * inch, 4.2 * inch])
     settlement_table.setStyle(

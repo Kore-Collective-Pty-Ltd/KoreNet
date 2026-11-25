@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Charles Schwab Treasury Account - 1T USD CoreLedger Deposit
 ============================================================
@@ -501,27 +504,27 @@ class CharlesSchwabDepositOrchestrator:
 
         validations = {
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "FinCEN", "SEC"],
             },
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "source": "Treasury Capital Injection",
                 "documentation": "Board Resolution / Treasury Authorization",
             },
             "treasury_authorization": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
                 "approval_id": f"TREAS-{uuid.uuid4().hex[:8].upper()}",
             },
             "account_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "bank": CHARLES_SCHWAB_ACCOUNT["bankName"],
                 "swift": CHARLES_SCHWAB_ACCOUNT["swiftCode"],
                 "routing": CHARLES_SCHWAB_ACCOUNT["routingNumber"],
@@ -590,7 +593,7 @@ class CharlesSchwabDepositOrchestrator:
             )
 
         self.log_operation(
-            "Escrow Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
+            "Escrow Contract Creation", "NOT_EVIDENCED", {"escrow_id": self.escrow_id}
         )
         return escrow_contract
 
@@ -626,7 +629,7 @@ class CharlesSchwabDepositOrchestrator:
             "escrow_id": self.escrow_id,
             "value_date": datetime.now().strftime("%Y-%m-%d"),
             "posting_date": datetime.now(timezone.utc).isoformat(),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "balance_after": DEPOSIT_AMOUNT,
             "signatory": SIGNATORY["name"],
         }
@@ -693,7 +696,7 @@ class CharlesSchwabDepositOrchestrator:
             "orchestrator": "KoreOrchestrator",
             "router": "KoreRouter",
             "escrow_framework": "KoreNet Escrow Framework",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settled_at": datetime.now(timezone.utc).isoformat(),
             "confirmation": {
                 "treasury_confirmed": True,
@@ -840,7 +843,7 @@ class CharlesSchwabDepositOrchestrator:
             "currency": DEPOSIT_CURRENCY,
             "account": CHARLES_SCHWAB_ACCOUNT["accountName"],
             "bank": CHARLES_SCHWAB_ACCOUNT["bankName"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -863,7 +866,7 @@ class CharlesSchwabDepositOrchestrator:
         }
 
         self.log_operation(
-            "ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)}
+            "ULL Broadcast", "NOT_EVIDENCED", {"targets": len(ULL_BROADCAST_TARGETS)}
         )
         return ull_broadcast
 
@@ -899,7 +902,7 @@ class CharlesSchwabDepositOrchestrator:
             "authorized_signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "blockchain_anchor": self.blockchain_anchor,
             "settlement_type": SETTLEMENT_TYPE,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "digital_signatures": {
                 "primary": "Bryan Wayne Maiden - Governor",
@@ -976,7 +979,7 @@ class CharlesSchwabDepositOrchestrator:
             ["Amount:", format_currency(DEPOSIT_AMOUNT, DEPOSIT_CURRENCY)],
             ["Currency:", DEPOSIT_CURRENCY],
             ["Settlement Type:", SETTLEMENT_TYPE],
-            ["Status:", "COMPLETED"],
+            ["Status:", "NOT_EVIDENCED"],
         ]
         deposit_table = Table(deposit_data, colWidths=[2 * inch, 4.5 * inch])
         deposit_table.setStyle(

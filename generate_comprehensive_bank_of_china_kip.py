@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import os
 import time
@@ -47,7 +50,7 @@ class ComprehensiveBankOfChinaKIPGenerator:
                 "intermediaryBank": "Bank of China New York",
                 "intermediarySwift": "BKCHUS33",
                 "settlementType": "T+1_STANDARD",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "address": "1 Garden Road, Central, Hong Kong",
                 "country": "HONG_KONG",
                 "processingDate": self.timestamp.strftime("%Y%m%d"),
@@ -80,7 +83,7 @@ class ComprehensiveBankOfChinaKIPGenerator:
                 "vault_evidence": {
                     "source_vault": "KV-MASTER-EUR-500B",
                     "vault_operation": "DRAWDOWN",
-                    "authorization_level": "LICK-APPROVED",
+                    "authorization_level": "LICK-UNVERIFIED",
                     "compliance_checks": ["AML", "KYC", "SANCTIONS", "PEP", "OFAC"],
                     "audit_trail": "COMPLETE",
                     "vault_certificate": f"VAULT-CERT-BOC-{hex(int(time.time()))[-8:].upper()}",
@@ -99,7 +102,7 @@ class ComprehensiveBankOfChinaKIPGenerator:
                 },
                 "compliance_and_approvals": {
                     "regulatory_framework": "HONG_KONG_MONETARY_AUTHORITY",
-                    "authorization": "LICK-APPROVED",
+                    "authorization": "LICK-UNVERIFIED",
                     "approved_by": [
                         "General Benjii",
                         "BW Maiden",
@@ -108,10 +111,10 @@ class ComprehensiveBankOfChinaKIPGenerator:
                     "compliance_status": "FULLY_COMPLIANT",
                     "risk_assessment": "LOW_RISK",
                     "settlement_finality": "IRREVOCABLE",
-                    "aml_status": "CLEARED",
-                    "kyc_status": "VERIFIED",
+                    "aml_status": "UNVERIFIED",
+                    "kyc_status": "UNVERIFIED",
                     "sanctions_check": "PASSED",
-                    "pep_check": "CLEARED",
+                    "pep_check": "UNVERIFIED",
                     "ofac_check": "PASSED",
                     "aml_certificate": f"AML-CERT-BOC-{hex(int(time.time()))[-8:].upper()}",
                     "kyc_certificate": f"KYC-CERT-BOC-{hex(int(time.time()))[-8:].upper()}",
@@ -187,9 +190,9 @@ class ComprehensiveBankOfChinaKIPGenerator:
                     "payment_slip": f"PAY-SLIP-BOC-{hex(int(time.time()))[-8:].upper()}",
                     "branded_confirmation": f"BRAND-CONF-BOC-{hex(int(time.time()))[-8:].upper()}",
                     "swift_confirmation": f"SWIFT-CONF-BOC-{hex(int(time.time()))[-8:].upper()}",
-                    "beneficiary_confirmation": "CONFIRMED",
-                    "amount_verification": "VERIFIED",
-                    "settlement_confirmation": "SETTLED",
+                    "beneficiary_confirmation": "UNCONFIRMED",
+                    "amount_verification": "UNVERIFIED",
+                    "settlement_confirmation": "UNCONFIRMED",
                 },
                 "assurance_anchors": {
                     "lick_notarization": {
@@ -215,7 +218,7 @@ class ComprehensiveBankOfChinaKIPGenerator:
             },
             "complianceCertification": {
                 "regulatoryFramework": "HONG_KONG_MONETARY_AUTHORITY",
-                "authorization": "LICK-APPROVED",
+                "authorization": "LICK-UNVERIFIED",
                 "approvedBy": [
                     "General Benjii",
                     "BW Maiden",
@@ -224,7 +227,7 @@ class ComprehensiveBankOfChinaKIPGenerator:
                 "complianceStatus": "FULLY_COMPLIANT",
                 "riskAssessment": "LOW_RISK",
                 "settlementFinality": "IRREVOCABLE",
-                "amlStatus": "CLEARED",
+                "amlStatus": "UNVERIFIED",
                 "sanctionsCheck": "PASSED",
                 "antiTamperingFeatures": [
                     "DIGITAL_SIGNATURE_VERIFICATION",
@@ -242,7 +245,7 @@ class ComprehensiveBankOfChinaKIPGenerator:
             "digitalSignatures": [
                 f"KIP-SIG-{self.kore_id}-{hex(int(time.time()))[-8:].upper()}",
                 f"TIMESTAMP-SIG-{self.timestamp.isoformat()}",
-                f"VERIFICATION-HASH-SHA256-{self.kore_id}-VERIFIED",
+                f"VERIFICATION-HASH-SHA256-{self.kore_id}-UNVERIFIED",
                 f"LICK-NOTARY-SIG-{hex(int(time.time()))[-8:].upper()}",
                 f"BLOCKCHAIN-ANCHOR-SIG-{hex(int(time.time()))[-8:].upper()}",
             ],

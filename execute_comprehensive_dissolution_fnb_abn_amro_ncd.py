@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Dissolution Operations - FNB, ABN AMRO, and NCD Courtesy Deposits
 ================================================================================
@@ -726,7 +729,7 @@ class ComprehensiveDissolutionWorkflow:
             raise RuntimeError(f"Orchestrator init API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "run_id": self.run_id,
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
@@ -1141,7 +1144,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("MASTER_VAULT_SYNC")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }
@@ -1193,7 +1196,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("ULL_BROADCAST")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "targets": ULL_TARGETS,
             "broadcast_results": broadcast_results,
         }
@@ -1242,7 +1245,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("PAIRING_REFORM")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }
@@ -1295,7 +1298,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("LEDGER_SYNC")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "ledgers": LEDGER_SYSTEMS,
             "ledger_results": ledger_results,
         }
@@ -1334,7 +1337,7 @@ class ComprehensiveDissolutionWorkflow:
         docs_generated.append(mt199_path)
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documents_generated": docs_generated,
         }
 

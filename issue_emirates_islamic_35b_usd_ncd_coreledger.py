@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Emirates Islamic Bank 35B USD NCD Issuance with CoreLedger Courtesy Deposit
 ============================================================================
@@ -722,7 +725,7 @@ class EmiratesIslamicNCDOrchestrator:
 
         validation_result = {
             "phase": "1_validate_and_prepare",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "validations": {
                 "bank_details": {
@@ -779,7 +782,7 @@ class EmiratesIslamicNCDOrchestrator:
 
         ncd_instrument = {
             "phase": "2_create_ncd_instrument",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "instrument": {
                 "certificate_id": self.certificate_id,
@@ -900,7 +903,7 @@ class EmiratesIslamicNCDOrchestrator:
         # Execute CoreLedger deposit
         deposit_result = {
             "phase": "3_coreledger_courtesy_deposit",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "deposit": deposit_payload,
             "execution": {
@@ -946,7 +949,7 @@ class EmiratesIslamicNCDOrchestrator:
             {
                 "deposit_id": self.deposit_id,
                 "amount": NCD_CONFIG["principal_amount_usd"],
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
             },
         )
         self.results["uv_events"].append(uv_event)
@@ -1006,7 +1009,7 @@ class EmiratesIslamicNCDOrchestrator:
 
         registration_result = {
             "phase": "4_clearstream_registration",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "registration": {
                 "isin": self.isin,
@@ -1094,7 +1097,7 @@ class EmiratesIslamicNCDOrchestrator:
 
         broadcast_result = {
             "phase": "5_ull_broadcast",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "broadcast": {
                 "ull_transaction_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
@@ -1147,7 +1150,7 @@ class EmiratesIslamicNCDOrchestrator:
 
         documentation_result = {
             "phase": "6_generate_documentation",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "documents": [],
         }

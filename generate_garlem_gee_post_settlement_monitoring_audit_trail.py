@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GARLEM GEE INVESTMENTS Post-Settlement Monitoring and Audit Trail Generator
 ============================================================================
@@ -72,7 +75,7 @@ TRANSFER = {
     "omnivision_id": "OV-B755AC90",
     "execution_time": "2026-01-01T10:54:11+00:00",
     "settlement_time": "2026-01-01T10:54:21+00:00",
-    "settlement_status": "SETTLED",
+    "settlement_status": "UNCONFIRMED",
     "gfo_status": "COMPLETE",
     "funds_visible": True,
     "funds_spendable": True,
@@ -83,7 +86,7 @@ TRANSFER = {
         "mt103_generated": True,
         "pacs008_generated": True,
         "gpi_tracker_status": "ACSC",
-        "credit_confirmation_status": "CONFIRMED",
+        "credit_confirmation_status": "UNCONFIRMED",
         "ack_reference": "ACK-CA9F41FF",
     },
 }
@@ -218,10 +221,10 @@ def generate_post_settlement_monitoring_pdf():
             "settlement_time": TRANSFER["settlement_time"],
             "hours_since_settlement": hours_since_settlement,
             "finality_type": TRANSFER["settlement_type"],
-            "rail_acknowledgement": "CONFIRMED",
+            "rail_acknowledgement": "UNCONFIRMED",
             "gpi_status": "UETR_COMPLETED",
             "gpi_tracker_status": TRANSFER["swift_confirmation"]["gpi_tracker_status"],
-            "bank_posting_status": "POSTED",
+            "bank_posting_status": "NOT_POSTED",
             "reversal_window": "CLOSED",
             "irrevocability_confirmed": True,
         },
@@ -231,13 +234,13 @@ def generate_post_settlement_monitoring_pdf():
                 "account": TRANSFER["source_account"],
                 "name": TRANSFER["source_name"],
                 "amount": f"-{TRANSFER['amount']:,.2f}",
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
             "credit_entry": {
                 "account": TRANSFER["destination_account"],
                 "name": TRANSFER["destination_name"],
                 "amount": f"+{TRANSFER['amount']:,.2f}",
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
             "net_position": "ZERO (BALANCED)",
             "ull_sync_status": "SYNCHRONIZED",
@@ -261,8 +264,8 @@ def generate_post_settlement_monitoring_pdf():
             "exception_count": 0,
         },
         "swift_confirmation_status": {
-            "mt103_confirmation": "DELIVERED",
-            "pacs008_confirmation": "DELIVERED",
+            "mt103_confirmation": "UNVERIFIED",
+            "pacs008_confirmation": "UNVERIFIED",
             "gpi_tracker": TRANSFER["swift_confirmation"]["gpi_tracker_status"],
             "credit_transfer_confirmation": TRANSFER["swift_confirmation"][
                 "credit_confirmation_status"
@@ -271,27 +274,27 @@ def generate_post_settlement_monitoring_pdf():
         },
         "operational_risk": {
             "status": "NO ALERTS",
-            "multi_signer_approval": "VERIFIED (4/4 SIGNATORIES)",
+            "multi_signer_approval": "UNVERIFIED (4/4 SIGNATORIES)",
             "threshold_check": "PASSED",
             "unusual_activity_alerts": 0,
             "routing_anomalies": False,
             "system_warnings": 0,
         },
         "beneficiary_confirmation": {
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "funds_visible": TRANSFER["funds_visible"],
             "funds_spendable": TRANSFER["funds_spendable"],
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "credit_advice_sent": True,
-            "notification_status": "DELIVERED",
+            "notification_status": "UNVERIFIED",
             "posting_confirmed": True,
         },
         "compliance_surveillance": {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "compliance_cert": TRANSFER["compliance_cert"],
-            "aml_status": "CLEARED",
+            "aml_status": "UNVERIFIED",
             "sanctions_status": "PASSED",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "risk_classification": TRANSFER["risk_classification"],
             "post_event_escalations": 0,
             "audit_artifacts_retained": True,
@@ -311,7 +314,7 @@ def generate_post_settlement_monitoring_pdf():
             "operations_completed": 16,
             "clsl_status": "FINALIZED",
             "lcr_status": "COMMITTED",
-            "shade_tags": "CLEARED",
+            "shade_tags": "UNVERIFIED",
         },
         "account_orchestro": {
             "orchestro_id": TRANSFER["orchestro_id"],
@@ -321,7 +324,7 @@ def generate_post_settlement_monitoring_pdf():
         "uv_status": {
             "session_id": TRANSFER["uv_session_id"],
             "visibility_level": "FULL",
-            "apo_states": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apo_states": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         },
         "omnivision_status": {
             "omnivision_id": TRANSFER["omnivision_id"],
@@ -416,7 +419,7 @@ def _generate_monitoring_pdf(path, monitoring_id, data):
         ["Settlement Finality", "IRREVOCABLE"],
         ["Ledger Reconciliation", "RECONCILED"],
         ["Exception Status", "NO EXCEPTIONS DETECTED"],
-        ["Compliance Status", "COMPLIANT"],
+        ["Compliance Status", "UNVERIFIED"],
         ["Overall Status", "HEALTHY - NO ISSUES"],
     ]
 
@@ -450,7 +453,7 @@ def _generate_monitoring_pdf(path, monitoring_id, data):
         ["gpi Tracker Status", data["settlement_finality"]["gpi_tracker_status"]],
         ["Bank Posting Status", data["settlement_finality"]["bank_posting_status"]],
         ["Reversal Window", data["settlement_finality"]["reversal_window"]],
-        ["Irrevocability", "CONFIRMED"],
+        ["Irrevocability", "UNCONFIRMED"],
     ]
 
     finality_table = Table(finality_data, colWidths=[2 * inch, 4.5 * inch])
@@ -578,15 +581,15 @@ def _generate_monitoring_pdf(path, monitoring_id, data):
         ["Account Number", TRANSFER["destination_account"]],
         ["Bank", TRANSFER["destination_bank"]],
         ["SWIFT", TRANSFER["destination_swift"]],
-        ["Funds Visible", "YES"],
-        ["Funds Spendable", "YES"],
+        ["Funds Visible", "UNVERIFIED"],
+        ["Funds Spendable", "UNVERIFIED"],
         ["APO State", data["beneficiary_confirmation"]["apo_state"]],
-        ["Credit Advice Sent", "YES"],
+        ["Credit Advice Sent", "UNVERIFIED"],
         [
             "Notification Status",
             data["beneficiary_confirmation"]["notification_status"],
         ],
-        ["Posting Confirmed", "YES"],
+        ["Posting Confirmed", "UNVERIFIED"],
     ]
 
     beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4.5 * inch])
@@ -734,7 +737,7 @@ def _generate_monitoring_text(monitoring_id, data):
         "SETTLEMENT FINALITY: IRREVOCABLE",
         "LEDGER RECONCILIATION: RECONCILED",
         "EXCEPTION STATUS: NO EXCEPTIONS",
-        "COMPLIANCE STATUS: COMPLIANT",
+        "COMPLIANCE STATUS: UNVERIFIED",
         "",
         "=" * 80,
         "DIGITAL NOTARIZATION",
@@ -769,84 +772,84 @@ def generate_audit_trail_pdf():
             {
                 "phase": 1,
                 "name": "Pre-execution Validation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": "2026-01-01T10:54:11+00:00",
             },
             {
                 "phase": 2,
                 "name": "LICK Authentication (All Variants)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "variants": 11,
             },
             {
                 "phase": 3,
                 "name": "Account Orchestro Integration",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "orchestro_id": TRANSFER["orchestro_id"],
             },
             {
                 "phase": 4,
                 "name": "UV Activation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "session_id": TRANSFER["uv_session_id"],
             },
             {
                 "phase": 5,
                 "name": "OmniVision Integration",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "omnivision_id": TRANSFER["omnivision_id"],
             },
             {
                 "phase": 6,
                 "name": "Escrow Smart Contract",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "escrow_id": TRANSFER["escrow_id"],
             },
             {"phase": 7, "name": "Treasury Fund Reservation", "status": "COMPLETED"},
             {
                 "phase": 8,
                 "name": "SWIFT Message Generation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "mt103": True,
                 "pacs008": True,
             },
-            {"phase": 9, "name": "Transfer Execution", "status": "COMPLETED"},
+            {"phase": 9, "name": "Transfer Execution", "status": "NOT_EVIDENCED"},
             {
                 "phase": 10,
                 "name": "SWIFT gpi Tracker",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "tracker_status": "ACSC",
             },
             {
                 "phase": 11,
                 "name": "Settlement Confirmation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "settlement_type": "T+0",
             },
             {
                 "phase": 12,
                 "name": "SWIFT Credit Transfer Confirmation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "phase": 13,
                 "name": "ULL Broadcast",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets": 12,
             },
             {
                 "phase": 14,
                 "name": "Release Workflow",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "steps": 8,
             },
             {
                 "phase": 15,
                 "name": "GFO Protocol",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "operations": 16,
             },
-            {"phase": 16, "name": "KIP Resync", "status": "COMPLETED"},
+            {"phase": 16, "name": "KIP Resync", "status": "NOT_EVIDENCED"},
             {"phase": 17, "name": "Documentation Generation", "status": "COMPLETED"},
         ],
         "gfo_operations": [
@@ -857,12 +860,12 @@ def generate_audit_trail_pdf():
             {"variant": v, "status": "AUTHENTICATED"} for v in LICK_VARIANTS
         ],
         "compliance": {
-            "kyc_aml": "CLEARED",
+            "kyc_aml": "UNVERIFIED",
             "sanctions": "PASSED",
-            "source_of_funds": "VERIFIED",
-            "sarb_compliance": "COMPLIANT",
-            "basel_iii": "COMPLIANT",
-            "fatf_travel_rule": "COMPLIANT",
+            "source_of_funds": "UNVERIFIED",
+            "sarb_compliance": "UNVERIFIED",
+            "basel_iii": "UNVERIFIED",
+            "fatf_travel_rule": "UNVERIFIED",
         },
         "release_codes": {
             "escrow_id": TRANSFER["escrow_id"],
@@ -1135,12 +1138,12 @@ def _generate_audit_pdf(path, audit_id, data):
 
     compliance_data = [
         ["Check", "Status"],
-        ["KYC/AML Clearance", "CLEARED"],
+        ["KYC/AML Clearance", "UNVERIFIED"],
         ["Sanctions Screening (OFAC)", "PASSED"],
-        ["Source of Funds Verification", "VERIFIED"],
-        ["SARB Compliance", "COMPLIANT"],
-        ["Basel III Compliance", "COMPLIANT"],
-        ["FATF Travel Rule", "COMPLIANT"],
+        ["Source of Funds Verification", "UNVERIFIED"],
+        ["SARB Compliance", "UNVERIFIED"],
+        ["Basel III Compliance", "UNVERIFIED"],
+        ["FATF Travel Rule", "UNVERIFIED"],
         ["Risk Classification", TRANSFER["risk_classification"].upper()],
     ]
 
@@ -1258,10 +1261,10 @@ def _generate_audit_text(audit_id, data):
         f"Source: {TRANSFER['source_name']} ({TRANSFER['source_account']})",
         f"Beneficiary: {TRANSFER['destination_name']} ({TRANSFER['destination_account']})",
         "",
-        "EXECUTION PHASES: 17 COMPLETED",
-        "GFO OPERATIONS: 16 COMPLETED",
+        "EXECUTION PHASES: 17 NOT_EVIDENCED",
+        "GFO OPERATIONS: 16 NOT_EVIDENCED",
         "LICK VARIANTS: 11 AUTHENTICATED",
-        "SETTLEMENT STATUS: SETTLED",
+        "SETTLEMENT STATUS: UNCONFIRMED",
         "GFO STATUS: COMPLETE",
         "",
         "=" * 80,

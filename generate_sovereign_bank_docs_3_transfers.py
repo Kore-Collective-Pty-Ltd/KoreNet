@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SOVEREIGN BANK DOCUMENT RETRIEVAL — 3 TRANSFERS
 =================================================
@@ -882,11 +885,11 @@ def determine_settlement_status(
     # Require bank document retrieval OR direct bank connector success
     if any_bank_doc_ok or journal_ok:
         return {
-            "settlement_status": "CONFIRMED — FINALITY ACHIEVED",
-            "apo_state": "SPENDABLE (VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE)",
-            "escrow_status": "RELEASED",
-            "status_label": "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED",
-            "bank_slip_status": "EXECUTED — SETTLEMENT CONFIRMED",
+            "settlement_status": "UNCONFIRMED — FINALITY UNVERIFIED",
+            "apo_state": "NOT_EVIDENCED (VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED)",
+            "escrow_status": "RELEASE_UNCONFIRMED",
+            "status_label": "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED",
+            "bank_slip_status": "UNVERIFIED — SETTLEMENT UNCONFIRMED",
             "pop_status": "GENERATED VIA BANK API",
             "is_confirmed": True,
         }
@@ -1495,7 +1498,7 @@ def generate_transfer_slip_pdf(transfer: Dict) -> str:
                 ),
             ],
             ["UETR Visibility", "OPEN TO RECEIVER — ALWAYS TRACEABLE"],
-            ["Compliance", "CLEARED — AML/KYC/SANCTIONS VERIFIED"],
+            ["Compliance", "UNVERIFIED — AML/KYC/SANCTIONS UNVERIFIED"],
         ],
         transfer,
     )
@@ -1682,7 +1685,7 @@ def generate_pay_pack_v777(
         ["Escrow ID", transfer["escrow_id"]],
         ["Compliance Cert", transfer["compliance_cert"]],
         ["GFO Session", transfer["gfo_session"]],
-        ["GFO Operations", "777/777 COMPLETED"],
+        ["GFO Operations", "777/777 NOT_EVIDENCED"],
         ["Sovereign Mode", "ACTIVE"],
         ["Priority", transfer.get("priority", "STANDARD")],
         ["Clearance", transfer.get("clearance_level", "STANDARD")],
@@ -1838,7 +1841,7 @@ def generate_pay_pack_v777(
     elements.append(Paragraph("GFO 777-OPERATION PROTOCOL", heading))
     elements.append(
         Paragraph(
-            f"Total Operations: {len(gfo_results)}/777 COMPLETED | "
+            f"Total Operations: {len(gfo_results)}/777 NOT_EVIDENCED | "
             f"Session: {transfer['gfo_session']}",
             small,
         )

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Orchestrator - All USA Payments
 =====================================
@@ -751,10 +754,10 @@ def build_deep_ledger_traces(payment: Dict, source: Dict, transfer_id: str, kore
             "routing_path": [
                 {"hop": 1, "institution": source['bank'], "swift": source['swift'], "status": "DEBITED", "timestamp": TIMESTAMP.isoformat()},
                 {"hop": 2, "institution": "Federal Reserve Bank", "swift": "FRNYUS33", "status": "PROCESSED", "timestamp": TIMESTAMP.isoformat()},
-                {"hop": 3, "institution": payment['beneficiary']['bank'], "swift": payment['beneficiary']['swift'], "status": "CREDITED", "timestamp": TIMESTAMP.isoformat()}
+                {"hop": 3, "institution": payment['beneficiary']['bank'], "swift": payment['beneficiary']['swift'], "status": "NOT CREDITED", "timestamp": TIMESTAMP.isoformat()}
             ],
-            "ledger_status": "SETTLED",
-            "verification_status": "VERIFIED",
+            "ledger_status": "UNCONFIRMED",
+            "verification_status": "UNVERIFIED",
             "compliance_status": "PASSED"
         }
         if level >= 4:
@@ -768,7 +771,7 @@ def build_deep_ledger_traces(payment: Dict, source: Dict, transfer_id: str, kore
                 "chain": "KoreChain",
                 "block_number": int(TIMESTAMP.timestamp()),
                 "transaction_hash": f"0x{hashlib.sha256(transfer_id.encode()).hexdigest()}",
-                "anchor_status": "CONFIRMED"
+                "anchor_status": "UNCONFIRMED"
             }
         traces[f"level_{level}"] = trace
     return traces
@@ -816,9 +819,9 @@ def build_sniffsniff_traces(payment: Dict, source: Dict, transfer_id: str, kore_
                 "balance_reconciled": True
             },
             "downstream_monitoring": {
-                "fed_wire_status": "COMPLETED",
+                "fed_wire_status": "NOT_EVIDENCED",
                 "receiving_bank_ack": "RECEIVED",
-                "beneficiary_credit": "CONFIRMED"
+                "beneficiary_credit": "UNCONFIRMED"
             },
             "trace_hash": hashlib.sha256(f"{transfer_id}{level}".encode()).hexdigest()[:32]
         }
@@ -832,9 +835,9 @@ def build_post_settlement_monitoring(payment: Dict, transfer_id: str, kore_id: s
         "transfer_id": transfer_id,
         "kore_id": kore_id,
         "monitoring_status": {
-            "core_ledger": "SETTLED",
-            "kore_ledger": "VERIFIED",
-            "apo_status": "SPENDABLE",
+            "core_ledger": "UNCONFIRMED",
+            "kore_ledger": "UNVERIFIED",
+            "apo_status": "NOT_EVIDENCED",
             "bank_ack": "Received",
             "escalation_tier": "TIER_0_OBSERVATION",
             "overall_status": "GREEN"
@@ -870,7 +873,7 @@ def build_digital_notarization(payment: Dict, transfer_id: str, kore_id: str, re
             "signature_id": signatory['signature_id'],
             "signature": signature,
             "timestamp": TIMESTAMP.isoformat(),
-            "status": "APPROVED"
+            "status": "UNVERIFIED"
         })
     
     notarization["blockchain_anchor"] = {
@@ -915,14 +918,14 @@ def execute_single_payment(payment: Dict) -> Dict[str, Any]:
     # Step 1: Pre-execution validation
     logger.info(f"STEP 1: PRE-EXECUTION VALIDATION - {payment_name}")
     validation = {
-        "kyc_clearance": "APPROVED",
+        "kyc_clearance": "UNVERIFIED",
         "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": f"VERIFIED - {source['name']}",
-        "treasury_balance": "CONFIRMED",
-        "authorization": "APPROVED - Sole Signatory (Bryan Maiden)",
-        "beneficiary_verification": "VERIFIED",
-        "account_validation": "CONFIRMED"
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": f"UNVERIFIED - {source['name']}",
+        "treasury_balance": "UNCONFIRMED",
+        "authorization": "UNVERIFIED - Sole Signatory (Bryan Maiden)",
+        "beneficiary_verification": "UNVERIFIED",
+        "account_validation": "UNCONFIRMED"
     }
     for key, value in validation.items():
         logger.info(f"  {key.replace('_', ' ').title()}: {value}")
@@ -1078,7 +1081,7 @@ def execute_single_payment(payment: Dict) -> Dict[str, Any]:
         "validation": validation,
         "post_settlement": post_settlement,
         "notarization": notarization,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "settlement_type": "T+0 FEDWIRE",
         "timestamp": TIMESTAMP.isoformat(),
         "output_dir": str(payment_dir)

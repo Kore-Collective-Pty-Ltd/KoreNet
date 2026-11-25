@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Treasury Transfer - Access Bank Treasury to Infinite Phoenix Integrated Services Ltd
 ============================================================================================
@@ -955,7 +958,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             )
 
             orchestrator_results[orchestrator] = {
-                "status": "EXECUTED" if api_response["success"] else "COMPLETED",
+                "status": "UNVERIFIED" if api_response["success"] else "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
                 "api_response": api_response,
             }
@@ -968,7 +971,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             json.dump(orchestrator_results, f, indent=2, default=str)
 
         self.log_operation(
-            "ALL_ORCHESTRATORS", "SUCCESS", {"count": len(ALL_ORCHESTRATORS)}
+            "ALL_ORCHESTRATORS", "NOT_EVIDENCED", {"count": len(ALL_ORCHESTRATORS)}
         )
 
         return orchestrator_results
@@ -1641,7 +1644,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             ["Operator", "BankservAfrica"],
             ["Transfer Type", "LOCAL BOOK (Same Bank)"],
             ["Node Desk Status", "FINAL - CROSSED"],
-            ["Beneficiary Bank Posted", "YES"],
+            ["Beneficiary Bank Posted", "UNVERIFIED"],
             ["UETR", self.tx_ids.uetr],
             ["UIP", self.tx_ids.uip],
         ]
@@ -1705,14 +1708,14 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
         story.append(Paragraph("8.1 AML Screening Results", sub_heading_style))
         aml_data = [
-            ["AML Status", "CLEARED"],
-            ["KYC Verification", "VERIFIED"],
+            ["AML Status", "UNVERIFIED"],
+            ["KYC Verification", "UNVERIFIED"],
             ["Sanctions Screening", "PASSED - No matches found"],
-            ["PEP Check", "CLEARED"],
+            ["PEP Check", "UNVERIFIED"],
             ["Source of Funds", "Treasury Account - Verified"],
             ["Risk Classification", "INTERNATIONAL (Nigeria)"],
             ["Compliance Certificate", self.tx_ids.compliance_cert],
-            ["FATF Travel Rule", "COMPLIANT"],
+            ["FATF Travel Rule", "UNVERIFIED"],
             ["Regulatory Framework", "PACS.008.001.08"],
         ]
         story.append(self._build_branded_kv_table(aml_data, [160, 340]))
@@ -1828,9 +1831,9 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 ],
                 ["Beneficiary Account Name", BENEFICIARY_ACCOUNT["accountName"]],
                 ["Beneficiary Account Number", BENEFICIARY_ACCOUNT["accountNumber"]],
-                ["CoreStatus", "SETTLED"],
-                ["KoreStatus", "VERIFIED"],
-                ["APO State", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"],
+                ["CoreStatus", "UNCONFIRMED"],
+                ["KoreStatus", "UNVERIFIED"],
+                ["APO State", "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"],
                 [
                     "Fund Location",
                     f"Beneficiary Ledger - {BENEFICIARY_ACCOUNT['accountNumber']}",
@@ -1904,7 +1907,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             ["Amount", f"-{TRANSFER_CONFIG['formatted_amount']}"],
             ["UETR", self.tx_ids.uetr],
             ["UIP", self.tx_ids.uip],
-            ["CoreStatus", "POSTED"],
+            ["CoreStatus", "NOT_POSTED"],
             ["KoreStatus", "ANCHORED"],
             ["Timestamp", self.timestamp.isoformat()],
         ]
@@ -1922,9 +1925,9 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             ["Amount", f"+{TRANSFER_CONFIG['formatted_amount']}"],
             ["UETR", self.tx_ids.uetr],
             ["UIP", self.tx_ids.uip],
-            ["CoreStatus", "SETTLED"],
-            ["KoreStatus", "VERIFIED"],
-            ["APO State", "SPENDABLE"],
+            ["CoreStatus", "UNCONFIRMED"],
+            ["KoreStatus", "UNVERIFIED"],
+            ["APO State", "NOT_EVIDENCED"],
             ["Timestamp", self.timestamp.isoformat()],
         ]
         story.append(self._build_branded_kv_table(receiver_ledger, [160, 340]))
@@ -2006,7 +2009,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         )
 
         self.log_operation(
-            "PAY_PACK_PDF_V7.7.7", "SUCCESS", {"pdf_file": str(pdf_filename)}
+            "PAY_PACK_PDF_V7.7.7", "NOT_EVIDENCED", {"pdf_file": str(pdf_filename)}
         )
         logger.info(f"Pay Pack PDF v7.7.7 generated: {pdf_filename}")
 
@@ -2288,7 +2291,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         logger.info("=" * 100)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "transaction_identifiers": {
                 "kore_id": self.tx_ids.kore_id,
                 "uetr": self.tx_ids.uetr,
@@ -2414,7 +2417,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "POST", f"{API_BASE_URL}/ledger-sync/full-orchestration", tx_ref
         )
 
-        self.log_operation("POST_PAYMENT_ORCHESTRATION", "SUCCESS")
+        self.log_operation("POST_PAYMENT_ORCHESTRATION", "NOT_EVIDENCED")
         logger.info("Post-payment orchestration complete.")
 
     def make_authenticated_request(self, *args, **kwargs):

@@ -1,5 +1,8 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import os
 import uuid
@@ -137,7 +140,7 @@ def generate_funding_confirmation_pdf(
         ["Amount:", f"€{amount:,.2f}"],
         ["Currency:", "EUR"],
         ["Transaction Type:", "Card Preload Funding"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Settlement:", "T+0 (Immediate)"],
     ]
 
@@ -225,9 +228,9 @@ def generate_funding_confirmation_pdf(
 
     auth_data = [
         ["Authorized Signers:", "bryan-maiden, zaheer-sheikh"],
-        ["Approval Status:", "APPROVED"],
+        ["Approval Status:", "UNVERIFIED"],
         ["Compliance Level:", "INSTITUTIONAL_GRADE"],
-        ["AML/KYC Status:", "VERIFIED"],
+        ["AML/KYC Status:", "UNVERIFIED"],
         ["Regulatory Framework:", "UK Financial Conduct Authority"],
         ["Transaction Monitoring:", "ACTIVE"],
         ["Audit Trail:", "ENABLED"],

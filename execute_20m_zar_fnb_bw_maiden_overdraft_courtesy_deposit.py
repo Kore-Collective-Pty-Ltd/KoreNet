@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 20M ZAR Overdraft with Courtesy Deposit - BW Maiden FNB Account
 =========================================================================
@@ -899,7 +902,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Orchestrator API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "kore_id": kore_id,
             "uetr": uetr,
             "payment_reference": payment_reference,
@@ -947,7 +950,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Escrow API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "escrow_id": escrow_id,
             "amount": OVERDRAFT_CONFIG["courtesyDepositAmount"],
             "api_response": api_response,
@@ -996,7 +999,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Overdraft API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "existing_limit": BW_MAIDEN_ACCOUNT["existingOverdraftLimit"],
             "new_amount": BW_MAIDEN_ACCOUNT["newOverdraftAmount"],
             "total_limit": BW_MAIDEN_ACCOUNT["totalOverdraftLimit"],
@@ -1057,7 +1060,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Transfer API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "mt103_ref": mt103_ref,
             "amount": OVERDRAFT_CONFIG["courtesyDepositAmount"],
             "source": FNB_TREASURY_ACCOUNT["accountNumber"],
@@ -1117,7 +1120,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Account Sync API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "merge_id": merge_id,
             "primary_account": BW_MAIDEN_ACCOUNT["accountNumber"],
             "secondary_account": FNB_TREASURY_ACCOUNT["accountNumber"],
@@ -1176,7 +1179,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Ledger Merge API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "ledger_merge_id": ledger_merge_id,
             "source_ledger": FNB_TREASURY_ACCOUNT["coreledgerId"],
             "destination_ledger": BW_MAIDEN_ACCOUNT["coreledgerId"],
@@ -1202,7 +1205,7 @@ class BWMaidenOverdraftWorkflow:
             "visibility": {
                 "omniVisionEnabled": True,
                 "uvEnabled": True,
-                "apoState": "SPENDABLE",
+                "apoState": "NOT_EVIDENCED",
             },
             "timestamp": self.timestamp.isoformat(),
         }
@@ -1228,8 +1231,8 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"CoreLedger API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
-            "apo_state": "SPENDABLE",
+            "status": "NOT_EVIDENCED",
+            "apo_state": "NOT_EVIDENCED",
             "api_response": api_response,
         }
 
@@ -1281,7 +1284,7 @@ class BWMaidenOverdraftWorkflow:
                 raise RuntimeError(f"ULL broadcast to {target} failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "targets": ULL_TARGETS,
             "broadcast_results": broadcast_results,
         }
@@ -1332,7 +1335,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Release workflow API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "release_codes": self.release_codes,
             "api_response": api_response,
         }
@@ -1591,7 +1594,7 @@ class BWMaidenOverdraftWorkflow:
         )
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "cardId": BW_MAIDEN_CARD_1695["cardId"],
             "cardLastFour": BW_MAIDEN_CARD_1695["cardLastFour"],
             "linkedAccount": BW_MAIDEN_ACCOUNT["accountNumber"],
@@ -1645,7 +1648,7 @@ class BWMaidenOverdraftWorkflow:
         docs_generated.append(txt_path)
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documents_generated": docs_generated,
         }
 

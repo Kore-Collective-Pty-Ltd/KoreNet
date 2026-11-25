@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB FORCED CREDITS TRACE AND FIX - PRODUCTION SCRIPT
 -----------------------------------------------------
@@ -773,7 +776,7 @@ class KoreNetAPIClient:
         body = {
             "creditId": credit_id,
             "currentState": current_state,
-            "targetState": "SPENDABLE",
+            "targetState": "NOT_EVIDENCED",
             "bank": "FNB",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1075,7 +1078,7 @@ class SentinelEnforcementService:
         )
 
     def check_spendability_enforcement(self, credit: ForcedCredit) -> Dict[str, Any]:
-        """Check spendability enforcement (30min SLA from POSTED)"""
+        """Check spendability enforcement (30min SLA from NOT_POSTED)"""
         if credit.posted_at:
             posted_at = datetime.fromisoformat(credit.posted_at.replace("Z", "+00:00"))
             minutes_elapsed = (
@@ -1379,15 +1382,15 @@ class BankOfficerLetterGenerator:
         lines.append("-" * 100)
         lines.append("SECTION 12: AML COMPLIANCE CERTIFICATION")
         lines.append("-" * 100)
-        lines.append("AML Screening Status:        COMPLETED")
-        lines.append("Sanctions Check:             CLEARED")
-        lines.append("PEP Screening:               CLEARED")
-        lines.append("Source of Funds:             VERIFIED")
+        lines.append("AML Screening Status:        NOT_EVIDENCED")
+        lines.append("Sanctions Check:             UNVERIFIED")
+        lines.append("PEP Screening:               UNVERIFIED")
+        lines.append("Source of Funds:             UNVERIFIED")
         lines.append(
             f"Compliance Certificate:      CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
         )
-        lines.append("FIC Clearance:               APPROVED")
-        lines.append("SARB Authorization:          APPROVED")
+        lines.append("FIC Clearance:               UNVERIFIED")
+        lines.append("SARB Authorization:          UNVERIFIED")
         lines.append("")
 
         lines.append("-" * 100)
@@ -1899,7 +1902,7 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )
@@ -2082,7 +2085,7 @@ def main():
             fix_result.api_responses.append(api_fix_result)
 
         print(
-            "  [FIX] Advancing APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+            "  [FIX] Advancing APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"
         )
         apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
         current_apo = credit.apo_state or "VISIBLE"
