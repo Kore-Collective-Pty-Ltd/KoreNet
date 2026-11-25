@@ -76,12 +76,11 @@ public class KESFUetrSearchService : IKESFUetrSearchService
         // Resolve data-plane connection string BEFORE emitting the Initiated event
         // so a misconfigured deployment fails closed without leaving orphaned events.
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
+            ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) is required but not set; fail-closed.");
 
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
+        // Query transaction store via Fabric (Azure SQL)
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -301,8 +300,7 @@ public class KESFUetrSearchService : IKESFUetrSearchService
         _logger.LogInformation("KESF SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
+            ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) is required but not set; fail-closed.");
 
         try
         {
@@ -404,8 +402,7 @@ public class KESFUetrSearchService : IKESFUetrSearchService
     private async Task<UetrSyncStatus> QuerySyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
+            ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) is required but not set; fail-closed.");
 
         try
         {
@@ -440,8 +437,7 @@ public class KESFUetrSearchService : IKESFUetrSearchService
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
+            ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) is required but not set; fail-closed.");
 
         try
         {
@@ -470,8 +466,7 @@ public class KESFUetrSearchService : IKESFUetrSearchService
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
+            ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) is required but not set; fail-closed.");
 
         var railStatuses = new Dictionary<string, bool>();
         try
@@ -501,8 +496,7 @@ public class KESFUetrSearchService : IKESFUetrSearchService
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
+            ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) is required but not set; fail-closed.");
 
         try
         {
