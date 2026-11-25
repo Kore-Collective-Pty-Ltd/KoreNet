@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class LickDissolutionController : ControllerBase
     {
         private readonly LickFundDissolutionService _dissolutionService;
@@ -87,7 +88,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("dissolve-specified-transactions")]
-        [Microsoft.AspNetCore.Authorization.AllowAnonymous]
         public async Task<IActionResult> DissolveSpecifiedTransactions([FromBody] SpecificDissolutionRequest request)
         {
             try

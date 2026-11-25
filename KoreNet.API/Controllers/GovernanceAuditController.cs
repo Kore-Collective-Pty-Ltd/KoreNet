@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/governance")]
+    [Authorize]
     public class GovernanceAuditController : ControllerBase
     {
         private readonly IGovernanceAuditService _service;

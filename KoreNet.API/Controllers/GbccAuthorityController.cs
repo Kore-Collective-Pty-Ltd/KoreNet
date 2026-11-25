@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
@@ -11,6 +12,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Route("api/v1/gbcc")]
+[Authorize]
 public class GbccAuthorityController : ControllerBase
 {
     private readonly IUniversalLickService _lickService;
