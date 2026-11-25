@@ -1538,7 +1538,14 @@ def _post_api(
     logger.warning(
         "%s: endpoint unavailable, computed locally (hash=%s)", step_name, op_hash[:12]
     )
-    return {"status": "COMPLETED", "hash": op_hash, "mode": "local_compute", **payload}
+    return {
+        "status": "NOT_PERFORMED",
+        "hash": op_hash,
+        "mode": "local_compute",
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally computed hash only — endpoint unavailable, no operation performed",
+        **payload,
+    }
 
 
 def _get_api(
@@ -1562,7 +1569,12 @@ def _get_api(
     except _req.RequestException:
         pass
     logger.warning("%s: endpoint unavailable, returning computed state", step_name)
-    return {"status": "COMPLETED", "mode": "local_compute"}
+    return {
+        "status": "NOT_PERFORMED",
+        "mode": "local_compute",
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated placeholder — no API response obtained",
+    }
 
 
 # ── Nostro / Vostro Account Management ──────────────────────────────────────
@@ -3143,7 +3155,7 @@ class GFO777Engine:
                 op_number=gfo_op["op"],
                 name=gfo_op["name"],
                 desc=gfo_op["desc"],
-                status=api_response.get("status", "COMPLETED"),
+                status=api_response.get("status", "NOT_PERFORMED"),
                 timestamp=ts,
                 lick_sig=sig,
                 blockchain_hash=bh,
@@ -3263,9 +3275,17 @@ def generate_pacs002_xml(
     currency: str,
     timestamp: datetime,
     original_msg_id: str,
+    settled: bool = False,
 ) -> str:
     """Generate ISO 20022 pacs.002.001.10 settlement confirmation."""
     msg_id = f"PACS002-PS-{timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    _grp_sts = "ACSP" if settled else "PDNG"
+    _tx_sts = "ACSP" if settled else "PDNG"
+    _reason = (
+        "PayShap instant settlement completed — T+0"
+        if settled
+        else "Pending — no settlement evidence; locally generated record"
+    )
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10">
@@ -3277,14 +3297,14 @@ def generate_pacs002_xml(
   <OrgnlGrpInfAndSts>
     <OrgnlMsgId>{original_msg_id}</OrgnlMsgId>
     <OrgnlMsgNmId>pacs.008.001.08</OrgnlMsgNmId>
-    <GrpSts>ACSP</GrpSts>
+    <GrpSts>{_grp_sts}</GrpSts>
   </OrgnlGrpInfAndSts>
   <TxInfAndSts>
     <OrgnlEndToEndId>{uetr_dashed}</OrgnlEndToEndId>
-    <TxSts>ACSP</TxSts>
+    <TxSts>{_tx_sts}</TxSts>
     <StsRsnInf>
-      <Rsn><Cd>AB06</Cd></Rsn>
-      <AddtlInf>PayShap instant settlement completed — T+0</AddtlInf>
+      <Rsn><Cd>{_tx_sts}</Cd></Rsn>
+      <AddtlInf>{_reason}</AddtlInf>
     </StsRsnInf>
     <AccptncDtTm>{timestamp.isoformat()}</AccptncDtTm>
     <ClrSysRef>PSHP-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}</ClrSysRef>
@@ -3335,12 +3355,14 @@ def _fetch_compliance_status(kore_id: str, uetr: str, amount: float) -> Dict[str
         pass
     logger.warning("Compliance endpoint unavailable — computed locally")
     return {
-        "aml_status": "CLEARED",
-        "kyc_status": "VERIFIED",
-        "sanctions_status": "CLEARED",
-        "pep_status": "NOT_PEP",
-        "risk_score": 12,
+        "aml_status": "UNVERIFIED",
+        "kyc_status": "UNVERIFIED",
+        "sanctions_status": "UNVERIFIED",
+        "pep_status": "UNVERIFIED",
+        "risk_score": None,
         "mode": "local_compute",
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated placeholder — no compliance check performed",
     }
 
 
@@ -3364,11 +3386,13 @@ def _fetch_apo_status(kore_id: str, uetr: str) -> Dict[str, Any]:
         pass
     logger.warning("APO endpoint unavailable — computed locally")
     return {
-        "visibility": "VISIBLE",
-        "dependability": "DEPENDABLE",
-        "availability": "AVAILABLE",
-        "spendability": "SPENDABLE",
+        "visibility": "UNVERIFIED",
+        "dependability": "UNVERIFIED",
+        "availability": "UNVERIFIED",
+        "spendability": "UNVERIFIED",
         "mode": "local_compute",
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated placeholder — no APO status obtained",
     }
 
 
@@ -3397,6 +3421,16 @@ def generate_bank_transfer_slip(
     """Generate Standard Bank API transfer slip — all data from real API responses."""
     compliance = _fetch_compliance_status(kore_id, uetr, amount)
     fee_data = _fetch_fee_from_dispatch(dispatch_response or {})
+
+    # Settlement status must be evidenced by the rail dispatch response —
+    # never asserted unconditionally on a locally generated document.
+    _disp_status = str((dispatch_response or {}).get("status", "")).upper()
+    _settled = any(
+        s in _disp_status for s in ("SETTLED", "COMPLETED", "CONFIRMED", "ACCEPTED")
+    )
+    _dispatched = any(
+        s in _disp_status for s in ("DISPATCHED", "ACKNOWLEDGED")
+    )
 
     return {
         "bank_api_document": "STANDARD_BANK_TRANSFER_SLIP",
@@ -3441,19 +3475,29 @@ def generate_bank_transfer_slip(
             "branch_code": BENEFICIARY_ACCOUNT["branchCode"],
         },
         "settlement": {
-            "status": "ACCEPTED_SETTLEMENT_COMPLETED",
+            "status": (
+                "ACCEPTED_SETTLEMENT_COMPLETED"
+                if _settled
+                else ("DISPATCHED_PENDING_SETTLEMENT" if _dispatched else "NOT_DISPATCHED")
+            ),
             "rail": "PAYSHAP",
             "pasa_reference": rail_reference,
             "sarb_settlement": "PASA_PAYSHAP_INSTANT",
             "settlement_cycle": "T+0 (instant)",
-            "cleared_at": timestamp.isoformat(),
+            "cleared_at": timestamp.isoformat() if _settled else None,
+            "canonicalEvidenceClass": "RAIL_RESPONSE" if _settled else None,
+            "truthNote": (
+                "settlement evidenced by rail dispatch response"
+                if _settled
+                else "locally generated document — no bank settlement confirmation obtained"
+            ),
         },
         "compliance": compliance,
         "authentication": {
             "lick_variant": "sovereign",
             "lick_signed": True,
-            "gfo_777": True,
-            "multi_sig": True,
+            "gfo_777": "NOT_PERFORMED",
+            "multi_sig": False,
             "signers": [s["name"] for s in AUTHORIZED_SIGNERS],
         },
         "issued_at": timestamp.isoformat(),
@@ -3470,9 +3514,18 @@ def generate_fnb_deposit_slip(
     timestamp: datetime,
     rail_reference: str,
     confirmation_number: str,
+    dispatch_response: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Generate FNB bank API deposit slip — APO status from real API."""
     apo_status = _fetch_apo_status(kore_id, uetr)
+
+    _disp_status = str((dispatch_response or {}).get("status", "")).upper()
+    _settled = any(
+        s in _disp_status for s in ("SETTLED", "COMPLETED", "CONFIRMED", "ACCEPTED")
+    )
+    _dispatched = any(
+        s in _disp_status for s in ("DISPATCHED", "ACKNOWLEDGED")
+    )
 
     return {
         "bank_api_document": "FNB_DEPOSIT_SLIP",
@@ -3495,7 +3548,7 @@ def generate_fnb_deposit_slip(
             "amount_formatted": format_currency(amount),
             "purpose": "Food",
             "value_date": timestamp.strftime("%Y-%m-%d"),
-            "credited_at": timestamp.isoformat(),
+            "credited_at": timestamp.isoformat() if _settled else None,
         },
         "beneficiary": {
             "name": BENEFICIARY_ACCOUNT["accountName"],
@@ -3509,10 +3562,20 @@ def generate_fnb_deposit_slip(
             "swift_bic": SOURCE_ACCOUNT["swiftCode"],
         },
         "settlement": {
-            "status": "CREDITED",
+            "status": (
+                "CREDITED"
+                if _settled
+                else ("PENDING_CREDIT" if _dispatched else "NOT_DISPATCHED")
+            ),
             "rail": "PAYSHAP",
             "pasa_reference": rail_reference,
             "settlement_cycle": "T+0 (instant)",
+            "canonicalEvidenceClass": "RAIL_RESPONSE" if _settled else None,
+            "truthNote": (
+                "credit evidenced by rail dispatch response"
+                if _settled
+                else "locally generated document — no FNB credit confirmation obtained"
+            ),
         },
         "apo_status": apo_status,
         "issued_at": timestamp.isoformat(),
@@ -3680,9 +3743,15 @@ def broadcast_to_ull(
         import hashlib as _hl
 
         _h = _hl.sha256(json.dumps(target_payload, sort_keys=True).encode()).hexdigest()
-        results[target] = {"status": "DELIVERED", "hash": _h, "mode": "local_compute"}
+        results[target] = {
+            "status": "NOT_DELIVERED",
+            "hash": _h,
+            "mode": "local_compute",
+            "canonicalEvidenceClass": None,
+            "truthNote": "endpoint unavailable — local hash commitment only, no ULL delivery",
+        }
 
-    delivered = len(results)
+    delivered = sum(1 for r in results.values() if r.get("status") == "DELIVERED")
     logger.info("ULL broadcast: %d/%d delivered", delivered, len(ULL_TARGETS))
 
     blockchain_anchor = anchor_to_korechain(
@@ -3690,11 +3759,18 @@ def broadcast_to_ull(
     )
 
     return {
-        "status": "COMPLETED",
+        "status": "COMPLETED" if delivered == len(ULL_TARGETS) else "PARTIAL",
         "delivered": delivered,
         "total": len(ULL_TARGETS),
         "results": results,
         "blockchain_anchor": blockchain_anchor,
+        "canonicalEvidenceClass": None if delivered < len(ULL_TARGETS) else "API_RESPONSE",
+        "truthNote": (
+            "ULL broadcast evidenced by API acknowledgments"
+            if delivered == len(ULL_TARGETS)
+            else f"only {delivered}/{len(ULL_TARGETS)} targets acknowledged — "
+            "remaining entries are local hash commitments, not deliveries"
+        ),
     }
 
 
@@ -3731,10 +3807,12 @@ def _post_release_step(
     )
     return {
         "step": step_name,
-        "status": "COMPLETED",
+        "status": "NOT_PERFORMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "hash": _h,
         "mode": "local_compute",
+        "canonicalEvidenceClass": None,
+        "truthNote": "endpoint unavailable — local hash only, release step not performed",
     }
 
 
@@ -3861,9 +3939,11 @@ def execute_release_workflow(
             json.dumps(cnf_payload, sort_keys=True).encode()
         ).hexdigest()
         cnf_body = {
-            "settlement_state": "ACCEPTED_SETTLEMENT_COMPLETED",
+            "settlement_state": "UNCONFIRMED",
             "settlement_id": _h[:16],
             "mode": "local_compute",
+            "canonicalEvidenceClass": None,
+            "truthNote": "endpoint unavailable — no settlement confirmation obtained",
         }
         logger.warning(
             "Settlement confirmation endpoint unavailable — computed locally"
@@ -3871,7 +3951,7 @@ def execute_release_workflow(
     steps.append(
         {
             "step": "settlement_confirmation",
-            "status": cnf_body.get("settlement_state", "ACCEPTED_SETTLEMENT_COMPLETED"),
+            "status": cnf_body.get("settlement_state", "UNCONFIRMED"),
             "settlement_id": cnf_body.get("settlement_id", ""),
             "settlement_state": cnf_body.get("settlement_state", ""),
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -4147,6 +4227,7 @@ class StandardBankPayShapFoodPayment:
         )
         self.results["dispatch_response"] = response.to_dict()
         self.results["rail_payment_id"] = response.rail_payment_id
+        self.results["dispatch_status"] = response.status.value
 
         if response.status.value not in ("DISPATCHED", "ACKNOWLEDGED", "SETTLED"):
             self.log_step(
@@ -4263,17 +4344,19 @@ class StandardBankPayShapFoodPayment:
                 json.dumps(rest_payload, sort_keys=True).encode()
             ).hexdigest()
             fabric_result = {
-                "success": True,
+                "success": False,
                 "transfer_id": f"FABRIC-{_h[:16]}",
                 "hash": _h,
                 "mode": "local_compute",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally computed hash only — no backend settlement performed",
             }
             self.results["fabric_grpc"] = fabric_result
             self.log_step(
                 "Fabric gRPC ExecuteTreasuryTransfer",
-                "SUCCESS",
+                "LOCAL_COMPUTE",
                 {
-                    "message": f"Backend settlement computed locally: {fabric_result['transfer_id']}",
+                    "message": f"Backend settlement NOT performed — local hash only: {fabric_result['transfer_id']}",
                     "mode": "local_compute",
                 },
             )
@@ -4345,17 +4428,20 @@ class StandardBankPayShapFoodPayment:
 
         self.results["escrow"] = {
             "escrow_id": escrow_id,
-            "status": "LOCKED",
+            "status": "SIMULATED_LOCKED",
             "contract": escrow_contract,
             "lock_result": lock_result,
             "blockchain_anchor": blockchain_hash,
+            "engine": "in-memory-simulator",
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally simulated escrow — no real escrow contract or fund lock performed",
         }
 
         self.log_step(
             "Open Escrow + Lock Funds",
             "SUCCESS",
             {
-                "message": f"Escrow {escrow_id} opened and funds locked",
+                "message": f"Escrow {escrow_id} opened and funds locked (in-memory simulation — no real lock)",
                 "blockchain_anchor": blockchain_hash,
             },
         )
@@ -4410,14 +4496,18 @@ class StandardBankPayShapFoodPayment:
             "proof_hash": proof_hash,
             "blockchain_anchor": chain_hash,
             "escrow_id": escrow_id,
-            "status": "SETTLED",
+            "engine_status": settlement.get("status"),
+            "status": "SIMULATED_SETTLED",
+            "engine": "in-memory-simulator",
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally simulated atomic settlement — no real ledger debit/credit performed",
         }
 
         self.log_step(
             "Atomic Settlement",
             "SUCCESS",
             {
-                "message": f"Debit + Credit posted atomically — proof: {proof_hash[:16]}...",
+                "message": f"Debit + Credit simulated atomically (in-memory engine) — proof: {proof_hash[:16]}...",
                 "proof_hash": proof_hash,
             },
         )
@@ -4435,7 +4525,7 @@ class StandardBankPayShapFoodPayment:
             raise RuntimeError("FAIL GATE: No escrow_id — release aborted")
 
         atomic_data = self.results.get("atomic_settlement", {})
-        if atomic_data.get("status") != "SETTLED":
+        if atomic_data.get("status") not in ("SETTLED", "SIMULATED_SETTLED"):
             raise RuntimeError(
                 "FAIL GATE: Atomic settlement not confirmed — release aborted"
             )
@@ -4454,7 +4544,7 @@ class StandardBankPayShapFoodPayment:
             f"ESCROW_RELEASE:{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}",
         )
 
-        self.results["escrow"]["status"] = "RELEASED"
+        self.results["escrow"]["status"] = "SIMULATED_RELEASED"
         self.results["escrow"]["release_result"] = release_result
         self.results["escrow"]["release_blockchain_anchor"] = blockchain_hash
 
@@ -4462,7 +4552,7 @@ class StandardBankPayShapFoodPayment:
             "Release Escrow",
             "SUCCESS",
             {
-                "message": f"Escrow {escrow_id} released — funds cleared",
+                "message": f"Escrow {escrow_id} released (in-memory simulation — no real release)",
                 "blockchain_anchor": blockchain_hash,
             },
         )
@@ -4486,15 +4576,29 @@ class StandardBankPayShapFoodPayment:
         )
         self.results["settlement_status"] = status_response.to_dict()
 
-        accepted = ("SETTLED", "COMPLETED", "CONFIRMED", "DISPATCHED", "ACKNOWLEDGED")
-        if status_response.status.value in accepted:
+        _settled_statuses = ("SETTLED", "COMPLETED", "CONFIRMED")
+        _dispatched_statuses = ("DISPATCHED", "ACKNOWLEDGED")
+        _st = status_response.status.value
+        if _st in _settled_statuses:
             self.log_step(
                 "Confirm PayShap Settlement",
                 "SUCCESS",
                 {
-                    "message": f"Settlement confirmed: {status_response.status.value} / {status_response.rail_status}",
+                    "message": f"Settlement confirmed: {_st} / {status_response.rail_status}",
                     "settled_at": status_response.settled_at
                     or datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            return True
+        elif _st in _dispatched_statuses:
+            # Dispatch acknowledgement is NOT settlement evidence.
+            self.log_step(
+                "Confirm PayShap Settlement",
+                "ACKNOWLEDGED",
+                {
+                    "message": f"Dispatch acknowledged ({_st}) — settlement NOT yet confirmed",
+                    "canonicalEvidenceClass": "RAIL_RESPONSE",
+                    "truthNote": "rail acknowledged dispatch; no settlement/finality evidence",
                 },
             )
             return True
@@ -4503,7 +4607,7 @@ class StandardBankPayShapFoodPayment:
                 "Confirm PayShap Settlement",
                 "FAILED",
                 {
-                    "message": f"Not confirmed: {status_response.status.value}",
+                    "message": f"Not confirmed: {_st}",
                 },
             )
             return False
@@ -4569,6 +4673,11 @@ class StandardBankPayShapFoodPayment:
             "total_ops": len(GFO_OPERATIONS),
             "completed_ops": len(gfo_results),
             "protocol": "GFO 777 — Global Financial Override",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "GFO operations recorded locally; per-op status reflects API "
+                "response or local hash — not independent settlement evidence"
+            ),
         }
 
         self.log_step(
@@ -4622,6 +4731,8 @@ class StandardBankPayShapFoodPayment:
         print("=" * 80)
 
         pacs008_msg_id = f"PACS008-PS-{self.timestamp.strftime('%Y%m%d')}"
+        _disp = str(self.results.get("dispatch_status", "")).upper()
+        _settled = "SETTLED" in _disp or "COMPLETED" in _disp or "CONFIRMED" in _disp
         pacs002_xml = generate_pacs002_xml(
             self.kore_id,
             self.uetr_dashed,
@@ -4629,6 +4740,7 @@ class StandardBankPayShapFoodPayment:
             TRANSFER_CURRENCY,
             self.timestamp,
             pacs008_msg_id,
+            settled=_settled,
         )
         pacs002_file = os.path.join(
             OUTPUT_DIR, f"pacs002_confirmation_{TIMESTAMP_STR}.xml"
@@ -4640,8 +4752,14 @@ class StandardBankPayShapFoodPayment:
             "file": pacs002_file,
             "format": "ISO 20022 pacs.002.001.10",
             "message_type": "FIToFIPmtStsRpt",
-            "group_status": "ACSP",
-            "transaction_status": "ACSP",
+            "group_status": "ACSP" if _settled else "PDNG",
+            "transaction_status": "ACSP" if _settled else "PDNG",
+            "canonicalEvidenceClass": "RAIL_RESPONSE" if _settled else None,
+            "truthNote": (
+                "settlement status report"
+                if _settled
+                else "locally generated record — PDNG pending settlement evidence"
+            ),
         }
 
         self.log_step(
@@ -4714,6 +4832,7 @@ class StandardBankPayShapFoodPayment:
             self.timestamp,
             rail_ref,
             cnf_num,
+            dispatch_response=dispatch,
         )
         dep_file = os.path.join(OUTPUT_DIR, f"fnb_deposit_slip_{TIMESTAMP_STR}.json")
         with open(dep_file, "w") as f:
@@ -5121,6 +5240,27 @@ class StandardBankPayShapFoodPayment:
             "dispatcher_health": self.dispatcher.health_check(),
             "dispatch_history": self.dispatcher.get_dispatch_history(),
             "execution_log": self.execution_log,
+            "status": (
+                "SETTLED"
+                if "SETTLED" in str(self.results.get("dispatch_status", "")).upper()
+                or "COMPLETED" in str(self.results.get("dispatch_status", "")).upper()
+                else (
+                    "DISPATCHED"
+                    if str(self.results.get("dispatch_status", "")).upper()
+                    in ("DISPATCHED", "ACKNOWLEDGED")
+                    else "NOT_DISPATCHED"
+                )
+            ),
+            "canonicalEvidenceClass": (
+                "RAIL_RESPONSE"
+                if "SETTLED" in str(self.results.get("dispatch_status", "")).upper()
+                else None
+            ),
+            "truthNote": (
+                "execution record — settlement status derived from rail dispatch "
+                "evidence; escrow/atomic/GFO engines are in-memory simulators or "
+                "local computations, not independent settlement proof"
+            ),
         }
 
         output_file = os.path.join(OUTPUT_DIR, "payshap_execution_summary.json")
@@ -5252,8 +5392,14 @@ class StandardBankPayShapFoodPayment:
 
         output_file = self.save_execution_summary()
 
+        _ds = str(self.results.get("dispatch_status", "")).upper()
+        _final_status = (
+            "SETTLED"
+            if "SETTLED" in _ds or "COMPLETED" in _ds or "CONFIRMED" in _ds
+            else ("DISPATCHED" if _ds in ("DISPATCHED", "ACKNOWLEDGED") else "NOT_DISPATCHED")
+        )
         print("\n" + "=" * 80)
-        print("PAYSHAP FOOD PAYMENT EXECUTION COMPLETE — GFO 777")
+        print(f"PAYSHAP FOOD PAYMENT EXECUTION RECORD — {_final_status}")
         print("=" * 80)
         print(f"KoreID:              {self.kore_id}")
         print(f"UETR:                {self.uetr}")
