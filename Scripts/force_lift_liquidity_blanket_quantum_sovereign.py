@@ -44,18 +44,18 @@ States in the report reflect REAL transport outcomes — never fabricated.
 """
 
 import argparse
-import os
-import sys
-import json
+import base64
 import hashlib
 import hmac
+import json
+import os
+import sys
 import uuid
-import base64
-from datetime import datetime, timezone, timedelta
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, field, asdict
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 from urllib.error import HTTPError as _UrlHTTPError
 from urllib.error import URLError as _UrlError
 from urllib.request import Request as _UrlRequest
@@ -92,9 +92,7 @@ except ImportError:  # pragma: no cover - degraded audit only
     record_script_decision = None  # type: ignore[assignment]
 
 # Configuration
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT")
 
 RUNBOOK_ID = "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"
 CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -954,9 +952,7 @@ class ForceLiftLiquidityBlanket:
         self.force_lift_results.append(result)
         return result
 
-    def _build_release_payload(
-        self, blanket: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def _build_release_payload(self, blanket: Dict[str, Any]) -> Dict[str, Any]:
         """Domestic-EFT (SAMOS) release payload for one blanket."""
         source = BLANKET_SOURCE_ACCOUNTS[blanket["bank"]]
         beneficiary_bank = BLANKET_BENEFICIARY_BANKS[blanket["bank"]]
@@ -993,8 +989,7 @@ class ForceLiftLiquidityBlanket:
             "operationId": self.operation_id,
             "correlationId": self.session_id,
             "remittanceInfo": (
-                f"/KORE/{blanket['kore_id']}/UETR/{blanket['uetr']}"
-                "/BLANKET-RELEASE"
+                f"/KORE/{blanket['kore_id']}/UETR/{blanket['uetr']}" "/BLANKET-RELEASE"
             ),
             "signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "multiSigThreshold": 2,
@@ -1089,9 +1084,7 @@ class ForceLiftLiquidityBlanket:
             "http_status": code,
             "rail_response": body,
             "rail_reference": (
-                body.get("transferId")
-                or body.get("transactionId")
-                or body.get("id")
+                body.get("transferId") or body.get("transactionId") or body.get("id")
             ),
             "payment_id": payment_id,
             "dispatched_at": datetime.now(timezone.utc).isoformat(),
@@ -1272,9 +1265,7 @@ class ForceLiftLiquidityBlanket:
                 "visibility": "UNCHANGED",
                 "apo_state": "UNCHANGED",
                 "status": (
-                    "HALTED_FAIL_CLOSED"
-                    if self.dispatch_halted
-                    else "UNCONFIRMED"
+                    "HALTED_FAIL_CLOSED" if self.dispatch_halted else "UNCONFIRMED"
                 ),
             }
             result["lift_result"] = (
@@ -1462,7 +1453,9 @@ class ForceLiftLiquidityBlanket:
 
             print(f"    Status: {result['lift_result']}")
             if self.execute_mode:
-                print(f"    Dispatch: {result.get('dispatch', {}).get('dispatch_status', 'n/a')}")
+                print(
+                    f"    Dispatch: {result.get('dispatch', {}).get('dispatch_status', 'n/a')}"
+                )
             if self.dispatch_halted:
                 print(
                     "    !! dispatch halted fail-closed — remaining blankets "
@@ -1481,11 +1474,11 @@ class ForceLiftLiquidityBlanket:
                 if self.execute_mode
                 and len(acked) == len(LIQUIDITY_BLANKETS)
                 and not self.dispatch_halted
-                else "PARTIAL_DISPATCH"
-                if self.execute_mode and acked
-                else "FAILED"
-                if self.execute_mode
-                else "DRY_RUN"
+                else (
+                    "PARTIAL_DISPATCH"
+                    if self.execute_mode and acked
+                    else "FAILED" if self.execute_mode else "DRY_RUN"
+                )
             ),
             "dispatched": self.execute_mode,
             "execute_mode": self.execute_mode,
@@ -1581,18 +1574,17 @@ class ForceLiftLiquidityBlanket:
             "status": (
                 "DISPATCHED"
                 if self.execute_mode and len(acked_bc) == len(broadcasts)
-                else "PARTIAL"
-                if self.execute_mode and acked_bc
-                else "NOT_DISPATCHED"
-                if not self.execute_mode
-                else "FAILED"
+                else (
+                    "PARTIAL"
+                    if self.execute_mode and acked_bc
+                    else "NOT_DISPATCHED" if not self.execute_mode else "FAILED"
+                )
             ),
             "dispatched": self.execute_mode,
             "execute_mode": self.execute_mode,
             "hubs_in_scope": len(broadcasts),
             "hubs_acknowledged": len(acked_bc),
-            "all_acks_positive": bool(broadcasts)
-            and len(acked_bc) == len(broadcasts),
+            "all_acks_positive": bool(broadcasts) and len(acked_bc) == len(broadcasts),
             "broadcast_ids": [b["broadcast_id"] for b in broadcasts],
             "truthNote": (
                 "Broadcasts POSTed to configured ULL hub endpoints; ack fields "
@@ -1655,11 +1647,11 @@ class ForceLiftLiquidityBlanket:
             "status": (
                 "DISPATCHED"
                 if self.execute_mode and len(acked_syncs) == len(syncs)
-                else "PARTIAL"
-                if self.execute_mode and acked_syncs
-                else "NOT_DISPATCHED"
-                if not self.execute_mode
-                else "FAILED"
+                else (
+                    "PARTIAL"
+                    if self.execute_mode and acked_syncs
+                    else "NOT_DISPATCHED" if not self.execute_mode else "FAILED"
+                )
             ),
             "dispatched": self.execute_mode,
             "execute_mode": self.execute_mode,
@@ -1728,11 +1720,15 @@ class ForceLiftLiquidityBlanket:
                     if self.execute_mode
                     and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
                     and not self.dispatch_halted
-                    else "PARTIAL_DISPATCH"
-                    if self.execute_mode and acked_lifts
-                    else "DISPATCH_FAILED"
-                    if self.execute_mode
-                    else "DRY_RUN_NO_DISPATCH"
+                    else (
+                        "PARTIAL_DISPATCH"
+                        if self.execute_mode and acked_lifts
+                        else (
+                            "DISPATCH_FAILED"
+                            if self.execute_mode
+                            else "DRY_RUN_NO_DISPATCH"
+                        )
+                    )
                 ),
                 "dispatched": self.execute_mode,
                 "execute_mode": self.execute_mode,
@@ -1749,19 +1745,21 @@ class ForceLiftLiquidityBlanket:
                 "accounts_in_scope": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
                 "visibility_state": (
                     "RESTORED"
-                    if self.execute_mode
-                    and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
-                    else "PARTIAL"
-                    if self.execute_mode and acked_lifts
-                    else "UNCONFIRMED"
+                    if self.execute_mode and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
+                    else (
+                        "PARTIAL"
+                        if self.execute_mode and acked_lifts
+                        else "UNCONFIRMED"
+                    )
                 ),
                 "apo_state": (
                     "SPENDABLE"
-                    if self.execute_mode
-                    and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
-                    else "PARTIAL"
-                    if self.execute_mode and acked_lifts
-                    else "UNCONFIRMED"
+                    if self.execute_mode and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
+                    else (
+                        "PARTIAL"
+                        if self.execute_mode and acked_lifts
+                        else "UNCONFIRMED"
+                    )
                 ),
             },
             "authentication": {
@@ -1818,9 +1816,7 @@ class ForceLiftLiquidityBlanket:
                 "Local SHA-256 digest of report fields only — no on-chain "
                 "anchor was created."
             ),
-            "canonicalEvidenceClass": (
-                "TRANSPORT_ACK" if acked_lifts else None
-            ),
+            "canonicalEvidenceClass": ("TRANSPORT_ACK" if acked_lifts else None),
             "dispatched": self.execute_mode,
             "execute_mode": self.execute_mode,
             "truthNote": (
@@ -1842,11 +1838,15 @@ class ForceLiftLiquidityBlanket:
                 if self.execute_mode
                 and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
                 and not self.dispatch_halted
-                else "PARTIAL_DISPATCH"
-                if self.execute_mode and acked_lifts
-                else "DISPATCH_FAILED"
-                if self.execute_mode
-                else "DRY_RUN_NO_DISPATCH"
+                else (
+                    "PARTIAL_DISPATCH"
+                    if self.execute_mode and acked_lifts
+                    else (
+                        "DISPATCH_FAILED"
+                        if self.execute_mode
+                        else "DRY_RUN_NO_DISPATCH"
+                    )
+                )
             ),
         }
 
@@ -1925,17 +1925,27 @@ class ForceLiftLiquidityBlanket:
             print("\nRESULTS (real transport outcomes):")
             print(f"  Liquidity Blankets In Scope: {len(LIQUIDITY_BLANKETS)}")
             print(f"  Blankets Acknowledged: {len(acked_lifts)}")
-            print(f"  ABSA Released: ZAR {sum(b['amount'] for b in acked_lifts if b['bank'] == 'ABSA'):,.2f}")
-            print(f"  FNB Released: ZAR {sum(b['amount'] for b in acked_lifts if b['bank'] == 'FNB'):,.2f}")
+            print(
+                f"  ABSA Released: ZAR {sum(b['amount'] for b in acked_lifts if b['bank'] == 'ABSA'):,.2f}"
+            )
+            print(
+                f"  FNB Released: ZAR {sum(b['amount'] for b in acked_lifts if b['bank'] == 'FNB'):,.2f}"
+            )
             print(f"  TOTAL AMOUNT RELEASED: ZAR {released_total:,.2f}")
             print(f"  Dispatch halted fail-closed: {self.dispatch_halted}")
-            print(f"\nULL BROADCAST: {broadcast_ack_count}/{len(ULL_HUBS)} hubs acknowledged")
-            print(f"LEDGER SYNC: {sync_ack_count}/{len(LEDGER_SOURCES)} ledgers acknowledged")
+            print(
+                f"\nULL BROADCAST: {broadcast_ack_count}/{len(ULL_HUBS)} hubs acknowledged"
+            )
+            print(
+                f"LEDGER SYNC: {sync_ack_count}/{len(LEDGER_SOURCES)} ledgers acknowledged"
+            )
             print(f"\nVISIBILITY STATE: {report['summary']['visibility_state']}")
             print(f"APO STATE: {report['summary']['apo_state']}")
-            print("\nNOTE: ACKNOWLEDGED = KoreNet API accepted the instruction. "
-                  "Settlement finality requires bank-side evidence "
-                  "(pacs.002/MT910).")
+            print(
+                "\nNOTE: ACKNOWLEDGED = KoreNet API accepted the instruction. "
+                "Settlement finality requires bank-side evidence "
+                "(pacs.002/MT910)."
+            )
         else:
             print("\n" + "=" * 80)
             print("FORCE LIFT RUN COMPLETE — DRY-RUN, NO DISPATCH")
@@ -1955,7 +1965,9 @@ class ForceLiftLiquidityBlanket:
             print(f"  - NoVision Bypass: event generated")
             print(f"  - Genesis Protocol: event generated")
             print(f"  - Celestial Apex: event generated")
-            print(f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)} recorded (no dispatch)")
+            print(
+                f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)} recorded (no dispatch)"
+            )
             print(f"ULL BROADCAST: {len(ULL_HUBS)} in scope — NOT_SENT")
             print(f"LEDGER SYNC: {len(LEDGER_SOURCES)} in scope — NOT_DISPATCHED")
             print("\nVISIBILITY STATE: UNCONFIRMED (no change transmitted)")
@@ -1979,7 +1991,9 @@ def validate_executor_context() -> str:
         if not correlation_id:
             raise RuntimeError("KORENET_CORRELATION_ID is required")
         if confirmation_phrase != expected:
-            raise RuntimeError("Confirmation phrase mismatch in force liquidity lift runbook")
+            raise RuntimeError(
+                "Confirmation phrase mismatch in force liquidity lift runbook"
+            )
     return correlation_id or f"local-{uuid.uuid4().hex[:12]}"
 
 
@@ -2049,8 +2063,10 @@ def main():
     # used ONLY when every blanket release was transport-acknowledged with no
     # indeterminate outcome outstanding. Anything else is fail_closed.
     if record_script_decision is not None:
-        report_path = (report.get("phase_results") or {}).get("phase_8", {}).get(
-            "report_path", ""
+        report_path = (
+            (report.get("phase_results") or {})
+            .get("phase_8", {})
+            .get("report_path", "")
         )
         acked = [b for b in force_lift.blanket_lifts if b.get("dispatched")]
         all_acked = (
@@ -2068,8 +2084,7 @@ def main():
                     "All blanket releases acknowledged by the KoreNet API "
                     "under PaymentGuard idempotency. Reconcile bank-side "
                     "settlement evidence (pacs.002/MT910) before marking "
-                    "blankets settled. Report artifact: "
-                    + (report_path or "none")
+                    "blankets settled. Report artifact: " + (report_path or "none")
                 ),
                 service="force_lift_liquidity_blanket_quantum_sovereign",
             )
