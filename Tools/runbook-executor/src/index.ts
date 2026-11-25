@@ -1913,14 +1913,14 @@ const IN_FLIGHT_RESULT_STATUSES = new Set([
 ]);
 
 // Registry scripts may declare their own budget via parameters.timeoutSeconds
-// (handlers validate 60..7200). The executor honours it up to a 60-minute cap so
+// (handlers validate 60..7200). The executor honours it up to a 2-hour cap so
 // long-running builds/rollouts are not killed by the legacy 30-minute default,
 // while still bounding runaway handlers. Non-numeric/missing values fall back
 // to the historical 1_800_000ms default.
 function scriptRunbookTimeoutMs(parameters: Record<string, unknown>): number {
   const t = parameters['timeoutSeconds'];
   if (typeof t === 'number' && Number.isFinite(t)) {
-    return Math.min(Math.max(Math.trunc(t), 60), 3600) * 1000;
+    return Math.min(Math.max(Math.trunc(t), 60), 7200) * 1000;
   }
   return 1_800_000;
 }
