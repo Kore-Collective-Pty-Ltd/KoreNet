@@ -23,6 +23,9 @@ autoscaling:
 podDisruptionBudget:
   enabled: true
   minAvailable: 2
+pnrStatePersistence:
+  enabled: false
+  claimName: universal-settlement-state-rwx
 monitoring:
   prometheus:
     enabled: true
