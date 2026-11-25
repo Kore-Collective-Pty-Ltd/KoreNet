@@ -415,9 +415,7 @@ def _rollout_ready(ns: str, dep: str) -> bool:
     return cp.returncode == 0
 
 
-def wait_rollouts(
-    consumers: List[Tuple[str, str]], *, retry: bool = True
-) -> List[str]:
+def wait_rollouts(consumers: List[Tuple[str, str]], *, retry: bool = True) -> List[str]:
     failures: List[Tuple[str, str]] = []
     for ns, dep in consumers:
         if not _rollout_ready(ns, dep):
