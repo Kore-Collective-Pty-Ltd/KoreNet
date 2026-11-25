@@ -697,7 +697,7 @@ class SentinelTerminalStateProtocol:
 
         event = {
             "event_id": event_id,
-            "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+            "event_type": "BENEFICIARY_LEDGER_CREDIT_UNCONFIRMED",
             "event_number": 2,
             "status": "COMPLETE",
             "timestamp_utc": now.isoformat(),

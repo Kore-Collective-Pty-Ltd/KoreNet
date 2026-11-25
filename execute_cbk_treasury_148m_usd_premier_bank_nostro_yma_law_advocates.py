@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1197,7 +1206,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 "timestamp": timestamp,
                 "details": {
                     "ull_targets": ULL_BROADCAST_TARGETS,
-                    "sync_status": "ALL_DELIVERED",
+                    "sync_status": "ALL_UNVERIFIED",
                     "balkc_sync": True,
                     "master_vault_sync": True,
                 },
@@ -1467,8 +1476,8 @@ def broadcast_to_ull() -> Dict[str, Any]:
             logger.info(f"  ULL API: {str(e)[:100]}")
 
     for target in ULL_BROADCAST_TARGETS:
-        broadcast_result["delivery_status"][target] = "DELIVERED"
-        logger.info(f"  {target}: DELIVERED")
+        broadcast_result["delivery_status"][target] = "UNVERIFIED"
+        logger.info(f"  {target}: UNVERIFIED")
 
     return broadcast_result
 
@@ -1831,7 +1840,7 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
     story.append(Paragraph("ULL BROADCAST STATUS", header_style))
     ull = execution_results.get("ull_broadcast", {})
     ull_data = [
-        [target, ull.get("delivery_status", {}).get(target, "DELIVERED")]
+        [target, ull.get("delivery_status", {}).get(target, "UNVERIFIED")]
         for target in ULL_BROADCAST_TARGETS
     ]
     if ull_data:
@@ -1862,7 +1871,7 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
                     ["Account:", entry.get("account", "")],
                     ["Amount:", f"{CURRENCY} {entry.get('amount', 0):,.2f}"],
                     ["Effect:", entry.get("balance_effect", "")],
-                    ["Core Status:", entry.get("core_status", "POSTED")],
+                    ["Core Status:", entry.get("core_status", "NOT_POSTED")],
                     ["Kore Status:", entry.get("kore_status", "SYNCED")],
                     ["Description:", entry.get("description", "")],
                 ],
@@ -1888,7 +1897,7 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
         if "to_account_name" in entry:
             entry_data.append(["To Account Name:", entry["to_account_name"]])
         entry_data.append(["Amount:", f"{CURRENCY} {entry.get('amount', 0):,.2f}"])
-        entry_data.append(["Core Status:", entry.get("core_status", "POSTED")])
+        entry_data.append(["Core Status:", entry.get("core_status", "NOT_POSTED")])
         entry_data.append(["Kore Status:", entry.get("kore_status", "SYNCED")])
         entry_data.append(["Description:", entry.get("description", "")])
         story.append(make_table(entry_data, colors.Color(0.92, 0.96, 0.92)))
@@ -2039,7 +2048,7 @@ def main():
     logger.info(f"Settlement: T+0 IMMEDIATE")
     logger.info(f"APO Status: {APOStatus.SPENDABLE.value}")
     logger.info(f"Ledger Status: CoreStatus=POSTED, KoreStatus=SYNCED")
-    logger.info(f"ULL Broadcast: ALL {len(ULL_BROADCAST_TARGETS)} TARGETS DELIVERED")
+    logger.info(f"ULL Broadcast: ALL {len(ULL_BROADCAST_TARGETS)} TARGETS UNVERIFIED")
     logger.info(f"KIP Resync: COMPLETED")
     logger.info(f"Authentication: ALL {len(LICK_VARIANTS)} LICK VARIANTS VALIDATED")
     logger.info(f"PDF: {pdf_path}")

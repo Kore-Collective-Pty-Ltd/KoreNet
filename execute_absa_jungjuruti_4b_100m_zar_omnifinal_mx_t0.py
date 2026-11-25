@@ -686,7 +686,7 @@ class ABSAJungjurutiOmniFinalMXExecutor:
         return {
             "payment_id": payment_id,
             "phases_completed": [phase for phase in OMNIFINAL_PHASES],
-            "omnifinal_state": "MX_SETTLED",
+            "omnifinal_state": "MX_UNCONFIRMED",
             "success": True,
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }

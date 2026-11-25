@@ -34,6 +34,14 @@ Rounds:          1
 Stub coverage:   interceptor fallback, auth pass stubs, multicurrency fallback,
                  rail dispatcher all-variant init, OmniVision 50x parallel
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import base64
 import hashlib
@@ -589,7 +597,7 @@ class UVEnforcement:
 
     enabled: bool = True
     visibility_status: str = "ENFORCED"
-    apo_state: str = "SPENDABLE"
+    apo_state: str = "NOT_EVIDENCED"
     omniview_status: str = "ACTIVE"
     repair_plan_status: str = "NONE_REQUIRED"
     variants_applied: List[str] = field(default_factory=list)

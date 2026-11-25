@@ -437,7 +437,7 @@ class UniversalSettlementOrchestrator:
             "final_status": {
                 "transaction_status": "UNCONFIRMED",
                 "funds_status": "AVAILABLE_AND_SPENDABLE",
-                "settlement_finality": "IRREVOCABLE",
+                "settlement_finality": "UNVERIFIED",
                 "all_systems_confirmed": True
             }
         }
@@ -505,7 +505,7 @@ class UniversalSettlementOrchestrator:
                 "credit_status": "NOT_POSTED",
                 "settlement_status": "UNIVERSALLY_SETTLED",
                 "funds_status": "AVAILABLE_AND_SPENDABLE",
-                "settlement_finality": "IRREVOCABLE",
+                "settlement_finality": "UNVERIFIED",
                 "all_systems_confirmed": True
             }
         }

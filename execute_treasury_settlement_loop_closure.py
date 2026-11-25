@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -922,9 +923,9 @@ class TreasurySettlementLoopClosureExecutor:
             )
             vault_result["steps"]["confirmation"] = asdict(confirmation)
 
-            vault_result["status"] = "COMPLETED"
+            vault_result["status"] = "COMPLETED_LOCAL"
             vault_result["customer_funds_state"] = "VISIBLE|NOT_EVIDENCED|NOT_EVIDENCED"
-            vault_result["ops_confirmation"] = "RECEIVED"
+            vault_result["ops_confirmation"] = "NOT_EVIDENCED"
             vault_result["audit_trail"] = "SEALED"
 
         except Exception as e:
@@ -1010,7 +1011,7 @@ class TreasurySettlementLoopClosureExecutor:
                     else "PARTIAL"
                 ),
                 "customer_funds_state": "VISIBLE|NOT_EVIDENCED|NOT_EVIDENCED",
-                "ops_confirmation": "RECEIVED",
+                "ops_confirmation": "NOT_EVIDENCED",
                 "audit_trail": "SEALED",
             },
         }

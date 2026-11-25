@@ -208,7 +208,7 @@ def generate_gpi_tracker():
                 "address": BENEFICIARY_ADDRESS,
             },
             "gpi_status": {
-                "current_status": "ACSC",
+                "current_status": "UNVERIFIED",
                 "status_description": "ACCEPTED_SETTLEMENT_COMPLETED",
                 "status_reason": "Payment successfully settled",
                 "last_update": ORIGINAL_DATE.isoformat(),

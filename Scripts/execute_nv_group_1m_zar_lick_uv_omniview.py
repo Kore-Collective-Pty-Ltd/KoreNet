@@ -11,6 +11,14 @@ to N V Group Pty Ltd with full authentication stack:
 
 All operations use production API endpoints with comprehensive documentation generation.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import base64
 import hashlib
@@ -470,7 +478,7 @@ class ESCAnchorService:
         anchor_data = f"{settlement_hash}|{transaction.get('vault_id', '')}|{transaction.get('kore_id', '')}"
         korechain_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
 
-        posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', '')}|{transaction.get('apo_state', 'SPENDABLE')}"
+        posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', '')}|{transaction.get('apo_state', 'NOT_EVIDENCED')}"
         posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
 
         visibility_data = json.dumps(

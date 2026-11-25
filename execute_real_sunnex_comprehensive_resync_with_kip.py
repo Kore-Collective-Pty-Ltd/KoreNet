@@ -214,7 +214,7 @@ class RealSunnexComprehensiveResyncWithKIP:
                     "approved_by": ["General Benjii", "BW Maiden"],
                     "compliance_status": "FULLY_COMPLIANT",
                     "risk_assessment": "LOW_RISK",
-                    "settlement_finality": "IRREVOCABLE",
+                    "settlement_finality": "UNVERIFIED",
                 },
                 "traces_and_confirmations": {
                     "payment_trace": f"REAL-SUNNEX-{payment_result['payment_name']}-TRACE",

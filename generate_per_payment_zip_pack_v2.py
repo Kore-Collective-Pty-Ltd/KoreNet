@@ -1,3 +1,11 @@
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -623,7 +631,7 @@ def generate_pop(payment, leg_master, api_data):
             ["Document ID", doc_id],
             ["Document Type", "PROOF OF PAYMENT"],
             ["Reference Number", ref_num],
-            ["Status", pop_data.get("status", "PAID — SETTLED")],
+            ["Status", pop_data.get("status", "UNCONFIRMED_NOT_EVIDENCED")],
             ["Generated At", f"{DATE_STR} {TIME_STR}"],
         ],
         brand,

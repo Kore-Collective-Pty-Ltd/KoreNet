@@ -13,6 +13,14 @@ This script:
 5. Executes release workflow for settled payments
 6. Broadcasts to ULL for visibility synchronization
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import os
 import sys
@@ -235,9 +243,9 @@ class PostSettlementMonitor:
                     )
                     return {
                         "status": "SUCCESS",
-                        "settlement_status": data.get("status", "ACSC"),
+                        "settlement_status": data.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
                         "settlement_status_description": SETTLEMENT_STATUS.get(
-                            data.get("status", "ACSC"), "Settlement completed"
+                            data.get("status", "UNCONFIRMED_NOT_EVIDENCED"), "Settlement completed"
                         ),
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "endpoint": endpoint,
@@ -341,7 +349,7 @@ class PostSettlementMonitor:
                     "currency": currency,
                     "debit_credit": "DEBIT",
                     "status": record.get("status"),
-                    "settlement_status": record.get("settlement_status", "T+0_SETTLED"),
+                    "settlement_status": record.get("settlement_status", "UNCONFIRMED_NOT_EVIDENCED"),
                 }
             )
 

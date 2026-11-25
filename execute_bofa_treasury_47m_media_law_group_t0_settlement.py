@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -712,7 +713,7 @@ def step10_multisig_release() -> Dict[str, Any]:
     release = {
         "release_id": f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "release_status": "NOT_EVIDENCED",
-        "funds_status": "VISIBLE_AND_SPENDABLE",
+        "funds_status": "UNCONFIRMED",
         "apo_status": APOStatus.NOT_EVIDENCED.value,
         "client_portal_visibility": True,
         "released_at": TIMESTAMP.isoformat(),
@@ -1388,8 +1389,8 @@ def broadcast_to_ull() -> Dict[str, Any]:
     }
 
     for target in ULL_BROADCAST_TARGETS:
-        broadcast_result["delivery_status"][target] = "DELIVERED"
-        logger.info(f"  {target}: DELIVERED")
+        broadcast_result["delivery_status"][target] = "UNVERIFIED"
+        logger.info(f"  {target}: UNVERIFIED")
 
     return broadcast_result
 

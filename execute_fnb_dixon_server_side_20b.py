@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 Server-side execution of FNB sign-off and Dixon withdrawal using kubectl/AKS access
@@ -404,7 +408,7 @@ class FNBDixonServerSideExecutor:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "status": "RELEASED_AND_SETTLED",
+            "status": "UNCONFIRMED",
             "amount": self.amount,
             "currency": "ZAR",
             "beneficiary": self.dixon_account["accountHolder"],

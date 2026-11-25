@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 Execute R689,333 ZAR Payment to FNB Account with Escrow Smart Contract
@@ -512,9 +516,9 @@ def generate_comprehensive_documentation(transaction_id, uetr, pid, transaction_
                 "master_vault_sync": "COMPLETED",
                 "ull_broadcast": "COMPLETED",
                 "pairing_reinstatement": "COMPLETED",
-                "settlement_confirmation": "CONFIRMED",
-                "posting_status": "POSTED_AND_SETTLED",
-                "workflow_status": "FULLY_CONCLUDED",
+                "settlement_confirmation": "UNCONFIRMED",
+                "posting_status": "UNCONFIRMED",
+                "workflow_status": "NOT_EVIDENCED",
             },
             "generated_documents": {
                 "comprehensive_pdf": f"FNB_BW_Maiden_689333_ZAR_Comprehensive_Pack_{timestamp}.pdf",

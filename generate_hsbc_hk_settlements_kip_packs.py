@@ -205,7 +205,7 @@ class HSBCHKSettlementsKIPPackGenerator:
             "confirmation_status": "UNVERIFIED",
             "settlement_status": "NOT_EVIDENCED",
             "uetr": settlement["uetr"],
-            "swift_network_status": "SETTLEMENT_CONFIRMED",
+            "swift_network_status": "SETTLEMENT_UNCONFIRMED",
         }
 
     def _generate_official_copies_component(

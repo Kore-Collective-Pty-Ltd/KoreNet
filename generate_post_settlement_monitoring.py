@@ -181,7 +181,7 @@ def generate_monitoring_report():
         "total_amount": total_amount,
         "currency": "ZAR",
         "overall_status": {
-            "settlement_finality": "ALL IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "ledger_reconciliation": "ALL RECONCILED",
             "exception_monitoring": "NO EXCEPTIONS",
             "compliance_surveillance": "ALL UNVERIFIED",
@@ -336,7 +336,7 @@ def generate_pdf(path, monitoring_id, total_amount, monitoring_data):
         ["Total Transfers Monitored", str(len(TRANSFERS))],
         ["Total Amount", f"ZAR {total_amount:,.2f}"],
         ["Monitoring Window", "72 hours (standard)"],
-        ["Settlement Finality", "ALL IRREVOCABLE"],
+        ["Settlement Finality", "UNVERIFIED"],
         ["Ledger Reconciliation", "ALL RECONCILED"],
         ["Exception Status", "NO EXCEPTIONS DETECTED"],
         ["Compliance Status", "ALL UNVERIFIED"],

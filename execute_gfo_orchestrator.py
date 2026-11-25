@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -819,7 +820,7 @@ class GFOOrchestrator:
 
         elif operation["name"] == "GFO_RESTRICTION_REVOKE":
             op_result["restrictions_revoked"] = 47
-            op_result["revocation_broadcast"] = "DELIVERED"
+            op_result["revocation_broadcast"] = "UNVERIFIED"
 
         elif operation["name"] == "GFO_KIP_RESYNC":
             op_result["kip_nodes_resynced"] = 18
@@ -870,7 +871,7 @@ class GFOOrchestrator:
 
         elif operation["name"] == "GFO_ULL_BROADCAST":
             op_result["broadcast_targets"] = GLOBAL_ORCHESTRATORS
-            op_result["broadcast_status"] = "DELIVERED"
+            op_result["broadcast_status"] = "UNVERIFIED"
             op_result["ull_hubs_verified"] = 6
 
         elif operation["name"] == "FORCED_INDEX_RESET":

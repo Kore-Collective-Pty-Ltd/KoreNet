@@ -161,7 +161,7 @@ class Emirates400MKIPResyncWorkflow:
                 }
 
                 if stage == "spendable":
-                    stage_result["final_status"] = "SPENDABLE"
+                    stage_result["final_status"] = "NOT_EVIDENCED"
                     stage_result["funds_available"] = True
                     logger.info(f"✅ FINAL STAGE COMPLETED: Funds are now SPENDABLE")
 

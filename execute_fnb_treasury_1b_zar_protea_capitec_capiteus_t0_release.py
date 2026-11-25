@@ -1515,7 +1515,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             "forcedBy": "GFO_PROTOCOL",
             "autoApproval": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "FORCE_POSTED",
+            "status": "FORCE_POST_UNCONFIRMED",
         }
         self.results["forced_local_posting"] = forced_posting
         print(f"  Posting ID: {forced_posting['postingId']}")

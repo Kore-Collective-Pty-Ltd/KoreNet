@@ -661,7 +661,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
             "force_posted": True,
             "force_posted_by": self.operator,
             "force_posted_at": self.timestamp.isoformat(),
-            "status": "FORCE_POSTED",
+            "status": "FORCE_POST_UNCONFIRMED",
         }
 
     def lift_invisibility_blanket(self, payment: Dict) -> Dict[str, Any]:

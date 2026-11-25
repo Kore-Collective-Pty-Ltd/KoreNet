@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Probe wave-1 BoFA treasury journal routes across public and in-cluster hosts."""
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -43,8 +51,8 @@ class ProbeLeg:
     url: str
     method: str = "POST"
     payload: Optional[Dict[str, Any]] = None
-    expect_status: str = "POSTED"
-    alt_status: str = "LOGGED"
+    expect_status: str = "NOT_POSTED"
+    alt_status: str = "UNCONFIRMED"
 
 
 LEGS = [

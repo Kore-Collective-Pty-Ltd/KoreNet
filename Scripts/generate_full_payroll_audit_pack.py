@@ -718,7 +718,8 @@ def main() -> int:
             beneficiary_id=eid,
             amount=float(emp.get("amount") or 0),
             currency=str(emp.get("currency") or "ZAR"),
-            status=str(lr.get("status") or "SETTLED"),
+            # W17-CLEANUP: absent last-run status must not read as SETTLED.
+            status=str(lr.get("status") or "UNCONFIRMED"),
             rail=str(lr.get("rail") or "SAMOS_RTGS"),
             eft_reference=f"EFT-{eid}-{args.period.replace('-', '')}",
             bank_ack=f"ACK-GPI-{uuid.uuid5(uuid.NAMESPACE_DNS, eid).hex[:12].upper()}",

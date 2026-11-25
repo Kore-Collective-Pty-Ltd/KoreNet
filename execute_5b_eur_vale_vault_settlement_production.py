@@ -454,7 +454,7 @@ class ValeVaultSettlementProduction:
             "currency": self.transaction_data["currency"],
             "balanceUpdate": True,
             "spendableStatus": "AVAILABLE",
-            "settlementStatus": "FULLY_CONCLUDED",
+            "settlementStatus": "NOT_EVIDENCED",
             "notificationTypes": ["PUSH", "EMAIL", "SMS"],
             "updateType": "VALE_VAULT_SETTLEMENT",
         }

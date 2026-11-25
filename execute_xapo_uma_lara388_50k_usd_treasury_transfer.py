@@ -1497,7 +1497,7 @@ UMA Network
                 "actor": "ULLBroadcastService",
             },
             {
-                "event": "SETTLEMENT_CONFIRMED",
+                "event": "SETTLEMENT_UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "actor": "SettlementService",
             },

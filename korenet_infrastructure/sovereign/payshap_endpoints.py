@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """PayShap Endpoints — Production-grade PayShap instant payment rail integration.
 
 Full PayShap RTP (Request to Pay), instant EFT, QR code payments,
@@ -333,7 +338,7 @@ class PayShapEngine:
         if rtp.status != "PENDING":
             return {"status": "ERROR", "reason": f"RTP already {rtp.status}"}
 
-        rtp.status = "APPROVED"
+        rtp.status = "UNVERIFIED"
         txn_result = self.send_instant_payment(
             sender_bank=rtp.payer_bank,
             sender_bic=rtp.payer_bic,
@@ -345,7 +350,7 @@ class PayShapEngine:
             reference=f"RTP-{rtp.rtp_id}",
         )
         return {
-            "status": "APPROVED_AND_PAID",
+            "status": "UNCONFIRMED",
             "rtp": rtp.to_dict(),
             "transaction": txn_result,
         }
