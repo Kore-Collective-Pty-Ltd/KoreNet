@@ -272,6 +272,28 @@ public sealed class MssqlRegistryIntegrationTests
         Assert.True(await first.VerifyChainAsync(item.KoreId));
     }
 
+    [LocalSqlFact]
+    public async Task Canonical_identity_survives_restart_and_preserves_alias_ownership()
+    {
+        await using var database = await DisposableKsscpSql.CreateReadyAsync();
+        var factory = new MssqlKsscpRegistryFactory(database.ConnectionString, Guid.NewGuid());
+        var first = new MssqlCanonicalTransactionIdentityService(factory, new InMemoryKsscpEventSink());
+        var a = new CanonicalTransactionIdentity { KoreId = "KORE-A", Uetr = Guid.NewGuid().ToString() };
+        var b = new CanonicalTransactionIdentity { KoreId = "KORE-B", Uetr = Guid.NewGuid().ToString() };
+        await first.RegisterAsync(a, "test-a");
+        await first.RegisterAsync(b, "test-b");
+        var restarted = new MssqlCanonicalTransactionIdentityService(factory, new InMemoryKsscpEventSink());
+        Assert.Equal(a, await restarted.CorrelateAsync(a.Uetr!));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => restarted.AmendAsync(
+            b.KoreId, x => x with { ExternalReference = a.Uetr }, "test-collision"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => restarted.AmendAsync(
+            a.KoreId, x => x with { Uetr = b.Uetr }, "test-reassignment"));
+        var amended = await restarted.AmendAsync(a.KoreId,
+            x => x with { PostingId = "OFFLINE-POSTING-A" }, "test-amend");
+        Assert.Equal(amended, await first.CorrelateAsync("OFFLINE-POSTING-A"));
+        Assert.Equal(b, await first.CorrelateAsync(b.Uetr!));
+    }
+
     private sealed class FailOnceEventSink : IKsscpEventSink
     {
         public InMemoryKsscpEventSink Events { get; } = new();
