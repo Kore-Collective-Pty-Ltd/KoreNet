@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Regression tests: absence of evidence must never read as settlement.
 
 Guards the session-3 remediation — UV/sync ledger defaults, portal-status
@@ -24,7 +29,9 @@ class TestPortalStatusMapping:
         # A ledger post is not beneficiary-credit evidence.
         assert uetr_uv_koreid_store.map_portal_status_to_uv_state(status) == "AVAILABLE"
 
-    @pytest.mark.parametrize("status", ["IN_PROGRESS", "PROCESSING", "QUEUED", "", None])
+    # W18-UPSTREAM-FAB: NOT_POSTED / NOT_EVIDENCED assert the *absence* of a
+    # ledger post — they must fail closed to PENDING, never AVAILABLE.
+    @pytest.mark.parametrize("status", ["NOT_POSTED", "NOT_EVIDENCED", "IN_PROGRESS", "PROCESSING", "QUEUED", "", None])
     def test_unknown_or_inflight_maps_to_pending(self, status):
         assert uetr_uv_koreid_store.map_portal_status_to_uv_state(status or "") == "PENDING"
 
@@ -60,11 +67,12 @@ class TestSeedStatements:
 
 
 class TestSchemaDefaults:
-    """Source-level guard: no schema may default settlement state to SETTLED."""
+    """Source-level guard: no schema may default settlement state to SETTLED/SPENDABLE."""
 
+    # W18-UPSTREAM-FAB: pg_database.py is a stub with no uv_sync_ledger DDL —
+    # the schema lives in sync_ledger_schema.py / sql_database.py only.
     @pytest.mark.parametrize("filename", [
         "sync_ledger_schema.py",
-        "pg_database.py",
         "sql_database.py",
     ])
     def test_no_settled_default_on_uv_sync_ledger(self, filename):

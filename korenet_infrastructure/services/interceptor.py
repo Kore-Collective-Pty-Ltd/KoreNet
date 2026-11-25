@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Payment Interceptor
 DEFAULT PAYMENT INTERCEPTION - All payments MUST pass through this interceptor.
@@ -771,7 +776,7 @@ class KorePaymentInterceptor:
             broadcast = self.monitoring_fabric.broadcast_visibility(
                 kore_id=kore_id,
                 uetr=txn.uetr,
-                status="FUNDS_SPENDABLE",
+                status = "NOT_EVIDENCED",
                 beneficiary_name=beneficiary_name,
                 amount=amount,
                 currency=currency,
@@ -832,7 +837,7 @@ class KorePaymentInterceptor:
             self.kore_now.update_dashboard(
                 kore_id=kore_id,
                 uetr=txn.uetr,
-                status="FINAL_SETTLED",
+                status = "UNCONFIRMED",
                 data={
                     "paypack": paypack["paypack_id"],
                     "settlement": settlement["settlement_id"],

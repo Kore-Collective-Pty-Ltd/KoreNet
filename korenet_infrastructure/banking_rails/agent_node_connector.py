@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """KoreNet bank-agent-node rail connector — mesh delivery transport.
 
 Delivers a payment instruction to the bank's in-cluster agent node
@@ -308,7 +313,7 @@ class AgentNodeConnector(BankingRailConnector):
         http_status, body = resp
         if http_status in (200, 201, 202):
             return {
-                "result": "DELIVERED", "bic": bic, "node": node_url,
+                "result": "UNVERIFIED", "bic": bic, "node": node_url,
                 "correlationId": (
                     body.get("correlationId") if isinstance(body, dict) else None
                 ),
