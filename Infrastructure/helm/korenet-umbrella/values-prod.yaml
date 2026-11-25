@@ -374,6 +374,9 @@ kbtcnode:
   watcher:
     enabled: true
     rpcHost: "korebtc-node-korebtc-node"
+    image:
+      repository: "korenetsacr.azurecr.io/korebtc-watcher"
+      tag: "77.7.7"
 
 
 korechain-besu:
