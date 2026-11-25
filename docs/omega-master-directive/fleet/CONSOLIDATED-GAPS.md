@@ -541,6 +541,60 @@ Five parallel streams; reports `W14-*.md`.
 - Owner-gated items unchanged (deploy apply, desk decisions, grants
   residual, DSN/secrets, transports that don't exist).
 
+## Wave-15 remediation (commit `3771201b23`, 925 files)
+
+Ten parallel streams; reports `W15-*.md`.
+
+**Closed:**
+- **Vault-release + residual dispatchers** — 16 files wired incl.
+  `vault_sync_and_release_operations.py` (release-funds/force-release),
+  nostro deploy, banking-portal escrow/flashmint, payment_processors
+  external rails. W12-list coverage 986→1,002 (95.8%); residual 44
+  all skip-documented (W15-VAULT-RELEASE).
+- **In-process gRPC stubs** — 23 files / 29 money RPC call sites wrapped
+  with `_w12_grpc_call` (claim→dispatch→finish, definitive-reject vs
+  indeterminate classification). Zero unguarded money stubs remain
+  (W15-GRPC-DIRECT).
+- **Read-side truth labels** — 230 operator-facing report files labelled
+  (W15-TRUTH headers + honest status relabels) (W15-UNLABELLED-TRIAGE).
+- **PDF/document residuals** — ASSIGN-INDIRECTION: 80 files / ~430
+  sites; DICT-COLON: 76 files / ~450 sites; DEFAB-RESIDUAL: ~501 files
+  / ~1,114 edits covering camelCase claim keys, compound tokens
+  (SETTLED_AND_RELEASED etc.), dataclass/param defaults minting
+  claims, and deep fabricated event chains (W15-*).
+- **Dispatch-payload fields** — 10 files: `fundsVisible`/`spendable`
+  now derived from bank-credit evidence or operator env flag
+  (W15-PAYLOAD-FIELDS).
+- **Encoding** — 34 UTF-8-BOM files stripped; 35,138 tracked `.py`
+  now BOM-free (W15-BOM-FIX).
+
+**Verified:**
+- W15-KUBECTL-REMOTE: ~35 kubectl-exec sites verified (payload bound in
+  claimed argv); 3 partial (payload externalized via unguarded cp/echo),
+  4 opaque launchers (single-dispatch confirmed but payload unbound),
+  3 unclaimed fail-open gaps (`python3 -c` vault creations, psql
+  UPDATE/INSERT money writes), 27-file fleet-level kubectl gap.
+
+**Remaining (W16 candidates):**
+- ~93 probable unguarded dispatch files flagged by W15-UNLABELLED-TRIAGE
+  (`.w15tmp/classA_verdicts.json`) — incl. 13 external-provider direct
+  rails (WF ACH/FedWire, Wise) bypassing the idempotency fabric,
+  28 KoreNet-API dispatch, 17 service routers needing guard-in-callee
+  verification.
+- Kubectl residual classes: heredoc/`python3 -c`/psql pass-through
+  signatures need classifier widening (client-side fix documented).
+- `payment_processors.py` `_process_payout/_refund/_transfer` stubs
+  return fabricated `success:true` with no dispatch — fail-close
+  follow-up.
+- ~221 files / ~597 assignment-indirection remainder (mostly internal
+  phase bookkeeping; per-file sink analysis needed for the minority
+  feeding certificate PDFs).
+- `korenet_infrastructure/fabric/client.py` create/update_settlement
+  — needs guard promotion to `services/shared/` (layering).
+- Owner-review items in W15-PAYLOAD-FIELDS report (credit_confirmed,
+  apoState:"SPENDABLE" adjacent fields, UV authority flags).
+- Owner-gated items unchanged.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
