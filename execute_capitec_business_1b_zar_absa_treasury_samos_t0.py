@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: honest enum members added for referenced UNVERIFIED/NOT_* labels; residual claim literals are internal phase bookkeeping (docs/omega-master-directive/fleet/W16-ASSIGN-TAIL.md).
 """
 Execute R1,000,000,000 ZAR Payment from Capitec Business Treasury
 To ABSA Kore Collective Treasury T+0 via SAMOS Autonomous Orchestrator
@@ -448,6 +449,7 @@ class SamosSettlementStatus(Enum):
     SETTLING = "SETTLING"
     SETTLED = "SETTLED"
     FINAL = "FINAL"
+    UNCONFIRMED = "UNCONFIRMED"  # W16: honest label — no settlement evidence
 
 
 class NodeDeskStatus(Enum):

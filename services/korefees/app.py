@@ -88,12 +88,12 @@ def _record_decision(
     rule_id: str,
     evidence_ref: str,
     next_action: str,
-) -> None:
-    """Audit-only decision record; never blocks the domain transition."""
+) -> Optional[Dict[str, Any]]:
+    """Audit decision record; returns the recorded body (None on degrade)."""
     if _DECISIONS is None:
-        return
+        return None
     try:
-        _DECISIONS.record(
+        return _DECISIONS.record(
             scope=scope,
             decision=decision,
             rule_id=rule_id,
@@ -101,7 +101,26 @@ def _record_decision(
             next_authorised_action=next_action,
         )
     except Exception:  # noqa: BLE001 - audit must not break the API
-        pass
+        return None
+
+
+def _resolve_recorded_decision(
+    decision: Any, *, context: str, scope: str
+) -> Dict[str, Any]:
+    """Return the durable decision record referenced by ``decision_id``.
+
+    Caller-minted decision fields are never trusted: only the recorded
+    record is returned. Anything that does not resolve to a recorded,
+    in-scope, non-fail_closed decision fails closed (409/503).
+    """
+    if _tw is None or _DECISIONS is None:
+        raise HTTPException(
+            status_code=503, detail="payment-truth controls unavailable"
+        )
+    try:
+        return _DECISIONS.resolve(decision, context=context, scope=scope)
+    except _tw.DecisionResolutionError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail)
 
 
 def _cid(x: Optional[str]) -> str:
@@ -214,6 +233,20 @@ class ApproveReq(BaseModel):
 
 class SettledReq(BaseModel):
     settlement_reference: str
+    # Must carry ``decision_id`` of a server-recorded outcome decision —
+    # caller-minted decision objects are rejected (fail-closed).
+    decision: Dict[str, Any]
+
+
+class OutcomeDecisionReq(BaseModel):
+    """Request body for POST /api/v1/outcome-decisions."""
+
+    decision: str
+    scope: str
+    rule_id: str = ""
+    rule_version: str = "1"
+    next_authorised_action: str
+    evidence_ref: str = ""
 
 
 # ================================================================= schedules
@@ -495,13 +528,15 @@ def propose_payout(
     snap = _mutate_rebate(
         rebate_id, "propose_payout", _cid(x_correlation_id), runbook_id=REBATE_RUNBOOK
     )
-    _record_decision(
+    recorded = _record_decision(
         scope=f"korefees:rebate:{rebate_id}",
         decision="accept_for_purpose",
         rule_id="fees.propose-payout",
         evidence_ref=REBATE_RUNBOOK,
         next_action="gated runbook-executor confirms runbook before payout",
     )
+    if recorded:
+        snap["decisionId"] = recorded["decision_id"]
     snap["canonicalEvidenceClass"] = None
     snap["truthNote"] = (
         "internal proposal only — no settlement evidence class is asserted"
@@ -513,10 +548,47 @@ def propose_payout(
     return snap
 
 
+@app.post("/api/v1/outcome-decisions")
+def record_outcome_decision(
+    req: OutcomeDecisionReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    """Record a durable InternalOutcomeDecision (KoreID-chained, JSONL).
+
+    This is the ONLY way a ``decision_id`` becomes resolvable by the guarded
+    completion endpoints (``/rebates/{id}/settled``) — decisions are never
+    minted inline on the completion call itself. Use the aggregate scope
+    (e.g. ``korefees:rebate:{id}``) so the decision binds to the object it
+    authorises.
+    """
+    if _DECISIONS is None or not _DECISIONS.available:
+        raise HTTPException(
+            status_code=503, detail="payment-truth controls unavailable"
+        )
+    try:
+        return _DECISIONS.record(
+            scope=req.scope,
+            decision=req.decision,
+            rule_id=req.rule_id,
+            rule_version=req.rule_version,
+            next_authorised_action=req.next_authorised_action,
+            evidence_ref=req.evidence_ref,
+            strict=True,
+        )
+    except RuntimeError as exc:
+        detail = str(exc)
+        status = 422 if "rejected" in detail else 503
+        raise HTTPException(status_code=status, detail=detail)
+
+
 @app.post("/api/v1/rebates/{rebate_id}/settled")
 def settle_rebate(
     rebate_id: str, req: SettledReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
+    recorded = _resolve_recorded_decision(
+        req.decision,
+        context="rebate.mark_settled",
+        scope=f"korefees:rebate:{rebate_id}",
+    )
     snap = _mutate_rebate(
         rebate_id,
         "mark_settled",
@@ -530,6 +602,7 @@ def settle_rebate(
         evidence_ref=req.settlement_reference or "unspecified",
         next_action="reconcile against settlement evidence via korerecon",
     )
+    snap["decisionId"] = recorded["decision_id"]
     snap["canonicalEvidenceClass"] = None
     snap["truthNote"] = (
         "settled status is an internal claim against caller-supplied "

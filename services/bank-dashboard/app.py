@@ -585,7 +585,7 @@ async function load(){
     var pl=document.getElementById('paylist'), ps=document.getElementById('paysummary');
     if(pj.status==='linked'){
       var agg=(pj.summary&&pj.summary.byCurrency)||[];
-    ps.innerHTML=agg.filter(function(a){return a.status==='Completed';}).map(function(a){return '<span class="pill" style="margin-right:6px">'+esc(a.currency)+' '+exactMoney(a.total)+' · '+a.count+' completed</span>';}).join('');
+    ps.innerHTML=agg.filter(function(a){return a.status==='Completed';}).map(function(a){return '<span class="pill" style="margin-right:6px">'+esc(a.currency)+' '+exactMoney(a.total)+' · '+a.count+' reported-completed (unverified)</span>';}).join('');
     pl.innerHTML=(pj.payments||[]).map(function(p){return '<div class="metricrow"><span>'+esc(p.valueDate?p.valueDate.slice(0,10):'')+' · '+esc(p.rail||'')+' · '+esc((p.remittance||p.type||'').slice(0,60))+' · <i style="color:#5a7a9e">'+esc(p.status||'')+'/'+esc(p.visibility||'')+'</i></span><b>'+esc(p.currency||'')+' '+exactMoney(p.amount)+'</b></div>';}).join('') || 'No payments.';
     } else { pl.textContent=pj.detail||'Payments not linked.'; }
   }catch(e){ document.getElementById('paylist').textContent='Payments unavailable.'; }

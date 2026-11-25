@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: honest enum members added for referenced UNVERIFIED/NOT_* labels; residual claim literals are internal phase bookkeeping (docs/omega-master-directive/fleet/W16-ASSIGN-TAIL.md).
 """
 Bank of America Treasury $49,626,000 USD E2E T+0 Settlement to XennGroup
 =========================================================================
@@ -380,6 +381,7 @@ class APOStatus(Enum):
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
+    NOT_EVIDENCED = "NOT_EVIDENCED"  # W16: honest label — no spendability evidence
 
 
 class EscalationTier(Enum):
