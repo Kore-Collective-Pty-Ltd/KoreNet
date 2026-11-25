@@ -1,7 +1,9 @@
 using Fabric.Data;
+using Fabric.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
@@ -78,6 +80,11 @@ namespace PaymentFinality.Module
             services.AddScoped<ICustomerPortalService, CustomerPortalService>();
             services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
             services.AddScoped<ISettlementArtifactService, SettlementArtifactService>();
+
+            // Bank-evidence verification port for settlement/finality claims.
+            // TryAdd so a host that registers its own implementation keeps it;
+            // the default reads settlement.inward_confirmations via FabricDbContext.
+            services.TryAddScoped<IBankConfirmationLookup, InwardConfirmationLookup>();
 
             // Register core services
             services.AddScoped<IPaymentFinalityService, PaymentFinalityService>();

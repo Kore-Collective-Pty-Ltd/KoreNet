@@ -8,7 +8,7 @@
 // private key, and card actions are acknowledgements, never gate satisfaction.
 // The card notifies the checker; the checker still signs an envelope.
 
-import { type ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
+import { type ApprovalAcceptanceReceipt, type ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
 import {
   consumeApprovalNonce,
   verifyApprovalEnvelope,
@@ -25,8 +25,18 @@ import {
 export type DualApprovalResult =
   | {
       allowed: true;
-      maker: { authorityId: string; authorityRole: string; nonceSha256: string };
-      checker: { authorityId: string; authorityRole: string; nonceSha256: string };
+      maker: {
+        authorityId: string;
+        authorityRole: string;
+        nonceSha256: string;
+        acceptanceReceipt: ApprovalAcceptanceReceipt;
+      };
+      checker: {
+        authorityId: string;
+        authorityRole: string;
+        nonceSha256: string;
+        acceptanceReceipt: ApprovalAcceptanceReceipt;
+      };
     }
   | { allowed: false; reason: string; detail: string };
 
@@ -135,11 +145,13 @@ export async function verifyDualApproval(
       authorityId: maker.authorityId,
       authorityRole: maker.authorityRole,
       nonceSha256: maker.nonceSha256,
+      acceptanceReceipt: maker.acceptanceReceipt,
     },
     checker: {
       authorityId: checker.authorityId,
       authorityRole: checker.authorityRole,
       nonceSha256: checker.nonceSha256,
+      acceptanceReceipt: checker.acceptanceReceipt,
     },
   };
 }

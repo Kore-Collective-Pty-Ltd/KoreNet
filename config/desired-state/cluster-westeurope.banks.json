@@ -2,8 +2,8 @@
  "ManifestId": "dsm-bank-westeurope-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-westeurope",
- "Version": 2,
- "IssuedAtUtc": "2026-11-24T19:55:00Z",
+ "Version": 3,
+ "IssuedAtUtc": "2026-11-25T00:00:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
@@ -134,6 +134,44 @@
     "baselineSource": "live-inventory-2026-11-24 (W6 desk-manifests re-verify); UBS Group AG (UBSWCHZH; account profiles config/accounts/ubs.yaml + _bank_accounts_ubs.yaml, site/usettl/banks/ubs + ubs-ubswchzh documentary founder dirs, correspondent-index europe_west-4); documentary founder only — NO USETTL member-bank-roots member — admitted as live desk, membership remains an owner decision (DESK-RECON W6)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
+  },
+  {
+   "Name": "deutsche-bank-deutdedb-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-deutdedb",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "unverified — no live inventory for this desk",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member deutsche-bank (DEUTDEDB, ADMITTED, pairingId BAP-DEUTDEDB-KORE-DE-001, jurisdiction DE); Deutsche Bank AG; NAME COLLISION: existing deutsche-bank-agent-node @ bank-deutdeff serves registry member deutsche-bank-deutdeff (DEUTDEFF, config/banks/deutsche-bank.yaml swiftCode DEUTDEFF) — this desk uses registry member deutsche-bank BIC DEUTDEDB (correspondent europe_west-6); component named deutsche-bank-deutdedb-agent-node for uniqueness; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+   }
+  },
+  {
+   "Name": "lgt-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-lgtbli22",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25; regional placement assumption noted in baseline",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "unverified — no live inventory for this desk",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member lgt (LGTBLI22, ADMITTED, pairingId BAP-LGTBLI22-KORE-LI-001, jurisdiction LI); LGT Bank Ltd (Liechtenstein); ASSUMPTION: no Liechtenstein banks manifest exists — placed in westeurope as closest fit; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+   }
   }
  ],
  "Amendments": [
@@ -146,6 +184,11 @@
    "atUtc": "2026-11-24T19:55:00Z",
    "by": "Devin-W6-desk-manifests",
    "change": "admitted ubs-agent-node @ bank-ubswchzh (UBSWCHZH, UBS Group AG — documentary founder, no member): live 1/1 bank-agent-node:1.1.7 verified read-only; membership stays owner decision. Re-verified 7 sibling namespaces as empty shells (no workloads) and bank-cekoskbx as CSOB rail artifact only — recorded in Baseline.source, retirement is owner decision"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25: added 2 USETTL member agent-node desk declaration(s) with no prior DSM coverage: deutsche-bank-deutdedb-agent-node, lgt-agent-node; Required=false pending live verification"
   }
  ]
 }

@@ -26,6 +26,18 @@ namespace KoreNet.API.Controllers
             Fabric.Data.Data.Models.TransferStatus.Failed
         };
 
+        /// <summary>
+        /// Terminal settlement claims. A callback asserting one of these
+        /// states must carry evidence of the underlying settlement
+        /// (bank/provider confirmation reference); non-terminal statuses such
+        /// as DISPATCHED may pass through without it.
+        /// </summary>
+        private static readonly HashSet<string> TerminalCallbackStatuses = new(StringComparer.Ordinal)
+        {
+            Fabric.Data.Data.Models.TransferStatus.Completed,
+            Fabric.Data.Data.Models.TransferStatus.Failed
+        };
+
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SettlementCallbacksController> _logger;
@@ -90,6 +102,30 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Unsupported settlement status" });
                 }
 
+                // Terminal claims (COMPLETED/FAILED) require evidence of the
+                // underlying settlement. Accept any of the evidence reference
+                // fields; ProviderReference also qualifies since it is the
+                // provider-issued reference for the settlement. Non-terminal
+                // statuses pass through unchanged.
+                var evidenceReference = FirstNonEmpty(
+                    request.EvidenceRef,
+                    request.BankReference,
+                    request.ConfirmationRef,
+                    request.ProviderReference);
+
+                if (TerminalCallbackStatuses.Contains(request.Status)
+                    && string.IsNullOrWhiteSpace(evidenceReference))
+                {
+                    _logger.LogWarning(
+                        "Rejected Logic Apps callback for transfer {TransferId}: terminal status {Status} without evidence reference",
+                        request.TransferId, request.Status);
+                    return Conflict(new
+                    {
+                        error = "Terminal settlement status requires an evidence reference",
+                        requiredFields = new[] { "evidenceRef", "bankReference", "confirmationRef", "providerReference" }
+                    });
+                }
+
                 var transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
                     request.TransferId,
                     request.Status,
@@ -105,6 +141,7 @@ namespace KoreNet.API.Controllers
                     uetr = request.Uetr,
                     trn = request.Trn,
                     providerReference = request.ProviderReference,
+                    evidenceReference = evidenceReference,
                     timestamp = request.Timestamp
                 });
 
@@ -116,6 +153,7 @@ namespace KoreNet.API.Controllers
                     status = request.Status,
                     uetr = request.Uetr,
                     trn = request.Trn,
+                    evidenceReference = evidenceReference,
                     timestamp = DateTime.UtcNow
                 });
 
@@ -229,6 +267,18 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+        private static string? FirstNonEmpty(params string?[] values)
+        {
+            foreach (var value in values)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value;
+                }
+            }
+            return null;
+        }
+
         /// <summary>
         /// Health.
         /// </summary>
@@ -273,6 +323,12 @@ namespace KoreNet.API.Controllers
         public string Uetr { get; set; }
         public string Trn { get; set; }
         public string ProviderReference { get; set; }
+        /// <summary>Evidence reference for the settlement claim (required for terminal statuses).</summary>
+        public string? EvidenceRef { get; set; }
+        /// <summary>Bank-issued reference evidencing the settlement (required for terminal statuses).</summary>
+        public string? BankReference { get; set; }
+        /// <summary>Confirmation reference evidencing the settlement (required for terminal statuses).</summary>
+        public string? ConfirmationRef { get; set; }
         public string ErrorMessage { get; set; }
         public object SwiftResponse { get; set; }
         public string Timestamp { get; set; }
