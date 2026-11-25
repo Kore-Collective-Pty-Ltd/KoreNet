@@ -15,6 +15,7 @@ public sealed record TruthObservation
     public required string Jurisdiction { get; init; }
     public string? Amount { get; init; }
     public string? Currency { get; init; }
+    public string? Accounts { get; init; } // Observed account identifier; not proof of authorized destination.
     public string? ReferenceId { get; init; }   // ledger entry / posting / journal / settlement id
     public string? PayloadHash { get; init; }
     public string? Signature { get; init; }
@@ -66,6 +67,7 @@ public abstract class TruthAdapterBase
             ObservedAt = obs.ObservedAt,
             Amount = obs.Amount,
             Currency = obs.Currency,
+            Accounts = obs.Accounts,
             LedgerEntryId = _dimension is TruthDimension.DestinationLedger or TruthDimension.CorePosting ? obs.ReferenceId : null,
             PostingId = _dimension == TruthDimension.CorePosting ? obs.ReferenceId : null,
             JournalId = _dimension == TruthDimension.CorePosting ? obs.ReferenceId : null,
