@@ -183,6 +183,43 @@ remediations:
 ### Still running at time of writing
 - (none — all 10 wave-2 agents reported)
 
+
+## Wave-3 remediation (2026-11-25) — parallel agents + direct fixes
+
+### Closed
+
+| Item | Fix | Commit |
+|---|---|---|
+| 4 deployed MCP servers granted in ~44 agent manifests but absent from hub | Registered korepay/ledger/korevaults/flashloan in `config/fleet/mcp-hub.json` (kind Mcp, tier Read, `/mcp` endpoints verified against deploy/k8s ingress + MCP_HTTP_ENABLED) | `070941cd02` |
+| bank-dashboard / verification-portal rendered upstream-reported statuses as settled | "reported-completed (unverified)" / "self-reported; bank credit unverified" labels | `070941cd02` |
+| `mint_approval_envelope.py` self-mint (any KV-sign identity → sovereign-signer envelope) | Allowlist of 181 executable runbooks (`config/runbooks/approval-mint-allowlist.txt` + generator `Scripts/build_approval_mint_allowlist.py`); `--reason`/`--correlation-id` required; `disabledForExecution`/`movesMoney` re-checked at mint time; `--i-understand-money-movement` flag for money runbooks | `ca47066eb1` (wave-16 sweep) |
+| PY-ADOPT services trusted caller-minted decision dicts | mt910-force-api/sovereignbridge/treasury-assert: server-side JSONL decision log + `POST /api/v1/decisions`; write paths resolve `decision_id` against recorded log, echoed-field tampering → 409; `pt_assert_beneficiary_unchanged` now wired on force-credit/credit-to-beneficiary-ledger/escrow-release replay paths | `ca47066eb1` |
+| korefees/koretax/korecollect/korechain-settlement/korelimit completion endpoints unguarded | Durable decision records + `IdempotencyGuard` + allowlist destination guards + `canonicalEvidenceClass`/`truthNote` labels (wave-16); verified korechain-settlement transfer/burn require X-Idempotency-Key and both-party allowlist | `ca47066eb1` |
+| `dualApproval.ts`/`dualApprovalSpec.ts` dead code — 19 specs declare `dualApprovalRequired` unenforced | Wired into `runbooks_execute`: REQUIRED specs now demand a second RS256 checker envelope bound to same runbook/correlation/params hash, maker≠checker; fail closed (`DUAL_APPROVAL_DEFERRED_NONCE_UNSUPPORTED`, `SPEC_UNREADABLE`, missing envelope → reject). dualApproval jest 22/22 | `461ad444b1` |
+| Certification registry seeded only 21/77 capabilities | `OmegaSeedProfiles`/`OmegaEvaluationRunner` extended to seed all 77 `OmegaCapabilityCatalogue` entries | `461ad444b1` |
+| 13 USETTL registry members had no DSM desk (re-derived: audit's 28 was overstated) | +13 `*-agent-node` components across 6 banks manifests (Required=false, approved-replicas=1, membership=ADMITTED, placement assumptions in floor-basis) | `461ad444b1` |
+| Payment events lacked beneficiary identity/finality vector | `pcf/events.py` emits `beneficiaryId` + `finalityVectorId`; ledger_api finality-state mapping | `ca47066eb1` |
+| `SettlementCallbacksController` accepted bare `Status=Completed` | Terminal statuses require evidenceRef/bankReference/confirmationRef/providerReference → 409 otherwise | `461ad444b1` |
+| FinalityNotificationService published ECONOMICALLY_FINAL with no evidence ref | Evidence/vector fields added where present on the record | `461ad444b1` |
+| **Anonymous money endpoints (critical)** | Class-level `[Authorize]` on VaultController, AtomicSettlementController, EscrowSettlementOpsController (production MT103 path), GlobalReleaseController; `[AllowAnonymous]` removed from escrow initiate/sign-off, global-release ×6, sentinel force-ack-all/execute/global-release-and-post-all. Health/read-only endpoints keep anonymous. KoreNet.API builds clean | `8235be2321` |
+
+### Verified dead-ends (fail closed already — documented, not "fixed")
+
+- `BeneficiaryAckController.SetBeneficiaryAck` has no signature verification, BUT `IBeneficiaryAckService` is never registered in KoreNet.API DI → every action 500s at resolution. Endpoint is unreachable; activating it would require the LICK signature scheme — left unregistered deliberately.
+- `GlobalReleaseController` orchestrator (`IGlobalReleaseOrchestrator`) not registered → dead; `[Authorize]` added anyway as defence-in-depth.
+- `PaymentTruthGuards.cs` remains dead code — the ~150-endpoint C# surface is guarded per-controller now for the highest-risk paths; full guard-library adoption is still open.
+
+### Still open (owner decisions)
+
+- Cluster autoscaler + HPA scale-down policy (floors ≥1 comply today; no policy object found).
+- Cert-rotation CronJob `*/5 * * * *` runs `helm upgrade --reuse-values` — can revert replica counts; suspend decision pending.
+- Payment events still lack beneficiary account on some paths; finality `final` unreachable on both PCF impls.
+- USETTL residual: fnb/rmb shared BIC FIRNZAJJ desk ambiguity; ~10 BIC typos; 12 DSM desks unregistered; only 5 signed pairing manifests.
+- Omega §8 coverage matrix document still not produced (seeds now complete; matrix is documentation work).
+- `korepay-mcp/*`-style wildcard grants now resolve (servers registered) but grant breadth unchanged — narrowing is a governance decision.
+- ~175 controllers still lack `[Authorize]`; the 5 highest-risk money surfaces are closed; a systematic sweep + fallback-policy decision remains.
+- jest suite: 47 pre-existing failing suites (spec/registration drift, missing config files) unrelated to dual-approval change; dualApproval suites 22/22 pass.
+
 ## Bug fixed during verification
 
 `Scripts/verify_scale_targets.py` — `Instruction.covers` matched the bare
