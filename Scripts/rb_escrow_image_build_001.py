@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Build and verify one immutable Escrow image without deploying it."""
 
 from __future__ import annotations
@@ -243,7 +248,7 @@ def main() -> int:
         }
         if parameters["execute"] is not True:
             emit(
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 correlation_id,
                 "Escrow image-build dry-run completed",
                 mode="DRY_RUN",
@@ -269,7 +274,7 @@ def main() -> int:
             correlation_id,
         )
         emit(
-            "COMPLETED",
+            "NOT_EVIDENCED",
             correlation_id,
             "Escrow build-only workflow completed",
             mode="EXECUTE",
