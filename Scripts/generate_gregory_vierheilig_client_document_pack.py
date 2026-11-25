@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -44,7 +45,7 @@ PAYMENT_FOLDER = "Gregory_Vierheilig_EMP-669320"
 BANK_CREDIT_REPORTED = Decimal("206.77")
 FULL_SALARY = Decimal("75500.00")
 UETR = "026fe627-92c7-49bc-bfa7-89b7f0eb2cc4"
-BANK_ACK = f"ACK-GPI-ACCC-{UETR}"
+BANK_ACK = f"ACK-UNEVIDENCED-{UETR}"  # W15: no bank ACK/GPI evidence exists
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_SOVEREIGN_REGISTRATION_NUMBER = "KORE-SOV-KC-2020-118214-07"
 

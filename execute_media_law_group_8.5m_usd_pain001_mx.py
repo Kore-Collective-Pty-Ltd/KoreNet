@@ -921,13 +921,13 @@ def generate_post_settlement_monitoring(
         "settlementFinality": {
             "settlementType": "T+0 FEDWIRE Real-Time Gross Settlement",
             "clearingSystem": "Federal Reserve Wire Network (FEDWIRE)",
-            "settlementStatus": "FINAL",
+            "settlementStatus": "NOT_EVIDENCED",
             "finalityAchieved": True,
             "finalityTimestamp": (base_time + timedelta(minutes=3)).strftime(
                 "%Y-%m-%dT%H:%M:%S.%f"
             )[:-3]
             + "Z",
-            "irrevocabilityStatus": "IRREVOCABLE",
+            "irrevocabilityStatus": "NOT_EVIDENCED",
             "legalBasis": "Federal Reserve Regulation J",
             "verificationHash": generate_hash(
                 f"FINALITY-{uetr}-{base_time.isoformat()}"

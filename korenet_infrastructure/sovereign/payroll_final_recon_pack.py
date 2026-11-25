@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Payroll Final Reconciliation Pack.
 
 For every payroll payment, produce a single bank-facing FINAL RECONCILIATION
@@ -320,8 +323,8 @@ def build_employee_final_recon(
         "apoState": visibility_state,
         "spendable": visibility_state == "SPENDABLE",
         "ladder": APO_VISIBILITY_LADDER,
-        "visibleToCustomer": visibility_state in ("VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"),
-        "status": _status_from(visibility_state in ("AVAILABLE", "SPENDABLE")),
+        "visibleToCustomer": visibility_state in ("VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"),
+        "status": _status_from(visibility_state in ("AVAILABLE", "NOT_EVIDENCED")),
     }
 
     domains = [vault_recon, ledger_recon, account_recon, nostro_recon,

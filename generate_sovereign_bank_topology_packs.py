@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Sovereign coffee-table topology packs for correspondent banks.
 Deploys missing banks (Wells Fargo, Truist), then renders for each bank:
 landscape PDF topology (fitted, sharp) + sovereign-grade SVG + PNG."""

@@ -711,9 +711,9 @@ class ABSAThreePaymentsSettlement:
             "name": "bank_final_status_marking",
             "payment_id": payment_data["payment_id"],
             "status": "completed",
-            "final_status": "CONFIRMED",
-            "settlement_status": "COMPLETED",
-            "credit_confirmation": "IMMEDIATE",
+            "final_status": "UNCONFIRMED",
+            "settlement_status": "NOT_EVIDENCED",
+            "credit_confirmation": "UNCONFIRMED",
             "available_balance": "VERIFIED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
@@ -847,7 +847,7 @@ class ABSAThreePaymentsSettlement:
             "balance_updates": {
                 "available_balance_updated": True,
                 "spendable_status": "AVAILABLE",
-                "funds_status": "FULLY_CONCLUDED",
+                "funds_status": "NOT_EVIDENCED",
                 "balance_verification": "CONFIRMED",
             },
             "notification_delivery": {
@@ -876,7 +876,7 @@ class ABSAThreePaymentsSettlement:
         time.sleep(1)
 
         result = {
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "amount": payment_data["amount"],
             "currency": payment_data["currency"],
             "source_vault": payment_data["vault_id"],

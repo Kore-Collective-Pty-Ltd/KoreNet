@@ -1648,7 +1648,7 @@ class JPMorganJNSTransferOrchestrator:
                     f"{BENEFICIARY['bank_name']} SWIFT -> Account {BENEFICIARY['account_number']}",
                 ],
                 "settlement_confirmations": [
-                    {"step": 1, "system": "KoreNet", "status": "DEBITED"},
+                    {"step": 1, "system": "KoreNet", "status": "UNCONFIRMED_NOT_EVIDENCED"},
                     {"step": 2, "system": SOURCE_VAULT["bank"], "status": "PROCESSED"},
                     {"step": 3, "system": "Federal Reserve", "status": "CLEARED"},
                     {

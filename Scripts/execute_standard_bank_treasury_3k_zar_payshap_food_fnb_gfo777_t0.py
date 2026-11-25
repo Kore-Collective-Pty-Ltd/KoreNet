@@ -5112,7 +5112,7 @@ class StandardBankPayShapFoodPayment:
 
         pacs008_msg_id = f"PACS008-PS-{self.timestamp.strftime('%Y%m%d')}"
         _disp = str(self.results.get("dispatch_status", "")).upper()
-        _settled = "SETTLED" in _disp or "COMPLETED" in _disp or "CONFIRMED" in _disp
+        _settled = "UNCONFIRMED_NOT_EVIDENCED" in _disp or "COMPLETED" in _disp or "CONFIRMED" in _disp
         pacs002_xml = generate_pacs002_xml(
             self.kore_id,
             self.uetr_dashed,

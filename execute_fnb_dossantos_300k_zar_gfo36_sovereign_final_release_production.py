@@ -468,7 +468,7 @@ def main() -> int:
     bundle["phases"]["ullLedger"] = "COMPLETE"
 
     bundle["finalStatus"] = "RELEASED_SPENDABLE_SOVEREIGN_GFO36"
-    bundle["apoState"] = "SPENDABLE"
+    bundle["apoState"] = "NOT_EVIDENCED"
     bundle["completedAt"] = datetime.now(timezone.utc).isoformat()
 
     out_dir = write_artifacts(deposit_dir, ids, bundle)

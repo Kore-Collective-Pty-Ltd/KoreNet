@@ -529,7 +529,7 @@ def execute_lick_operation(
         result["description"] = "SWIFT ACK positive confirmation received"
         result["ack_status"] = "ACK_POSITIVE"
         result["ack_timestamp"] = timestamp
-        result["gpi_status"] = "ACCC"
+        result["gpi_status"] = "UNCONFIRMED_NOT_EVIDENCED"
 
     elif operation == "LICK_SETTLE_CREDIT":
         result["description"] = "T+0 settlement and credit to beneficiary"
@@ -552,12 +552,12 @@ def execute_lick_operation(
             f"ULLB-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         )
         result["targets"] = [
-            {"target": "KoreNetwork", "status": "BROADCAST_COMPLETE"},
-            {"target": "KorePulse", "status": "BROADCAST_COMPLETE"},
-            {"target": "KoreGuard", "status": "BROADCAST_COMPLETE"},
-            {"target": "KoreRouter", "status": "BROADCAST_COMPLETE"},
-            {"target": "KoreSettlement", "status": "BROADCAST_COMPLETE"},
-            {"target": "BALKC", "status": "BROADCAST_COMPLETE"},
+            {"target": "KoreNetwork", "status": "UNCONFIRMED"},
+            {"target": "KorePulse", "status": "UNCONFIRMED"},
+            {"target": "KoreGuard", "status": "UNCONFIRMED"},
+            {"target": "KoreRouter", "status": "UNCONFIRMED"},
+            {"target": "KoreSettlement", "status": "UNCONFIRMED"},
+            {"target": "BALKC", "status": "UNCONFIRMED"},
         ]
 
     elif operation == "FORCED_INDEX_RESET":

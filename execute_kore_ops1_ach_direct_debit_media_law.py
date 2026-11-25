@@ -816,7 +816,7 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             },
         },
         "gpiTracker": {
-            "transactionStatus": "ACSC",
+            "transactionStatus": "UNCONFIRMED_NOT_EVIDENCED",
             "statusDescription": "AcceptedSettlementCompleted",
             "trackerUpdateTime": (base_time + timedelta(seconds=10)).strftime(
                 "%Y-%m-%dT%H:%M:%S.%f"
@@ -827,7 +827,7 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
         },
         "pacs002Confirmation": {
             "messageType": "pacs.002.001.10",
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "originalMessageId": trn,
             "originalUetr": uetr,
             "statusReasonInformation": "Payment accepted and settled",
@@ -1200,7 +1200,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             logger.info(f"  Action:         RELEASE")
             logger.info(f"  Release ID:     {self.release_codes['releaseId']}")
             logger.info(f"  OTT Code:       {self.release_codes['ottCode']}")
-            logger.info(f"  Status:         RELEASED")
+            logger.info(f"  Status:         RELEASE_UNCONFIRMED")
         else:
             release = {
                 "escrowId": self.results["escrow"]["escrowId"],
@@ -1230,11 +1230,11 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info("-" * 60)
 
         event_type = (
-            "ACH_DIRECT_DEBIT_SETTLED"
+            "ACH_DIRECT_DEBIT_ACKNOWLEDGED"
             if self.ach_accepted
             else "ACH_DIRECT_DEBIT_REJECTED"
         )
-        status = "SETTLED" if self.ach_accepted else "REJECTED"
+        status = "UNCONFIRMED_NOT_EVIDENCED" if self.ach_accepted else "REJECTED"
         broadcast = {
             "eventType": event_type,
             "amount": str(TRANSFER_AMOUNT),
@@ -1276,7 +1276,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info("STEP 8: CoreLedger Transaction Entry")
         logger.info("-" * 60)
 
-        ledger_status = "SETTLED" if self.ach_accepted else "PENDING"
+        ledger_status = "UNCONFIRMED_NOT_EVIDENCED" if self.ach_accepted else "PENDING"
         ledger_entry = {
             "transactionId": self.trn,
             "transactionType": "ACH_DIRECT_DEBIT",

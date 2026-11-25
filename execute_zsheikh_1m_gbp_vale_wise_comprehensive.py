@@ -379,7 +379,7 @@ def generate_comprehensive_pdf_pack(transfer_data, release_workflow, kip_resync)
             "beneficiary": transfer_data["account_holder"],
             "beneficiary_location": "International (United Kingdom)",
             "risk_classification": "international",
-            "status": "COMPLETED & RELEASED",
+            "status": "NOT_EVIDENCED & RELEASE_UNCONFIRMED",
         },
         "messaging_evidence": {
             "mt103": f"MT103-{transfer_data['kore_id'][:8]}",

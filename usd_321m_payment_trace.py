@@ -139,7 +139,7 @@ class USD321MTraceGenerator:
                 ),
                 timestamp=(base_time + timedelta(minutes=15)).strftime("%H:%M:%S"),
                 action="Final beneficiary account credit, high-value notification, and settlement confirmation",
-                status="CREDITED ✓",
+                status="UNCONFIRMED ✓",
                 processing_time="2 minutes",
             ),
         ]

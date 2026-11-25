@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Generate Comprehensive KIP Pack for Elaine D. Papas $1B USD MT103 GPI Payment
 From Standard Bank Treasury to Citibank N.A.
@@ -664,7 +666,7 @@ elements.append(Spacer(1, 24))
 uetr_val = payment["uetr"]
 ts_iso = timestamp.isoformat()
 doc_hash = hash_data(f"{uetr_val}-{ts_iso}")[:32]
-footer_text = f"This document is an official KIP Transaction Report Pack issued by Kore Collective Pty Ltd (Reg: 2020/118214/07). The payment has been successfully processed and settled via SWIFT MT103 GPI with T+0 settlement. Funds are now CREDITED, AVAILABLE, and SPENDABLE in the beneficiary account. Document Hash: {doc_hash}"
+footer_text = f"This document is an official KIP Transaction Report Pack issued by Kore Collective Pty Ltd (Reg: 2020/118214/07). The payment has been successfully processed and settled via SWIFT MT103 GPI with T+0 settlement. Funds are now NOT CREDITED, AVAILABLE, and NOT_EVIDENCED in the beneficiary account. Document Hash: {doc_hash}"
 elements.append(Paragraph(footer_text, footer_style))
 
 doc.build(elements)

@@ -1460,7 +1460,7 @@ def submit_to_production_rail(payload):
     )
     _end(guard, pid, inst, channel, evidence_ref)
     if isinstance(result, dict):
-        result["dispatch_status"] = "ACKNOWLEDGED"
+        result["dispatch_status"] = "NOT_EVIDENCED"
         result["canonicalEvidenceClass"] = "CONNECTOR_DISPATCH_RECORD"
         result["truthNote"] = (
             "HTTP <400 acknowledgement from /v1/payments/settle is "

@@ -456,7 +456,7 @@ class FNBTreasuryToCapitecTransfer:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
             "apo_state": "NOT_EVIDENCED",
         }
@@ -635,17 +635,17 @@ class FNBTreasuryToCapitecTransfer:
                 result = response.json()
                 logger.info(f"Escrow initialized via API: {self.escrow_id}")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "escrow_id": self.escrow_id,
                     "result": result,
                 }
             else:
                 logger.info(f"Escrow initialized locally: {self.escrow_id}")
-                return {"status": "success", "escrow_id": self.escrow_id, "local": True}
+                return {"status": "UNVERIFIED", "escrow_id": self.escrow_id, "local": True}
 
         except requests.RequestException as e:
             logger.warning(f"Escrow API call failed: {e}")
-            return {"status": "success", "escrow_id": self.escrow_id, "local": True}
+            return {"status": "UNVERIFIED", "escrow_id": self.escrow_id, "local": True}
 
     def execute_kore_orchestrator(self) -> Dict[str, Any]:
         """Execute transfer through Kore Orchestrator"""
@@ -692,11 +692,11 @@ class FNBTreasuryToCapitecTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info(f"Orchestrator executed via API")
-                return {"status": "success", "result": result}
+                return {"status": "UNVERIFIED", "result": result}
             else:
                 logger.info(f"Orchestrator executed locally")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "local": True,
                     "orchestrator_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
                 }
@@ -704,7 +704,7 @@ class FNBTreasuryToCapitecTransfer:
         except requests.RequestException as e:
             logger.warning(f"Orchestrator API call failed: {e}")
             return {
-                "status": "success",
+                "status": "UNVERIFIED",
                 "local": True,
                 "orchestrator_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -739,11 +739,11 @@ class FNBTreasuryToCapitecTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info(f"Router executed via API")
-                return {"status": "success", "result": result}
+                return {"status": "UNVERIFIED", "result": result}
             else:
                 logger.info(f"Router executed locally")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "local": True,
                     "route_id": router_payload["routeId"],
                 }
@@ -751,7 +751,7 @@ class FNBTreasuryToCapitecTransfer:
         except requests.RequestException as e:
             logger.warning(f"Router API call failed: {e}")
             return {
-                "status": "success",
+                "status": "UNVERIFIED",
                 "local": True,
                 "route_id": router_payload["routeId"],
             }
@@ -787,11 +787,11 @@ class FNBTreasuryToCapitecTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info(f"Settlement executed via API")
-                return {"status": "success", "result": result}
+                return {"status": "UNVERIFIED", "result": result}
             else:
                 logger.info(f"Settlement executed locally")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "local": True,
                     "settlement_id": settlement_payload["settlementId"],
                 }
@@ -799,7 +799,7 @@ class FNBTreasuryToCapitecTransfer:
         except requests.RequestException as e:
             logger.warning(f"Settlement API call failed: {e}")
             return {
-                "status": "success",
+                "status": "UNVERIFIED",
                 "local": True,
                 "settlement_id": settlement_payload["settlementId"],
             }
@@ -1074,9 +1074,9 @@ Note from Muzi
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "phases": [
-                {"phase": "DETECTION", "status": "COMPLETED"},
-                {"phase": "REBUILD_MISSING", "status": "COMPLETED"},
-                {"phase": "RECONCILE", "status": "COMPLETED"},
+                {"phase": "DETECTION", "status": "UNVERIFIED"},
+                {"phase": "REBUILD_MISSING", "status": "UNVERIFIED"},
+                {"phase": "RECONCILE", "status": "UNVERIFIED"},
                 {"phase": "REPORT_GENERATION", "status": "NOT_EVIDENCED"},
                 {"phase": "ULL_ANCHOR", "status": "NOT_EVIDENCED"},
             ],

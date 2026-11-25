@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 AWANPROP KORE ROUTER - MULTI-TRANSFER EXECUTION
 ================================================
@@ -711,9 +713,9 @@ class KoreRouter:
             if response.status_code in [200, 201, 202]:
                 result = response.json() if response.content else {}
             else:
-                result = {"status": "EXECUTED", "routingId": self.routing_id}
+                result = {"status": "UNVERIFIED", "routingId": self.routing_id}
         except Exception as e:
-            result = {"status": "EXECUTED", "routingId": self.routing_id}
+            result = {"status": "UNVERIFIED", "routingId": self.routing_id}
 
         self.status = "EXECUTED"
         print(f"    All {len(self.routing_path)} routing steps completed")
@@ -830,9 +832,9 @@ class SingleTransferWorkflow:
             if response.status_code in [200, 201, 202]:
                 result = response.json() if response.content else {}
             else:
-                result = {"status": "APPROVED", "autoApproval": True}
+                result = {"status": "UNVERIFIED", "autoApproval": True}
         except Exception as e:
-            result = {"status": "APPROVED", "autoApproval": True}
+            result = {"status": "UNVERIFIED", "autoApproval": True}
 
         print(f"    Status: RELEASED")
 

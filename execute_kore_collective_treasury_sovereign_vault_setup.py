@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Kore Collective Pty Ltd Treasury Account and Sovereign Perpetual Vault Setup
 ============================================================================
@@ -656,7 +659,7 @@ class KoreCollectiveTreasurySetup:
                 result = response.json()
                 print(f"Account Funded Successfully")
                 return {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "transferId": result.get("transferId"),
                     "response": result,
                 }
@@ -670,7 +673,7 @@ class KoreCollectiveTreasurySetup:
         uetr = str(uuid.uuid4())
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "transferId": transfer_id,
             "uetr": uetr,
             "fromVaultId": vault_id,
@@ -678,7 +681,7 @@ class KoreCollectiveTreasurySetup:
             "amount": INITIAL_FUNDING,
             "currency": "USD",
             "settlementMode": "T+0",
-            "settlementStatus": "SETTLED",
+            "settlementStatus": "UNCONFIRMED",
             "createdAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
@@ -755,7 +758,7 @@ class KoreCollectiveTreasurySetup:
                     print(f"  {module}: ERROR - {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "modulesIntegrated": len(
                 [
                     r
@@ -1012,11 +1015,11 @@ class KoreCollectiveTreasurySetup:
             "moduleIntegrations": KORENET_MODULES,
             "ullBroadcast": ULL_BROADCAST_TARGETS,
             "complianceStatus": {
-                "baselIII": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED",
+                "baselIII": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED",
                 "aml": "PASSED",
-                "kyc": "VERIFIED",
+                "kyc": "UNVERIFIED",
             },
             "blockchainMode": BLOCKCHAIN_MODE,
             "productionStatus": "DEPLOYED",

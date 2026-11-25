@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Bank of America $1.3 Trillion Internal Treasury Transfer
 =========================================================
@@ -355,7 +357,7 @@ ULL_TARGETS = [
 ]
 
 # APO Visibility States
-APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 
 # Multi-Signature Signers (Auto-approved for internal treasury operations)
 AUTHORIZED_SIGNERS = [
@@ -1619,7 +1621,7 @@ def execute_bofa_treasury_transfer() -> TreasuryTransferResult:
     logger.info("STEP 6: ESCROW RELEASE")
     logger.info("=" * 80)
     release_result = release_escrow_contract(escrow_contract, headers)
-    escrow_contract.status = "RELEASED"
+    escrow_contract.status = "RELEASE_UNCONFIRMED"
     logger.info(f"Escrow Release: {release_result.get('releaseId', 'UNKNOWN')}")
 
     # Step 7: Merge All Ledgers

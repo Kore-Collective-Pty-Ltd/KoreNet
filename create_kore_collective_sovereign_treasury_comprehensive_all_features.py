@@ -2017,11 +2017,11 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "releaseId": release_id,
             "workflowSteps": [
                 {"step": "RELEASE_FUNDS", "status": "NOT_EVIDENCED"},
-                {"step": "DISSOLVE_PAIRINGS", "status": "COMPLETED"},
+                {"step": "DISSOLVE_PAIRINGS", "status": "UNVERIFIED"},
                 {"step": "SYNC_MASTER_VAULT", "status": "NOT_EVIDENCED"},
                 {"step": "BROADCAST_ULL", "status": "NOT_EVIDENCED"},
                 {"step": "REINSTATE_PAIRINGS", "status": "NOT_EVIDENCED"},
-                {"step": "GENERATE_DOCUMENTATION", "status": "COMPLETED"},
+                {"step": "GENERATE_DOCUMENTATION", "status": "UNVERIFIED"},
             ],
             "completedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
@@ -2128,8 +2128,8 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "status": "NOT_EVIDENCED",
                     "ledgers": len(ledger_sync_payload["ledgers"]),
                 },
-                {"operation": "MERGE", "status": "COMPLETED"},
-                {"operation": "RECONCILE", "status": "COMPLETED"},
+                {"operation": "MERGE", "status": "UNVERIFIED"},
+                {"operation": "RECONCILE", "status": "UNVERIFIED"},
                 {
                     "operation": "BROADCAST",
                     "status": "NOT_EVIDENCED",

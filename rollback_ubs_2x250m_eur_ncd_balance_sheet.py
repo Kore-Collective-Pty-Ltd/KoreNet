@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Rollback 2x EUR 250,000,000 UBS Treasury Transfers as if Never Existed
 with Rollback Certificate and NCD Issuance on UBS Balance Sheet
@@ -351,7 +353,7 @@ LEDGER_SYSTEMS = [
     "Compliance",
 ]
 
-APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 
 OMNIFINAL_PHASES = [
     "ENHANCE",

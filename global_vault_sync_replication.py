@@ -1504,7 +1504,7 @@ class GlobalVaultSyncOrchestrator:
             "creditLineUsd": TREASURY_CONFIG["credit_line_usd"],
             "liquidityPoolUsd": TREASURY_CONFIG["liquidity_pool_usd"],
             "owner": PRIMARY_SIGNATORY,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         success, result = self.execute_api_call(
@@ -1534,7 +1534,7 @@ class GlobalVaultSyncOrchestrator:
             "liquidityPoolUsd": TREASURY_CONFIG["liquidity_pool_usd"],
             "overdraftLimitUsd": TREASURY_CONFIG["credit_line_usd"],
             "owner": PRIMARY_SIGNATORY,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         success, result = self.execute_api_call(
@@ -1558,7 +1558,7 @@ class GlobalVaultSyncOrchestrator:
                 "bank": bank.name,
                 "account_id": bank.nostro_account_id,
                 "credit_line_usd": TREASURY_CONFIG["credit_line_usd"],
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             }
         )
 
@@ -1567,7 +1567,7 @@ class GlobalVaultSyncOrchestrator:
                 "bank": bank.name,
                 "account_id": bank.nostro_account_id,
                 "overdraft_limit_usd": TREASURY_CONFIG["credit_line_usd"],
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             }
         )
 
@@ -1592,7 +1592,7 @@ class GlobalVaultSyncOrchestrator:
             "interestRate": ncd.interest_rate,
             "issuer": ncd.issuer,
             "reference": ncd.reference,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         self.execute_api_call("POST", "/ncd/register", ncd_payload)
@@ -2008,7 +2008,7 @@ class GlobalVaultSyncOrchestrator:
             # Phase 1: Authentication
             logger.info("\nPHASE 1: AUTHENTICATION")
             self.initialize_authentication()
-            workflow_result["phases"]["authentication"] = {"status": "COMPLETED"}
+            workflow_result["phases"]["authentication"] = {"status": "UNVERIFIED"}
 
             # Phase 2: Process all banks in parallel
             logger.info("\nPHASE 2: PROCESSING ALL BANKS")

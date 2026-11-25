@@ -403,7 +403,7 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
             "settlement_timestamp": self.timestamp.isoformat(),
             "settlement_rail": "SASWITCH",
             "settlement_type": "T+0_IMMEDIATE",
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "beneficiary_details": {
                 "name": self.fnb_config["beneficiary_name"],
                 "account": self.fnb_config["beneficiary_account"],
@@ -484,12 +484,12 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
             "status": "completed",
             "bank_final_id": f"FINAL-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "finality_timestamp": datetime.now(timezone.utc).isoformat(),
-            "settlement_finality": "BANK_FINAL",
+            "settlement_finality": "UNCONFIRMED_NOT_EVIDENCED",
             "irrevocable": True,
             "beneficiary_confirmation": {
                 "beneficiary": self.fnb_config["beneficiary_name"],
                 "account": self.fnb_config["beneficiary_account"],
-                "confirmation_status": "FUNDS_AVAILABLE",
+                "confirmation_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "spendable": True,
             },
             "regulatory_reporting": {

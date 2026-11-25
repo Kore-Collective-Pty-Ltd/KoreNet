@@ -1444,7 +1444,7 @@ def process_payment_processor(
         "uetr": uetr,
         "status": "APPROVED",
         "pasa_rail_crossed": True,
-        "settlement_status": "COMPLETED",
+        "settlement_status": "NOT_EVIDENCED",
     }
 
     return state

@@ -583,7 +583,7 @@ def submit_to_production_rail(self, payload):
                 "sovereign_vault_confirmation": {
                     "confirmation_id": f"SOV-VAULT-CONF-{timestamp}",
                     "vault_system": payment_result["sovereign_vault_system"],
-                    "transfer_status": "COMPLETED",
+                    "transfer_status": "NOT_EVIDENCED",
                 },
                 "multi_signature_confirmation": {
                     "confirmation_id": f"MULTI-SIG-CONF-{timestamp}",

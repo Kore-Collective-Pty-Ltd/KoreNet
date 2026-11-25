@@ -2520,7 +2520,7 @@ class CharlesSchwabDynamicsCaseOrchestrator:
                 beneficiary_account=T0_SETTLEMENT_BENEFICIARY["accountNumber"],
                 beneficiary_bank=T0_SETTLEMENT_BENEFICIARY["bankName"],
                 beneficiary_swift=T0_SETTLEMENT_BENEFICIARY["swiftCode"],
-                settlement_status="SETTLED",
+                settlement_status="UNCONFIRMED_NOT_EVIDENCED",
                 settlement_type=SETTLEMENT_TYPE,
                 blockchain_anchor=self.blockchain_anchor,
                 dynamics_case_id=(

@@ -1420,7 +1420,7 @@ class Fedaykin50kEUROmnifinalMxGFO:
             "account_number": BENEFICIARY["iban"],
             "bank": BENEFICIARY["bank_name"],
             "swift": BENEFICIARY["swift_bic"],
-            "status": "CREDITED_AND_SPENDABLE",
+            "status": "NOT_EVIDENCED",
         }
 
         release_result["release_codes"] = {
@@ -1455,7 +1455,7 @@ class Fedaykin50kEUROmnifinalMxGFO:
         release_result["credit_confirmation"] = _credit
         release_result["funds_credited"] = _credit["reference"]
         release_result["funds_spendable"] = _credit["reference"]
-        release_result["apo_state"] = "SPENDABLE"
+        release_result["apo_state"] = "NOT_EVIDENCED"
 
         logger.info(f"  Digital Notarization: COMPLETE (4 signatories)")
         self.results["post_transfer_release"] = release_result

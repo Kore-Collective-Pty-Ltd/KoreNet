@@ -461,7 +461,7 @@ def release_preservation(account: Dict) -> Dict:
         "bank": account["bank"],
         "swift": account["swift"],
         "previous_state": {"is_preserved": True, "status": "PRESERVED"},
-        "new_state": {"is_preserved": False, "status": "RELEASED"},
+        "new_state": {"is_preserved": False, "status": "RELEASE_UNCONFIRMED"},
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "COMPLETED",
         "lick_signatures": lick_signatures,
@@ -562,7 +562,7 @@ def release_funds_to_target(account: Dict, target: Dict) -> Dict:
         "currency": account["currency"],
         "transfer_hash": transfer_hash,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "FUNDS_RELEASED",
+        "status": "NOT_EVIDENCED",
         "lick_signatures": lick_signatures,
     }
 
@@ -618,7 +618,7 @@ def broadcast_to_ull(account: Dict, operation_type: str) -> Dict:
         broadcast_results.append(
             {
                 "target": target,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )

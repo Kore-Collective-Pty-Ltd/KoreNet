@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate comprehensive PDF documentation pack for R500,000 emergency transfer
 Includes all required components with Investec bank formatting and digital notarization
@@ -34,7 +37,7 @@ def generate_comprehensive_pdf_pack():
             "currency": "ZAR",
             "settlement_mode": "T+0",
             "execution_timestamp": "2025-10-10T12:58:54.956918",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "transfer_type": "DOMESTIC",
             "priority": "EMERGENCY",
             "emergency_type": "FUNERAL_EXPENSES",
@@ -92,7 +95,7 @@ def generate_comprehensive_pdf_pack():
             "reference": doc_data["payment_confirmation"]["koreid"],
             "purpose": "Emergency Funeral Payment",
             "authorization": "General Benjii + BW Maiden",
-            "status": "PAID",
+            "status": "UNCONFIRMED",
         },
         "deep_ledger_traces": {
             "level_3_downstream": {
@@ -104,7 +107,7 @@ def generate_comprehensive_pdf_pack():
                     "INVESTEC NOSTRO (IVESZAJJXXX) → SASWITCH/RTGS → FNB (FIRNZAJJ) → BW MAIDEN (63143136273)"
                 ],
                 "settlement_time": "0.2 seconds",
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
             },
             "level_4_behavioral": {
                 "trace_id": f"L4-{uuid.uuid4()}",
@@ -187,7 +190,7 @@ def generate_comprehensive_pdf_pack():
                 "verification_status": "VERIFIED_CREDIT",
                 "timestamp": "2025-10-10T12:59:00Z",
                 "fund_location": "Available in FNB account 63143136273",
-                "inner_status": "SETTLED",
+                "inner_status": "UNCONFIRMED",
                 "inner_state": "AVAILABLE_FOR_WITHDRAWAL",
                 "nearest_interface": "FNB Online Banking / Mobile App",
                 "viewable_system": "FNB Retail Banking System",
@@ -208,7 +211,7 @@ def generate_comprehensive_pdf_pack():
                 ],
             },
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "verification_date": "2025-10-10T12:58:54Z",
                 "customer_id": "BW-MAIDEN-KYC-001",
                 "identity_verified": True,
@@ -234,21 +237,21 @@ def generate_comprehensive_pdf_pack():
                         "role": "Primary Authority",
                         "signature_timestamp": "2025-10-10T12:58:55Z",
                         "signature_method": "RSA-SHA256",
-                        "signature_status": "VERIFIED",
+                        "signature_status": "UNVERIFIED",
                     },
                     {
                         "name": "BW Maiden",
                         "role": "Secondary Authority",
                         "signature_timestamp": "2025-10-10T12:58:56Z",
                         "signature_method": "RSA-SHA256",
-                        "signature_status": "VERIFIED",
+                        "signature_status": "UNVERIFIED",
                     },
                 ],
             },
             "system_approvals": {
-                "vault_approval": "APPROVED",
-                "compliance_approval": "APPROVED",
-                "settlement_approval": "APPROVED",
+                "vault_approval": "UNVERIFIED",
+                "compliance_approval": "UNVERIFIED",
+                "settlement_approval": "UNVERIFIED",
                 "emergency_override": "AUTHORIZED",
             },
         },
@@ -269,7 +272,7 @@ def generate_comprehensive_pdf_pack():
             "risk_assessment": doc_data["release_notes"]["compliance_certification"][
                 "risk_assessment"
             ],
-            "aml_kyc_status": "VERIFIED",
+            "aml_kyc_status": "UNVERIFIED",
             "sanctions_status": "CLEAR",
             "certificate_valid_until": (
                 datetime.datetime.now() + datetime.timedelta(days=365)
@@ -310,8 +313,8 @@ def generate_comprehensive_pdf_pack():
             "wire_confirmation": {
                 "confirmation_id": f"WIRE-{doc_data['payment_confirmation']['transaction_ref']}",
                 "remittance_id": doc_data["payment_confirmation"]["koreid"],
-                "confirmation_status": "CONFIRMED",
-                "settlement_status": "COMPLETED",
+                "confirmation_status": "UNCONFIRMED",
+                "settlement_status": "NOT_EVIDENCED",
             },
         },
         "tracking_information": {
@@ -322,7 +325,7 @@ def generate_comprehensive_pdf_pack():
                 "ledger_server": "fnb-ledger-prod.za",
                 "fund_status": "AVAILABLE",
             },
-            "inner_status": "SETTLED",
+            "inner_status": "UNCONFIRMED",
             "inner_state": "AVAILABLE_FOR_WITHDRAWAL",
             "nearest_interface": "FNB Online Banking / FNB Mobile App",
             "viewable_system": "FNB Retail Banking System",
@@ -395,7 +398,7 @@ def generate_comprehensive_pdf_pack():
                     "signature_method": "RSA-SHA256",
                     "signature_timestamp": "2025-10-10T12:58:55Z",
                     "signature_hash": uuid.uuid4().hex,
-                    "verification_status": "VERIFIED",
+                    "verification_status": "UNVERIFIED",
                 },
                 {
                     "signatory": "General Benjii",
@@ -403,7 +406,7 @@ def generate_comprehensive_pdf_pack():
                     "signature_method": "RSA-SHA256",
                     "signature_timestamp": "2025-10-10T12:58:56Z",
                     "signature_hash": uuid.uuid4().hex,
-                    "verification_status": "VERIFIED",
+                    "verification_status": "UNVERIFIED",
                 },
                 {
                     "signatory": "Kore Society Sovereign DAO Cooperative",
@@ -411,7 +414,7 @@ def generate_comprehensive_pdf_pack():
                     "signature_method": "RSA-SHA256",
                     "signature_timestamp": "2025-10-10T12:58:57Z",
                     "signature_hash": uuid.uuid4().hex,
-                    "verification_status": "VERIFIED",
+                    "verification_status": "UNVERIFIED",
                 },
                 {
                     "signatory": "Notary Public - South Africa",
@@ -419,7 +422,7 @@ def generate_comprehensive_pdf_pack():
                     "signature_method": "RSA-SHA256",
                     "signature_timestamp": "2025-10-10T12:59:00Z",
                     "signature_hash": uuid.uuid4().hex,
-                    "verification_status": "VERIFIED",
+                    "verification_status": "UNVERIFIED",
                     "notary_seal": f"NOTARY-SEAL-{uuid.uuid4().hex[:12].upper()}",
                 },
             ],
@@ -491,7 +494,7 @@ def generate_comprehensive_pdf_pack():
             "transfer_confirmed": True,
             "beneficiary_credit_confirmed": True,
             "settlement_finality": "IRREVOCABLE",
-            "ull_broadcast_status": "COMPLETED",
+            "ull_broadcast_status": "NOT_EVIDENCED",
             "all_systems_synced": True,
             "ledger_reconciliation": "BALANCED",
         },

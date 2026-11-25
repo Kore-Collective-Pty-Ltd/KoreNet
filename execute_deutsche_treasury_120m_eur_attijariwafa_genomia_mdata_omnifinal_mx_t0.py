@@ -1509,12 +1509,12 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                     "description": f"Funds posted to {BENEFICIARY['account_holder']} account {BENEFICIARY['iban_formatted']}",
                 },
                 {
-                    "state": "SPENDABLE",
+                    "state": "NOT_EVIDENCED",
                     "status": "COMPLETED",
                     "description": f"Funds available for use by {BENEFICIARY['account_holder']}",
                 },
             ],
-            "current_state": "SPENDABLE",
+            "current_state": "NOT_EVIDENCED",
             # The pipeline above narrates the bank posting and releasing the funds.
             # Every stage was hardcoded COMPLETED, so it reached SPENDABLE with no
             # input from the bank at all.
@@ -1536,7 +1536,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
             "bank": BENEFICIARY["bank_name"],
             "bic": BENEFICIARY["bic"],
             "country": BENEFICIARY["country"],
-            "status": "CREDITED_AND_SPENDABLE",
+            "status": "NOT_EVIDENCED",
         }
 
         cert_hash = generate_hash(
@@ -1591,7 +1591,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
         release_result["credit_confirmation"] = _credit
         release_result["funds_credited"] = _credit["reference"]
         release_result["funds_spendable"] = _credit["reference"]
-        release_result["apo_state"] = "SPENDABLE"
+        release_result["apo_state"] = "NOT_EVIDENCED"
 
         self.results["post_transfer_release"] = release_result
         return release_result
@@ -1966,7 +1966,7 @@ REFERENCE: {PAYMENT_REFERENCE}
             # Carry the bank's own reference; both were hardcoded True.
             "funds_credited": _credit_ref,
             "funds_spendable": _credit_ref,
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "fund_location": {
                 "account_holder": BENEFICIARY["account_holder"],
                 "iban": BENEFICIARY["iban_formatted"],

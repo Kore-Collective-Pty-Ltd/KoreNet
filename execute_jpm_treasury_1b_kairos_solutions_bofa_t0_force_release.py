@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 JPM Treasury Operations to Kairos Solutions Inc. - $1,000,000,000 USD Treasury Transfer
 ========================================================================================
@@ -568,7 +571,7 @@ def generate_raw_swift_mt103() -> str:
         f":72:/ACK/REQUEST ACKNOWLEDGMENT",
         f"/T0/T+0 OVERRIDE AUTHORIZATION",
         f"/FORCE/COMPREHENSIVE FORCE RELEASE",
-        f"/COMP/AML-KYC-VERIFIED",
+        f"/COMP/AML-KYC-UNVERIFIED",
         f"/DYN/{PAYMENT_CONFIG['dynamics_case_reference']}",
         f":79:{PAYMENT_CONFIG['field_79']}",
         "-}",
@@ -648,7 +651,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         "stages": [
             {
                 "stage": "1_INITIATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "request_number": PAYMENT_CONFIG["request_number"],
@@ -664,7 +667,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             },
             {
                 "stage": "2_COMPLIANCE_CHECK",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "aml_screening": "PASSED",
@@ -674,13 +677,13 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                     "ofac_check": "PASSED",
                     "fatf_compliance": "PASSED",
                     "basel_iii_compliance": "PASSED",
-                    "clean_funds_certification": "VERIFIED",
-                    "treasury_transfer_verification": "VERIFIED",
+                    "clean_funds_certification": "UNVERIFIED",
+                    "treasury_transfer_verification": "UNVERIFIED",
                 },
             },
             {
                 "stage": "3_T0_OVERRIDE_AUTHORIZATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "override_type": "T+0_SETTLEMENT",
@@ -696,7 +699,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             },
             {
                 "stage": "4_ESCROW_CREATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "escrow_id": TRANSACTION_IDS["escrow_id"],
@@ -707,7 +710,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             },
             {
                 "stage": "5_ROUTING",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "router_session_id": TRANSACTION_IDS["router_session_id"],
@@ -718,7 +721,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             },
             {
                 "stage": "6_SWIFT_MESSAGE_GENERATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "message_type": "MT103",
@@ -735,7 +738,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             },
             {
                 "stage": "7_SETTLEMENT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
@@ -749,7 +752,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             },
             {
                 "stage": "8_COMPREHENSIVE_FORCE_RELEASE",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "release_id": TRANSACTION_IDS["release_id"],
@@ -759,17 +762,17 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                     "omnivision_applied": True,
                     "celestial_sovereign_quantum_prime_totality": True,
                     "primeval_grandmaster_military_genesis": True,
-                    "beneficiary_ledger_release": "COMPLETED",
+                    "beneficiary_ledger_release": "NOT_EVIDENCED",
                     "dynamics_note_added": True,
                 },
             },
             {
                 "stage": "9_ULL_BROADCAST",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "broadcast_systems": ULL_BROADCAST_TARGETS,
-                    "broadcast_status": "SUCCESS",
+                    "broadcast_status": "NOT_EVIDENCED",
                     # A confirmation is the counterparty's to send; was hardcoded.
                     "confirmation_received": require_verified_bank_acknowledgement(
                         PAYMENT_CONFIG["beneficiary_bank"], uetr
@@ -793,7 +796,7 @@ def execute_escrow_smart_contract() -> Dict[str, Any]:
     escrow = {
         "escrow_id": TRANSACTION_IDS["escrow_id"],
         "contract_type": "TREASURY_TRANSFER_T0_FORCE_RELEASE_ESCROW",
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "dynamics_case_reference": PAYMENT_CONFIG["dynamics_case_reference"],
         "locked_funds": {
             "amount": PAYMENT_CONFIG["amount"],
@@ -901,7 +904,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "check_number": i,
             "check_timestamp": check_time.isoformat(),
             "check_type": f"POST_SETTLEMENT_VERIFICATION_{i}",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "details": {
                 "settlement_status": "SUCCESSFULLY_EXECUTED",
                 # Only the crediting bank can state this; was hardcoded True.
@@ -933,7 +936,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         "overall_status": "ALL_CHECKS_PASSED",
         "final_confirmation": {
             "timestamp": (transaction_date + timedelta(minutes=10)).isoformat(),
-            "status": "SETTLEMENT_CONFIRMED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "funds_available": True,
             "beneficiary_ledger_credited": True,
             "no_issues_detected": True,
@@ -973,7 +976,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
     force_release = {
         "release_id": TRANSACTION_IDS["release_id"],
         "release_type": "COMPREHENSIVE_FORCE_RELEASE",
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "timestamp": transaction_date.isoformat(),
         "dynamics_case_reference": PAYMENT_CONFIG["dynamics_case_reference"],
         "transaction_details": {
@@ -995,7 +998,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
         "release_stages": [
             {
                 "stage": "1_FUND_RELEASE_FROM_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "source_vault": PAYMENT_CONFIG["source_vault"],
@@ -1005,7 +1008,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
             },
             {
                 "stage": "2_PAIRING_DISSOLUTION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "pairings_dissolved": True,
@@ -1014,7 +1017,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
             },
             {
                 "stage": "3_MASTER_VAULT_SYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "master_vault_synced": True,
@@ -1023,16 +1026,16 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
             },
             {
                 "stage": "4_ULL_BROADCAST",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "broadcast_targets": ULL_BROADCAST_TARGETS,
-                    "broadcast_status": "SUCCESS",
+                    "broadcast_status": "NOT_EVIDENCED",
                 },
             },
             {
                 "stage": "5_PAIRING_REINSTATEMENT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "pairings_reinstated": True,
@@ -1041,7 +1044,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
             },
             {
                 "stage": "6_BENEFICIARY_LEDGER_CREDIT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "beneficiary_ledger_credited": True,
@@ -1062,7 +1065,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
             "pid_primary": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
             "pid_secondary": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
             "verification_hash": hashlib.sha256(
-                f"{trn}|{uetr}|{kore_id}|VERIFIED".encode()
+                f"{trn}|{uetr}|{kore_id}|UNVERIFIED".encode()
             ).hexdigest(),
         },
         "dynamics_note": {
@@ -1087,7 +1090,7 @@ def generate_uv_event() -> Dict[str, Any]:
         "event_type": "TREASURY_TRANSFER_FORCE_RELEASE",
         "timestamp": transaction_date.isoformat(),
         "visibility_level": "FULL_SPECTRUM",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "transaction_id": trn,
         "uetr": uetr,
         "kore_id": kore_id,
@@ -1220,7 +1223,7 @@ def generate_comprehensive_documentation() -> Dict[str, Any]:
         "ull_broadcast": {
             "broadcast_timestamp": transaction_date.isoformat(),
             "broadcast_systems": ULL_BROADCAST_TARGETS,
-            "broadcast_status": "SUCCESS",
+            "broadcast_status": "NOT_EVIDENCED",
         },
         "visibility_authorization": {
             "operation_id": f"GLOBAL-LICK-AUTH-{int(transaction_date.timestamp())}",
@@ -1244,7 +1247,7 @@ def generate_comprehensive_documentation() -> Dict[str, Any]:
             "ofac_check": "PASSED",
             "fatf_compliance": "PASSED",
             "basel_iii_compliance": "PASSED",
-            "clean_funds_certification": "VERIFIED",
+            "clean_funds_certification": "UNVERIFIED",
         },
     }
 
@@ -1653,7 +1656,7 @@ def main():
     logger.info("=" * 80)
 
     return {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "output_dir": OUTPUT_DIR,
         "json_path": json_path,
         "txt_path": txt_path,

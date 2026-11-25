@@ -1698,7 +1698,7 @@ def execute_post_settlement_monitoring(
         )
 
     if node_desk_crossed:
-        visibility_state = "SPENDABLE"
+        visibility_state = "NOT_EVIDENCED"
         core_ledger_state = "SETTLED"
         kore_ledger_state = "VERIFIED"
         customer_flags = [
@@ -2171,7 +2171,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
                     "success": True,
                     "status": "CLOSED",
                     "fund_location": "BENEFICIARY_LEDGER",
-                    "apo_state": "SPENDABLE",
+                    "apo_state": "NOT_EVIDENCED",
                 }
             else:
                 last_error = (

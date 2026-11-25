@@ -172,7 +172,7 @@ class ABSA2MZARDeepTraceGenerator:
                 "settlement_currency": "ZAR",
                 "value_date": now.strftime("%Y-%m-%d"),
                 "processing_window": "2.3 minutes",
-                "finality": "IRREVOCABLE",
+                "finality": "UNCONFIRMED_NOT_EVIDENCED",
                 "settlement_status": "NOT_EVIDENCED",
             },
             "fee_analysis": {

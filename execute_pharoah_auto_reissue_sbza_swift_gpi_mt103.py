@@ -992,11 +992,11 @@ def generate_post_settlement_monitoring(
         "settlementFinality": {
             "settlementType": "T+0 Real-Time Gross Settlement",
             "clearingSystem": "South African Clearing System (ZACSC)",
-            "settlementStatus": "FINAL",
+            "settlementStatus": "NOT_EVIDENCED",
             "finalityAchieved": True,
             "finalityTimestamp": (base_time + timedelta(minutes=3)).isoformat(),
             "irrevocabilityConfirmation": {
-                "status": "IRREVOCABLE",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "legalBasis": "South African Reserve Bank Act",
             },
         },

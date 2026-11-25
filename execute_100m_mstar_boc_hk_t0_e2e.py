@@ -478,7 +478,7 @@ def execute_release_workflow(transfer_result: Dict) -> Dict:
     print(f"  Dissolution ID: {dissolution_id}")
     print(f"  Status: PAIRING DISSOLVED")
     workflow_steps.append(
-        {"step": "PAIRING_DISSOLUTION", "id": dissolution_id, "status": "COMPLETED"}
+        {"step": "PAIRING_DISSOLUTION", "id": dissolution_id, "status": "UNVERIFIED"}
     )
 
     # Step 3: Master vault sync

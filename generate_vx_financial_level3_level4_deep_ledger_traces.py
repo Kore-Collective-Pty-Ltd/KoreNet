@@ -102,7 +102,7 @@ def generate_level4_deep_ledger_trace():
             "chase_bank_ledger": {
                 "internal_ref": "CHASUS33-VX-30M-20250909",
                 "balance_confirmation": "UNVERIFIED",
-                "settlement_status": "FINAL",
+                "settlement_status": "NOT_EVIDENCED",
                 "nostro_account_update": "NOT_EVIDENCED",
             },
             "korenet_master_ledger": {

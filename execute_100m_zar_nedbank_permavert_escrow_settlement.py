@@ -789,7 +789,7 @@ class Nedbank100MPermavertEscrowSettlement:
                 logger.info(f"   ✅ {condition.replace('_', ' ').title()}: MET")
                 time.sleep(0.2)
 
-            self.escrow_contract["status"] = "RELEASED"
+            self.escrow_contract["status"] = "RELEASE_UNCONFIRMED"
             self.escrow_contract["release_time"] = datetime.now(
                 timezone.utc
             ).isoformat()
@@ -804,7 +804,7 @@ class Nedbank100MPermavertEscrowSettlement:
             logger.info(f"   Funds Spendable: True")
             logger.info(f"   Client Portal Reference: {self.client_portal_ref}")
 
-            self.workflow_steps["escrow_release"] = "RELEASED"
+            self.workflow_steps["escrow_release"] = "RELEASE_UNCONFIRMED"
             return True
 
         except Exception as e:
@@ -838,7 +838,7 @@ class Nedbank100MPermavertEscrowSettlement:
                 f"REL_NEDBANK_100M_{int(self.timestamp.timestamp())}_002",
             ]
 
-            self.workflow_steps["vault_release"] = "RELEASED"
+            self.workflow_steps["vault_release"] = "RELEASE_UNCONFIRMED"
 
             logger.info(f"✅ Vault fund release completed successfully")
             logger.info(f"   Release Codes: {', '.join(self.release_codes)}")

@@ -179,7 +179,7 @@ class TreasuryOrchestrator:
             amount=amount,
             fx_rate=fx_rate,
             destination_amount=destination_amount,
-            status="SETTLED",
+            status="UNCONFIRMED",
         )
         sealed = self._seal(
             f"treasury_fx_{transfer_id}",

@@ -441,7 +441,7 @@ def execute_forced_operations():
             "universal_lick": "APPLIED",
             "sovereign_lick": "APPLIED",
         },
-        "ull_broadcast": {"targets": ULL_TARGETS, "status": "BROADCAST_COMPLETE"},
+        "ull_broadcast": {"targets": ULL_TARGETS, "status": "UNCONFIRMED"},
         "ledger_finalization": {
             "clsl_status": "LOCKED",
             "lcr_status": "COMMITTED",

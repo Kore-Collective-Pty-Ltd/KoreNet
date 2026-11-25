@@ -3510,7 +3510,7 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
     for variant in LICK_VARIANTS:
         msg = f"{variant}:{data}:{TIMESTAMP_ISO}".encode()
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 
@@ -3518,7 +3518,7 @@ def generate_uv_variant_statuses() -> Dict[str, Dict]:
     uv_statuses = {}
     for variant in UV_VARIANTS:
         uv_statuses[variant] = {
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "mode": "OmniVision",
             "verified": True,
         }

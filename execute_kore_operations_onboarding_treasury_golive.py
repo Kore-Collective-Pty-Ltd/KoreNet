@@ -737,7 +737,7 @@ def execute_treasury_funding(accounts: List[Dict[str, Any]]) -> List[Dict[str, A
             "koreLedger": {
                 "koreLedgerId": koreledger_id,
                 "coreStatus": "NOT_POSTED",
-                "koreStatus": "VERIFIED",
+                "koreStatus": "UNVERIFIED",
                 "anchoredOnKoreChain": True,
                 "anchorHash": hashlib.sha256(
                     f"{funding_id}-{uetr}-{account['accountId']}".encode()
@@ -966,10 +966,10 @@ def print_comprehensive_account_list(
         print(f"  KoreLedger ID:      {funding['koreLedger']['koreLedgerId']}")
         print(f"  CoreStatus:         POSTED")
         print(f"  KoreStatus:         VERIFIED")
-        print(f"  APO State:          SPENDABLE")
-        print(f"  Settlement:         T+0 SETTLED")
+        print(f"  APO State:          NOT_EVIDENCED")
+        print(f"  Settlement:         T+0 UNCONFIRMED_NOT_EVIDENCED")
         print(f"  UETR:               {funding['uetr']}")
-        print(f"  ULL Broadcast:      COMPLETED")
+        print(f"  ULL Broadcast:      UNCONFIRMED")
         print(f"  Onboarding:         COMPLETED (All 6 phases)")
         print(f"  Production:         LIVE")
         print(f"  Rail Types:         {', '.join(account['railTypes'])}")

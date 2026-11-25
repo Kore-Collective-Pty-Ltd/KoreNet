@@ -844,7 +844,7 @@ class SummitliasePaymentOrchestrator:
         ull_results = {}
         for target in ULL_TARGETS:
             ull_results[target] = {
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "message_id": f"ULL-{target}-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             }
@@ -912,13 +912,13 @@ class SummitliasePaymentOrchestrator:
             },
             "settlement_ack": {
                 "ack_id": f"ACK-SETTLE-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACSC",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "message": "Settlement completed successfully",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },
             "gpi_ack": {
                 "ack_id": f"ACK-GPI-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACSC",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "message": "GPI tracker updated - funds credited",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },

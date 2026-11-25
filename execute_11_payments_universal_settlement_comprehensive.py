@@ -829,9 +829,9 @@ class UniversalSettlement11PaymentsWorkflow:
         bank_final_request = {
             "transactionId": phase_1_result.get("kore_id"),
             "workflowId": self.workflow_id,
-            "finalStatus": "CONFIRMED",
-            "settlementConfirmation": "IMMEDIATE_T+0",
-            "availableBalance": "VERIFIED",
+            "finalStatus": "UNCONFIRMED",
+            "settlementConfirmation": "UNCONFIRMED",
+            "availableBalance": "UNVERIFIED",
             "reconciliationStatus": "SUCCESSFUL",
             "beneficiaryName": payment["beneficiary_name"],
             "amount": payment["amount"],
@@ -848,9 +848,9 @@ class UniversalSettlement11PaymentsWorkflow:
             "phase": 5,
             "name": "bank_final_status_marking",
             "status": "completed" if success else "failed",
-            "final_status": "CONFIRMED",
-            "settlement_status": "COMPLETED_T+0",
-            "credit_confirmation": "IMMEDIATE",
+            "final_status": "UNCONFIRMED",
+            "settlement_status": "NOT_EVIDENCED",
+            "credit_confirmation": "UNCONFIRMED",
             "available_balance": "VERIFIED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
@@ -947,8 +947,8 @@ class UniversalSettlement11PaymentsWorkflow:
             "amount": payment["amount"],
             "currency": payment["currency"],
             "balanceUpdate": True,
-            "spendableStatus": "AVAILABLE",
-            "settlementStatus": "FULLY_CONCLUDED_T+0",
+            "spendableStatus": "NOT_EVIDENCED",
+            "settlementStatus": "NOT_EVIDENCED",
             "notificationTypes": ["PUSH", "EMAIL", "SMS", "WEBHOOK"],
         }
 
@@ -966,7 +966,7 @@ class UniversalSettlement11PaymentsWorkflow:
             "balance_updates": {
                 "available_balance_updated": True,
                 "spendable_status": "AVAILABLE",
-                "funds_status": "FULLY_CONCLUDED",
+                "funds_status": "NOT_EVIDENCED",
                 "balance_verification": "CONFIRMED",
             },
             "notification_delivery": {

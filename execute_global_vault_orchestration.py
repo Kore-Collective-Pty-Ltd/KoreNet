@@ -899,27 +899,27 @@ class GlobalVaultOrchestrator:
             "imported_at": self.timestamp.isoformat(),
             "status": "IMPORTED",
             "restriction_types": [
-                {"type": "AML_COMPLIANCE", "status": "ACTIVE", "scope": "GLOBAL"},
-                {"type": "KYC_VERIFICATION", "status": "ACTIVE", "scope": "GLOBAL"},
-                {"type": "SANCTIONS_SCREENING", "status": "ACTIVE", "scope": "GLOBAL"},
+                {"type": "AML_COMPLIANCE", "status": "UNVERIFIED", "scope": "GLOBAL"},
+                {"type": "KYC_VERIFICATION", "status": "UNVERIFIED", "scope": "GLOBAL"},
+                {"type": "SANCTIONS_SCREENING", "status": "UNVERIFIED", "scope": "GLOBAL"},
                 {
                     "type": "REGULATORY_HOLD",
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                     "scope": "JURISDICTIONAL",
                 },
-                {"type": "FRAUD_PREVENTION", "status": "ACTIVE", "scope": "GLOBAL"},
+                {"type": "FRAUD_PREVENTION", "status": "UNVERIFIED", "scope": "GLOBAL"},
                 {
                     "type": "TREASURY_RESTRICTION",
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                     "scope": "INSTITUTIONAL",
                 },
                 {
                     "type": "SETTLEMENT_ONLY",
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                     "scope": "TRANSACTIONAL",
                 },
-                {"type": "LEDGER_PREMERGE", "status": "ACTIVE", "scope": "SYSTEM"},
-                {"type": "INTERNAL_REVIEW", "status": "ACTIVE", "scope": "OPERATIONAL"},
+                {"type": "LEDGER_PREMERGE", "status": "UNVERIFIED", "scope": "SYSTEM"},
+                {"type": "INTERNAL_REVIEW", "status": "UNVERIFIED", "scope": "OPERATIONAL"},
             ],
             "lick_signatures": generate_all_lick_signatures(
                 "GLOBAL", "IMPORT_RESTRICTIONS"
@@ -931,7 +931,7 @@ class GlobalVaultOrchestrator:
         print(f"  Types Imported: {len(self.restrictions['restriction_types'])}")
         print(f"  Status: {self.restrictions.get('status', 'unknown')}")
 
-        return {"status": "SUCCESS", "restrictions": self.restrictions}
+        return {"status": "UNVERIFIED", "restrictions": self.restrictions}
 
     def force_restriction_revocation(self) -> Dict[str, Any]:
         """Force global restriction revocation orchestration"""
@@ -971,7 +971,7 @@ class GlobalVaultOrchestrator:
         print(f"  Revocation ID: {revocation_id}")
         print(f"  Total Revoked: {len(revocations)}")
 
-        return {"status": "SUCCESS", "revocation": result}
+        return {"status": "UNVERIFIED", "revocation": result}
 
     def sync_merge_integrate_restrictions(self) -> Dict[str, Any]:
         """Sync, merge, and integrate restrictions"""
@@ -1021,7 +1021,7 @@ class GlobalVaultOrchestrator:
         print(f"  Systems Synced: {len(GLOBAL_ORCHESTRATORS)}")
         print(f"  Status: COMPLETED")
 
-        return {"status": "SUCCESS", "sync": result}
+        return {"status": "UNVERIFIED", "sync": result}
 
     def broadcast_restrictions(self) -> Dict[str, Any]:
         """Broadcast restrictions to all systems"""
@@ -1057,7 +1057,7 @@ class GlobalVaultOrchestrator:
         print(f"  Broadcast ID: {broadcast_id}")
         print(f"  Total Delivered: {len(broadcasts)}")
 
-        return {"status": "SUCCESS", "broadcast": result}
+        return {"status": "UNVERIFIED", "broadcast": result}
 
     def execute_gfo_operation(
         self, operation: Dict[str, Any], vault: Dict[str, Any]
@@ -1114,7 +1114,7 @@ class GlobalVaultOrchestrator:
             elif op_name == "GLOBAL_LIFT_INVISIBILITY_BLANKET":
                 result["visibility"] = {
                     "previous_state": "MASKED",
-                    "new_state": "VISIBLE",
+                    "new_state": "UNVERIFIED",
                     "blanket_lifted": True,
                     "apo_state": "NOT_EVIDENCED",
                 }

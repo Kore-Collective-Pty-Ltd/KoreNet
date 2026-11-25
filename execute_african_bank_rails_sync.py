@@ -869,7 +869,7 @@ class AfricanBankRailsSyncOrchestrator:
                 "description": "CRITICAL: Funds have crossed the node desk - NOW AVAILABLE",
                 "crossing_id": f"ND-CROSS-{uuid.uuid4().hex[:12].upper()}",
                 "crossing_timestamp": self.timestamp.isoformat(),
-                "funds_available": True,
+                "funds_available": False,
                 "apo_state": "NOT_EVIDENCED",
             }
         )
@@ -1004,7 +1004,7 @@ class AfricanBankRailsSyncOrchestrator:
             print(f"  [{hub}] DELIVERED")
 
         ull_broadcast["all_hubs_notified"] = True
-        ull_broadcast["status"] = "BROADCAST_COMPLETE"
+        ull_broadcast["status"] = "UNCONFIRMED"
         ull_broadcast["broadcast_hash"] = hashlib.sha256(
             f"ULL:{self.kore_id}:{self.uetr}:AFRICAN_RAILS_SYNC".encode()
         ).hexdigest()

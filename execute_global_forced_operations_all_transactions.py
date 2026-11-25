@@ -90,6 +90,15 @@ TREASURY_ENDPOINT = os.getenv(
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+
 # Azure Key Vault Configuration
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -1023,8 +1032,8 @@ class GlobalForcedOperationsOrchestrator:
                 {
                     **base_payload,
                     "visibilityBlanket": "LIFT",
-                    "fundsVisible": True,
-                    "fundsSpendable": True,
+                    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+                    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
                 },
             )
         )

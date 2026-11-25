@@ -648,7 +648,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "trn": ORIGINAL_TRANSFER["trn"],
             "settlement_type": "T+0",
             "clearing_system": "BISS",
-            "gpi_status": "ACSC",
+            "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         }
         api_result = make_authenticated_request(
             "POST",
@@ -660,7 +660,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "operation": "SETTLEMENT_CONFIRMATION",
             "settlement_type": "T+0",
             "clearing_system": "BISS (Botswana Interbank Settlement System)",
-            "gpi_status": "ACSC",
+            "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
             "node_desk_status": "CROSSED",
             "pasa_rail_confirmed": True,
             "visibility_state": "NOT_EVIDENCED",
@@ -691,7 +691,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "beneficiary": BENEFICIARY["name"],
             "account": BENEFICIARY["account_number"],
             "settlement_type": "T+0",
-            "gpi_status": "ACSC",
+            "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
             "session_id": self.session_id,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -943,7 +943,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "currency": TRANSFER_CURRENCY,
                 "settlement_type": "T+0",
                 "clearing_system": "BISS",
-                "gpi_status": "ACSC",
+                "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "omnifinal_state": ORIGINAL_TRANSFER["omnifinal_state"],
                 "visibility_state": ORIGINAL_TRANSFER["visibility_state"],
             },

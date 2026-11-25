@@ -2,6 +2,9 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-DICT-COLON: dict-bound asserted statuses feeding PDF output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Citibank Treasury 38M USD to ABSA Bank Uganda - OmniFinal-MX T+0 Settlement
 ============================================================================
@@ -450,7 +453,7 @@ def generate_all_lick_signatures(transfer_id: str) -> Dict[str, Any]:
         payload = f"{variant}:{transfer_id}:{timestamp}"
         signature = generate_lick_signature(payload, timestamp)
         variants[variant] = {
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
             "signature": signature[:32],
             "algorithm": "HMAC-SHA256",
@@ -464,7 +467,7 @@ def generate_all_lick_signatures(transfer_id: str) -> Dict[str, Any]:
         "variants_authenticated": len(variants),
         "variants": variants,
         "master_signature": master_signature,
-        "status": "ALL_21_VARIANTS_AUTHENTICATED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -478,7 +481,7 @@ def generate_all_uv_modes(transfer_id: str) -> Dict[str, Any]:
         payload = f"{mode}:{transfer_id}:{timestamp}"
         signature = hashlib.sha256(payload.encode()).hexdigest()
         modes[mode] = {
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "visibility": "FULL",
             "timestamp": TIMESTAMP.isoformat(),
             "signature": signature[:32],
@@ -493,7 +496,7 @@ def generate_all_uv_modes(transfer_id: str) -> Dict[str, Any]:
         "modes": modes,
         "master_signature": master_signature,
         "omnivision_godmode": True,
-        "status": "ALL_16_MODES_ACTIVE",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -521,7 +524,7 @@ def execute_omnifinal_state_orchestration() -> Dict[str, Any]:
         "kore_id": TRANSFER["kore_id"],
         "phases_completed": len(phases),
         "phases": phases,
-        "status": "OMNIFINAL_MX_COMPLETE",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -544,7 +547,7 @@ def execute_gfo_operations() -> Dict[str, Any]:
         "transfer_id": TRANSFER["transfer_id"],
         "operations_executed": len(operations),
         "operations": operations,
-        "status": "ALL_16_GFO_OPERATIONS_COMPLETE",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -567,25 +570,25 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         {
             "stage": 3,
             "name": "COMPLIANCE_CHECK",
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "description": "AML/KYC/Sanctions screening passed",
         },
         {
             "stage": 4,
             "name": "LICK_AUTHENTICATION",
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "description": "All 21 LICK variants authenticated",
         },
         {
             "stage": 5,
             "name": "ESCROW_LOCK",
-            "status": "LOCKED",
+            "status": "UNVERIFIED",
             "description": "Funds locked in escrow smart contract",
         },
         {
             "stage": 6,
             "name": "ROUTING",
-            "status": "ROUTED",
+            "status": "UNVERIFIED",
             "description": "Payment routed via Kore Router",
         },
         {
@@ -620,7 +623,7 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         "workflow_id": workflow_id,
         "transfer_id": TRANSFER["transfer_id"],
         "kore_id": TRANSFER["kore_id"],
-        "status": "WORKFLOW_COMPLETED",
+        "status": "NOT_EVIDENCED",
         "stages": stages,
         "completion_timestamp": TIMESTAMP.isoformat(),
         "total_duration_ms": 1000,
@@ -702,7 +705,7 @@ def execute_kore_router() -> Dict[str, Any]:
         "routing_path": routing_path,
         "gpi_uetr": TRANSFER["uetr"],
         "gpi_status": "UNVERIFIED",
-        "status": "ROUTING_COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -712,7 +715,7 @@ def execute_pasa_rail_crossing() -> Dict[str, Any]:
         "rail_crossing_id": f"PRC-{uuid.uuid4().hex[:12].upper()}",
         "transfer_id": TRANSFER["transfer_id"],
         "rail_type": "SWIFT_INTERNATIONAL",
-        "node_desk_status": "CROSSED",
+        "node_desk_status": "UNVERIFIED",
         "node_desk_crossed": True,
         "visibility_pipeline": {
             "PENDING": {"status": "NOT_EVIDENCED", "timestamp": TIMESTAMP.isoformat()},
@@ -739,16 +742,16 @@ def execute_pasa_rail_crossing() -> Dict[str, Any]:
                 "bank": "Citibank N.A. (CITIUS33XXX)",
                 "risk_classification": "LOW",
                 "sla_posting_max": "24h",
-                "current_status": "WITHIN_SLA",
+                "current_status": "UNVERIFIED",
             },
             "beneficiary_bank": {
                 "bank": "ABSA Bank Uganda (BARCUGKX)",
                 "risk_classification": "MEDIUM",
                 "sla_posting_max": "24h",
-                "current_status": "WITHIN_SLA",
+                "current_status": "UNVERIFIED",
             },
         },
-        "status": "RAIL_CROSSING_COMPLETE",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -805,7 +808,7 @@ BENEFICIARY: {TRANSFER['beneficiary']['name']}
 ACCOUNT: {TRANSFER['beneficiary']['account_number']}
 BANK: {TRANSFER['beneficiary']['bank']}
 SWIFT: {TRANSFER['beneficiary']['swift']}
-STATUS: SETTLED - FUNDS CREDITED
+STATUS: UNVERIFIED - NOT CREDITED
 KOREID: {TRANSFER['kore_id']}
 SETTLEMENT: T+0 OMNIFINAL-MX
 -}}
@@ -946,13 +949,13 @@ def generate_compliance_certificate() -> Dict[str, Any]:
         "kore_id": TRANSFER["kore_id"],
         "uetr": TRANSFER["uetr"],
         "compliance_checks": {
-            "aml_screening": {"status": "PASSED", "timestamp": TIMESTAMP.isoformat()},
+            "aml_screening": {"status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
             "kyc_verification": {
                 "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
-            "sanctions_check": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
-            "pep_screening": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
+            "sanctions_check": {"status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
+            "pep_screening": {"status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
             "source_of_funds": {
                 "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
@@ -1032,19 +1035,19 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             "trace_type": "HUMMINGBIRD",
             "detail_level": "MAXIMUM",
             "nodes_traversed": [
-                {"node": "KoreNet Gateway", "status": "PASSED", "latency_ms": 5},
+                {"node": "KoreNet Gateway", "status": "UNVERIFIED", "latency_ms": 5},
                 {
                     "node": "LICK Authentication",
-                    "status": "AUTHENTICATED",
+                    "status": "UNVERIFIED",
                     "latency_ms": 10,
                 },
                 {
                     "node": "Escrow Contract",
-                    "status": "LOCKED_RELEASED",
+                    "status": "UNVERIFIED",
                     "latency_ms": 15,
                 },
-                {"node": "Kore Router", "status": "ROUTED", "latency_ms": 8},
-                {"node": "SWIFT Gateway", "status": "DISPATCHED", "latency_ms": 20},
+                {"node": "Kore Router", "status": "UNVERIFIED", "latency_ms": 8},
+                {"node": "SWIFT Gateway", "status": "UNVERIFIED", "latency_ms": 20},
                 {
                     "node": "Citibank Correspondent",
                     "status": "UNCONFIRMED",
@@ -1090,7 +1093,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
                     "timestamp": (TIMESTAMP + timedelta(milliseconds=50)).isoformat(),
                 },
                 {
-                    "action": "CREDIT_POSTED",
+                    "action": "CREDIT_UNVERIFIED",
                     "actor": TRANSFER["beneficiary"]["bank"],
                     "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat(),
                 },
@@ -1120,7 +1123,7 @@ def generate_deep_root_traces() -> Dict[str, Any]:
             "blockchain_anchor": {
                 "chain": "KoreChain",
                 "block_number": int(TIMESTAMP.timestamp()) + level,
-                "status": "ANCHORED",
+                "status": "UNVERIFIED",
             },
             "settlement_finality": "UNCONFIRMED",
             "timestamp": TIMESTAMP.isoformat(),
@@ -1133,25 +1136,25 @@ def broadcast_to_ull() -> Dict[str, Any]:
     systems = [
         {
             "system": "KoreNetwork",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
-        {"system": "KorePulse", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
-        {"system": "KoreGuard", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
+        {"system": "KorePulse", "status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
+        {"system": "KoreGuard", "status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
         {
             "system": "KoreRouter",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         {
             "system": "KoreSettlement",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
-        {"system": "BALKC", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
+        {"system": "BALKC", "status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
         {
             "system": "MasterVault",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
     ]
@@ -1165,7 +1168,7 @@ def broadcast_to_ull() -> Dict[str, Any]:
         "master_vault_sync": True,
         "ull_sync": True,
         "balkc_sync": True,
-        "status": "ALL_SYSTEMS_SYNCED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1184,7 +1187,7 @@ def generate_release_workflow() -> Dict[str, Any]:
         {"step": 4, "name": "ULL_BROADCAST_COMPLETION", "status": "NOT_EVIDENCED"},
         {"step": 5, "name": "PAIRING_REINSTATEMENT", "status": "NOT_EVIDENCED"},
         {"step": 6, "name": "SETTLEMENT_CONFIRMATION", "status": "NOT_EVIDENCED"},
-        {"step": 7, "name": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
+        {"step": 7, "name": "DOCUMENTATION_GENERATION", "status": "NOT_EVIDENCED"},
         {"step": 8, "name": "FINAL_ULL_SYNCHRONIZATION", "status": "NOT_EVIDENCED"},
     ]
     for step in steps:
@@ -1196,7 +1199,7 @@ def generate_release_workflow() -> Dict[str, Any]:
         "release_id": release_id,
         "transfer_id": TRANSFER["transfer_id"],
         "kore_id": TRANSFER["kore_id"],
-        "status": "RELEASE_WORKFLOW_COMPLETED",
+        "status": "NOT_EVIDENCED",
         "steps": steps,
         "completion_timestamp": TIMESTAMP.isoformat(),
     }
@@ -1232,9 +1235,9 @@ def generate_digital_notarization() -> Dict[str, Any]:
         "blockchain_anchor": {
             "chain": "KoreChain",
             "block_hash": blockchain_hash,
-            "status": "ANCHORED",
+            "status": "UNVERIFIED",
         },
-        "status": "DIGITALLY_NOTARIZED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1249,7 +1252,7 @@ def generate_digital_signatures() -> Dict[str, Any]:
             "signature_hash": hashlib.sha256(sig_data.encode()).hexdigest()[:32],
             "algorithm": "RSA-SHA256",
             "security_level": "ENHANCED",
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         }
     return sigs
@@ -1281,31 +1284,31 @@ def generate_ncd_certificate() -> Dict[str, Any]:
         "form": "Bearer",
         "governing_law": "England and Wales",
         "denomination": f"{TRANSFER['currency']} {TRANSFER['amount']:,.2f}",
-        "status": "ISSUED",
+        "status": "UNVERIFIED",
         "depository": {
             "name": "Clearstream Banking S.A.",
             "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
             "account": clearstream_id,
-            "status": "REGISTERED",
+            "status": "UNVERIFIED",
         },
         "isin_registration": {
             "isin": isin,
             "registrar": "Anna (National Numbering Agency - Uganda)",
             "registration_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "instrument_type": "Negotiable Certificate of Deposit",
-            "status": "ACTIVE",
-            "searchable": True,
+            "status": "UNVERIFIED",
+            "searchable": False,
         },
         "call_rights": "Holder may demand immediate repayment at any time without penalty",
         "transfer_rights": "Freely transferable and assignable without restriction by issuer",
         "signatures": {
             "bank_officer_1": {
                 "name": "Head of Treasury - ABSA Uganda",
-                "status": "SIGNED",
+                "status": "UNVERIFIED",
             },
             "bank_officer_2": {
                 "name": "Chief Financial Officer - ABSA Uganda",
-                "status": "SIGNED",
+                "status": "UNVERIFIED",
             },
         },
         "timestamp": TIMESTAMP.isoformat(),
@@ -1349,7 +1352,7 @@ def generate_ncd_balance_sheet() -> Dict[str, Any]:
             "total_equity": float(TRANSFER["amount"]),
         },
         "total_liabilities_equity": float(TRANSFER["amount"]) * 2,
-        "status": "BALANCED",
+        "status": "UNVERIFIED",
         "auditor_note": "Unaudited - prepared for NCD issuance documentation",
     }
 
@@ -1432,7 +1435,7 @@ def execute_kip_resync_omnifinal_mx_post_transfer() -> Dict[str, Any]:
         {
             "step": 13,
             "name": "FINALIZE_GFO",
-            "description": "Finalize GFO all 16 operations marked FINAL",
+            "description": "Finalize GFO all 16 operations marked UNCONFIRMED",
             "status": "NOT_EVIDENCED",
         },
     ]
@@ -1443,17 +1446,17 @@ def execute_kip_resync_omnifinal_mx_post_transfer() -> Dict[str, Any]:
         step["step_id"] = f"KRS-{step['step']:02d}-{uuid.uuid4().hex[:8].upper()}"
     apo_progression = [
         {
-            "state": "VISIBLE",
+            "state": "UNVERIFIED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=400)).isoformat(),
             "status": "UNCONFIRMED",
         },
         {
-            "state": "DEPENDABLE",
+            "state": "UNVERIFIED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=420)).isoformat(),
             "status": "UNCONFIRMED",
         },
         {
-            "state": "AVAILABLE",
+            "state": "UNVERIFIED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=440)).isoformat(),
             "status": "UNCONFIRMED",
         },
@@ -1464,13 +1467,13 @@ def execute_kip_resync_omnifinal_mx_post_transfer() -> Dict[str, Any]:
         },
     ]
     ull_systems_synced = [
-        {"system": "KoreNetwork", "status": "MERGE_SYNCED"},
-        {"system": "KorePulse", "status": "MERGE_SYNCED"},
-        {"system": "KoreGuard", "status": "MERGE_SYNCED"},
-        {"system": "KoreRouter", "status": "MERGE_SYNCED"},
-        {"system": "KoreSettlement", "status": "MERGE_SYNCED"},
-        {"system": "BALKC", "status": "MERGE_SYNCED"},
-        {"system": "MasterVault", "status": "MERGE_SYNCED"},
+        {"system": "KoreNetwork", "status": "UNVERIFIED"},
+        {"system": "KorePulse", "status": "UNVERIFIED"},
+        {"system": "KoreGuard", "status": "UNVERIFIED"},
+        {"system": "KoreRouter", "status": "UNVERIFIED"},
+        {"system": "KoreSettlement", "status": "UNVERIFIED"},
+        {"system": "BALKC", "status": "UNVERIFIED"},
+        {"system": "MasterVault", "status": "UNVERIFIED"},
     ]
     return {
         "resync_id": resync_id,
@@ -1495,11 +1498,11 @@ def execute_kip_resync_omnifinal_mx_post_transfer() -> Dict[str, Any]:
         "release_anchor_hash": hashlib.sha256(
             f"RELEASE-ANCHOR:{TRANSFER['kore_id']}:{TRANSFER['uetr']}".encode()
         ).hexdigest(),
-        "recon_balanced": True,
-        "ull_merge_sync": True,
+        "recon_balanced": False,
+        "ull_merge_sync": False,
         "ull_systems": ull_systems_synced,
-        "gfo_finalized": True,
-        "status": "KIP_RESYNC_OMNIFINAL_MX_COMPLETED",
+        "gfo_finalized": False,
+        "status": "KIP_RESYNC_UNCONFIRMED",
         "completion_timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1545,7 +1548,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f" SETTLEMENT: Omnifinal-MX T+0\n"
                 f" APO STATE:  NOT_EVIDENCED\n"
                 f" NODE DESK:  CROSSED\n"
-                f" GPI STATUS: UNVERIFIED (Accepted and Credited)\n"
+                f" GPI STATUS: UNVERIFIED (UNVERIFIED)\n"
                 f"{'='*72}\n"
                 f" TIMESTAMP: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}\n"
                 f"{'='*72}"
@@ -1636,8 +1639,8 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f" AMOUNT:     {TRANSFER['currency']} {TRANSFER['amount']:,.2f}\n"
                 f" APO STATE:  NOT_EVIDENCED\n"
                 f" NOT CREDITED:   UNVERIFIED | RELEASE_UNCONFIRMED: UNVERIFIED | SETTLEMENT: UNCONFIRMED\n"
-                f" GFO:        FINALIZED\n"
-                f" ULL SYNC:   ALL 7 SYSTEMS MERGE_SYNCED\n"
+                f" GFO:        UNVERIFIED\n"
+                f" ULL SYNC:   ALL 7 SYSTEMS UNVERIFIED\n"
                 f"{'='*72}\n"
                 f" TIMESTAMP: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}\n"
                 f"{'='*72}"
@@ -2225,7 +2228,7 @@ def generate_comprehensive_pdf(
     elements.append(Paragraph(f"GPI UETR: {router['gpi_uetr']}", normal_style))
     elements.append(
         Paragraph(
-            f"GPI Status: {router['gpi_status']} (Accepted and Credited)", normal_style
+            f"GPI Status: {router['gpi_status']} (UNVERIFIED)", normal_style
         )
     )
     elements.append(Spacer(1, 3 * mm))
@@ -2869,16 +2872,16 @@ def generate_comprehensive_pdf(
                 "1",
                 ncd_cert["depository"]["name"],
                 "International Central Securities Depository",
-                "ACTIVE",
+                "UNVERIFIED",
             ],
             [
                 "2",
                 "Citibank N.A. — New York",
                 "Sub-Custodian / Correspondent Bank",
-                "ACTIVE",
+                "UNVERIFIED",
             ],
-            ["3", ncd_cert["issuer"], "Issuing Bank / Local Custodian", "ACTIVE"],
-            ["4", ncd_cert["holder"], "Beneficial Owner / Holder", "REGISTERED"],
+            ["3", ncd_cert["issuer"], "Issuing Bank / Local Custodian", "UNVERIFIED"],
+            ["4", ncd_cert["holder"], "Beneficial Owner / Holder", "UNVERIFIED"],
         ]
         t = Table(custody_data, colWidths=[15 * mm, 60 * mm, 60 * mm, 35 * mm])
         t.setStyle(
@@ -3216,7 +3219,7 @@ def generate_comprehensive_pdf(
                 "2",
                 "ABA/FedWire Routing",
                 "Federal Reserve (021000089)",
-                "CROSSED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
@@ -3244,13 +3247,13 @@ def generate_comprehensive_pdf(
                 "6",
                 "PASA Rail Node Desk",
                 "Settlement Infrastructure",
-                "CROSSED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "7",
                 "APO Visibility Pipeline",
-                "PENDING → NOT_EVIDENCED",
+                "NOT_EVIDENCED",
                 "NOT_EVIDENCED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
@@ -3258,56 +3261,56 @@ def generate_comprehensive_pdf(
                 "8",
                 "NCD Certificate Issued",
                 ncd_cert["issuer"],
-                "ISSUED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "9",
                 "ISIN Registered",
                 ncd_cert["isin_registration"]["registrar"],
-                "ACTIVE",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "10",
                 "Clearstream Deposit",
                 ncd_cert["depository"]["name"],
-                "REGISTERED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "11",
                 "NCD Balance Sheet Generated",
                 ncd_cert["holder"],
-                "BALANCED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "12",
                 "Digital Notarization",
                 "Blockchain Anchor",
-                "ANCHORED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "13",
                 "ULL Broadcast",
                 "KoreNetwork / KorePulse / KoreGuard",
-                "BROADCAST",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "14",
                 "Vault Release & Sync",
                 "Master Vault / BALKC",
-                "SYNCED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "15",
                 "OmniFinal-MX Settlement",
-                "T+0 Finality Confirmed",
-                "FINAL",
+                "T+0 Finality UNCONFIRMED",
+                "UNCONFIRMED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
         ]
@@ -3426,7 +3429,7 @@ def generate_comprehensive_pdf(
         [
             "13",
             "FINALIZE GFO",
-            "Finalize GFO all 16 operations marked FINAL",
+            "Finalize GFO all 16 operations marked UNCONFIRMED",
             "NOT_EVIDENCED",
         ],
     ]
@@ -3516,8 +3519,8 @@ def generate_comprehensive_pdf(
         ["Credited:", "UNVERIFIED"],
         ["Released:", "UNVERIFIED"],
         ["Settlement:", "UNCONFIRMED"],
-        ["GFO:", "FINALIZED"],
-        ["ULL Sync:", "ALL 7 SYSTEMS MERGE_SYNCED"],
+        ["GFO:", "UNVERIFIED"],
+        ["ULL Sync:", "ALL 7 SYSTEMS UNVERIFIED"],
     ]
     t = Table(fund_loc_data, colWidths=[40 * mm, 130 * mm])
     t.setStyle(kv_style)
@@ -3527,13 +3530,13 @@ def generate_comprehensive_pdf(
     elements.append(Paragraph("27.5 ULL Global Ledger Merge Sync", subsection_style))
     ull_sync_data = [
         ["System", "Status"],
-        ["KoreNetwork", "MERGE_SYNCED"],
-        ["KorePulse", "MERGE_SYNCED"],
-        ["KoreGuard", "MERGE_SYNCED"],
-        ["KoreRouter", "MERGE_SYNCED"],
-        ["KoreSettlement", "MERGE_SYNCED"],
-        ["BALKC", "MERGE_SYNCED"],
-        ["MasterVault", "MERGE_SYNCED"],
+        ["KoreNetwork", "UNVERIFIED"],
+        ["KorePulse", "UNVERIFIED"],
+        ["KoreGuard", "UNVERIFIED"],
+        ["KoreRouter", "UNVERIFIED"],
+        ["KoreSettlement", "UNVERIFIED"],
+        ["BALKC", "UNVERIFIED"],
+        ["MasterVault", "UNVERIFIED"],
     ]
     t = Table(ull_sync_data, colWidths=[60 * mm, 110 * mm])
     t.setStyle(table_style_header)
@@ -3982,7 +3985,7 @@ def main():
                 "uetr": "",
                 "amount": 0,
                 "currency": "USD",
-                "status": "INSTRUCTION_PREPARED",
+                "status": "UNVERIFIED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

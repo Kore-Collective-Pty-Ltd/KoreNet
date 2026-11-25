@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Create Delta Energis LLC Elite Corporate Account at Barclays PLC
 ================================================================
@@ -676,7 +679,7 @@ class DeltaEnergisBarclaysAccountCreator:
                         "currency": VAULT_CONFIG["currency"],
                         "balance_after": VAULT_CONFIG["vault_balance"],
                         "timestamp": self.timestamp.isoformat(),
-                        "status": "POSTED"
+                        "status": "NOT_POSTED"
                     },
                     {
                         "entry_id": f"ENT-{uuid.uuid4().hex[:8].upper()}",
@@ -691,7 +694,7 @@ class DeltaEnergisBarclaysAccountCreator:
                 ],
                 "total_balance": VAULT_CONFIG["vault_balance"],
                 "credit_line_available": VAULT_CONFIG["credit_line_amount"],
-                "ledger_status": "VERIFIED",
+                "ledger_status": "UNVERIFIED",
                 "koreledger_synced": True,
                 "coreledger_synced": True
             },
@@ -756,7 +759,7 @@ class DeltaEnergisBarclaysAccountCreator:
                 "credit_line_activated": True
             },
             "ull_broadcast": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets_reached": ULL_BROADCAST_TARGETS,
                 "broadcast_timestamp": self.timestamp.isoformat()
             },

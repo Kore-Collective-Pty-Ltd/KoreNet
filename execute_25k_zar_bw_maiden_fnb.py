@@ -450,7 +450,7 @@ results = {
                     {
                         "hop": 1,
                         "entity": "Standard Bank Treasury",
-                        "status": "DEBITED",
+                        "status": "UNCONFIRMED_NOT_EVIDENCED",
                         "timestamp": timestamp,
                     },
                     {
@@ -676,7 +676,7 @@ results = {
                 "ackId": f"ACK-CE-{uuid.uuid4().hex[:8]}",
             },
         },
-        "status": "BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
     },
 }
 

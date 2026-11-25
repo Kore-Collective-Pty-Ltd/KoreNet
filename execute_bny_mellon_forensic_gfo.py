@@ -739,7 +739,7 @@ def execute_gfo_16_operations():
             "common_ledger_commit": True,
             "vault_release_ack": True,
             "visibility": "FULL",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
     }
 
@@ -828,7 +828,7 @@ def execute_forced_ack_release():
                 "visibility": "VISIBLE",
                 "dependability": "DEPENDABLE",
                 "availability": "AVAILABLE",
-                "spendability": "SPENDABLE",
+                "spendability": "NOT_EVIDENCED",
             },
             "blanket_lifted": True,
             "omnivision_status": "ACTIVE",

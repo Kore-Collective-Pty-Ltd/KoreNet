@@ -434,7 +434,7 @@ class PostSettlementMonitor:
                 "core_status": "NOT_POSTED",
                 "kore_status": "ANCHORED",
                 "visibility_state": "NOT_EVIDENCED",
-                "apo_state": "AVAILABLE",
+                "apo_state": "NOT_EVIDENCED",
                 "ledger_state": "UNVERIFIED"
             },
             "checks": []

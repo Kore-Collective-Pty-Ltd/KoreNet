@@ -720,7 +720,7 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
                 "settlement_system": "SAMOS",
                 "settlement_type": TRANSFER["settlement_type"],
                 "settlement_reference": f"SAMOS-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-                "finality": "IRREVOCABLE",
+                "finality": "UNCONFIRMED_NOT_EVIDENCED",
             },
             "hash": hashlib.sha256(f"DRT-H6-{TRANSFER['uetr']}".encode()).hexdigest()[
                 :32

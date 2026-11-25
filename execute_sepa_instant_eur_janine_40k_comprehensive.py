@@ -908,7 +908,7 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> bo
             continue
 
     # Mark as released locally
-    escrow.status = "RELEASED"
+    escrow.status = "RELEASE_UNCONFIRMED"
     logger.info(f"Escrow contract marked as released (local)")
     return True
 

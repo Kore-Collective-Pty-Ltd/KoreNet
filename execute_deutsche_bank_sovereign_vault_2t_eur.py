@@ -1504,7 +1504,7 @@ class DeutscheBankSovereignVaultCreator:
                     "uetr": getattr(self, "uetr", ""),
                     "amount": getattr(self, "amount", 0),
                     "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
             )

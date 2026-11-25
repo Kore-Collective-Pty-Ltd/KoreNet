@@ -93,7 +93,7 @@ def generate_uv_event(
         "account_number": account_number,
         "vault_id": vault_id,
         "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",

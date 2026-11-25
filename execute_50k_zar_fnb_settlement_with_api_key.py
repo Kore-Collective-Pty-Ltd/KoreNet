@@ -425,7 +425,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
             "settlementType": "RTGS",
             "clearingHouse": "SARB_SAMOS",
             "settlementTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "finalStatus": "SETTLED",
+            "finalStatus": "UNCONFIRMED_NOT_EVIDENCED",
         },
         "forceCredit": True,
         "nudgeAccount": True,

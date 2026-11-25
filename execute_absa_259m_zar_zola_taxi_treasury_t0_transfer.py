@@ -519,14 +519,14 @@ def build_pacs002_response(
                 "OrgnlGrpInfAndSts": {
                     "OrgnlMsgId": message_id,
                     "OrgnlMsgNmId": "pacs.008.001.10",
-                    "GrpSts": "ACSC",
+                    "GrpSts": "UNCONFIRMED_NOT_EVIDENCED",
                 },
                 "TxInfAndSts": {
                     "OrgnlInstrId": instr_id,
                     "OrgnlEndToEndId": end_to_end_id,
                     "OrgnlTxId": tx_id,
                     "UETR": uetr,
-                    "TxSts": "ACSC",
+                    "TxSts": "UNCONFIRMED_NOT_EVIDENCED",
                     "StsRsnInf": {
                         "Rsn": {"Cd": "SETT"},
                         "AddtlInf": "RTGS settlement completed successfully via SARB SAMOS",
@@ -617,14 +617,14 @@ def build_pacs002_pasa_rtc(creation_dt: str, uetr: str) -> Dict[str, Any]:
                 "OrgnlGrpInfAndSts": {
                     "OrgnlMsgId": orig_msg_id,
                     "OrgnlMsgNmId": "pacs.008.001.10",
-                    "GrpSts": "ACSC",
+                    "GrpSts": "UNCONFIRMED_NOT_EVIDENCED",
                 },
                 "TxInfAndSts": {
                     "OrgnlInstrId": instr_id,
                     "OrgnlEndToEndId": end_to_end_id,
                     "OrgnlTxId": tx_id,
                     "UETR": uetr,
-                    "TxSts": "ACSC",
+                    "TxSts": "UNCONFIRMED_NOT_EVIDENCED",
                     "AccptncDtTm": acceptance_dt,
                 },
             },
@@ -727,14 +727,14 @@ def build_pacs002_pasa_eft(uetr: str) -> Dict[str, Any]:
                 "OrgnlGrpInfAndSts": {
                     "OrgnlMsgId": orig_msg_id,
                     "OrgnlMsgNmId": "pacs.008.001.10",
-                    "GrpSts": "ACSC",
+                    "GrpSts": "UNCONFIRMED_NOT_EVIDENCED",
                 },
                 "TxInfAndSts": {
                     "OrgnlInstrId": instr_id,
                     "OrgnlEndToEndId": end_to_end_id,
                     "OrgnlTxId": tx_id,
                     "UETR": uetr,
-                    "TxSts": "ACSC",
+                    "TxSts": "UNCONFIRMED_NOT_EVIDENCED",
                     "StsRsnInf": {
                         "Rsn": {"Cd": "CLRD"},
                         "AddtlInf": "PASA EFT batch clearing completed successfully",

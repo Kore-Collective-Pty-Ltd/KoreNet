@@ -879,7 +879,7 @@ def generate_comprehensive_documentation(
         "releaseWorkflowId": release_workflow_data["releaseWorkflowId"],
         "ullBroadcastId": ull_broadcast_data["broadcastId"],
         "releaseCodes": transfer_data["releaseCodes"],
-        "status": "RELEASED AND FINALIZED",
+        "status": "RELEASE_UNCONFIRMED AND NOT_EVIDENCED",
         "digitalSignatures": {
             "primaryAuthority": "General Benjii",
             "secondaryAuthority": "BW Maiden Governor",

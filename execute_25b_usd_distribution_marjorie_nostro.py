@@ -551,7 +551,7 @@ def broadcast_to_ull(operation_type: str, transfer_summary: str) -> Dict:
         broadcast_results.append(
             {
                 "target": target,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )

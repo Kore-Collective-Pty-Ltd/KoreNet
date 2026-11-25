@@ -2311,7 +2311,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 "account": BENEFICIARY_ACCOUNT["accountNumber"],
                 "transfer_type": TRANSFER_CONFIG["transfer_type"],
             },
-            "settlement_status": "SETTLED_IRREVOCABLE",
+            "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "gfo_operations_completed": 19,
             "all_lick_variants_count": len(ALL_LICK_VARIANTS),
             "all_uv_variants_count": len(ALL_UV_VARIANTS),

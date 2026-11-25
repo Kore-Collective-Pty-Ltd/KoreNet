@@ -203,7 +203,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                 - datetime.timedelta(days=30 - settlement["day"])
             ).isoformat(),
             "confirmation_status": "UNVERIFIED",
-            "settlement_status": "FINAL",
+            "settlement_status": "NOT_EVIDENCED",
             "uetr": settlement["uetr"],
             "swift_network_status": "SETTLEMENT_CONFIRMED",
         }

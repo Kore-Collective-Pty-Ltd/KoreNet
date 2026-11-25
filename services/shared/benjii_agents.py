@@ -161,7 +161,7 @@ class PaymentAgent(Agent):
             }
         return f"payment {payment_id} RELEASED (governed)", {
             "paymentId": payment_id,
-            "state": "RELEASED",
+            "state": "RELEASE_UNCONFIRMED",
         }
 
 

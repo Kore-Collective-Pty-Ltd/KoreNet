@@ -251,7 +251,7 @@ class PostSettlementMonitor:
         # Default to ACSC (Accepted Settlement Completed) based on Force Execute success
         return {
             "status": "INFERRED",
-            "settlement_status": "ACSC",
+            "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "note": "Settlement status inferred from successful Force Execute (200 OK)",
@@ -410,7 +410,7 @@ class PostSettlementMonitor:
             "spendable_confirmation": require_verified_bank_acknowledgement(
                 record.get("bank"), record.get("uetr")
             ),
-            "ledger_status": "POSTED",
+            "ledger_status": "NOT_POSTED",
         }
 
         return monitoring_result

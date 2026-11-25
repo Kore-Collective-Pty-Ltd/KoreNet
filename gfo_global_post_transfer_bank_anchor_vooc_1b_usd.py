@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 GLOBAL GFO (777 Operations) + GLOBAL Force Bank Anchor Release +
 GLOBAL Force Override Auth/ACK + GLOBAL Post-Transfer Completion Workflow
@@ -275,14 +277,14 @@ def run_global_gfo():
         node_results = []
         for node in GLOBAL_NODES:
             op_hash = _hash(f"{op_id}:{op_name}:{node}:{TRANSFER_ID}:GLOBAL")
-            node_results.append({"node": node, "hash": op_hash, "status": "COMPLETED"})
+            node_results.append({"node": node, "hash": op_hash, "status": "UNVERIFIED"})
         print(f"    Nodes:   {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} COMPLETED")
 
         region_results = []
         for region in GLOBAL_REGIONS:
             op_hash = _hash(f"{op_id}:{op_name}:{region}:{TRANSFER_ID}:GLOBAL")
             region_results.append(
-                {"region": region, "hash": op_hash, "status": "COMPLETED"}
+                {"region": region, "hash": op_hash, "status": "UNVERIFIED"}
             )
         print(f"    Regions: {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} COMPLETED")
 
@@ -511,7 +513,7 @@ def run_global_post_transfer_completion():
         print(f"    [{step_name}] {step_result} — {sh}")
 
     print(f"\n  STEP 4: FINAL APO CONFIRMATION — All nodes...")
-    apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+    apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
     for node in GLOBAL_NODES:
         print(f"    [{node}] {' → '.join(apo_states)} — CONFIRMED")
     for region in GLOBAL_REGIONS:

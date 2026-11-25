@@ -964,7 +964,7 @@ def lock_escrow_funds(
         print(f"  Treasury Hold ID: {result.get('treasuryHoldId', 'NOT_RETURNED')}")
         return True, {
             **result,
-            "dispatch_status": "ACKNOWLEDGED",
+            "dispatch_status": "NOT_EVIDENCED",
             "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
             "truthNote": (
                 "HTTP 2xx is dispatch-level evidence only — the treasury "
@@ -1271,7 +1271,7 @@ def initiate_openbanking_payment(
             "trn": trn,
             "paymentId": payment_id,
             "status": status,
-            "dispatch_status": "ACKNOWLEDGED",
+            "dispatch_status": "NOT_EVIDENCED",
             "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
             "truthNote": (
                 "HTTP 2xx from /domestic-payments is dispatch-level "
@@ -1384,7 +1384,7 @@ def execute_settlement_via_universal_api(
         print(f"  Status: {result.get('status', 'UNCONFIRMED')}")
         return True, {
             **result,
-            "dispatch_status": "ACKNOWLEDGED",
+            "dispatch_status": "NOT_EVIDENCED",
             "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
             "truthNote": (
                 "HTTP 2xx from /settlement/execute is dispatch-level "
@@ -1684,7 +1684,7 @@ def execute_release_workflow(
         return {
             **result,
             "releaseCodes": release_codes,
-            "dispatch_status": "ACKNOWLEDGED",
+            "dispatch_status": "NOT_EVIDENCED",
             "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
             "truthNote": (
                 "HTTP 2xx from /release/execute is dispatch-level evidence "

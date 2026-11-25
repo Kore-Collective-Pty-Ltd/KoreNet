@@ -1417,7 +1417,7 @@ UMA Network
                 },
             },
             "sender_ledger": {
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "amount": -result.amount,
                 "currency": result.currency,
                 "balance_reconciled": True,

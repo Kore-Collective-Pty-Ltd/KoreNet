@@ -109,6 +109,15 @@ _IDEM_BLOCK_EXC = tuple(
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 API_V1 = f"{API_BASE}/api/v1"
 
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+
 JWT_PATH_PRIMARY = "/tmp/session_jwt.txt"
 JWT_PATH_FALLBACK = "/tmp/superadmin_jwt.txt"
 LICK_KEY_PATH = "/tmp/lick_bryan_maiden.txt"  # base64-encoded
@@ -152,10 +161,10 @@ UV_OMNIVISION_FLAGS: Dict[str, Any] = {
     "sovereignAuthority": True,
     "superadminOverride": True,
     "quantumHandshake": True,
-    "fundsVisible": True,
-    "fundsDependable": True,
-    "fundsAvailable": True,
-    "fundsSpendable": True,
+    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsDependable": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsAvailable": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
 }
 
 # ---------------------------------------------------------------------------

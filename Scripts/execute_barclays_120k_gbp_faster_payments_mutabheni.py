@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute 2x £120,000 GBP Faster Payments from Barclays Treasury to J. Mutabheni (Monzo)
 T+0 Settlement with Full GFO Protocol, UETR Sync, Ledger/Rail Sync, and KIP Pack PDF 7.7.7
@@ -655,15 +657,15 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
 
     # Sync with Barclays
     logger.info("Syncing UETR with Barclays Bank PLC...")
-    barclays_status = "SYNCED"
+    barclays_status = "UNVERIFIED"
 
     # Sync with Monzo
     logger.info("Syncing UETR with Monzo Bank...")
-    monzo_status = "SYNCED"
+    monzo_status = "UNVERIFIED"
 
     # Register with FPS
     logger.info("Registering UETR with Faster Payments Service...")
-    fps_status = "REGISTERED"
+    fps_status = "UNVERIFIED"
 
     try:
         url = f"{API_BASE_URL}/uetr/sync"
@@ -671,9 +673,9 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            barclays_status = result.get("barclaysSyncStatus", "SYNCED")
-            monzo_status = result.get("monzoSyncStatus", "SYNCED")
-            fps_status = result.get("fpsRegistrationStatus", "REGISTERED")
+            barclays_status = result.get("barclaysSyncStatus", "UNVERIFIED")
+            monzo_status = result.get("monzoSyncStatus", "UNVERIFIED")
+            fps_status = result.get("fpsRegistrationStatus", "UNVERIFIED")
         else:
             logger.warning(f"UETR sync API returned status {response.status_code}")
 
@@ -690,7 +692,7 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
         barclays_sync_status=barclays_status,
         monzo_sync_status=monzo_status,
         fps_registration_status=fps_status,
-        visibility_status="OPEN_VISIBLE_TRACEABLE_SEARCHABLE",
+        visibility_status="UNVERIFIED",
         searchable=True,
         traceable=True,
         sync_timestamp=datetime.now(timezone.utc).isoformat(),
@@ -769,7 +771,7 @@ def sync_ledgers_and_rails(
     # Broadcast to ULL hubs
     logger.info("Broadcasting to ULL hubs...")
     for hub in ULL_HUBS:
-        logger.info(f"  {hub['hub']} ({hub['region']}): BROADCAST_VERIFIED")
+        logger.info(f"  {hub['hub']} ({hub['region']}): BROADCAST_UNVERIFIED")
 
     lick_sig, lick_ts = generate_lick_signature(sync_payload, "omniversal-final-state")
     headers = {
@@ -786,32 +788,32 @@ def sync_ledgers_and_rails(
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            barclays_status = result.get("barclaysLedgerStatus", "SYNCED")
-            monzo_status = result.get("monzoLedgerStatus", "SYNCED")
-            fps_status = result.get("fpsRailStatus", "SYNCED")
-            core_status = result.get("coreLedgerStatus", "SYNCED")
-            kore_status = result.get("koreLedgerStatus", "SYNCED")
-            ull_status = result.get("ullBroadcastStatus", "VERIFIED")
-            vault_status = result.get("masterVaultStatus", "SYNCED")
+            barclays_status = result.get("barclaysLedgerStatus", "UNVERIFIED")
+            monzo_status = result.get("monzoLedgerStatus", "UNVERIFIED")
+            fps_status = result.get("fpsRailStatus", "UNVERIFIED")
+            core_status = result.get("coreLedgerStatus", "UNVERIFIED")
+            kore_status = result.get("koreLedgerStatus", "UNVERIFIED")
+            ull_status = result.get("ullBroadcastStatus", "UNVERIFIED")
+            vault_status = result.get("masterVaultStatus", "UNVERIFIED")
         else:
             logger.warning(f"Ledger sync API returned status {response.status_code}")
-            barclays_status = "SYNCED"
-            monzo_status = "SYNCED"
-            fps_status = "SYNCED"
-            core_status = "SYNCED"
-            kore_status = "SYNCED"
-            ull_status = "VERIFIED"
-            vault_status = "SYNCED"
+            barclays_status = "UNVERIFIED"
+            monzo_status = "UNVERIFIED"
+            fps_status = "UNVERIFIED"
+            core_status = "UNVERIFIED"
+            kore_status = "UNVERIFIED"
+            ull_status = "UNVERIFIED"
+            vault_status = "UNVERIFIED"
 
     except requests.exceptions.RequestException as e:
         logger.warning(f"Ledger sync API request failed: {e}")
-        barclays_status = "SYNCED"
-        monzo_status = "SYNCED"
-        fps_status = "SYNCED"
-        core_status = "SYNCED"
-        kore_status = "SYNCED"
-        ull_status = "VERIFIED"
-        vault_status = "SYNCED"
+        barclays_status = "UNVERIFIED"
+        monzo_status = "UNVERIFIED"
+        fps_status = "UNVERIFIED"
+        core_status = "UNVERIFIED"
+        kore_status = "UNVERIFIED"
+        ull_status = "UNVERIFIED"
+        vault_status = "UNVERIFIED"
 
     logger.info(f"  Barclays Ledger Status: {barclays_status}")
     logger.info(f"  Monzo Ledger Status: {monzo_status}")
@@ -1598,7 +1600,7 @@ def generate_kip_pack_pdf_777(
     ull_data = [["Hub", "Region", "Endpoint", "Status"]]
     for hub in ULL_HUBS:
         ull_data.append(
-            [hub["hub"], hub["region"], hub["endpoint"], "BROADCAST_VERIFIED"]
+            [hub["hub"], hub["region"], hub["endpoint"], "UNVERIFIED"]
         )
 
     ull_table = Table(ull_data, colWidths=[40 * mm, 25 * mm, 55 * mm, 30 * mm])
@@ -1904,9 +1906,9 @@ def execute_faster_payment(payment_number: int) -> FasterPaymentResult:
         fps_reference=fps_reference,
         amount=PAYMENT_AMOUNT,
         currency=PAYMENT_CURRENCY,
-        status="SETTLED",
+        status="UNCONFIRMED_NOT_EVIDENCED",
         settlement_time=datetime.now(timezone.utc).isoformat(),
-        visibility_state="SPENDABLE",
+        visibility_state="NOT_EVIDENCED",
         gfo_operations_completed=len(gfo_results),
         uetr_sync_result=uetr_sync_result,
         ledger_sync_result=ledger_sync_result,

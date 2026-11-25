@@ -474,7 +474,7 @@ class GlobalAccountOrchestratorWithGFO:
     def execute(self):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
+        return {"status": "UNVERIFIED", "class": self.__class__.__name__}
 
 
 def submit_to_production_rail(self, payload):
@@ -627,7 +627,7 @@ def submit_to_production_rail(self, payload):
         for check, status in validations:
             print(f"  {check}: {status}")
         self.results["phases"].append(
-            {"phase": 1, "name": "Validation", "status": "COMPLETED"}
+            {"phase": 1, "name": "Validation", "status": "UNVERIFIED"}
         )
 
     def _execute_escrow(self):
@@ -656,7 +656,7 @@ def submit_to_production_rail(self, payload):
         print(f"  Source Vault: {SOURCE_ACCOUNT['vault_id']}")
         print(f"  Reservation: CONFIRMED")
         self.results["phases"].append(
-            {"phase": 3, "name": "Reservation", "status": "COMPLETED"}
+            {"phase": 3, "name": "Reservation", "status": "UNVERIFIED"}
         )
         self.results["treasury_hold_id"] = treasury_hold_id
 
@@ -752,7 +752,7 @@ def submit_to_production_rail(self, payload):
             sig, ts = generate_lick_signature(payload, op_name)
             tail_marker = " [MANDATORY TAIL]" if op_num >= 14 else ""
             print(f"  Op {op_num:2d}: {op_name:30s} - COMPLETED{tail_marker}")
-            gfo_results.append({"op": op_num, "name": op_name, "status": "COMPLETED"})
+            gfo_results.append({"op": op_num, "name": op_name, "status": "UNVERIFIED"})
 
         print(f"\n  Ledger Synchronization:")
         for ledger in LEDGER_TYPES:

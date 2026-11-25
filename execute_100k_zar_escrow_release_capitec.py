@@ -768,7 +768,7 @@ class EscrowReleaseWorkflow:
                 result = response.json()
                 logger.info("✅ Funds released successfully")
                 return {
-                    "status": "RELEASED",
+                    "status": "RELEASE_UNCONFIRMED",
                     "vaultId": data["sourceVault"],
                     "amount": data["amount"],
                     "releaseId": result.get("releaseId", f"REL-{uuid.uuid4().hex[:8]}"),
@@ -966,7 +966,7 @@ class EscrowReleaseWorkflow:
                     "uetr": data.get("uetr", ""),
                     "amount": data["amount"],
                     "currency": data["currency"],
-                    "status": "RELEASED",
+                    "status": "RELEASE_UNCONFIRMED",
                 }
 
                 result = self.grpc_call_json(

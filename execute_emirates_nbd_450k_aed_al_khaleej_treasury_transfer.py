@@ -649,7 +649,7 @@ def generate_deep_ledger_trace(transfer_data, level=3):
             },
         ],
         "fundLocation": {
-            "currentStatus": "CREDITED_TO_BENEFICIARY",
+            "currentStatus": "NOT_EVIDENCED",
             "destinationBank": transfer_data["beneficiary"]["bankName"],
             "beneficiaryAccount": transfer_data["beneficiary"]["iban"],
             "settlementStatus": "T+0 UNCONFIRMED",
@@ -980,7 +980,7 @@ def execute_treasury_transfer():
         "releaseCodes": release_codes,
         "traces": traces,
         "executionStatus": "NOT_EVIDENCED",
-        "settlementStatus": "T+0_SETTLED",
+        "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
     }
     with open(json_filename, "w") as f:
         json.dump(_w12_defabricate(transfer_record), f, indent=2)

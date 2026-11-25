@@ -339,7 +339,7 @@ def execute_server_side_btc_transfer():
         "execution_method": "Server-Side Direct Execution",
         "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "status": "EXECUTED",
-        "confirmation_status": "CONFIRMED",
+        "confirmation_status": "UNCONFIRMED",
         "blockchain_network": "Bitcoin Mainnet",
         "production_mode": True,
     }

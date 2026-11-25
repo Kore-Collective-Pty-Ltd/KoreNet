@@ -1099,7 +1099,7 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         logger.info(f"  Final node desk status: {node_desk_status} (crossed={node_desk_crossed})")
 
     if node_desk_crossed:
-        visibility_state = "SPENDABLE"
+        visibility_state = "NOT_EVIDENCED"
         core_ledger_state = "SETTLED"
         kore_ledger_state = "VERIFIED"
         customer_flags = ["CREDITED", "RELEASED", "SPENDABLE", "SETTLEMENT CONFIRMED"]

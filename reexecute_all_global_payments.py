@@ -1699,7 +1699,7 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
             },
             "ull_broadcast": {
                 "targets": ULL_TARGETS,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
             },
             "ledger_finalization": {
                 "clsl_status": "LOCKED",

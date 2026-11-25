@@ -1058,7 +1058,7 @@ class ChrisVisser300KZARSarbRtgsCapitecRtgsExecutor:
         return {
             "payment_id": self.payment.payment_id,
             "phases_completed": [p["phase"] for p in phase_results],
-            "omnifinal_state": "MX_SETTLED",
+            "omnifinal_state": "UNCONFIRMED_NOT_EVIDENCED",
             "success": True,
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }

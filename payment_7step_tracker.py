@@ -217,7 +217,7 @@ class Payment7StepTracker:
             settlement_timestamp=self.timestamp.isoformat(),
             debit_posting=amount,
             credit_posting=amount,
-            settlement_status="SETTLED",
+            settlement_status="UNCONFIRMED_NOT_EVIDENCED",
             rtgs_confirmation=f"RTGS_CONF_{sarb_ref}",
         )
 
@@ -244,7 +244,7 @@ class Payment7StepTracker:
                 "accountNumber", self.payment_data.get("account_number", "UNKNOWN")
             ),
             hold_reject_code=None,
-            settlement_status="CREDITED",
+            settlement_status="UNCONFIRMED",
         )
 
     def generate_step6_beneficiary_credit(self) -> Step6_Beneficiary_Credit:

@@ -128,6 +128,100 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
         pass  # audit must never break the dispatch path
 
 
+# ---------------------------------------------------------------------------
+# W15-GRPC-DIRECT — in-process gRPC stub guard
+# _w12_post/_w12_guarded_run only see HTTP/subprocess rails; unary RPCs
+# dispatched on in-process grpc channels bypassed every guard. Money stub
+# calls (Execute*/Process*/Pair*/Load*/...) now claim -> dispatch -> finish
+# on (script, rpc, call-site, stable instruction digest) via PaymentGuard.
+# gRPC outcome classification mirrors Scripts/fabric_ops/_grpc_guard.py:
+# returned response -> acknowledged; RpcError carrying a definitive status
+# (INVALID_ARGUMENT/NOT_FOUND/UNIMPLEMENTED/FAILED_PRECONDITION/
+# PERMISSION_DENIED/UNAUTHENTICATED/ALREADY_EXISTS/OUT_OF_RANGE) -> rejected
+# (safe to retry); UNAVAILABLE/INTERNAL/DEADLINE_EXCEEDED/UNKNOWN/CANCELLED/
+# ABORTED/RESOURCE_EXHAUSTED/DATA_LOSS or any non-RPC exception ->
+# indeterminate (reconcile, never auto-resubmit).
+# ---------------------------------------------------------------------------
+_W12_GRPC_DEFINITIVE = frozenset({
+    "INVALID_ARGUMENT", "NOT_FOUND", "UNIMPLEMENTED", "FAILED_PRECONDITION",
+    "PERMISSION_DENIED", "UNAUTHENTICATED", "ALREADY_EXISTS", "OUT_OF_RANGE",
+})
+_W12_GRPC_AMBIGUOUS = frozenset({
+    "UNAVAILABLE", "DEADLINE_EXCEEDED", "INTERNAL", "UNKNOWN", "CANCELLED",
+    "ABORTED", "RESOURCE_EXHAUSTED", "DATA_LOSS",
+})
+
+
+def _w12_request_dict(request):
+    """Best-effort stable dict of a protobuf request for instruction hashing."""
+    try:
+        from google.protobuf import json_format as _w12_jf
+
+        return _w12_jf.MessageToDict(
+            request, preserving_proto_field_name=True
+        )
+    except Exception:
+        try:
+            return {"_repr": str(request)[:4000]}
+        except Exception:
+            return {"_repr": "<unprintable protobuf request>"}
+
+
+def _w12_grpc_outcome(exc):
+    """Map a failed in-process gRPC call to a dedupe finish outcome."""
+    code = getattr(exc, "code", None)
+    if callable(code):
+        try:
+            name = str(code()).rsplit(".", 1)[-1].upper()
+        except Exception:
+            name = ""
+    elif code is not None:
+        name = str(code).rsplit(".", 1)[-1].upper()
+    else:
+        name = ""
+    if name in _W12_GRPC_DEFINITIVE:
+        return _w12_idem.STATUS_REJECTED
+    # Ambiguous status, unparseable RpcError, or non-RPC exception:
+    # the server may have processed the call — fail closed.
+    return _w12_idem.STATUS_INDETERMINATE
+
+
+def _w12_grpc_call(call, rpc_name, endpoint, instruction):
+    """Claim -> dispatch -> finish around one in-process gRPC unary call.
+
+    ``call`` is a zero-arg callable performing the stub invocation;
+    ``instruction`` is the stable economic instruction (the volatile-key
+    strip in _w12_stable/_w12_pid removes per-run ids before hashing).
+    """
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _ep = f"grpc:{endpoint}/{rpc_name}"
+    _pid = _w12_pid(_ep, _site, instruction)
+    _instruction = {
+        "endpoint": _ep,
+        "rpc": rpc_name,
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(instruction)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w15-grpc")
+    try:
+        _resp = call()
+    except Exception as _exc:
+        _detail = ""
+        try:
+            _detail = f"{type(_exc).__name__}: {_exc}"
+        except Exception:
+            _detail = type(_exc).__name__
+        _w12_finish(_g, _pid, _instruction, _w12_grpc_outcome(_exc),
+                    detail=_detail[:300])
+        raise
+    _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                detail=f"{rpc_name} returned")
+    return _resp
+
+
 def _w12_requests_post():
     import requests as _w12_requests
     return _w12_requests.post
@@ -455,7 +549,12 @@ class KCSACardPairingExecutor:
             if not metadata:
                 raise Exception("Failed to create gRPC metadata")
 
-            response = stub.DissolveCardVaultLink(request, metadata=metadata)
+            response = _w12_grpc_call(
+                lambda: stub.DissolveCardVaultLink(request, metadata=metadata),
+                "DissolveCardVaultLink",
+                getattr(self, "grpc_endpoint", "fabric-card"),
+                {"request": _w12_request_dict(request)},
+            )
 
             if response.success:
                 print(f"✅ Successfully dissolved card pairings")
@@ -555,7 +654,12 @@ class KCSACardPairingExecutor:
             if not metadata:
                 raise Exception("Failed to create gRPC metadata")
 
-            response = stub.PairCardWithVault(request, metadata=metadata)
+            response = _w12_grpc_call(
+                lambda: stub.PairCardWithVault(request, metadata=metadata),
+                "PairCardWithVault",
+                getattr(self, "grpc_endpoint", "fabric-card"),
+                {"request": _w12_request_dict(request)},
+            )
 
             if response.success:
                 print(f"✅ Successfully paired card with KCSA vault")
@@ -642,7 +746,12 @@ class KCSACardPairingExecutor:
             if not metadata:
                 raise Exception("Failed to create gRPC metadata")
 
-            response = stub.SyncCardToLedger(request, metadata=metadata)
+            response = _w12_grpc_call(
+                lambda: stub.SyncCardToLedger(request, metadata=metadata),
+                "SyncCardToLedger",
+                getattr(self, "grpc_endpoint", "fabric-card"),
+                {"request": _w12_request_dict(request)},
+            )
 
             if response.success:
                 print(f"✅ Successfully synced card to ledger systems")
@@ -746,7 +855,12 @@ class KCSACardPairingExecutor:
             if not metadata:
                 raise Exception("Failed to create gRPC metadata")
 
-            response = stub.LoadCardWithSettlement(request, metadata=metadata)
+            response = _w12_grpc_call(
+                lambda: stub.LoadCardWithSettlement(request, metadata=metadata),
+                "LoadCardWithSettlement",
+                getattr(self, "grpc_endpoint", "fabric-card"),
+                {"request": _w12_request_dict(request)},
+            )
 
             if response.success:
                 print(
@@ -845,7 +959,12 @@ class KCSACardPairingExecutor:
             if not metadata:
                 raise Exception("Failed to create gRPC metadata")
 
-            response = stub.RegisterPANWithIssuer(request, metadata=metadata)
+            response = _w12_grpc_call(
+                lambda: stub.RegisterPANWithIssuer(request, metadata=metadata),
+                "RegisterPANWithIssuer",
+                getattr(self, "grpc_endpoint", "fabric-card"),
+                {"request": _w12_request_dict(request)},
+            )
 
             if response.success:
                 print(f"✅ Successfully registered PAN with funding source")

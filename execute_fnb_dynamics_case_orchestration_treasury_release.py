@@ -473,7 +473,7 @@ class FNBDynamicsCaseOrchestrator:
                             swift_code=payment_data.get(
                                 "beneficiary_swift", "FIRNZAJJ"
                             ),
-                            settlement_status="EXECUTED",
+                            settlement_status="NOT_EVIDENCED",
                             lick_authentication=payment_data.get("lick_chain", {}).get(
                                 "signatures", {}
                             ),
@@ -668,7 +668,7 @@ class FNBDynamicsCaseOrchestrator:
             "beneficiaryLedgerId": case.beneficiary_ledger_id,
             "postingType": "CREDIT",
             "visibilityLevel": "CUSTOMER_VISIBLE",
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -704,7 +704,7 @@ class FNBDynamicsCaseOrchestrator:
                 "amount": f"{case.amount:,.2f} {case.currency}",
                 "beneficiary": case.beneficiary_name,
                 "account": case.beneficiary_account,
-                "apo_state": "SPENDABLE",
+                "apo_state": "NOT_EVIDENCED",
                 "visibility": "CUSTOMER_VISIBLE",
                 "status": case.status.value,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
