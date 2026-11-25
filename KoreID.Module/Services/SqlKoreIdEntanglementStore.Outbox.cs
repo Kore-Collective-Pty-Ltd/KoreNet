@@ -51,15 +51,18 @@ public sealed partial class SqlKoreIdEntanglementStore
             claim.AddParam("lease", leaseId);
             await using (var reader = await claim.ExecuteReaderAsync(ct))
             {
-                if (!await reader.ReadAsync(ct))
+                if (await reader.ReadAsync(ct))
                 {
-                    await transaction.RollbackAsync(ct);
-                    return null;
+                    eventId = reader.GetString(0);
+                    attempts = reader.GetInt32(1);
+                    pairingId = reader.GetString(2);
+                    eventType = reader.GetString(3);
                 }
-                eventId = reader.GetString(0);
-                attempts = reader.GetInt32(1);
-                pairingId = reader.GetString(2);
-                eventType = reader.GetString(3);
+            }
+            if (eventId is null)
+            {
+                await transaction.RollbackAsync(ct);
+                return null;
             }
 
             string? evidence = null;
