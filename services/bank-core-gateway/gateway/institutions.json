@@ -13,8 +13,8 @@
     "accountType": "CUSTOMER"
    },
    "ABNANL2A-TENANT": {
-    "vaultId": "ABNANL2A-TENANT",
-    "accountName": "ABN AMRO EUR Nostro (Omega777)",
+    "vaultId": "ABNANL2A-TENANT-ACC-ABN-NOSTRO-EUR",
+    "accountName": "ABN AMRO EUR Nostro (KoreNet-held)",
     "accountType": "NOSTRO"
    },
    "KORE-FUNDING-EUR": {
