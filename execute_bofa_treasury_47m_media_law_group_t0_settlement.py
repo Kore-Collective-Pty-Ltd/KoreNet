@@ -1064,9 +1064,9 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
             "blockchain_anchor": hashlib.sha256(
                 f"ANCHOR-{TRN}-{SESSION_ID}".encode()
             ).hexdigest(),
-            "compliance_verified": True,
-            "aml_cleared": True,
-            "sanctions_cleared": True,
+            "compliance_verified": False,
+            "aml_cleared": False,
+            "sanctions_cleared": False,
         },
     }
 
@@ -1290,7 +1290,7 @@ def generate_compliance_documentation() -> Dict[str, Any]:
             "pacs_008_compliant": True,
             "swift_compliant": True,
             "fedwire_compliant": True,
-            "basel_iii_compliant": True,
+            "basel_iii_compliant": False,
             "fatf_compliant": True,
             "jurisdiction_requirements_met": True,
         },
@@ -1330,7 +1330,7 @@ def generate_sender_ledger() -> Dict[str, Any]:
             }
         ],
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "DUAL_CONTROL",
             "verified_by": "KoreNet Settlement Engine",
             "verification_timestamp": TIMESTAMP.isoformat(),
@@ -1364,7 +1364,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
             }
         ],
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "BANK_CONFIRMATION",
             "verified_by": "Bank of America Core Banking",
             "verification_timestamp": TIMESTAMP.isoformat(),

@@ -357,7 +357,7 @@ def verify_operator_approval(kore_id: str, uetr: str) -> Dict[str, Any]:
         "actor": actor,
         "scope": scope,
         "expires_at": expires_at,
-        "verified": True,
+        "verified": False,
     }
 
 

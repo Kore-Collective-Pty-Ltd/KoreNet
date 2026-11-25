@@ -637,8 +637,8 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "status": "completed" if success else "failed",
             "bank_final_id": f"FINAL-FNB-{uuid.uuid4().hex[:8].upper()}",
             "finality_status": "UNCONFIRMED_NOT_EVIDENCED",
-            "irrevocable": True,
-            "settlement_complete": True,
+            "irrevocable": False,
+            "settlement_complete": False,
             "timestamp": self.timestamp.isoformat(),
         }
 

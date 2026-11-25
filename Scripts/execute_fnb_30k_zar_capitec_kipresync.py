@@ -313,9 +313,9 @@ def execute_kipresync_locally(kore_id: str, uetr: str, amount: float, currency: 
     
     return {
         "success": True,
-        "state": "KIPRESYNC_COMPLETED",
+        "state": "KIPRESYNC_COMPLETED_LOCAL",
         "stages_completed": stages_completed,
-        "pasa_rail_crossed": True,
+        "pasa_rail_crossed": False,
         "ull_anchor_hash": ull_anchor_hash,
         "execution_mode": "LOCAL"
     }

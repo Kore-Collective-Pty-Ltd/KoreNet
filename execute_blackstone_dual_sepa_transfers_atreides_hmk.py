@@ -1041,7 +1041,7 @@ class BlackstoneDualSEPAWorkflow:
             "deep_downstream_trace": {
                 "visibility_status": "FULL",
                 "fund_location": f"{payment['bank_name']} - {payment['iban']}",
-                "spendable": True,
+                "spendable": False,
                 "hold_status": "NONE",
                 "release_code_required": False,
             },
@@ -1183,7 +1183,7 @@ class BlackstoneDualSEPAWorkflow:
             "narrative": f"SEPA CT to {payment['beneficiary_name']} - {payment['reference']}",
             "status": "NOT_POSTED",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verified_by": "Blackstone UK Investments Limited Treasury",
                 "verification_timestamp": timestamp.isoformat(),
             },
@@ -1218,7 +1218,7 @@ class BlackstoneDualSEPAWorkflow:
             "status": "UNCONFIRMED",
             "availability": "IMMEDIATE",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verified_by": payment["bank_name"],
                 "verification_timestamp": timestamp.isoformat(),
             },

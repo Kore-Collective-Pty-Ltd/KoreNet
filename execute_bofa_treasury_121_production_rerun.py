@@ -1228,7 +1228,7 @@ def execute_single_transfer(transfer, transfer_dir):
                 "signature": hashlib.sha256(
                     f"{notarization_data}|{s['sig_id']}".encode()
                 ).hexdigest(),
-                "verified": True,
+                "verified": False,
             }
             for s in AUTHORIZED_SIGNATORIES
         ],

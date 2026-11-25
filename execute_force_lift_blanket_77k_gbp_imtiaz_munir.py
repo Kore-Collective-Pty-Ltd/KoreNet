@@ -218,7 +218,7 @@ class ComprehensiveAuthService:
                     status="AUTHENTICATED",
                     signature=signature,
                     timestamp=timestamp,
-                    verified=True,
+                    verified=False,
                 )
             )
 
@@ -240,7 +240,7 @@ class ComprehensiveAuthService:
                     status="AUTHENTICATED",
                     signature=signature,
                     timestamp=timestamp,
-                    verified=True,
+                    verified=False,
                 )
             )
 
@@ -262,7 +262,7 @@ class ComprehensiveAuthService:
                     status="AUTHENTICATED",
                     signature=signature,
                     timestamp=timestamp,
-                    verified=True,
+                    verified=False,
                 )
             )
 

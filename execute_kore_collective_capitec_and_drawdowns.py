@@ -544,7 +544,7 @@ def execute_drawdown(operation: Dict[str, Any]) -> Dict[str, Any]:
             "synced": True,
             "debit_entry": f"{operation['bank']}-OVERDRAFT-FACILITY",
             "credit_entry": operation["account_number"],
-            "reconciled": True,
+            "reconciled": False,
         },
         "status": "NOT_EVIDENCED",
         "funds_available": True,

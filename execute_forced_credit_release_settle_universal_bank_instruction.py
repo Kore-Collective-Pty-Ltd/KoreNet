@@ -457,8 +457,8 @@ class ForcedCreditReleaseSettleOrchestrator:
             "status": "ACTIVE",
             "compliance": {
                 "kyc_verified": True,
-                "aml_cleared": True,
-                "sanctions_cleared": True,
+                "aml_cleared": False,
+                "sanctions_cleared": False,
                 "regulatory_approved": True,
             },
         }
@@ -972,8 +972,8 @@ class ForcedCreditReleaseSettleOrchestrator:
             "compliance": {
                 "certificate": compliance_certificate,
                 "kyc_verified": True,
-                "aml_cleared": True,
-                "sanctions_cleared": True,
+                "aml_cleared": False,
+                "sanctions_cleared": False,
             },
             "settlement": {
                 "settlement_type": "T+0",

@@ -1001,12 +1001,12 @@ def execute_treasury_transfer() -> Dict[str, Any]:
             "ack_status": "ACK_POSITIVE",
         },
         "compliance": {
-            "aml_cleared": True,
+            "aml_cleared": False,
             "kyc_verified": True,
-            "sanctions_cleared": True,
+            "sanctions_cleared": False,
             "ofac_cleared": True,
             "fatf_compliant": True,
-            "basel_iii_compliant": True,
+            "basel_iii_compliant": False,
         },
         "release_codes": release_workflow["release_codes"],
     }

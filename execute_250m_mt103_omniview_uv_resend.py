@@ -786,10 +786,10 @@ def generate_credit_line() -> Dict[str, Any]:
         "uetr": UETR,
         "kore_id": KORE_ID,
         "terms": {
-            "irrevocable": True,
-            "unconditional": True,
-            "transferable": True,
-            "assignable": True,
+            "irrevocable": False,
+            "unconditional": False,
+            "transferable": False,
+            "assignable": False,
         },
         "blockchain_anchor": hashlib.sha256(f"CL-{TRN}-{UETR}".encode()).hexdigest(),
     }
