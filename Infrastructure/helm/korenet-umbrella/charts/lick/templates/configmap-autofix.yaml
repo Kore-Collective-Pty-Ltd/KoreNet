@@ -68,8 +68,8 @@ data:
     # Apply deployment patch
     kubectl patch deployment {{ include "lick.fullname" . }} -n {{ .Release.Namespace }} --type='json' -p='[
       {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
-      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/healthz","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
-      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/readyz","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/health/live","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/health/ready","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
       {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}
     ]' 2>&1 | tee -a "${LOG_FILE}"
     
