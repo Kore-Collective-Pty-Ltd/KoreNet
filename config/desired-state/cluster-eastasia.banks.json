@@ -2,8 +2,8 @@
  "ManifestId": "dsm-bank-eastasia-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-eastasia",
- "Version": 1,
- "IssuedAtUtc": "2026-11-24T19:55:00Z",
+ "Version": 2,
+ "IssuedAtUtc": "2026-11-25T00:00:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
@@ -54,6 +54,25 @@
     "baselineSource": "live-inventory-2026-11-24 (W6 desk-manifests re-verify); HSBC Hong Kong (HSBCHKHH; correspondent-index asia_east-2); distinct from USETTL members hsbc (MIDLGB22) and hsbc-uk (HBUKGB4B) — NO USETTL member — admitted as live desk, membership remains an owner decision (DESK-RECON W6)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
+  },
+  {
+   "Name": "bochk-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-bkchhkhh",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "unverified — no live inventory for this desk",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member bochk (BKCHHKHH, ADMITTED, pairingId BAP-BKCHHKHH-KORE-HK-001, jurisdiction HK); Bank of China (Hong Kong) Ltd; distinct from non-member desk bank-of-china-agent-node @ bank-bkchcnbj (mainland BKCHCNBJ) and hsbc-hong-kong @ bank-hsbchkhh; correspondent asia_east-1; settlement/universal-settlement-config.yaml; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+   }
   }
  ],
  "Amendments": [
@@ -61,6 +80,11 @@
    "atUtc": "2026-11-24T19:55:00Z",
    "by": "Devin-W6-desk-manifests",
    "change": "manifest created: codifies 2 live-verified bank-agent-node desks on aks-korenet-banks-eastasia that had no desired-state coverage (bank-of-china-agent-node @ bank-bkchcnbj, hsbc-hong-kong-agent-node @ bank-hsbchkhh; pre-exist 1/1 bank-agent-node:1.1.7; no USETTL members — admitted as unregistered desks)"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25: added 1 USETTL member agent-node desk declaration(s) with no prior DSM coverage: bochk-agent-node; Required=false pending live verification"
   }
  ]
 }
