@@ -495,6 +495,52 @@ Nine parallel streams; reports `W13-*.md`.
 - Owner-gated items unchanged (deploy apply, desk decisions, grants
   residual, DSN/secrets, transports that don't exist).
 
+## Wave-14 remediation (commit `1542a6eecf`, 1,587 files)
+
+Five parallel streams; reports `W14-*.md`.
+
+**Closed:**
+- **Subprocess guard surface** — 84 files wired at the
+  subprocess/grpcurl/kubectl boundary (`_w12_run`/`_w12_guarded_run`);
+  966 `subprocess.run` sites swept repo-wide, 0 unguarded money legs
+  remain (W14-SUBPROCESS).
+- **PDF truth sweep** — 972 PDF-generating files de-fabricated:
+  doc-bound claimed statuses (SETTLED/POSTED/SPENDABLE/CREDITED/
+  BANK-ISSUED/ACCC etc.) relabelled NOT_EVIDENCED/UNCONFIRMED;
+  0 residual doc-bound claim lines (W14-PDF-TRUTH).
+- **Artifact-level fabrication** — upgraded `_w12_defabricate`
+  (IRREVOCABLE/BANK_FINAL/DEBITED/CONFIRMED families) across ~870
+  wired files; 0 unwrapped `json.dump(s)` sites remain;
+  `emergency_payroll_crm.py` fail-closed idempotency on 3
+  money-adjacent writes (W14-ARTIFACT-DEFAB).
+- **Pre-existing defects** — sunnex dup-arg (restored alpha_refinery
+  leg per introducing commit `5bf8506f6c`), stanbic comment-prefix
+  restore, FNB sugar-creek class orphan repaired (34 methods restored);
+  W12 call-site repairs verified intact (W14-DEFECTS).
+
+**Verified by W14-CLOSING-AUDIT:**
+- Compile sweep: 12,612 `*.py` files, 0 failures after defect fixes.
+- Guard coverage: 986/1,046 (94.3%) of W12-audited candidates carry
+  guard markers; residual 60 are documented non-dispatch except
+  ~5–10 live money-adjacent sites (e.g. `vault_sync_and_release_
+  operations.py` vault release legs) — W15 candidates.
+- C# `dotnet build` KoreNet.API + Common.Fabric: 0 errors.
+- Tests: services/shared 140 pass; payroll orchestrator 6 pass.
+
+**Remaining:**
+- ~5–10 live unguarded money-adjacent dispatches in the 60-file
+  residual (vault release legs, misc); ~301 files with
+  assignment-indirection status literals feeding PDFs (~961 sites,
+  needs per-file derivation); ~78 dict-colon PDF-bound literals.
+- Dispatch-payload instruction fields (`fundsVisible/spendable:
+  True`, `visibilityBlanket:"LIFT"`) in ~11 files — POST bodies to
+  rail APIs, not artifacts; flagged for owner review.
+- ~1,771 payment-context files without truth labels (mostly
+  non-dispatch/read-side); genuine residual fabrication estimate
+  ~50–100 files (whitespace-tolerant defab pass recommended).
+- Owner-gated items unchanged (deploy apply, desk decisions, grants
+  residual, DSN/secrets, transports that don't exist).
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
