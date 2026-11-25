@@ -26,6 +26,7 @@ public sealed class SqlServerFactAttribute : FactAttribute
     }
 }
 
+[Collection("Teams SQL persistence")]
 public sealed class ApprovalPersistenceTests
 {
     private const string Requester = "11111111-1111-4111-8111-111111111111";
@@ -33,7 +34,7 @@ public sealed class ApprovalPersistenceTests
     private const string ComplianceActor = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     private readonly TeamsOptions _options = new();
 
-    private static string TestConnection()
+    internal static string TestConnection()
     {
         var connection = Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")
             ?? throw new InvalidOperationException("Disposable SQL Server test target required");
