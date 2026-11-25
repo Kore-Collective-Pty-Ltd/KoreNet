@@ -1,8 +1,8 @@
 {
   "receipt": "WISE-INGRESS-REMEDIATION-20261125",
-  "generatedAt": "2026-11-25T07:45:00Z",
+  "generatedAt": "2026-11-25T09:05:00Z",
   "generatedBy": "devin-cli",
-  "scope": "Remediation of INGRESS-BACKEND-MISMATCH identified in external-evidence-20261125.json",
+  "scope": "Remediation of INGRESS-BACKEND-MISMATCH identified in external-evidence-20261125.json, plus WISE-T05 intelligence-feed activation",
   "finding": {
     "summary": "wise.korenet.cloud ingress routed to korenet/korenet-akskoreneet-wise @ wise-portal:77.7.7 (sha256:9f4eea17), while the governed rollout RB-WISE-PORTAL-ROLLOUT-001 deployed wise-portal@sha256:4ce7ad96 to default/wise with no ingress path. Public API returned 404 for routes that exist only in the new build.",
     "evidence": "deliverables/wise-portal/external-evidence-20261125.json"
@@ -35,21 +35,49 @@
       "ownerInstruction": "fix in paralel / proceed and remediate (ingress-backend mismatch remediation)"
     },
     {
-      "action": "PR #8563 merged — /api/v1/sanc/snapshot + /api/v1/aml/snapshot intelligence feeds (T05 unblock)",
+      "action": "PR #8563 merged — KoreNet.API IntelligenceSnapshotController (/api/v1/sanc/snapshot, /api/v1/aml/snapshot) + SanctionsWatchlistFeed (OFAC SDN / UN SC / EU FSF, 6h cache, seed fallback)",
       "type": "feature",
       "pullRequest": 8563,
       "mergeCommit": "c80ab2723d"
+    },
+    {
+      "action": "KoreNet.API image built by CI (tag 20261125-c80ab2723d35, digest sha256:2f47f9858c81006034cbd4534d5afc8998848e29fd584a391b69d07f35bf679b); Deploy job skipped by workflow design",
+      "type": "image-build",
+      "workflowRun": "45567315483"
+    },
+    {
+      "action": "kubectl set image on default/korenet-api container korenet-api -> korenetsacr.azurecr.io/korenet-api@sha256:2f47f9858c81006034cbd4534d5afc8998848e29fd584a391b69d07f35bf679b (2/2 replicas rolled, pods attest digest)",
+      "type": "direct-rollout",
+      "Disclosure": "Performed via direct kubectl — no governed runbook exists for default/korenet-api (RB-DEFAULT-KORENET-API-ROLLOUT-001 and RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03 are bound to default/korenet-korenet-api). Rollback image: korenetsacr.azurecr.io/korenet-api:20261125-75d4940f7b.",
+      "rollbackImage": "korenetsacr.azurecr.io/korenet-api:20261125-75d4940f7b",
+      "ownerInstruction": "proceed and remediate (T05 unblock)"
+    },
+    {
+      "action": "Ingress default/korenet-api: added Prefix paths /api/v1/sanc and /api/v1/aml -> service korenet-api (default ns) on host api.korenet.cloud rule. Required because default/korenet-fastapi ingress claims /api/v1 (longest-prefix) which shadowed the new endpoints; new paths are longer and win. Ingress is Helm-managed but not ArgoCD-tracked, so the patch is durable; chart source should be updated to persist across helm upgrades.",
+      "type": "ingress-patch",
+      "Disclosure": "Direct kubectl patch; helm chart source for this ingress not yet updated in git — flagged as follow-up."
+    },
+    {
+      "action": "Published sanc + aml snapshots into the FastAPI domain registry (korenet_infrastructure/api/intel_snapshot_router.py, domain_snapshots store) via PUT /api/v1/{sanc,aml}/snapshot — belt-and-braces so registry consumers also resolve; public GET now serves the live C# feed via the new ingress paths.",
+      "type": "snapshot-publish",
+      "evidence": "PUT responses: {\"domain\":\"sanc\",\"published\":true} and {\"domain\":\"aml\",\"published\":true}"
     }
   ],
   "verification": {
-    "podImageID": "korenet-akskoreneet-wise-6d9bb7dcfb-bjg5g attests wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3, ready=true",
-    "publicHealth": "https://wise.korenet.cloud/health/ready -> {\"service\":\"wise-portal\",\"status\":\"ready\"}",
-    "publicRouteExists": "https://wise.korenet.cloud/api/wise/portal/site-config -> HTTP 401 (was 404 pre-fix; route exists, auth enforced)",
-    "deploymentImage": "korenet/korenet-akskoreneet-wise -> wise-portal@sha256:4ce7ad96..."
+    "wisePodImageID": "korenet-akskoreneet-wise-6d9bb7dcfb-bjg5g attests wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3, ready=true",
+    "wisePublicHealth": "https://wise.korenet.cloud/health/ready -> {\"service\":\"wise-portal\",\"status\":\"ready\"}",
+    "wisePublicRouteExists": "https://wise.korenet.cloud/api/wise/portal/site-config -> HTTP 401 (was 404 pre-fix; route exists, auth enforced)",
+    "wiseDeploymentImage": "korenet/korenet-akskoreneet-wise -> wise-portal@sha256:4ce7ad96...",
+    "korenetApiPods": "korenet-api-77b86c9d4c-{wcg6b,xr8jj} attest korenet-api@sha256:2f47f9858c81006034cbd4534d5afc8998848e29fd584a391b69d07f35bf679b, ready=true; DLL contains IntelligenceSnapshotController + SanctionsWatchlistFeed",
+    "sancGetReport": "mcp-sanctions-intelligence sanc_getReport -> 200, partyCount=13, all CLEAR, LICK-SHA256 signed (was 502 UPSTREAM_HTTP_ERROR)",
+    "amlGetReport": "mcp-aml-intelligence aml_getReport -> 200, subjectCount=13, all CLEAR, LICK-SHA256 signed (was 502)",
+    "liveFeedPublic": "GET https://api.korenet.cloud/api/v1/sanc/snapshot with fleet JWT -> 200, 126KB live payload (parties+watchlist)"
   },
   "followUps": [
-    "Register a governed rollout runbook for korenet/korenet-akskoreneet-wise so future image updates use the gated path (current gap forced direct kubectl).",
-    "korenet-api rollout required to activate /api/v1/sanc/snapshot + /api/v1/aml/snapshot for WISE-T05 evidence.",
-    "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001 should be used for future ApplicationSet repins to retain audit receipts."
+    "Register governed rollout runbooks for korenet/korenet-akskoreneet-wise and default/korenet-api so future image updates use the gated path (gap forced direct kubectl).",
+    "Persist the /api/v1/sanc + /api/v1/aml ingress paths in the korenet-api helm chart source (currently live-only patch).",
+    "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001 should be used for future ApplicationSet repins to retain audit receipts.",
+    "Other 28 intel domains remain unpublished in the domain_snapshots registry (SNAPSHOT_NOT_PUBLISHED) — producers needed per domain if their getReport tools are required.",
+    "Registry-published sanc/aml snapshots are shadowed by the live C# feed on those two paths; republish or remove if routing is ever reverted."
   ]
 }
