@@ -88,13 +88,13 @@ def _institution(connector_id: str):
     return _INSTITUTIONS.get(connector_id) or _INSTITUTIONS.get(connector_id.lower())
 
 
-def _resolve_vault(inst: dict, account_id: str, counterparty_account: str, posting_type: str) -> str:
+def _resolve_vault(inst: dict, account_id: str, counterparty_account: str, posting_type: str) -> str | None:
     acct_key = counterparty_account if posting_type.upper() == "CREDIT" else account_id
     acct_key = acct_key or account_id or counterparty_account
     hit = (inst.get("accounts") or {}).get(str(acct_key))
     if hit and hit.get("vaultId"):
         return hit["vaultId"]
-    return inst["tenantVaultId"]
+    return None  # hard block: no tenant-vault fallback on posting execution
 
 
 def _epoch() -> str:
@@ -164,6 +164,14 @@ async def execute_posting(connector_id: str, request: Request):
     vault_id = _resolve_vault(
         inst, str(r.get("accountId") or ""), str(r.get("counterpartyAccount") or ""), posting_type
     )
+    if not vault_id:
+        acct_key = str(r.get("counterpartyAccount") or "") if posting_type.upper() == "CREDIT" else str(r.get("accountId") or "")
+        return _err(
+            422,
+            f"Posting blocked: account '{acct_key or '(none)'}' is not provisioned on connector '{connector_id}'. "
+            "Account-level bank ledger only — tenant vault fallback disabled.",
+            rejectReason="ACCOUNT_NOT_PROVISIONED",
+        )
     reference = str(r.get("reference") or "")
     payload = {
         "vaultId": vault_id,
@@ -241,6 +249,9 @@ async def ledger_state(connector_id: str, request: Request):
     r = await request.json()
     account_id = str(r.get("accountId") or "")
     vault = _resolve_vault(inst, account_id, "", "DEBIT")
+    if not vault:
+        return _err(404, f"Account '{account_id or '(none)'}' not provisioned on connector '{connector_id}'",
+                    rejectReason="ACCOUNT_NOT_PROVISIONED")
     entries = await _posting_history(vault)
     balance = entries[-1]["balanceAfter"] if entries else 0
     return {
@@ -260,6 +271,9 @@ async def transactions(connector_id: str, request: Request):
     r = await request.json()
     account_id = str(r.get("accountId") or "")
     vault = _resolve_vault(inst, account_id, str(r.get("counterpartyAccount") or ""), "CREDIT")
+    if not vault:
+        return _err(404, f"Account '{account_id or '(none)'}' not provisioned on connector '{connector_id}'",
+                    rejectReason="ACCOUNT_NOT_PROVISIONED")
     entries = await _posting_history(vault)
     txns = [{
         "transactionId": e.get("transactionId"), "postingId": e.get("postingId"),
