@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public partial class VaultController : ControllerBase
         {

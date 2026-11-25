@@ -275,7 +275,6 @@ namespace KoreNet.API.Controllers
         /// <param name="ct">Cancellation token</param>
         /// <returns>Force ACK all result</returns>
         [HttpPost("internal/force-ack-all")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ForceAckAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 500)]
         public async Task<IActionResult> ForceAckAll(
@@ -383,7 +382,6 @@ namespace KoreNet.API.Controllers
         /// <param name="ct">Cancellation token</param>
         /// <returns>Force local posting result</returns>
         [HttpPost("internal/execute")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ForceLocalPostingResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 500)]
@@ -496,7 +494,6 @@ namespace KoreNet.API.Controllers
         /// <param name="ct">Cancellation token</param>
         /// <returns>Batch execution result or async acknowledgment</returns>
         [HttpPost("internal/global-release-and-post-all")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 500)]
