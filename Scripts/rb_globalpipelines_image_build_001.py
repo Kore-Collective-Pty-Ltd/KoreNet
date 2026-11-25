@@ -340,11 +340,7 @@ def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, 
     )
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
-            receipt = json.loads(
-                receipt_zip.read(RECEIPT_FILENAME).decode(
-                    "utf-8"
-                )
-            )
+            receipt = json.loads(receipt_zip.read(RECEIPT_FILENAME).decode("utf-8"))
     except (
         KeyError,
         UnicodeDecodeError,
