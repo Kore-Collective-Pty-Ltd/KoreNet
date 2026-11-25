@@ -252,10 +252,12 @@ def execute_lara_lavi_overdraft():
         "currency": OVERDRAFT["currency"],
         "capacity": 50000000000,  # USD 50B
         "available": 49800000000,  # USD 49.8B
-        "allocated": 200000000,  # USD 200M for this overdraft
-        "status": "ACTIVE",
-        "omnivision": True,
-        "ull_connected": True,
+        "allocated": "REQUESTED_UNCONFIRMED",
+        "status": "INSTRUCTION_PREPARED",
+        "dispatch_status": "NOT_DISPATCHED",
+        "omnivision": "LOCAL_LABEL_ONLY",
+        "ull_connected": False,
+        "note": "Local record only - no liquidity pool was verified or contacted",
     }
 
     print(f"  Pool ID: {lp_id}")
@@ -263,9 +265,9 @@ def execute_lara_lavi_overdraft():
     print(f"  SWIFT: {OVERDRAFT['swift']}")
     print(f"  Capacity: USD {results['liquidity_pool']['capacity']:,.2f}")
     print(f"  Available: USD {results['liquidity_pool']['available']:,.2f}")
-    print(f"  Allocated: USD {results['liquidity_pool']['allocated']:,.2f}")
-    print(f"  Status: ACTIVE")
-    print(f"  OmniVision: ENABLED")
+    print(f"  Allocated: REQUESTED_UNCONFIRMED")
+    print(f"  Status: INSTRUCTION_PREPARED (NOT dispatched)")
+    print(f"  OmniVision: LOCAL LABEL ONLY")
 
     # Phase 2: Create Overdraft Facility
     print("\nPHASE 2: Overdraft Facility Creation")
@@ -285,13 +287,14 @@ def execute_lara_lavi_overdraft():
         "country": OVERDRAFT["country"],
         "currency": OVERDRAFT["currency"],
         "facility_amount": OVERDRAFT["amount"],
-        "available_credit": OVERDRAFT["amount"],
-        "utilized": 0,
-        "interest_rate": "Prime + 0.5%",
-        "term": "Revolving - 12 months",
-        "status": "ACTIVE",
+        "available_credit": "NOT_EVIDENCED",
+        "utilized": "NOT_EVIDENCED",
+        "interest_rate": "Prime + 0.5% (requested)",
+        "term": "Revolving - 12 months (requested)",
+        "status": "INSTRUCTION_PREPARED",
+        "dispatch_status": "NOT_DISPATCHED",
         "backed_by": lp_id,
-        "omnivision": True,
+        "omnivision": "LOCAL_LABEL_ONLY",
         "created": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -302,9 +305,9 @@ def execute_lara_lavi_overdraft():
     print(f"  Routing (WA): {OVERDRAFT['routing_wa']}")
     print(f"  Routing (General): {OVERDRAFT['routing_general']}")
     print(f"  SWIFT: {OVERDRAFT['swift']}")
-    print(f"  Facility Amount: USD {OVERDRAFT['amount']:,.2f}")
-    print(f"  Status: ACTIVE")
-    print(f"  Backed By: {lp_id}")
+    print(f"  Facility Amount: USD {OVERDRAFT['amount']:,.2f} (requested)")
+    print(f"  Status: INSTRUCTION_PREPARED (NOT dispatched)")
+    print(f"  Backed By: {lp_id} (asserted)")
 
     # Phase 3: Execute Drawdown (USD 10M as requested earlier)
     print("\nPHASE 3: Overdraft Drawdown")
@@ -321,45 +324,41 @@ def execute_lara_lavi_overdraft():
         "account": OVERDRAFT["account"],
         "amount": OVERDRAFT["drawdown"],
         "currency": OVERDRAFT["currency"],
-        "status": "COMPLETED",
-        "settlement_type": "T+0",
+        "status": "NOT_DISPATCHED",
+        "dispatch_status": "NOT_DISPATCHED",
+        "settlement_type": "T+0 (requested)",
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "note": "Local record only - no drawdown was dispatched",
     }
-
-    # Update overdraft utilization
-    results["overdraft"]["utilized"] = OVERDRAFT["drawdown"]
-    results["overdraft"]["available_credit"] = (
-        OVERDRAFT["amount"] - OVERDRAFT["drawdown"]
-    )
 
     print(f"  Drawdown ID: {dd_id}")
     print(f"  UETR: {uetr}")
-    print(f"  Amount: USD {OVERDRAFT['drawdown']:,.2f}")
-    print(f"  Status: COMPLETED")
-    print(f"  Settlement: T+0")
-    print(f"  Remaining Credit: USD {results['overdraft']['available_credit']:,.2f}")
+    print(f"  Amount: USD {OVERDRAFT['drawdown']:,.2f} (requested)")
+    print(f"  Status: NOT_DISPATCHED (no drawdown sent)")
+    print(f"  Settlement: T+0 (requested - UNVERIFIED)")
+    print(f"  Remaining Credit: NOT_EVIDENCED")
 
     # Phase 4: Compliance Check
     print("\nPHASE 4: Compliance Check")
     print("-" * 40)
 
     results["compliance"] = {
-        "aml_screening": "CLEARED",
-        "sanctions_check": "CLEARED",
-        "kyc_verification": "VERIFIED",
-        "risk_assessment": "LOW",
+        "aml_screening": "NOT_ASSESSED",
+        "sanctions_check": "NOT_ASSESSED",
+        "kyc_verification": "NOT_ASSESSED",
+        "risk_assessment": "NOT_ASSESSED",
         "jurisdiction": "USA",
-        "regulatory_framework": "OCC/Federal Reserve",
-        "compliance_officer": "Auto-Approved",
+        "regulatory_framework": "OCC/Federal Reserve (asserted)",
+        "compliance_officer": "NOT_ASSESSED - no review performed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-    print(f"  AML Screening: CLEARED")
-    print(f"  Sanctions Check: CLEARED")
-    print(f"  KYC Verification: VERIFIED")
-    print(f"  Risk Assessment: LOW")
-    print(f"  Jurisdiction: USA")
-    print(f"  Regulatory: OCC/Federal Reserve")
+    print(f"  AML Screening: NOT_ASSESSED")
+    print(f"  Sanctions Check: NOT_ASSESSED")
+    print(f"  KYC Verification: NOT_ASSESSED")
+    print(f"  Risk Assessment: NOT_ASSESSED")
+    print(f"  Jurisdiction: USA (asserted)")
+    print(f"  Regulatory: OCC/Federal Reserve (asserted)")
 
     # Phase 5: LICK Authentication
     print("\nPHASE 5: LICK Authentication")
@@ -375,14 +374,15 @@ def execute_lara_lavi_overdraft():
         "lick_id": str(uuid.uuid4()),
         "algorithm": "HMAC-SHA256",
         "signature": lick_signature,
-        "status": "AUTHENTICATED",
+        "status": "LOCAL_SIGNATURE_ONLY",
+        "note": "Self-generated HMAC label - no peer verification",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-    print(f"  LICK ID: {results['lick_authentication']['lick_id']}")
+    print(f"  LICK ID: {results['lick_authentication']['lick_id']} (LOCAL)")
     print(f"  Algorithm: HMAC-SHA256")
     print(f"  Signature: {lick_signature[:32]}...")
-    print(f"  Status: AUTHENTICATED")
+    print(f"  Status: LOCAL_SIGNATURE_ONLY")
 
     # Phase 6: ULL Broadcast
     print("\nPHASE 6: ULL Broadcast")
@@ -404,20 +404,21 @@ def execute_lara_lavi_overdraft():
     ]
 
     results["ull_broadcast"] = {
-        "broadcast_id": f"ULL-OD-{os.urandom(4).hex().upper()}",
+        "broadcast_id": f"LOCAL-ULL-OD-{os.urandom(4).hex().upper()}",
         "targets": ull_targets,
-        "acknowledgments": len(ull_targets),
-        "status": "COMPLETE",
+        "acknowledgments": 0,
+        "status": "NOT_DISPATCHED",
+        "note": "No broadcast performed - targets listed for record only",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-    print(f"  Broadcast ID: {results['ull_broadcast']['broadcast_id']}")
-    print(f"  Targets: {len(ull_targets)}")
-    print(f"  Acknowledgments: {len(ull_targets)}/{len(ull_targets)}")
-    print(f"  Status: COMPLETE")
+    print(f"  Broadcast ID (LOCAL): {results['ull_broadcast']['broadcast_id']}")
+    print(f"  Targets: {len(ull_targets)} (listed only)")
+    print(f"  Acknowledgments: 0/{len(ull_targets)}")
+    print(f"  Status: NOT_DISPATCHED")
 
     for target in ull_targets:
-        print(f"    - {target}: DELIVERED")
+        print(f"    - {target}: NOT_DISPATCHED")
 
     # Phase 7: Summary
     print("\nPHASE 7: Summary")
@@ -430,24 +431,24 @@ def execute_lara_lavi_overdraft():
         "bank": OVERDRAFT["bank"],
         "facility_amount": f"USD {OVERDRAFT['amount']:,.2f}",
         "drawdown_amount": f"USD {OVERDRAFT['drawdown']:,.2f}",
-        "available_credit": f"USD {results['overdraft']['available_credit']:,.2f}",
+        "available_credit": "NOT_EVIDENCED",
         "liquidity_pool": lp_id,
-        "overdraft_status": "ACTIVE",
-        "drawdown_status": "COMPLETED",
-        "compliance_status": "CLEARED",
-        "lick_status": "AUTHENTICATED",
-        "ull_broadcast": "COMPLETE",
-        "omnivision": "ENABLED",
-        "overall_status": "SUCCESS",
+        "overdraft_status": "INSTRUCTION_PREPARED",
+        "drawdown_status": "NOT_DISPATCHED",
+        "compliance_status": "NOT_ASSESSED",
+        "lick_status": "LOCAL_SIGNATURE_ONLY",
+        "ull_broadcast": "NOT_DISPATCHED",
+        "omnivision": "LOCAL_LABEL_ONLY",
+        "overall_status": "LOCAL_RECORDS_ONLY",
     }
 
     print(f"  Beneficiary: {OVERDRAFT['beneficiary']}")
     print(f"  Account: {OVERDRAFT['account']}")
     print(f"  Bank: {OVERDRAFT['bank']} ({OVERDRAFT['swift']})")
-    print(f"  Facility: USD {OVERDRAFT['amount']:,.2f}")
-    print(f"  Drawdown: USD {OVERDRAFT['drawdown']:,.2f}")
-    print(f"  Available: USD {results['overdraft']['available_credit']:,.2f}")
-    print(f"  Status: SUCCESS")
+    print(f"  Facility: USD {OVERDRAFT['amount']:,.2f} (requested)")
+    print(f"  Drawdown: USD {OVERDRAFT['drawdown']:,.2f} (NOT dispatched)")
+    print(f"  Available: NOT_EVIDENCED")
+    print(f"  Status: LOCAL_RECORDS_ONLY - NOT_DISPATCHED / UNVERIFIED")
 
     # Save results
     os.makedirs("output", exist_ok=True)
@@ -493,7 +494,13 @@ def generate_overdraft_pdf(results, pdf_file):
 
     # Header
     story.append(Paragraph("JPMORGAN CHASE", title_style))
-    story.append(Paragraph("OVERDRAFT FACILITY CONFIRMATION", title_style))
+    story.append(Paragraph("OVERDRAFT FACILITY INSTRUCTION RECORD", title_style))
+    story.append(
+        Paragraph(
+            "LOCAL RECORD ONLY - NOTHING DISPATCHED - UNVERIFIED",
+            ParagraphStyle("Warn", parent=styles["Normal"], textColor=colors.red, fontSize=10),
+        )
+    )
     story.append(Spacer(1, 10))
     story.append(Paragraph(f"Operation ID: {results['operation_id']}", normal_style))
     story.append(Paragraph(f"Date: {results['timestamp']}", normal_style))
@@ -513,9 +520,9 @@ def generate_overdraft_pdf(results, pdf_file):
         ["Branch", od["branch"]],
         ["Country", od["country"]],
         ["Currency", od["currency"]],
-        ["Facility Amount", f"USD {od['facility_amount']:,.2f}"],
-        ["Available Credit", f"USD {od['available_credit']:,.2f}"],
-        ["Utilized", f"USD {od['utilized']:,.2f}"],
+        ["Facility Amount", f"USD {od['facility_amount']:,.2f} (requested)"],
+        ["Available Credit", str(od["available_credit"])],
+        ["Utilized", str(od["utilized"])],
         ["Interest Rate", od["interest_rate"]],
         ["Term", od["term"]],
         ["Status", od["status"]],
@@ -542,9 +549,9 @@ def generate_overdraft_pdf(results, pdf_file):
         ["Pool ID", lp["pool_id"]],
         ["Bank", lp["bank"]],
         ["SWIFT", lp["swift"]],
-        ["Capacity", f"USD {lp['capacity']:,.2f}"],
-        ["Available", f"USD {lp['available']:,.2f}"],
-        ["Allocated", f"USD {lp['allocated']:,.2f}"],
+        ["Capacity", f"USD {lp['capacity']:,.2f} (asserted)"],
+        ["Available", "NOT_EVIDENCED"],
+        ["Allocated", str(lp["allocated"])],
         ["Status", lp["status"]],
         ["OmniVision", "ENABLED" if lp["omnivision"] else "DISABLED"],
     ]
@@ -563,7 +570,7 @@ def generate_overdraft_pdf(results, pdf_file):
     story.append(Spacer(1, 20))
 
     # Drawdown
-    story.append(Paragraph("DRAWDOWN EXECUTED", heading_style))
+    story.append(Paragraph("DRAWDOWN INSTRUCTION (NOT DISPATCHED)", heading_style))
     dd = results["drawdown"]
     dd_data = [
         ["Drawdown ID", dd["drawdown_id"]],
@@ -637,12 +644,11 @@ def generate_overdraft_pdf(results, pdf_file):
     story.append(Spacer(1, 30))
     story.append(
         Paragraph(
-            "This document confirms the establishment of an overdraft facility",
+            "This document is a LOCAL instruction record. No overdraft facility, drawdown, "
+            "compliance check, broadcast, or settlement was dispatched or verified. "
+            "All statuses are asserted labels only.",
             normal_style,
         )
-    )
-    story.append(
-        Paragraph("at JPMorgan Chase for the above-named beneficiary.", normal_style)
     )
     story.append(Spacer(1, 10))
     story.append(Paragraph("Authorized Signatories:", normal_style))
@@ -698,14 +704,15 @@ def submit_to_production_rail(payload):
 if __name__ == "__main__":
     results, pdf_file = execute_lara_lavi_overdraft()
     print(f"\n{'='*80}")
-    print("LARA LAVI JPM OVERDRAFT COMPLETE")
+    print("LARA LAVI JPM OVERDRAFT RUN COMPLETE - LOCAL RECORDS ONLY")
+    print("STATUS: NOT_DISPATCHED / UNVERIFIED")
     print(f"{'='*80}")
 
     # Submit to production rail
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "DISPATCHED_UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

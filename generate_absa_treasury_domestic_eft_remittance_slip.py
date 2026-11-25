@@ -81,7 +81,9 @@ def generate_absa_treasury_remittance_slip():
         "currency": "ZAR",
         "value_date": "2025-12-15",
         "settlement_date": "2025-12-15",
-        "status": "SETTLED"
+        # W12: no bank settlement evidence is held by this generator —
+        # the escrow record's status is UNCONFIRMED, not SETTLED.
+        "status": "UNCONFIRMED"
     }
     
     # ABSA Treasury as sender (reformatted from original FNB source)
@@ -233,7 +235,7 @@ def generate_absa_treasury_remittance_slip():
         ["Value Date", escrow_data["value_date"]],
         ["Settlement Date", escrow_data["settlement_date"]],
         ["Settlement Type", "T+0 SAME DAY SETTLEMENT"],
-        ["Payment Status", "SETTLED - FUNDS TRANSFERRED"],
+        ["Payment Status", "UNCONFIRMED - DISPATCH RECORD ONLY, NO BANK EVIDENCE"],
     ]
     
     payment_table = Table(payment_data, colWidths=[2*inch, 4.5*inch])
@@ -442,7 +444,8 @@ def generate_absa_treasury_remittance_slip():
             "settlement_date": escrow_data["settlement_date"],
             "settlement_type": "T+0_SAME_DAY",
             "payment_type": "DOMESTIC_EFT",
-            "status": "SETTLED"
+            # W12: settlement not evidenced — was fabricated "SETTLED".
+            "status": "UNCONFIRMED"
         },
         "sender": sender_account,
         "beneficiary": beneficiary_account,
@@ -492,7 +495,7 @@ def generate_absa_treasury_remittance_slip():
     print("-" * 80)
     print(f"Payment Type: DOMESTIC EFT")
     print(f"Settlement: T+0 SAME DAY")
-    print(f"Status: SETTLED")
+    print(f"Status: UNCONFIRMED (no bank settlement evidence)")
     print("=" * 80)
     
     return pdf_filename, json_filename, metadata
