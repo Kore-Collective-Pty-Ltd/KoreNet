@@ -62,9 +62,9 @@ namespace Common.Fabric.Compliance
 
         // Sanctioned entities loaded from OFAC SDN, EU, and UN consolidated lists via API refresh
         // Volatile ensures reads from other threads see the latest reference after atomic swap in RefreshAsync
-        private static volatile HashSet<string> SanctionedEntities = new(StringComparer.OrdinalIgnoreCase)
+        // Seed entries active until first API refresh completes
+        public static readonly string[] SeedEntityNames =
         {
-            // Seed entries active until first API refresh completes
             "ISLAMIC REVOLUTIONARY GUARD CORPS",
             "ISLAMIC REVOLUTIONARY GUARD CORPS QODS FORCE",
             "KOREAN WORKERS PARTY",
@@ -111,6 +111,11 @@ namespace Common.Fabric.Compliance
             "WAGNER GROUP",
             "PMC WAGNER"
         };
+
+        private static volatile HashSet<string> SanctionedEntities = new(SeedEntityNames, StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Seed sanctioned-entity names used before the first live watchlist refresh.</summary>
+        public static IReadOnlyList<string> SeedEntities => SeedEntityNames;
 
         // Common name variations and aliases
         private static readonly Dictionary<string, List<string>> KnownAliases = new(StringComparer.OrdinalIgnoreCase)
