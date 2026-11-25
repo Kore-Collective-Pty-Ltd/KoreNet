@@ -272,3 +272,32 @@ import it) — now committed.
   step census, MCP tool gate cross-check) were dispatched as parallel
   investigations; consolidation continues — remaining GAPS/OPEN items are
   enumerated above rather than claimed complete.
+
+## Wave-5 remediation (2026-11-25) — probe submission loop + auth sweep residual + desk inventory
+
+### Closed
+
+| Item | Fix | Commit |
+|---|---|---|
+| Omega probes ran only in tests; no recurring producer fed `SubmitOmegaProbe` certification intake | `CapabilityProbeWorker` (host BackgroundService): runs `OmegaProbeRunner.RunAllAsync` over all 77 registered `IOmegaCapabilityService` probes on `Omega:ProbeSubmission:IntervalSeconds` (default 1h, floor 60s), submits each probe to `OmegaCertificationService.SubmitOmegaProbe` over gRPC when `Omega:ProbeSubmission:Endpoint` is configured. Per-capability correlation ids; submission failures logged and never mark a capability healthy; without an endpoint probes still execute and report BLOCKED rather than silently skipped. | `3297d32116` |
+| Auth sweep residual controllers (post-`ebb91bb301` batches) | Class-level `[Authorize]` on 27 further controllers (AbnAmroIso20022, AccountOrchestration, AcquisitionBond, Apo, BankLetterhead, BankOnboardingEnhanced, BankStatement, Bitcoin, Blockchain, Bond, BondManagement, BounceBack, CentralOrchestration, Clearstream, CompliancePolicy, ComplianceScreening, ComprehensiveTrace, CoreLedgerAccounts, CoreLedger, CrossModuleIntegration, EcbRegulatory, Enterprise, EnterpriseMaster, Entities, EntityAdmin, EntityOnboarding, EntryToEntry). `[AllowAnonymous]` stripped from money/state-changing POSTs (BlockchainController.transfer, EntitiesController POST/PUT, ComplianceScreening resolver POSTs, Apo gfo/execute+lick/*, EntryToEntry settlement actions, Clearstream ISIN registration). Build: 0 errors. | `57e116172c` |
+| Node Desk inventory absent | `docs/OMEGA-NODE-DESK-INVENTORY-2026-11-25.md` — 72 `*-agent-node` Deployments across 11 DSM manifests vs expanded 75-member USETTL registry. Flags: 19 members without desks, 16 desks without registry members, unresolved BIC conflicts (fnb/rmb FIRNZAJJ, bni BNINIDJA/BRINIDJA, ~11 stale SA-cluster BIC slugs). Ready capacity UNVERIFIED (no cluster access). | `dc9419b6b1` |
+
+### Intentionally left anonymous (wave-5 additions)
+
+- `BankStatementController` 6 bank-facing POSTs — self-authenticate via `x-lick-sig`/`x-lick-ts` in-code; read/report semantics only. Flagged for owner review.
+- `BounceBackController` — class `[AllowAnonymous]` by design for bounce/callback replays with in-code LICK/Bearer validation; `TODO(owner)` added.
+- `CoreLedgerAccountsController.BankingBff` GETs expose accounts/transactions/balances by email — kept per read-only rule; flagged for owner review (PII/financial-data exposure).
+- `EntitiesController` generic entity GETs — anonymous read exposure flagged.
+
+### Flags for owner (new)
+
+- `lick/authenticate` endpoints now sit behind class `[Authorize]` on swept controllers — any service bootstrapping LICK before JWT will 401. Verify caller order or add an AgentApiKey policy.
+- `BondManagementController` health/readiness/metrics now require auth (no prior AllowAnonymous existed) — unauthenticated probes may break.
+- `member-bank-roots.json` expanded 49→75 mid-session by concurrent work; pairing manifests exist for new members but DSM desks are being added (see inventory doc).
+
+## Commits (wave-5)
+
+- `3297d32116` — feat(omega): scheduled capability probe submission to certification boundary.
+- `57e116172c` — feat(security): auth sweep batch — [Authorize] on 27 controllers.
+- `dc9419b6b1` — docs(omega): node desk inventory.
