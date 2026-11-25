@@ -124,6 +124,55 @@ public sealed class Pacs002AcknowledgementTests
         Assert.Equal(crossed ? 2 : 1, transport.Calls);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task UncertainTransportRemainsUnknown(bool pasa)
+    {
+        using var transport = new AmbiguousTransportHandler();
+        using var http = new HttpClient(transport);
+        var ledger = new TestLedger();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["LICK:HMAC_KEY"] = "offline-only-test-signing-key",
+            ["PASA_SUBMIT_ENDPOINT"] = "https://switch.invalid/pasa",
+            ["SARB_RTGS_ENDPOINT"] = "https://switch.invalid/rtgs"
+        }).Build();
+        var factory = new ClientFactory(http);
+        var signer = new LickSigner(configuration);
+        var events = new TestEvents();
+        if (pasa)
+        {
+            var client = new PasaSettlementClient(factory, signer, ledger, events, configuration,
+                NullLogger<PasaSettlementClient>.Instance);
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => client.SettleAsync(
+                new PasaSettlementRequest(Uetr, "Sender", "TESTZAJJ", "test-source", "Receiver",
+                    "TESTZAJJ", "test-destination", "000000", 1m, "ZAR", "test-node")));
+            Assert.Contains("do not redispatch", ex.Message);
+        }
+        else
+        {
+            var client = new SarbRtgsClient(factory, signer, ledger, events, configuration,
+                NullLogger<SarbRtgsClient>.Instance);
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => client.SubmitAsync(
+                new SarbRtgsRequest(Uetr, "Sender", "TESTZAJJ", "test-source", "Receiver",
+                    "TESTZAJJ", "test-destination", "000000", 1m, "ZAR", PaymentPurpose.OTHR)));
+            Assert.Contains("do not redispatch", ex.Message);
+        }
+        Assert.Equal(new[] { ApoState.UNKNOWN }, ledger.Updates);
+        Assert.Equal(1, transport.Calls);
+    }
+
+    private sealed class AmbiguousTransportHandler : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            throw new HttpRequestException("Synthetic transport interruption");
+        }
+    }
+
     private sealed class CrossingResponseHandler : HttpMessageHandler
     {
         public int Calls { get; private set; }
