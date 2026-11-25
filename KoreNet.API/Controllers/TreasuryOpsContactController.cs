@@ -42,7 +42,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate-outreach")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(TreasuryOpsOutreachResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -255,7 +254,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("escalate-outreach")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(TreasuryOpsEscalationResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 404)]
