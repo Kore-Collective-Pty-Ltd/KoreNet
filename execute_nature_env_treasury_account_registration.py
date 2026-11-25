@@ -358,7 +358,7 @@ class TreasuryAccountRegistrar:
             internet_banking_password=password,
             access_platform_enabled=True,
             access_modules=ACCESS_MODULES,
-            status="ACTIVE",
+            status="UNVERIFIED",
             created_at=datetime.now(timezone.utc).isoformat(),
             relationship_manager=bank["relationship_manager"],
             bank_officer=bank["bank_officer"]

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """
 Execute USD 35,000.00 Payment from Investec Marjorie Nostro (Infinity Fund)
 to Regions Bank (Leslie Peck Vierheilig)
@@ -1679,18 +1687,13 @@ def execute_post_settlement_monitoring(
 
     if node_desk_crossed:
         visibility_state = "NOT_EVIDENCED"
-        core_ledger_state = "SETTLED"
-        kore_ledger_state = "VERIFIED"
-        customer_flags = [
-            "CREDITED",
-            "RELEASED",
-            "SPENDABLE",
-            "SETTLEMENT CONFIRMED",
-        ]
+        core_ledger_state = "UNCONFIRMED_NOT_EVIDENCED"
+        kore_ledger_state = "UNVERIFIED"
+        customer_flags = []
     else:
         visibility_state = "VISIBLE"
         core_ledger_state = "PENDING"
-        kore_ledger_state = "SYNCED"
+        kore_ledger_state = "UNVERIFIED"
         customer_flags = []
         logger.warning(
             "  Node desk crossing NOT confirmed - " "visibility restricted to VISIBLE"
