@@ -331,7 +331,7 @@ namespace Common.Fabric.Genesis.Activation
                 await _repository.InsertPostingAsync(posting, ct);
 
                 // Update balance snapshot
-                await _repository.UpdateBalanceSnapshotAsync(request.VaultId, request.EpochId, newBalance, postingId, ct);
+                await _repository.UpdateBalanceSnapshotAsync(request.VaultId, request.EpochId, newBalance, postingId, request.Currency, posting.Hash, ct);
 
                 await _auditTrail.LogAsync("VaultPosting.Posted", new
                 {
@@ -699,7 +699,7 @@ namespace Common.Fabric.Genesis.Activation
         Task InsertPostingAsync(VaultPostingEntry posting, CancellationToken ct = default);
         Task<VaultPostingEntry?> GetLastPostingAsync(string vaultId, string epochId, CancellationToken ct = default);
         Task<VaultBalanceSnapshot?> GetBalanceSnapshotAsync(string vaultId, string epochId, CancellationToken ct = default);
-        Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, CancellationToken ct = default);
+        Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, string? currency = null, string? balanceHash = null, CancellationToken ct = default);
         Task<List<VaultPostingEntry>> GetPostingHistoryAsync(string vaultId, string epochId, int limit = 100, CancellationToken ct = default);
     }
 

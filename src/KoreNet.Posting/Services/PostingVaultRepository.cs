@@ -78,7 +78,7 @@ public class PostingVaultRepository : IVaultPostingRepository
         };
     }
 
-    public async Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, CancellationToken ct = default)
+    public async Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, string? currency = null, string? balanceHash = null, CancellationToken ct = default)
     {
         var entity = await _context.VaultBalanceSnapshots
             .FirstOrDefaultAsync(e => e.VaultId == vaultId && e.EpochId == epochId, ct);
@@ -89,14 +89,22 @@ public class PostingVaultRepository : IVaultPostingRepository
             {
                 VaultId = vaultId,
                 EpochId = epochId,
-                Currency = "USD"
+                Currency = currency ?? "USD"
             };
             _context.VaultBalanceSnapshots.Add(entity);
+        }
+        else if (!string.IsNullOrWhiteSpace(currency))
+        {
+            entity.Currency = currency;
         }
 
         entity.LedgerBalance = newBalance;
         entity.AvailableBalance = newBalance;
         entity.LastPostingId = lastPostingId;
+        if (!string.IsNullOrWhiteSpace(balanceHash))
+        {
+            entity.BalanceHash = balanceHash;
+        }
         entity.SnapshotAtUtc = DateTime.UtcNow;
 
         await _context.SaveChangesAsync(ct);

@@ -284,10 +284,10 @@
       "Polly": {
         "type": "Direct",
         "requested": "[8.*, )",
-        "resolved": "8.9.0",
-        "contentHash": "k/gux3e2R/kmXXVBPmaPi/MWMEsCu6gvWfKwWYRiOtEbDljg91iP8zH5LGPpiTNyoGrmw3hrK8wY1s9rs9nluA==",
+        "resolved": "8.9.1",
+        "contentHash": "2a+6qssytViSYiLuvUb7KeFXRcJQyTf0dWLpvtZLNBohF28oXKVExeKdU2aXXVZlVO0swuEtkhhuCK3gFaJmrw==",
         "dependencies": {
-          "Polly.Core": "8.9.0"
+          "Polly.Core": "8.9.1"
         }
       },
       "Polly.Extensions.Http": {
@@ -1609,8 +1609,8 @@
       },
       "Polly.Core": {
         "type": "Transitive",
-        "resolved": "8.9.0",
-        "contentHash": "Imm3q+XvH+8fiOdCkp+GggDQuxN3e4VznbRxODjjJxCurmAIfUEO4dKcPx8RCwocTkvP6Udw2DyXtC+45tu3jA=="
+        "resolved": "8.9.1",
+        "contentHash": "L0vfggkkI2nDAW9lCFYSqX9g/+3TkVXhAq+sh6owBq656X9XW0kE2NG+dPYGNQGeK66HS1rKHRPWMm1bMv91kw=="
       },
       "Polly.Extensions": {
         "type": "Transitive",
@@ -1942,6 +1942,7 @@
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
+          "BouncyCastle.Cryptography": "[2.7.0, )",
           "Fabric.Data": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
@@ -2160,7 +2161,7 @@
       "KoreNet.Config.Teams": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "KoreNet.Common": "[7.7.7, )",
           "YamlDotNet": "[16.2.1, )"
@@ -2279,16 +2280,6 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Persistence.SqlServer": "[7.7.8, )"
-        }
-      },
-      "korenet.persistence.postgres": {
-        "type": "Project",
-        "dependencies": {
-          "KoreNet.Common": "[7.7.7, )",
-          "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "korenet.persistence.sqlserver": {
@@ -2434,6 +2425,7 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.BankingLayers": "[7.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "KoreNet.Governance": "[7.7.7, )",
           "KoreNet.OmegaEngine": "[7.7.7, )",
           "OpenTelemetry.Api": "[1.15.3, )"

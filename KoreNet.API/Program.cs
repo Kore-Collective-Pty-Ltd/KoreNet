@@ -1131,6 +1131,21 @@ builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, servi
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
 
+// KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer hold management.
+// Holds persist in FabricDbContext (SqlServer settlement schema); facts are derived
+// live from settlement transactions, beneficiaries, recipients and vault balances;
+// resume publishes transfer.hold.cleared on the korenet-transfer-events topic;
+// a hosted sweep revalidates stale holds on the configured cadence.
+builder.Services.Configure<KoreNet.TransactionGate.Holds.TransferHoldManagementOptions>(
+    builder.Configuration.GetSection(KoreNet.TransactionGate.Holds.TransferHoldManagementOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferHoldRepository,
+    KoreNet.API.Services.Holds.FabricTransferHoldRepository>();
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferFactsProvider,
+    KoreNet.API.Services.Holds.FabricTransferFactsProvider>();
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferResumeHandler,
+    KoreNet.API.Services.Holds.ServiceBusTransferResumeHandler>();
+builder.Services.AddHostedService<KoreNet.API.Services.Holds.TransferHoldSweepHostedService>();
+
 // GovernanceEnforcementMiddleware — wraps money-moving operations
 builder.Services.AddSingleton<KoreNet.TransactionGate.GovernanceEnforcementMiddleware>();
 
@@ -1151,8 +1166,8 @@ var sentinelDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.Vali
     ?? throw new InvalidOperationException(
         "[PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreSQL (managed). No in-cluster Postgres or in-memory fallback.");
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
-    new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
-        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
+    new KoreNet.Sentinel.Services.SqlAnomalyRepository(sentinelDbCs,
+        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.SqlAnomalyRepository>>()));
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
@@ -1187,36 +1202,36 @@ builder.Services.AddSingleton<KoreNet.PreGenesisReadiness.Core.Interfaces.IGover
 // ═══════════════════════════════════════════════════════════════════════════
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ILiquidityProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresLiquidityProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLiquidityProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerLiquidityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerLiquidityProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.IReserveProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresReserveProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresReserveProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerReserveProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerReserveProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ITreasuryRulesProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresTreasuryRulesProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresTreasuryRulesProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerTreasuryRulesProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerTreasuryRulesProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ICorridorPolicyProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresCorridorPolicyProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresCorridorPolicyProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerCorridorPolicyProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerCorridorPolicyProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ISanctionsComplianceProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerSanctionsComplianceProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerSanctionsComplianceProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.IExposureProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresExposureProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresExposureProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerExposureProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerExposureProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ILedgerIntegrityProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerLedgerIntegrityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerLedgerIntegrityProvider>>()));
 
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ISettlementRiskProvider>(sp =>
-    new KoreNet.Governance.Providers.PostgresSettlementRiskProvider(
-        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSettlementRiskProvider>>()));
+    new KoreNet.Governance.Providers.SqlServerSettlementRiskProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.SqlServerSettlementRiskProvider>>()));
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TOPOLOGY DISCOVERY — PostgreSQL-backed discovery of complete financial

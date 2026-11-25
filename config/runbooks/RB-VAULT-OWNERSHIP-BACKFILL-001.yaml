@@ -1,12 +1,17 @@
 runbookId: RB-VAULT-OWNERSHIP-BACKFILL-001
-version: "1.1.0"
-status: PROPOSED
+version: "1.2.0"
+status: ACTIVE
 title: Vault Ownership and Custody Backfill
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-VAULT-OWNERSHIP-BACKFILL-001"
 
 # Separates beneficial ownership from custody on vault records. Writes only to
 # ownership/custody metadata; balances, limits, signers and locks are untouched.
+#
+# Owner directive 2026-11-19: ALL vaults are owned by Kore Collective Pty Ltd
+# with custodians. Every tier therefore writes OwnerId=Kore Collective Pty Ltd
+# at entity level (empty OwnershipEvidenceRef); the former evidenced-tier
+# instruments (4one7/NPO) are superseded and retained for audit only.
 #
 # Two independently gated phases:
 #   1 EVIDENCED_TIERS  - records with a governing instrument on file.
@@ -144,39 +149,53 @@ slugResolution:
       blockedBy: VZ-CUSTODY-AGREEMENT-ABSENT
 
 ownershipModel:
+  # Owner directive 2026-11-19: ALL vaults are owned by Kore Collective Pty Ltd
+  # with custodians. The 4one7/NPO instruments evidence the foundation's own
+  # title, not Kore Collective's, so these tiers write entity-level
+  # (OwnershipEvidenceRef empty) under the includeSlugResolution gate.
   InfinityVault:
-    ownerId: The 4one7 Movement
-    jointOwners:
-      - Julius Bazan Divinagracia
+    ownerId: Kore Collective Pty Ltd
+    jointOwners: []
     custodian: Bryan Wayne Maiden
     secondaryCustodians:
       - Thabiso Morrison Mokoena
-    evidenceRef: "INVESTEC-CERT-103.357.777 (2025-11-15)"
+    evidenceRef: ""
   InfinityFoundationAccount:
-    ownerId: The 4one7 Movement
+    ownerId: Kore Collective Pty Ltd
     jointOwners: []
     custodian: ""
     secondaryCustodians: []
-    evidenceRef: "JD-AUTH-INFINITY-GLOBAL-2025 / 228-159 NPO"
+    evidenceRef: ""
 
 blockers:
   - id: INVESTEC-REGISTRATION-CONFLICT
     severity: CRITICAL
+    status: SUPERSEDED_BY_OWNER_DIRECTIVE_2026-11-19
     detail: >-
       Investec certificate 103.357.777 records the NPO as registered in the
       Kingdom of the Philippine Islands. The South African registration
       certificate (228-159 NPO, 17 May 2019) contradicts this. The certificate
       must be corrected with Investec before it is relied on as evidence for the
       InfinityVault tier.
-    blocksTiers: [InfinityVault]
+    resolution: >-
+      Owner directive 2026-11-19 assigns ALL vaults to Kore Collective Pty Ltd
+      with custodians, entity-level evidenced only. The 4one7/NPO instruments
+      are no longer written as OwnershipEvidenceRef, so this conflict does not
+      gate the backfill. It remains open for any future external ownership claim.
+    blocksTiers: []
   - id: KYC-PENDING-JOINT-HOLDER
     severity: HIGH
+    status: RESOLVED_BY_OWNER_DIRECTIVE_2026-11-19
     detail: >-
       Julius Bazan Divinagracia and Thabiso Morrison Mokoena are KYC_PENDING in
       KycGatingService. ValidateKycForSubmissionAsync returns false when any
       required signatory is pending, which will fail-close bank submissions for
       every affected vault.
-    blocksTiers: [InfinityVault]
+    resolution: >-
+      Julius is no longer a joint owner under the 2026-11-19 directive; Thabiso
+      remains a custodian (not an owner) on InfinityVault. Custodian KYC still
+      applies at submission time but does not gate this metadata backfill.
+    blocksTiers: []
   - id: VZ-BALANCE-DRIFT-UNEXPLAINED
     severity: MEDIUM
     detail: >-

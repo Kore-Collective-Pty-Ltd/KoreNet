@@ -50,7 +50,7 @@ def main():
         sys.exit(1)
     print("session:", sid, "| server:", resp["result"].get("serverInfo", {}).get("name"))
 
-    h = {"mcp-session-id": sid}
+    h = {"mcp-session-id": sid} if sid else {}
     post(url, {"jsonrpc": "2.0", "method": "notifications/initialized"}, headers=h, timeout=60)
 
     call = {

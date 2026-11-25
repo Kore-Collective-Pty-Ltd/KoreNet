@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="Testcontainers.MsSql" Version="4.7.0" />
     <PackageReference Include="xunit" Version="2.6.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.*">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -27,7 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
-    <ProjectReference Include="../src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="../src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj" />
     <ProjectReference Include="../KoreReconcile.Core/KoreReconcile.Core.csproj" />
     <ProjectReference Include="../src/Kore.ISO20022/Kore.ISO20022.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

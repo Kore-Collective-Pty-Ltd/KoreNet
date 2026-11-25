@@ -6,6 +6,8 @@ using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
+using KoreNet.Common.Persistence;
+using Microsoft.EntityFrameworkCore;
 using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.GenesisFinalization.Host;
 using OpenTelemetry.Trace;
@@ -40,6 +42,30 @@ builder.Services.AddScoped<KoreNet.Activation.Services.IActivationService, KoreN
 builder.Services.AddSingleton<KoreNet.Activation.Services.IActivationEventPublisher, KoreNet.Activation.Services.ActivationEventPublisher>();
 
 builder.Services.AddActivationServices(builder.Configuration);
+
+// Activation persistence — fixes InvalidOperationException (HTTP 500) on every
+// /api/Activation/* endpoint: Common.Fabric.Genesis repositories inject a bare
+// DbContext that this host never registered. Register a posting_core-scoped
+// context (the same store korenet-posting reads for its epoch gate) and alias
+// it for every activated repository. Mirrors the Posting service fix.
+var activationConnectionString = builder.Configuration.GetConnectionString("PostingDb")
+    ?? builder.Configuration.GetConnectionString("GenesisDb")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration.GetConnectionString("FabricSqlDb")
+    ?? builder.Configuration["DATABASE_CONNECTION_STRING"]
+    ?? builder.Configuration["KORENET_SQL_CONNECTION_STRING"]
+    ?? throw new InvalidOperationException("A connection string named 'PostingDb', 'GenesisDb', 'DefaultConnection', 'FabricSqlDb', DATABASE_CONNECTION_STRING or KORENET_SQL_CONNECTION_STRING is required for the Activation service.");
+builder.Services.AddDbContext<KoreNet.Activation.Data.ActivationDbContext>(options =>
+{
+    options.UseKoreDb(activationConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+    {
+        sqlOptions.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+    });
+});
+// Common.Fabric.Genesis repositories inject a bare DbContext - resolve it to
+// the activation context so every activated repository gets a working store.
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<KoreNet.Activation.Data.ActivationDbContext>());
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);

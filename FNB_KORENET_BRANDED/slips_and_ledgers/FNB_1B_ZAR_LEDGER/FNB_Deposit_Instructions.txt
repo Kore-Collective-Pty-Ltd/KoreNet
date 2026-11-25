@@ -1,0 +1,116 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                             FIRST NATIONAL BANK                              ║
+║                          DEPOSIT INSTRUCTIONS GUIDE                          ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+                    LEDGER DEPOSIT INSTRUCTIONS
+                    FOR Kore Collective Pty Ltd
+
+===============================================================================
+
+DOCUMENT DATE:           4 November 2026
+KORE ID:                 KORE-LEDGER-DEP-FNB-20261104-ACCCA1FA
+UETR:                    12028ff6-9c3d-4696-a9ba-eb2d4c067d98
+AMOUNT:                  R 1,000,000,000.00 (ONE BILLION ZAR)
+ACCOUNT NUMBER:          63193789155
+ACCOUNT HOLDER:          Kore Collective Pty Ltd
+ACCOUNT TYPE:            FNB Enterprise Online Account
+BANK:                    First National Bank (FNB)
+SWIFT CODE:              FIRNZAJJ
+
+===============================================================================
+
+                    HOW TO DEPOSIT FUNDS TO THIS LEDGER
+
+===============================================================================
+
+OPTION 1 (PRIMARY): FNB INTERNAL BOOK TRANSFER - FROM FNB TREASURY ACCOUNT
+
+This deposit is funded from the FNB Treasury Account. Both legs are placed by an
+authorised human in FNB's channel (FNB Online Banking Enterprise / host-to-host).
+
+  Debit Account:           FNB Treasury Account
+  Debit Account Number:    62890547123
+  Debit Account ID:        SOV-FIRNZAJJ-62890547123
+  Debit Ledger Account:    FNB-TREASURY-ZAR (GL-FNB-CR-001)
+
+  Credit Account:          Kore Collective Pty Ltd
+  Credit Account Number:   63193789155
+  Branch Code:             250655
+  Credit Vault Pairing:    FNB-ZAR-VAULT-TREASURY-627921
+
+  Amount:                  R 1,000,000,000.00
+  Reference:               LEDGER-DEPOSIT-FNB-1B
+  Narrative:               KORE COLLECTIVE TREASURY FUNDING
+
+  Processing Time:         Immediate (book transfer, T+0)
+  Fees:                    Nil (internal transfer)
+
+  Execution steps:
+    1. Sign on to FNB Online Banking Enterprise (OBE) as authorised operator.
+    2. Select Transfers > Own accounts / Internal transfer.
+    3. From: FNB Treasury Account ...47123
+       To:   Kore Collective Pty Ltd Enterprise Online Account ...9155
+    4. Amount ZAR 1,000,000,000.00, reference LEDGER-DEPOSIT-FNB-1B.
+    5. Second signatory approves (dual approval mandatory - MANUAL settlement).
+    6. Capture the FNB transfer reference for EACH leg.
+    7. File debit advice (treasury) and credit advice (enterprise account) as
+       evidence; submit outcome to KoreNet record endpoint
+       /api/v1/fnb/iso20022/inbound/pacs002 (pacs.002 status report).
+
+-------------------------------------------------------------------------------
+
+OPTION 2: DOMESTIC WIRE TRANSFER (FROM ANOTHER SA BANK)
+
+  Beneficiary Name:        Kore Collective Pty Ltd
+  Bank Name:               First National Bank
+  Branch Code:             250655
+  Account Number:          63193789155
+  Account Type:            CORPORATE / ENTERPRISE ONLINE
+  Reference:               LEDGER-DEPOSIT-FNB-1B
+
+  Clearing:                SAMOS RTGS (high value, same day) or PASA EFT
+  Processing Time:         Same day if submitted before SARB RTGS cut-off
+  Maximum Amount:          No limit (subject to AML verification)
+
+-------------------------------------------------------------------------------
+
+OPTION 3: INTERNATIONAL WIRE TRANSFER (SWIFT)
+
+  Beneficiary Name:        Kore Collective Pty Ltd
+  Beneficiary Bank:        First National Bank, South Africa
+  SWIFT/BIC Code:          FIRNZAJJ
+  Account Number:          63193789155
+  Bank Address:            Bank City, Johannesburg, South Africa
+
+  Reference:               LEDGER-DEPOSIT-FNB-1B
+  Purpose Code:            1000 (Corporate Treasury)
+  SWIFT Charges:           OUR (all charges borne by sender)
+  Processing Time:         1-3 business days
+
+-------------------------------------------------------------------------------
+
+OPTION 4: CASH DEPOSIT (FNB BRANCH / ATM)
+
+  Method:                  FNB branch counter or Cash Deposit ATM
+  Account Number:          63193789155
+  Reference:               LEDGER-DEPOSIT-FNB-1B
+  Note:                    Impractical at this value - listed for completeness.
+                           Amounts of this size must move via Options 1-3.
+
+===============================================================================
+
+                    POSTING RULES (KORENET LEDGER)
+
+- Reserve on the treasury ledger BEFORE the instruction is placed.
+- Commit the credit to the enterprise-account ledger ONLY on credit evidence
+  (FNB credit advice / statement line / pacs.002).
+- Release the reserve on documented failure evidence.
+- Leg 2 (enterprise credit) must NOT be recorded until Leg 1 (treasury debit)
+  evidence is present.
+- Idempotency key: e355c905-34d3-4e5a-b56d-af21f6d95719
+- Every event LICK-signed and correlationId-tagged per AGENTS.md MACHINE LAW.
+
+===============================================================================

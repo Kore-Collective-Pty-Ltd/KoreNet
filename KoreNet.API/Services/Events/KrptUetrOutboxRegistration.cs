@@ -1,34 +1,35 @@
 using KoreNet.Common.Krpt;
 using System.Collections.ObjectModel;
 using System.Security.Claims;
-using KoreNet.Persistence.Postgres.Krpt;
+using System.Data.Common;
+using KoreNet.Persistence.SqlServer.Krpt;
 using KoreReconcile.Core.Validation;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MSTeamsNotification.Module.Services;
-using Npgsql;
 
 namespace KoreNet.API.Messaging;
 
 public sealed class KrptUetrOutboxHostBinding
 {
-    public NpgsqlDataSource DataSource { get; }
+    public DbDataSource DataSource { get; }
     public IReadOnlyDictionary<string, Guid> AuthenticatedTenants { get; }
     public string ExclusiveConsumerContractReference { get; }
 
-    public KrptUetrOutboxHostBinding(NpgsqlDataSource dataSource,
+    public KrptUetrOutboxHostBinding(DbDataSource dataSource,
         IReadOnlyDictionary<string, Guid> authenticatedTenants, string exclusiveConsumerContractReference)
     {
         ArgumentNullException.ThrowIfNull(dataSource);
         ArgumentNullException.ThrowIfNull(authenticatedTenants);
-        if (string.IsNullOrWhiteSpace(new NpgsqlConnectionStringBuilder(dataSource.ConnectionString).Database))
+        if (string.IsNullOrWhiteSpace(new SqlConnectionStringBuilder(dataSource.ConnectionString).InitialCatalog))
             throw new ArgumentException("An explicitly selected existing database is required.", nameof(dataSource));
         if (string.IsNullOrWhiteSpace(exclusiveConsumerContractReference))
-            throw new ArgumentException("A reviewed public.outbox_messages ownership contract excluding UETR audit rows from every other consumer is required.", nameof(exclusiveConsumerContractReference));
+            throw new ArgumentException("A reviewed payments_sa.outbox_messages ownership contract excluding UETR audit rows from every other consumer is required.", nameof(exclusiveConsumerContractReference));
         if (authenticatedTenants.Count is < 1 or > 100 || authenticatedTenants.Any(pair =>
                 string.IsNullOrWhiteSpace(pair.Key) || pair.Key != pair.Key.Trim() || pair.Value == Guid.Empty) ||
             authenticatedTenants.Values.Distinct().Count() != authenticatedTenants.Count)
@@ -94,7 +95,7 @@ public static class KrptUetrOutboxRegistration
         };
         options.Validate();
         if (options.Enabled && binding is null)
-            throw new InvalidOperationException("UETR outbox cannot autoactivate: the parent must supply an explicit existing NpgsqlDataSource, authenticated tenant mapping, and reviewed public.outbox_messages exclusive-consumer contract. Synchronous audited HTTP semantics must remain unchanged.");
+            throw new InvalidOperationException("UETR outbox cannot autoactivate: the parent must supply an explicit existing DbDataSource, authenticated tenant mapping, and reviewed payments_sa.outbox_messages exclusive-consumer contract. Synchronous audited HTTP semantics must remain unchanged.");
         if (options.Enabled && string.IsNullOrWhiteSpace(configuration["Krpt:Uetr:TeamsChannelId"]))
             throw new InvalidOperationException("Krpt:Uetr:TeamsChannelId is required for replay failure routing.");
         if (services.Any(descriptor => descriptor.ServiceType == typeof(IKrptUetrAuditSink)))
@@ -110,8 +111,8 @@ public static class KrptUetrOutboxRegistration
         services.AddSingleton(binding!);
         services.AddSingleton(options);
         services.AddHttpContextAccessor();
-        services.AddScoped<PostgresKrptAuditOutbox>(provider => new PostgresKrptAuditOutbox(
-            binding!.DataSource, provider.GetRequiredService<ILogger<PostgresKrptAuditOutbox>>()));
+        services.AddScoped<SqlServerKrptAuditOutbox>(provider => new SqlServerKrptAuditOutbox(
+            binding!.DataSource, provider.GetRequiredService<ILogger<SqlServerKrptAuditOutbox>>()));
         services.AddScoped<KrptUetrAuditAcceptance>();
         services.AddSingleton<IHostedService>(provider => new KrptUetrOutboxReplayWorker(
             binding!, options, provider.GetRequiredService<IServiceScopeFactory>(), publisherFactory, configuration,
@@ -136,7 +137,7 @@ public sealed record KrptUetrAuditAcceptanceReceipt(Guid MessageId, Guid TenantI
 }
 
 public sealed class KrptUetrAuditAcceptance(KrptUetrOutboxHostBinding binding, IHttpContextAccessor contextAccessor,
-    PostgresKrptAuditOutbox outbox, KrptUetrAuditSink delivery)
+    SqlServerKrptAuditOutbox outbox, KrptUetrAuditSink delivery)
 {
     public async Task<KrptUetrAuditAcceptanceReceipt> EnqueueAsync(KrptUetrAudit audit, CancellationToken ct = default)
     {

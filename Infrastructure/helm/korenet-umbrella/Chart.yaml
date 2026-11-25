@@ -109,6 +109,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/liquiditycard
   condition: liquiditycard.enabled
+- name: monetary-v2-evidence
+  version: 7.7.7
+  repository: file://./charts/monetary-v2-evidence
+  condition: monetary-v2-evidence.enabled
 - name: atomic-settlement
   version: 7.7.7
   repository: file://./charts/atomic-settlement

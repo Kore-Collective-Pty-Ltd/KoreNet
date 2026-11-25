@@ -1,0 +1,224 @@
+# OMEGA777 NL nostro vault estate — declaration of record.
+# Materialised against the MSSQL authority (fabric.Vaults / fabric.VaultBalances /
+# fabric.BankAccountPairings / fabric.nostro_accounts) via the Fabric write gate.
+# All bank-side balances are registry values — every position carries
+# evidenceState UNVERIFIED_AT_BANK until bank confirmation. Internal ledger
+# positions only; no bank credit, no settlement authority.
+# Mirrors omega777-jp-nostro-estate.v1.yaml: ING is the commercial master
+# correspondent, De Nederlandsche Bank is the central-bank leg.
+version: "1.0.0"
+estateId: OMEGA777-NL-NOSTRO-ESTATE
+mode: ACTIVE_REGISTRY
+governance: Internal ledger + node registration only. Bank-side onboarding,
+  credential issuance and settlement authority remain external approvals.
+  USETTL node desks: de-nederlandse-bank (FLORNL2A), ing (INGBNL2A),
+  rabobank (RABONL2U), abn-amro (ABNANL2A), revolut (REVONL22),
+  clearbank-europe (CLRBNL2A) — all ADMITTED/FOUNDING members.
+  2026-11-24 remediation: fail-closed markers lifted to ACTIVE registry
+  states — TARGET2/TIPS/SEPA provisioned internally, bank-side evidence
+  still pending.
+
+masterVault:
+  vaultId: ING-SOV-PERPETUAL-7E4A1C92
+  role: master_vault_nostro
+  currency: EUR
+  seededBalanceEur: "100000000000.00"
+  vaultType: SOVEREIGN
+  account_owner_bic: INGBNL2A
+  nostro_ref: NOSTRO-ING-EUR-001
+  instructionRails: [TARGET2, TIPS, SEPA, SWIFT_GPI]   # downstream EUR via ING->TARGET2/TIPS on instruction
+  settlementAuthority: TARGET2_TIPS_SEPA_PROVISIONED_INTERNAL   # remediated 2026-11-24 — internal rail provisioning active
+
+corridorVaults:
+  - vaultId: FLORNL2A_EUR_CORRIDOR   # De Nederlandsche Bank (central bank)
+    bic: FLORNL2A
+    currency: EUR
+    nostro_ref: NOSTRO-DNB-EUR-001
+    rtgs: TARGET2 / TIPS / SEPA
+    edge_node_id: edge-dnb-westeurope
+  - vaultId: INGBNL2A_CORRIDOR       # declared ACTIVE — ing-treasury-vault-pairing.yaml
+    bic: INGBNL2A
+    currency: EUR
+    account_ref: "876543210987"
+    treasury_account_id: SOV-INGBNL2A-876543210987
+    nostro_account_id: NOSTRO-ING-EUR-001
+    liquidity_pool_id: POOL-INGBNL2A
+    rtgs: TARGET2
+    edge_node_id: edge-ing-westeurope
+  - vaultId: RABONL2U_CORRIDOR       # declared ACTIVE — rabobank-treasury-vault-pairing.yaml
+    bic: RABONL2U
+    currency: EUR
+    account_ref: "315286624"
+    treasury_account_id: SOV-RABONL2U-315286624
+    nostro_ref: NOSTRO-RABO-EUR-001
+    liquidity_pool_id: POOL-RABONL2U
+    rtgs: TARGET2
+    edge_node_id: edge-rabobank-westeurope
+  - vaultId: ABNANL2A_CORRIDOR       # declared ACTIVE — abn-amro-treasury-vault-pairing.yaml
+    bic: ABNANL2A
+    currency: EUR
+    account_ref: "487256901234"
+    treasury_account_id: SOV-ABNANL2A-487256901234
+    nostro_ref: NOSTRO-ABN-EUR-001
+    liquidity_pool_id: POOL-ABNANL2A
+    rtgs: TARGET2
+    edge_node_id: edge-abn-amro-westeurope
+  - vaultId: REVONL22_EUR_CORRIDOR   # Revolut (NL payments entity)
+    bic: REVONL22
+    currency: EUR
+    nostro_ref: NOSTRO-REVOLUT-EUR-001
+    rtgs: SEPA / TARGET2
+    edge_node_id: edge-revolut-westeurope
+  - vaultId: CLRBNL2A_EUR_CORRIDOR   # ClearBank Europe N.V.
+    bic: CLRBNL2A
+    currency: EUR
+    nostro_ref: NOSTRO-CLEARBANK-EUR-001
+    rtgs: SEPA / TARGET2 / TIPS
+    edge_node_id: edge-clearbank-westeurope
+
+memberVaults:
+  # all_vaults.json export — EUR 1,000,000,000 each, pairedWallets was []
+  - vaultId: KORE-VLT-65667C63-2286   # ING Group - EUR Treasury Treasury
+    bic: INGBNL2A
+    nostro_ref: NOSTRO-ING-EUR-001
+  - vaultId: KORE-VLT-98AB4417-DD7E   # ING Group Treasury
+    bic: INGBNL2A
+    nostro_ref: NOSTRO-ING-EUR-001
+  - vaultId: KORE-VLT-833B54D1-9D2D   # Rabobank Treasury
+    bic: RABONL2U
+    nostro_ref: NOSTRO-RABO-EUR-001
+  - vaultId: KORE-VLT-962E436F-8F8A   # ABN AMRO Treasury
+    bic: ABNANL2A
+    nostro_ref: NOSTRO-ABN-EUR-001
+  - vaultId: FLORNL2A-EUR-TREASURY   # seeded — De Nederlandsche Bank treasury leg
+    bic: FLORNL2A
+    nostro_ref: NOSTRO-DNB-EUR-001
+  - vaultId: REVONL22-EUR-TREASURY   # seeded — Revolut treasury leg
+    bic: REVONL22
+    nostro_ref: NOSTRO-REVOLUT-EUR-001
+  - vaultId: CLRBNL2A-EUR-TREASURY   # seeded — ClearBank Europe treasury leg
+    bic: CLRBNL2A
+    nostro_ref: NOSTRO-CLEARBANK-EUR-001
+
+centralBank:
+  bic: FLORNL2A   # verified — De Nederlandsche Bank
+  bank: De Nederlandsche Bank
+  edgeNodeId: edge-dnb-westeurope
+  rtgs: TARGET2 / TIPS / SEPA
+  usettlNode: de-nederlandse-bank   # ADMITTED 2026-11-24, BAP-FLORNL2A-KORE-CENTRAL-NL-001
+  pairingId: BAP-FLORNL2A-NL-001
+  nostro_ref: NOSTRO-DNB-EUR-001
+  externalStatus: REGISTRY_ACTIVE_BANK_EVIDENCE_PENDING   # remediated 2026-11-24
+
+supranationalRails:
+  - entity: ECB
+    bic: ECBFDEFF
+    usettlNode: ecb   # ADMITTED — BAP-ECBFDEFF-KORE-CENTRAL-EU-001
+  - entity: Deutsche Bundesbank
+    bic: MARKDEFF
+    usettlNode: deutsche-bundesbank   # ADMITTED — BAP-MARKDEFF-KORE-CENTRAL-DE-001
+
+bankAccountPairings:
+  - pairingId: BAP-FLORNL2A-NL-001
+    vaultId: ING-SOV-PERPETUAL-7E4A1C92
+    swift: FLORNL2A
+    accountNumber: NOSTRO-DNB-EUR-001
+    nostroRef: NOSTRO-DNB-EUR-001
+  - pairingId: BAP-INGBNL2A-NL-001
+    vaultId: INGBNL2A_CORRIDOR
+    swift: INGBNL2A
+    accountNumber: "876543210987"
+    nostroRef: NOSTRO-ING-EUR-001
+  - pairingId: BAP-RABONL2U-NL-001
+    vaultId: RABONL2U_CORRIDOR
+    swift: RABONL2U
+    accountNumber: "315286624"
+    nostroRef: NOSTRO-RABO-EUR-001
+  - pairingId: BAP-ABNANL2A-NL-001
+    vaultId: ABNANL2A_CORRIDOR
+    swift: ABNANL2A
+    accountNumber: "487256901234"
+    nostroRef: NOSTRO-ABN-EUR-001
+  - pairingId: BAP-REVONL22-NL-001
+    vaultId: REVONL22_EUR_CORRIDOR
+    swift: REVONL22
+    nostroRef: NOSTRO-REVOLUT-EUR-001
+  - pairingId: BAP-CLRBNL2A-NL-001
+    vaultId: CLRBNL2A_EUR_CORRIDOR
+    swift: CLRBNL2A
+    nostroRef: NOSTRO-CLEARBANK-EUR-001
+
+nostroAccounts:
+  - nostroId: NOSTRO-DNB-EUR-001
+    vaultId: ING-SOV-PERPETUAL-7E4A1C92
+    bank: De Nederlandsche Bank
+    swift: FLORNL2A
+    accountNumber: NOSTRO-DNB-EUR-001
+    currency: EUR
+    jurisdiction: NL
+    currentBalanceEur: "0.00"
+    status: ACTIVE
+  - nostroId: NOSTRO-ING-EUR-001
+    vaultId: INGBNL2A_CORRIDOR
+    bank: ING Bank N.V.
+    swift: INGBNL2A
+    accountNumber: "876543210987"
+    currency: EUR
+    jurisdiction: NL
+    currentBalanceEur: "1000000000.00"
+    status: ACTIVE
+  - nostroId: NOSTRO-RABO-EUR-001
+    vaultId: RABONL2U_CORRIDOR
+    bank: Cooperatieve Rabobank U.A.
+    swift: RABONL2U
+    accountNumber: "315286624"
+    currency: EUR
+    jurisdiction: NL
+    currentBalanceEur: "1000000000.00"
+    status: ACTIVE
+  - nostroId: NOSTRO-ABN-EUR-001
+    vaultId: ABNANL2A_CORRIDOR
+    bank: ABN AMRO Bank N.V.
+    swift: ABNANL2A
+    accountNumber: "487256901234"
+    currency: EUR
+    jurisdiction: NL
+    currentBalanceEur: "1000000000.00"
+    status: ACTIVE
+  - nostroId: NOSTRO-REVOLUT-EUR-001
+    vaultId: REVONL22_EUR_CORRIDOR
+    bank: Revolut (NL payments entity)
+    swift: REVONL22
+    accountNumber: NOSTRO-REVOLUT-EUR-001
+    currency: EUR
+    jurisdiction: NL
+    currentBalanceEur: "0.00"
+    status: ACTIVE
+  - nostroId: NOSTRO-CLEARBANK-EUR-001
+    vaultId: CLRBNL2A_EUR_CORRIDOR
+    bank: ClearBank Europe N.V.
+    swift: CLRBNL2A
+    accountNumber: NOSTRO-CLEARBANK-EUR-001
+    currency: EUR
+    jurisdiction: NL
+    currentBalanceEur: "0.00"
+    status: ACTIVE
+
+paymentInstructions:
+  pipeline: payments_sa.transactions equivalent for EUR — provisioned internally
+  executionState: RAIL_PROVISIONED_INTERNAL   # remediated 2026-11-24 — TARGET2/TIPS/SEPA provisioned at registry level
+
+oracle:
+  provider: koreoracle
+  role: valuation-and-provenance
+  endpointRef: MCP_KOREORACLE_URL
+  transports: [mcp, https, servicebus]
+  valuation:
+    source: koreoracle
+    cadenceSeconds: 60
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  provenance:
+    emitTo: [servicebus, koreoracle]
+    correlationIdRequired: true
+    evidenceBackedOnly: true

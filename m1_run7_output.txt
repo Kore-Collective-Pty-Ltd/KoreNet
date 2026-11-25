@@ -1,0 +1,84 @@
+>> Pulling JWT_SECRET (jwt-secret-key) and LICK_HMAC_KEY (KORE_LICK_HMAC_KEY) from korenet-secrets/korenet ...
+2026-11-09 14:08:29,420 - INFO - ================================================================================
+2026-11-09 14:08:29,420 - INFO - M1 SETTLEMENT FINALIZATION AND BROADCAST
+2026-11-09 14:08:29,420 - INFO - HSBC HK Ledger Dissolution to Mahkota Vault
+2026-11-09 14:08:29,420 - INFO - ================================================================================
+2026-11-09 14:08:29,420 - INFO - \U0001f511 GENERATING SUPERADMIN JWT TOKEN
+2026-11-09 14:08:29,421 - INFO - \u2705 Superadmin JWT generated (expires in 24h)
+2026-11-09 14:08:29,421 - INFO - \U0001f512 LOCKING IN SETTLEMENT
+2026-11-09 14:08:29,421 - INFO - \U0001f4cb Settlement Lock Details:
+2026-11-09 14:08:29,421 - INFO -    Vault: MAHKOTA-VAULT-20251018225553
+2026-11-09 14:08:29,421 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:08:29,421 - INFO -    Fund Type: M1
+2026-11-09 14:08:29,421 - INFO -    Lock Type: FINAL
+2026-11-09 14:08:29,779 - ERROR - \u274c Settlement lock returned 404: 
+2026-11-09 14:08:29,779 - INFO - \U0001f5c4\ufe0f Persisting settlement lock to Azure SQL (KoreNetProd)
+2026-11-09 14:08:29,779 - WARNING - Amount cents overflow legacy bigint column; exact value persisted in amount_decimal + settlement_transactions.amount
+2026-11-09 14:08:38,457 - INFO -    \u2705 SQL settlement row id=876c865b-c746-5e99-bdf7-e6861d7a988a lock=SQL-LOCK-876C865B
+2026-11-09 14:08:38,459 - INFO - \U0001f4b5 FINALIZING M1 FUNDS CLASSIFICATION
+2026-11-09 14:08:38,459 - INFO - \U0001f4cb M1 Classification Details:
+2026-11-09 14:08:38,459 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:08:38,459 - INFO -    Classification: M1
+2026-11-09 14:08:38,459 - INFO -    Liquidity Level: HIGHEST
+2026-11-09 14:08:38,803 - ERROR - \u274c Classification returned 404: 
+2026-11-09 14:08:38,803 - INFO - \U0001f5c4\ufe0f Persisting M1 classification to Azure SQL (KoreNetProd)
+2026-11-09 14:08:46,646 - INFO -    \u2705 SQL classification id=SQL-CLASS-876C865B
+2026-11-09 14:08:46,647 - INFO - \U0001f4e1 BROADCASTING TO UNIVERSAL LEDGER LAYER (ULL)
+2026-11-09 14:08:46,647 - INFO - \U0001f4cb ULL Broadcast Details:
+2026-11-09 14:08:46,647 - INFO -    Targets: ULL Smart Contract, Blockchain Anchor
+2026-11-09 14:08:46,647 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:08:46,994 - ERROR - \u274c ULL broadcast returned 404: 
+2026-11-09 14:08:46,994 - INFO - \U0001f5c4\ufe0f Persisting ULL broadcast to Azure SQL (KoreNetProd)
+2026-11-09 14:08:56,256 - INFO -    \u2705 SQL ULL broadcast id=SQL-ULL-876C865B
+2026-11-09 14:08:56,258 - INFO - \U0001f310 BROADCASTING TO KORENET SYSTEMS
+2026-11-09 14:08:56,258 - INFO - \U0001f4cb KoreNet Broadcast Details:
+2026-11-09 14:08:56,258 - INFO -    Systems: 12 targets
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreNetwork
+2026-11-09 14:08:56,258 - INFO -    \u2713 KorePulse
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreGuard
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreRouter
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreSettlement
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreHQ
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreNation
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreVault
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreBridge
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreChain
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreOracle
+2026-11-09 14:08:56,258 - INFO -    \u2713 KoreDoctor
+2026-11-09 14:08:56,620 - ERROR -    \u274c KoreNetwork: HTTP 404
+2026-11-09 14:08:56,633 - ERROR -    \u274c KorePulse: HTTP 404
+2026-11-09 14:08:56,646 - ERROR -    \u274c KoreGuard: HTTP 404
+2026-11-09 14:08:56,658 - ERROR -    \u274c KoreRouter: HTTP 404
+2026-11-09 14:08:56,670 - ERROR -    \u274c KoreSettlement: HTTP 404
+2026-11-09 14:08:56,681 - ERROR -    \u274c KoreHQ: HTTP 404
+2026-11-09 14:08:56,692 - ERROR -    \u274c KoreNation: HTTP 404
+2026-11-09 14:08:56,705 - ERROR -    \u274c KoreVault: HTTP 404
+2026-11-09 14:08:56,714 - ERROR -    \u274c KoreBridge: HTTP 404
+2026-11-09 14:08:56,725 - ERROR -    \u274c KoreChain: HTTP 404
+2026-11-09 14:08:56,734 - ERROR -    \u274c KoreOracle: HTTP 404
+2026-11-09 14:08:56,745 - ERROR -    \u274c KoreDoctor: HTTP 404
+2026-11-09 14:08:56,745 - INFO - \U0001f5c4\ufe0f Persisting KoreNet broadcast to Azure SQL (KoreNetProd)
+2026-11-09 14:09:06,374 - INFO -    \u2705 SQL KoreNet broadcast id=SQL-KNET-876C865B (0/12 systems)
+2026-11-09 14:09:06,374 - INFO - \u2705 KORENET BROADCAST COMPLETE
+2026-11-09 14:09:06,374 - INFO -    Total Systems: 12
+2026-11-09 14:09:06,374 - INFO -    Successful: 0
+2026-11-09 14:09:06,374 - INFO -    Failed: 12
+2026-11-09 14:09:06,375 - INFO - \U0001f4dc GENERATING COMPREHENSIVE M1 FUNDS AUDIT PACK
+2026-11-09 14:09:06,377 - INFO - \u2705 Audit pack generated: M1_Funds_Audit_Pack_20261109_140906.json
+2026-11-09 14:09:06,378 - INFO - \u2705 Summary generated: M1_Funds_Audit_Summary_20261109_140906.txt
+2026-11-09 14:09:06,378 - INFO - ================================================================================
+2026-11-09 14:09:06,378 - ERROR - \u274c M1 SETTLEMENT INCOMPLETE — one or more legs failed
+2026-11-09 14:09:06,378 - INFO - ================================================================================
+2026-11-09 14:09:06,378 - INFO - Ledger: KV-LEDGER-20170628-001
+2026-11-09 14:09:06,378 - INFO - Transaction: 17-0628-789-US-1
+2026-11-09 14:09:06,378 - INFO - Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:09:06,378 - INFO - Fund Classification: M1
+2026-11-09 14:09:06,378 - INFO - Vault: MAHKOTA-VAULT-20251018225553
+2026-11-09 14:09:06,378 - INFO - Lock ID: SQL-LOCK-876C865B
+2026-11-09 14:09:06,378 - INFO - Classification ID: SQL-CLASS-876C865B
+2026-11-09 14:09:06,378 - INFO - ULL Broadcast ID: SQL-ULL-876C865B
+2026-11-09 14:09:06,378 - INFO - KoreNet Broadcast ID: SQL-KNET-876C865B
+2026-11-09 14:09:06,378 - INFO - Blockchain Anchor: None
+2026-11-09 14:09:06,378 - INFO - Audit Pack: M1_Funds_Audit_Pack_20261109_140906.json, M1_Funds_Audit_Summary_20261109_140906.txt
+2026-11-09 14:09:06,378 - INFO - Status: FAILED — see per-leg results above
+2026-11-09 14:09:06,378 - INFO - ================================================================================

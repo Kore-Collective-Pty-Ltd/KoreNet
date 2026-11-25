@@ -1,0 +1,12 @@
+{
+  "applicationId": "TENANT-EIB",
+  "institutionName": "Emirates Islamic Bank PJSC",
+  "bankSlug": "eib",
+  "operatorEmail": "EIB@korenet.cloud",
+  "environment": "production",
+  "execute": false,
+  "executionIntentObject": {
+    "runbookId": "RB-EIB-TENANT-PROVISION-001",
+    "requestedAction": "PROVISION_TENANT_RECORD"
+  }
+}

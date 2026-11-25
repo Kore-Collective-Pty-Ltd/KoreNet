@@ -1,0 +1,12 @@
+{
+  "tenantId": "TENANT-IDBI",
+  "bankLegalName": "IDBI Bank Limited",
+  "slug": "idbi",
+  "swift": "IBKLINBB",
+  "jurisdiction": "IN",
+  "portalHost": "idbi.korenet.cloud",
+  "adminHost": "idbiadmin.korenet.cloud",
+  "initialUser": "IDBI@korenet.cloud",
+  "requestedRole": "tenant-operator",
+  "notes": "DRAFT \u2014 provision on pack acceptance; no credentials issued in this pack."
+}
