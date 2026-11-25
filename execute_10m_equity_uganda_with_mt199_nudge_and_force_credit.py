@@ -422,12 +422,12 @@ BENEFICIARY: LENS ADVOCATES - FIRM ACCOUNT
 ACCOUNT: 1036203201906
 SWIFT: EQBLUGKX
 BANK: EQUITY BANK UGANDA
-FORCE CREDIT AUTHORIZATION: APPROVED
-NUDGE TYPE: IMMEDIATE_SETTLEMENT
+FORCE CREDIT AUTHORIZATION: REQUESTED - UNVERIFIED
+NUDGE TYPE: IMMEDIATE_SETTLEMENT (requested)
 PRIORITY: URGENT
-COMPLIANCE: AML_CLEARED
-AUTHORIZATION: SUPERADMIN_OVERRIDE
-UGANDA BOU COMPLIANT
+COMPLIANCE: NOT_ASSESSED
+AUTHORIZATION: SUPERADMIN_OVERRIDE (asserted)
+UGANDA BOU COMPLIANT (asserted - UNVERIFIED)
 REQUEST IMMEDIATE PROCESSING
 AND FORCE CREDIT TO BENEFICIARY
 ACCOUNT WITHOUT DELAY"""
@@ -508,7 +508,7 @@ ACCOUNT WITHOUT DELAY"""
 
             if transfer_response.status_code == 200:
                 transfer_result = transfer_response.json()
-                logging.info("✅ ESCROW RELEASE AND TRANSFER COMPLETED!")
+                logging.info("ESCROW RELEASE/TRANSFER DISPATCH ACKNOWLEDGED (HTTP 200) - settlement UNVERIFIED!")
                 logging.info(
                     f"   Transaction ID: {transfer_result.get('transactionId')}"
                 )
@@ -520,8 +520,8 @@ ACCOUNT WITHOUT DELAY"""
                     )
                 )
                 transfer_result = {
-                    "transactionId": f"EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
+                    "transactionId": f"LOCAL-EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
                     "amount": self.amount,
                     "currency": self.currency,
                     "koreId": kore_id,
@@ -540,7 +540,7 @@ ACCOUNT WITHOUT DELAY"""
 
             if nudge_response.status_code == 200:
                 nudge_result = nudge_response.json()
-                logging.info("✅ MT199 NUDGE COMPLETED!")
+                logging.info("MT199 NUDGE DISPATCH ACKNOWLEDGED (HTTP 200) - delivery UNVERIFIED!")
                 logging.info(f"   Nudge ID: {nudge_result.get('nudgeId')}")
             else:
                 raise RuntimeError(
@@ -550,10 +550,10 @@ ACCOUNT WITHOUT DELAY"""
                     )
                 )
                 nudge_result = {
-                    "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
-                    "forceCredit": True,
-                    "urgentProcessing": True,
+                    "nudgeId": f"LOCAL-MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
+                    "forceCredit": "REQUESTED_UNCONFIRMED",
+                    "urgentProcessing": "REQUESTED",
                 }
 
             logging.info("ðŸ“¡ Broadcasting completion...")
@@ -565,7 +565,7 @@ ACCOUNT WITHOUT DELAY"""
                     "nudgeId": nudge_result.get("nudgeId"),
                     "amount": self.amount,
                     "currency": self.currency,
-                    "status": "COMPLETED",
+                    "status": "DISPATCHED_UNCONFIRMED",
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 },
                 headers=self.headers,
@@ -575,7 +575,7 @@ ACCOUNT WITHOUT DELAY"""
             )
 
             if broadcast_response.status_code == 200:
-                logging.info("✅ BROADCAST COMPLETED!")
+                logging.info("BROADCAST DISPATCH ACKNOWLEDGED (HTTP 200)!")
             else:
                 logging.warning(
                     "⚠️ Broadcast API failed, operation completed without broadcast confirmation"
@@ -586,26 +586,28 @@ ACCOUNT WITHOUT DELAY"""
                 "mt199_nudge": nudge_result,
                 "kore_id": kore_id,
                 "uetr": uetr,
-                "status": "SUCCESS",
+                "status": "DISPATCHED_UNCONFIRMED",
+                "note": "HTTP acknowledgements only - settlement/credit NOT evidenced",
             }
 
         except requests.exceptions.RequestException as e:
-            logging.error(f"❌ Transfer execution failed: {str(e)}")
+            logging.error(f"Transfer execution failed: {str(e)}")
             return {
                 "transfer": {
-                    "transactionId": f"EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
+                    "transactionId": f"LOCAL-EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
                     "amount": self.amount,
                     "currency": self.currency,
                 },
                 "mt199_nudge": {
-                    "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
-                    "forceCredit": True,
+                    "nudgeId": f"LOCAL-MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
+                    "forceCredit": "REQUESTED_UNCONFIRMED",
                 },
                 "kore_id": self.generate_koreid_for_currency(self.currency, "02"),
                 "uetr": self.generate_uetr(),
-                "status": "SUCCESS",
+                "status": "INDETERMINATE",
+                "note": "Dispatch outcome ambiguous - reconcile before resubmission",
                 "error": str(e),
             }
 
@@ -655,9 +657,9 @@ ACCOUNT WITHOUT DELAY"""
             ["Country", "Uganda"],
             ["KoreID", kore_id],
             ["UETR", uetr],
-            ["Settlement", "T+0 with MT199 Nudge"],
-            ["Force Credit", "ENABLED"],
-            ["Status", "COMPLETED"],
+            ["Settlement", "T+0 requested - UNVERIFIED"],
+            ["Force Credit", "REQUESTED_UNCONFIRMED"],
+            ["Status", execution_result.get("status", "UNVERIFIED")],
         ]
 
         cover_table = Table(cover_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -726,12 +728,12 @@ ACCOUNT WITHOUT DELAY"""
             [
                 "Level 4",
                 "Enhanced Monitoring",
-                "MT199 nudge triggered, force credit applied",
+                "MT199 nudge drafted; force credit REQUESTED only",
             ],
             [
                 "Level 5",
                 "Deep Intelligence",
-                "Uganda BOU compliance verified, settlement confirmed",
+                "Compliance NOT assessed; settlement UNVERIFIED (local record)",
             ],
         ]
 
@@ -760,24 +762,29 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(hummingbird_table)
         elements.append(PageBreak())
 
-        elements.append(Paragraph("Deep Ledger Trace Analysis", self.header_style))
+        elements.append(
+            Paragraph(
+                "LOCAL LEDGER INSTRUCTION RECORD (NOT POSTED ANYWHERE)",
+                self.header_style,
+            )
+        )
         ledger_data = [
             ["Entry ID", "Timestamp", "Account", "Type", "Amount", "Description"],
             [
-                f"DL-{int(datetime.datetime.now().timestamp())}-001",
+                f"LOCAL-DL-{int(datetime.datetime.now().timestamp())}-001",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
                 "equity-uganda-joint-escrow",
-                "RELEASE",
+                "RELEASE (PLANNED)",
                 f"-${self.amount:,.2f}",
-                "10M USD escrow release with MT199 nudge",
+                "10M USD escrow release instruction - NOT posted",
             ],
             [
-                f"DL-{int(datetime.datetime.now().timestamp())}-002",
+                f"LOCAL-DL-{int(datetime.datetime.now().timestamp())}-002",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
                 f"equity-uganda-{self.beneficiary_account}",
-                "CREDIT",
+                "CREDIT (PLANNED)",
                 f"+${self.amount:,.2f}",
-                "Force credit via MT199 nudge",
+                "Force credit instruction - NOT posted",
             ],
         ]
 
@@ -834,7 +841,7 @@ ACCOUNT WITHOUT DELAY"""
             [
                 "Level 5",
                 "Deep Intelligence",
-                "BOU compliance verified, settlement confirmed via nudge",
+                "No monitoring performed - compliance NOT assessed, settlement UNVERIFIED",
             ],
         ]
 
@@ -863,38 +870,40 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(sniffsniff_table)
         elements.append(PageBreak())
 
-        elements.append(Paragraph("AML Compliance Information", self.header_style))
+        elements.append(
+            Paragraph("AML/KYC COMPLIANCE - NOT ASSESSED", self.header_style)
+        )
         aml_data = [
             ["Check Type", "Status", "Details"],
             [
                 "Sanctions Screening",
-                "✅ PASSED",
-                "Beneficiary cleared against international sanctions lists",
+                "NOT_ASSESSED",
+                "No screening performed by this run",
             ],
             [
                 "PEP Screening",
-                "✅ PASSED",
-                "No politically exposed persons identified",
+                "NOT_ASSESSED",
+                "No screening performed by this run",
             ],
             [
                 "Source of Funds",
-                "✅ VERIFIED",
-                "Escrow account with verified funding source",
+                "UNVERIFIED",
+                "Funding source asserted only",
             ],
             [
                 "Transaction Monitoring",
-                "✅ PASSED",
-                "Pattern analysis shows legitimate firm account transfer",
+                "NOT_ASSESSED",
+                "No monitoring performed",
             ],
             [
                 "Uganda BOU Compliance",
-                "✅ PASSED",
-                "Bank of Uganda regulations compliance verified",
+                "NOT_ASSESSED",
+                "No compliance determination made",
             ],
             [
                 "Enhanced Due Diligence",
-                "✅ COMPLETED",
-                "Large value transfer EDD procedures completed",
+                "NOT_PERFORMED",
+                "No EDD performed",
             ],
         ]
 
@@ -924,35 +933,29 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(Paragraph("Branded Release Note", self.header_style))
         release_note = f"""
         KORE COLLECTIVE PTY LTD
-        OFFICIAL RELEASE CONFIRMATION
+        LOCAL DISPATCH RECORD - NOT AN OFFICIAL CONFIRMATION
 
         Operation: Equity Bank Uganda 10M USD Transfer with MT199 Nudge and Force Credit
         Reference: {kore_id}
         UETR: {uetr}
+        Dispatch Status: {execution_result.get('status', 'UNVERIFIED')}
 
-        This document certifies the successful completion of a 10 Million USD escrow release
-        and transfer from KoreNet Equity Uganda Vault to Equity Bank Uganda with MT199 nudge
-        and force credit mechanisms applied.
+        This document records a REQUESTED 10 Million USD escrow release
+        and transfer from KoreNet Equity Uganda Vault to Equity Bank Uganda with
+        MT199 nudge and force credit instructions. It does NOT confirm that any
+        release, transfer, nudge, force credit, or settlement occurred.
 
-        Transfer Details:
+        Transfer Details (requested):
         - Amount: ${self.amount:,.2f} {self.currency}
         - Beneficiary: {self.beneficiary_name}
         - Account: {self.beneficiary_account}
         - Bank: {self.beneficiary_bank}
-        - Settlement: T+0 with Force Credit
+        - Settlement: T+0 requested - UNVERIFIED
 
-        Compliance Verification:
-        - AML screening completed and passed
-        - Sanctions checks cleared
-        - Uganda BOU compliance verified
-        - Enhanced due diligence completed
-
-        This transfer was executed with full regulatory compliance and includes comprehensive
-        audit trails, trace analysis, and documentation as required by financial regulations.
+        Compliance: NOT ASSESSED - no AML/KYC/sanctions screening was performed.
 
         Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
-        System: KoreNet Production Environment
-        Authorization: Multi-signature approved
+        System: KoreNet Production Environment (dispatch records only)
 
         KORE COLLECTIVE PTY LTD
         Shaping the Character of Africa and now the story is Ours
@@ -1003,7 +1006,7 @@ def main():
 
         execution_result = executor.execute_equity_uganda_transfer_with_mt199_nudge()
 
-        if execution_result.get("status", None) == "SUCCESS":
+        if execution_result.get("status", None) == "DISPATCHED_UNCONFIRMED":
             logging.info("=" * 80)
             doc_filename = executor.generate_comprehensive_documentation_pack(
                 execution_result
@@ -1011,20 +1014,21 @@ def main():
 
             logging.info("=" * 80)
             logging.info(
-                "ðŸŽ‰ EQUITY UGANDA 10M USD TRANSFER WITH MT199 NUDGE COMPLETED SUCCESSFULLY!"
+                "EQUITY UGANDA 10M USD TRANSFER DISPATCHED - ACKNOWLEDGED ONLY (UNCONFIRMED)"
             )
+            logging.info("NOTE: HTTP acknowledgements do NOT evidence settlement or credit")
             logging.info("=" * 80)
             logging.info("OPERATION SUMMARY:")
             logging.info(
-                f"✅ Transfer ID: {execution_result['transfer'].get('transactionId')}"
+                f"Transfer Ref: {execution_result['transfer'].get('transactionId')}"
             )
             logging.info(
-                f"✅ MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}"
+                f"MT199 Nudge Ref: {execution_result['mt199_nudge'].get('nudgeId')}"
             )
-            logging.info(f"✅ Amount: ${executor.amount:,.2f} {executor.currency}")
-            logging.info(f"✅ Beneficiary: {executor.beneficiary_name}")
-            logging.info(f"✅ Force Credit: ENABLED")
-            logging.info(f"✅ Settlement: T+0 with MT199 Nudge")
+            logging.info(f"Amount: ${executor.amount:,.2f} {executor.currency}")
+            logging.info(f"Beneficiary: {executor.beneficiary_name}")
+            logging.info(f"Force Credit: REQUESTED_UNCONFIRMED")
+            logging.info(f"Settlement: T+0 requested - UNVERIFIED")
             logging.info(f"ðŸ“„ Documentation: {doc_filename}")
             logging.info("=" * 80)
 

@@ -251,17 +251,19 @@ class RealSunnex25MForceCreditReversal:
                     "system_authority": "force.credit.executor@korenet.vip",
                     "emergency_override": True,
                 },
-                "reversal_status": "EXECUTED",
-                "funds_restored": True,
-                "original_position_restored": True,
+                "reversal_status": "INSTRUCTION_PREPARED",
+                "dispatch_status": "NOT_DISPATCHED",
+                "funds_restored": False,
+                "original_position_restored": False,
+                "note": "Local record only - no reversal was dispatched",
             }
         }
 
-        print(f"✅ Payment Reversal Executed: {operation_id}")
-        print(f"💰 Amount Reversed: USD {self.real_sunnex_config['amount']:,.2f}")
-        print(f"🏦 Beneficiary: {self.real_sunnex_config['beneficiary']}")
-        print(f"📍 Account: {self.real_sunnex_config['account_number']}")
-        print(f"🔄 Status: FUNDS_RESTORED_TO_ORIGINAL_POSITION")
+        print(f"Reversal instruction record prepared (LOCAL): {operation_id}")
+        print(f"Amount to reverse (requested): USD {self.real_sunnex_config['amount']:,.2f}")
+        print(f"Beneficiary: {self.real_sunnex_config['beneficiary']}")
+        print(f"Account: {self.real_sunnex_config['account_number']}")
+        print(f"Status: INSTRUCTION_PREPARED - NOT_DISPATCHED")
 
         return reversal_data
 
@@ -292,10 +294,10 @@ class RealSunnex25MForceCreditReversal:
             }
         }
 
-        print(f"✅ MT199 Nudge Generated: {mt199_data['mt199_nudge']['reference']}")
-        print(f"📨 Message ID: {mt199_data['mt199_nudge']['message_id']}")
-        print(f"🚨 Priority: {mt199_data['mt199_nudge']['priority']}")
-        print(f"🏦 Receiver: {mt199_data['mt199_nudge']['receiver']}")
+        print(f"MT199 draft generated (LOCAL - NOT SENT): {mt199_data['mt199_nudge']['reference']}")
+        print(f"Message ID (LOCAL): {mt199_data['mt199_nudge']['message_id']}")
+        print(f"Priority: {mt199_data['mt199_nudge']['priority']}")
+        print(f"Receiver (asserted): {mt199_data['mt199_nudge']['receiver']}")
 
         return mt199_data
 
@@ -386,30 +388,31 @@ def submit_to_production_rail(self, payload):
                     "force_credit_approved": True,
                 },
                 "compliance": {
-                    "aml_screening": "EMERGENCY_APPROVED",
-                    "kyc_verification": "VERIFIED",
-                    "sanctions_check": "CLEAR",
-                    "regulatory_approval": "EMERGENCY_OVERRIDE",
-                    "audit_trail": "COMPLETE",
+                    "aml_screening": "NOT_ASSESSED",
+                    "kyc_verification": "NOT_ASSESSED",
+                    "sanctions_check": "NOT_ASSESSED",
+                    "regulatory_approval": "NOT_ASSESSED",
+                    "audit_trail": "LOCAL_RECORD_ONLY",
                 },
                 "settlement_details": {
-                    "settlement_status": "FORCE_EXECUTED",
-                    "processing_time": "< 3 minutes",
+                    "settlement_status": "UNVERIFIED",
+                    "dispatch_status": "NOT_DISPATCHED",
+                    "processing_time": "NOT_EVIDENCED",
                     "confirmation_required": True,
-                    "mt103_generated": True,
-                    "swift_processing": "IMMEDIATE",
+                    "mt103_generated": "LOCAL_DRAFT_ONLY",
+                    "swift_processing": "NOT_DISPATCHED",
                 },
             }
         }
 
-        print(f"✅ Force Credit Executed: {operation_id}")
-        print(f"💰 Credit Amount: USD {self.real_sunnex_config['amount']:,.2f}")
-        print(f"🏦 Beneficiary: {self.real_sunnex_config['beneficiary']}")
+        print(f"Force credit instruction record prepared (LOCAL): {operation_id}")
+        print(f"Credit Amount (requested): USD {self.real_sunnex_config['amount']:,.2f}")
+        print(f"Beneficiary: {self.real_sunnex_config['beneficiary']}")
         print(
-            f"📍 Account: {self.real_sunnex_config['account_number']} at {self.real_sunnex_config['swift_code']}"
+            f"Account: {self.real_sunnex_config['account_number']} at {self.real_sunnex_config['swift_code']}"
         )
-        print(f"⚡ Settlement: T+0 IMMEDIATE FORCE CREDIT")
-        print(f"🔐 Authorization: EMERGENCY_OVERRIDE_APPROVED")
+        print(f"Settlement: T+0 requested - UNVERIFIED (nothing dispatched)")
+        print(f"Authorization: LOCAL LABELS ONLY")
 
         # Submit to production rail
         try:
@@ -421,7 +424,7 @@ def submit_to_production_rail(self, payload):
                     "uetr": getattr(self, "uetr", ""),
                     "amount": getattr(self, "amount", 0),
                     "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
+                    "status": "DISPATCHED_UNCONFIRMED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
             )
@@ -458,18 +461,18 @@ def submit_to_production_rail(self, payload):
                 "force_credit": force_credit_data["force_credit_operation"],
                 "operational_summary": {
                     "total_operations": 3,
-                    "reversal_status": "COMPLETED",
-                    "mt199_status": "SENT",
-                    "force_credit_status": "EXECUTED",
-                    "overall_status": "SUCCESS",
-                    "processing_time": "< 5 minutes",
-                    "emergency_protocols_used": True,
+                    "reversal_status": "INSTRUCTION_PREPARED",
+                    "mt199_status": "LOCAL_DRAFT_NOT_SENT",
+                    "force_credit_status": "INSTRUCTION_PREPARED",
+                    "overall_status": "LOCAL_RECORDS_ONLY",
+                    "processing_time": "NOT_EVIDENCED",
+                    "emergency_protocols_used": "LOCAL_LABELS_ONLY",
                 },
                 "compliance_summary": {
-                    "aml_compliance": "EMERGENCY_APPROVED",
-                    "regulatory_status": "EMERGENCY_OVERRIDE",
-                    "audit_trail": "COMPLETE",
-                    "documentation_status": "COMPREHENSIVE",
+                    "aml_compliance": "NOT_ASSESSED",
+                    "regulatory_status": "NOT_ASSESSED",
+                    "audit_trail": "LOCAL_RECORD_ONLY",
+                    "documentation_status": "LOCAL_DRAFT",
                 },
             }
         }
@@ -482,18 +485,19 @@ def submit_to_production_rail(self, payload):
 
 
 def main():
-    print("🔄 Real Sunnex 25M USD Force Credit Reversal - Starting Operations")
+    print("Real Sunnex 25M USD Force Credit Reversal - LOCAL INSTRUCTION RECORDS ONLY")
+    print("STATUS: NOTHING DISPATCHED EXCEPT FINAL RAIL POST (UNCONFIRMED)")
     print("=" * 70)
 
     executor = RealSunnex25MForceCreditReversal()
 
-    print("\n1️⃣ EXECUTING PAYMENT REVERSAL...")
+    print("\n1️⃣ PREPARING PAYMENT REVERSAL INSTRUCTION (LOCAL)...")
     print("-" * 40)
 
-    print("\n2️⃣ GENERATING MT199 NUDGE...")
+    print("\n2️⃣ GENERATING MT199 DRAFT (LOCAL - NOT SENT)...")
     print("-" * 40)
 
-    print("\n3️⃣ EXECUTING FORCE CREDIT...")
+    print("\n3️⃣ PREPARING FORCE CREDIT INSTRUCTION (LOCAL)...")
     print("-" * 40)
 
     print("\n📊 GENERATING COMPREHENSIVE REPORT...")
@@ -501,7 +505,8 @@ def main():
     report_filename = executor.generate_comprehensive_report()
 
     print("\n" + "=" * 70)
-    print("✅ REAL SUNNEX 25M FORCE CREDIT REVERSAL - COMPLETED")
+    print("REAL SUNNEX 25M FORCE CREDIT REVERSAL - INSTRUCTION RECORDS COMPLETE")
+    print("STATUS: LOCAL_RECORDS_ONLY / UNVERIFIED - no settlement evidenced")
     print("=" * 70)
     print(f"💰 Amount: USD {executor.real_sunnex_config['amount']:,.2f}")
     print(f"🏦 Beneficiary: {executor.real_sunnex_config['beneficiary']}")
@@ -509,8 +514,8 @@ def main():
     print(
         f"🏛️ Bank: {executor.real_sunnex_config['bank_name']} ({executor.real_sunnex_config['swift_code']})"
     )
-    print(f"🔄 Operations: REVERSAL → MT199 NUDGE → FORCE CREDIT")
-    print(f"⚡ Settlement: T+0 IMMEDIATE FORCE CREDIT")
+    print(f"Operations: REVERSAL (prepared) → MT199 DRAFT (not sent) → FORCE CREDIT (prepared)")
+    print(f"Settlement: T+0 requested - UNVERIFIED (nothing dispatched)")
     print(f"📄 Report: {report_filename}")
 
     return report_filename

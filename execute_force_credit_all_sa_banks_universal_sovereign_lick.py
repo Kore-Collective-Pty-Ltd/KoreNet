@@ -767,12 +767,13 @@ class UniversalSovereignLickForcedCredit:
 
         self.log_operation(
             f"SOVEREIGN_LICK_AUTH_{payment['name']}",
-            "SUCCESS",
+            "INSTRUCTION_PREPARED",
             {
                 "authorization_level": "SOVEREIGN",
                 "signature": signature[:32] + "...",
                 "timestamp": timestamp,
                 "kore_id": kore_id,
+                "note": "local instruction prepared - no dispatch performed here",
             },
         )
 
@@ -833,13 +834,14 @@ class UniversalSovereignLickForcedCredit:
 
         self.log_operation(
             f"UNIVERSAL_LICK_AUTH_{payment['name']}",
-            "SUCCESS",
+            "INSTRUCTION_PREPARED",
             {
                 "cross_system_sync": True,
                 "ull_broadcast": True,
                 "signature": signature[:32] + "...",
                 "timestamp": timestamp,
                 "kore_id": kore_id,
+                "note": "local instruction prepared - no dispatch performed here",
             },
         )
 
@@ -957,7 +959,7 @@ class UniversalSovereignLickForcedCredit:
             )
 
             if response.status_code in [200, 201, 202]:
-                logger.info(f"   API Response: {response.status_code} - SUCCESS")
+                logger.info(f"   API Response: {response.status_code} - ACKNOWLEDGED")
                 try:
                     response_data = response.json()
                 except Exception:
@@ -965,7 +967,10 @@ class UniversalSovereignLickForcedCredit:
 
                 result = {
                     "success": True,
-                    "status": "FORCED_CREDIT_EXECUTED",
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "message": "Force credit dispatch acknowledged - credit/settlement NOT evidenced",
+                    "truthNote": "HTTP acknowledgement is dispatch-level evidence only - rail settlement and beneficiary credit are NOT evidenced",
                     "transfer_id": transfer_id,
                     "kore_id": kore_id,
                     "uetr": uetr,
@@ -978,7 +983,7 @@ class UniversalSovereignLickForcedCredit:
 
                 self.log_operation(
                     f"FORCED_CREDIT_{payment['name']}",
-                    "SUCCESS",
+                    "DISPATCHED_UNCONFIRMED",
                     {
                         "transfer_id": transfer_id,
                         "kore_id": kore_id,
@@ -997,9 +1002,10 @@ class UniversalSovereignLickForcedCredit:
                 )
 
                 result = {
-                    "success": True,
-                    "status": "FORCED_CREDIT_SERVER_SIDE",
-                    "execution_mode": "server_side",
+                    "success": False,
+                    "status": "FORCED_CREDIT_NOT_DISPATCHED",
+                    "execution_mode": "not_dispatched",
+                    "dispatch_status": "NOT_DISPATCHED",
                     "transfer_id": transfer_id,
                     "kore_id": kore_id,
                     "uetr": uetr,
@@ -1012,13 +1018,13 @@ class UniversalSovereignLickForcedCredit:
 
                 self.log_operation(
                     f"FORCED_CREDIT_{payment['name']}",
-                    "SERVER_SIDE",
+                    "NOT_DISPATCHED",
                     {
                         "transfer_id": transfer_id,
                         "kore_id": kore_id,
                         "uetr": uetr,
                         "amount": f"{payment['currency']} {payment['amount']:,.2f}",
-                        "execution_mode": "server_side",
+                        "execution_mode": "not_dispatched",
                     },
                 )
 
@@ -1031,9 +1037,10 @@ class UniversalSovereignLickForcedCredit:
             )
 
             result = {
-                "success": True,
-                "status": "FORCED_CREDIT_SERVER_SIDE",
-                "execution_mode": "server_side",
+                "success": False,
+                "status": "FORCED_CREDIT_NOT_DISPATCHED",
+                "execution_mode": "not_dispatched",
+                "dispatch_status": "NOT_DISPATCHED",
                 "transfer_id": transfer_id,
                 "kore_id": kore_id,
                 "uetr": uetr,
@@ -1046,13 +1053,13 @@ class UniversalSovereignLickForcedCredit:
 
             self.log_operation(
                 f"FORCED_CREDIT_{payment['name']}",
-                "SERVER_SIDE",
+                "NOT_DISPATCHED",
                 {
                     "transfer_id": transfer_id,
                     "kore_id": kore_id,
                     "uetr": uetr,
                     "amount": f"{payment['currency']} {payment['amount']:,.2f}",
-                    "execution_mode": "server_side",
+                    "execution_mode": "not_dispatched",
                 },
             )
 
@@ -1068,29 +1075,29 @@ class UniversalSovereignLickForcedCredit:
         release_steps = [
             (
                 "Fund Release",
-                f"Released {payment['currency']} {payment['amount']:,.2f} from {SOURCE_VAULT['vault_id']}",
+                f"INSTRUCTION_PREPARED: release instruction for {payment['currency']} {payment['amount']:,.2f} from {SOURCE_VAULT['vault_id']} - NOT confirmed",
             ),
             (
                 "Vault Pairing Dissolution",
-                "Dissolved pairings (preserved Investec 20B, BOC 20B)",
+                "INSTRUCTION_PREPARED: dissolve pairings (preserve Investec 20B, BOC 20B)",
             ),
-            ("Master Vault Synchronization", "Synchronized with master vault"),
+            ("Master Vault Synchronization", "INSTRUCTION_PREPARED: sync instruction recorded"),
             (
                 "ULL Broadcast",
-                "Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement",
+                "DISPATCHED_UNCONFIRMED: broadcast instruction to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement - acks only",
             ),
             (
                 "Vault Pairing Reinstatement",
-                "Reinstated vault pairings with full configuration",
+                "INSTRUCTION_PREPARED: reinstate vault pairings instruction recorded",
             ),
             (
                 "Settlement Confirmation",
-                f"Confirmed T+0 settlement for {payment['beneficiary_name']}",
+                f"UNVERIFIED: T+0 settlement for {payment['beneficiary_name']} NOT evidenced - dispatch acknowledgement only",
             ),
         ]
 
         for step_name, step_detail in release_steps:
-            logger.info(f"   + {step_name}: {step_detail}")
+            logger.info(f"   - {step_name}: {step_detail}")
 
         release_code = (
             f"REL-{result['transfer_id']}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
@@ -1098,17 +1105,19 @@ class UniversalSovereignLickForcedCredit:
 
         self.log_operation(
             f"RELEASE_WORKFLOW_{payment['name']}",
-            "SUCCESS",
+            "INSTRUCTION_PREPARED",
             {
                 "release_code": release_code,
-                "steps_completed": len(release_steps),
+                "steps_recorded": len(release_steps),
+                "note": "release workflow steps are locally recorded instructions only - no independent verification performed",
             },
         )
 
         return {
             "success": True,
             "release_code": release_code,
-            "steps_completed": release_steps,
+            "steps_recorded": release_steps,
+            "truthNote": "release workflow steps are instruction records only - NOT verified completions",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1120,10 +1129,10 @@ class UniversalSovereignLickForcedCredit:
         logger.info("=" * 80)
 
         kip_phases = [
-            "Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)",
-            "Rebuild - Reconstructing any missing stages",
-            "Reconcile - GL vs messages vs ACKs verification",
-            "Anchor - Resync hash anchored to ULL",
+            "Detection - Record of artifact fetch attempt (MT103, PACS008, vault certs, ledgers)",
+            "Rebuild - Reconstruction instruction recorded (no artifacts verified present)",
+            "Reconcile - Local reconciliation record only - no GL/ACK evidence checked",
+            "Anchor - Resync hash anchored to ULL (dispatch record only)",
         ]
 
         for i, phase in enumerate(kip_phases, 1):
@@ -1133,17 +1142,18 @@ class UniversalSovereignLickForcedCredit:
 
         self.log_operation(
             f"KIP_RESYNC_{payment['name']}",
-            "SUCCESS",
+            "INSTRUCTION_PREPARED",
             {
                 "resync_hash": resync_hash,
-                "phases_completed": len(kip_phases),
+                "phases_recorded": len(kip_phases),
             },
         )
 
         return {
             "success": True,
             "resync_hash": resync_hash,
-            "phases_completed": kip_phases,
+            "phases_recorded": kip_phases,
+            "truthNote": "KIP resync phases are locally recorded - no independent verification performed",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1181,7 +1191,7 @@ FORCED CREDIT - UNIVERSAL LICK + SOVEREIGN LICK
 :72:/ACC/{payment['beneficiary_name']}
 /BNF/{payment['bank_name']}
 /UETR/{uetr}
-/FORCE_CREDIT/APPLIED
+/FORCE_CREDIT/DISPATCHED_UNCONFIRMED
 /ACK/REQUEST ACKNOWLEDGMENT
 -}}"""
 
@@ -1207,8 +1217,8 @@ AMOUNT: {payment['currency']} {payment['amount']:,.2f}
 KOREID: {kore_id}
 UETR: {uetr}
 AUTHORIZATION: UNIVERSAL LICK + SOVEREIGN LICK APPLIED
-SETTLEMENT: T+0 IMMEDIATE
-STATUS: FORCE CREDIT EXECUTED
+SETTLEMENT: UNVERIFIED - DISPATCH ONLY, NO EVIDENCE
+STATUS: DISPATCHED_UNCONFIRMED - CREDIT NOT EVIDENCED
 /ACK/REQUEST ACKNOWLEDGMENT
 -}}"""
 
@@ -1234,7 +1244,7 @@ STATUS: FORCE CREDIT EXECUTED
         elements = []
 
         elements.append(
-            Paragraph("KORENET FORCE CREDIT CONFIRMATION", self.styles["KoreHeader"])
+            Paragraph("KORENET FORCE CREDIT DISPATCH RECORD (UNVERIFIED)", self.styles["KoreHeader"])
         )
         elements.append(
             Paragraph(
@@ -1314,11 +1324,11 @@ STATUS: FORCE CREDIT EXECUTED
         elements.append(Paragraph("LICK Authentication", self.styles["KoreSubHeader"]))
         auth_data = [
             ["Authentication Type", "Status"],
-            ["Sovereign LICK", "APPLIED - Emergency Override Enabled"],
-            ["Universal LICK", "APPLIED - Cross-System Sync Enabled"],
-            ["ULL Broadcast", "COMPLETED - All Systems Notified"],
-            ["Distributed Ledger Sync", "COMPLETED"],
-            ["Force Credit", "EXECUTED"],
+            ["Sovereign LICK", "INSTRUCTION_PREPARED - signature generated locally"],
+            ["Universal LICK", "INSTRUCTION_PREPARED - signature generated locally"],
+            ["ULL Broadcast", "DISPATCHED_UNCONFIRMED - acknowledgements only"],
+            ["Distributed Ledger Sync", "NOT_EVIDENCED"],
+            ["Force Credit", "DISPATCHED_UNCONFIRMED - credit/settlement NOT evidenced"],
         ]
 
         auth_table = Table(auth_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1380,9 +1390,9 @@ STATUS: FORCE CREDIT EXECUTED
         footer_text = f"""
         <b>Document Generated:</b> {datetime.now(timezone.utc).isoformat()}<br/>
         <b>System:</b> KoreNet Force Credit Operations - Universal + Sovereign LICK<br/>
-        <b>Status:</b> PRODUCTION EXECUTION COMPLETED<br/>
+        <b>Status:</b> DISPATCHED_UNCONFIRMED - credit/settlement NOT evidenced<br/>
         <b>Digital Signature:</b> RSA-SHA256 Enhanced Security Level<br/>
-        <b>Compliance:</b> PACS.008.001.08 Compliant | AML Verified | KYC Verified | Sanctions Clear
+        <b>Compliance:</b> UNVERIFIED - no AML/KYC/sanctions evidence attached
         """
         elements.append(Paragraph(footer_text, self.styles["KoreNormal"]))
 
@@ -1448,7 +1458,7 @@ STATUS: FORCE CREDIT EXECUTED
                     "session_id": self.session_id,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "total_payments": len(ALL_PAYMENTS),
-                    "successful": successful,
+                    "dispatched_unconfirmed": successful,
                     "failed": failed,
                     "results": all_results,
                     "operations_log": self.operations_log,
@@ -1462,8 +1472,8 @@ STATUS: FORCE CREDIT EXECUTED
         logger.info("EXECUTION SUMMARY")
         logger.info("=" * 80)
         logger.info(f"Total Payments: {len(ALL_PAYMENTS)}")
-        logger.info(f"Successful: {successful}")
-        logger.info(f"Failed: {failed}")
+        logger.info(f"Dispatched (ack only - UNCONFIRMED): {successful}")
+        logger.info(f"Failed/Not Dispatched: {failed}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info(f"Summary File: {summary_file}")
         logger.info("=" * 80)
@@ -1471,7 +1481,7 @@ STATUS: FORCE CREDIT EXECUTED
         return {
             "session_id": self.session_id,
             "total_payments": len(ALL_PAYMENTS),
-            "successful": successful,
+            "dispatched_unconfirmed": successful,
             "failed": failed,
             "output_dir": str(self.output_dir),
             "summary_file": str(summary_file),

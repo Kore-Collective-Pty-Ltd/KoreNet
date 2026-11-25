@@ -390,31 +390,35 @@ class ProductionComprehensiveForceCredit:
             if response.status_code == 200:
                 api_data = response.json() if response.content else {}
                 return {
-                    "status": "PRODUCTION_SUCCESS",
-                    "message": "Force credit executed in production",
-                    "settlement": "T+0_PRODUCTION_CONFIRMED",
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "message": "Force credit dispatch acknowledged - credit/settlement NOT evidenced",
+                    "settlement": "UNVERIFIED",
                     "api_response": api_data,
                     "http_status": response.status_code,
                 }
             elif response.status_code == 401:
                 return {
-                    "status": "AUTH_ERROR",
+                    "status": "REJECTED",
+                    "dispatch_status": "REJECTED",
                     "message": "Authentication failed - check JWT_BEARER token",
-                    "settlement": "BLOCKED_AUTH_FAILURE",
+                    "settlement": "NOT_DISPATCHED",
                     "http_status": response.status_code,
                 }
             elif response.status_code == 404:
                 return {
-                    "status": "ENDPOINT_NOT_FOUND",
+                    "status": "REJECTED",
+                    "dispatch_status": "REJECTED",
                     "message": "Force credit endpoint not available",
-                    "settlement": "BLOCKED_ENDPOINT_MISSING",
+                    "settlement": "NOT_DISPATCHED",
                     "http_status": response.status_code,
                 }
             else:
                 return {
-                    "status": "API_ERROR",
+                    "status": "REJECTED",
+                    "dispatch_status": "REJECTED",
                     "message": f"API returned {response.status_code}: {response.text[:200]}",
-                    "settlement": "BLOCKED_API_ERROR",
+                    "settlement": "NOT_DISPATCHED",
                     "http_status": response.status_code,
                     "response_body": response.text[:500],
                 }
@@ -436,43 +440,49 @@ class ProductionComprehensiveForceCredit:
                 if response.status_code == 200:
                     api_data = response.json() if response.content else {}
                     return {
-                        "status": "PRODUCTION_SUCCESS_NO_SSL",
-                        "message": "Force credit executed (SSL verification disabled)",
-                        "settlement": "T+0_PRODUCTION_CONFIRMED_NO_SSL",
+                        "status": "DISPATCHED_UNCONFIRMED_NO_SSL",
+                        "dispatch_status": "ACKNOWLEDGED",
+                        "message": "Force credit dispatch acknowledged (SSL verification disabled) - credit/settlement NOT evidenced",
+                        "settlement": "UNVERIFIED",
                         "api_response": api_data,
                         "http_status": response.status_code,
                     }
                 else:
                     return {
-                        "status": "API_ERROR_NO_SSL",
+                        "status": "REJECTED",
+                        "dispatch_status": "REJECTED",
                         "message": f"API returned {response.status_code} (no SSL): {response.text[:200]}",
-                        "settlement": "BLOCKED_API_ERROR_NO_SSL",
+                        "settlement": "NOT_DISPATCHED",
                         "http_status": response.status_code,
                     }
             except Exception as fallback_e:
                 return {
-                    "status": "CONNECTION_FAILED",
+                    "status": "INDETERMINATE",
+                    "dispatch_status": "INDETERMINATE",
                     "message": f"Both SSL and non-SSL attempts failed: {fallback_e}",
-                    "settlement": "BLOCKED_CONNECTION_FAILURE",
+                    "settlement": "UNVERIFIED",
                 }
 
         except requests.exceptions.ConnectionError as e:
             return {
-                "status": "CONNECTION_ERROR",
+                "status": "INDETERMINATE",
+                "dispatch_status": "INDETERMINATE",
                 "message": f"Cannot connect to KoreNet API: {e}",
-                "settlement": "BLOCKED_CONNECTION_ERROR",
+                "settlement": "UNVERIFIED",
             }
         except requests.exceptions.Timeout as e:
             return {
-                "status": "TIMEOUT_ERROR",
+                "status": "INDETERMINATE",
+                "dispatch_status": "INDETERMINATE",
                 "message": f"API request timed out: {e}",
-                "settlement": "BLOCKED_TIMEOUT",
+                "settlement": "UNVERIFIED",
             }
         except Exception as e:
             return {
-                "status": "UNKNOWN_ERROR",
+                "status": "INDETERMINATE",
+                "dispatch_status": "INDETERMINATE",
                 "message": f"Unexpected error: {e}",
-                "settlement": "BLOCKED_UNKNOWN_ERROR",
+                "settlement": "UNVERIFIED",
             }
 
     def build_table(self, data, header_bg=colors.lightgrey, font_size=10):
@@ -515,16 +525,16 @@ class ProductionComprehensiveForceCredit:
         )
         elements.append(
             Paragraph(
-                f"{config['bank_name']} Force Credit - PRODUCTION EXECUTION",
+                f"{config['bank_name']} Force Credit - DISPATCH RECORD (UNVERIFIED)",
                 self.styles["kr_header"],
             )
         )
         elements.append(Spacer(1, 12))
 
         status_color = (
-            colors.green if "SUCCESS" in force_result["status"] else colors.red
+            colors.green if "DISPATCHED" in force_result["status"] else colors.red
         )
-        status_text = f"<font color='{status_color.hexval()}'>PRODUCTION STATUS: {force_result['status']}</font>"
+        status_text = f"<font color='{status_color.hexval()}'>DISPATCH STATUS: {force_result['status']}</font>"
         elements.append(Paragraph(status_text, self.styles["Normal"]))
         elements.append(Spacer(1, 8))
 
@@ -550,7 +560,7 @@ class ProductionComprehensiveForceCredit:
 
         production_data = [
             ["Operation Mode", "PRODUCTION"],
-            ["Force Credit Status", force_result["status"]],
+            ["Dispatch Status", force_result["status"]],
             ["Settlement Status", force_result["settlement"]],
             ["API Response Code", str(force_result.get("http_status", "N/A"))],
             [
@@ -563,8 +573,8 @@ class ProductionComprehensiveForceCredit:
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
             ],
             [
-                "Production Verified",
-                "YES" if "SUCCESS" in force_result["status"] else "NO",
+                "HTTP Acknowledged",
+                "YES" if "DISPATCHED" in force_result["status"] else "NO",
             ],
         ]
 
@@ -674,13 +684,14 @@ class ProductionComprehensiveForceCredit:
             results.append(result)
             print("\n" + "=" * 70)
 
-        print("✅ ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
+        print("ALL DISPATCH RUNS COMPLETE - ACKNOWLEDGEMENTS ONLY (UNCONFIRMED)")
+        print("NOTE: HTTP acknowledgements do NOT evidence credit or settlement")
         print("=" * 70)
 
         success_count = 0
         for result in results:
             status = result["force_result"]["status"]
-            success = "SUCCESS" in status
+            success = "DISPATCHED" in status
             if success:
                 success_count += 1
 
@@ -690,7 +701,7 @@ class ProductionComprehensiveForceCredit:
             print(f"  MT199: {Path(result['mt199_file']).name}")
 
         print(f"Output Directory: {self.output_dir}")
-        print(f"Success Rate: {success_count}/{len(results)} operations")
+        print(f"Dispatched (ack only): {success_count}/{len(results)} operations")
         print("=" * 70)
 
         return results
@@ -701,9 +712,9 @@ def main():
     force_credit = ProductionComprehensiveForceCredit()
     results = force_credit.execute_all_production_operations()
 
-    success_count = sum(1 for r in results if "SUCCESS" in r["force_result"]["status"])
+    success_count = sum(1 for r in results if "DISPATCHED" in r["force_result"]["status"])
     print(
-        f"\nðŸŽ¯ Production Operations Summary: {success_count}/{len(results)} successful"
+        f"\nðŸŽ¯ Production Operations Summary: {success_count}/{len(results)} dispatched (ack only - UNCONFIRMED)"
     )
 
     return results

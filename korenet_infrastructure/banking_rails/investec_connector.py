@@ -238,20 +238,33 @@ class InvestecConnector(BankingRailConnector):
         _proxies = self._resolve_egress_proxy()
         try:
             import requests
-
-            resp = requests.post(
-                url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
-            )
+        except Exception:
+            requests = None  # nothing sent yet — urllib fallback below is safe
+        if requests is not None:
             try:
-                body = resp.json()
-            except Exception:
-                body = {"raw": resp.text}
-            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception as _req_exc:
-            logger.warning(
-                "HTTP request via requests failed, falling through to urllib: %s",
-                _req_exc,
-            )
+                resp = requests.post(
+                    url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
+                )
+                try:
+                    body = resp.json()
+                except Exception:
+                    body = {"raw": resp.text}
+                return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+            except Exception as _req_exc:
+                # W12-BANKING-RAILS: ambiguous transport failure — the bank may
+                # have received the payment. Re-POSTing via urllib would
+                # double-dispatch; report indeterminate instead.
+                logger.warning(
+                    "HTTP POST %s transport failure (%s) — NOT re-posting via "
+                    "urllib (double-dispatch guard)",
+                    url,
+                    _req_exc,
+                )
+                return {
+                    "status_code": 0,
+                    "ok": False,
+                    "body": {"error": f"{type(_req_exc).__name__}: {_req_exc}"},
+                }
         try:
             import urllib.request
 

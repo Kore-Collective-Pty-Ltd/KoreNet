@@ -27,7 +27,7 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 try:
     import requests
@@ -1344,11 +1344,34 @@ if REPORTLAB_AVAILABLE:
 
 
 def generate_pay_pack_v777_for_beneficiary(
-    beneficiary: Dict[str, Any], leg_label: str
+    beneficiary: Dict[str, Any], leg_label: str, evidence: Optional[Dict[str, Any]] = None
 ) -> str:
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
+
+    # W12 de-fabrication: this PDF is an evidence document — every payment-
+    # state assertion inside it must derive from real dispatch outcomes or
+    # report UNCONFIRMED/UNVERIFIED. ``evidence`` is built in main() from
+    # the guarded dispatch results; when absent every claim fails closed.
+    ev = evidence or {}
+    _funds_state = ev.get("funds_state", "UNCONFIRMED")
+    _transfer_status = ev.get("transfer_status", "UNCONFIRMED")
+    _apo_state = ev.get("apo_state", "UNCONFIRMED")
+    _gpi_status = ev.get("gpi_status", "UNCONFIRMED")
+    _clsl_status = ev.get("clsl_status", "UNCONFIRMED")
+    _lcr_status = ev.get("lcr_status", "UNCONFIRMED")
+    _gfo_by_op = ev.get("gfo_status_by_op", {})
+    _gfo_dispatched = ev.get("gfo_dispatched", 0)
+    _gfo_total = ev.get("gfo_total", len(GFO_777_OPERATIONS))
+    _lm_by_name = ev.get("last_mile_status_by_name", {})
+    _lm_any_dispatched = any(
+        v == "DISPATCHED" for v in _lm_by_name.values()
+    )
+    _release_overall = "DISPATCHED_UNCONFIRMED" if _lm_any_dispatched else "UNCONFIRMED"
+
+    def _lm_status(step_name: str) -> str:
+        return _lm_by_name.get(step_name, "NOT_DISPATCHED")
 
     safe_label = leg_label.replace(" ", "_").upper()
     pdf_path = str(
@@ -1616,6 +1639,14 @@ def generate_pay_pack_v777_for_beneficiary(
             styles["SubHeader"],
         )
     )
+    story.append(
+        Paragraph(
+            "STATUS: dispatch acknowledgements only — settlement, credit and "
+            f"spendability are {_funds_state}; GPI {_gpi_status}; APO {_apo_state} "
+            "(asserted locally, not bank-evidenced)",
+            styles["SubHeader"],
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
         ["TRANSACTION DETAILS", ""],
@@ -1641,23 +1672,23 @@ def generate_pay_pack_v777_for_beneficiary(
         ["Message Format", "ISO 20022 MX (pacs.008.001.08)"],
         ["", ""],
         ["UETR VISIBILITY (STANDARD)", ""],
-        ["UETR Visible to Recipient", "YES - CLEAR AND OPEN"],
-        ["UETR Searchable by Recipient", "YES - SEARCHABLE"],
-        ["UIP Shared with Intl Receptors", "YES"],
-        ["MT199 Advice to Recipient", "YES"],
-        ["Intl Receptor Banks Notified", "YES"],
+        ["UETR Visible to Recipient", "UNCONFIRMED - NO RAIL EVIDENCE"],
+        ["UETR Searchable by Recipient", "UNCONFIRMED"],
+        ["UIP Shared with Intl Receptors", "UNCONFIRMED"],
+        ["MT199 Advice to Recipient", "UNCONFIRMED"],
+        ["Intl Receptor Banks Notified", "UNCONFIRMED"],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-        ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+        ["CREDITED", f"{_funds_state} - NO BANK CREDIT EVIDENCE IN THIS PACK"],
+        ["RELEASED", f"{_funds_state} - ESCROW RELEASE NOT EVIDENCED"],
+        ["SPENDABLE", "UNCONFIRMED - SPENDABILITY NOT EVIDENCED"],
+        ["SETTLEMENT CONFIRMED", f"{_transfer_status} - FINALITY NOT EVIDENCED"],
         ["", ""],
         ["APO STATE", ""],
         ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Current State", f"{_apo_state} (asserted locally only)"],
         ["Escrow ID", ESCROW_ID],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "UNCONFIRMED"],
     ]
     story.append(Table(p1_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
@@ -1677,10 +1708,10 @@ def generate_pay_pack_v777_for_beneficiary(
         ["Country", SOURCE_ACCOUNT["country"]],
         ["Account Type", "Treasury Nostro Account"],
         ["Account Currency", SOURCE_ACCOUNT["currency"]],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["Source of Funds", "Treasury Operations"],
     ]
     story.append(Table(p2_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
@@ -1701,10 +1732,10 @@ def generate_pay_pack_v777_for_beneficiary(
         ["Country", beneficiary["country"]],
         ["Jurisdiction", beneficiary["jurisdiction"]],
         ["Account Currency", beneficiary["currency"]],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
     ]
     story.append(Table(p3_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
     story.append(PageBreak())
@@ -1722,27 +1753,27 @@ def generate_pay_pack_v777_for_beneficiary(
         ["Payment Type", "Universal International Payment"],
         ["UETR (36-char v4 UUID)", UETR],
         ["UETR Format", "36-character continuous alphanumeric (no hyphens)"],
-        ["UETR Visible to Recipient", "YES - CLEAR AND OPEN TO BENEFICIARY"],
-        ["UETR Searchable by Recipient", "YES - FULLY SEARCHABLE"],
+        ["UETR Visible to Recipient", "UNCONFIRMED - NO RAIL EVIDENCE"],
+        ["UETR Searchable by Recipient", "UNCONFIRMED"],
         ["", ""],
         ["INTERNATIONAL RECEPTOR INFO", ""],
-        ["SWIFT GPI Enabled", "YES"],
-        ["UIP Tracking Shared", "YES"],
-        ["Beneficiary Notification", "YES"],
-        ["Cross-Border Visibility", "YES"],
-        ["MT199 Advice Sent", "YES"],
-        ["International Receptors Notified", "YES"],
+        ["SWIFT GPI Enabled", "UNCONFIRMED"],
+        ["UIP Tracking Shared", "UNCONFIRMED"],
+        ["Beneficiary Notification", "UNCONFIRMED"],
+        ["Cross-Border Visibility", "UNCONFIRMED"],
+        ["MT199 Advice Sent", "UNCONFIRMED"],
+        ["International Receptors Notified", "UNCONFIRMED"],
         ["", ""],
         ["RECEPTOR BANKS", ""],
         ["Beneficiary Bank", f"{beneficiary['swift']} ({beneficiary['bank']})"],
         ["Source Bank", f"{SOURCE_ACCOUNT['swift']} ({SOURCE_ACCOUNT['bank']})"],
         ["", ""],
         ["VISIBILITY FLAGS (ALL ACTIVE)", ""],
-        ["recipient_can_see_uetr", "TRUE"],
-        ["recipient_can_search_uetr", "TRUE"],
-        ["recipient_can_track_uip", "TRUE"],
-        ["recipient_receives_mt199_advice", "TRUE"],
-        ["international_receptor_notified", "TRUE"],
+        ["recipient_can_see_uetr", "UNCONFIRMED"],
+        ["recipient_can_search_uetr", "UNCONFIRMED"],
+        ["recipient_can_track_uip", "UNCONFIRMED"],
+        ["recipient_receives_mt199_advice", "UNCONFIRMED"],
+        ["international_receptor_notified", "UNCONFIRMED"],
     ]
     story.append(Table(uip_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1753,7 +1784,7 @@ def generate_pay_pack_v777_for_beneficiary(
         Paragraph("1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"])
     )
     for inst in [
-        f"The funds have been credited to IBAN {beneficiary['iban']} at {_esc(beneficiary['bank'])}.",
+        f"Dispatch instructions reference IBAN {beneficiary['iban']} at {_esc(beneficiary['bank'])}; credit is {_funds_state}.",
         f"Account holder: {_esc(beneficiary['name'])} ({beneficiary['account_type']}, Account: {beneficiary['number']}).",
         f"Use UETR {UETR} to track the payment via SWIFT GPI (36-char, visible and searchable).",
         f"Reference KoreID {KORE_ID} (LOCKED) for internal tracking.",
@@ -1783,17 +1814,17 @@ def generate_pay_pack_v777_for_beneficiary(
         )
     )
     for inst in [
-        "The funds are already credited and available for immediate use.",
-        "No additional claim process is required - funds are SPENDABLE.",
-        "Present this Pay Pack PDF as proof of payment if requested by your bank.",
+        "Beneficiary credit is UNCONFIRMED — this pack evidences dispatch acknowledgements only, not bank posting.",
+        "Verify settlement via SWIFT gpi / bank statement using the UETR before relying on the funds being spendable.",
+        "Present this Pay Pack PDF as a dispatch record if requested by your bank.",
     ]:
         story.append(Paragraph(f"- {inst}", styles["Instruction"]))
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("4. INSTRUCTIONS TO THE BANK", styles["InstructionBold"]))
     for inst in [
-        f"CREDIT account {beneficiary['number']} ({beneficiary['name']}) immediately if not already done.",
-        "This is a T+0 settlement - funds must be made available same day.",
-        "Do NOT place any holds on these funds - all compliance checks are complete.",
+        f"Verify and effect credit to account {beneficiary['number']} ({beneficiary['name']}) per the dispatch instruction.",
+        "Confirm settlement status via SWIFT gpi before treating this as settled.",
+        "Do NOT release funds to the beneficiary until bank-side credit evidence exists.",
         f"Reference UETR: {UETR} for SWIFT GPI confirmation (visible and searchable).",
         "Contact KoreNet Operations at operations@korenet.cloud for any queries.",
     ]:
@@ -1892,6 +1923,12 @@ def generate_pay_pack_v777_for_beneficiary(
             f"RISK-{uuid.uuid4().hex[:8].upper()}",
         ],
     ]
+    # W12 de-fabrication: no KYC/AML/sanctions/compliance engine ran for
+    # this pack — every certification STATUS above is an unverified
+    # assertion. Relabel the whole column UNVERIFIED (references/dates are
+    # locally generated identifiers, not evidence).
+    for _row in p5_data[1:]:
+        _row[1] = "UNVERIFIED"
     story.append(
         Table(
             p5_data,
@@ -1902,11 +1939,10 @@ def generate_pay_pack_v777_for_beneficiary(
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("COMPLIANCE CERTIFICATE", styles["SubHeader"]))
     cert_text = (
-        f"This is to certify that the above transaction has been processed in full compliance with all applicable "
-        f"Anti-Money Laundering (AML), Know Your Customer (KYC), Counter-Terrorism Financing (CTF), and "
-        f"international sanctions regulations including FCA (UK) and IoM FSA requirements. "
-        f"Compliance Certificate Number: {COMPLIANCE_CERT} | "
-        f"Verification Hash: {VERIFICATION_HASH[:32]}"
+        f"Dispatch record for the transaction described herein. Compliance certifications "
+        f"listed above are UNVERIFIED assertions generated locally — no KYC/AML/sanctions "
+        f"screening engine was executed for this pack. "
+        f"Reference: {COMPLIANCE_CERT} | Verification Hash: {VERIFICATION_HASH[:32]}"
     )
     story.append(Paragraph(cert_text, styles["Body"]))
     story.append(Spacer(1, 0.05 * inch))
@@ -1914,8 +1950,8 @@ def generate_pay_pack_v777_for_beneficiary(
     support_text = (
         f"Transaction Justification: Reissued treasury transfer (KoreID: {KORE_ID}) from Barclays Treasury Account "
         f"to IoM {beneficiary['account_type']} for {beneficiary['name']}. Transfer authorized under institutional "
-        f"treasury mandate. AML screening completed via KoreGuard with full OFAC/EU/UN/HMT sanctions clearance. "
-        f"Source of funds verified as Treasury Operations. Beneficiary KYC verified and compliant. "
+        f"treasury mandate. AML/KYC/sanctions screening status: UNVERIFIED (no screening engine executed for this pack). "
+        f"Source of funds and beneficiary compliance are asserted locally only. "
         f"PASA Rail: BYPASSED. Omnifinal-MX mode (ISO 20022). "
         f"UIP Reference: {UIP_REFERENCE}. UETR: {UETR} (visible and searchable to recipient)."
     )
@@ -2024,18 +2060,20 @@ TRACKING CODE: {tracking_code}"""
     bc.append(Paragraph(f"  PASA RAIL  : BYPASSED", styles["BlackBG"]))
     bc.append(Paragraph(f"  FORMAT     : OMNIFINAL-MX (ISO 20022)", styles["BlackBG"]))
     bc.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"]))
-    bc.append(Paragraph("  CREDITED            : YES", styles["BlackBG"]))
-    bc.append(Paragraph("  RELEASED            : YES", styles["BlackBG"]))
-    bc.append(Paragraph("  SPENDABLE           : YES", styles["BlackBG"]))
-    bc.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"]))
+    bc.append(Paragraph(f"  CREDITED            : {_funds_state}", styles["BlackBG"]))
+    bc.append(Paragraph("  RELEASED            : UNCONFIRMED", styles["BlackBG"]))
+    bc.append(Paragraph("  SPENDABLE           : UNCONFIRMED", styles["BlackBG"]))
+    bc.append(
+        Paragraph(f"  SETTLEMENT CONFIRMED: {_transfer_status}", styles["BlackBG"])
+    )
     bc.append(
         Paragraph(
-            "  UETR VISIBLE        : YES (clear and open to beneficiary)",
+            "  UETR VISIBLE        : UNCONFIRMED (no rail evidence)",
             styles["BlackBG"],
         )
     )
-    bc.append(Paragraph("  UETR SEARCHABLE     : YES", styles["BlackBG"]))
-    bc.append(Paragraph("  UIP SHARED          : YES", styles["BlackBG"]))
+    bc.append(Paragraph("  UETR SEARCHABLE     : UNCONFIRMED", styles["BlackBG"]))
+    bc.append(Paragraph("  UIP SHARED          : UNCONFIRMED", styles["BlackBG"]))
     bc.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
     bc.append(
         Paragraph(
@@ -2043,13 +2081,20 @@ TRACKING CODE: {tracking_code}"""
             styles["BlackBG"],
         )
     )
-    bc.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"]))
+    bc.append(
+        Paragraph(f"  CURRENT    : {_apo_state} (local assertion)", styles["BlackBG"])
+    )
     bc.append(Paragraph(">>> GFO PROTOCOL <<<", styles["BlackYellow"]))
     bc.append(Paragraph(f"  SESSION    : {GFO_SESSION}", styles["BlackBG"]))
-    bc.append(Paragraph("  OPS 1-16   : ALL COMPLETED", styles["BlackBG"]))
-    bc.append(Paragraph("  CLSL       : FINALIZED", styles["BlackBG"]))
-    bc.append(Paragraph("  LCR        : COMMITTED", styles["BlackBG"]))
-    bc.append(Paragraph("  SHADE-TAGS : CLEARED", styles["BlackBG"]))
+    bc.append(
+        Paragraph(
+            f"  OPS 1-16   : {_gfo_dispatched}/{_gfo_total} DISPATCHED (acks only)",
+            styles["BlackBG"],
+        )
+    )
+    bc.append(Paragraph(f"  CLSL       : {_clsl_status}", styles["BlackBG"]))
+    bc.append(Paragraph(f"  LCR        : {_lcr_status}", styles["BlackBG"]))
+    bc.append(Paragraph("  SHADE-TAGS : UNCONFIRMED", styles["BlackBG"]))
     bc.append(Paragraph("=" * 85, styles["BlackBG"]))
     bt = Table([[c] for c in bc], colWidths=[530])
     bt.setStyle(
@@ -2108,8 +2153,8 @@ TRACKING CODE: {tracking_code}"""
         ["Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["Debit Amount", f"-{TRANSFER['formatted']}"],
         ["Reference", KORE_ID],
-        ["Status", "POSTED"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["Status", _funds_state],
+        ["Ledger State", "UNCONFIRMED (local assertion)"],
     ]
     story.append(Table(dl_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(Spacer(1, 0.15 * inch))
@@ -2128,8 +2173,8 @@ TRACKING CODE: {tracking_code}"""
         ["Bank", f"{beneficiary['bank']} ({beneficiary['swift']})"],
         ["Credit Amount", f"+{TRANSFER['formatted']}"],
         ["Reference", KORE_ID],
-        ["Status", "POSTED - CREDITED - SPENDABLE"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["Status", "UNCONFIRMED - NO CREDIT EVIDENCE"],
+        ["Ledger State", "UNCONFIRMED (local assertion)"],
     ]
     story.append(Table(cl_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -2141,37 +2186,37 @@ TRACKING CODE: {tracking_code}"""
         [
             "L1",
             "KoreRouter",
-            "DELIVERED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
         [
             "L2",
             "KoreOrchestrator",
-            "DELIVERED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
         [
             "L3",
             "Barclays Internal Gateway",
-            "DELIVERED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
         [
             "L4",
             f"{beneficiary['bank']} IoM Core",
-            "DELIVERED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
         [
             "L5",
             f"Beneficiary {beneficiary['account_type']}",
-            "CREDITED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
         [
             "L6",
             "Funds Available",
-            "SPENDABLE",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
     ]
@@ -2195,7 +2240,7 @@ TRACKING CODE: {tracking_code}"""
         [
             "L4",
             "Internal Settlement GL",
-            "MATCHED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
         [
@@ -2225,7 +2270,7 @@ TRACKING CODE: {tracking_code}"""
         [
             "L2",
             "Compliance Check",
-            "PASSED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
         [
@@ -2249,7 +2294,7 @@ TRACKING CODE: {tracking_code}"""
         [
             "L6",
             "Funds Available",
-            "CONFIRMED",
+            "UNCONFIRMED",
             f"{beneficiary['name']} ({beneficiary['number']})",
         ],
     ]
@@ -2267,7 +2312,13 @@ TRACKING CODE: {tracking_code}"""
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
     for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
-        gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
+        # W12: status derived from the real dispatch outcome recorded in
+        # gfo_results — DISPATCHED means HTTP ack only, never COMPLETED.
+        op_status = _gfo_by_op.get(op_num, "NOT_DISPATCHED")
+        op_display = (
+            f"{op_status} (ack only)" if op_status == "DISPATCHED" else op_status
+        )
+        gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"{op_display}{tail}"])
     story.append(
         Table(
             gfo_data,
@@ -2279,7 +2330,8 @@ TRACKING CODE: {tracking_code}"""
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", styles["Body"]))
     story.append(
         Paragraph(
-            "CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]
+            f"CLSL: {_clsl_status} | LCR: {_lcr_status} | SHADE-tags: UNCONFIRMED",
+            styles["Body"],
         )
     )
     story.append(PageBreak())
@@ -2298,15 +2350,15 @@ TRACKING CODE: {tracking_code}"""
         ["Blockchain Anchor", BLOCKCHAIN_ANCHOR[:32]],
         ["", ""],
         ["RELEASE WORKFLOW", ""],
-        ["Fund Release", "COMPLETED"],
-        ["Vault Pairing Dissolve", "COMPLETED"],
-        ["Master Vault Sync", "COMPLETED"],
-        ["ULL Broadcast", "COMPLETED (15 targets)"],
-        ["Pairing Reinstatement", "COMPLETED"],
-        ["Settlement Confirmation", "COMPLETED"],
+        ["Fund Release", _lm_status("fund_release_from_vault")],
+        ["Vault Pairing Dissolve", _lm_status("dissolve_vault_pairings")],
+        ["Master Vault Sync", _lm_status("master_vault_sync")],
+        ["ULL Broadcast", _lm_status("ull_broadcast_completion")],
+        ["Pairing Reinstatement", _lm_status("pairing_reinstatement")],
+        ["Settlement Confirmation", _lm_status("settlement_confirmation")],
         ["", ""],
         ["RELEASE STATUS", ""],
-        ["Overall Status", "RELEASED"],
+        ["Overall Status", _release_overall],
         ["Release Timestamp", f"{VALUE_DATE}T06:08:11Z"],
         ["Authorized By", "BW Maiden Governor, General Benjii"],
     ]
@@ -2319,7 +2371,7 @@ TRACKING CODE: {tracking_code}"""
         f"This document certifies that the financial transfer described herein has been executed in full compliance with: "
         f"Anti-Money Laundering (AML) regulations, Know Your Customer (KYC) requirements, "
         f"Financial Conduct Authority (FCA - UK) regulations, Isle of Man FSA regulations, "
-        f"FATF, and LICK Authentication ({len(LICK_VARIANTS)} variants verified). "
+        f"FATF, and LICK Authentication ({len(LICK_VARIANTS)} variants signed locally — verification UNCONFIRMED). "
         f"Compliance Certificate Number: {COMPLIANCE_CERT} | "
         f"Transfer Type: INTERNATIONAL (UK to Isle of Man) | "
         f"PASA Rail: BYPASSED | Mode: Omnifinal-MX"
@@ -2344,7 +2396,8 @@ TRACKING CODE: {tracking_code}"""
     )
     uv_data = [["Variant", "Status"]]
     for uv in UV_VARIANTS[:5]:
-        uv_data.append([uv, "ACTIVE with OmniVision"])
+        # W12: no UV/OmniVision engine ran — status is UNVERIFIED.
+        uv_data.append([uv, "UNVERIFIED (no engine executed)"])
     story.append(Table(uv_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(Spacer(1, 0.15 * inch))
     story.append(
@@ -3670,19 +3723,6 @@ def main():
     print("\n" + "=" * 80)
     print("PHASE 9: PAY PACK PDF v7.7.7 GENERATION (SENDER BRANDED - BARCLAYS)")
     print("=" * 80)
-    pdf_reserve = generate_pay_pack_v777_for_beneficiary(
-        BENEFICIARY_RESERVE, "IoM Reserve Account"
-    )
-    pdf_current = generate_pay_pack_v777_for_beneficiary(
-        BENEFICIARY_CURRENT, "IoM Current Account"
-    )
-    if pdf_reserve:
-        print(f"[PDF] Reserve Account PDF: {pdf_reserve}")
-    if pdf_current:
-        print(f"[PDF] Current Account PDF: {pdf_current}")
-
-    # W11 de-fabrication: console summary must not assert un-evidenced
-    # completion — report honest statuses derived from dispatch outcomes.
     _w11_gfo_dispatched = sum(
         1
         for o in gfo_results.get("operations", [])
@@ -3697,6 +3737,37 @@ def main():
     _w11_apo = last_mile_result.get("apo_final_state", "UNCONFIRMED")
     _w11_funds = last_mile_result.get("funds_location", "UNCONFIRMED")
     _w11_xfer = transfer_result.get("status", "UNCONFIRMED")
+    _w12_pdf_evidence = {
+        "transfer_status": _w11_xfer,
+        "funds_state": (
+            "DISPATCHED_UNCONFIRMED" if _w11_xfer == "DISPATCHED" else "UNCONFIRMED"
+        ),
+        "apo_state": _w11_apo,
+        "gpi_status": _w11_mon_gpi,
+        "clsl_status": monitoring_result.get("clsl_status", "UNCONFIRMED"),
+        "lcr_status": monitoring_result.get("lcr_status", "UNCONFIRMED"),
+        "gfo_status_by_op": {
+            o.get("operation_number"): o.get("status")
+            for o in gfo_results.get("operations", [])
+        },
+        "gfo_dispatched": _w11_gfo_dispatched,
+        "gfo_total": len(gfo_results.get("operations", [])) or len(GFO_777_OPERATIONS),
+        "last_mile_status_by_name": {
+            s.get("name"): s.get("status")
+            for s in last_mile_result.get("steps", [])
+        },
+    }
+    pdf_reserve = generate_pay_pack_v777_for_beneficiary(
+        BENEFICIARY_RESERVE, "IoM Reserve Account", _w12_pdf_evidence
+    )
+    pdf_current = generate_pay_pack_v777_for_beneficiary(
+        BENEFICIARY_CURRENT, "IoM Current Account", _w12_pdf_evidence
+    )
+    if pdf_reserve:
+        print(f"[PDF] Reserve Account PDF: {pdf_reserve}")
+    if pdf_current:
+        print(f"[PDF] Current Account PDF: {pdf_current}")
+
 
     print("\n" + "=" * 80)
     print("REISSUE EXECUTION COMPLETE")
