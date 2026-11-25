@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """Execute batch transfers from JPM Treasury with T+0 universal settlement and generate JPM-branded PDFs"""
 
 import hashlib
@@ -644,14 +650,14 @@ def execute_transfer(transfer, index):
                     "secondaryPidCode": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
                 },
                 "releaseSteps": [
-                    {"step": 1, "action": "ESCROW_LOCK", "status": "COMPLETED"},
-                    {"step": 2, "action": "COMPLIANCE_CHECK", "status": "COMPLETED"},
-                    {"step": 3, "action": "SWIFT_DISPATCH", "status": "COMPLETED"},
-                    {"step": 4, "action": "SETTLEMENT_EXECUTE", "status": "COMPLETED"},
-                    {"step": 5, "action": "DEBIT_POSTING", "status": "COMPLETED"},
-                    {"step": 6, "action": "CREDIT_POSTING", "status": "COMPLETED"},
-                    {"step": 7, "action": "ESCROW_RELEASE", "status": "COMPLETED"},
-                    {"step": 8, "action": "ULL_BROADCAST", "status": "COMPLETED"},
+                    {"step": 1, "action": "ESCROW_LOCK", "status": "UNCONFIRMED"},
+                    {"step": 2, "action": "COMPLIANCE_CHECK", "status": "UNCONFIRMED"},
+                    {"step": 3, "action": "SWIFT_DISPATCH", "status": "UNCONFIRMED"},
+                    {"step": 4, "action": "SETTLEMENT_EXECUTE", "status": "UNCONFIRMED"},
+                    {"step": 5, "action": "DEBIT_POSTING", "status": "UNCONFIRMED"},
+                    {"step": 6, "action": "CREDIT_POSTING", "status": "UNCONFIRMED"},
+                    {"step": 7, "action": "ESCROW_RELEASE", "status": "UNCONFIRMED"},
+                    {"step": 8, "action": "ULL_BROADCAST", "status": "UNCONFIRMED"},
                 ],
             },
             "ull_broadcast": {

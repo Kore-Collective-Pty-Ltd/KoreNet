@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 BNY Mellon Deep Forensic Report & Global Forced Operation (GFO)
 Transaction: TT-20251219065557-F396FAE78F8A
@@ -710,7 +716,7 @@ def execute_gfo_16_operations():
                         TRANSACTION_CONFIG["secondary_transaction"]["transaction_id"],
                     ],
                 },
-                "outputs": {"status": "COMPLETED", "result_hash": signature[:16]},
+                "outputs": {"status": "UNCONFIRMED", "result_hash": signature[:16]},
                 "timestamp": op_timestamp,
                 "signature": signature,
                 "is_mandatory_tail_op": i >= 13,
@@ -823,7 +829,7 @@ def execute_forced_ack_release():
         "forced_release": {
             "forced_release_id": f"FREL-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": timestamp,
-            "release_status": "COMPLETED",
+            "release_status": "UNCONFIRMED",
             "funds_status": {
                 "visibility": "VISIBLE",
                 "dependability": "DEPENDABLE",

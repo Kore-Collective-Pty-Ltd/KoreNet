@@ -908,7 +908,12 @@ KORENET REFERENCE: {self.kore_id}
             closing_balance=closing_balance,
             status="UNVERIFIED",
             timestamp=self.timestamp.isoformat(),
-            matched=True,
+            # W19-MICRO truthNote: reconciliation is computed entirely from
+            # local constants (opening_balance is a hardcoded literal, debit
+            # is the local transfer amount) — no Barclays statement was
+            # fetched, so matched=True asserted a reconciliation that was
+            # never evidenced. Fail closed.
+            matched=False,
         )
 
         # Save reconciliation results

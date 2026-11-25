@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 DEUTSCHE BANK AG TREASURY -> CIS PROJECT HOLDING AS (DNB NORWAY)
 EUR 49,000,000.00 | FORCE RELEASE | ANCHOR | GFO | FORCE FINAL RELEASE | POST-TRANSFER COMPLETION
@@ -673,7 +679,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "escrow_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "escrow_id": f"ESC-{ts.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}",
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
@@ -686,7 +692,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "preserved_accounts": [a["name"] for a in PRESERVED_ACCOUNTS],
             "dissolved_pairings": 3,
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -713,7 +719,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "invisibility_blanket_lift",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "lick_variants_lifted": len(LICK_VARIANTS),
             "uv_variants_lifted": len(UV_VARIANTS),
             "auth_tiers_authenticated": len(AUTH_TIERS),
@@ -726,7 +732,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "orchestrator_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "orchestrator": "KoreOrchestrator",
             "release_mode": "FORCE_GLOBAL",
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -737,7 +743,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "smart_contract_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "contract_action": "FORCE_RELEASE",
             "escrow_status": "RELEASE_UNCONFIRMED - CONCLUDED - TAMPER LOCKED",
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -748,7 +754,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "router_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "router": "KoreRouter",
             "routing_mode": "FORCE_DIRECT",
             "destination": f"{BENEFICIARY['bank_name']} - {BENEFICIARY['iban']}",
@@ -823,7 +829,7 @@ def execute_gfo_protocol(transfer_id, kore_id, uetr):
             "operation": gfo_op["op"],
             "name": gfo_op["name"],
             "description": gfo_op["description"],
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "operation_hash": op_hash[:32],
             "is_tail_operation": is_tail_op,
             "timestamp": op_ts.isoformat() + "Z",
@@ -990,7 +996,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "fund_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "release_id": f"REL-{get_timestamp().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
@@ -1002,7 +1008,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "preserved_accounts": [a["name"] for a in PRESERVED_ACCOUNTS],
             "dissolved_pairings": 3,
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -1013,7 +1019,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "master_vault_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
             "systems_synced": [
                 "KoreNetwork",
@@ -1039,7 +1045,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "ull_broadcast",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
             "hubs_confirmed": len(ULL_BROADCAST_HUBS),
             "hub_results": ull_hub_results,
@@ -1052,7 +1058,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "pairing_reinstatement",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "reinstated_pairings": 3,
             "timestamp": get_timestamp().isoformat() + "Z",
         }
@@ -1062,7 +1068,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:12].upper()}",
             "settlement_mode": "T+0",
             "clearing_system": "TARGET2 RTGS",
@@ -1079,7 +1085,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "escrow_conclusion",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "escrow_id": f"ESC-{uuid.uuid4().hex[:12].upper()}",
             "escrow_status": "RELEASE_UNCONFIRMED - CONCLUDED - TAMPER LOCKED",
             "tamper_lock": "ANCHORED",
@@ -1098,7 +1104,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "final_ull_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "final_apo_state": "NOT_EVIDENCED",
             "visibility": "FULL",
             "fund_location": f"{BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}",
@@ -1360,7 +1366,7 @@ def build_deep_downstream_trace_verbose(transfer_id, kore_id, uetr):
                 "system": "Deutsche Bank AG Treasury",
                 "swift": "DEUTDEFFXXX",
                 "action": "DEBIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 2,

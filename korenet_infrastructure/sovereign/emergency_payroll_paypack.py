@@ -2903,7 +2903,11 @@ def write_payment_folder(
 
             "authority": "KoreNet Sovereign Authority",
 
-            "status": "STAMPED_AND_SEALED",
+            # W19-MICRO truthNote: was "STAMPED_AND_SEALED" — the manifest is
+            # assembled locally with no external stamp/seal evidence; the
+            # sibling sovereignSeal already reports SYNTHETIC_LOCAL_SEAL.
+            # SELF_SEALED states only what this code actually did.
+            "status": "SELF_SEALED",
 
             **_swift_refs,
 

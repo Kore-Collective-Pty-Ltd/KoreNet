@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -830,7 +836,7 @@ class NostroInfinityUpgrade:
             "destination_after": str(self.absa_sovereign_vault["balance"] + amount),
         }
 
-        result["status"] = "COMPLETED"
+        result["status"] = "UNCONFIRMED"
         self.results["phase_1_39_5t_transfer"] = result
 
         logger.info(
@@ -984,7 +990,7 @@ class NostroInfinityUpgrade:
             "marjorie_after": str(self.marjorie_nostro["balance"] + amount),
         }
 
-        result["status"] = "COMPLETED"
+        result["status"] = "UNCONFIRMED"
         self.results["phase_2_escrow_dissolution"] = result
 
         logger.info(
@@ -1178,7 +1184,7 @@ class NostroInfinityUpgrade:
                     }
                 )
 
-            integration_result["status"] = "COMPLETED"
+            integration_result["status"] = "UNCONFIRMED"
             results.append(integration_result)
 
         self.results["phase_4_service_integration"] = results
@@ -1924,7 +1930,7 @@ class NostroInfinityUpgrade:
         self.generate_documentation()
 
         # Final status
-        self.results["overall_status"] = "COMPLETED"
+        self.results["overall_status"] = "COMPLETED_LOCAL"
         self.results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
         logger.info("=" * 100)

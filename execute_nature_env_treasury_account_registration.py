@@ -136,13 +136,17 @@ ACCOUNT_CONFIG = {
 
 # ACCESS Platform Modules
 ACCESS_MODULES = [
-    {"name": "ACCESS Liquidity", "status": "ENABLED", "tier": "Enterprise"},
-    {"name": "ACCESS Payments", "status": "ENABLED", "tier": "Enterprise"},
-    {"name": "ACCESS Trade", "status": "ENABLED", "tier": "Enterprise"},
-    {"name": "ACCESS FX", "status": "ENABLED", "tier": "Enterprise"},
-    {"name": "ACCESS Custody", "status": "ENABLED", "tier": "Enterprise"},
-    {"name": "ACCESS Securities", "status": "ENABLED", "tier": "Enterprise"},
-    {"name": "ACCESS Analytics", "status": "ENABLED", "tier": "Enterprise"}
+    # W19-MICRO truthNote: module "status" relabelled ENABLED -> UNVERIFIED.
+    # No ACCESS platform enrollment call exists in this script — the modules
+    # were never provisioned, so ENABLED asserted a capability that was not
+    # evidenced. UNVERIFIED fails closed.
+    {"name": "ACCESS Liquidity", "status": "UNVERIFIED", "tier": "Enterprise"},
+    {"name": "ACCESS Payments", "status": "UNVERIFIED", "tier": "Enterprise"},
+    {"name": "ACCESS Trade", "status": "UNVERIFIED", "tier": "Enterprise"},
+    {"name": "ACCESS FX", "status": "UNVERIFIED", "tier": "Enterprise"},
+    {"name": "ACCESS Custody", "status": "UNVERIFIED", "tier": "Enterprise"},
+    {"name": "ACCESS Securities", "status": "UNVERIFIED", "tier": "Enterprise"},
+    {"name": "ACCESS Analytics", "status": "UNVERIFIED", "tier": "Enterprise"}
 ]
 
 # LICK Versions
@@ -151,6 +155,107 @@ LICK_VERSIONS = [
     "universalomega", "prime", "infinity", "ultra", 
     "quantum", "omega777", "omniversal"
 ]
+
+
+# ---------------------------------------------------------------------------
+# W19-MICRO truthNote — JSON artifact de-fabrication
+# Canonical block copied from execute_koreledger_coreledger_merge.py
+# (W12-FINAL-AUDIT / W14 de-fabrication pass). Every status string in the
+# JSON artifacts written by this script is a LOCALLY GENERATED claim — no
+# bank rail, ledger, or beneficiary evidence was produced here.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence.
+# ---------------------------------------------------------------------------
+import re as _w12_re
+
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts."""
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 
 @dataclass
@@ -356,7 +461,7 @@ class TreasuryAccountRegistrar:
             signatory_passport=SIGNATORY["passport_number"],
             internet_banking_user_id=user_id,
             internet_banking_password=password,
-            access_platform_enabled=True,
+            access_platform_enabled=False,  # W19-MICRO: no enrollment evidence
             access_modules=ACCESS_MODULES,
             status="UNVERIFIED",
             created_at=datetime.now(timezone.utc).isoformat(),
@@ -756,7 +861,9 @@ class TreasuryAccountRegistrar:
                 ["User ID:", account.internet_banking_user_id],
                 ["Password:", account.internet_banking_password],
                 ["Portal URL:", f"https://{'chase.com/business' if account.bank_code == 'jpmorgan' else 'citidirect.com'}"],
-                ["Status:", "ACTIVE"]
+                # W19-MICRO truthNote: banking status was hardcoded ACTIVE with
+                # no bank-side activation evidence — relabelled UNVERIFIED.
+                ["Status:", "UNVERIFIED"]
             ]
             
             banking_table = Table(banking_data, colWidths=[150, 350])
@@ -930,7 +1037,7 @@ INTERNET BANKING ACCESS
 User ID: {account.internet_banking_user_id}
 Password: {account.internet_banking_password}
 Portal URL: https://{'chase.com/business' if account.bank_code == 'jpmorgan' else 'citidirect.com'}
-Status: ACTIVE
+Status: UNVERIFIED
 
 ACCESS PLATFORM ENROLLMENT
 --------------------------
@@ -1074,7 +1181,7 @@ Notary Public (Certification): {hashlib.sha256(f"NOTARY:{self.execution_id}".enc
         
         results_file = f"output/nems_treasury_registration_{self.timestamp}.json"
         with open(results_file, 'w') as f:
-            json.dump(self.results, f, indent=2, default=str)
+            json.dump(_w12_defabricate(self.results), f, indent=2, default=str)
         
         print(f"{'='*80}")
         print("REGISTRATION COMPLETE")

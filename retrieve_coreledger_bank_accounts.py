@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 CoreLedger Bank Account Retrieval via OpenBanking API
 ======================================================
@@ -445,7 +452,7 @@ class CoreLedgerOpenBankingClient:
             print(f"  {target}: BROADCAST")
 
         return {
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "targets": ull_targets,
             "results": broadcast_results,
             "timestamp": get_timestamp(),

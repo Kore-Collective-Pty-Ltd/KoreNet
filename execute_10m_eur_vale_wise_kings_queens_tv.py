@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute 10M EUR Payment via Vale Liquidity Bridge to Wise
 Beneficiary: Kings & Queens Tv Ltd
@@ -1612,7 +1618,7 @@ Any unauthorized modification will invalidate the document hash.
             "payment_config": PAYMENT_CONFIG,
             "vale_bridge_config": VALE_BRIDGE_CONFIG,
             "release_codes": release_codes,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_mode": "T+0",
             "operations_log": self.operations_log,
             "documentation_files": {
@@ -1702,7 +1708,7 @@ Any unauthorized modification will invalidate the document hash.
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
                 "settlement_id": self.settlement_id,
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "workflow_results": workflow_results,
             }
 

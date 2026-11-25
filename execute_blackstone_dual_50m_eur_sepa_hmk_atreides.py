@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1627,7 +1633,7 @@ class BlackstoneDual50MSEPAWorkflow:
             "beneficiary": payment["beneficiary_name"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "status": "COMPLETED" if transfer_result.get("success") else "DOCUMENTED",
+            "status": "UNCONFIRMED" if transfer_result.get("success") else "DOCUMENTED",
             "transfer_id": transfer_result.get("transfer_id"),
             "payment_ids": payment_ids,
             "artifacts": {

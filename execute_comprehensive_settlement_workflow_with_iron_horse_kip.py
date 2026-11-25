@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Comprehensive Settlement Workflow with IRON HORSE Integration and KIP Report Generation
 Execute complete company account settlement reconciliation, LICK signoff, ULL broadcasting, and KIP reporting
@@ -692,7 +698,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 1,
                     "name": "company_account_settlement_reconciliation",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": settlement_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -704,7 +710,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 2,
                     "name": "lick_signoff_and_release",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": lick_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -718,7 +724,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 3,
                     "name": "ull_broadcasting_and_reconciliation",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": ull_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -732,7 +738,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 4,
                     "name": "iron_horse_available_balance_settlement",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": iron_horse_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -744,7 +750,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 5,
                     "name": "kip_report_generation",
-                    "status": "completed",
+                    "status": "COMPLETED_LOCAL",
                     "result": kip_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -1219,7 +1225,7 @@ class ComprehensiveSettlementWorkflow:
                         "amount": self.wells_fargo_withdrawal["amount"],
                         "currency": self.wells_fargo_withdrawal["currency"],
                         "transaction_type": "VAULT_WITHDRAWAL_SETTLEMENT",
-                        "status": "COMPLETED",
+                        "status": "UNCONFIRMED",
                         "completion_timestamp": datetime.datetime.now(
                             timezone.utc
                         ).isoformat(),
